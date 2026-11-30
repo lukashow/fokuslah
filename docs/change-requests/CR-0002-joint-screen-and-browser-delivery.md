@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | PROPOSED — not approved or applied |
+| Status | APPROVED — revised proposal explicitly approved on 2026-12-01 |
 | Requested by | Requester (chat) |
 | Date | 2026-12-01 |
 | Phase | P1 / v1.0.0 (browser); P2 / v2.0.0 retained for Android |
