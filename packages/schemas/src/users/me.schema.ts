@@ -1,31 +1,6 @@
-import {
-  GOAL_PERIODS,
-  LOCALES,
-  ONBOARDING_STEPS,
-  THEMES,
-  USER_CATEGORIES,
-  USER_ROLES,
-  USER_STATUSES,
-  WEEKDAYS,
-} from '@fokuslah/shared';
+import { ONBOARDING_STEPS, USER_CATEGORIES, USER_ROLES, USER_STATUSES } from '@fokuslah/shared';
 import { z } from 'zod';
-
-export const LocaleSchema = z.enum(LOCALES);
-export const ThemeSchema = z.enum(THEMES);
-export const WeekdaySchema = z.enum(WEEKDAYS);
-export const GoalPeriodSchema = z.enum(GOAL_PERIODS);
-
-export const TimezoneSchema = z.string().refine(
-  (value) => {
-    try {
-      new Intl.DateTimeFormat('en-US', { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  { message: 'Invalid IANA timezone' },
-);
+import { LocaleSchema, ThemeSchema, TimezoneSchema } from '../common/primitives.schema';
 
 export const PreferencesSummarySchema = z.object({
   locale: LocaleSchema,

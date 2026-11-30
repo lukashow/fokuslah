@@ -5,10 +5,9 @@ export const ConsentTypeParamSchema = z.object({
   type: z.enum(CONSENT_TYPES),
 });
 
-/** `POST /users/me/consents` (FR-USR-08). */
+/** `POST /users/me/consents` (FR-USR-08); the server stamps the version. */
 export const ConsentSchema = z.object({
   type: z.enum(CONSENT_TYPES),
-  consentVersion: z.string().min(1),
 });
 
 export type ConsentInput = z.infer<typeof ConsentSchema>;

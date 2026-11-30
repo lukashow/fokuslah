@@ -24,7 +24,4 @@ export function paginated<T extends z.ZodType>(itemSchema: T) {
   });
 }
 
-export type Paginated<T> = {
-  items: T[];
-  page: PaginationMeta;
-};
+export type Paginated<T> = z.infer<ReturnType<typeof paginated<z.ZodType<T>>>>;

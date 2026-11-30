@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EmailSchema } from '../common/email.schema';
 
 export const VerifyEmailSchema = z.object({
   token: z.string().min(1),
@@ -7,7 +8,7 @@ export const VerifyEmailSchema = z.object({
 export type VerifyEmailInput = z.infer<typeof VerifyEmailSchema>;
 
 export const ForgotPasswordSchema = z.object({
-  email: z.email().max(254),
+  email: EmailSchema,
 });
 
 export type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;

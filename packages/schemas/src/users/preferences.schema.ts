@@ -1,6 +1,8 @@
 import {
   ALERT_TYPES,
   HAND_IDLE_DEFAULT,
+  HAND_IDLE_MAX,
+  HAND_IDLE_MIN,
   HAND_SOURCES,
   MONITORING_COMPONENTS,
   NOTIFICATION_CHANNELS,
@@ -10,11 +12,21 @@ import {
   PLAN_PREFERRED_BLOCK_MINUTES_MAX,
   PLAN_PREFERRED_BLOCK_MINUTES_MIN,
   SCREEN_CHECK_INTERVAL_DEFAULT,
+  SCREEN_CHECK_INTERVAL_MAX,
+  SCREEN_CHECK_INTERVAL_MIN,
   VIOLATION_GRACE_DEFAULT,
+  VIOLATION_GRACE_MAX,
+  VIOLATION_GRACE_MIN,
 } from '@fokuslah/shared';
 import { z } from 'zod';
+import {
+  LocaleSchema,
+  ThemeSchema,
+  TimezoneSchema,
+  WeekdaySchema,
+} from '../common/primitives.schema';
+import { isoDateTime } from '../common/iso-datetime';
 import { TimerConfigSchema } from '../common/timer-config.schema';
-import { LocaleSchema, ThemeSchema, TimezoneSchema, WeekdaySchema } from './me.schema';
 
 const LocalTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm');
 
@@ -32,10 +44,14 @@ export const FocusDefaultsSchema = TimerConfigSchema;
 export const MonitoringDefaultsSchema = z.object({
   components: z.array(z.enum(MONITORING_COMPONENTS)),
   handSource: z.enum(HAND_SOURCES),
-  violationGraceSeconds: z.number().int().min(5).max(60),
+  violationGraceSeconds: z.number().int().min(VIOLATION_GRACE_MIN).max(VIOLATION_GRACE_MAX),
   autoPauseOnViolation: z.boolean(),
-  handIdleThresholdSeconds: z.number().int().min(30).max(600),
-  screenCheckIntervalSeconds: z.number().int().min(15).max(120),
+  handIdleThresholdSeconds: z.number().int().min(HAND_IDLE_MIN).max(HAND_IDLE_MAX),
+  screenCheckIntervalSeconds: z
+    .number()
+    .int()
+    .min(SCREEN_CHECK_INTERVAL_MIN)
+    .max(SCREEN_CHECK_INTERVAL_MAX),
   alertTypes: z.array(z.enum(ALERT_TYPES)),
 });
 
@@ -51,7 +67,10 @@ export const AmbienceSettingsSchema = z.object({
   musicAssetId: z.uuid().nullable(),
   musicVolume: z.number().int().min(0).max(100),
   backgroundAssetId: z.uuid().nullable(),
-  backgroundYoutubeUrl: z.url().max(500).nullable(),
+  // TODO(BR-TLS-06): store the 11-char video id, not a URL. The docs disagree
+  // between domain-model §2.2 (`backgroundYoutubeUrl`) and BR-TLS-06; resolve
+  // via a change request before ambience ships.
+  backgroundYoutubeUrl: z.string().max(500).nullable(),
 });
 
 export const PlanningSettingsSchema = z.object({
@@ -79,8 +98,8 @@ export const UserPreferencesSchema = z.object({
   monitoringDefaults: MonitoringDefaultsSchema,
   hydration: HydrationSettingsSchema,
   ambience: AmbienceSettingsSchema,
-  monitoringConsentAt: z.iso.datetime().nullable(),
-  screenConsentAt: z.iso.datetime().nullable(),
+  monitoringConsentAt: isoDateTime().nullable(),
+  screenConsentAt: isoDateTime().nullable(),
   leaderboardOptIn: z.boolean(),
   publicDisplayName: z.string().min(3).max(24).nullable(),
   shareFocusStatusInRooms: z.boolean(),
@@ -110,8 +129,39 @@ export type UpdateUserPreferencesInput = z.infer<typeof UpdateUserPreferencesSch
 
 export const DEFAULT_PREFERENCES = {
   locale: 'en',
-  theme: 'SYSTEM',
+  timezone: 'Asia/Kuala_Lumpur',
   weekStartsOn: 'MONDAY',
+  theme: 'SYSTEM',
+  notificationSettings: {
+    soundId: 'chime-soft',
+    volume: 70,
+    types: {
+      GOAL_ACHIEVED: { IN_APP: true, WEB_PUSH: true, ANDROID_PUSH: true },
+      SESSION_ABANDONED: { IN_APP: true },
+      AI_QUOTA_EXCEEDED: { IN_APP: true },
+      DATA_EXPORT_READY: { IN_APP: true, EMAIL: true },
+      DEVICE_PAIRED: { IN_APP: true },
+      TASK_BLOCK_STARTING: { WEB_PUSH: true, ANDROID_PUSH: true },
+      LARGE_TASK_ANALYZED: { IN_APP: true, WEB_PUSH: true, ANDROID_PUSH: true },
+      LARGE_TASK_ANALYSIS_FAILED: { IN_APP: true },
+      SCHEDULE_UPDATED: { IN_APP: true },
+      DEADLINE_APPROACHING: { IN_APP: true, WEB_PUSH: true, ANDROID_PUSH: true },
+      ACHIEVEMENT_UNLOCKED: { IN_APP: true, WEB_PUSH: false, ANDROID_PUSH: false },
+      STREAK_AT_RISK: { WEB_PUSH: true, ANDROID_PUSH: true },
+      STREAK_FREEZE_USED: { IN_APP: true },
+      ROOM_HOST_TRANSFERRED: { IN_APP: true },
+    },
+  },
+  focusDefaults: {
+    preset: 'CLASSIC',
+    focusMinutes: 25,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 15,
+    cyclesBeforeLongBreak: 4,
+    plannedCycles: 4,
+    autoStartBreaks: true,
+    autoStartFocus: false,
+  },
   monitoringDefaults: {
     components: [],
     handSource: 'WEBCAM',
@@ -142,4 +192,4 @@ export const DEFAULT_PREFERENCES = {
     preferredBlockMinutes: 50,
     minGapMinutes: 10,
   },
-} as const;
+} satisfies Omit<UserPreferences, 'monitoringConsentAt' | 'screenConsentAt'>;

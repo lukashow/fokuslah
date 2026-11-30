@@ -1,0 +1,37 @@
+import { TERMS_VERSION } from '@fokuslah/shared';
+import { describe, expect, it } from 'vitest';
+import { LoginSchema } from './login.schema';
+import { RegisterSchema } from './register.schema';
+
+const validRegistration = {
+  email: ' Student@Example.com ',
+  displayName: 'A Student',
+  password: 'focus1234',
+  acceptTerms: true,
+  termsVersion: TERMS_VERSION,
+};
+
+describe('RegisterSchema', () => {
+  it('normalizes the email and accepts the current terms version', () => {
+    expect(RegisterSchema.parse(validRegistration).email).toBe('student@example.com');
+  });
+
+  it('rejects an outdated terms version', () => {
+    expect(() =>
+      RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' }),
+    ).toThrow();
+  });
+
+  it('requires accepting the terms', () => {
+    expect(() => RegisterSchema.parse({ ...validRegistration, acceptTerms: false })).toThrow();
+  });
+});
+
+describe('LoginSchema', () => {
+  it('does not apply the registration password policy to logins', () => {
+    expect(LoginSchema.parse({ email: 'user@example.com', password: 'x' })).toEqual({
+      email: 'user@example.com',
+      password: 'x',
+    });
+  });
+});
