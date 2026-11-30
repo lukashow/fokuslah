@@ -34,12 +34,20 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./lib/utils": {
-      "types": "./dist/lib/utils.d.ts",
-      "default": "./dist/lib/utils.js"
-    },
     "./styles/theme.css": "./src/styles/theme.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./hooks/*": {
+      "types": "./dist/hooks/*.d.ts",
+      "default": "./dist/hooks/*.js"
+    },
+    "./lib/*": {
+      "types": "./dist/lib/*.d.ts",
+      "default": "./dist/lib/*.js"
+    }
   },
   "sideEffects": [
     "**/*.css"
