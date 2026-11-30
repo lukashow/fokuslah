@@ -5,7 +5,7 @@ description: Use to implement a Fokuslah! roadmap work package (e.g. M2-03) or a
 
 # Implement a work package
 
-**Slash:** `/fokuslah-implement-wp <WP-id>` — the text after the command is the work package or feature to implement. With no id, use the lowest-numbered WP that is not Done in docs/PROJECT_STATE.md. `/fokuslah-implement` is the same procedure with that default resolution built in.
+**Slash:** `/fokuslah-implement-wp <WP-id>` — the text after the command is the work package or feature to implement. With no id, use the first eligible WP in roadmap delivery order that is not Done in docs/PROJECT_STATE.md. `/fokuslah-implement` is the same procedure with that default resolution built in.
 
 Follow AGENTS.md §7 (workflow), §9 (small commits), §11 (Definition of Done). This skill makes those steps concrete.
 

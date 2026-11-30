@@ -11,7 +11,7 @@
 
 1. **Read before you write.** Read `docs/PROJECT_STATE.md`, the relevant feature spec, and the rules it references before changing code. Never invent requirements, rules, or APIs.
 2. **Docs beat code.** The current code is an unverified scaffold. Specs in `docs/` are authoritative; code that disagrees with them is wrong (report it, don't copy it).
-3. **Stay in phase.** Implement only the work package (WP) you were given, or the next incomplete one in `docs/ROADMAP.md`. Never build features of a later phase early.
+3. **Stay in phase.** Implement only the work package (WP) you were given, or the first eligible incomplete one in the delivery order in `docs/ROADMAP.md`. Never build features of a later phase early.
 4. **One source of truth.** Shapes live in `@fokuslah/schemas` (Zod), enums/limits/error codes in `@fokuslah/shared`, tables in `@fokuslah/db`, business rules in `docs/business/feature-rules.md`. Never duplicate them.
 5. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
 6. **Authorization on the server, scoped by owner.** Every query on user data filters by `userId` in the repository; other users' resources return 404.
@@ -27,7 +27,7 @@
 
 ## 1. Project Snapshot
 
-Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on *real* productive time, website/app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
+Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on *real* productive time, website blocking (P1), Android app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
 
 - Current phase / milestone / WP status: [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md)
 - Delivery order: [`docs/ROADMAP.md`](docs/ROADMAP.md)
@@ -69,7 +69,7 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 | Analytics / dashboard | `features/analytics.md`, `feature-rules.md` §2 & §6 |
 | Notifications | `features/notifications.md`, `business/notifications.md`, ADR 0016 |
 | Pairing / devices | `features/device-pairing.md`, `feature-rules.md` §9 |
-| Enforcement (P2) | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md` |
+| Enforcement (web P1, Android P2) | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md` |
 | Social (P4) | `features/social.md`, `feature-rules.md` §11, ADR 0015 |
 | Android | `features/android-app.md`, `architecture/android.md`, ADR 0013 |
 | Admin | `features/admin.md` |
@@ -89,7 +89,7 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 |---|---|---|
 | `apps/web` | `@fokuslah/web` | Next.js 16 app + PWA; session host (timer, MediaPipe monitoring, screen capture); phone camera companion page |
 | `apps/api` | `@fokuslah/api` | NestJS API: all business logic, REST, Socket.IO, BullMQ jobs, AI, file storage |
-| `apps/extension` | `@fokuslah/extension` | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P2) |
+| `apps/extension` | `@fokuslah/extension` | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P1) |
 | `apps/android` | Gradle `:app` | Kotlin/Compose app: P2 companion, P5 full app |
 | `packages/shared` | `@fokuslah/shared` | Enum tuples, limits, error codes, routes, feature flags, icon names, **pure domain functions** (`src/domain/`) — no framework imports |
 | `packages/schemas` | `@fokuslah/schemas` | Every Zod schema (requests, responses, realtime payloads, JSON columns) |
