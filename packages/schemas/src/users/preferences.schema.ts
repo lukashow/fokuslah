@@ -11,9 +11,7 @@ import {
   PLAN_MAX_DAILY_MINUTES_MIN,
   PLAN_PREFERRED_BLOCK_MINUTES_MAX,
   PLAN_PREFERRED_BLOCK_MINUTES_MIN,
-  SCREEN_CHECK_INTERVAL_DEFAULT,
-  SCREEN_CHECK_INTERVAL_MAX,
-  SCREEN_CHECK_INTERVAL_MIN,
+  SCREEN_HEARTBEAT_SECONDS,
   VIOLATION_GRACE_DEFAULT,
   VIOLATION_GRACE_MAX,
   VIOLATION_GRACE_MIN,
@@ -47,11 +45,7 @@ export const MonitoringDefaultsSchema = z.object({
   violationGraceSeconds: z.number().int().min(VIOLATION_GRACE_MIN).max(VIOLATION_GRACE_MAX),
   autoPauseOnViolation: z.boolean(),
   handIdleThresholdSeconds: z.number().int().min(HAND_IDLE_MIN).max(HAND_IDLE_MAX),
-  screenCheckIntervalSeconds: z
-    .number()
-    .int()
-    .min(SCREEN_CHECK_INTERVAL_MIN)
-    .max(SCREEN_CHECK_INTERVAL_MAX),
+  screenHeartbeatSeconds: z.number().int().positive().max(SCREEN_HEARTBEAT_SECONDS),
   alertTypes: z.array(z.enum(ALERT_TYPES)),
 });
 
@@ -100,6 +94,8 @@ export const UserPreferencesSchema = z.object({
   ambience: AmbienceSettingsSchema,
   monitoringConsentAt: isoDateTime().nullable(),
   screenConsentAt: isoDateTime().nullable(),
+  browserEnrichmentConsentAt: isoDateTime().nullable(),
+  browserNudgesEnabled: z.boolean(),
   leaderboardOptIn: z.boolean(),
   publicDisplayName: z.string().min(3).max(24).nullable(),
   shareFocusStatusInRooms: z.boolean(),
@@ -119,6 +115,7 @@ export const UpdateUserPreferencesSchema = z.object({
   monitoringDefaults: MonitoringDefaultsSchema.partial().optional(),
   hydration: HydrationSettingsSchema.partial().optional(),
   ambience: AmbienceSettingsSchema.partial().optional(),
+  browserNudgesEnabled: z.boolean().optional(),
   leaderboardOptIn: z.boolean().optional(),
   publicDisplayName: z.string().min(3).max(24).nullable().optional(),
   shareFocusStatusInRooms: z.boolean().optional(),
@@ -168,7 +165,7 @@ export const DEFAULT_PREFERENCES = {
     violationGraceSeconds: VIOLATION_GRACE_DEFAULT,
     autoPauseOnViolation: true,
     handIdleThresholdSeconds: HAND_IDLE_DEFAULT,
-    screenCheckIntervalSeconds: SCREEN_CHECK_INTERVAL_DEFAULT,
+    screenHeartbeatSeconds: SCREEN_HEARTBEAT_SECONDS,
     alertTypes: ['SOUND', 'OVERLAY'],
   },
   hydration: {
@@ -184,6 +181,7 @@ export const DEFAULT_PREFERENCES = {
     backgroundAssetId: null,
     backgroundYoutubeUrl: null,
   },
+  browserNudgesEnabled: false,
   leaderboardOptIn: false,
   publicDisplayName: null,
   shareFocusStatusInRooms: false,
@@ -192,4 +190,7 @@ export const DEFAULT_PREFERENCES = {
     preferredBlockMinutes: 50,
     minGapMinutes: 10,
   },
-} satisfies Omit<UserPreferences, 'monitoringConsentAt' | 'screenConsentAt'>;
+} satisfies Omit<
+  UserPreferences,
+  'monitoringConsentAt' | 'screenConsentAt' | 'browserEnrichmentConsentAt'
+>;
