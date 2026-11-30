@@ -15,3 +15,5 @@ Screen content monitoring (Phase 1) and the AI study coach (Phase 3) need LLM ca
 ## Alternatives Considered
 - **Single provider SDK:** Simpler but locks the project to one vendor.
 - **Local OCR + keyword matching:** Better privacy but low accuracy for relevance judgments.
+
+> Superseded by [ADR 0020](./0020-browser-signal-delivery.md) **only for the timing of browser tab signals**. All other decisions remain in force.
