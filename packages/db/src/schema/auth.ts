@@ -1,7 +1,18 @@
-import { index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import {
+  check,
+  foreignKey,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { authClientTypeEnum, userActionTokenPurposeEnum } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
 import { users } from './users';
+import { focusSessions } from './session-links';
 
 export const authSessions = pgTable(
   'auth_sessions',
@@ -11,6 +22,7 @@ export const authSessions = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     clientType: authClientTypeEnum().notNull(),
+    focusSessionId: uuid(),
     deviceLabel: text(),
     familyId: uuid().notNull(),
     refreshTokenHash: text().notNull(),
@@ -27,6 +39,16 @@ export const authSessions = pgTable(
     uniqueIndex('auth_sessions_refresh_token_hash_uq').on(table.refreshTokenHash),
     index('auth_sessions_user_id_idx').on(table.userId),
     index('auth_sessions_family_id_idx').on(table.familyId),
+    index('auth_sessions_focus_session_owner_idx').on(table.focusSessionId, table.userId),
+    foreignKey({
+      name: 'auth_sessions_focus_session_owner_fk',
+      columns: [table.focusSessionId, table.userId],
+      foreignColumns: [focusSessions.id, focusSessions.userId],
+    }).onDelete('cascade'),
+    check(
+      'auth_sessions_companion_scope_chk',
+      sql`${table.focusSessionId} IS NULL OR ${table.clientType} = 'CAMERA_COMPANION'`,
+    ),
   ],
 );
 
@@ -65,3 +87,21 @@ export const userActionTokens = pgTable(
     index('user_action_tokens_user_id_purpose_idx').on(table.userId, table.purpose),
   ],
 );
+
+export const authSessionsRelations = relations(authSessions, ({ one, many }) => ({
+  user: one(users, { fields: [authSessions.userId], references: [users.id] }),
+  focusSession: one(focusSessions, {
+    fields: [authSessions.focusSessionId, authSessions.userId],
+    references: [focusSessions.id, focusSessions.userId],
+  }),
+  rotations: many(authSessionRotations),
+}));
+export const authSessionRotationsRelations = relations(authSessionRotations, ({ one }) => ({
+  authSession: one(authSessions, {
+    fields: [authSessionRotations.authSessionId],
+    references: [authSessions.id],
+  }),
+}));
+export const userActionTokensRelations = relations(userActionTokens, ({ one }) => ({
+  user: one(users, { fields: [userActionTokens.userId], references: [users.id] }),
+}));

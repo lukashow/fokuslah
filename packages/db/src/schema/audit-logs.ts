@@ -1,3 +1,5 @@
+import type { AuditDetails } from '@fokuslah/schemas';
+import { relations } from 'drizzle-orm';
 import { index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id } from './_columns';
 import { users } from './users';
@@ -11,7 +13,7 @@ export const auditLogs = pgTable(
     action: text().notNull(),
     entity: text().notNull(),
     entityId: uuid(),
-    details: jsonb(),
+    details: jsonb().$type<AuditDetails>(),
     ipHash: text(),
     createdAt: createdAt(),
   },
@@ -22,4 +24,7 @@ export const auditLogs = pgTable(
 );
 
 export type AuditLog = typeof auditLogs.$inferSelect;
+export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
+  user: one(users, { fields: [auditLogs.userId], references: [users.id] }),
+}));
 export type NewAuditLog = typeof auditLogs.$inferInsert;

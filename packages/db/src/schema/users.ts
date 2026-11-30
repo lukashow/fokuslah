@@ -1,7 +1,10 @@
 import type { UserPreferences } from '@fokuslah/schemas';
-import { sql } from 'drizzle-orm';
+import { GOAL_TARGET_MINUTE_BOUNDS as bounds } from '@fokuslah/shared';
+import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
+  type AnyPgColumn,
   date,
   index,
   integer,
@@ -22,6 +25,14 @@ import {
   weekdayEnum,
 } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
+
+const validGoal = (period: AnyPgColumn, target: AnyPgColumn) =>
+  sql`
+  CASE ${period}
+    WHEN 'DAILY' THEN ${target} BETWEEN ${bounds.DAILY.min} AND ${bounds.DAILY.max}
+    WHEN 'WEEKLY' THEN ${target} BETWEEN ${bounds.WEEKLY.min} AND ${bounds.WEEKLY.max}
+    WHEN 'MONTHLY' THEN ${target} BETWEEN ${bounds.MONTHLY.min} AND ${bounds.MONTHLY.max}
+    ELSE false END`.inlineParams();
 
 export const users = pgTable(
   'users',
@@ -65,6 +76,11 @@ export const userPreferences = pgTable(
     ambience: jsonb().$type<UserPreferences['ambience']>().notNull(),
     monitoringConsentAt: timestamp({ withTimezone: true }),
     screenConsentAt: timestamp({ withTimezone: true }),
+    monitoringConsentVersion: text(),
+    screenConsentVersion: text(),
+    browserEnrichmentConsentAt: timestamp({ withTimezone: true }),
+    browserEnrichmentConsentVersion: text(),
+    browserNudgesEnabled: boolean().notNull().default(false),
     leaderboardOptIn: boolean().notNull().default(false),
     publicDisplayName: text(),
     shareFocusStatusInRooms: boolean().notNull().default(false),
@@ -93,6 +109,7 @@ export const productivityGoals = pgTable(
   },
   (table) => [
     uniqueIndex('productivity_goals_user_id_period_uq').on(table.userId, table.period),
+    check('productivity_goals_target_minutes_chk', validGoal(table.period, table.targetMinutes)),
     index('productivity_goals_user_id_idx').on(table.userId),
   ],
 );
@@ -117,5 +134,16 @@ export const goalAchievements = pgTable(
       table.periodStart,
     ),
     index('goal_achievements_user_id_idx').on(table.userId),
+    check('goal_achievements_target_minutes_chk', validGoal(table.period, table.targetMinutes)),
   ],
 );
+
+export const userPreferencesRelations = relations(userPreferences, ({ one }) => ({
+  user: one(users, { fields: [userPreferences.userId], references: [users.id] }),
+}));
+export const productivityGoalsRelations = relations(productivityGoals, ({ one }) => ({
+  user: one(users, { fields: [productivityGoals.userId], references: [users.id] }),
+}));
+export const goalAchievementsRelations = relations(goalAchievements, ({ one }) => ({
+  user: one(users, { fields: [goalAchievements.userId], references: [users.id] }),
+}));
