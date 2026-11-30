@@ -6,7 +6,7 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b px-6 py-4">
         <div className="flex items-center space-x-2 text-xl font-bold text-primary">
-          <Icon name="target-arrow" className="size-7" label="Fokuslah!" />
+          <Icon name="target-arrow" className="size-7" />
           <span>Fokuslah!</span>
         </div>
         <nav className="flex space-x-2">
