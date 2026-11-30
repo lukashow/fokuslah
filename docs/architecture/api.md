@@ -144,7 +144,7 @@ Jobs are idempotent and use the injected `Clock`. Workers run in the API process
 
 ## 8. File Uploads
 
-`multipart/form-data` via `@nestjs/platform-express` (Multer) with **memory storage only**; per-route size limits (`screen-checks` 400 KB, documents 10 MB). Content type is sniffed (`file-type` package) — never trust the extension or client MIME.
+`multipart/form-data` via `@nestjs/platform-express` (Multer) with **memory storage only**; per-route size limits (`screen-checks` 400 KB, documents 10 MB). For screen checks only, `tabContext` is an optional bounded request-only field: enforce BR-SCR-13/14 before prompt assembly. Omit unverified context; reject malformed fields without echoing values. Never store context or include it in result/history, job payloads or diagnostics. Content type is sniffed (`file-type` package) — never trust the extension or client MIME.
 
 ## 9. OpenAPI & SDK Generation Pipeline
 

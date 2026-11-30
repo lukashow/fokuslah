@@ -13,6 +13,7 @@ apps/extension/
 ├── wxt.config.ts                 # srcDir: 'src', manifest(), per-browser overrides, permissions
 ├── src/
 │   ├── entrypoints/
+│   │   ├── nudge.content.ts      # opt-in top-frame presentation only; no scraping or tokens
 │   │   ├── background.ts         # service worker (Chrome) / event page (Firefox)
 │   │   ├── popup/                # index.html + main.tsx + App.tsx
 │   │   ├── options/              # index.html + main.tsx (login state, permissions status, link to web settings)
@@ -32,7 +33,7 @@ apps/extension/
 └── tests/                        # Vitest unit tests; e2e Playwright in apps/extension/tests/e2e
 ```
 
-No content scripts (minimize permissions). The scaffold `src/content`, `manifest.json`, and tsc build are removed.
+Only the restricted WXT entrypoint for FR-ENF-13 is permitted. Gate eligibility before injection, not merely before rendering. Verify top frame, active tab, current binding, consent/preference and granted permissions; isolate fixed UI from page markup. Remove listeners and banner on navigation, revoke, disconnect or completion. The scaffold `src/content`, `manifest.json`, and tsc build are removed.
 
 ## 3. Manifest & Permissions
 
@@ -52,7 +53,7 @@ No `notifications`, `cookies`, `history`, `webRequest` permissions.
 2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → cache for popup; `notification:created` → badge count.
 3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a SCREEN session is bound or a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect, revalidate readiness for any bound SCREEN session without resuming its timer, and fetch blocking state via `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
 4. DNR rules persist across worker restarts (dynamic rules); state copy stored in `storage.local` to recompute after restarts.
-5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Never send tab evidence solely because local blocking is enabled.
+5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Filter sensitive/private or unknown eligibility before extracting or emitting a domain. Never send tab evidence solely because local blocking is enabled.
 
 The authenticated installation advertises permission, ownership and rule readiness separately from the latest enforcement acknowledgment. The server binds readiness to the current host and processes last-socket loss per BR-SCR-11; another installation or stale acknowledgment cannot clear the pause.
 
@@ -64,7 +65,7 @@ Logged out: login form + link to register on web. Logged in: session status (pha
 
 - Tokens never leave background/popup/options; the blocked page receives only the domain via query string and reads display data via runtime messages.
 - All runtime messages validated with Zod (`shared/messages.ts`); messages from other extensions/pages are ignored (`sender.id === browser.runtime.id`).
-- Only the domain (never full URL, path, title) is sent to the server.
+- The normal tab event is domain-only. Report excluded/unknown eligibility transiently to the bound host without page identity, even with enrichment off. Never infer safe from missing private-window access. Build any enriched reply on demand in the privileged background using BR-SCR-13; no title/body/URL scraping in nudge scripts. Match tab generation and captured surface or omit context, including stale SPA navigation. Use audited title templates and finite length bounds (80 characters after redaction is an evaluation candidate, not a substitute for redaction). No collection on cache hits; no extension storage for context.
 
 ## 7. Configuration
 

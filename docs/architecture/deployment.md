@@ -90,3 +90,7 @@ Before v1, CI builds both extension packages and runs Chromium blocking and join
 - Backups: nightly cron on the VPS: `pg_dump` (custom format) + tar of `fokuslah_data` volume → encrypted off-site copy; keep 14 daily, 8 weekly. Restore procedure documented and tested quarterly.
 - Migrations run automatically via `migrate` service on deploy; destructive migrations require a manual maintenance window.
 - Rollback: redeploy previous image tag (migrations must be backward compatible for one release — expand/contract).
+
+### Release gate: screen-change worker and enrichment
+
+When the runtime is separately approved, serve pinned worker/loader, model, processor/config, ONNX shards and WASM exclusively from the app origin, with local models enabled and `allowRemoteModels = false` or equivalent. Verify checksums, redistribution rights, CSP, clean-profile cold/warm and absent-asset behavior without a hub/CDN request. Only static assets are cacheable; do not cache user observations. Verify the configured provider's retention terms/settings before enabling enrichment and review browser permission disclosures on both stores.
