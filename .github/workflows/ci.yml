@@ -1,24 +1,25 @@
-name: CI Pipeline
+name: Code quality
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+  push:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
 
 jobs:
-  lint-and-typecheck:
-    name: Lint & Typecheck
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          version: 11.22.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
       - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm format:check
+      - run: pnpm i18n:check
+      - run: pnpm docs:check
+      - run: pnpm generate:check
