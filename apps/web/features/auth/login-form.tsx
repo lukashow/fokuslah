@@ -8,8 +8,8 @@ export function LoginForm() {
     resolver: zodResolver(LoginSchema),
   });
 
-  const onSubmit = (data: LoginInput) => {
-    console.log('Login attempt', data);
+  const onSubmit = (_data: LoginInput) => {
+    // Wired to the auth API in M1-01.
   };
 
   return (

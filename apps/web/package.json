@@ -16,7 +16,6 @@
     "@fokuslah/shared": "workspace:*",
     "@fokuslah/ui": "workspace:*",
     "@hookform/resolvers": "^3.10.0",
-    "@iconify/react": "^5.2.0",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
