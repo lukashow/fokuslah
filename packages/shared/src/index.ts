@@ -1,6 +1,7 @@
 export * from './constants/error-codes';
 export * from './constants/feature-flags';
 export * from './constants/icons';
+export * from './constants/legal';
 export * from './constants/limits';
 export * from './constants/notification-types';
 export * from './constants/routes';

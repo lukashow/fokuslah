@@ -1,3 +1,4 @@
+export * from './email.schema';
 export * from './error-response.schema';
 export * from './id-param.schema';
 export * from './iso-datetime';

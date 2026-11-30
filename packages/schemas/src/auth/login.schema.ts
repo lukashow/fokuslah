@@ -1,8 +1,11 @@
 import { z } from 'zod';
+import { EmailSchema } from '../common/email.schema';
+import { PasswordSchema } from '../common/password.schema';
 
+/** `POST /auth/login` (FR-AUTH-06). */
 export const LoginSchema = z.object({
-  email: z.string().email({ message: 'Invalid email address' }),
-  password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
+  email: EmailSchema,
+  password: PasswordSchema,
 });
 
 export type LoginInput = z.infer<typeof LoginSchema>;

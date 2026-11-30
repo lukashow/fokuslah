@@ -8,20 +8,20 @@ export class AuthService {
 
   async login(input: LoginInput) {
     // Demo implementation
-    const payload = { sub: 'usr_123', email: input.email, role: 'MEMBER' };
+    const payload = { sub: 'usr_123', email: input.email, role: 'USER' };
     return {
       accessToken: this.jwtService.sign(payload),
       refreshToken: 'mock_refresh_token',
-      user: { id: 'usr_123', email: input.email, name: 'Fokus User' },
+      user: { id: 'usr_123', email: input.email, displayName: 'Fokus User' },
     };
   }
 
   async register(input: RegisterInput) {
-    const payload = { sub: 'usr_123', email: input.email, role: 'MEMBER' };
+    const payload = { sub: 'usr_123', email: input.email, role: 'USER' };
     return {
       accessToken: this.jwtService.sign(payload),
       refreshToken: 'mock_refresh_token',
-      user: { id: 'usr_123', email: input.email, name: input.name },
+      user: { id: 'usr_123', email: input.email, displayName: input.displayName },
     };
   }
 }
