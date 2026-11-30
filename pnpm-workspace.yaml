@@ -3,6 +3,9 @@ packages:
   - 'packages/*'
   - 'packages/config/*'
   - 'packages/sdk/*'
+# pnpm 11 enforces a default release-age cooldown. These exact versions are
+# required by M0-02 (Tabler icon set, zod 4 form resolver) and were published
+# inside the cooldown window, so they are explicitly exempted.
 minimumReleaseAgeExclude:
   - '@iconify-json/tabler@1.2.48'
   - '@hookform/resolvers@7.0.10'
