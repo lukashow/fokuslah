@@ -32,10 +32,11 @@
 | Condition | — | A signal state that indicates possible distraction (e.g. face absent). A condition becomes a violation only after the grace period. |
 | Grace Period | `violationGraceSeconds` | Seconds a condition must persist before it counts as a violation. Default 10, range 5–60. |
 | Attention Violation | `DistractionKind.VIOLATION` | A recorded interval during which the user was considered distracted. Has a `source`, `startedAt` (condition onset) and `endedAt`. |
-| Intercept | `DistractionKind.INTERCEPT` | A zero-duration record that a blocked website or app was opened (Phase 2). Never counts toward violation time. |
+| Intercept | `DistractionKind.INTERCEPT` | A zero-duration record that a blocked website (P1) or app (P2) was opened. Never counts toward violation time. |
 | Distraction Source | `DistractionSource` | Why a violation/intercept happened: `FACE_ABSENT`, `HEAD_OUT_OF_RANGE`, `GAZE_OUT_OF_RANGE`, `HAND_IDLE`, `PHONE_IN_HAND`, `SCREEN_IRRELEVANT`, `DISTRACTING_SITE`, `MOBILE_DISCONNECTED`, `BLOCKED_SITE`, `BLOCKED_APP`. |
 | Distraction Event | `DistractionEvent` | The persisted record of a violation or intercept. |
 | Recovery | `recoveredAt` | The end of a violation caused by the condition clearing or the user acknowledging the reminder (as opposed to ending because the session paused/ended). |
+| Extension disconnect pause | `EXTENSION_DISCONNECTED` | A system pause on loss of the required browser installation, not a distraction. |
 | Auto-Pause | `RunState.AUTO_PAUSED` | Timer pause triggered by a confirmed violation when the user enabled `autoPauseOnViolation`. |
 | Calibration Profile | `CalibrationProfile` | Saved, user-named set of calibration data (head bounds, gaze bounds, hand-activity samples) for one device/environment. Contains numbers only, never images. |
 | Calibration Benchmark | — | A short live test (≈15 s of normal work) that checks whether a calibration profile is still accurate. |
@@ -94,7 +95,7 @@ All metrics are defined precisely in [`feature-rules.md` §2](./feature-rules.md
 | Ambience | — | Background music and visual background shown during sessions. |
 | Media Asset | `MediaAsset` | Catalog entry for built-in music, background image, background video, or a YouTube background. |
 
-## 5. Devices & Enforcement (Phase 2)
+## 5. Devices & Enforcement (browser P1, Android P2)
 
 | Term | Identifier | Definition |
 |---|---|---|

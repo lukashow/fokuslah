@@ -65,7 +65,7 @@ Stored as JSON at `packages/shared/src/domain/__fixtures__/productivity-vectors.
 
 ### 3.1 State
 
-`status ∈ {ACTIVE, COMPLETED, ABORTED}`; while `ACTIVE`: `currentPhase ∈ {FOCUS, SHORT_BREAK, LONG_BREAK}`, `runState ∈ {RUNNING, PAUSED, AUTO_PAUSED}`, `pauseReason ∈ {USER, PHASE_BOUNDARY, HOST_LOST}` when `PAUSED`.
+`status ∈ {ACTIVE, COMPLETED, ABORTED}`; while `ACTIVE`: `currentPhase ∈ {FOCUS, SHORT_BREAK, LONG_BREAK}`, `runState ∈ {RUNNING, PAUSED, AUTO_PAUSED}`, `pauseReason ∈ {USER, PHASE_BOUNDARY, HOST_LOST, EXTENSION_DISCONNECTED}` when `PAUSED`.
 
 Remaining time of current phase (all clients compute identically):
 
@@ -78,9 +78,9 @@ remaining = max(0, phasePlannedSeconds - elapsed)
 
 | ID | Command | Allowed when | Effect | Events |
 |---|---|---|---|---|
-| BR-SES-01 | `start` | User has no `ACTIVE` session; email verified; consents present for selected components; task selection valid (BR-SES-18) | Create session: `FOCUS`, cycle 1, `RUNNING` | `STARTED` (payload includes `taskIds`, `currentTaskId`), `PHASE_STARTED` |
+| BR-SES-01 | `start` | User has no `ACTIVE` session; email verified; consents present for selected components; task selection valid (BR-SES-18); SCREEN requires BR-SCR-10 | Create session: `FOCUS`, cycle 1, `RUNNING` | `STARTED` (payload includes `taskIds`, `currentTaskId`), `PHASE_STARTED` |
 | BR-SES-02 | `pause` | `RUNNING` or `AUTO_PAUSED` (any phase) | `PAUSED/USER`; closes open violations with `SESSION_PAUSED` | `PAUSED` |
-| BR-SES-03 | `resume` | `PAUSED` | `RUNNING`. If `pauseReason = PHASE_BOUNDARY`, the pending phase starts now. | `RESUMED` (+`PHASE_STARTED`) |
+| BR-SES-03 | `resume` | `PAUSED`; SCREEN readiness per BR-SCR-11 | `RUNNING`. If `pauseReason = PHASE_BOUNDARY`, the pending phase starts now. | `RESUMED` (+`PHASE_STARTED`) |
 | BR-SES-04 | `auto-pause` | `FOCUS` + `RUNNING` + `autoPauseOnViolation` + an open violation id supplied | `AUTO_PAUSED` | `AUTO_PAUSED` |
 | BR-SES-05 | `auto-resume` | `AUTO_PAUSED` and no open violations | `RUNNING` | `AUTO_RESUMED` |
 | BR-SES-06 | `extend {minutes}` | `FOCUS` phase (any run state); `minutes ∈ {5,10,15}`; total extension of this phase ≤ 60 | `phasePlannedSeconds += minutes×60` | `PHASE_EXTENDED` |
@@ -159,7 +159,7 @@ Presets: `CLASSIC` = 25/5/15, long every 4; `EXTENDED` = 50/10/30, long every 2.
 | BR-MON-10 | **PHONE_IN_HAND:** `HAND` enabled; a phone object detected with score ≥ 0.5 or hand classifier returns `PHONE`. |
 | BR-MON-11 | **HAND_IDLE:** `HAND` enabled; classifier returns `IDLE` (or no hands) continuously for `handIdleThresholdSeconds` (default 120; this threshold replaces the grace period). Suppressed while `GAZE` is enabled and gaze is in range (reading is legitimate work). |
 | BR-MON-12 | **MOBILE_DISCONNECTED (P2):** `MOBILE_PRESENCE` enabled; the paired Android device has not been present or has not acknowledged an active lockdown for 60 s (threshold replaces grace). |
-| BR-MON-13 | **DISTRACTING_SITE (P2):** the extension reports an active-tab domain matching a `DistractionTarget` of type `DOMAIN`; normal grace applies; ends when the active tab domain no longer matches. |
+| BR-MON-13 | **DISTRACTING_SITE (P1):** during a consented SCREEN focus interval the bound extension reports an active-tab domain matching a `DistractionTarget` of type `DOMAIN`; normal grace applies; ends when the active tab domain no longer matches. |
 | BR-MON-14 | Monitoring components require prior consent: `monitoringConsentAt` for FACE/GAZE/HAND, `screenConsentAt` for SCREEN. `start` without consent → `422 MONITORING_CONSENT_REQUIRED`. |
 | BR-MON-15 | Webcam-based FACE/GAZE/HAND require a `calibrationProfileId` whose `algorithmVersion` equals the current engine version; otherwise `422 CALIBRATION_REQUIRED`. Phone-camera HAND uses a profile's `handSamples` captured on the phone, or default thresholds if absent. |
 | BR-MON-16 | A calibration profile is considered **stale** if the camera label differs from `deviceLabel` or `lastValidatedAt` is older than 14 days; the client then runs a benchmark (BR-MON-17) before starting. |
@@ -179,7 +179,9 @@ Presets: `CLASSIC` = 25/5/15, long every 4; `EXTENDED` = 50/10/30, long every 2.
 | BR-SCR-06 | After 3 consecutive failed checks (network/provider error), the screen monitor enters `DEGRADED` and produces no violations until a check succeeds. |
 | BR-SCR-07 | When the daily `SCREEN_CHECK` quota is exhausted, the API returns `429 AI_QUOTA_EXCEEDED`; the client stops screen checks for the rest of the local day and notifies the user once. |
 | BR-SCR-08 | The classification prompt includes the user's `DistractionTarget` list, the session's `intendedActivity`, and the selected tasks (title, large task title, up to 10 topics; current task marked). Content relevant to **any** selected task is `RELEVANT` (BR-SES-24). The prompt never includes the user's email, name, task notes, document text, or other sessions. |
-| BR-SCR-09 | (P2) When the extension reports the active tab domain and it is in the web allowlist and unchanged since the last `RELEVANT` result, the client MAY skip the screen check (quota saving). |
+| BR-SCR-09 | When the extension reports the active tab domain and it is in the web allowlist and unchanged since the last `RELEVANT` result, the client MAY skip the screen check (quota saving). |
+| BR-SCR-10 | Only desktop sessions selecting SCREEN require a ready extension bound to the host browser installation. Before opening the picker, uploading or creating a session, check presence, permission, exclusive use and absence of a rules error. Offer retry or explicit deselection. Verify authenticated installation readiness server-side at start. |
+| BR-SCR-11 | On server-confirmed loss of the last authenticated socket of the bound installation in an active SCREEN session, pause once at detection time. From RUNNING (including breaks) or AUTO_PAUSED enter PAUSED/EXTENSION_DISCONNECTED; preserve an existing PAUSED reason. Freeze remaining time, close genuine open violations with SESSION_PAUSED, suspend checks/uploads, discard stale tab evidence and ignore late results. The gap earns no focus or productive time; loss creates no violation, intercept or recovery. No user-pause unlock. Reconnect alone never restarts the timer. Reject transitions that restart it without fresh host-bound readiness; explicit Resume requires consent and a live share (reacquire if needed). End remains available. Native share loss alone follows the screen feature's resume-sharing flow. |
 
 ---
 
@@ -192,7 +194,7 @@ Presets: `CLASSIC` = 25/5/15, long every 4; `EXTENDED` = 50/10/30, long every 2.
 | BR-GOAL-03 | **On track:** DAILY → `progress / target ≥` fraction of the local window 08:00–22:00 already elapsed (0 before 08:00, 1 after 22:00). WEEKLY/MONTHLY → `progress / target ≥ elapsedDays / totalDays` (today counts as elapsed). |
 | BR-GOAL-04 | Progress is re-evaluated at every session end and every focus-phase end. When progress first reaches the target for a period, create a `GoalAchievement` (unique) and a `GOAL_ACHIEVED` notification. |
 | BR-GOAL-05 | Changing a target takes effect immediately for the current period. If the new target is already met, the achievement is created immediately. Achievements are never revoked. |
-| BR-GOAL-06 | Deleting a goal is allowed; Daily Accountability (P2) is automatically disabled when the DAILY goal is deleted. |
+| BR-GOAL-06 | Deleting a goal is allowed; Daily Accountability (web P1, Android P2) is automatically disabled when the DAILY goal is deleted. |
 
 ---
 
@@ -250,7 +252,7 @@ All scheduling logic is deterministic and implemented as pure functions in `apps
 
 ---
 
-## 8. Enforcement (BR-ENF, Phase 2)
+## 8. Enforcement (BR-ENF, browser P1 / Android P2)
 
 | ID | Rule |
 |---|---|

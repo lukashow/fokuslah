@@ -59,7 +59,7 @@ Legend: ✅ allowed · 🔒 owner only · ❌ denied · 🅰 admin only
 | Create pairing codes | ❌ | 🔒 | 🔒 | ❌ |
 | Claim `CAMERA_COMPANION` code | ✅ | ✅ | ✅ | ❌ |
 | Claim `ANDROID_*` code | ❌ | 🔒 same user, ANDROID client | 🔒 | ❌ |
-| Devices, enforcement settings/rules (P2) | ❌ | 🔒 | 🔒 | ❌ |
+| Devices and enforcement settings/rules (web P1, Android P2) | ❌ | 🔒 | 🔒 | ❌ |
 | Large tasks, documents, AI jobs (P3) | ❌ | 🔒 | 🔒 | ❌ |
 | List public rooms, read leaderboards (P4) | ❌ | ✅ | ✅ | ❌ |
 | Join room | ❌ | ✅ (public, or private with valid code) | ✅ | ❌ |

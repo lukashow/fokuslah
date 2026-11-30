@@ -36,10 +36,10 @@ User ─1:1─ UserPreferences
  │ ├─1:N─ Notification
  │ ├─1:N─ PushSubscription
  │ ├─1:N─ PairingCode
- │ ├─1:N─ Device                                  (P2)
- │ ├─1:1─ EnforcementSettings                     (P2)
- │ ├─1:N─ WebAllowlistEntry / AndroidAppRule      (P2)
- │ ├─1:N─ EnforcementOverride                     (P2)
+ │ ├─1:N─ Device                                  (web P1 / Android P2)
+ │ ├─1:1─ EnforcementSettings                     (web P1 / Android P2)
+ │ ├─1:N─ WebAllowlistEntry / AndroidAppRule      (web P1 / Android P2)
+ │ ├─1:N─ EnforcementOverride                     (web P1 / Android P2)
  │ ├─1:N─ LargeTask ─1:N─ LargeTaskDocument ─1:1─ StoredObject  (P3)
  │ ├─1:N─ AiJob, AiUsage                          (P1 usage, P3 jobs)
  │ ├─1:N─ RoomParticipant ──N:1── StudyRoom       (P4)
@@ -133,7 +133,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | currentPhase | `SessionPhase` | Meaningful only while `ACTIVE`. |
 | currentCycle | int | 1-based index of current/last focus phase. |
 | runState | `RunState` | `RUNNING`, `PAUSED`, `AUTO_PAUSED`. |
-| pauseReason | `PauseReason`? | `USER`, `PHASE_BOUNDARY`, `HOST_LOST`. Set only when `PAUSED`. |
+| pauseReason | `PauseReason`? | `USER`, `PHASE_BOUNDARY`, `HOST_LOST`, `EXTENSION_DISCONNECTED`. Set only when `PAUSED`. |
 | phaseStartedAt | instant | Start of current phase. |
 | phasePlannedSeconds | int | Planned length of current phase including extensions. |
 | phaseElapsedSeconds | int | Seconds the current phase timer has counted (excludes paused time) as of `runStateChangedAt`. |
@@ -145,7 +145,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | abortReasonText | string? | ≤ 280 chars, optional user-provided. |
 | metrics | `SessionMetrics`? | Written at end (and recomputable): `totalSeconds`, `plannedFocusSeconds`, `focusSeconds`, `breakSeconds`, `pausedSeconds`, `violationSeconds`, `productiveSeconds`, `productivityPercent`, `violationCount`, `recoveryCount`, `interceptCount`, `timeToFirstViolationSeconds`, `perTask[]` (`{ taskId, focusSeconds, productiveSeconds }`, BR-PRD-11). |
 | localDate | localDate | Local date of `startedAt` in user timezone at start. Attribution date for goals/stats. |
-| hadOverride | boolean | True if an emergency unlock happened during the session (P2). |
+| hadOverride | boolean | True if an emergency unlock happened during the session (web P1 / Android P2). |
 
 Invariants: at most one `ACTIVE` session per user (DB partial unique index); `timerConfig` and `monitoringConfig` immutable; metrics only written by the server.
 
@@ -196,7 +196,7 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 | lastValidatedAt | instant? | Last successful benchmark. |
 
 ### 4.2 DistractionTarget (owned)
-`type` (`DOMAIN`, `APP_NAME`), `value` (normalized registrable domain like `youtube.com`, or app name ≤ 60 chars), `category`, `presetId?`, `blockInFocusMode` (default true, P2), `blockUntilDailyGoal` (default false, P2). Unique per (userId, type, value).
+`type` (`DOMAIN`, `APP_NAME`), `value` (normalized registrable domain like `youtube.com`, or app name ≤ 60 chars), `category`, `presetId?`, `blockInFocusMode` (default true, web P1), `blockUntilDailyGoal` (default false, web P1). Unique per (userId, type, value).
 
 ### 4.3 PairingCode (owned)
 `purpose` (`CAMERA_COMPANION`, `ANDROID_PAIRING`, `ANDROID_LOCKDOWN`), `codeHash`, `focusSessionId?` (required for `ANDROID_LOCKDOWN`; for `CAMERA_COMPANION` set to the active session if one exists, otherwise null and bound at next session start), `expiresAt` (created + 120 s), `consumedAt?`, `consumedByDeviceId?`.
@@ -274,7 +274,7 @@ Planned task blocks of the same user must not overlap each other.
 
 ---
 
-## 7. Devices & Enforcement (Phase 2)
+## 7. Devices & Enforcement (browser P1, Android P2)
 
 ### 7.1 Device (owned)
 `type` (`BROWSER_EXTENSION`, `ANDROID`), `platform` (`CHROME`, `FIREFOX`, `ANDROID`), `installationId` (client-generated UUID persisted on the device; unique per user), `name` (≤ 60), `appVersion`, `fcmToken?` (Android), `lastSeenAt`, `revokedAt?`, `authSessionId` (the auth session it uses), `capabilities[]` (`WEB_BLOCKING`, `APP_BLOCKING`, `NOTIFICATION_SUPPRESSION`).

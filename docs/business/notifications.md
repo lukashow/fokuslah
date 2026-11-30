@@ -29,7 +29,7 @@ Criticality: **C** = critical (cannot be disabled, bypasses DND and throttle), *
 | `AI_QUOTA_EXCEEDED` | P1 | N | IN_APP | BR-SCR-07, BR-AI-01 | `AI_QUOTA:{feature}:{localDate}` |
 | `DATA_EXPORT_READY` | P1 | N | IN_APP, EMAIL | Export job done | `EXPORT:{exportId}` |
 | `DEVICE_PAIRED` | P2 | N | IN_APP | BR-PAIR-04 | `DEVICE_PAIRED:{deviceId}` |
-| `LOCKDOWN_FAILED` | P2 | C | IN_APP | BR-ENF-10 | `LOCKDOWN_FAILED:{sessionId}:{deviceId}` |
+| `LOCKDOWN_FAILED` | P2 (Android only; never for browser loss) | C | IN_APP | BR-ENF-10 | `LOCKDOWN_FAILED:{sessionId}:{deviceId}` |
 | `TASK_BLOCK_STARTING` | P1 | N | WEB_PUSH, ANDROID_PUSH | 5 min before a `PLANNED` task block starts, if no session is active | `BLOCK_START:{taskBlockId}` |
 | `LARGE_TASK_ANALYZED` | P3 | N | IN_APP, WEB_PUSH, ANDROID_PUSH | Analysis job succeeded (review ready) | `AI_JOB:{jobId}` |
 | `LARGE_TASK_ANALYSIS_FAILED` | P3 | N | IN_APP | Analysis job failed | `AI_JOB:{jobId}` |
