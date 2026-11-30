@@ -11,7 +11,7 @@ apps/api/src/infrastructure/ai/
 ├── ai-sdk.provider.ts      # implementation with Vercel AI SDK (`ai`) + provider adapter from env
 ├── mock.provider.ts        # deterministic provider for tests/dev (AI_PROVIDER=mock)
 ├── prompts/
-│   ├── screen-relevance.v1.ts
+│   ├── screen-relevance.v2.ts
 │   └── large-task-analysis.v1.ts
 └── quota.service.ts        # BR-AI-01 (Redis counter + ai_usage upsert)
 apps/api/src/modules/ai/    # GET /ai/quota, GET /ai-jobs/:id (thin domain module)
@@ -38,12 +38,14 @@ All calls use `generateObject({ model, schema, system, messages, abortSignal, ma
 
 | Use | Input | Output schema | Model env |
 |---|---|---|---|
-| Screen relevance | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + 1 JPEG image | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }` | `AI_MODEL_SCREEN` |
+| Screen relevance | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + optional validated request-only tab context + 1 fresh JPEG image | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }` | `AI_MODEL_SCREEN` |
 | Large task analysis | Title, type, description, constraints, topics, today's date and user timezone (to resolve relative dates like "next Friday"), accepted items (on re-analysis), delimited document excerpts with document ids | `LargeTaskAnalysisSchema` `{ deadline: { found, at?, quote?, documentId?, confidence }, topics[], items: [{ title, description?, estimatedMinutes, priority, order }] }` (BR-PLN-01) | `AI_MODEL_PLANNING` |
 
 Deadline handling: the model returns an ISO date-time with offset; the server re-validates that `quote` is a verbatim substring of the provided description or document text (case-insensitive, whitespace-normalized). If the quote is not found, the deadline is treated as not found (anti-hallucination).
 
 `reasonCode` is an enum (`MATCHES_ACTIVITY`, `DISTRACTION_TARGET_VISIBLE`, `ENTERTAINMENT_CONTENT`, `SOCIAL_FEED`, `UNRELATED_DOCUMENT`, `BLANK_OR_LOCKED`, `AMBIGUOUS`); no free text is stored.
+
+The screen worker schedules checks; it has no provider credentials, quota authority or verdict output. For `screen-relevance.v2`, validate BR-SCR-13 consent, freshness, owner/binding, surface match and strict field bounds before constructing the prompt. Treat title/route/category as untrusted delimited data inside the existing budget; discard on completion or error. No context in the returned schema, logs, traces or queue. Withhold enrichment unless the configured provider's retention terms/settings support transient processing, including error paths; no-training alone is insufficient.
 
 ## 4. Prompt Rules
 

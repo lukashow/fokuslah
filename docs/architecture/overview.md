@@ -88,7 +88,7 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 ### 5.1 Monitored focus session (P1)
 1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + camera companion link.
 2. Countdown ends → `POST /focus-sessions` → API transaction (state + events) → `session:updated` to `user:{id}`.
-3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks every 30 s (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
+3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks on significant local change, eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
 4. Violation engine (pure TS) confirms violations → `POST /focus-sessions/:id/distractions` (+ `auto-pause`).
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
@@ -115,6 +115,7 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 | Realtime & jobs | Socket.IO + Redis adapter; BullMQ on Redis | ADR 0009 |
 | Attention monitoring | MediaPipe Tasks Vision on-device | ADR 0010 |
 | AI | Vercel AI SDK, provider chosen by env; hybrid screen monitoring | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
+| Local screen-change worker | Product behavior approved; runtime and model selection pending | [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md) |
 | Extension | WXT (Vite) | ADR 0012 |
 | Android | Compose + MVVM + Hilt + Retrofit + Room + DataStore | ADR 0013 |
 | Files | Local encrypted storage in `fokuslah-data/` | ADR 0014 |
@@ -147,6 +148,8 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
 ## 8. Approved Dependencies
+
+The proposed SigLIP/ONNX frontend runtime is **not** on the allowlist. No dependency or version is approved by CR-0003; revisit §§7–8 only after separate acceptance of ADR 0021.
 
 Only the packages below may be added (plus their `@types/*`). Anything else requires approval (AGENTS.md). "P2+" means install when that phase starts.
 
