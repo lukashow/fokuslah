@@ -2,7 +2,7 @@
   "extends": "@fokuslah/typescript-config/nestjs.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "baseUrl": "./",
     "paths": {
       "@common/*": ["src/common/*"],

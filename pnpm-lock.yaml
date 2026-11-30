@@ -65,6 +65,9 @@ importers:
       dotenv:
         specifier: ^16.4.7
         version: 16.6.1
+      drizzle-orm:
+        specifier: ^0.38.4
+        version: 0.38.4(@types/react@19.3.3)(postgres@3.4.9)(react@19.3.1)
       passport:
         specifier: ^0.7.0
         version: 0.7.0
@@ -209,6 +212,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.0.3
         version: 19.3.0(@types/react@19.3.3)
+      autoprefixer:
+        specifier: ^10.4.20
+        version: 10.7.1(postcss@8.5.34)
       postcss:
         specifier: ^8.5.2
         version: 8.5.34
@@ -226,7 +232,11 @@ importers:
 
   packages/config/prettier: {}
 
-  packages/config/tailwind: {}
+  packages/config/tailwind:
+    devDependencies:
+      tailwindcss:
+        specifier: ^3.4.17
+        version: 3.4.19(tsx@4.23.15)
 
   packages/config/typescript: {}
 
@@ -257,6 +267,9 @@ importers:
       '@fokuslah/typescript-config':
         specifier: workspace:*
         version: link:../config/typescript
+      '@types/node':
+        specifier: ^22.13.4
+        version: 22.20.7
       drizzle-kit:
         specifier: ^0.30.2
         version: 0.30.6(supports-color@8.1.1)
@@ -1859,6 +1872,13 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
 
+  autoprefixer@10.7.1:
+    resolution: {integrity: sha512-31gytPEDUG/d6BMWYKP32EyyLmA0fxcR1sRuLsaOXrxq4qNVFcRLx9SUuWRqqoNzpynlxcyDHvCuOMjnWNJ9mQ==}
+    engines: {node: ^10 || ^12 || >=14}
+    hasBin: true
+    peerDependencies:
+      postcss: ^8.1.0
+
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
 
@@ -2459,6 +2479,9 @@ packages:
   forwarded@0.2.0:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
+
+  fraction.js@5.3.4:
+    resolution: {integrity: sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==}
 
   fresh@2.0.0:
     resolution: {integrity: sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==}
@@ -5012,6 +5035,15 @@ snapshots:
 
   asynckit@0.4.0: {}
 
+  autoprefixer@10.7.1(postcss@8.5.34):
+    dependencies:
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001829
+      fraction.js: 5.3.4
+      picocolors: 1.1.1
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
+
   balanced-match@1.0.2: {}
 
   balanced-match@4.0.4: {}
@@ -5593,6 +5625,8 @@ snapshots:
       once: 1.4.0
 
   forwarded@0.2.0: {}
+
+  fraction.js@5.3.4: {}
 
   fresh@2.0.0: {}
 

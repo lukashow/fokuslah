@@ -4,4 +4,5 @@ packages:
   - 'packages/config/*'
   - 'packages/sdk/*'
 onlyBuiltDependencies:
+  - bcrypt
   - esbuild

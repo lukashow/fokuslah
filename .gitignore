@@ -9,6 +9,10 @@ build
 .next
 out
 .turbo
+*.tsbuildinfo
+
+# Local user data (encrypted files, exports)
+fokuslah-data/
 
 # Environment
 .env
