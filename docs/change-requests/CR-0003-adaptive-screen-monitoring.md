@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | APPROVED — explicitly approved for documentation on 2026-12-01; dependency ADR separate |
+| Status | APPLIED — approved and applied to documentation on 2026-12-01; dependency ADR remains PROPOSED |
 | Requested by | Requester (chat) |
 | Date | 2026-12-01 |
 | Phase | P1 desktop web + Chrome/Firefox, joint M4/M7 gate before M5 and at M6-06; no Android change |
@@ -29,7 +29,7 @@
 >
 > Analyze impact across business/feature-rules.md, standards/security.md (PRV-02/04/09), features/screen-monitoring.md, features/enforcement.md, architecture/ai.md, architecture/extension.md, architecture/overview.md §8, and ROADMAP.md. Draft CR-0003 (and note the accompanying ADR needed for the frontend SigLIP/ONNX dependency) without applying until I approve.
 
-## 2. Interpretation: proposed behavior
+## 2. Interpretation as proposed and approved
 
 1. **The worker decides when to ask, never what the user is doing.** On a consented, live, host-bound SCREEN focus interval, start with a fresh baseline; coalesce significant visual changes after a short debounce. At most one request in flight. A maximum heartbeat obtains fresh evidence even for a static screen, continuous motion, a cache hit or an allowable BR-SCR-09 skip. Deadlines are for eligible sampling time, not permission to bypass a pause, sensitive-page exclusion, consent, quota, provider backoff or lost share. If the local model is missing, slow or fails, fall back to heartbeat-only checks with visible reduced functionality; never fetch remotely. Do not gate timer-only/camera-only sessions on this model. Evaluate a 60 s maximum heartbeat, ≥5 s between dispatches and a single fresh confirmation due 5 s after the first qualifying result. No backlog or catch-up bursts. The detector is not the session clock or socket heartbeat.
 2. **Two independent observations, not two deliveries.** First fresh IRRELEVANT with confidence ≥0.7 arms one expedited check of a newly sampled frame, even if the screen is unchanged. A fresh, distinct successful server check may confirm; never replay a frame, count a request retry, duplicate response, cached result, embedding or tab event. Coalesce overlapping change/heartbeat/confirmation into one physical check. Preserve onset at the first qualifying check, UNCERTAIN/low-confidence neutrality and recovery on fresh RELEVANT. Recheck eligibility at capture, dispatch and result acceptance; stale navigation/binding/consent/session results do not drive the engine. No rolling confirmation retry loop. The server still validates the structured result (including category/reason code), owns quotas (600 successful checks per user/local day, including confirmations), handles failures without charge and applies existing degraded/exhaustion rules.
@@ -50,7 +50,7 @@
 
 ## 4. Impact analysis
 
-### 4.1 Propagation in apply order (not edits made by this proposal)
+### 4.1 Propagation checklist as proposed (application recorded in §5)
 
 | Owning documents | Current statement / conflict → proposed edit |
 |---|---|
@@ -89,3 +89,15 @@
 ## 5. Application log
 
 2026-12-01 — Proposal only, based on applied CR-0002. No authoritative documentation, runtime, dependency, model asset, permission, feature flag or work-package status changed. The requester selected the title, sensitive-page and timing/cache options in §3. These answers refine the proposal; they are not approval to apply it. The technology decision is separate.
+
+2026-12-01 — Requester explicitly approved application. Updated the owning documents and the joint gate; no implementation, feature flags or model assets changed. [ADR 0021](../adr/0021-local-screen-change-worker.md) remains **PROPOSED**, outside the dependency allowlist.
+
+| Local commits | Application evidence |
+|---|---|
+| `94391e4`, `11fc9a3`, `96c10ee` | Approval, product scope, glossary, rules, settings compatibility, permissions and lifecycle. |
+| `f92951b`, `8a6ee00` | SCREEN requirements and acceptance; optional nudge and acceptance. |
+| `e824006`, `61816e2`, `de9b11b` | Proposed dependency decision, worker/provider separation, live transport, deployment and diagnostics. |
+| `8dd751a`, `7162bd5`, `9027006` | Privacy/test standards, roadmap/state/changelog and both extension workflow guides. |
+| `2807b83`, `8ebf584` | Docs audit: restored universal monitoring indicators, clarified independent revocation and gated injection; reconciled historical decisions. |
+
+Verification: `pnpm docs:check` checked 148 files, 492 IDs and 797 references: zero errors, one pre-existing root README terminology warning. Runtime criteria are future M4/M7 tests, not passing results.
