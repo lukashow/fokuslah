@@ -30,7 +30,7 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 | FR-USR-05 | Changing `timezone` does not re-attribute past sessions (BR-GEN-04). |
 | FR-USR-06 | Goals: `GET /users/me/goals` returns all three periods (null target if unset); `PUT /users/me/goals` replaces all three (`null` deletes). Ranges per domain-model §2.3. Triggers BR-GOAL-05 and BR-GOAL-06. |
 | FR-USR-07 | Onboarding: `PATCH /users/me/onboarding` with `{ step, data }` where `step ∈ OnboardingStep = CATEGORY, GOALS, WEEK, PERMISSIONS, PAIRING, FIRST_SESSION` persists step data (the `WEEK` step only records completion/skip; its data is saved through the calendar endpoints); `step = FIRST_SESSION` sets `onboardingCompletedAt`. `MeSchema.onboarding` exposes `{ completed, nextStep }`. |
-| FR-USR-08 | Consents: `POST /users/me/consents` with `{ type: CAMERA_MONITORING | SCREEN_MONITORING }` sets the timestamp; `DELETE /users/me/consents/:type` clears it. Clearing camera consent does not delete calibration profiles. Disclosure text version is recorded (`consentVersion`). |
+| FR-USR-08 | Consents: `POST /users/me/consents` with `{ type: CAMERA_MONITORING | SCREEN_MONITORING | BROWSER_ENRICHMENT }` sets the timestamp; `DELETE /users/me/consents/:type` clears it. Clearing camera consent does not delete calibration profiles. Record disclosure version per consent type (`consentVersion`); old SCREEN consent does not grant enrichment. Revoking SCREEN stops all sampling/enrichment; revoking enrichment alone leaves base SCREEN available. |
 | FR-USR-09 | Change password requires `currentPassword`; revokes all other auth sessions; sends `PASSWORD_CHANGED`. Wrong current password → `401 AUTH_INVALID_CREDENTIALS`. |
 | FR-USR-10 | Account deletion request requires `password`; transitions per UL-04; cancel per UL-05. |
 | FR-USR-11 | Data export per BR-DATA-04; download endpoint streams the decrypted JSON with `Content-Disposition: attachment; filename="fokuslah-export-{date}.json"`. |
@@ -75,7 +75,7 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 | `/settings/notifications` | Per-type channel toggles (critical types shown disabled+checked), sound preview, volume slider, "Enable browser notifications" button. |
 | `/settings/focus` | Default preset or custom timer config, auto-start toggles. |
 | `/settings/planning` | Scheduler preferences: max planned minutes per day, preferred block length, minimum gap (`UserPreferences.planning`). Link to `/calendar/setup`. |
-| `/settings/monitoring` | Consents with disclosure text, default components, grace, auto-pause, hand-idle threshold, screen interval, alert types; link to calibration profiles. |
+| `/settings/monitoring` | Consents with disclosure text, default components, grace, auto-pause, hand-idle threshold, screen heartbeat, separate browser-enrichment disclosure and nudge preference, alert types; link to calibration profiles. |
 | `/settings/hydration`, `/settings/ambience` | See productivity-tools. |
 | `/settings/privacy` | Export (request, list, download), delete account (password confirm dialog, explains 30-day grace). |
 | `/settings/security` | Change password, active sessions (auth feature). |

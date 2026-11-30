@@ -91,6 +91,8 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 
 `expectedPhase`/`expectedCycle` on `advance` make the command idempotent: a duplicate advance for an already-advanced phase returns the current state with `200` instead of advancing twice.
 
+Prepare and active views distinguish capture, enrichment opt-in, heartbeat-only fallback and sensitive-page suppression. Suppression is neither a timer pause nor evidence of distraction; confirmed extension disconnect still requires explicit Resume.
+
 A SCREEN start or restart without a ready authenticated installation bound to the current host returns `409 SCREEN_EXTENSION_NOT_READY`. Apply BR-SCR-11 to every path that would restart the timer, including phase transitions. Publish the authoritative pause state to observers.
 
 ## 7. Realtime Events
