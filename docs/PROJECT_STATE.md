@@ -11,13 +11,13 @@
 > - Do not duplicate requirements here; link to specs.
 
 **Team:** Stuck Queue Valley
-**Current phase:** Phase 1 — MVP (not yet started)
+**Current phase:** Phase 1 — MVP foundation in progress
 **Current milestone:** M0 — Foundation
 **Last updated:** 2026-12-01
 
 ## 1. Summary
 
-The repository contains an **unverified scaffold** generated from the project metadata, plus a complete documentation set (product, business rules, feature specs for Phases 1–5, architecture, standards, ADRs 0001–0019). No product feature is implemented. Scaffold code is **placeholder** (mock auth, `expect(true)` tests, misplaced API files) and MUST NOT be treated as reference implementation; documentation wins over scaffold code.
+M0-01 through M0-05 are complete. The workspace toolchain, shared packages, database migrations/seeds, and API health and security foundation are verified. No end-user feature or authentication flow is implemented yet. Remaining scaffold code is not a reference implementation; the specs in this repository are authoritative.
 
 ## 2. Work Package Status
 
@@ -27,7 +27,7 @@ The repository contains an **unverified scaffold** generated from the project me
 | M0-02 Upgrades        | Done        | 8 commits; Next 16/React 19, Tailwind 4, Zod 4, theme + Tabler registry/`<Icon>`, shadcn Button, local fonts. Checks pass; prod CSS has 0 external URLs             |
 | M0-03 Shared packages | Done        | 8 commits; enum tuples + domain stubs, limits, error catalog, routes/flags, notification/icon catalogs, schemas (common/auth/users), realtime skeleton. Checks pass |
 | M0-04 Database        | Done        | 39 P1 tables; 3 migrations; repeat seed and live ownership/calendar checks passed on fresh PostgreSQL 16.                                                           |
-| M0-05 API skeleton    | Not started |                                                                                                                                                                     |
+| M0-05 API skeleton    | Done        | Compiled readiness 200 on PostgreSQL/Redis/writable storage; 36 API unit and 10 real e2e tests pass.                                                                |
 | M0-06 Codegen         | Not started |                                                                                                                                                                     |
 | M0-07 Web skeleton    | Not started |                                                                                                                                                                     |
 | M0-08 Infra & CI      | Not started |                                                                                                                                                                     |
@@ -43,27 +43,27 @@ One row per work item currently in progress or paused (written by agents via the
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
-| #   | Issue                                                                                                                                                                                                                          | Fix in                               |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| 1   | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile                                                                                        | M0-05                                |
-| 2   | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01                        |
-| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                                          | Done                                 |
-| 6   | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op                                                                                                                                               | M0-06                                |
-| 8   | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present                                                                    | M0-07                                |
-| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                                          | M7-03                                |
-| 10  | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace                                                          | M8-01 (SDK package fixed in M0-06)   |
-| 11  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                                 | M0-08                                |
-| 12  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                                                                            | M0-08                                |
-| 13  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                                                                                | M0-08 / M6-06                        |
-| 14  | `README.md` describes team features and outdated setup                                                                                                                                                                         | M0-08                                |
-| 15  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                                | Human decides whether to delete it   |
-| 16  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1) |
+| #   | Issue                                                                                                                                                                 | Fix in                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                 | Done                                 |
+| 6   | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op                                                                                      | M0-06                                |
+| 8   | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present           | M0-07                                |
+| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                 | M7-03                                |
+| 10  | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace | M8-01 (SDK package fixed in M0-06)   |
+| 11  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                        | M0-08                                |
+| 12  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                   | M0-08                                |
+| 13  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                       | M0-08 / M6-06                        |
+| 14  | `README.md` describes team features and outdated setup                                                                                                                | M0-08                                |
+| 15  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                       | Human decides whether to delete it   |
+| 16  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                        | Human (DEVELOPER_GUIDELINES.md §2.1) |
 
 ## 4. Decisions Since Scaffold
 
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-01 — **M0-05 API foundation complete.** The compiled Nest server returned HTTP 200 from readiness against isolated PostgreSQL 16, Redis 7, and writable storage. All 36 API unit tests and 10 API e2e tests passed, including failure isolation, validation/redaction and rate limiting. Offline generation produced identical JSON twice (2 health routes and 24 cataloged realtime schemas). Repository lint, typecheck, build, unit, format and docs checks passed; one existing README terminology warning. Independent review approved. No M1 authentication or M4/M7 implementation. Next: M0-06 Codegen.
 
 - 2026-12-01 — **M0-04 Database complete.** All 39 P1 tables from the database inventory matched a fresh PostgreSQL 16 database. Three reviewed migrations applied. Two migrate/seed runs each left 1 verified admin, 1 preferences row, 10 presets and 1 media asset. Both rollback-only integration tests passed (ownership, companion scope, goals, calendar grid, overlap and adjacency); Drizzle reported no schema drift. Lint, typecheck, unit tests, build, format and docs checks passed locally; one existing README terminology warning. Source review approved after fixes. No runtime M4/M7 behavior shipped. Next: M0-05 API skeleton.
 
