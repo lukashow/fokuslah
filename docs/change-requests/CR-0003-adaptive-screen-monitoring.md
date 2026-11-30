@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | PROPOSED — not approved or applied |
+| Status | APPROVED — explicitly approved for documentation on 2026-12-01; dependency ADR separate |
 | Requested by | Requester (chat) |
 | Date | 2026-12-01 |
 | Phase | P1 desktop web + Chrome/Firefox, joint M4/M7 gate before M5 and at M6-06; no Android change |
@@ -38,7 +38,7 @@
 5. **Minimize before collection or transport.** On-device exclusions first: private/incognito, browser/extension/internal pages, sign-in/SSO/account recovery, payments/banking, password managers, user-marked private sites; no injection or enrichment on excluded, unknown-risk or unsupported pages. Suspend frame sampling, hashing and uploads as well as context and nudges while an active sensitive/private page is reported. Neither heartbeat nor fast confirmation overrides this. Invalidate pending work; restart eligible observation with a fresh baseline after leaving. This causes no violation, recovery or session pause. Strip query, fragment, identifiers, secrets and free-text path segments. Allow only enumerated fields and bounded values; omit on doubt. On explicitly supported sites only, an audited adapter may emit a bounded redacted title matching a safe template; omit personal/document names, secrets and unknown patterns. Candidate cap: 80 characters after redaction; truncation alone is not redaction. No page body, DOM/form values, clipboard, keystrokes, selections or passive browsing feed. Server validates the schema, consent and binding again; prompt treats context as untrusted data, never instructions. No tab text in responses, provider reasoning, storage, queues, tracing or logs; configured provider must support the stated transient handling, not merely “no training”.
 6. **Nudges are UI, not evidence.** Propose optional, localized, dismissible banners only in the eligible active top-level distracting tab, after a confirmed DISTRACTING_SITE condition, with a per-episode dedupe. No page-text scraping required. Render fixed extension-owned copy in isolation; no credentials, external assets, page-provided markup or detailed task/title disclosure. Remove on navigation/recovery/pause/revoke/end; suppress on sensitive pages, if binding is stale, or when DNR blocks navigation (use the existing blocked page). A banner cannot impose a penalty, generate an intercept, alter blocking or resume a session.
 
-## 3. Requester decisions (approval to apply remains pending)
+## 3. Requester decisions (confirmed)
 
 | Topic | Status / recommendation for approval |
 |---|---|
