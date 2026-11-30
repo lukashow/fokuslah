@@ -1,23 +1,58 @@
-name: Test Suite
+name: Tests
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    name: Unit & Integration Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: fokuslah_test
+          POSTGRES_USER: fokuslah_ci
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fokuslah_ci -d fokuslah_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['127.0.0.1:6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      mailpit:
+        image: axllent/mailpit:v1.34.0
+        ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+    env:
+      DATABASE_URL_TEST: postgresql://fokuslah_ci:ephemeral-ci-only@127.0.0.1:5432/fokuslah_test
+      REDIS_URL_TEST: redis://127.0.0.1:6379/15
+      MAILPIT_URL_TEST: http://127.0.0.1:8025
+      SMTP_URL: smtp://127.0.0.1:1025
+      AI_PROVIDER: mock
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          version: 11.22.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup-workspace
+      - name: Validate the local Compose template without starting it
+        env:
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        run: docker compose --env-file .env.example config --quiet
+      - name: Wait for the test mail catcher
+        run: curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-max-time 30 "$MAILPIT_URL_TEST/readyz"
+      - run: pnpm db:migrate:test
       - run: pnpm test
+      - run: pnpm --filter @fokuslah/db test:integration
+      - run: pnpm test:e2e:api
+      - run: pnpm --filter @fokuslah/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:web
