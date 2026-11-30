@@ -1,7 +1,3 @@
-import { defineConfig } from 'vitest/config';
+import { baseVitestConfig } from '@fokuslah/vitest-config';
 
-export default defineConfig({
-  test: {
-    environment: 'node',
-  },
-});
+export default baseVitestConfig;

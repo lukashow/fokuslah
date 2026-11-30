@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HABIT_ICON_NAMES } from '@fokuslah/shared';
-import { ICONS } from '../src/icons/registry';
+import { ICONS } from './registry';
 
 describe('icon registry', () => {
   it('contains every icon name that user data may store', () => {

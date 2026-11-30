@@ -10,5 +10,8 @@
   "devDependencies": {
     "@fokuslah/eslint-config": "workspace:*",
     "eslint": "^9.20.0"
+  },
+  "dependencies": {
+    "vitest": "^3.2.7"
   }
 }
