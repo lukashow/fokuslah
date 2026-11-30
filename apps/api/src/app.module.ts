@@ -1,10 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../modules/auth/auth.module';
-import { UsersModule } from '../modules/users/users.module';
-import { NotificationsModule } from '../modules/notifications/notifications.module';
-import { AiModule } from '../modules/ai/ai.module';
+import { ApiConfigModule } from './config/env.module';
+import { Clock } from './common/clock/clock';
 
-@Module({
-  imports: [AuthModule, UsersModule, NotificationsModule, AiModule],
-})
+@Module({ imports: [ApiConfigModule], providers: [Clock] })
 export class AppModule {}
