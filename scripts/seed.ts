@@ -1,11 +1,3 @@
-import { seed } from '../packages/db/src/seeds';
-
-seed()
-  .then(() => {
-    console.log('Seeding completed successfully.');
-    process.exit(0);
-  })
-  .catch((err) => {
-    console.error('Seeding failed:', err);
-    process.exit(1);
-  });
+// Compatibility entry point for direct scripts/seed.ts invocations. The same API-owned
+// CLI as pnpm db:seed supplies the approved bcrypt adapter to the DB seed transaction.
+import '../apps/api/scripts/seed';

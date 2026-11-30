@@ -10,6 +10,6 @@
       "@modules/*": ["src/modules/*"]
     }
   },
-  "include": ["src/**/*", "common/**/*", "config/**/*", "modules/**/*", "main.ts"],
+  "include": ["src/**/*", "common/**/*", "config/**/*", "modules/**/*", "scripts/**/*", "main.ts"],
   "exclude": ["node_modules", "dist"]
 }

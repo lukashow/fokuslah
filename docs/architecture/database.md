@@ -133,7 +133,9 @@ The scaffold has no migrations yet; the first migration is generated in Mileston
 
 ## 8. Seeds
 
-`pnpm db:seed` runs `packages/db/src/seeds/index.ts`: admin (from env), presets, media assets, achievements — all idempotent upserts by natural key. Demo data only with `SEED_DEMO=true` and never in production.
+On a fresh checkout, install dependencies and build the database workspace and its dependencies with `pnpm exec turbo run build --filter=@fokuslah/db...`. Export `DATABASE_URL` for the target database, `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` through your environment or secret manager. No production credentials or admin defaults ship with the repo. Run `pnpm db:migrate`, then `pnpm db:seed`; repeat both against the same scratch database to check idempotency.
+
+The seed command uses an API-owned CLI solely to supply the approved bcrypt adapter (cost 12) to `packages/db/src/seeds/index.ts`. It creates the verified admin and preferences transactionally, updates credentials only for an existing active admin, and refuses to elevate another account. Repeated runs preserve admin edits to catalog entries and do not duplicate per-user preferences, the P1 presets or the licensed built-in background. No demo data or later-phase achievement/Android catalog rows are seeded in M0-04.
 
 ## 9. Environments
 
