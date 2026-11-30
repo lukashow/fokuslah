@@ -14,3 +14,4 @@ packages/sdk/kotlin
 apps/android
 apps/web/next-env.d.ts
 fokuslah-data
+apps/web/public/sw.js
