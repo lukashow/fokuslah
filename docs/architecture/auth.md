@@ -57,7 +57,7 @@
 | Android          | Memory + encrypted DataStore                      | Encrypted DataStore (Tink AEAD, Keystore key)                                                            | Header `X-Client-Type: ANDROID`                                                                                                          |
 | Camera companion | `sessionStorage` on the phone page                | none                                                                                                     | Re-claim a new code when expired                                                                                                         |
 
-The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in dev, Caddy in prod), so the cookie needs no cross-site settings. Socket.IO in dev connects directly to `NEXT_PUBLIC_API_URL` using the bearer token (no cookie needed).
+The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in dev, Caddy in prod), so the cookie needs no cross-site settings. Socket.IO in dev connects directly to `NEXT_PUBLIC_REALTIME_URL` using the bearer token (no cookie needed).
 
 ### 3.1 SDK refresh middleware
 

@@ -52,7 +52,7 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 | Variable                                                                                          | Used by          | Example (dev)                                                                                                                               |
 | ------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NODE_ENV`                                                                                        | all              | `development`                                                                                                                               |
-| `DATABASE_URL`                                                                                    | api, db scripts  | `postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db`                                                                     |
+| `DATABASE_URL`                                                                                    | api, db scripts  | `postgresql://fokuslah_user:<local-password>@127.0.0.1:5432/fokuslah_db`                                                                    |
 | `DATABASE_URL_TEST`                                                                               | tests            | `…/fokuslah_test`                                                                                                                           |
 | `REDIS_URL`                                                                                       | api              | `redis://localhost:6379`                                                                                                                    |
 | `PORT`                                                                                            | api              | `4000`                                                                                                                                      |
@@ -71,6 +71,10 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 | `FEATURE_ENFORCEMENT` (Android P2), `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL`                       | api              | `false` until the phase ships                                                                                                               |
 | `NEXT_PUBLIC_*`, `API_INTERNAL_URL`                                                               | web              | see frontend.md §13                                                                                                                         |
 | `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL`                                              | extension        | dev URLs                                                                                                                                    |
+
+The local Compose inputs are `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `REDIS_PORT`, `MAILPIT_SMTP_PORT` and `MAILPIT_HTTP_PORT`. Supply the database password privately. Use separate test targets: `DATABASE_URL_TEST` selects `fokuslah_test`, `REDIS_URL_TEST` selects database 15, and `MAILPIT_URL_TEST` points to the local Mailpit HTTP API. The optional `PLAYWRIGHT_BASE_URL` selects a dedicated loopback web test port.
+
+The example lists tool/test-only switches separately (`OPENAPI_GENERATE`, `E2E_SHORT_TIMERS`, `NEXT_PUBLIC_MONITORING_TEST_SOURCE`, `BCRYPT_COST`). Keep them unset for normal development. See [AI configuration](./ai.md) for provider-specific keys, the timeout and quotas. Leave domain credentials empty until the relevant component is used.
 
 Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 
