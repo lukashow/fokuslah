@@ -17,7 +17,7 @@
 
 ## 1. Summary
 
-M0-01 through M0-07 are complete. The public landing page is available in English, Malay and Simplified Chinese; Chromium verifies locale navigation, accessibility, the PWA worker and first-party-only traffic. The workspace, database, API health boundary, contract and both SDKs were verified in earlier packages. Authentication and monitoring are not implemented. Android app lint still reports the missing M8-01 launcher. Next: M0-08 Infra & CI.
+M0-01 through M0-07 are complete. M0-08 Infra & CI is implemented and verified locally; M0 remains open until a human obtains a green pull request. The localized public landing, API health checks, database and generated SDKs are available. No authentication or monitoring feature is enabled. The separate M8-01 Android launcher issue remains open.
 
 ## 2. Work Package Status
 
@@ -30,16 +30,16 @@ M0-01 through M0-07 are complete. The public landing page is available in Englis
 | M0-05 API skeleton    | Done        | Compiled readiness 200 on PostgreSQL/Redis/writable storage; 36 API unit and 10 real e2e tests pass.                                                                |
 | M0-06 Codegen         | Done        | Deterministic OpenAPI/TS/55 icons; 13 TS SDK tests, 3 Kotlin JVM tests, Android debug assembly. Pre-existing M8-01 lint error recorded by agreement.                |
 | M0-07 Web skeleton    | Done        | Landing in 3 locales; 16 web unit tests, 8 Chromium tests and 3 i18n checker tests passed. Anonymous landing made no third-party requests or socket connections.    |
-| M0-08 Infra & CI      | Not started |                                                                                                                                                                     |
+| M0-08 Infra & CI      | In progress | Local stack, migrations/seed, 2 DB and 10 API integration tests, 8 Chromium tests and CI quality/build checks passed. Awaiting a green hosted PR.                   |
 | M1-01 … M13           | Not started | M4 and M7 now share a P1 gate before M5; M8 remains P2. See [ROADMAP.md](./ROADMAP.md)                                                                              |
 
 ## 2a. Active Work
 
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
 
-| Item | Branch | Last commit | Done so far | Next step | Blockers / questions | Updated |
-| ---- | ------ | ----------- | ----------- | --------- | -------------------- | ------- |
-| —    | —      | —           | —           | —         | —                    | —       |
+| Item  | Branch                | Last commit                    | Done so far                                                                   | Next step                                                                                                                                                       | Blockers / questions                | Updated    |
+| ----- | --------------------- | ------------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------- |
+| M0-08 | `feat/m0-08-infra-ci` | `de19c5b` verified local setup | All implementation steps complete; local gates and independent review passed. | Human: open the PR against the M0-07 prerequisite (or integrate it first). After Code quality, Tests and Build pass on GitHub, record the PR/run and mark Done. | Hosted acceptance not yet observed. | 2026-12-01 |
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
@@ -48,10 +48,7 @@ One row per work item currently in progress or paused (written by agents via the
 | 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                          | Done                                 |
 | 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03                                |
 | 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01                                |
-| 11  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                 | M0-08                                |
-| 12  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                                                            | M0-08                                |
-| 13  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                                                                | M0-08 / M6-06                        |
-| 14  | `README.md` describes team features and outdated setup                                                                                                                                                         | M0-08                                |
+| 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                     | M6-06                                |
 | 15  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                | Human decides whether to delete it   |
 | 16  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1) |
 
@@ -60,6 +57,8 @@ One row per work item currently in progress or paused (written by agents via the
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-01 — **M0-08 Infra & CI implemented; hosted PR pending.** A fresh loopback-only Compose stack initialized `fokuslah_test`, replayed its initializer, ran migrations and seeded the development DB. Redis DB 15 answered PING and Mailpit passed HTTP/SMTP checks. Two database, ten API and eight Chromium integration tests passed; root lint, types, format, unit, build, i18n and generation drift passed. An empty Linux Node 22 install exposed a transitive telemetry hook; explicitly declining it made frozen installation pass without changing the lockfile. Actionlint checked all three workflows; independent review approved. No push, release, or feature-flag changes. The next action is the hosted PR gate, not M1 implementation.
 
 - 2026-12-01 — **M0-07 Web skeleton complete.** The production landing passed eight Chromium tests, including accessibility scans in all three locales, two distinct CSP nonces on repeat requests, an active worker without cached user data, and first-party-only networking. Sixteen web unit tests and three i18n checker tests passed; 16 message keys match in every locale. Lint, typecheck, build, unit, format and docs checks passed (one pre-existing README terminology warning). Independent review approved. M1 authentication and M6-04 push/offline fallback remain separate. Next: M0-08 Infra & CI.
 
