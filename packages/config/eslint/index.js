@@ -88,7 +88,12 @@ const FORBIDDEN_IMPORTS = [
   },
 ];
 
-module.exports = function createConfig({ browser = false, globals = {}, ignores = [] } = {}) {
+module.exports = function createConfig({
+  browser = false,
+  globals = {},
+  ignores = [],
+  noConsole = false,
+} = {}) {
   return [
     {
       ignores: [
@@ -125,7 +130,7 @@ module.exports = function createConfig({ browser = false, globals = {}, ignores 
         'import-x/extensions': ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json'],
       },
       rules: {
-        'no-console': ['error', { allow: ['warn', 'error'] }],
+        'no-console': noConsole ? 'off' : ['error', { allow: ['warn', 'error'] }],
         'no-unused-vars': 'off',
         '@typescript-eslint/no-unused-vars': [
           'error',

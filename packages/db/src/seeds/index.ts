@@ -1,6 +1,3 @@
-import { db } from '../client';
-import { users, teams, projects } from '../schema';
-
 export async function seed() {
   console.log('Seeding initial database data...');
   // Seed initial demo data here

@@ -8,7 +8,8 @@
     "start": "nest start",
     "start:prod": "node dist/main",
     "test": "vitest run",
-    "test:e2e": "vitest run tests"
+    "test:e2e": "vitest run tests",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fokuslah/contracts": "workspace:*",
@@ -41,6 +42,8 @@
     "@types/passport-jwt": "^4.0.1",
     "supertest": "^7.0.0",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vitest": "^3.0.5",
+    "@fokuslah/eslint-config": "workspace:*",
+    "eslint": "^9.20.0"
   }
 }

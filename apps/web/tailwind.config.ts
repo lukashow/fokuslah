@@ -8,7 +8,7 @@ const config: Config = {
     './components/**/*.{ts,tsx}',
     '../../packages/ui/src/**/*.{ts,tsx}',
   ],
-  presets: [baseConfig as any],
+  presets: [baseConfig as Config],
   theme: {
     extend: {},
   },

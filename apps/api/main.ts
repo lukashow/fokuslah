@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './src/app.module';
@@ -24,7 +25,8 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   await app.listen(envConfig.port);
-  console.log(`🚀 Fokuslah! API is running on: http://localhost:${envConfig.port}/api/v1`);
-  console.log(`📖 Swagger docs available on: http://localhost:${envConfig.port}/api/docs`);
+  const logger = new Logger('Bootstrap');
+  logger.log(`Fokuslah! API running on http://localhost:${envConfig.port}/api/v1`);
+  logger.log(`Swagger docs on http://localhost:${envConfig.port}/api/docs`);
 }
 bootstrap();

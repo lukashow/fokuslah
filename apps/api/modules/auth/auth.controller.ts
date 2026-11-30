@@ -18,7 +18,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register new user' })
-  async register(@Body() body: any) {
-    return this.authService.register(body as RegisterInput);
+  async register(@Body() body: RegisterInput) {
+    return this.authService.register(body);
   }
 }

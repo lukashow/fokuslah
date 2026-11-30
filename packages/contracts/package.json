@@ -4,13 +4,16 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@fokuslah/schemas": "workspace:*"
   },
   "devDependencies": {
     "@fokuslah/typescript-config": "workspace:*",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "@fokuslah/eslint-config": "workspace:*",
+    "eslint": "^9.20.0"
   }
 }
