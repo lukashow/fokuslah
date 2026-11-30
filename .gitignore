@@ -15,11 +15,15 @@ apps/web/next-env.d.ts
 # Local user data (encrypted files, exports)
 fokuslah-data/
 
-# Environment
-.env
-.env.local
-.env.*.local
+# Local configuration is private at every workspace depth; only templates are tracked.
+.env*
 !.env.example
+!.env.*.example
+
+# Android service accounts and signing material
+google-services.json
+*.jks
+*.keystore
 
 # Logs
 npm-debug.log*
