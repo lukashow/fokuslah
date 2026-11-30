@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | APPROVED — revised proposal explicitly approved on 2026-12-01 |
+| Status | APPLIED — revised proposal approved and applied to documentation on 2026-12-01 |
 | Requested by | Requester (chat) |
 | Date | 2026-12-01 |
 | Phase | P1 / v1.0.0 (browser); P2 / v2.0.0 retained for Android |
@@ -29,9 +29,9 @@
 | Which M7 work? | M7-01 through M7-05, including the server and browser-device registry; M8 stays separate. A signals-only move is not the selected option. | User selected all five. |
 | Optional or required? | “just like how it works in the screen monitoring system”. In Screen Activity Analysis at commit `2f8800f`, `useStudySession.ts` blocks Start when `evaluateCompanionReadiness` reports absent, busy in another tab, missing host permission, or rules error. All donor sessions involve capture; it has no timer-only mode from which to infer policy. | User named the reference; verified against its Start handler, not its README. |
 | Which Fokuslah! starts are gated? | Only desktop **SCREEN-selected** sessions require a ready extension. Timer-only and camera-only sessions may start without one. In prepare, explain the cause, allow retry or explicit deselection, and do not open the picker, upload a frame or create a SCREEN session until ready. Never silently downgrade the requested session. | User explicitly selected SCREEN-only; prepare/retry details proposed. |
-| What if the required extension disconnects after Start? | Pause the timer, suspend screen checks, keep the same session, and allow manual resume only after reconnection and a fresh readiness check. No distraction penalty. Reconnecting alone never restarts the timer. Timer-only and camera-only sessions are unaffected. | User explicitly selected pause and manual resume, not termination or a violation. CR not approved for application. |
+| What if the required extension disconnects after Start? | Pause the timer, suspend screen checks, keep the same session, and allow manual resume only after reconnection and a fresh readiness check. No distraction penalty. Reconnecting alone never restarts the timer. Timer-only and camera-only sessions are unaffected. | User explicitly selected pause and manual resume, not termination or a violation. Approval and application are recorded in §5. |
 
-### Confirmed disconnect and manual resume (proposed contract)
+### Confirmed disconnect and manual resume (approved contract)
 
 1. **Trigger:** For an active desktop session with SCREEN selected, act when the server confirms loss of the last authenticated connection for the browser installation bound to the host (FR-DEV-06/07). A quiet tab, a missing domain event, or a different device going offline is not a disconnect. Use the server-confirmed loss time; do not backdate to the last tab event or borrow the Android or host-loss timeout.
 2. **Pause once:** If the timer is running (including a running break) or already auto-paused for an actual violation, keep the session `ACTIVE` and enter `PAUSED` with proposed reason `EXTENSION_DISCONNECTED`. Freeze remaining time. Stop frame sampling/uploads, invalidate pending tab evidence and ignore late results for violation decisions. If already paused, preserve the existing pause reason; duplicate disconnects must not add another pause.
@@ -81,8 +81,19 @@
 
 ## 5. Application log
 
-Not applied. No decisions in this proposal supersede the current specs until explicit approval and the apply-change workflow.
+2026-12-01 — Applied to the product, business, feature, architecture and delivery documents after explicit approval. [ADR 0020](../adr/0020-browser-signal-delivery.md) was separately approved for tab-signal timing only. No implementation started; no flag was enabled. The preceding impact analysis records the proposal as reviewed.
 
 2026-12-01 — Revised the proposal after the requester chose a non-penalizing pause and explicit resume. This is a revision to the CR, not an application of it.
 
 Draft validation: `pnpm docs:check` — 145 files, 0 errors, 1 existing terminology warning in the root README. Dependency auto-install was disabled for this documentation-only check.
+
+| Application commits (oldest first) | Change |
+|---|---|
+| `d40f0e7`, `68995e5` | Recorded approval and moved the browser experience into v1 scope. |
+| `419da59`, `14caabe`, `74cb025` | Defined SCREEN readiness, disconnect accounting and manual recovery; split browser and Android feature acceptance. |
+| `1acdb3a`, `0703095`, `28ec0b5` | Proposed the timing ADR and reconciled browser architecture, rollout and release checks. |
+| `a3888ff`, `57f5ce6` | Scheduled the joint M4/M7 gate before M5 and recorded separate acceptance of the timing-only ADR. |
+| `20b4d95`, `b72e9c7` | Updated the changelog, project state and contributor workflow without advancing a WP. |
+| `d7c9ca5` | Resolved audit findings on pause precedence, connection liveness and the browser flag example. |
+
+Application validation: `pnpm docs:check` checked 146 files with 0 errors and 1 pre-existing root README terminology warning. Runtime acceptance criteria are specified for their WPs, not recorded as passing.
