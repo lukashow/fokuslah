@@ -1,28 +1,28 @@
 ---
 description: Read-only documentation auditor for Fokuslah!. Give it a scope (whole docs set, a change request, or a list of files); it runs pnpm docs:check and semantic consistency checks across product, business, feature, architecture, roadmap, AGENTS.md and skills, and returns severity-ordered findings with proposed fixes.
 mode: subagent
-color: "#2563eb"
+color: '#2563eb'
 permissions:
   - action: edit
-    resource: "*"
+    resource: '*'
     effect: deny
   - action: shell
-    resource: "*"
+    resource: '*'
     effect: ask
   - action: shell
-    resource: "pnpm docs:check *"
+    resource: 'pnpm docs:check *'
     effect: allow
   - action: shell
-    resource: "node tools/lint/check-docs.mjs *"
+    resource: 'node tools/lint/check-docs.mjs *'
     effect: allow
   - action: shell
-    resource: "git status *"
+    resource: 'git status *'
     effect: allow
   - action: shell
-    resource: "git log *"
+    resource: 'git log *'
     effect: allow
   - action: shell
-    resource: "git diff *"
+    resource: 'git diff *'
     effect: allow
 ---
 

@@ -5,4 +5,4 @@ export const ROLES = {
   GUEST: 'GUEST',
 } as const;
 
-export type AppRole = typeof ROLES[keyof typeof ROLES];
+export type AppRole = (typeof ROLES)[keyof typeof ROLES];

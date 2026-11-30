@@ -3,6 +3,7 @@
 > **Purpose:** The single place that records what is actually built. Agents MUST read this before starting work and MUST update it when a work package (WP) changes status.
 >
 > **Update rules:**
+>
 > - Change a WP status only with evidence (tests/commands that passed). Allowed statuses: `Not started`, `In progress`, `Blocked`, `Done`.
 > - Update **Last updated** and add a line to the **Status log** (newest first, max 20 lines; older lines are deleted).
 > - Keep **Active Work** (§2a) accurate: add a row when work on an item starts or pauses, clear it when the item is done.
@@ -20,48 +21,48 @@ The repository contains an **unverified scaffold** generated from the project me
 
 ## 2. Work Package Status
 
-| WP | Status | Notes |
-|---|---|---|
-| M0-01 Toolchain | Not started | |
-| M0-02 Upgrades | Not started | |
-| M0-03 Shared packages | Not started | |
-| M0-04 Database | Not started | |
-| M0-05 API skeleton | Not started | |
-| M0-06 Codegen | Not started | |
-| M0-07 Web skeleton | Not started | |
-| M0-08 Infra & CI | Not started | |
-| M1-01 … M13 | Not started | See [ROADMAP.md](./ROADMAP.md) |
+| WP                    | Status      | Notes                          |
+| --------------------- | ----------- | ------------------------------ |
+| M0-01 Toolchain       | Not started |                                |
+| M0-02 Upgrades        | Not started |                                |
+| M0-03 Shared packages | Not started |                                |
+| M0-04 Database        | Not started |                                |
+| M0-05 API skeleton    | Not started |                                |
+| M0-06 Codegen         | Not started |                                |
+| M0-07 Web skeleton    | Not started |                                |
+| M0-08 Infra & CI      | Not started |                                |
+| M1-01 … M13           | Not started | See [ROADMAP.md](./ROADMAP.md) |
 
 ## 2a. Active Work
 
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
 
 | Item | Branch | Last commit | Done so far | Next step | Blockers / questions | Updated |
-|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — |
+| ---- | ------ | ----------- | ----------- | --------- | -------------------- | ------- |
+| —    | —      | —           | —           | —         | —                    | —       |
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
-| # | Issue | Fix in |
-|---|---|---|
-| 1 | No `pnpm-lock.yaml`; git repository initialized but has no commits yet | M0-01 (lockfile); the initial commit of the scaffold + docs is made by a human or by the first agent task when instructed |
-| 2 | No `typecheck` script/task; ESLint config is legacy `.eslintrc` style without TypeScript support; `next lint` used | M0-01 |
-| 3 | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile | M0-05 |
-| 4 | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01 |
-| 5 | Team/project concepts (modules, schemas, contracts, constants, roles OWNER/ADMIN/MEMBER/GUEST, routes, landing copy) contradict scope | M0-03 / M0-04 / M0-07 |
-| 6 | `packages/db`: table `sessions` (auth) misnamed; missing `updated_at` columns; module-level DB connection; no migrations; `require.main` in ESM-ish seed | M0-04 |
-| 7 | `packages/contracts` hand-written `IXxxApi` interfaces and hand-written TS SDK duplicate the API | M0-03 / M0-06 |
-| 8 | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op | M0-06 |
-| 9 | `packages/shared` uses TS `enum`; `hasPermission` grants everything to OWNER/ADMIN | M0-03 |
-| 10 | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present, Tailwind 3 config | M0-02 / M0-07 |
-| 11 | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled | M7-03 |
-| 12 | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace | M8-01 (SDK package fixed in M0-06) |
-| 13 | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database | M0-08 |
-| 14 | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables | M0-08 |
-| 15 | CI workflows lack typecheck, services, drift checks; release workflow is a stub | M0-08 / M6-06 |
-| 16 | `README.md` describes team features and outdated setup | M0-08 |
-| 17 | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md` | Human decides whether to delete it |
-| 18 | Trunk branch is `master`; guidelines expect `main` and an initial human commit | Human (DEVELOPER_GUIDELINES.md §2.1) |
+| #   | Issue                                                                                                                                                                                                                          | Fix in                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 1   | No `pnpm-lock.yaml`; git repository initialized but has no commits yet                                                                                                                                                         | M0-01 (lockfile); the initial commit of the scaffold + docs is made by a human or by the first agent task when instructed |
+| 2   | No `typecheck` script/task; ESLint config is legacy `.eslintrc` style without TypeScript support; `next lint` used                                                                                                             | M0-01                                                                                                                     |
+| 3   | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile                                                                                        | M0-05                                                                                                                     |
+| 4   | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01                                                                                                             |
+| 5   | Team/project concepts (modules, schemas, contracts, constants, roles OWNER/ADMIN/MEMBER/GUEST, routes, landing copy) contradict scope                                                                                          | M0-03 / M0-04 / M0-07                                                                                                     |
+| 6   | `packages/db`: table `sessions` (auth) misnamed; missing `updated_at` columns; module-level DB connection; no migrations; `require.main` in ESM-ish seed                                                                       | M0-04                                                                                                                     |
+| 7   | `packages/contracts` hand-written `IXxxApi` interfaces and hand-written TS SDK duplicate the API                                                                                                                               | M0-03 / M0-06                                                                                                             |
+| 8   | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op                                                                                                                                               | M0-06                                                                                                                     |
+| 9   | `packages/shared` uses TS `enum`; `hasPermission` grants everything to OWNER/ADMIN                                                                                                                                             | M0-03                                                                                                                     |
+| 10  | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present, Tailwind 3 config                                                 | M0-02 / M0-07                                                                                                             |
+| 11  | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                                          | M7-03                                                                                                                     |
+| 12  | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace                                                          | M8-01 (SDK package fixed in M0-06)                                                                                        |
+| 13  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                                 | M0-08                                                                                                                     |
+| 14  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                                                                            | M0-08                                                                                                                     |
+| 15  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                                                                                | M0-08 / M6-06                                                                                                             |
+| 16  | `README.md` describes team features and outdated setup                                                                                                                                                                         | M0-08                                                                                                                     |
+| 17  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                                | Human decides whether to delete it                                                                                        |
+| 18  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1)                                                                                      |
 
 ## 4. Decisions Since Scaffold
 

@@ -4,15 +4,15 @@
 
 ## 1. Logging (API)
 
-| Item | Decision |
-|---|---|
-| Library | `nestjs-pino` (Pino) — JSON logs to stdout; `pino-pretty` only in development |
-| Levels | `LOG_LEVEL` env (`debug` dev, `info` prod) |
-| Request logging | method, route pattern (not raw URL with ids/query), status, duration, `requestId`, `userId` (if authenticated), `clientType` |
-| Correlation | `X-Request-Id` (accepted or generated ULID), propagated into job data and socket handlers (`socketId`) |
+| Item                  | Decision                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library               | `nestjs-pino` (Pino) — JSON logs to stdout; `pino-pretty` only in development                                                                                                                                |
+| Levels                | `LOG_LEVEL` env (`debug` dev, `info` prod)                                                                                                                                                                   |
+| Request logging       | method, route pattern (not raw URL with ids/query), status, duration, `requestId`, `userId` (if authenticated), `clientType`                                                                                 |
+| Correlation           | `X-Request-Id` (accepted or generated ULID), propagated into job data and socket handlers (`socketId`)                                                                                                       |
 | Redaction (mandatory) | `req.headers.authorization`, `req.headers.cookie`, `res.headers["set-cookie"]`, `*.password`, `*.currentPassword`, `*.token`, `*.refreshToken`, `*.accessToken`, `*.code`, `*.image`, `*.fcmToken`, `*.keys` |
-| Bodies | Never logged. Upload endpoints never log content. |
-| PII | Emails only in audit logs and only hashed (SHA-256 with `AUDIT_HASH_SALT`) in failure logs |
+| Bodies                | Never logged. Upload endpoints never log content.                                                                                                                                                            |
+| PII                   | Emails only in audit logs and only hashed (SHA-256 with `AUDIT_HASH_SALT`) in failure logs                                                                                                                   |
 
 Use the injected `PinoLogger`/Nest `Logger` with a context per class. `console.log` is forbidden in app code (ESLint `no-console` error, except scripts).
 
@@ -23,10 +23,10 @@ Use the injected `PinoLogger`/Nest `Logger` with a context per class. `console.l
 
 ## 3. Health
 
-| Endpoint | Checks | Used by |
-|---|---|---|
-| `GET /api/v1/health` | process up | Docker healthcheck, Caddy |
-| `GET /api/v1/health/ready` | `SELECT 1`, Redis `PING`, storage dir writable | deploy verification |
+| Endpoint                   | Checks                                         | Used by                   |
+| -------------------------- | ---------------------------------------------- | ------------------------- |
+| `GET /api/v1/health`       | process up                                     | Docker healthcheck, Caddy |
+| `GET /api/v1/health/ready` | `SELECT 1`, Redis `PING`, storage dir writable | deploy verification       |
 
 Both are `@Public()`, excluded from throttling and request logs at `info`.
 

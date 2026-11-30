@@ -11,7 +11,11 @@
   ```ts
   export const id = () => uuid().primaryKey().defaultRandom();
   export const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
-  export const updatedAt = () => timestamp({ withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date());
+  export const updatedAt = () =>
+    timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date());
   ```
 - Every foreign key MUST declare `onDelete` explicitly and MUST have an index (unless it is the leading column of another index/unique constraint).
 - Enum columns MUST use `pgEnum` built from `@fokuslah/shared` tuples (`src/enums.ts`). No free-text status columns.

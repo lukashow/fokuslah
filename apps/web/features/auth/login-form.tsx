@@ -22,7 +22,9 @@ export function LoginForm() {
         <label className="block text-sm font-medium mb-1">Password</label>
         <input {...register('password')} type="password" className="w-full border rounded-md p-2" />
       </div>
-      <button type="submit" className="w-full py-2 bg-blue-600 text-white rounded-md font-medium">Sign In</button>
+      <button type="submit" className="w-full py-2 bg-blue-600 text-white rounded-md font-medium">
+        Sign In
+      </button>
     </form>
   );
 }

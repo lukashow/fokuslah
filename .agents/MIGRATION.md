@@ -6,15 +6,15 @@ Record of what moved from `.opencode/` into `.agents/`, how the OpenCode-specifi
 
 ## 1. Mapping
 
-| OpenCode | Antigravity / `.agents` | Migration |
-|---|---|---|
-| `.opencode/agents/*.md` | `.agents/agents/*.md` | Metadata converted: `mode`, `color`, and permission blocks replaced by a prose tool policy; body kept |
-| `.opencode/commands/fk-*.md` | `.agents/skills/*/SKILL.md` | Folded into the skill they invoked, or rebuilt as a thin entry-point skill (table below) |
-| `.opencode/skills/*/SKILL.md` | `.agents/skills/*/SKILL.md` | Body copied; `name` converted to kebab-case (directory name); one "Slash" line added |
-| `.opencode/skills/fokuslah-implement-wp/templates/brief.md` | `.agents/skills/fokuslah-implement-wp/templates/brief.md` | Copied |
-| `.opencode/opencode.jsonc` | `.agents/rules/fokuslah.md` + runtime settings | Permissions translated to a guardrail table; the runtime must enforce them in its own settings |
-| Root instructions | `AGENTS.md` (unchanged) + `.agents/rules/fokuslah.md` | `AGENTS.md` stays authoritative; the rule pack restates only the non-negotiables |
-| MCP servers | `.agents/mcp_config.json` | Nothing to migrate — `opencode.jsonc` declares no MCP server |
+| OpenCode                                                    | Antigravity / `.agents`                                   | Migration                                                                                             |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `.opencode/agents/*.md`                                     | `.agents/agents/*.md`                                     | Metadata converted: `mode`, `color`, and permission blocks replaced by a prose tool policy; body kept |
+| `.opencode/commands/fk-*.md`                                | `.agents/skills/*/SKILL.md`                               | Folded into the skill they invoked, or rebuilt as a thin entry-point skill (table below)              |
+| `.opencode/skills/*/SKILL.md`                               | `.agents/skills/*/SKILL.md`                               | Body copied; `name` converted to kebab-case (directory name); one "Slash" line added                  |
+| `.opencode/skills/fokuslah-implement-wp/templates/brief.md` | `.agents/skills/fokuslah-implement-wp/templates/brief.md` | Copied                                                                                                |
+| `.opencode/opencode.jsonc`                                  | `.agents/rules/fokuslah.md` + runtime settings            | Permissions translated to a guardrail table; the runtime must enforce them in its own settings        |
+| Root instructions                                           | `AGENTS.md` (unchanged) + `.agents/rules/fokuslah.md`     | `AGENTS.md` stays authoritative; the rule pack restates only the non-negotiables                      |
+| MCP servers                                                 | `.agents/mcp_config.json`                                 | Nothing to migrate — `opencode.jsonc` declares no MCP server                                          |
 
 Antigravity exposes each skill as a slash command automatically, so no separate command file is needed.
 
@@ -22,22 +22,22 @@ Antigravity exposes each skill as a slash command automatically, so no separate 
 
 Fourteen OpenCode commands, no one-to-one duplication. Where a command only delegated to a skill, the command's argument handling was folded into that skill; where a command added behavior, a thin entry-point skill was created.
 
-| OpenCode | Now | Kind |
-|---|---|---|
-| `/fk-start [focus]` | `/fokuslah-start` | New thin skill → loads `fokuslah-orient`, preloads `git status`/`branch`/`log` |
-| `/fk-resume [item]` | `/fokuslah-start <item>` | Folded into `fokuslah-start` + `fokuslah-orient` (they already handle Active Work) |
-| `/fk-plan <WP>` | `/fokuslah-plan` | New thin skill → `fokuslah-orient` + `fokuslah-implement-wp/templates/brief.md`, read-only |
-| `/fk-implement [WP]` | `/fokuslah-implement` | New thin skill → resolves the default WP, then `fokuslah-implement-wp` |
-| `/fk-change <requirement>` | `/fokuslah-change` | Folded into `fokuslah-requirement-change` |
-| `/fk-apply <CR>` | `/fokuslah-apply-change` | Folded into `fokuslah-apply-change` (+ "stop if not APPROVED") |
-| `/fk-adr <decision>` | `/fokuslah-adr` | Folded into `fokuslah-adr` |
-| `/fk-fix <bug>` | `/fokuslah-fix` | Folded into `fokuslah-bugfix` |
-| `/fk-review [range]` | `/fokuslah-review` | Folded into `fokuslah-review` + delegates to the `fokuslah-reviewer` agent |
-| `/fk-audit-docs [scope]` | `/fokuslah-audit-docs` | Folded into `fokuslah-docs-audit` + delegates to the `fokuslah-docs-auditor` agent |
-| `/fk-handoff [notes]` | `/fokuslah-handoff` | Folded into `fokuslah-handoff` |
-| `/fk-status` | `/fokuslah-status` | Folded into `fokuslah-status` |
-| `/fk-spike <question>` | `/fokuslah-spike` | Folded into `fokuslah-spike` |
-| `/fk-release <version>` | `/fokuslah-release` | New thin skill → `fokuslah-release-prep` |
+| OpenCode                   | Now                      | Kind                                                                                       |
+| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| `/fk-start [focus]`        | `/fokuslah-start`        | New thin skill → loads `fokuslah-orient`, preloads `git status`/`branch`/`log`             |
+| `/fk-resume [item]`        | `/fokuslah-start <item>` | Folded into `fokuslah-start` + `fokuslah-orient` (they already handle Active Work)         |
+| `/fk-plan <WP>`            | `/fokuslah-plan`         | New thin skill → `fokuslah-orient` + `fokuslah-implement-wp/templates/brief.md`, read-only |
+| `/fk-implement [WP]`       | `/fokuslah-implement`    | New thin skill → resolves the default WP, then `fokuslah-implement-wp`                     |
+| `/fk-change <requirement>` | `/fokuslah-change`       | Folded into `fokuslah-requirement-change`                                                  |
+| `/fk-apply <CR>`           | `/fokuslah-apply-change` | Folded into `fokuslah-apply-change` (+ "stop if not APPROVED")                             |
+| `/fk-adr <decision>`       | `/fokuslah-adr`          | Folded into `fokuslah-adr`                                                                 |
+| `/fk-fix <bug>`            | `/fokuslah-fix`          | Folded into `fokuslah-bugfix`                                                              |
+| `/fk-review [range]`       | `/fokuslah-review`       | Folded into `fokuslah-review` + delegates to the `fokuslah-reviewer` agent                 |
+| `/fk-audit-docs [scope]`   | `/fokuslah-audit-docs`   | Folded into `fokuslah-docs-audit` + delegates to the `fokuslah-docs-auditor` agent         |
+| `/fk-handoff [notes]`      | `/fokuslah-handoff`      | Folded into `fokuslah-handoff`                                                             |
+| `/fk-status`               | `/fokuslah-status`       | Folded into `fokuslah-status`                                                              |
+| `/fk-spike <question>`     | `/fokuslah-spike`        | Folded into `fokuslah-spike`                                                               |
+| `/fk-release <version>`    | `/fokuslah-release`      | New thin skill → `fokuslah-release-prep`                                                   |
 
 Kept from OpenCode without a wrapper: `fokuslah-commit`, `fokuslah-android-feature`, `fokuslah-api-change`, `fokuslah-db-migration`, `fokuslah-extension-feature`, `fokuslah-web-feature` — they had no command and their `description` is the discovery trigger.
 
@@ -45,13 +45,13 @@ Skills whose preferred slash differs from their directory state the alias in a "
 
 ## 3. What was translated, not copied
 
-| OpenCode feature | Handling |
-|---|---|
-| `mode: subagent` / `mode: all` | Described in the agent body; the runtime decides how the agent is launched |
-| `color` | Dropped (no equivalent) |
-| `permissions:` blocks | Converted to a "## Tools" prose list plus the guardrail table in `rules/fokuslah.md`; **must be re-created in the runtime's permission settings** |
-| Inline shell preloading (`` !`git log …` `` in commands) | Replaced by an explicit "run this first" step in the skill |
-| `agent:` / `subagent: true` in command frontmatter | Replaced by "delegate to `<agent>` when the runtime supports subagents, otherwise follow the skill read-only" |
+| OpenCode feature                                         | Handling                                                                                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode: subagent` / `mode: all`                           | Described in the agent body; the runtime decides how the agent is launched                                                                        |
+| `color`                                                  | Dropped (no equivalent)                                                                                                                           |
+| `permissions:` blocks                                    | Converted to a "## Tools" prose list plus the guardrail table in `rules/fokuslah.md`; **must be re-created in the runtime's permission settings** |
+| Inline shell preloading (`` !`git log …` `` in commands) | Replaced by an explicit "run this first" step in the skill                                                                                        |
+| `agent:` / `subagent: true` in command frontmatter       | Replaced by "delegate to `<agent>` when the runtime supports subagents, otherwise follow the skill read-only"                                     |
 
 ## 4. Follow-ups (need a human)
 

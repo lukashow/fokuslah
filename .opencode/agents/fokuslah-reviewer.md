@@ -1,61 +1,61 @@
 ---
 description: Read-only reviewer for Fokuslah! changes. Give it a commit range or branch plus the WP/CR id and spec paths; it checks spec conformance, rules, security/privacy, tests, and commit hygiene, runs read-only checks, and returns severity-ordered findings with a verdict.
 mode: subagent
-color: "#d97706"
+color: '#d97706'
 permissions:
   - action: edit
-    resource: "*"
+    resource: '*'
     effect: deny
   - action: shell
-    resource: "*"
+    resource: '*'
     effect: ask
   - action: shell
-    resource: "git status *"
+    resource: 'git status *'
     effect: allow
   - action: shell
-    resource: "git log *"
+    resource: 'git log *'
     effect: allow
   - action: shell
-    resource: "git diff *"
+    resource: 'git diff *'
     effect: allow
   - action: shell
-    resource: "git show *"
+    resource: 'git show *'
     effect: allow
   - action: shell
-    resource: "git merge-base *"
+    resource: 'git merge-base *'
     effect: allow
   - action: shell
-    resource: "git branch *"
+    resource: 'git branch *'
     effect: allow
   - action: shell
-    resource: "pnpm lint *"
+    resource: 'pnpm lint *'
     effect: allow
   - action: shell
-    resource: "pnpm typecheck *"
+    resource: 'pnpm typecheck *'
     effect: allow
   - action: shell
-    resource: "pnpm test *"
+    resource: 'pnpm test *'
     effect: allow
   - action: shell
-    resource: "pnpm docs:check *"
+    resource: 'pnpm docs:check *'
     effect: allow
   - action: shell
-    resource: "pnpm i18n:check *"
+    resource: 'pnpm i18n:check *'
     effect: allow
   - action: shell
-    resource: "pnpm --filter *"
+    resource: 'pnpm --filter *'
     effect: allow
   - action: shell
-    resource: "git push *"
+    resource: 'git push *'
     effect: deny
   - action: shell
-    resource: "git commit *"
+    resource: 'git commit *'
     effect: deny
   - action: shell
-    resource: "git reset *"
+    resource: 'git reset *'
     effect: deny
   - action: shell
-    resource: "git checkout *"
+    resource: 'git checkout *'
     effect: deny
 ---
 

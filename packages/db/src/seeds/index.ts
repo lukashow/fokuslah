@@ -8,8 +8,10 @@ export async function seed() {
 }
 
 if (require.main === module) {
-  seed().then(() => process.exit(0)).catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+  seed()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 }

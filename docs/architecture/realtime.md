@@ -4,14 +4,14 @@
 
 ## 1. Transport
 
-| Item | Value |
-|---|---|
-| Server | `@nestjs/websockets` + `@nestjs/platform-socket.io` (Socket.IO 4), single gateway `RealtimeGateway` in `apps/api/src/infrastructure/realtime/` |
-| Path | `/socket.io` (same origin as API) |
-| Namespace | default `/` only |
-| Scaling | `@socket.io/redis-adapter` (Redis pub/sub) so multiple API instances share rooms |
-| Clients | Web & extension: `socket.io-client`; Android: `io.socket:socket.io-client` (Java) |
-| Transports | WebSocket first, polling fallback allowed (web only) |
+| Item       | Value                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server     | `@nestjs/websockets` + `@nestjs/platform-socket.io` (Socket.IO 4), single gateway `RealtimeGateway` in `apps/api/src/infrastructure/realtime/` |
+| Path       | `/socket.io` (same origin as API)                                                                                                              |
+| Namespace  | default `/` only                                                                                                                               |
+| Scaling    | `@socket.io/redis-adapter` (Redis pub/sub) so multiple API instances share rooms                                                               |
+| Clients    | Web & extension: `socket.io-client`; Android: `io.socket:socket.io-client` (Java)                                                              |
+| Transports | WebSocket first, polling fallback allowed (web only)                                                                                           |
 
 ## 2. Authentication
 
@@ -21,11 +21,11 @@
 
 ## 3. Rooms
 
-| Room | Members | Joined |
-|---|---|---|
-| `user:{userId}` | Every authenticated socket of the user (not companions) | Automatically on connect |
-| `session:{sessionId}` | Host socket + companion socket(s) | Host on `session:host`; companion on bind |
-| `room:{roomId}` (P4) | Sockets of current study-room participants | On join API success (server-side `socketsJoin`) |
+| Room                  | Members                                                 | Joined                                          |
+| --------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| `user:{userId}`       | Every authenticated socket of the user (not companions) | Automatically on connect                        |
+| `session:{sessionId}` | Host socket + companion socket(s)                       | Host on `session:host`; companion on bind       |
+| `room:{roomId}` (P4)  | Sockets of current study-room participants              | On join API success (server-side `socketsJoin`) |
 
 Clients never choose rooms directly except via validated events (`session:host`).
 
@@ -45,8 +45,10 @@ export const clientToServerEvents = {
   'session:heartbeat': SessionHeartbeatEventSchema,
   // …
 } as const;
-export type ServerToClientEvents = { [K in keyof typeof serverToClientEvents]: (p: z.infer<(typeof serverToClientEvents)[K]>) => void };
-export type ClientToServerEvents = { /* same pattern, with optional ack callback */ };
+export type ServerToClientEvents = {
+  [K in keyof typeof serverToClientEvents]: (p: z.infer<(typeof serverToClientEvents)[K]>) => void;
+};
+export type ClientToServerEvents = {/* same pattern, with optional ack callback */};
 ```
 
 - The server validates every inbound payload with its schema; invalid payloads are dropped and logged at `warn` with the event name only.
@@ -56,21 +58,21 @@ export type ClientToServerEvents = { /* same pattern, with optional ack callback
 
 ## 5. Event Catalog
 
-| Event | Dir | Phase | Spec |
-|---|---|---|---|
-| `session:host`, `session:heartbeat` | C→S | P1 | focus-sessions |
-| `session:updated`, `session:ended` | S→C | P1 | focus-sessions |
-| `companion:signal` | C→S (companion) → host | P1 | attention-monitoring |
-| `companion:status`, `companion:bound` | S→C | P1 | device-pairing |
-| `user:updated` | S→C | P1 | users |
-| `notification:created` | S→C | P1 | notifications |
-| `pairing:claimed`, `device:presence` | S→C | P1/P2 | device-pairing |
-| `extension:active-tab` | C→S → host | P2 | screen-monitoring |
-| `enforcement:state`, `enforcement:device-status` | S→C | P2 | enforcement |
-| `enforcement:ack` | C→S | P2 | enforcement |
-| `calendar:updated` | S→C | P1 | calendar |
-| `ai-job:updated`, `large-task:updated` | S→C | P3 | planner |
-| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C | P4 | social |
+| Event                                                                                                                    | Dir                    | Phase | Spec                 |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ----- | -------------------- |
+| `session:host`, `session:heartbeat`                                                                                      | C→S                    | P1    | focus-sessions       |
+| `session:updated`, `session:ended`                                                                                       | S→C                    | P1    | focus-sessions       |
+| `companion:signal`                                                                                                       | C→S (companion) → host | P1    | attention-monitoring |
+| `companion:status`, `companion:bound`                                                                                    | S→C                    | P1    | device-pairing       |
+| `user:updated`                                                                                                           | S→C                    | P1    | users                |
+| `notification:created`                                                                                                   | S→C                    | P1    | notifications        |
+| `pairing:claimed`, `device:presence`                                                                                     | S→C                    | P1/P2 | device-pairing       |
+| `extension:active-tab`                                                                                                   | C→S → host             | P2    | screen-monitoring    |
+| `enforcement:state`, `enforcement:device-status`                                                                         | S→C                    | P2    | enforcement          |
+| `enforcement:ack`                                                                                                        | C→S                    | P2    | enforcement          |
+| `calendar:updated`                                                                                                       | S→C                    | P1    | calendar             |
+| `ai-job:updated`, `large-task:updated`                                                                                   | S→C                    | P3    | planner              |
+| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                    | P4    | social               |
 
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
 

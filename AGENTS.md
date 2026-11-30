@@ -27,7 +27,7 @@
 
 ## 1. Project Snapshot
 
-Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on *real* productive time, website/app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
+Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on _real_ productive time, website/app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
 
 - Current phase / milestone / WP status: [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md)
 - Delivery order: [`docs/ROADMAP.md`](docs/ROADMAP.md)
@@ -39,17 +39,17 @@ Fokuslah! is a focus accountability platform for **individual** students and pro
 
 ### 2.1 Precedence (when documents disagree)
 
-| # | Source | Decides |
-|---|---|---|
-| 1 | The user's explicit instruction for the current task | Task scope (cannot override security rules or §8.2 approvals) |
-| 2 | `docs/product/scope.md` | Whether something is in the product at all (and in which phase) |
-| 3 | `docs/business/*` (feature-rules, domain-model, permissions, user-lifecycle, notifications) | Behavior, invariants, calculations, limits |
-| 4 | `docs/features/*` | Functional requirements, API surface, UI, acceptance criteria |
-| 5 | `docs/adr/*` | Technology and architectural decisions |
-| 6 | `docs/architecture/*` | Structure, integration patterns |
-| 7 | `docs/standards/*` | How code is written and tested |
-| 8 | `docs/product/*` (other) | Intent; fills gaps, never overrides 3–7 |
-| 9 | Existing code | Nothing — never treated as proof of correctness |
+| #   | Source                                                                                      | Decides                                                         |
+| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1   | The user's explicit instruction for the current task                                        | Task scope (cannot override security rules or §8.2 approvals)   |
+| 2   | `docs/product/scope.md`                                                                     | Whether something is in the product at all (and in which phase) |
+| 3   | `docs/business/*` (feature-rules, domain-model, permissions, user-lifecycle, notifications) | Behavior, invariants, calculations, limits                      |
+| 4   | `docs/features/*`                                                                           | Functional requirements, API surface, UI, acceptance criteria   |
+| 5   | `docs/adr/*`                                                                                | Technology and architectural decisions                          |
+| 6   | `docs/architecture/*`                                                                       | Structure, integration patterns                                 |
+| 7   | `docs/standards/*`                                                                          | How code is written and tested                                  |
+| 8   | `docs/product/*` (other)                                                                    | Intent; fills gaps, never overrides 3–7                         |
+| 9   | Existing code                                                                               | Nothing — never treated as proof of correctness                 |
 
 If two sources at the **same** level conflict, or a higher one is silent on something that matters, stop and ask (§8.3). Report every conflict you notice, even if it did not block you.
 
@@ -57,54 +57,54 @@ If two sources at the **same** level conflict, or a higher one is silent on some
 
 Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
-| Task area | Read |
-|---|---|
-| Auth / accounts | `features/auth.md`, `features/users.md`, `business/user-lifecycle.md`, `business/permissions.md`, `architecture/auth.md`, ADR 0006, `standards/security.md` |
-| Focus sessions | `features/focus-sessions.md`, `feature-rules.md` §2–3, `domain-model.md` §3, `architecture/realtime.md` |
-| Attention monitoring | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADR 0010, security PRV-* |
-| Screen monitoring / AI | `features/screen-monitoring.md`, `feature-rules.md` §5 & §10, `architecture/ai.md`, ADR 0011 |
-| Tasks, habits, hydration, ambience | `features/productivity-tools.md`, `feature-rules.md` §7 |
-| Calendar | `features/calendar.md`, `feature-rules.md` §7a, `domain-model.md` §5 |
-| Planner (large tasks) | `features/planner.md`, `feature-rules.md` §7b & §10, `architecture/ai.md`, `architecture/storage.md` |
-| Analytics / dashboard | `features/analytics.md`, `feature-rules.md` §2 & §6 |
-| Notifications | `features/notifications.md`, `business/notifications.md`, ADR 0016 |
-| Pairing / devices | `features/device-pairing.md`, `feature-rules.md` §9 |
-| Enforcement (P2) | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md` |
-| Social (P4) | `features/social.md`, `feature-rules.md` §11, ADR 0015 |
-| Android | `features/android-app.md`, `architecture/android.md`, ADR 0013 |
-| Admin | `features/admin.md` |
-| API / OpenAPI change | `architecture/api.md`, `standards/openapi.md`, `standards/backend.md`, ADRs 0002/0007/0008 |
-| Database change | `architecture/database.md`, `standards/database.md`, ADR 0003 |
-| Web UI | `architecture/frontend.md`, `standards/frontend.md`, ADRs 0018/0019 |
-| Infra / CI / deploy | `architecture/deployment.md`, `architecture/observability.md`, ADR 0017 |
-| Any test work | `standards/testing.md` |
-| Documentation / requirement change | `standards/documentation.md`, `change-requests/README.md`, `features/README.md` (spec template) |
-| Investigation / spike | `spikes/README.md`, the WP that asked for it |
+| Task area                          | Read                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth / accounts                    | `features/auth.md`, `features/users.md`, `business/user-lifecycle.md`, `business/permissions.md`, `architecture/auth.md`, ADR 0006, `standards/security.md` |
+| Focus sessions                     | `features/focus-sessions.md`, `feature-rules.md` §2–3, `domain-model.md` §3, `architecture/realtime.md`                                                     |
+| Attention monitoring               | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADR 0010, security PRV-*                                           |
+| Screen monitoring / AI             | `features/screen-monitoring.md`, `feature-rules.md` §5 & §10, `architecture/ai.md`, ADR 0011                                                                |
+| Tasks, habits, hydration, ambience | `features/productivity-tools.md`, `feature-rules.md` §7                                                                                                     |
+| Calendar                           | `features/calendar.md`, `feature-rules.md` §7a, `domain-model.md` §5                                                                                        |
+| Planner (large tasks)              | `features/planner.md`, `feature-rules.md` §7b & §10, `architecture/ai.md`, `architecture/storage.md`                                                        |
+| Analytics / dashboard              | `features/analytics.md`, `feature-rules.md` §2 & §6                                                                                                         |
+| Notifications                      | `features/notifications.md`, `business/notifications.md`, ADR 0016                                                                                          |
+| Pairing / devices                  | `features/device-pairing.md`, `feature-rules.md` §9                                                                                                         |
+| Enforcement (P2)                   | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
+| Social (P4)                        | `features/social.md`, `feature-rules.md` §11, ADR 0015                                                                                                      |
+| Android                            | `features/android-app.md`, `architecture/android.md`, ADR 0013                                                                                              |
+| Admin                              | `features/admin.md`                                                                                                                                         |
+| API / OpenAPI change               | `architecture/api.md`, `standards/openapi.md`, `standards/backend.md`, ADRs 0002/0007/0008                                                                  |
+| Database change                    | `architecture/database.md`, `standards/database.md`, ADR 0003                                                                                               |
+| Web UI                             | `architecture/frontend.md`, `standards/frontend.md`, ADRs 0018/0019                                                                                         |
+| Infra / CI / deploy                | `architecture/deployment.md`, `architecture/observability.md`, ADR 0017                                                                                     |
+| Any test work                      | `standards/testing.md`                                                                                                                                      |
+| Documentation / requirement change | `standards/documentation.md`, `change-requests/README.md`, `features/README.md` (spec template)                                                             |
+| Investigation / spike              | `spikes/README.md`, the WP that asked for it                                                                                                                |
 
 ---
 
 ## 3. Repository Map
 
-| Path | Package | Owns |
-|---|---|---|
-| `apps/web` | `@fokuslah/web` | Next.js 16 app + PWA; session host (timer, MediaPipe monitoring, screen capture); phone camera companion page |
-| `apps/api` | `@fokuslah/api` | NestJS API: all business logic, REST, Socket.IO, BullMQ jobs, AI, file storage |
-| `apps/extension` | `@fokuslah/extension` | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P2) |
-| `apps/android` | Gradle `:app` | Kotlin/Compose app: P2 companion, P5 full app |
-| `packages/shared` | `@fokuslah/shared` | Enum tuples, limits, error codes, routes, feature flags, icon names, **pure domain functions** (`src/domain/`) — no framework imports |
-| `packages/schemas` | `@fokuslah/schemas` | Every Zod schema (requests, responses, realtime payloads, JSON columns) |
-| `packages/db` | `@fokuslah/db` | Drizzle schema, migrations, seeds, `createDb()` |
-| `packages/contracts` | `@fokuslah/contracts` | Generated `openapi.json`; realtime event catalog |
-| `packages/sdk/typescript` | `@fokuslah/sdk` | Generated types + `createApiClient()` |
-| `packages/sdk/kotlin` | Gradle build | Generated Kotlin SDK |
-| `packages/ui` | `@fokuslah/ui` | shadcn/ui primitives, shared components, theme CSS, icon registry + `<Icon>` |
-| `packages/config/*` | `@fokuslah/{eslint,prettier,typescript,tailwind,vitest}-config` | Tooling presets |
-| `scripts/` | — | Codegen/seed/bootstrap entry points |
-| `tools/` | — | Codegen helpers (e.g. Android icons), CI helpers |
-| `deploy/` | — | Production compose, Caddyfile, runbook |
-| `docs/` | — | Everything in §2 (plus `change-requests/`, `spikes/`) |
-| `.agents/` | — | Agent config (canonical): skills, specialized agents, rule pack — see [README](.agents/README.md) and [MIGRATION](.agents/MIGRATION.md) |
-| `.opencode/` | — | Legacy OpenCode config (guardrail permissions, `/fk-*` commands); mirrors `.agents/` until removed |
+| Path                      | Package                                                         | Owns                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                | `@fokuslah/web`                                                 | Next.js 16 app + PWA; session host (timer, MediaPipe monitoring, screen capture); phone camera companion page                           |
+| `apps/api`                | `@fokuslah/api`                                                 | NestJS API: all business logic, REST, Socket.IO, BullMQ jobs, AI, file storage                                                          |
+| `apps/extension`          | `@fokuslah/extension`                                           | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P2)                                                              |
+| `apps/android`            | Gradle `:app`                                                   | Kotlin/Compose app: P2 companion, P5 full app                                                                                           |
+| `packages/shared`         | `@fokuslah/shared`                                              | Enum tuples, limits, error codes, routes, feature flags, icon names, **pure domain functions** (`src/domain/`) — no framework imports   |
+| `packages/schemas`        | `@fokuslah/schemas`                                             | Every Zod schema (requests, responses, realtime payloads, JSON columns)                                                                 |
+| `packages/db`             | `@fokuslah/db`                                                  | Drizzle schema, migrations, seeds, `createDb()`                                                                                         |
+| `packages/contracts`      | `@fokuslah/contracts`                                           | Generated `openapi.json`; realtime event catalog                                                                                        |
+| `packages/sdk/typescript` | `@fokuslah/sdk`                                                 | Generated types + `createApiClient()`                                                                                                   |
+| `packages/sdk/kotlin`     | Gradle build                                                    | Generated Kotlin SDK                                                                                                                    |
+| `packages/ui`             | `@fokuslah/ui`                                                  | shadcn/ui primitives, shared components, theme CSS, icon registry + `<Icon>`                                                            |
+| `packages/config/*`       | `@fokuslah/{eslint,prettier,typescript,tailwind,vitest}-config` | Tooling presets                                                                                                                         |
+| `scripts/`                | —                                                               | Codegen/seed/bootstrap entry points                                                                                                     |
+| `tools/`                  | —                                                               | Codegen helpers (e.g. Android icons), CI helpers                                                                                        |
+| `deploy/`                 | —                                                               | Production compose, Caddyfile, runbook                                                                                                  |
+| `docs/`                   | —                                                               | Everything in §2 (plus `change-requests/`, `spikes/`)                                                                                   |
+| `.agents/`                | —                                                               | Agent config (canonical): skills, specialized agents, rule pack — see [README](.agents/README.md) and [MIGRATION](.agents/MIGRATION.md) |
+| `.opencode/`              | —                                                               | Legacy OpenCode config (guardrail permissions, `/fk-*` commands); mirrors `.agents/` until removed                                      |
 
 **Domain keys** (kebab-case) name the same feature everywhere: `apps/api/src/modules/<key>`, `packages/schemas/src/<key>`, `apps/web/features/<key>`. List and mapping: [`docs/features/README.md`](docs/features/README.md).
 
@@ -118,22 +118,22 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
 Root scripts are created in WP M0-01. Before that, inspect `package.json` files and do not assume a script exists.
 
-| Purpose | Command |
-|---|---|
-| Install | `pnpm install` (never another package manager; never delete the lockfile) |
-| Local infra (Postgres, Redis, Mailpit) | `docker compose up -d` |
-| Dev servers | `pnpm dev` (web :3000, api :4000) |
-| Build | `pnpm build` |
-| Lint / typecheck / format | `pnpm lint` · `pnpm typecheck` · `pnpm format:check` (fix: `pnpm format`) |
-| Scoped checks | `pnpm --filter <package> lint` · `… typecheck` · `… test` |
-| Unit tests | `pnpm test` · coverage `pnpm test:coverage` |
-| API e2e | `pnpm db:migrate:test && pnpm test:e2e:api` |
-| Web / extension e2e | `pnpm test:e2e:web` · `pnpm test:e2e:extension` |
-| DB | `pnpm db:generate --name <snake_case>` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:studio` |
-| Codegen | `pnpm generate` (OpenAPI + TS SDK) · `pnpm generate:icons` (Android drawables) |
-| i18n completeness | `pnpm i18n:check` |
-| Docs consistency (links, IDs, ADR refs, deprecated terms) | `pnpm docs:check` (available now; run before every docs commit) |
-| Android | `cd apps/android && ./gradlew :app:testDebugUnitTest` · `:app:assembleDebug` · `:app:lint` · `:app:connectedDebugAndroidTest` (emulator) |
+| Purpose                                                   | Command                                                                                                                                  |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Install                                                   | `pnpm install` (never another package manager; never delete the lockfile)                                                                |
+| Local infra (Postgres, Redis, Mailpit)                    | `docker compose up -d`                                                                                                                   |
+| Dev servers                                               | `pnpm dev` (web :3000, api :4000)                                                                                                        |
+| Build                                                     | `pnpm build`                                                                                                                             |
+| Lint / typecheck / format                                 | `pnpm lint` · `pnpm typecheck` · `pnpm format:check` (fix: `pnpm format`)                                                                |
+| Scoped checks                                             | `pnpm --filter <package> lint` · `… typecheck` · `… test`                                                                                |
+| Unit tests                                                | `pnpm test` · coverage `pnpm test:coverage`                                                                                              |
+| API e2e                                                   | `pnpm db:migrate:test && pnpm test:e2e:api`                                                                                              |
+| Web / extension e2e                                       | `pnpm test:e2e:web` · `pnpm test:e2e:extension`                                                                                          |
+| DB                                                        | `pnpm db:generate --name <snake_case>` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:studio`                                           |
+| Codegen                                                   | `pnpm generate` (OpenAPI + TS SDK) · `pnpm generate:icons` (Android drawables)                                                           |
+| i18n completeness                                         | `pnpm i18n:check`                                                                                                                        |
+| Docs consistency (links, IDs, ADR refs, deprecated terms) | `pnpm docs:check` (available now; run before every docs commit)                                                                          |
+| Android                                                   | `cd apps/android && ./gradlew :app:testDebugUnitTest` · `:app:assembleDebug` · `:app:lint` · `:app:connectedDebugAndroidTest` (emulator) |
 
 Destructive commands (`docker compose down -v`, dropping databases, `git reset --hard`, `git clean -fd`) require approval.
 
@@ -143,22 +143,22 @@ Destructive commands (`docker compose down -v`, dropping databases, `git reset -
 
 ### 5.1 Task workflows (skills in `.agents/skills/` — load the matching skill before starting)
 
-| Task | Skill | Human entry command |
-|---|---|---|
-| Start/orient a session | `fokuslah-orient` | `/fk-start` |
-| Implement a WP / specified feature | `fokuslah-implement-wp` | `/fk-implement <WP>` (plan only: `/fk-plan`) |
-| New or changed requirement → change request | `fokuslah-requirement-change` | `/fk-change` |
-| Apply an approved CR to docs | `fokuslah-apply-change` | `/fk-apply <CR>` |
-| Technical decision | `fokuslah-adr` | `/fk-adr` |
-| Bug fix | `fokuslah-bugfix` | `/fk-fix` |
-| Review changes | `fokuslah-review` (subagent `fokuslah-reviewer`) | `/fk-review` |
-| Docs consistency audit | `fokuslah-docs-audit` (subagent `fokuslah-docs-auditor`) | `/fk-audit-docs` |
-| Spike | `fokuslah-spike` | `/fk-spike` |
-| Status / reconcile state | `fokuslah-status` | `/fk-status` |
-| Pause / resume | `fokuslah-handoff` / `fokuslah-orient` | `/fk-handoff` / `/fk-resume` |
-| Release preparation | `fokuslah-release-prep` | `/fk-release` |
-| Every commit | `fokuslah-commit` | — |
-| Layer specifics | `fokuslah-api-change`, `fokuslah-db-migration`, `fokuslah-web-feature`, `fokuslah-extension-feature`, `fokuslah-android-feature` | — |
+| Task                                        | Skill                                                                                                                            | Human entry command                          |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Start/orient a session                      | `fokuslah-orient`                                                                                                                | `/fk-start`                                  |
+| Implement a WP / specified feature          | `fokuslah-implement-wp`                                                                                                          | `/fk-implement <WP>` (plan only: `/fk-plan`) |
+| New or changed requirement → change request | `fokuslah-requirement-change`                                                                                                    | `/fk-change`                                 |
+| Apply an approved CR to docs                | `fokuslah-apply-change`                                                                                                          | `/fk-apply <CR>`                             |
+| Technical decision                          | `fokuslah-adr`                                                                                                                   | `/fk-adr`                                    |
+| Bug fix                                     | `fokuslah-bugfix`                                                                                                                | `/fk-fix`                                    |
+| Review changes                              | `fokuslah-review` (subagent `fokuslah-reviewer`)                                                                                 | `/fk-review`                                 |
+| Docs consistency audit                      | `fokuslah-docs-audit` (subagent `fokuslah-docs-auditor`)                                                                         | `/fk-audit-docs`                             |
+| Spike                                       | `fokuslah-spike`                                                                                                                 | `/fk-spike`                                  |
+| Status / reconcile state                    | `fokuslah-status`                                                                                                                | `/fk-status`                                 |
+| Pause / resume                              | `fokuslah-handoff` / `fokuslah-orient`                                                                                           | `/fk-handoff` / `/fk-resume`                 |
+| Release preparation                         | `fokuslah-release-prep`                                                                                                          | `/fk-release`                                |
+| Every commit                                | `fokuslah-commit`                                                                                                                | —                                            |
+| Layer specifics                             | `fokuslah-api-change`, `fokuslah-db-migration`, `fokuslah-web-feature`, `fokuslah-extension-feature`, `fokuslah-android-feature` | —                                            |
 
 If the user's request matches a row, load that skill even if the user did not use the command. Skills refine this file; they never relax it.
 
@@ -166,49 +166,55 @@ Antigravity users reach the same procedures through `/fokuslah-*` skills (`/foku
 
 ### 5.2 Recipes (details in the linked standards)
 
-| I need to… | Steps |
-|---|---|
-| Add an API endpoint | `standards/backend.md` §6: spec → schema → error codes → DTO → repository → service → controller → tests → `pnpm generate` |
-| Add/change a table | `standards/database.md`: schema file → `pnpm db:generate --name …` → review SQL → `pnpm db:migrate` → tests. Never edit merged migrations. |
-| Add a web screen | `standards/frontend.md` §12: SDK hooks → components → route → i18n keys (3 locales) → states → tests |
-| Add a realtime event | `architecture/realtime.md` §5: schema → register in `events.ts` → doc rows → `pnpm generate` → tests |
-| Add a business constant | Add to `packages/shared/src/constants/limits.ts` **and** the table in `feature-rules.md` §13 |
-| Add an icon | One entry in `packages/ui/src/icons/registry.ts`; use `<Icon name>`; Android use → `pnpm generate:icons` |
-| Add a notification type | `business/notifications.md` catalog row → `notification-types.ts` → templates (3 locales) → defaults |
-| Add a dependency | Only if listed in `architecture/overview.md` §8; otherwise ask (`fokuslah-adr`) |
-| Change a requirement / rule / limit | `fokuslah-requirement-change` → user approval → `fokuslah-apply-change` |
+| I need to…                          | Steps                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Add an API endpoint                 | `standards/backend.md` §6: spec → schema → error codes → DTO → repository → service → controller → tests → `pnpm generate`                 |
+| Add/change a table                  | `standards/database.md`: schema file → `pnpm db:generate --name …` → review SQL → `pnpm db:migrate` → tests. Never edit merged migrations. |
+| Add a web screen                    | `standards/frontend.md` §12: SDK hooks → components → route → i18n keys (3 locales) → states → tests                                       |
+| Add a realtime event                | `architecture/realtime.md` §5: schema → register in `events.ts` → doc rows → `pnpm generate` → tests                                       |
+| Add a business constant             | Add to `packages/shared/src/constants/limits.ts` **and** the table in `feature-rules.md` §13                                               |
+| Add an icon                         | One entry in `packages/ui/src/icons/registry.ts`; use `<Icon name>`; Android use → `pnpm generate:icons`                                   |
+| Add a notification type             | `business/notifications.md` catalog row → `notification-types.ts` → templates (3 locales) → defaults                                       |
+| Add a dependency                    | Only if listed in `architecture/overview.md` §8; otherwise ask (`fokuslah-adr`)                                                            |
+| Change a requirement / rule / limit | `fokuslah-requirement-change` → user approval → `fokuslah-apply-change`                                                                    |
 
 ---
 
 ## 6. Hard Constraints
 
 ### 6.1 Contracts & types
+
 - Zod schemas only in `@fokuslah/schemas`; NestJS DTOs via `createZodDto`; no `class-validator`, no hand-written `@ApiProperty`.
 - Frontend calls the API only through `@fokuslah/sdk`; Android only through the generated Kotlin SDK.
 - No `any`, no non-null `!` outside tests, no `@ts-ignore`, no TS `enum` (use `as const` tuples).
 - Error responses use codes from `error-codes.ts`; clients branch on `error.code`.
 
 ### 6.2 Business logic
+
 - Rules live in `docs/business/feature-rules.md` (IDs like `BR-SES-03`). Shared calculations (session metrics, session machine, enforcement state, streaks, period math) are implemented once in `packages/shared/src/domain/` and reused; scheduling (calendar/planner) lives in `apps/api/src/modules/calendar/scheduling/` as pure functions.
 - Use the injected `Clock`; never `Date.now()` in API services.
 - Thresholds come from `limits.ts`; never hard-code them.
 
 ### 6.3 Database
+
 - Drizzle only, `casing: 'snake_case'`, explicit `onDelete`, FK indexes, constraints for invariants.
 - Never delete/rewrite merged migrations; destructive schema changes need approval and an expand/contract plan.
 
 ### 6.4 Security & privacy
+
 - Default-deny guards; `@Public()` only where the spec says Public.
 - Never log secrets, tokens, passwords, images, document text, or request bodies; follow the redaction list.
 - No secrets in code or commits; env read only via validated config.
 - PRV-01…09 (`standards/security.md` §5) are absolute: no camera data off-device, no stored screen frames, no third-party client requests (icons, fonts, CDNs, analytics).
 
 ### 6.5 Frontend
+
 - Server Components by default; authenticated data fetched client-side via TanStack Query hooks; Zustand only for stores listed in `architecture/frontend.md` §6.
 - No literal UI strings (next-intl keys in `en`, `ms`, `zh-CN`); accessibility WCAG 2.1 AA; loading/empty/error states required.
 - Icons only via `<Icon name>`; fonts self-hosted; forbidden imports per ADR 0019.
 
 ### 6.6 Phases & flags
+
 - Endpoints/UI of unreleased phases stay behind feature flags (`BR-GEN-06`). Do not enable flags.
 
 ---
@@ -230,9 +236,11 @@ Depth scales with the task, but no step is skipped.
 ## 8. Autonomy & Approval
 
 ### 8.1 You MAY, without asking
+
 Create/modify code and tests within the WP; refactor locally inside touched files when needed for the change; fix small defects you find in code you touch (mention them); add translations; run generators; create work branches; update `PROJECT_STATE.md`/`CHANGELOG.md`; fix broken links, typos, or wording in docs that does not change behavior; draft change requests and ADRs (status `PROPOSED`).
 
 ### 8.2 You MUST get explicit approval before
+
 - Adding a dependency not in the approved list, or upgrading a **major** version.
 - Changing an ADR decision, the tech stack, architecture boundaries, or auth/authorization strategy.
 - Breaking API changes (removing/renaming endpoints, fields, `operationId`s, enum values, error codes).
@@ -243,6 +251,7 @@ Create/modify code and tests within the WP; refactor locally inside touched file
 - Creating the repository's first commit (the repo currently has no commits).
 
 ### 8.3 How to ask
+
 Check docs, ADRs, and code first. Then ask one concise message: what is ambiguous, why it matters, the options with your recommendation, and what you will do meanwhile (continue with unaffected steps).
 
 ---
@@ -252,7 +261,9 @@ Check docs, ADRs, and code first. Then ask one concise message: what is ambiguou
 Follow [`docs/standards/commit-conventions.md`](docs/standards/commit-conventions.md) (`<type>(<scope>): <subject>`, scopes = workspace names).
 
 ### 9.1 Commit granularity — very small commits (mandatory)
+
 A commit contains **one smallest coherent unit of change**. Examples of one commit each:
+
 - one Zod schema (+ its export) · one DTO · one error code · one constant
 - one table **with** its generated migration · one seed
 - one repository method + its unit test · one service method + its unit test
@@ -262,6 +273,7 @@ A commit contains **one smallest coherent unit of change**. Examples of one comm
 - one doc update (`docs(docs): …`) · the `PROJECT_STATE.md` status update for the WP
 
 Rules:
+
 1. **Bottom-up order** so every commit compiles: shared → schemas → db → api → generated → web/extension/android → docs.
 2. Before each commit run `pnpm --filter <affected> lint` and `… typecheck` (and the unit tests for the touched code). Do not commit red code.
 3. **Never mix** in one commit: feature + refactor, logic + formatting, generated + hand-written, several unrelated workspaces. Use comma scopes only for inseparable cross-workspace changes.
@@ -272,6 +284,7 @@ Rules:
 8. Never push, force-push, rebase shared history, or amend commits you did not just create.
 
 ### 9.2 Example sequence (adding "pause focus session")
+
 ```text
 feat(shared): add session pause transition to session machine
 feat(schemas): add focus session state schema
@@ -286,6 +299,7 @@ docs(docs): mark M2-03 progress in project state
 ```
 
 ### 9.3 Branches
+
 - Trunk is `main` (fall back to `master` while the repository is being set up).
 - One branch per work item, created from an up-to-date trunk: `feat/<wp-id>-<slug>` (e.g. `feat/m2-03-focus-sessions-api`), `fix/<slug>`, `docs/cr-<nnnn>-<slug>`, `chore/<slug>`, `spike/<slug>` (never merged).
 - Humans push, open PRs, and merge (no squash, to keep the small commits). Agents never push.
@@ -307,6 +321,7 @@ docs(docs): mark M2-03 progress in project state
 ## 11. Definition of Done & Report
 
 A WP/task is done only when every applicable item holds:
+
 - [ ] All referenced acceptance criteria (`AC-…`) are covered by passing automated tests (or marked manual in the spec and executed).
 - [ ] Lint, typecheck, format, unit, relevant e2e, and generator drift checks pass; Android builds if touched.
 - [ ] Ownership/authorization and privacy rules verified (cross-user 404 tests exist).
@@ -317,6 +332,7 @@ A WP/task is done only when every applicable item holds:
 - [ ] Reviewer subagent run for WPs; BLOCKER/MAJOR findings fixed.
 
 **Report template** (end of every task):
+
 ```markdown
 **Summary:** what changed (1–3 sentences) — WP id
 **Branch / commits:** branch name; list of commit subjects
@@ -326,6 +342,7 @@ A WP/task is done only when every applicable item holds:
 **Decisions:** notable choices and why
 **Not done / limitations:** skipped checks (why), open questions, doc conflicts found
 ```
+
 Never report an unexecuted check as passed; report incomplete work as incomplete.
 
 ---

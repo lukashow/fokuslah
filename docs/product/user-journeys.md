@@ -452,4 +452,3 @@ A successful end-to-end journey should satisfy the following conditions:
 10. User can describe their week in the calendar and reserve focus time for tasks.
 11. User can run a session for a selected task and manage to-dos from the session task panel.
 12. (Phase 3) User can submit a large task and receive a confirmed deadline and a scheduled breakdown in the calendar.
-

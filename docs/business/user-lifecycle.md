@@ -21,14 +21,14 @@
                                                   hard delete
 ```
 
-| ID | Transition | Trigger | Effects |
-|---|---|---|---|
-| UL-01 | → `PENDING_VERIFICATION` | `POST /auth/register` | Create `User` + `UserPreferences` in one transaction; record `termsVersion`/`termsAcceptedAt`; send verification email; issue tokens (gated per `permissions.md` §2). |
-| UL-02 | `PENDING_VERIFICATION` → `ACTIVE` | Valid verification token | Set `emailVerifiedAt`; return fresh tokens (claims change); audit `AUTH_EMAIL_VERIFIED`. |
-| UL-03 | `PENDING_VERIFICATION` → deleted | System job: unverified for 7 days | Hard delete (no grace). |
-| UL-04 | `ACTIVE` → `PENDING_DELETION` | `POST /users/me/deletion` with current password | Set `deletionRequestedAt`; end active focus session (`ACCOUNT_DELETED`); revoke all auth sessions **except the current one**; revoke devices; close room participations; remove from leaderboards; send `ACCOUNT_DELETION_SCHEDULED` email; audit. |
-| UL-05 | `PENDING_DELETION` → `ACTIVE` | `DELETE /users/me/deletion` | Clear `deletionRequestedAt`; send confirmation email; audit. |
-| UL-06 | `PENDING_DELETION` → deleted | System job: `deletionRequestedAt + 30 days` | Hard delete (see §3). |
+| ID    | Transition                        | Trigger                                         | Effects                                                                                                                                                                                                                                            |
+| ----- | --------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UL-01 | → `PENDING_VERIFICATION`          | `POST /auth/register`                           | Create `User` + `UserPreferences` in one transaction; record `termsVersion`/`termsAcceptedAt`; send verification email; issue tokens (gated per `permissions.md` §2).                                                                              |
+| UL-02 | `PENDING_VERIFICATION` → `ACTIVE` | Valid verification token                        | Set `emailVerifiedAt`; return fresh tokens (claims change); audit `AUTH_EMAIL_VERIFIED`.                                                                                                                                                           |
+| UL-03 | `PENDING_VERIFICATION` → deleted  | System job: unverified for 7 days               | Hard delete (no grace).                                                                                                                                                                                                                            |
+| UL-04 | `ACTIVE` → `PENDING_DELETION`     | `POST /users/me/deletion` with current password | Set `deletionRequestedAt`; end active focus session (`ACCOUNT_DELETED`); revoke all auth sessions **except the current one**; revoke devices; close room participations; remove from leaderboards; send `ACCOUNT_DELETION_SCHEDULED` email; audit. |
+| UL-05 | `PENDING_DELETION` → `ACTIVE`     | `DELETE /users/me/deletion`                     | Clear `deletionRequestedAt`; send confirmation email; audit.                                                                                                                                                                                       |
+| UL-06 | `PENDING_DELETION` → deleted      | System job: `deletionRequestedAt + 30 days`     | Hard delete (see §3).                                                                                                                                                                                                                              |
 
 There is no admin suspension or ban state in Phases 1–5.
 
@@ -36,14 +36,14 @@ There is no admin suspension or ban state in Phases 1–5.
 
 Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = null`. The web app redirects such users to `/[locale]/onboarding` after login (except when the target route is settings or logout).
 
-| Step (`OnboardingStep`) | Content | Required | Persisted to |
-|---|---|---|---|
-| 1. Category | Student / Professional / Worker | Yes | `users.userCategory` |
-| 2. Goals | Daily, weekly, monthly productive-minute targets (pre-filled suggestion: daily 120, weekly 600, monthly 2400) | Daily required; weekly/monthly optional | `productivity_goals` |
-| 3. Your week | Weekly grid: available focus time, fixed unavailable time (classes, sleep, …), flexible time (e.g. entertainment 2 h × 3/week) | Optional, skippable (default availability applies, BR-CAL-02) | `availability_windows`, `fixed_blocks`, `flexible_blocks` |
-| 4. Permissions | Explain then request: webcam, screen capture, notifications; extension install link (P2) | Each optional; consent recorded only on acceptance | `monitoringConsentAt`, `screenConsentAt`, push subscription |
-| 5. Mobile pairing | Offer Android pairing (P2) or phone camera explanation (P1) | Optional, skippable | `devices` (P2) |
-| 6. First session | Explain the workflow (pick a task → calibrate → focus); CTA "Start first session" | — | Sets `onboardingCompletedAt` when the user reaches this step |
+| Step (`OnboardingStep`) | Content                                                                                                                        | Required                                                      | Persisted to                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1. Category             | Student / Professional / Worker                                                                                                | Yes                                                           | `users.userCategory`                                         |
+| 2. Goals                | Daily, weekly, monthly productive-minute targets (pre-filled suggestion: daily 120, weekly 600, monthly 2400)                  | Daily required; weekly/monthly optional                       | `productivity_goals`                                         |
+| 3. Your week            | Weekly grid: available focus time, fixed unavailable time (classes, sleep, …), flexible time (e.g. entertainment 2 h × 3/week) | Optional, skippable (default availability applies, BR-CAL-02) | `availability_windows`, `fixed_blocks`, `flexible_blocks`    |
+| 4. Permissions          | Explain then request: webcam, screen capture, notifications; extension install link (P2)                                       | Each optional; consent recorded only on acceptance            | `monitoringConsentAt`, `screenConsentAt`, push subscription  |
+| 5. Mobile pairing       | Offer Android pairing (P2) or phone camera explanation (P1)                                                                    | Optional, skippable                                           | `devices` (P2)                                               |
+| 6. First session        | Explain the workflow (pick a task → calibrate → focus); CTA "Start first session"                                              | —                                                             | Sets `onboardingCompletedAt` when the user reaches this step |
 
 Users may leave onboarding at any step; the next login resumes at the first incomplete step. Completed steps can be revisited in Settings.
 

@@ -8,9 +8,9 @@ async function generateOpenApi() {
     info: {
       title: 'Fokuslah! API',
       version: '1.0.0',
-      description: 'OpenAPI Spec for Fokuslah by Stuck Queue Valley'
+      description: 'OpenAPI Spec for Fokuslah by Stuck Queue Valley',
     },
-    paths: {}
+    paths: {},
   };
   const targetPath = path.resolve(__dirname, '../packages/contracts/openapi.json');
   fs.writeFileSync(targetPath, JSON.stringify(openApiSpec, null, 2));

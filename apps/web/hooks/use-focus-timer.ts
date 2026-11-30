@@ -14,7 +14,8 @@ export const useFocusTimerStore = create<FocusTimerState>((set) => ({
   secondsRemaining: 25 * 60,
   isRunning: false,
   activeSessionId: null,
-  startTimer: (duration, sessionId) => set({ secondsRemaining: duration, isRunning: true, activeSessionId: sessionId }),
+  startTimer: (duration, sessionId) =>
+    set({ secondsRemaining: duration, isRunning: true, activeSessionId: sessionId }),
   pauseTimer: () => set({ isRunning: false }),
   resetTimer: () => set({ secondsRemaining: 25 * 60, isRunning: false, activeSessionId: null }),
   tick: () => set((state) => ({ secondsRemaining: Math.max(0, state.secondsRemaining - 1) })),

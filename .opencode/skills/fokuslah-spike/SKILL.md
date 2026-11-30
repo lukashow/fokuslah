@@ -8,6 +8,7 @@ description: Use for a time-boxed Fokuslah! technical investigation (feasibility
 Authority: `docs/spikes/README.md`.
 
 ## Steps
+
 1. Define the question with a measurable success criterion and agree the time box with the user (default: what fits in this session).
 2. Note the current branch, then `git switch -c spike/<slug>`. Prototype code here only; it is **never merged**. Commit freely on this branch (still conventional messages).
 3. Measure. Record environment details (OS, browser/device + versions), method, and raw numbers.

@@ -8,11 +8,13 @@ description: Use when adding or changing a Fokuslah! REST endpoint, request/resp
 Authority: `docs/architecture/api.md`, `docs/standards/backend.md` §6, `docs/standards/openapi.md`, `docs/architecture/realtime.md`.
 
 ## 0. Classify
+
 - Additive (new endpoint/optional field/new response field) → proceed.
 - Breaking (remove/rename endpoint, field, `operationId`, enum value; required-ness or type change; error semantics) → **stop and ask** (AGENTS.md §8.2); if approved, all consumers change in the same WP.
 - Endpoint not in the feature spec's API table → spec gap: use `fokuslah-requirement-change` first.
 
 ## 1. Commit sequence (one commit each, via `fokuslah-commit`)
+
 1. `feat(shared)`: new error codes in `packages/shared/src/constants/error-codes.ts` (code → HTTP status, default message) and constants in `limits.ts` (+ `feature-rules.md` §13 if new).
 2. `feat(schemas)`: Zod schemas in `packages/schemas/src/<domain-key>/` named per `standards/naming.md` §3, with `.meta({ id })`, `.describe()` on non-obvious fields, `isoDateTime()` for instants; export from the package index. Unit-test refinements.
 3. `feat(db)` (if needed): via `fokuslah-db-migration`.
@@ -24,4 +26,5 @@ Authority: `docs/architecture/api.md`, `docs/standards/backend.md` §6, `docs/st
 9. Consumers: web hooks (`apps/web/features/<key>/api/`), extension, Android repositories as applicable — separate commits per workspace.
 
 ## 2. Verify
+
 `pnpm --filter @fokuslah/api test`, `pnpm test:e2e:api`, `pnpm typecheck` (all consumers), `pnpm generate && git diff --exit-code packages/contracts packages/sdk/typescript/src/generated`, Android `./gradlew :app:compileDebugKotlin` when the Android app exists.

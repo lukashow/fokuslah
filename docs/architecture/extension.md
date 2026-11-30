@@ -36,13 +36,13 @@ No content scripts (minimize permissions). The scaffold `src/content`, `manifest
 
 ## 3. Manifest & Permissions
 
-| Item | Value | Reason |
-|---|---|---|
-| `permissions` | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking; active-tab domain (P2) |
-| `host_permissions` | `<all_urls>` | DNR redirect to the blocked page on any site; on Firefox requested at runtime from options/onboarding |
-| `web_accessible_resources` | `blocked.html` for `<all_urls>` | redirect target |
-| `background` | Chrome: `service_worker`; Firefox: `scripts` (WXT) | |
-| CSP | WXT default MV3 (no remote code) | |
+| Item                       | Value                                                | Reason                                                                                                |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `permissions`              | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking; active-tab domain (P2)                                      |
+| `host_permissions`         | `<all_urls>`                                         | DNR redirect to the blocked page on any site; on Firefox requested at runtime from options/onboarding |
+| `web_accessible_resources` | `blocked.html` for `<all_urls>`                      | redirect target                                                                                       |
+| `background`               | Chrome: `service_worker`; Firefox: `scripts` (WXT)   |                                                                                                       |
+| CSP                        | WXT default MV3 (no remote code)                     |                                                                                                       |
 
 No `notifications`, `cookies`, `history`, `webRequest` permissions.
 

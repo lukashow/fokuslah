@@ -7,13 +7,6 @@ import { NotificationsModule } from '../modules/notifications/notifications.modu
 import { AiModule } from '../modules/ai/ai.module';
 
 @Module({
-  imports: [
-    AuthModule,
-    UsersModule,
-    ProjectsModule,
-    TeamsModule,
-    NotificationsModule,
-    AiModule,
-  ],
+  imports: [AuthModule, UsersModule, ProjectsModule, TeamsModule, NotificationsModule, AiModule],
 })
 export class AppModule {}

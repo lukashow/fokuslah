@@ -7,13 +7,13 @@ A change request records **why and how a requirement changed**. It is the bridge
 
 ## Lifecycle
 
-| Status | Meaning | Who moves it |
-|---|---|---|
-| `DRAFT` | Agent is analyzing; questions open | Agent |
-| `PROPOSED` | Impact analysis complete; waiting for approval | Agent |
-| `APPROVED` | User approved (optionally with edits) | User (or agent recording the user's explicit approval) |
-| `APPLIED` | All listed doc edits committed; `pnpm docs:check` passes | Agent |
-| `REJECTED` / `SUPERSEDED` | Not pursued / replaced by another CR | User |
+| Status                    | Meaning                                                  | Who moves it                                           |
+| ------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| `DRAFT`                   | Agent is analyzing; questions open                       | Agent                                                  |
+| `PROPOSED`                | Impact analysis complete; waiting for approval           | Agent                                                  |
+| `APPROVED`                | User approved (optionally with edits)                    | User (or agent recording the user's explicit approval) |
+| `APPLIED`                 | All listed doc edits committed; `pnpm docs:check` passes | Agent                                                  |
+| `REJECTED` / `SUPERSEDED` | Not pursued / replaced by another CR                     | User                                                   |
 
 ## Files
 
@@ -23,6 +23,6 @@ A change request records **why and how a requirement changed**. It is the bridge
 
 ## Index
 
-| CR | Title | Status | Phase | Date |
-|---|---|---|---|---|
-| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits | PROPOSED | P1 | 2026-11-30 |
+| CR                                                          | Title                                               | Status   | Phase | Date       |
+| ----------------------------------------------------------- | --------------------------------------------------- | -------- | ----- | ---------- |
+| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits | PROPOSED | P1    | 2026-11-30 |

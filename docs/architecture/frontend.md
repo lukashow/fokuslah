@@ -43,11 +43,11 @@ The scaffold `hooks/use-focus-timer.ts` (local countdown store) is replaced by `
 
 ## 3. Rendering Strategy
 
-| Area | Rendering | Data |
-|---|---|---|
-| Marketing, auth pages | Server Components (static where possible) | none / public |
+| Area                      | Rendering                                                                         | Data                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Marketing, auth pages     | Server Components (static where possible)                                         | none / public                                                              |
 | Authenticated app `(app)` | Server Component layouts/shells; **data fetched client-side** with TanStack Query | Access token exists only in browser memory, so RSC never fetches user data |
-| Companion page | Client Component | companion token |
+| Companion page            | Client Component                                                                  | companion token                                                            |
 
 `'use client'` only at the leaf components that need state, effects, browser APIs, or TanStack Query. Pages under `(app)` are thin: a server `page.tsx` renders a feature's client container component.
 
@@ -76,14 +76,14 @@ Cross-feature imports go through `features/<key>/index.ts` only. Features never 
 
 ## 6. Client State (Zustand)
 
-| Store | Location | Contents |
-|---|---|---|
-| `useAuthStore` | `stores/auth.ts` | access token, expiry, current user id; **never persisted** |
-| `useUiStore` | `stores/ui.ts` | sidebar, dialogs |
-| `useSessionHostStore` | `features/focus-sessions/stores` | host flag, clock offset, open violations queue |
-| `useMonitoringStore` | `features/attention-monitoring/stores` | engine status, component statuses, fps |
-| `useScreenMonitorStore` | `features/screen-monitoring/stores` | capture status, last result, degraded state |
-| `useAmbienceStore` | `features/ambience/stores` | playlist, current track, volume, background |
+| Store                   | Location                               | Contents                                                   |
+| ----------------------- | -------------------------------------- | ---------------------------------------------------------- |
+| `useAuthStore`          | `stores/auth.ts`                       | access token, expiry, current user id; **never persisted** |
+| `useUiStore`            | `stores/ui.ts`                         | sidebar, dialogs                                           |
+| `useSessionHostStore`   | `features/focus-sessions/stores`       | host flag, clock offset, open violations queue             |
+| `useMonitoringStore`    | `features/attention-monitoring/stores` | engine status, component statuses, fps                     |
+| `useScreenMonitorStore` | `features/screen-monitoring/stores`    | capture status, last result, degraded state                |
+| `useAmbienceStore`      | `features/ambience/stores`             | playlist, current track, volume, background                |
 
 Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`).
 
@@ -123,14 +123,14 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 
 ## 13. Environment Variables (web)
 
-| Variable | Exposure | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | public | Absolute app URL (QR links) |
-| `NEXT_PUBLIC_REALTIME_URL` | public | Socket.IO origin |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public | Web Push |
-| `NEXT_PUBLIC_LIVEKIT_URL` | public | P4 |
-| `NEXT_PUBLIC_FEATURE_*` | public | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_ENFORCEMENT`) |
-| `NEXT_PUBLIC_ENABLE_DEBUG` | public | Debug panels (false in prod) |
-| `API_INTERNAL_URL` | server only | Rewrite target |
+| Variable                       | Exposure    | Purpose                                                |
+| ------------------------------ | ----------- | ------------------------------------------------------ |
+| `NEXT_PUBLIC_APP_URL`          | public      | Absolute app URL (QR links)                            |
+| `NEXT_PUBLIC_REALTIME_URL`     | public      | Socket.IO origin                                       |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public      | Web Push                                               |
+| `NEXT_PUBLIC_LIVEKIT_URL`      | public      | P4                                                     |
+| `NEXT_PUBLIC_FEATURE_*`        | public      | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_ENFORCEMENT`) |
+| `NEXT_PUBLIC_ENABLE_DEBUG`     | public      | Debug panels (false in prod)                           |
+| `API_INTERNAL_URL`             | server only | Rewrite target                                         |
 
 All env access goes through `lib/env.ts` (Zod-validated). Secrets never use the `NEXT_PUBLIC_` prefix.

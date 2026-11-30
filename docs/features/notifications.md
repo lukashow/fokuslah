@@ -1,7 +1,7 @@
 # Feature: Notifications
 
-| Phase | Domain keys | Depends on | Rules |
-|---|---|---|---|
+| Phase                                  | Domain keys     | Depends on  | Rules                                                                                                           |
+| -------------------------------------- | --------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | P1 (in-app, Web Push, email), P2 (FCM) | `notifications` | auth, users | [business/notifications.md](../business/notifications.md) (NR-*), [ADR 0016](../adr/0016-push-notifications.md) |
 
 ## 1. Purpose
@@ -21,15 +21,15 @@ Deliver product notifications through in-app center, Web Push (PWA), Android pus
 
 ## 4. Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| FR-NTF-01 | `notify()` is the only way to create notifications; modules never write the table or call push/email directly. |
+| ID        | Requirement                                                                                                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FR-NTF-01 | `notify()` is the only way to create notifications; modules never write the table or call push/email directly.                                                                                                                       |
 | FR-NTF-02 | Notification types, criticality, default channels and dedupe keys exactly as in business/notifications.md §2; defined once in `packages/shared/src/constants/notification-types.ts` with `titleKey`, `bodyKey`, `deepLink` template. |
-| FR-NTF-03 | Web Push: VAPID keys from env; subscription via service worker `pushManager.subscribe`; server sends with the `web-push` library; TTL 1 h for normal, 24 h for critical; payload `{ title, body, deepLink, tag }` per NR-06. |
-| FR-NTF-04 | Android (P2): device's `fcmToken` registered via `PATCH /devices/:id`; user-visible pushes via FCM notification messages; enforcement sync uses data-only high-priority messages (`type: ENFORCEMENT_SYNC`, no user content). |
-| FR-NTF-05 | Email: Nodemailer over SMTP (`SMTP_URL`), sender `MAIL_FROM`; templates in `apps/api/src/modules/notifications/email-templates/{type}.{locale}.ts` returning `{ subject, html, text }`; links use `WEB_APP_URL`. Dev uses Mailpit. |
-| FR-NTF-06 | In-app list: newest first, paginated; `unreadCount` endpoint cached per user in Redis, invalidated on change. |
-| FR-NTF-07 | When DND defers items, at the end of the focus interval they are delivered in creation order, still subject to throttling. Deferred items older than 12 h are dropped from push (still in-app). |
+| FR-NTF-03 | Web Push: VAPID keys from env; subscription via service worker `pushManager.subscribe`; server sends with the `web-push` library; TTL 1 h for normal, 24 h for critical; payload `{ title, body, deepLink, tag }` per NR-06.         |
+| FR-NTF-04 | Android (P2): device's `fcmToken` registered via `PATCH /devices/:id`; user-visible pushes via FCM notification messages; enforcement sync uses data-only high-priority messages (`type: ENFORCEMENT_SYNC`, no user content).        |
+| FR-NTF-05 | Email: Nodemailer over SMTP (`SMTP_URL`), sender `MAIL_FROM`; templates in `apps/api/src/modules/notifications/email-templates/{type}.{locale}.ts` returning `{ subject, html, text }`; links use `WEB_APP_URL`. Dev uses Mailpit.   |
+| FR-NTF-06 | In-app list: newest first, paginated; `unreadCount` endpoint cached per user in Redis, invalidated on change.                                                                                                                        |
+| FR-NTF-07 | When DND defers items, at the end of the focus interval they are delivered in creation order, still subject to throttling. Deferred items older than 12 h are dropped from push (still in-app).                                      |
 
 ## 5. Data
 
@@ -37,15 +37,15 @@ Deliver product notifications through in-app center, Web Push (PWA), Android pus
 
 ## 6. API
 
-| Method & path | Request | Response | Errors |
-|---|---|---|---|
-| `GET /notifications` | `page`, `limit`, `unreadOnly?` | `Paginated<Notification>` | — |
-| `GET /notifications/unread-count` | — | `{ count }` | — |
-| `POST /notifications/:id/read` | — | `204` | `NOTIFICATION_NOT_FOUND` |
-| `POST /notifications/read-all` | — | `204` | — |
-| `POST /push-subscriptions` | `CreatePushSubscriptionSchema` (`endpoint`, `keys.p256dh`, `keys.auth`) | `201 { id }` (upsert by endpoint) | — |
-| `DELETE /push-subscriptions/:id` | — | `204` | `PUSH_SUBSCRIPTION_NOT_FOUND` |
-| `GET /push-subscriptions/vapid-public-key` | Public | `{ key }` | — |
+| Method & path                              | Request                                                                 | Response                          | Errors                        |
+| ------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------- | ----------------------------- |
+| `GET /notifications`                       | `page`, `limit`, `unreadOnly?`                                          | `Paginated<Notification>`         | —                             |
+| `GET /notifications/unread-count`          | —                                                                       | `{ count }`                       | —                             |
+| `POST /notifications/:id/read`             | —                                                                       | `204`                             | `NOTIFICATION_NOT_FOUND`      |
+| `POST /notifications/read-all`             | —                                                                       | `204`                             | —                             |
+| `POST /push-subscriptions`                 | `CreatePushSubscriptionSchema` (`endpoint`, `keys.p256dh`, `keys.auth`) | `201 { id }` (upsert by endpoint) | —                             |
+| `DELETE /push-subscriptions/:id`           | —                                                                       | `204`                             | `PUSH_SUBSCRIPTION_NOT_FOUND` |
+| `GET /push-subscriptions/vapid-public-key` | Public                                                                  | `{ key }`                         | —                             |
 
 ## 7. Realtime Events
 
@@ -61,15 +61,15 @@ Extension: no push; shows unread count badge on the toolbar icon (`browser.actio
 
 ## 10. Acceptance Criteria
 
-| ID | Criterion |
-|---|---|
-| AC-NTF-01 | Achieving the daily goal twice in a day creates one notification. |
+| ID        | Criterion                                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-NTF-01 | Achieving the daily goal twice in a day creates one notification.                                                                                        |
 | AC-NTF-02 | A `GOAL_ACHIEVED` created during a running focus phase produces no push until the session pauses, breaks, or ends; the in-app record exists immediately. |
-| AC-NTF-03 | The 4th normal push within 4 hours is not sent but exists in-app. |
-| AC-NTF-04 | Disabling `GOAL_ACHIEVED` → `WEB_PUSH` prevents web push but in-app still works. |
-| AC-NTF-05 | A web push subscription returning 410 is deleted. |
-| AC-NTF-06 | Verification email renders in the user's locale (ms user gets Malay subject). |
-| AC-NTF-07 | Push and email payloads contain no task titles, large task names, or metrics (snapshot test of payload builder). |
+| AC-NTF-03 | The 4th normal push within 4 hours is not sent but exists in-app.                                                                                        |
+| AC-NTF-04 | Disabling `GOAL_ACHIEVED` → `WEB_PUSH` prevents web push but in-app still works.                                                                         |
+| AC-NTF-05 | A web push subscription returning 410 is deleted.                                                                                                        |
+| AC-NTF-06 | Verification email renders in the user's locale (ms user gets Malay subject).                                                                            |
+| AC-NTF-07 | Push and email payloads contain no task titles, large task names, or metrics (snapshot test of payload builder).                                         |
 
 ## 11. Test Requirements
 

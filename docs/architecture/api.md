@@ -4,18 +4,18 @@
 
 ## 1. Basics
 
-| Item | Value |
-|---|---|
-| Framework | NestJS 11, Express platform (`@nestjs/platform-express`) |
-| Base path | `/api/v1` (global prefix) |
-| Swagger UI | `/api/docs` (disabled when `NODE_ENV=production` unless `SWAGGER_ENABLED=true`) |
-| OpenAPI JSON | `/api/docs-json` (same condition); committed copy at `packages/contracts/openapi.json` |
-| Health | `GET /api/v1/health` (liveness), `GET /api/v1/health/ready` (DB + Redis) |
-| Content type | `application/json; charset=utf-8` (except uploads: `multipart/form-data`, downloads: file streams) |
-| Auth header | `Authorization: Bearer <accessToken>` |
-| Client type header | `X-Client-Type: WEB \| EXTENSION \| ANDROID \| CAMERA_COMPANION` (default `WEB`) |
-| Request id | `X-Request-Id` accepted or generated; echoed in responses and logs |
-| Versioning | URI major version (`v1`). Breaking changes require a new major path or explicit approval (AGENTS.md). Additive changes are allowed in `v1`. |
+| Item               | Value                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework          | NestJS 11, Express platform (`@nestjs/platform-express`)                                                                                    |
+| Base path          | `/api/v1` (global prefix)                                                                                                                   |
+| Swagger UI         | `/api/docs` (disabled when `NODE_ENV=production` unless `SWAGGER_ENABLED=true`)                                                             |
+| OpenAPI JSON       | `/api/docs-json` (same condition); committed copy at `packages/contracts/openapi.json`                                                      |
+| Health             | `GET /api/v1/health` (liveness), `GET /api/v1/health/ready` (DB + Redis)                                                                    |
+| Content type       | `application/json; charset=utf-8` (except uploads: `multipart/form-data`, downloads: file streams)                                          |
+| Auth header        | `Authorization: Bearer <accessToken>`                                                                                                       |
+| Client type header | `X-Client-Type: WEB \| EXTENSION \| ANDROID \| CAMERA_COMPANION` (default `WEB`)                                                            |
+| Request id         | `X-Request-Id` accepted or generated; echoed in responses and logs                                                                          |
+| Versioning         | URI major version (`v1`). Breaking changes require a new major path or explicit approval (AGENTS.md). Additive changes are allowed in `v1`. |
 
 ## 2. Application Layout (`apps/api/src`)
 
@@ -65,16 +65,21 @@ apps/api/tests/                 # *.e2e.ts API end-to-end tests (Supertest + rea
 ## 4. Responses & Errors
 
 ### 4.1 Success
+
 **No envelope.** The body is the resource (or `204`). This keeps generated SDK types direct.
 
 ### 4.2 Pagination
+
 Query: `page` (≥ 1, default 1), `limit` (1–100, default 20). Response:
+
 ```json
 { "items": [ ... ], "page": { "page": 1, "limit": 20, "total": 134, "totalPages": 7 } }
 ```
+
 Built with `paginated(ItemSchema)` from `@fokuslah/schemas/common`.
 
 ### 4.3 Error body (all non-2xx)
+
 ```json
 {
   "error": {
@@ -85,26 +90,27 @@ Built with `paginated(ItemSchema)` from `@fokuslah/schemas/common`.
   }
 }
 ```
+
 - `code`: from the catalog `packages/shared/src/constants/error-codes.ts` (`ERROR_CODES` object with `{ status, defaultMessage }`). Clients translate by `code`; `message` is English, for logs/developers.
 - `details`: optional, schema per code; for `VALIDATION_FAILED` it is `{ issues: [{ path: string[], code, message }] }` from Zod.
 - Services throw `AppException(code, details?)`; the global filter maps unknown errors to `500 INTERNAL_ERROR` without leaking internals.
 
 ### 4.4 Generic error codes
 
-| Code | HTTP |
-|---|---|
-| `VALIDATION_FAILED` | 400 |
-| `UNAUTHENTICATED` | 401 |
-| `FORBIDDEN` | 403 |
-| `NOT_FOUND` (route) / `<ENTITY>_NOT_FOUND` | 404 |
-| `CONFLICT` / domain conflicts | 409 |
-| `GONE` / token & code invalid | 410 |
-| `PAYLOAD_TOO_LARGE` | 413 |
-| `UNPROCESSABLE` / consent & calibration requirements | 422 |
-| `RATE_LIMITED`, `AI_QUOTA_EXCEEDED` | 429 |
-| `INTERNAL_ERROR` | 500 |
-| `AI_PROVIDER_UNAVAILABLE` | 502 |
-| `FEATURE_DISABLED` | 404 |
+| Code                                                 | HTTP |
+| ---------------------------------------------------- | ---- |
+| `VALIDATION_FAILED`                                  | 400  |
+| `UNAUTHENTICATED`                                    | 401  |
+| `FORBIDDEN`                                          | 403  |
+| `NOT_FOUND` (route) / `<ENTITY>_NOT_FOUND`           | 404  |
+| `CONFLICT` / domain conflicts                        | 409  |
+| `GONE` / token & code invalid                        | 410  |
+| `PAYLOAD_TOO_LARGE`                                  | 413  |
+| `UNPROCESSABLE` / consent & calibration requirements | 422  |
+| `RATE_LIMITED`, `AI_QUOTA_EXCEEDED`                  | 429  |
+| `INTERNAL_ERROR`                                     | 500  |
+| `AI_PROVIDER_UNAVAILABLE`                            | 502  |
+| `FEATURE_DISABLED`                                   | 404  |
 
 Domain codes are listed in each feature spec's API table; every code used in code MUST exist in the catalog (unit test asserts catalog completeness vs. thrown codes via a typed union).
 
@@ -122,23 +128,23 @@ Domain codes are listed in each feature spec's API table; every code used in cod
 
 BullMQ queues (names in `apps/api/src/infrastructure/queue/queue-names.ts`): `email`, `push`, `ai`, `scheduling`, `maintenance`, `stats`. Repeatable schedulers registered at startup (idempotent ids):
 
-| Job | Queue | Schedule | Spec |
-|---|---|---|---|
-| `session-watchdog` | maintenance | every 30 s | BR-SES-14…16 |
-| `retention-purge` | maintenance | daily 03:30 UTC | BR-DATA-02 |
-| `account-purge` | maintenance | hourly | user-lifecycle §3 |
-| `unverified-purge` | maintenance | daily | UL-03 |
-| `enforcement-refresh` | maintenance | every 5 min | BR-ENF-09 (P2) |
-| `local-midnight` | maintenance | every 15 min (processes users whose local midnight passed) | BR-ENF-02, BR-SOC-05 |
-| `calendar-schedule` | scheduling | on demand, debounced 60 s per user (job id `calendar-schedule:{userId}`) | BR-CAL-06/07 |
-| `flexible-next-week` | scheduling | every 15 min (users at 00:30 local) | BR-CAL-07 |
-| `task-blocks-missed` | maintenance | every 15 min | BR-CAL-08 |
-| `block-reminders` | push | every 1 min | calendar FR-CAL-07 |
-| `rebalance` | scheduling | on demand, debounced 60 s per user (job id `rebalance:{userId}`) + every 15 min for users at 03:00 local | BR-PLN-09/10 (P3) |
-| `deadline-reminders` | maintenance | every 15 min (users at 09:00 local) | P3 |
-| `streak-at-risk` | maintenance | every 15 min (users at 20:00 local) | P4 |
-| `leaderboards` | stats | every 10 min | BR-SOC-03 (P4) |
-| `room-cleanup` | maintenance | every 1 min | BR-SOC-08 (P4) |
+| Job                   | Queue       | Schedule                                                                                                 | Spec                 |
+| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- | -------------------- |
+| `session-watchdog`    | maintenance | every 30 s                                                                                               | BR-SES-14…16         |
+| `retention-purge`     | maintenance | daily 03:30 UTC                                                                                          | BR-DATA-02           |
+| `account-purge`       | maintenance | hourly                                                                                                   | user-lifecycle §3    |
+| `unverified-purge`    | maintenance | daily                                                                                                    | UL-03                |
+| `enforcement-refresh` | maintenance | every 5 min                                                                                              | BR-ENF-09 (P2)       |
+| `local-midnight`      | maintenance | every 15 min (processes users whose local midnight passed)                                               | BR-ENF-02, BR-SOC-05 |
+| `calendar-schedule`   | scheduling  | on demand, debounced 60 s per user (job id `calendar-schedule:{userId}`)                                 | BR-CAL-06/07         |
+| `flexible-next-week`  | scheduling  | every 15 min (users at 00:30 local)                                                                      | BR-CAL-07            |
+| `task-blocks-missed`  | maintenance | every 15 min                                                                                             | BR-CAL-08            |
+| `block-reminders`     | push        | every 1 min                                                                                              | calendar FR-CAL-07   |
+| `rebalance`           | scheduling  | on demand, debounced 60 s per user (job id `rebalance:{userId}`) + every 15 min for users at 03:00 local | BR-PLN-09/10 (P3)    |
+| `deadline-reminders`  | maintenance | every 15 min (users at 09:00 local)                                                                      | P3                   |
+| `streak-at-risk`      | maintenance | every 15 min (users at 20:00 local)                                                                      | P4                   |
+| `leaderboards`        | stats       | every 10 min                                                                                             | BR-SOC-03 (P4)       |
+| `room-cleanup`        | maintenance | every 1 min                                                                                              | BR-SOC-08 (P4)       |
 
 Jobs are idempotent and use the injected `Clock`. Workers run in the API process (`WORKERS_ENABLED=true`, default) and can be disabled per instance.
 
@@ -148,13 +154,13 @@ Jobs are idempotent and use the injected `Clock`. Workers run in the API process
 
 ## 9. OpenAPI & SDK Generation Pipeline
 
-| Step | Command (root) | Output |
-|---|---|---|
-| Build API document | `pnpm generate:openapi` → runs `pnpm --filter @fokuslah/api openapi` (builds with Nest CLI, executes `dist/openapi.js`) | `packages/contracts/openapi.json` (deterministically sorted keys) |
-| Generate TS SDK types | `pnpm generate:sdk` → `openapi-typescript packages/contracts/openapi.json -o packages/sdk/typescript/src/generated/schema.d.ts` | committed |
-| Kotlin SDK | Gradle `openApiGenerate` task in `packages/sdk/kotlin` (runs automatically before `compileKotlin`) | `packages/sdk/kotlin/build/generated/` (not committed) |
-| All | `pnpm generate` | runs the above in order |
-| Drift check (CI) | `pnpm generate && git diff --exit-code packages/contracts packages/sdk/typescript/src/generated` | fails if stale |
+| Step                  | Command (root)                                                                                                                  | Output                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Build API document    | `pnpm generate:openapi` → runs `pnpm --filter @fokuslah/api openapi` (builds with Nest CLI, executes `dist/openapi.js`)         | `packages/contracts/openapi.json` (deterministically sorted keys) |
+| Generate TS SDK types | `pnpm generate:sdk` → `openapi-typescript packages/contracts/openapi.json -o packages/sdk/typescript/src/generated/schema.d.ts` | committed                                                         |
+| Kotlin SDK            | Gradle `openApiGenerate` task in `packages/sdk/kotlin` (runs automatically before `compileKotlin`)                              | `packages/sdk/kotlin/build/generated/` (not committed)            |
+| All                   | `pnpm generate`                                                                                                                 | runs the above in order                                           |
+| Drift check (CI)      | `pnpm generate && git diff --exit-code packages/contracts packages/sdk/typescript/src/generated`                                | fails if stale                                                    |
 
 `openapi.ts` must build the document **without connecting** to Postgres or Redis (providers connect lazily; `OPENAPI_GENERATE=1` disables workers and gateway listeners).
 

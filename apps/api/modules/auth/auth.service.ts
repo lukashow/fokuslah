@@ -12,7 +12,7 @@ export class AuthService {
     return {
       accessToken: this.jwtService.sign(payload),
       refreshToken: 'mock_refresh_token',
-      user: { id: 'usr_123', email: input.email, name: 'Fokus User' }
+      user: { id: 'usr_123', email: input.email, name: 'Fokus User' },
     };
   }
 
@@ -21,7 +21,7 @@ export class AuthService {
     return {
       accessToken: this.jwtService.sign(payload),
       refreshToken: 'mock_refresh_token',
-      user: { id: 'usr_123', email: input.email, name: input.name }
+      user: { id: 'usr_123', email: input.email, name: input.name },
     };
   }
 }

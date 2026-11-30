@@ -1,6 +1,6 @@
 # On-Device Monitoring Engine (Web)
 
-> **Authority:** How attention monitoring runs in the browser. Rules: BR-MON-*, BR-SCR-* in [feature-rules.md](../business/feature-rules.md). Decision: [ADR 0010](../adr/0010-on-device-attention-monitoring.md). Feature: [features/attention-monitoring.md](../features/attention-monitoring.md).
+> **Authority:** How attention monitoring runs in the browser. Rules: BR-MON-_, BR-SCR-_ in [feature-rules.md](../business/feature-rules.md). Decision: [ADR 0010](../adr/0010-on-device-attention-monitoring.md). Feature: [features/attention-monitoring.md](../features/attention-monitoring.md).
 
 ## 1. Layered Design
 
@@ -32,15 +32,25 @@
 
 ```ts
 type SignalFrame = {
-  t: number;                         // server-adjusted epoch ms
+  t: number; // server-adjusted epoch ms
   source: 'WEBCAM' | 'PHONE_CAMERA';
-  face: null | { present: boolean; yawDeg?: number; pitchDeg?: number; gaze?: { x: number; y: number } };
+  face: null | {
+    present: boolean;
+    yawDeg?: number;
+    pitchDeg?: number;
+    gaze?: { x: number; y: number };
+  };
   hands: null | { state: 'IDLE' | 'WORKING' | 'PHONE' | 'NO_HANDS' };
-  phoneDetected: null | boolean;     // null = detector not running
+  phoneDetected: null | boolean; // null = detector not running
   fps: number;
 };
-type ScreenResult = { t: number; relevance: 'RELEVANT' | 'IRRELEVANT' | 'UNCERTAIN' | 'ERROR'; confidence: number; category?: string };
-type TabSignal = { t: number; domain: string };          // P2
+type ScreenResult = {
+  t: number;
+  relevance: 'RELEVANT' | 'IRRELEVANT' | 'UNCERTAIN' | 'ERROR';
+  confidence: number;
+  category?: string;
+};
+type TabSignal = { t: number; domain: string }; // P2
 type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // P2
 type EngineOutput =
   | { type: 'VIOLATION_STARTED'; event: DistractionEventDraft }
@@ -48,20 +58,24 @@ type EngineOutput =
   | { type: 'ALERT'; source: DistractionSource; repeat: number }
   | { type: 'REQUEST_AUTO_PAUSE'; distractionEventId: string }
   | { type: 'REQUEST_AUTO_RESUME' }
-  | { type: 'STATUS'; component: MonitoringComponent; status: 'OK' | 'LOST' | 'DEGRADED' | 'LOW_FPS' };
+  | {
+      type: 'STATUS';
+      component: MonitoringComponent;
+      status: 'OK' | 'LOST' | 'DEGRADED' | 'LOW_FPS';
+    };
 ```
 
 `ViolationEngine` API: `configure(monitoringConfig, calibrationProfile)`, `setFocusActive(boolean, t)`, `pushSignal(frame)`, `pushScreen(result)`, `pushTab(signal)`, `pushPresence(signal)`, `acknowledge(t)`, `tick(t)` → `EngineOutput[]`. Deterministic: same inputs ⇒ same outputs.
 
 ## 3. Feature Extraction (worker)
 
-| Signal | Method |
-|---|---|
-| Face presence | FaceLandmarker returns ≥ 1 face with detection confidence ≥ 0.5 |
-| Head pose | `outputFacialTransformationMatrixes: true` → decompose rotation matrix to yaw/pitch (degrees) |
-| Gaze | Iris center (landmarks 468/473) relative to eye corner landmarks (33/133, 362/263) and lids (159/145, 386/374) → normalized (x, y) ∈ [0,1] per eye, averaged |
-| Hand state | HandLandmarker (≤ 2 hands) → features: fingertip velocity energy over a 3 s window, hand height in frame, finger curl → nearest-centroid against calibrated `handSamples` (`IDLE`, `PHONE`, `WORKING`); fallback thresholds when not calibrated |
-| Phone | ObjectDetector (EfficientDet-Lite0, COCO) label `cell phone` score ≥ 0.5, run at 2 fps |
+| Signal        | Method                                                                                                                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Face presence | FaceLandmarker returns ≥ 1 face with detection confidence ≥ 0.5                                                                                                                                                                                 |
+| Head pose     | `outputFacialTransformationMatrixes: true` → decompose rotation matrix to yaw/pitch (degrees)                                                                                                                                                   |
+| Gaze          | Iris center (landmarks 468/473) relative to eye corner landmarks (33/133, 362/263) and lids (159/145, 386/374) → normalized (x, y) ∈ [0,1] per eye, averaged                                                                                    |
+| Hand state    | HandLandmarker (≤ 2 hands) → features: fingertip velocity energy over a 3 s window, hand height in frame, finger curl → nearest-centroid against calibrated `handSamples` (`IDLE`, `PHONE`, `WORKING`); fallback thresholds when not calibrated |
+| Phone         | ObjectDetector (EfficientDet-Lite0, COCO) label `cell phone` score ≥ 0.5, run at 2 fps                                                                                                                                                          |
 
 Models (`.task` / `.tflite`) are stored in `apps/web/public/models/` with a `models/manifest.json` (name, version, sha256). The WASM runtime files are copied from `@mediapipe/tasks-vision/wasm` into `public/models/wasm/` at build time. Bumping a model or feature extraction that changes calibration semantics requires incrementing `MONITORING_ENGINE_VERSION` in `@fokuslah/shared` (forces recalibration, BR-MON-15).
 
@@ -86,12 +100,12 @@ Milestone M3 (WP M3-01) starts with a **technical spike** validating (1)–(3) o
 
 ## 6. Performance Budget
 
-| Item | Budget |
-|---|---|
-| Processing rate (visible) | 10 fps target, adaptive down to 5 fps if frame processing > 80 ms |
-| CPU | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE+GAZE+HAND |
-| Model download | ≤ 15 MB total, cached by the service worker |
-| Memory | ≤ 300 MB additional |
+| Item                      | Budget                                                                      |
+| ------------------------- | --------------------------------------------------------------------------- |
+| Processing rate (visible) | 10 fps target, adaptive down to 5 fps if frame processing > 80 ms           |
+| CPU                       | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE+GAZE+HAND |
+| Model download            | ≤ 15 MB total, cached by the service worker                                 |
+| Memory                    | ≤ 300 MB additional                                                         |
 
 Delegate: try `GPU`, fall back to `CPU` on initialization failure; record which in the status.
 
@@ -105,7 +119,7 @@ Delegate: try `GPU`, fall back to `CPU` on initialization failure; record which 
 ## 8. Spike Results (to be filled in M3-01)
 
 | Browser | Visible fps | Hidden-tab fps | Minimized fps | PiP fps | Notes |
-|---|---|---|---|---|---|
-| Chrome | — | — | — | — | — |
-| Edge | — | — | — | — | — |
-| Firefox | — | — | — | n/a | — |
+| ------- | ----------- | -------------- | ------------- | ------- | ----- |
+| Chrome  | —           | —              | —             | —       | —     |
+| Edge    | —           | —              | —             | —       | —     |
+| Firefox | —           | —              | —             | n/a     | —     |
