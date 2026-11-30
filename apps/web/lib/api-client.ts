@@ -1,15 +1,11 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+import { createApiClient } from '@fokuslah/sdk';
+import { getAuthStore } from '../stores/auth';
 
-export async function fetcher<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${url}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...init?.headers,
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`API error: ${res.statusText}`);
-  }
-  return res.json();
-}
+export const api = createApiClient({
+  baseUrl: '/api/v1',
+  headers: { 'X-Client-Type': 'WEB' },
+  getAccessToken: () => getAuthStore().getState().session?.accessToken ?? null,
+  // Only health routes exist in the M0 contract. M1 wires the real refresh mutation here.
+  refresh: async () => null,
+  onAuthFailure: () => getAuthStore().getState().clearSession(),
+});
