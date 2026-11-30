@@ -21,8 +21,15 @@
     "test:e2e": {
       "cache": false
     },
+    "generate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "clean": {
       "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
     }
   }
 }

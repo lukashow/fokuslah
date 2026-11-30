@@ -21,7 +21,8 @@
     "generate:openapi": "tsx scripts/generate-openapi.ts",
     "generate:sdk": "tsx scripts/generate-sdk.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
-    "docs:check": "node tools/lint/check-docs.mjs"
+    "docs:check": "node tools/lint/check-docs.mjs",
+    "typecheck": "turbo run typecheck"
   },
   "prettier": "@fokuslah/prettier-config",
   "devDependencies": {

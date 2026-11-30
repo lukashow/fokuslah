@@ -9,7 +9,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/seeds/index.ts",
     "db:studio": "drizzle-kit studio",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "drizzle-orm": "^0.38.4",

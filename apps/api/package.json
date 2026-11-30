@@ -9,7 +9,8 @@
     "start:prod": "node dist/main",
     "test": "vitest run",
     "test:e2e": "vitest run tests",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fokuslah/contracts": "workspace:*",
