@@ -94,7 +94,7 @@ Pending-deletion users see a full-screen banner with "Cancel deletion" on every 
 | AC-USR-01 | `PATCH /users/me/preferences` with `{ "theme": "DARK" }` changes only theme; other values unchanged. |
 | AC-USR-02 | Invalid timezone `"Mars/Base"` → 400 `VALIDATION_FAILED`. |
 | AC-USR-03 | Setting a DAILY target lower than today's progress immediately creates a `GoalAchievement` and a `GOAL_ACHIEVED` notification (once). |
-| AC-USR-04 | Deleting the DAILY goal disables Daily Accountability (P2) in the same transaction. |
+| AC-USR-04 | Deleting the DAILY goal disables Daily Accountability (browser P1, Android P2) in the same transaction. |
 | AC-USR-05 | Onboarding resumes at the first incomplete step after re-login. |
 | AC-USR-06 | Deletion request with the correct password sets `PENDING_DELETION`, ends the active session, revokes other auth sessions; all non-allowed endpoints return 403 `ACCOUNT_PENDING_DELETION`. |
 | AC-USR-07 | Cancel deletion restores `ACTIVE`. |

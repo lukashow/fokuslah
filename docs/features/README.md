@@ -19,13 +19,13 @@ The **domain key** is the canonical kebab-case name used for code folders across
 | [users.md](./users.md) | P1 | `users` | Profile, preferences, goals, onboarding, consent, deletion, export. |
 | [focus-sessions.md](./focus-sessions.md) | P1 | `focus-sessions` | Pomodoro session lifecycle, timer, host, summaries. |
 | [attention-monitoring.md](./attention-monitoring.md) | P1 | `attention-monitoring` | Webcam/phone-camera monitoring, calibration profiles, violations, alerts. |
-| [screen-monitoring.md](./screen-monitoring.md) | P1 (+P2) | `screen-monitoring` | Screen capture classification, distraction targets, tab signals (P2). |
+| [screen-monitoring.md](./screen-monitoring.md) | P1 | `screen-monitoring` | Screen capture classification, distraction targets, tab signals (P1). |
 | [analytics.md](./analytics.md) | P1 | `analytics` | Session summaries, goal progress, trends, hours, distraction breakdown, insights. |
 | [productivity-tools.md](./productivity-tools.md) | P1 | `tasks`, `habits`, `hydration`, `ambience` | To-do list (incl. session task panel data), habits, hydration, music & backgrounds. |
 | [calendar.md](./calendar.md) | P1 | `calendar` | Day/week/month views, available focus time, fixed & flexible time, task blocks, countdowns. |
 | [notifications.md](./notifications.md) | P1 | `notifications` | In-app center, Web Push, FCM, email delivery. |
-| [device-pairing.md](./device-pairing.md) | P1 (codes) / P2 | `devices` | Pairing codes, camera companion link, Android pairing, device registry. |
-| [enforcement.md](./enforcement.md) | P2 | `enforcement`, `presets` | Website blocking (extension), app & notification blocking (Android), unlocks. |
+| [device-pairing.md](./device-pairing.md) | P1 (camera codes and browser registration) / P2 (Android) | `devices` | Pairing codes, camera companion link, Android pairing, device registry. |
+| [enforcement.md](./enforcement.md) | P1 browser / P2 Android | `enforcement`, `presets` | Website blocking (extension), app & notification blocking (Android), unlocks. |
 | [planner.md](./planner.md) | P3 | `large-tasks` (+ `ai`) | Large tasks with documents, deadline detection/suggestion, AI breakdown, automatic scheduling into the calendar, rebalancing. |
 | [social.md](./social.md) | P4 | `rooms`, `leaderboards`, `achievements` | Study rooms with video, leaderboards, achievements, streaks. |
 | [android-app.md](./android-app.md) | P2 companion / P5 full | — (Android app) | Native Android scope and parity matrix. |
@@ -41,7 +41,7 @@ Removed specs: `projects.md` and `teams.md` (not part of the product scope; see 
 | Users / onboarding | ✅ | — | — | ✅ |
 | Focus sessions | ✅ host | Observe | Observe | ✅ host |
 | Attention monitoring | ✅ webcam + phone companion page | — | — | ✅ front camera (optional) |
-| Screen monitoring | ✅ | Tab signals (P2) | — | ❌ (scope limitation) |
+| Screen monitoring | ✅ | Tab signals (P1) | — | ❌ (scope limitation) |
 | Analytics | ✅ | Mini stats in popup | — | ✅ |
 | Productivity tools | ✅ | — | — | ✅ |
 | Calendar | ✅ | — | — | ✅ (day/week) |

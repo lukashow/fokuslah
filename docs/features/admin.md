@@ -2,7 +2,7 @@
 
 | Phase | Domain keys | Depends on | Rules |
 |---|---|---|---|
-| P1 (media, distraction presets), P2 (allowlist & Android presets), P4 (achievements) | `presets`, `ambience`, `achievements` (admin endpoints) | auth | [permissions.md](../business/permissions.md) |
+| P1 (media, distraction and web allowlist presets), P2 (Android presets), P4 (achievements) | `presets`, `ambience`, `achievements` (admin endpoints) | auth | [permissions.md](../business/permissions.md) |
 
 ## 1. Purpose
 
