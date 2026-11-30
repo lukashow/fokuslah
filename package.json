@@ -9,22 +9,24 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/generate-*.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "test": "turbo run test",
+    "test": "turbo run test && pnpm test:codegen",
     "test:e2e": "turbo run test:e2e",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:generate": "pnpm --filter @fokuslah/db db:generate",
     "db:migrate:test": "pnpm --filter @fokuslah/db exec drizzle-kit migrate --config drizzle.test.config.ts",
     "db:migrate": "pnpm --filter @fokuslah/db db:migrate",
     "db:seed": "pnpm --filter @fokuslah/db db:seed",
-    "generate:openapi": "tsx scripts/generate-openapi.ts",
+    "generate:openapi": "turbo run build --filter=@fokuslah/api && pnpm --filter @fokuslah/api openapi",
     "generate:sdk": "tsx scripts/generate-sdk.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
     "docs:check": "node tools/lint/check-docs.mjs",
-    "typecheck": "turbo run typecheck",
-    "test:e2e:api": "turbo run build --filter=@fokuslah/api && pnpm --filter @fokuslah/api test:e2e"
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.codegen.json",
+    "test:e2e:api": "turbo run build --filter=@fokuslah/api && pnpm --filter @fokuslah/api test:e2e",
+    "generate": "pnpm generate:openapi && pnpm generate:sdk",
+    "test:codegen": "tsx --test scripts/codegen.test.ts"
   },
   "prettier": "@fokuslah/prettier-config",
   "devDependencies": {
@@ -35,7 +37,12 @@
     "prettier": "^3.5.0",
     "turbo": "^2.4.0",
     "typescript": "^5.7.3",
-    "tsx": "^4.19.2"
+    "tsx": "^4.19.2",
+    "openapi-typescript": "^7.13.0",
+    "@iconify-json/tabler": "^1.2.48",
+    "@iconify/utils": "^3.1.7",
+    "svg2vectordrawable": "^2.9.1",
+    "@types/node": "^22.13.4"
   },
   "engines": {
     "node": ">=22 <23",

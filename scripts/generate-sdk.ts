@@ -1,10 +1,16 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import { pathToFileURL } from 'node:url';
+import openapiTS, { astToString, COMMENT_HEADER } from 'openapi-typescript';
+import { contractFile, sdkTypesFile, writeGenerated } from './codegen-output';
 
-async function generateSdk() {
-  console.log('Generating TypeScript & Kotlin SDKs from OpenAPI contracts...');
-  // Logic to invoke openapi-generator or custom typed client emitter
-  console.log('SDKs up to date in packages/sdk/typescript and packages/sdk/kotlin');
+/** The checked-in contract is the only input; Kotlin generation belongs to Gradle. */
+export async function generateSdk(input = contractFile, output = sdkTypesFile): Promise<void> {
+  const ast = await openapiTS(pathToFileURL(input));
+  await writeGenerated(output, COMMENT_HEADER + astToString(ast));
 }
 
-generateSdk().catch(console.error);
+if (require.main === module) {
+  void generateSdk().catch(() => {
+    process.stderr.write('TypeScript SDK generation failed. Check the local OpenAPI contract.\n');
+    process.exitCode = 1;
+  });
+}
