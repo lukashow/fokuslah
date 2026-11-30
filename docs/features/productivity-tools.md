@@ -1,0 +1,118 @@
+# Feature: Productivity Tools
+
+| Phase | Domain keys | Depends on | Rules |
+|---|---|---|---|
+| P1 | `tasks`, `habits`, `hydration`, `ambience` | auth, users | BR-TLS-*, BR-GEN-03 |
+
+The Pomodoro timer utility from the scope **is** the focus session feature (an unmonitored session is a plain Pomodoro timer); it is not a separate entity. The calendar is specified separately in [calendar.md](./calendar.md).
+
+---
+
+## A. To-do List (`tasks`)
+
+### Requirements
+| ID | Requirement |
+|---|---|
+| FR-TLS-01 | CRUD on tasks (`title`, `notes`, `priority`, `dueDate`, `status`, `estimatedMinutes`, optional `createdInSessionId`, P3 `largeTaskId`). Status transitions: any of `TODO`, `IN_PROGRESS`, `DONE` to any other; `DRAFT → TODO` only via large-task acceptance (P3). Setting `DONE` cancels the task's future `PLANNED` task blocks (BR-CAL-08). |
+| FR-TLS-02 | Ordering per BR-TLS-01 with drag-and-drop; `POST /tasks/reorder` receives the full ordered id list of the visible list. Large-task items are ordered by `orderInLargeTask` inside their group. |
+| FR-TLS-03 | Filters: status (default `TODO`+`IN_PROGRESS`), due (today, overdue, upcoming, none), scheduled (has a future `PLANNED` block / unscheduled), large task (P3), created in session. Search by title (case-insensitive contains). |
+| FR-TLS-04 | Tasks are selected when starting a focus session (focus-sessions.md) and dragged onto the calendar to create task blocks (calendar.md). The task detail shows linked sessions, total productive time (`productiveSecondsTotal`) vs `estimatedMinutes`, and its task blocks. |
+| FR-TLS-05 | Max 2000 non-done tasks per user. |
+| FR-TLS-05a | `GET /tasks/panel?sessionId=` returns the session task panel data in one call: selected tasks (current first), next items of the same large task(s) (≤ 5, P3), to-do items due today or overdue, and up to 10 undated top-ordered items (deduplicated). |
+
+### API
+| Method & path | Request | Response | Errors |
+|---|---|---|---|
+| `GET /tasks` | `TaskListQuerySchema` | `Paginated<Task>` | — |
+| `POST /tasks` | `CreateTaskSchema` | `201 Task` | `TASK_LIMIT` |
+| `GET /tasks/:id` | — | `TaskDetailSchema` (task + linked session stats) | `TASK_NOT_FOUND` |
+| `PATCH /tasks/:id` | `UpdateTaskSchema` | `Task` | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS` |
+| `DELETE /tasks/:id` | — | `204` (session task rows keep `taskTitleSnapshot`; future blocks deleted) | `TASK_NOT_FOUND` |
+| `POST /tasks/reorder` | `{ ids: uuid[] }` | `204` | `TASK_NOT_FOUND` |
+| `GET /tasks/panel` | `sessionId` | `SessionTaskPanelSchema` | `SESSION_NOT_FOUND` |
+
+### UI
+`/tasks`: list with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due date picker, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel), large-task groups (P3), filters, empty state.
+
+---
+
+## B. Calendar
+
+Moved to [calendar.md](./calendar.md) (day/week/month views, availability, fixed and flexible time, task blocks, countdowns).
+
+---
+
+## C. Habit Tracker (`habits`)
+
+| ID | Requirement |
+|---|---|
+| FR-TLS-10 | CRUD habits (max 30 active). Archive instead of delete when check-ins exist (delete allowed, cascades check-ins, with confirmation). |
+| FR-TLS-11 | Check-in toggle for a local date per BR-TLS-08; idempotent (`PUT` creates, `DELETE` removes). |
+| FR-TLS-12 | Each habit returns `currentStreak`, `longestStreak` (BR-TLS-04), and the last 35 days of check-ins. |
+
+| Method & path | Request | Response | Errors |
+|---|---|---|---|
+| `GET /habits` | `includeArchived?` | `HabitWithStats[]` | — |
+| `POST /habits` | `CreateHabitSchema` | `201 HabitWithStats` | `HABIT_LIMIT` |
+| `PATCH /habits/:id` | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats` | `HABIT_NOT_FOUND` |
+| `DELETE /habits/:id` | — | `204` | 〃 |
+| `PUT /habits/:id/check-ins/:date` | — | `HabitWithStats` | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |
+| `DELETE /habits/:id/check-ins/:date` | — | `HabitWithStats` | 〃 |
+
+UI: `/habits` grid (habits × last 7 days) with tap-to-toggle; dashboard "Today's habits" list.
+
+---
+
+## D. Hydration Reminder (`hydration`)
+
+| ID | Requirement |
+|---|---|
+| FR-TLS-13 | Reminder scheduling is client-side per BR-TLS-05 using settings in `UserPreferences.hydration`. Delivery: in-app toast + soft sound; OS notification via the Notification API if permission granted and the tab is hidden. |
+| FR-TLS-14 | "I drank water" action logs `HydrationLog` (default 250 ml); dashboard shows today's total and count. |
+| FR-TLS-15 | Reminder timer resets after a log. Multiple open tabs coordinate via `BroadcastChannel('fokuslah-hydration')` so only one tab shows the reminder. |
+
+| Method & path | Request | Response |
+|---|---|---|
+| `POST /hydration-logs` | `{ amountMl? }` | `201 HydrationLog` |
+| `GET /hydration-logs/summary` | `date` | `{ totalMl, count }` |
+| `DELETE /hydration-logs/:id` | — | `204` |
+
+Settings UI: `/settings/hydration` (enable, interval, active hours, only during sessions).
+
+---
+
+## E. Ambience: Music & Backgrounds (`ambience`)
+
+| ID | Requirement |
+|---|---|
+| FR-TLS-16 | Built-in catalog (`MediaAsset`) seeded from files in `apps/web/public/media/music/` and `apps/web/public/media/backgrounds/`; every asset must have a recorded license (royalty-free/CC0/CC-BY with attribution shown in an "Attributions" dialog). |
+| FR-TLS-17 | Music player: play/pause, next/previous, loop one/all, shuffle, volume; persists across route navigation (single `<audio>` element in a root provider, state in a Zustand store). Playback starts only after a user gesture (browser autoplay policy). |
+| FR-TLS-18 | Optional: auto-pause music during breaks (preference `ambience.pauseMusicOnBreak`, default false). |
+| FR-TLS-19 | Background: none, built-in image, built-in looping video (muted, `playsinline`), or a user YouTube video per BR-TLS-06. Background renders behind the active session page (and optionally the dashboard). Reduced-motion users get the poster image instead of video. |
+| FR-TLS-20 | Selected music/background are saved to `UserPreferences.ambience`. |
+
+| Method & path | Response |
+|---|---|
+| `GET /media-assets?kind=` | `MediaAsset[]` (active only) |
+
+Admin management of media assets: see [admin.md](./admin.md).
+
+---
+
+## Acceptance Criteria
+
+| ID | Criterion |
+|---|---|
+| AC-TLS-01 | Creating three tasks then reordering to [3,1,2] persists that order after reload. |
+| AC-TLS-02 | Marking a task DONE sets `completedAt`; reopening clears it. |
+| AC-TLS-03 | `GET /tasks/panel` for a session with selected task T returns T first, then overdue/today items, without duplicates. |
+| AC-TLS-04 | A DAILY habit checked today, yesterday and the day before has `currentStreak = 3`; unchecking yesterday sets it to 1. |
+| AC-TLS-05 | A WEEKLY habit (3×/week) with 3 check-ins in each of the last 2 completed weeks and 1 this week has `currentStreak = 2`. |
+| AC-TLS-06 | Check-in for tomorrow → 400 `HABIT_CHECKIN_DATE_INVALID`. |
+| AC-TLS-07 | YouTube URL `https://youtu.be/dQw4w9WgXcQ?t=10` stores id `dQw4w9WgXcQ`; `https://evil.com/youtube.com/x` is rejected. |
+| AC-TLS-08 | Navigating between dashboard and session page does not interrupt music playback. |
+| AC-TLS-09 | With two tabs open, a hydration reminder appears in only one. |
+
+## Test Requirements
+
+Unit: habit streak function (shared), YouTube id parser (shared validator), task reorder logic. API e2e: AC-TLS-01…07. Playwright: AC-TLS-08, quick-add task.

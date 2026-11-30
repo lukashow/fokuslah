@@ -1,0 +1,66 @@
+# User Lifecycle
+
+> **Authority:** Account states, transitions, onboarding progression, and deletion. Related: [`permissions.md`](./permissions.md) (status gates), [`features/auth.md`](../features/auth.md), [`features/users.md`](../features/users.md).
+
+## 1. Account Status State Machine
+
+```text
+             register
+                │
+                ▼
+   ┌──────────────────────────┐   verify email    ┌────────┐
+   │   PENDING_VERIFICATION   │ ────────────────▶ │ ACTIVE │◀──────────────┐
+   └──────────────────────────┘                   └────────┘               │
+                │ 7 days unverified                    │ request deletion   │ cancel deletion
+                ▼                                      ▼                    │ (within 30 days)
+           hard delete                        ┌──────────────────┐         │
+                                              │ PENDING_DELETION │ ────────┘
+                                              └──────────────────┘
+                                                       │ 30 days elapsed
+                                                       ▼
+                                                  hard delete
+```
+
+| ID | Transition | Trigger | Effects |
+|---|---|---|---|
+| UL-01 | → `PENDING_VERIFICATION` | `POST /auth/register` | Create `User` + `UserPreferences` in one transaction; record `termsVersion`/`termsAcceptedAt`; send verification email; issue tokens (gated per `permissions.md` §2). |
+| UL-02 | `PENDING_VERIFICATION` → `ACTIVE` | Valid verification token | Set `emailVerifiedAt`; return fresh tokens (claims change); audit `AUTH_EMAIL_VERIFIED`. |
+| UL-03 | `PENDING_VERIFICATION` → deleted | System job: unverified for 7 days | Hard delete (no grace). |
+| UL-04 | `ACTIVE` → `PENDING_DELETION` | `POST /users/me/deletion` with current password | Set `deletionRequestedAt`; end active focus session (`ACCOUNT_DELETED`); revoke all auth sessions **except the current one**; revoke devices; close room participations; remove from leaderboards; send `ACCOUNT_DELETION_SCHEDULED` email; audit. |
+| UL-05 | `PENDING_DELETION` → `ACTIVE` | `DELETE /users/me/deletion` | Clear `deletionRequestedAt`; send confirmation email; audit. |
+| UL-06 | `PENDING_DELETION` → deleted | System job: `deletionRequestedAt + 30 days` | Hard delete (see §3). |
+
+There is no admin suspension or ban state in Phases 1–5.
+
+## 2. Onboarding Progression
+
+Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = null`. The web app redirects such users to `/[locale]/onboarding` after login (except when the target route is settings or logout).
+
+| Step (`OnboardingStep`) | Content | Required | Persisted to |
+|---|---|---|---|
+| 1. Category | Student / Professional / Worker | Yes | `users.userCategory` |
+| 2. Goals | Daily, weekly, monthly productive-minute targets (pre-filled suggestion: daily 120, weekly 600, monthly 2400) | Daily required; weekly/monthly optional | `productivity_goals` |
+| 3. Your week | Weekly grid: available focus time, fixed unavailable time (classes, sleep, …), flexible time (e.g. entertainment 2 h × 3/week) | Optional, skippable (default availability applies, BR-CAL-02) | `availability_windows`, `fixed_blocks`, `flexible_blocks` |
+| 4. Permissions | Explain then request: webcam, screen capture, notifications; extension install link (P2) | Each optional; consent recorded only on acceptance | `monitoringConsentAt`, `screenConsentAt`, push subscription |
+| 5. Mobile pairing | Offer Android pairing (P2) or phone camera explanation (P1) | Optional, skippable | `devices` (P2) |
+| 6. First session | Explain the workflow (pick a task → calibrate → focus); CTA "Start first session" | — | Sets `onboardingCompletedAt` when the user reaches this step |
+
+Users may leave onboarding at any step; the next login resumes at the first incomplete step. Completed steps can be revisited in Settings.
+
+## 3. Hard Deletion
+
+Performed by the `account-purge` job in one transaction per user, followed by file deletion:
+
+1. Delete all owned rows (cascade from `users`), including focus sessions, events, distraction events, screen checks, calibration profiles, tasks, calendar, habits, hydration, notifications, push subscriptions, devices, enforcement data, availability windows, fixed/flexible blocks and placements, task blocks, large tasks and documents, AI jobs/usage, room participations, achievements, streaks, exports, auth sessions, tokens.
+2. Set `audit_logs.userId = null` for that user's rows (logs retained without identity).
+3. Hard-delete the user's `stored_objects` files from disk; failures are retried by the job and logged without PII.
+4. Rooms hosted by the user: transfer host (BR-SOC-08) or close.
+5. Leaderboard snapshots: removed on next recompute (user excluded immediately by eligibility).
+
+## 4. Inactivity
+
+No automatic deactivation for inactivity. `lastActiveAt` is maintained for analytics only. (A re-engagement notification is **out of scope** for Phases 1–5.)
+
+## 5. Data Export
+
+`POST /users/me/exports` queues a `data-export` job producing an encrypted JSON file (`StoredObject` purpose `DATA_EXPORT`). Rules: BR-DATA-04. Exports are deleted on expiry and on hard deletion.

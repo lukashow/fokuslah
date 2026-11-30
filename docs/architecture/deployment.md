@@ -1,0 +1,89 @@
+# Deployment & Environments
+
+> **Authority:** Environments, containers, configuration contract, release process. Decision: [ADR 0017](../adr/0017-deployment-compose-vps.md). **Agents never deploy, push images, or touch production** (AGENTS.md approval list).
+
+## 1. Environments
+
+| Env | Where | Purpose |
+|---|---|---|
+| Local | Developer machine: `docker compose up -d` (infra) + `pnpm dev` (apps) | Development |
+| CI | GitHub Actions with service containers (Postgres, Redis, Mailpit) | Lint, typecheck, tests, builds, drift checks |
+| Production | Single Linux VPS running Docker Compose (`deploy/docker-compose.prod.yml`) behind Caddy | Users |
+
+No staging environment in Phases 1–5 (can be added by duplicating the production compose with another domain).
+
+## 2. Local Infrastructure (`docker-compose.yml` at repo root)
+
+| Service | Image | Ports | Notes |
+|---|---|---|---|
+| `postgres` | `postgres:16-alpine` | 5432 | volume `postgres_data`; init script creates `fokuslah_test` |
+| `redis` | `redis:7-alpine` | 6379 | volume `redis_data` |
+| `mailpit` | `axllent/mailpit` | 1025 (SMTP), 8025 (UI/API) | catches all dev/test email |
+| `livekit` (P4) | `livekit/livekit-server` | 7880, 7881, 7882/udp | `--dev` mode with dev keys |
+
+Remove the obsolete top-level `version:` key. Apps run on the host: web `:3000`, api `:4000`.
+
+## 3. Production Topology (`deploy/`)
+
+```text
+deploy/
+├── docker-compose.prod.yml
+├── Caddyfile
+├── .env.production.example    # documented variables, no values
+└── README.md                  # runbook: first deploy, update, rollback, backup/restore
+```
+
+| Service | Image | Notes |
+|---|---|---|
+| `caddy` | `caddy:2` | TLS (Let's Encrypt), routes `/api/*` and `/socket.io/*` → `api:4000`, everything else → `web:3000`; HSTS; gzip/zstd |
+| `web` | `ghcr.io/<org>/fokuslah-web:<tag>` | Next.js `output: 'standalone'` |
+| `api` | `ghcr.io/<org>/fokuslah-api:<tag>` | NestJS + workers; volume `fokuslah_data:/data/fokuslah-data` |
+| `migrate` | same image as `api` | one-shot: `node dist/migrate.js` (runs Drizzle migrations), `api` depends on it completing |
+| `postgres` | `postgres:16-alpine` | volume; not exposed publicly |
+| `redis` | `redis:7-alpine` | AOF enabled; not exposed |
+| `livekit` (P4) | `livekit/livekit-server` | UDP ports open; TURN via LiveKit built-in |
+
+Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using `turbo prune --docker <app>`, `pnpm install --frozen-lockfile`, non-root user, `NODE_ENV=production`, healthchecks hitting `/api/v1/health` and `/`.
+
+## 4. Configuration Contract
+
+`.env.example` at the repo root documents **every** variable used in development; `deploy/.env.production.example` documents production. Each app validates its env with Zod at startup and exits with a clear message on missing/invalid values.
+
+| Variable | Used by | Example (dev) |
+|---|---|---|
+| `NODE_ENV` | all | `development` |
+| `DATABASE_URL` | api, db scripts | `postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db` |
+| `DATABASE_URL_TEST` | tests | `…/fokuslah_test` |
+| `REDIS_URL` | api | `redis://localhost:6379` |
+| `PORT` | api | `4000` |
+| `WEB_APP_URL` | api (emails, QR) | `http://localhost:3000` |
+| `CORS_ORIGINS` | api | `http://localhost:3000` (comma-separated; extension origins added in P2) |
+| `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `TERMS_VERSION` | api | see auth.md |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed | dev values |
+| `SMTP_URL`, `MAIL_FROM` | api | `smtp://localhost:1025`, `Fokuslah! <no-reply@fokuslah.local>` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | api | generated with `pnpm --filter @fokuslah/api vapid:generate` |
+| `FCM_SERVICE_ACCOUNT_JSON_BASE64` | api (P2) | secret |
+| `AI_PROVIDER`, `AI_MODEL_SCREEN`, `AI_MODEL_PLANNING`, provider API key, `AI_QUOTA_*` | api | `mock` in dev by default |
+| `FILE_STORAGE_DIR`, `FILE_ENCRYPTION_KEYS`, `FILE_ENCRYPTION_ACTIVE_KEY_VERSION` | api | `./fokuslah-data`, `1:<base64>` |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | api (P4) | dev keys |
+| `WORKERS_ENABLED`, `SWAGGER_ENABLED`, `LOG_LEVEL` | api | `true`, `true`, `debug` |
+| `FEATURE_ENFORCEMENT`, `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL` | api | `false` until the phase ships |
+| `NEXT_PUBLIC_*`, `API_INTERNAL_URL` | web | see frontend.md §13 |
+| `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL` | extension | dev URLs |
+
+Never commit real secrets; `.env` files are git-ignored (except `*.example`).
+
+## 5. CI/CD (`.github/workflows/`)
+
+| Workflow | Trigger | Steps |
+|---|---|---|
+| `ci.yml` | PR, push to `main`/`develop` | install (frozen lockfile) → `pnpm lint` → `pnpm typecheck` → `pnpm format:check` → `pnpm i18n:check` → `pnpm docs:check` → codegen drift check → commit message lint (subject format + `Refs:` trailer, via `tools/ci`) |
+| `test.yml` | PR, push | services Postgres/Redis/Mailpit → `pnpm db:migrate` (test DB) → `pnpm test` → `pnpm test:e2e:api` → Playwright (web) with built apps |
+| `build.yml` | PR, push | `pnpm build`; extension zips; Android `./gradlew :app:assembleDebug :app:testDebugUnitTest` (JDK 17) |
+| `release.yml` | tag `v*` | build & push Docker images to GHCR, extension zips and Android release AAB as artifacts (signing via repository secrets). Deployment itself is manual via `deploy/README.md`. |
+
+## 6. Operations
+
+- Backups: nightly cron on the VPS: `pg_dump` (custom format) + tar of `fokuslah_data` volume → encrypted off-site copy; keep 14 daily, 8 weekly. Restore procedure documented and tested quarterly.
+- Migrations run automatically via `migrate` service on deploy; destructive migrations require a manual maintenance window.
+- Rollback: redeploy previous image tag (migrations must be backward compatible for one release — expand/contract).

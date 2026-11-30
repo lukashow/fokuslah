@@ -1,0 +1,76 @@
+# Security & Privacy Standards
+
+> Keywords MUST / MUST NOT are normative. Security-sensitive changes (auth, authorization, monitoring, storage, enforcement, AI prompts) MUST be called out in the task report.
+
+## 1. Authentication & Sessions
+
+- Follow [architecture/auth.md](../architecture/auth.md) exactly; do not introduce new token types, storage locations, or auth strategies (OAuth is out of scope).
+- Passwords: bcrypt cost 12; never logged, returned, or stored in plaintext anywhere (including tests' snapshots).
+- Tokens (refresh, action, pairing, invite codes) are stored **hashed** (SHA-256) and compared in constant time where compared in code.
+- Generic error responses for credential and token failures (no account enumeration).
+
+## 2. Authorization
+
+- Default deny: global `JwtAuthGuard` + `AccountStatusGuard`; `@Public()` only for endpoints listed as Public in specs.
+- Ownership enforced in repository queries (permissions.md §3); foreign ids in bodies verified.
+- Admins have no special access to user data.
+- Every new endpoint's e2e test includes a cross-user access case returning 404.
+
+## 3. Input Handling
+
+- Validate every external input with Zod at the boundary: HTTP (DTOs), sockets (event schemas), runtime messages (extension), job payloads, AI outputs, env vars, JSON columns.
+- Normalize domains/URLs with the shared validators; never pass user URLs to server-side fetches (no SSRF surface: the API never fetches user-provided URLs).
+- File uploads: memory storage, size limits per route, content sniffing, allowlisted MIME types, never executed or served inline.
+- No dynamic code evaluation (`eval`, `new Function`), no `dangerouslySetInnerHTML` (except sanitized-at-build static content, requires review note).
+
+## 4. Transport & Headers
+
+- HTTPS everywhere in production (Caddy); HSTS.
+- API: `helmet` defaults, CORS allowlist from `CORS_ORIGINS` (no `*` with credentials), cookies `httpOnly`, `Secure`, `SameSite=Lax`.
+- Web: CSP and headers per architecture/frontend.md §12.
+- Rate limiting via `@nestjs/throttler` with Redis storage. Defaults: 120 req/min per user (authenticated), 60/min per IP (anonymous); stricter per-route limits in feature specs.
+
+## 5. Privacy of Monitoring Data (product-critical)
+
+| ID | Rule |
+|---|---|
+| PRV-01 | Camera frames, landmarks, and embeddings MUST NOT leave the device (BR-DATA-01). |
+| PRV-02 | Screen frames are sent only to `POST /screen-checks`, held in memory, forwarded only to the configured AI provider, never persisted, logged, cached, or included in error reports. |
+| PRV-03 | Monitoring requires explicit, versioned consent per type (camera / screen) and a visible indicator while active (status chips + browser indicators). Users can revoke consent at any time; revocation stops monitoring immediately. |
+| PRV-04 | Only the registrable domain of browser tabs is collected (P2), never full URLs, paths, query strings, or titles. |
+| PRV-05 | Android collects only package names for blocked attempts and counts for suppressed notifications; never notification content. |
+| PRV-06 | Room participants see others' distraction state only if that user opted in (`shareFocusStatusInRooms`). Room media is never recorded. |
+| PRV-07 | AI prompts contain the minimum data (architecture/ai.md §4); provider accounts must have training on API data disabled. |
+| PRV-08 | Retention and deletion per BR-DATA-02 and user-lifecycle.md §3; exports and deletions cover all user data. |
+| PRV-09 | Clients make **no third-party network requests** (icons, fonts, scripts, styles, models, images, analytics). Allowed origins: the app/API/realtime origins, self-hosted LiveKit (P4), Google FCM on Android (P2), and `www.youtube-nocookie.com` only after the user selects a YouTube background (ADR 0019). Verified by CSP and the Playwright `no-external-requests` test. |
+
+## 6. Secrets & Configuration
+
+- MUST NOT commit secrets, real credentials, API keys, or `google-services.json`/keystores. Use `.env` (git-ignored) and CI secrets.
+- MUST NOT add default secret values in code; env validation fails if missing.
+- Client bundles receive only `NEXT_PUBLIC_*` / `WXT_*` values, which must never be secrets.
+- Test-only switches (`E2E_SHORT_TIMERS`, `NEXT_PUBLIC_MONITORING_TEST_SOURCE`, `AI_PROVIDER=mock`, low `BCRYPT_COST`) MUST be rejected or ignored when `NODE_ENV=production`.
+
+## 7. Data Storage
+
+- Files encrypted at rest (architecture/storage.md); encryption keys never stored with backups.
+- Sensitive DB fields: `fcmToken`, push subscription keys — never returned to clients other than the owning device; excluded from exports' secret parts (export includes that a subscription exists, not its keys).
+- Logs: redaction list in architecture/observability.md §1 is mandatory.
+
+## 8. Dependencies
+
+- Only approved dependencies (architecture/overview.md §8); new ones need justification (maintenance, size, license MIT/Apache-2.0/BSD/ISC preferred; no GPL/AGPL in shipped code).
+- `pnpm audit --prod` must show no high/critical vulnerabilities on `main`; Dependabot/Renovate PRs are reviewed by humans.
+
+## 9. Extension & Android Specifics
+
+- Extension: no remote code, no content scripts, minimal permissions (architecture/extension.md §3), validate runtime messages and sender.
+- Android: no `QUERY_ALL_PACKAGES`; AccessibilityService limited to window-state events; prominent disclosure before enabling; tokens encrypted with Keystore; `android:allowBackup="false"` for token storage (`dataExtractionRules` excluding DataStore files).
+
+## 10. Security Review Checklist (include in report for sensitive changes)
+
+- [ ] Auth/ownership enforced and tested (cross-user 404)
+- [ ] Inputs validated with shared schemas
+- [ ] No secrets/PII/media in logs, errors, or responses
+- [ ] Rate limits applied where abuse is possible
+- [ ] Privacy rules PRV-01…08 unaffected or updated with approval

@@ -1,0 +1,75 @@
+# Project State — Fokuslah!
+
+> **Purpose:** The single place that records what is actually built. Agents MUST read this before starting work and MUST update it when a work package (WP) changes status.
+>
+> **Update rules:**
+> - Change a WP status only with evidence (tests/commands that passed). Allowed statuses: `Not started`, `In progress`, `Blocked`, `Done`.
+> - Update **Last updated** and add a line to the **Status log** (newest first, max 20 lines; older lines are deleted).
+> - Keep **Active Work** (§2a) accurate: add a row when work on an item starts or pauses, clear it when the item is done.
+> - Add discovered defects to **Known issues** with the WP that will fix them; remove them when fixed.
+> - Do not duplicate requirements here; link to specs.
+
+**Team:** Stuck Queue Valley
+**Current phase:** Phase 1 — MVP (not yet started)
+**Current milestone:** M0 — Foundation
+**Last updated:** 2026-11-30
+
+## 1. Summary
+
+The repository contains an **unverified scaffold** generated from the project metadata, plus a complete documentation set (product, business rules, feature specs for Phases 1–5, architecture, standards, ADRs 0001–0018). No product feature is implemented. Scaffold code is **placeholder** (mock auth, `expect(true)` tests, team/project leftovers) and MUST NOT be treated as reference implementation; documentation wins over scaffold code.
+
+## 2. Work Package Status
+
+| WP | Status | Notes |
+|---|---|---|
+| M0-01 Toolchain | Not started | |
+| M0-02 Upgrades | Not started | |
+| M0-03 Shared packages | Not started | |
+| M0-04 Database | Not started | |
+| M0-05 API skeleton | Not started | |
+| M0-06 Codegen | Not started | |
+| M0-07 Web skeleton | Not started | |
+| M0-08 Infra & CI | Not started | |
+| M1-01 … M13 | Not started | See [ROADMAP.md](./ROADMAP.md) |
+
+## 2a. Active Work
+
+One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
+
+| Item | Branch | Last commit | Done so far | Next step | Blockers / questions | Updated |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
+
+| # | Issue | Fix in |
+|---|---|---|
+| 1 | No `pnpm-lock.yaml`; git repository initialized but has no commits yet | M0-01 (lockfile); the initial commit of the scaffold + docs is made by a human or by the first agent task when instructed |
+| 2 | No `typecheck` script/task; ESLint config is legacy `.eslintrc` style without TypeScript support; `next lint` used | M0-01 |
+| 3 | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile | M0-05 |
+| 4 | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01 |
+| 5 | Team/project concepts (modules, schemas, contracts, constants, roles OWNER/ADMIN/MEMBER/GUEST, routes, landing copy) contradict scope | M0-03 / M0-04 / M0-07 |
+| 6 | `packages/db`: table `sessions` (auth) misnamed; missing `updated_at` columns; module-level DB connection; no migrations; `require.main` in ESM-ish seed | M0-04 |
+| 7 | `packages/contracts` hand-written `IXxxApi` interfaces and hand-written TS SDK duplicate the API | M0-03 / M0-06 |
+| 8 | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op | M0-06 |
+| 9 | `packages/shared` uses TS `enum`; `hasPermission` grants everything to OWNER/ADMIN | M0-03 |
+| 10 | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present, Tailwind 3 config | M0-02 / M0-07 |
+| 11 | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled | M7-03 |
+| 12 | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace | M8-01 (SDK package fixed in M0-06) |
+| 13 | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database | M0-08 |
+| 14 | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables | M0-08 |
+| 15 | CI workflows lack typecheck, services, drift checks; release workflow is a stub | M0-08 / M6-06 |
+| 16 | `README.md` describes team features and outdated setup | M0-08 |
+| 17 | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md` | Human decides whether to delete it |
+| 18 | Trunk branch is `master`; guidelines expect `main` and an initial human commit | Human (DEVELOPER_GUIDELINES.md §2.1) |
+
+## 4. Decisions Since Scaffold
+
+All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
+
+## 5. Status Log
+
+- 2026-11-30 — Added `.agents/` (Antigravity-compatible agent config): 22 skills (18 migrated from `.opencode/skills/` + 4 slash entry points), 3 agents, a condensed rule pack, and `MIGRATION.md`. `.opencode/` is kept as the legacy mirror; `pnpm docs:check` now also scans `.agents/`. No application code changes.
+- 2026-11-30 — Added DEVELOPER_GUIDELINES.md, documentation standard, change-request and spike processes, `pnpm docs:check`, and the OpenCode agent system (`.opencode/`: 18 skills, 14 `/fk-*` commands, 3 agents, guardrail permissions). No application code changes.
+- 2026-11-30 — Product docs updated (vision, scope, journeys, success metrics: individual focus + motivation). Added calendar & time planning (P1), session task selection/panel (P1), AI planner for large tasks (P3, replaces assessments/weekly plans), offline icons ADR 0019, and AGENTS.md. Roadmap renumbered (M0–M13). No code changes.
+- 2026-11-30 — Documentation set completed for Phases 1–5; feature specs restructured to match product scope (projects/teams removed). No code changes.

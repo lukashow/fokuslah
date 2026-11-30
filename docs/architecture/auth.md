@@ -1,0 +1,86 @@
+# Authentication Architecture
+
+> **Authority:** Token formats, lifetimes, storage per client, rotation and revocation. Decision: [ADR 0006](../adr/0006-auth-strategy.md) (stateless JWT access + hashed rotating refresh tokens). **Email/password only — no OAuth.** Feature behavior: [features/auth.md](../features/auth.md).
+
+## 1. Credentials
+
+| Item | Implementation |
+|---|---|
+| Password hashing | `bcrypt`, cost 12 (`BCRYPT_COST` env for tests may lower to 4 only when `NODE_ENV=test`) |
+| Password policy | 8–72 chars, ≥ 1 letter and ≥ 1 digit (`PasswordSchema` in `@fokuslah/schemas/auth`) |
+| Email normalization | `trim().toLowerCase()`; unique index on `users.email` |
+
+## 2. Tokens
+
+| Token | Format | Lifetime | Storage (server) |
+|---|---|---|---|
+| Access token | JWT HS256 signed with `JWT_ACCESS_SECRET` (≥ 32 bytes) | 15 min (`JWT_ACCESS_TTL`) | Not stored |
+| Refresh token | 32 random bytes, base64url, opaque | 30 days sliding (`REFRESH_TOKEN_TTL_DAYS`) | `auth_sessions.refreshTokenHash` = SHA-256 hex |
+| Companion access token | JWT HS256 (same secret) with `ctp: CAMERA_COMPANION` | until bound session ends, max 12 h | `auth_sessions` row (no refresh) |
+| Email verification / reset | 32 random bytes base64url | 24 h / 30 min | `user_action_tokens.tokenHash` SHA-256 |
+| Pairing codes | 8 chars Crockford Base32 | 120 s | `pairing_codes.codeHash` SHA-256 |
+
+### 2.1 Access token claims
+```json
+{ "sub": "<userId>", "sid": "<authSessionId>", "role": "USER", "st": "ACTIVE", "ctp": "WEB", "fsid": null, "iat": 0, "exp": 0, "iss": "fokuslah-api", "aud": "fokuslah" }
+```
+`st` = account status at issuance; the `AccountStatusGuard` additionally re-checks the DB status at most once per minute per user (cached in Redis) so deletion requests take effect without waiting for expiry. `fsid` is set only for companions.
+
+### 2.2 Refresh rotation & reuse detection
+1. Client calls `POST /auth/refresh` with the refresh token (cookie for web, body for others).
+2. Server hashes it and looks up the `auth_sessions` row in a transaction (`FOR UPDATE`).
+3. If not found → check `auth_session_rotations` history table (keeps previous hashes for 30 days): if found, the token was **reused** → revoke all sessions with the same `familyId` (`revokedReason = REUSE_DETECTED`), audit, return `401 AUTH_REFRESH_REUSED`.
+4. If found but revoked/expired → `401 AUTH_REFRESH_INVALID`.
+5. Else generate a new refresh token, move the old hash to history, store the new hash, extend `expiresAt`, update `lastUsedAt`, issue a new access token.
+6. Concurrency grace: if two refreshes with the same token arrive within 10 s (common with multiple tabs), the second receives the same new token pair (cached in Redis for 10 s keyed by old hash) instead of triggering reuse detection.
+
+## 3. Client Token Handling
+
+| Client | Access token | Refresh token | Notes |
+|---|---|---|---|
+| Web | Memory only (Zustand `auth` store, not persisted) | httpOnly cookie `fk_rt`, `Secure` (except localhost), `SameSite=Lax`, `Path=/api/v1/auth`, max-age = TTL | Plus non-secret hint cookie `fk_auth=1` (`Path=/`, not httpOnly) used only by `proxy.ts` for redirect UX. On load: `POST /auth/refresh`. |
+| Extension | `browser.storage.session` | `browser.storage.local` (never exposed to content scripts; no content scripts hold tokens) | Header `X-Client-Type: EXTENSION` |
+| Android | Memory + encrypted DataStore | Encrypted DataStore (Tink AEAD, Keystore key) | Header `X-Client-Type: ANDROID` |
+| Camera companion | `sessionStorage` on the phone page | none | Re-claim a new code when expired |
+
+The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in dev, Caddy in prod), so the cookie needs no cross-site settings. Socket.IO in dev connects directly to `NEXT_PUBLIC_API_URL` using the bearer token (no cookie needed).
+
+### 3.1 SDK refresh middleware
+`@fokuslah/sdk` exports `createApiClient({ baseUrl, getAccessToken, refresh, onAuthFailure })`. Its `openapi-fetch` middleware attaches the bearer token, and on `401 UNAUTHENTICATED` performs a single-flight refresh (one in-flight promise shared by concurrent requests) and retries once.
+
+## 4. Guards & Decorators (API)
+
+| Decorator / Guard | Purpose |
+|---|---|
+| `JwtAuthGuard` (global) | Verifies access token; attaches `CurrentUser { id, role, status, authSessionId, clientType, focusSessionId? }` |
+| `@Public()` | Skips `JwtAuthGuard` |
+| `AccountStatusGuard` (global) | Applies status gates from permissions.md §2 |
+| `@AllowUnverified()`, `@AllowPendingDeletion()` | Opt-in exceptions to status gates |
+| `@Roles('ADMIN')` + `RolesGuard` | Admin endpoints |
+| `@ClientTypes('ANDROID')` | Restricts endpoints to client types (e.g. Android pairing claim); companions are denied everywhere unless explicitly allowed |
+| `@CurrentUser()` | Param decorator returning `CurrentUser` |
+
+## 5. Secrets & Environment
+
+| Variable | Purpose |
+|---|---|
+| `JWT_ACCESS_SECRET` | HS256 signing key (rotate by deploying a new value; all access tokens become invalid; refresh continues to work) |
+| `JWT_ACCESS_TTL` | default `15m` |
+| `REFRESH_TOKEN_TTL_DAYS` | default `30` |
+| `COOKIE_SECURE` | `true` in production |
+| `TERMS_VERSION` | current Terms version string |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only |
+
+`REFRESH_TOKEN_SECRET` and `JWT_EXPIRATION` from the scaffold `.env.example` are **replaced** by the variables above.
+
+## 6. Revocation Matrix
+
+| Event | Revoked |
+|---|---|
+| Logout | Current auth session |
+| Logout-all, password reset | All auth sessions of user |
+| Password change | All except current |
+| Deletion request | All except current; devices |
+| Device removed | That device's auth session |
+| Refresh reuse | Entire family |
+| Session end | Bound companion sessions |

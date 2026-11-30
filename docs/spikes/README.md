@@ -1,0 +1,15 @@
+# Spikes
+
+A spike is a **time-boxed technical investigation** that answers one question before committing to an implementation (e.g. "Can MediaPipe keep ≥ 1 fps in a hidden Firefox tab?").
+
+Rules:
+1. One file per spike: `SPIKE-<NNNN>-<kebab-slug>.md` from [`_template.md`](./_template.md). If the roadmap names a home for the results (e.g. `architecture/monitoring.md` §8), record results there and link the spike file.
+2. Spike code lives on a branch `spike/<slug>` and is **never merged**. Only the findings document is committed to the main branch.
+3. A spike ends with a recommendation. If it changes a decision, write an ADR; if it changes requirements, open a CR.
+4. Respect the time box; when it runs out, record what is known and stop.
+
+## Index
+
+| Spike | Question | Outcome | Date |
+|---|---|---|---|
+| — | (none yet) | — | — |

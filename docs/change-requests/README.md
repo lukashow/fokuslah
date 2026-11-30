@@ -1,0 +1,28 @@
+# Change Requests (CR)
+
+A change request records **why and how a requirement changed**. It is the bridge between a new idea from the team and consistent updates across product, business, feature, and architecture docs.
+
+- CR files are **history**, not authority. Once applied, the edited docs are the source of truth.
+- Every behavior change to `docs/product`, `docs/business`, or `docs/features` goes through a CR (see `docs/standards/documentation.md` §4).
+
+## Lifecycle
+
+| Status | Meaning | Who moves it |
+|---|---|---|
+| `DRAFT` | Agent is analyzing; questions open | Agent |
+| `PROPOSED` | Impact analysis complete; waiting for approval | Agent |
+| `APPROVED` | User approved (optionally with edits) | User (or agent recording the user's explicit approval) |
+| `APPLIED` | All listed doc edits committed; `pnpm docs:check` passes | Agent |
+| `REJECTED` / `SUPERSEDED` | Not pursued / replaced by another CR | User |
+
+## Files
+
+- Name: `CR-<NNNN>-<kebab-slug>.md`, numbered sequentially (`CR-0001-…`).
+- Start from [`_template.md`](./_template.md).
+- Commits applying a CR use the trailer `Refs: CR-<NNNN>`.
+
+## Index
+
+| CR | Title | Status | Phase | Date |
+|---|---|---|---|---|
+| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits | PROPOSED | P1 | 2026-11-30 |

@@ -1,0 +1,308 @@
+# Product Scope
+
+## Overview
+
+A personal focus accountability and productivity platform designed to help individual students and professionals improve their actual productivity through focus sessions, attention monitoring, distraction tracking, calendar-based time planning, analytics, AI-powered task planning, and motivating social features (leaderboards, study rooms, achievements).
+
+The product targets **individual users**. It has no team, workspace, or organization features; social features exist to motivate individuals.
+
+The product will be developed incrementally across six phases.
+
+---
+
+## Phase 1 — MVP: Core Focus Accountability Platform
+
+**Objective:** Build the core productivity platform with focus tracking, attention monitoring, and productivity analytics.
+
+### 1. User Management & Preferences
+
+- User registration with email and password.
+- Email verification and account authentication.
+- Password recovery and reset.
+- Daily, weekly, and monthly productivity time goals.
+- Notifications when productivity goals are achieved.
+- User preferences:
+  - Notification type and volume.
+  - UI theme.
+  - Language.
+  - Other relevant application settings.
+
+### 2. Productivity Utilities
+
+Provide commonly used productivity tools:
+
+- **To-do List:** Create, update, organize, and track tasks.
+- **Music Player:** Play background music during productivity sessions.
+- **Background Customization:** Set static backgrounds or animations.
+- **Pomodoro Timer:** Manage focus and break intervals.
+- **Calendar:** Day, week, and month views of events, countdowns, and time planning (see §2.1).
+- **Habit Tracker:** Track recurring habits and maintain streaks.
+- **Hydration Reminder:** Send periodic water intake reminders.
+
+### 2.1 Calendar & Time Planning
+
+The calendar is where users describe their week and plan focus time.
+
+- **Views:** day, week, and month.
+- **Available focus time:** recurring weekly windows when the user can focus (e.g. weekdays 14:00–18:00), optionally marked as preferred.
+- **Fixed unavailable time:** recurring commitments that block focus time (e.g. lectures, sleep, work shifts, meals, commuting), with optional start/end dates (e.g. one semester). Times may cross midnight (e.g. sleep 23:30–07:00).
+- **Flexible time:** personal time with a fixed duration and frequency but no fixed slot (e.g. "Entertainment, 2 hours, 3 times per week, evenings"). Users can drag each occurrence into the week; occurrences that are not placed are placed automatically in free time and can move when the schedule changes.
+- **Events & countdowns:** one-off events (busy or not) and countdowns to important dates.
+- **Task blocks:** users drag to-do items onto the calendar to reserve focus time for them, and can start a focus session directly from a task block.
+- Completed focus sessions are shown on the calendar for review.
+
+### 3. Pomodoro Focus Sessions
+
+Allow users to create and manage structured productivity sessions.
+
+**Core Requirements:**
+
+- Start, pause, resume, and end focus sessions.
+- Configure custom focus and break durations.
+- Support common Pomodoro configurations (e.g., 25/5, 50/10, and long breaks).
+- Skip breaks when desired.
+- Extend the current focus period without restarting the session.
+- Assign a custom session name (e.g., `DSA Chapter 5`, `Client Project X`).
+- Select the task the session is for (recommended: exactly one task). Optionally select several tasks (up to 5, not recommended) and switch the "current" task during the session; focus time is attributed to the current task.
+- Proctoring (attention and screen monitoring) evaluates relevance against the selected task(s).
+- Show a session task panel with the selected task(s), the next items of the same large task, and the user's to-do list; allow quick-adding custom to-do items during the session (they are kept in the to-do list) and checking items off.
+- Categorize sessions:
+  - Study.
+  - Work.
+  - Personal Projects.
+- Record session duration and productivity metrics.
+
+### 4. Attention & Physical Activity Monitoring
+
+**Objective:** Estimate whether users are actively engaged in their intended productivity activities.
+
+Use webcam-based monitoring to detect relevant user presence, attention, and physical activity signals.
+
+**Supported Monitoring Inputs:**
+
+- Desktop or laptop webcam.
+- Connected mobile phone camera through a web browser or PWA, particularly for hand activity monitoring.
+
+**Detection Capabilities:**
+
+- Face presence: Determine whether the user's face is visible.
+- Head position: Determine whether the user's head is within the calibrated working range.
+- Eye attention: Estimate whether the user's gaze is within the calibrated attention range.
+- Hand activity: Detect relevant hand movement associated with typing, writing, or other working activities.
+
+**Attention Violation Handling:**
+
+When potential distractions or lack of attention are detected:
+
+- Record the duration of the detected inactivity or attention violation.
+- Temporarily pause the focus timer when configured.
+- Play an alert sound or chime.
+- Display an on-screen reminder to regain focus.
+- Record distraction events for subsequent analytics.
+
+**User Calibration:**
+
+Before starting a monitored session, allow users to calibrate their physical working environment.
+
+Calibration should include:
+
+- Eye calibration using four reference points to establish the valid gaze range.
+- Head calibration to establish acceptable head movement boundaries.
+- Hand pose calibration for common working activities (typing and writing).
+- Support multiple saved calibration profiles for different devices or working environments.
+- Allow users to select or recalibrate profiles before starting a session.
+
+### 5. Screen Content Monitoring
+
+**Objective:** Evaluate whether users are interacting with content relevant to their intended tasks.
+
+**Session Configuration:**
+
+- Allow users to define their intended activity before starting a session.
+- Examples:
+  - Coding.
+  - Studying Binary Search Trees.
+  - Creating a Google Slides presentation.
+- Allow users to configure distracting websites or applications.
+- Provide predefined distraction categories and website presets (e.g., YouTube and gaming websites).
+
+**Monitoring Requirements:**
+
+- Capture screen content continuously during monitored sessions.
+- Analyze captured content to determine its relevance to the intended activity.
+- Generate a screen-content compliance score or classification.
+- Identify potentially unrelated or distracting content.
+- Process screen analysis locally or through a designated backend inference service.
+
+### 6. Productivity Analytics
+
+**Objective:** Help users understand their actual productivity and identify patterns that affect focus.
+
+**Core Metrics:**
+
+- Real productivity time versus total Pomodoro focus time.
+- Productivity percentage per session.
+- Daily and weekly productivity trends.
+- Improvements in actual productivity over time.
+- Best and worst productivity hours.
+- Average time before the first distraction occurs.
+- Frequency and duration of attention violations.
+- Sources and categories of distractions across sessions.
+
+**Analytics Presentation:**
+
+- Provide session-level productivity summaries.
+- Provide daily and weekly performance reports.
+- Visualize productivity trends.
+- Highlight recurring distraction patterns.
+- Compare actual productivity against user-defined goals.
+
+---
+
+## Phase 2 — Productivity Enforcement
+
+**Objective:** Actively reduce distractions by restricting access to selected websites and applications.
+
+### 1. Browser Extensions
+
+Support major desktop browsers, initially:
+
+- Google Chrome.
+- Mozilla Firefox.
+
+**Website Blocking:**
+
+- Block selected websites during productivity sessions.
+- Allow users to maintain a whitelist of permitted websites.
+- Provide predefined whitelist presets (e.g., Google, ChatGPT, and Notion).
+
+**Blocking Modes:**
+
+Support two independent blocking configurations:
+
+1. **Focus Mode:** Block distracting websites only during scheduled productivity periods.
+2. **Daily Accountability Mode:** Block selected websites throughout the day when the user's daily productivity target has not been achieved.
+
+### 2. Android Companion App
+
+Develop an Android companion application to enforce productivity restrictions on mobile devices.
+
+**Application Blocking:**
+
+- Block selected applications during productivity periods.
+- Allow users to configure an application whitelist.
+- Provide predefined application permission rules.
+- System-critical applications must always remain accessible.
+
+**Notification Management:**
+
+- Suppress or restrict distracting notifications during productivity periods.
+- Allow essential system notifications where required.
+
+---
+
+## Phase 3 — AI Planner for Large Tasks
+
+**Objective:** Let users hand over a large piece of work and get a realistic, calendar-based plan to finish it before its deadline.
+
+### 1. Large Tasks
+
+Users submit a **large task** — for example "OOP Assignment 1", an exam, a project, or a work deliverable — with:
+
+- Title, type (exam, assignment, project, work, other), description, and importance.
+- Text assets such as PDF, DOCX, Markdown, or plain-text files (assignment briefs, syllabi, notes).
+- An optional deadline and optional start date.
+
+### 2. Deadline Detection
+
+- The AI reads the description and files to find the deadline and shows the quoted source text.
+- If no deadline is found, the system suggests one: the earliest date by which the estimated work fits into the user's available focus time with a safety buffer.
+- The user always confirms or edits the deadline before anything is scheduled.
+
+### 3. AI Breakdown
+
+- The AI breaks the large task into small, measurable items (subtasks) with time estimates, order, and priority.
+- The user reviews, edits, reorders, deletes, or adds items before accepting. Accepted items become normal to-do items linked to the large task.
+
+### 4. Automatic Scheduling
+
+- Accepted items are spread across the whole period from the start date to the deadline (not crammed at the start or end), inside the user's available focus time from the calendar, avoiding fixed commitments, busy events, flexible time, and other scheduled work, with a daily load limit and a small buffer before the deadline.
+- Scheduled items appear as task blocks in the calendar; users can drag, resize, or lock them.
+- When the plan is not feasible, the user gets clear warnings and suggestions (add available time, move the deadline, reduce scope, or reduce flexible time).
+- Missed blocks and changes (new commitments, completed items, edited estimates) automatically re-balance the remaining work, never moving blocks the user locked.
+- Users are reminded before deadlines and can see progress against the plan.
+
+---
+
+## Phase 4 — Multiplayer & Social Productivity
+
+**Objective:** Motivate individuals to accumulate more focus time through social accountability: seeing others focus, healthy competition on leaderboards, and rewards for consistency. These features are opt-in and are not team or organization features.
+
+### 1. Virtual Study Rooms
+
+- Allow users to join shared study sessions.
+- Support video calling between participants.
+- Display other participants while studying.
+- Encourage accountability through shared focus sessions.
+
+### 2. Leaderboards
+
+- Rank users based on configurable productivity metrics (productive time, productivity rate, completed sessions, streaks).
+- Support daily, weekly, and overall rankings, globally and within study rooms.
+- Participation is opt-in under a public display name; only monitored sessions count, so rankings reflect real focus.
+- Encourage healthy productivity competition.
+
+### 3. Achievements & Rewards
+
+- Award achievements for productivity milestones.
+- Track personal records and accomplishments.
+- Introduce streak-based rewards.
+- Encourage consistent productivity habits.
+
+---
+
+## Phase 5 — Full Native Android Application
+
+**Objective:** Deliver a standalone Android application with the core functionality of the platform.
+
+**Requirements:**
+
+- Implement the existing productivity and accountability features natively.
+- Support focus sessions, productivity tracking, analytics, and enforcement.
+- Integrate Android application blocking and notification management.
+- Support the calendar, AI planner, and multiplayer features where applicable.
+
+**Limitation:**
+
+- Screen content monitoring and continuous screen scanning will not be supported in the native Android application.
+
+---
+
+## Phase 6 — To Be Defined
+
+**Objective:** Reserved for future product expansion.
+
+Potential scope and features will be determined based on:
+
+- User feedback.
+- Product adoption and retention.
+- Technical feasibility.
+- Performance and scalability requirements.
+- New productivity and AI capabilities.
+
+---
+
+## Product-Wide Requirements
+
+The following principles should apply across all development phases:
+
+1. **Privacy:** Camera, screen, and behavioral monitoring must be transparent, permission-based, and configurable by users.
+2. **Accuracy:** Attention monitoring should distinguish between genuine distraction and legitimate working behaviors.
+3. **Configurability:** Users should be able to customize productivity rules, monitoring sensitivity, and enforcement behavior.
+4. **Reliability:** Focus timers and productivity records should remain consistent across sessions and supported devices.
+5. **Extensibility:** Architecture should support future AI integrations, additional platforms, and new productivity features.
+6. **User Control:** Users should retain control over their schedules, tasks, calibration profiles, and productivity settings.
+7. **Data Security:** Sensitive camera and screen data should be minimized, securely processed, and retained only when necessary.
+8. **No Third-Party Client Requests:** Client apps load all assets (icons, fonts, models, media) from Fokuslah! itself. The only exception is content the user explicitly chooses to load from a third party (a YouTube background video).
+9. **Individual Focus:** The product serves individual users; social features are opt-in motivation tools, not team management.
+

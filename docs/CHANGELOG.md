@@ -1,0 +1,40 @@
+# Changelog — Fokuslah!
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Phase releases map to major versions (Phase 1 → `1.0.0`, Phase 2 → `2.0.0`, …); see [ROADMAP.md](./ROADMAP.md).
+
+## How to Update (agents and contributors)
+
+- Add entries under `## [Unreleased]` in the same change that introduces them, in the matching group: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+- One line per user-visible or developer-relevant change, written for humans, prefixed with the scope in bold, e.g. `- **api:** Add focus session pause/resume commands (M2-02).`
+- Do not log internal refactors without behavior change, formatting, or test-only changes.
+- Breaking API changes go under `Changed` or `Removed` and start with `**BREAKING**`.
+- Only humans cut releases: they rename `Unreleased` to the version with a date and tag it.
+
+## [Unreleased]
+
+### Added
+- **docs:** Calendar & time planning spec (`features/calendar.md`), AI planner spec for large tasks (`features/planner.md`), session task selection and task panel, ADR 0019 (offline icons, no third-party client requests), and `AGENTS.md`.
+- **docs:** `DEVELOPER_GUIDELINES.md` (human playbooks for driving AI agents), documentation standard, change-request and spike processes with templates.
+- **repo:** OpenCode agent system in `.opencode/` (skills, `/fk-*` commands, reviewer/auditor/docs agents, guardrail permissions) and `pnpm docs:check` (`tools/lint/check-docs.mjs`).
+- **repo:** `.agents/` agent config for Google Antigravity — the same skills exposed as `/fokuslah-*`, the three specialized agents with translated tool policies, a condensed rule pack, and an OpenCode → Antigravity migration map; `.opencode/` kept as the legacy mirror.
+
+### Changed
+- **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
+- **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
+- **docs:** Commit-convention scopes now use workspace names.
+- **docs:** Roadmap renumbered: calendar is milestone M5; Phase 1 ends at M6.
+
+### Removed
+- **docs:** Feature specs `projects.md`, `teams.md`, and `ai.md` (replaced by `planner.md` and `calendar.md`).
+
+## [0.1.0] - 2026-11-30
+
+### Added
+- Initial project scaffolding for Stuck Queue Valley.
+- Monorepo structure using Turborepo and pnpm workspaces.
+- Standardized documentation in `docs/` covering product, business, architecture, standards, features, and ADRs.
+- Applications: `web` (Next.js), `api` (NestJS), `extension` (WebExtension), `android` (Kotlin).
+- Shared packages: `@fokuslah/schemas`, `@fokuslah/db`, `@fokuslah/shared`, `@fokuslah/contracts`, `@fokuslah/sdk`, `@fokuslah/ui`, `@fokuslah/config`.
+- CI/CD workflow templates and Docker Compose configuration.

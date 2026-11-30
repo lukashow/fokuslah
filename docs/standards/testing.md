@@ -1,0 +1,87 @@
+# Testing Standards
+
+> Keywords MUST / MUST NOT / SHOULD are normative. Every feature spec lists acceptance criteria (`AC-…`) — each MUST be covered by at least one automated test unless the spec marks it manual.
+
+## 1. Test Types & Tools
+
+| Type | Tool | Location | File pattern | Runs against |
+|---|---|---|---|---|
+| Unit (TS) | Vitest | colocated next to source (`*.test.ts(x)`); API services in `modules/<key>/tests/` | `*.test.ts`, `*.test.tsx` | Pure code, mocks allowed for collaborators |
+| API e2e / integration | Vitest + Supertest | `apps/api/tests/` | `<domain-key>.e2e.ts` | Real Nest app + Postgres (`fokuslah_test`) + Redis + Mailpit; `AI_PROVIDER=mock` |
+| Web e2e | Playwright | `apps/web/tests/e2e/` | `<feature>.spec.ts` | Built web + running API + infra |
+| Extension e2e | Playwright (Chromium persistent context) | `apps/extension/tests/e2e/` | `*.spec.ts` | Built extension + API |
+| Android unit | JUnit + Turbine + MockWebServer | `apps/android/app/src/test/` | `*Test.kt` | JVM |
+| Android instrumented | AndroidTest (AndroidX Test, Compose UI test, UiAutomator) | `apps/android/app/src/androidTest/` | `*Test.kt` | Emulator |
+| Manual checklists | Markdown | `apps/*/tests/manual/` | `*-checklist.md` | Real devices/browsers (MediaPipe accuracy, Firefox extension) |
+
+## 2. Commands
+
+| Command (repo root) | What |
+|---|---|
+| `pnpm test` | All Vitest unit tests (Turborepo `test` task) |
+| `pnpm --filter <pkg> test` | Unit tests of one package |
+| `pnpm test:e2e:api` | API e2e (requires `docker compose up -d` and `pnpm db:migrate:test`) |
+| `pnpm test:e2e:web` | Playwright web (starts API + web via Playwright `webServer`) |
+| `pnpm test:e2e:extension` | Playwright extension |
+| `pnpm test:coverage` | Unit tests with coverage report |
+| `cd apps/android && ./gradlew :app:testDebugUnitTest` | Android unit |
+| `cd apps/android && ./gradlew :app:connectedDebugAndroidTest` | Android instrumented (emulator required) |
+
+## 3. Vitest Configuration
+
+- Shared presets in `packages/config/vitest`: `node` (packages, api), `jsdom` (web components), plus `api` preset adding `unplugin-swc` (required for NestJS decorator metadata).
+- API unit and e2e are separate Vitest projects (`vitest.config.ts` / `vitest.e2e.config.ts`); e2e runs files sequentially (`fileParallelism: false`) against the shared test DB.
+- Global setup for e2e: migrate `fokuslah_test`, flush Redis DB 15 (`REDIS_URL_TEST`), create temp storage dir.
+
+## 4. Determinism
+
+- Time: inject the `Clock` provider; tests use `FakeClock` (`setNow`, `advance`). In frontend unit tests use `vi.useFakeTimers()`. Never `sleep` in tests; poll with Playwright `expect.poll`/auto-waiting.
+- Randomness: inject id/token generators where assertions depend on them.
+- External services: AI (`mock` provider), web-push (`WebPushSender` replaced with an in-memory fake), FCM (fake), SMTP (Mailpit, assert via its HTTP API), LiveKit (token generation only; no media in CI).
+- Monitoring: web e2e uses the scripted `SignalSource` (`NEXT_PUBLIC_MONITORING_TEST_SOURCE=1`) — never real camera inference.
+- Short timers in e2e: `E2E_SHORT_TIMERS=1` lowers minimum focus/break durations to 1 minute; the API rejects this flag when `NODE_ENV=production`.
+
+## 5. What to Test
+
+| Layer | MUST test |
+|---|---|
+| `@fokuslah/shared` domain functions | Every BR rule they implement, including vectors V1–V8 (BR-PRD), boundary values, timezone edge cases (DST zones e.g. `Europe/Berlin`, `America/New_York`, plus `Asia/Kuala_Lumpur`) |
+| `@fokuslah/schemas` | Non-trivial refinements (password policy, domain normalization, YouTube parsing) |
+| API services | Business rules, error codes, side-effect events emitted |
+| API e2e per endpoint | Success; validation failure (400); unauthenticated (401); another user's resource (404); each domain error code listed in the spec; status-gate behavior where relevant |
+| Web | Engines (violation, screen), stores with logic, hooks with logic; Playwright for each feature's primary flow + accessibility scan on key pages |
+| Extension | DNR rule builder, message validation; e2e blocking flow |
+| Android | Allowed-set logic, metrics port vectors, repositories, ViewModels; instrumented: block screen + pairing |
+
+Mandatory cross-cutting tests:
+- `apps/web/tests/e2e/no-external-requests.spec.ts`: walks landing, login, dashboard, calendar week view, active session (scripted monitoring), analytics, and settings; records every request via `page.on('request')` and fails on any origin outside the allowlist (PRV-09).
+- `packages/ui` unit test: every key in `packages/shared/src/constants/icons.ts` exists in the icon registry; every registry value matches `^icon-\[tabler--[a-z0-9-]+\]$`.
+- CI drift check for generated Android icons (`pnpm generate:icons && git diff --exit-code apps/android/app/src/main/res/drawable`).
+
+Test names reference rule or AC IDs when they verify one: `it('AC-SES-07 ends as ABORTED below 50% completion', …)`.
+
+## 6. Coverage
+
+| Scope | Minimum (lines / branches) |
+|---|---|
+| `packages/shared/src/domain/**` | 95% / 90% |
+| `packages/schemas` | 80% / 70% |
+| `apps/api/src/modules/**/*.service.ts` | 85% / 75% |
+| `apps/web/features/**/engine/**` | 90% / 85% |
+
+Coverage thresholds are enforced in the Vitest configs of those packages. Do not exclude files from coverage to meet thresholds.
+
+## 7. Rules
+
+- MUST NOT delete, skip (`.skip`, `.only` committed), or weaken assertions to make a suite pass. If a test reflects outdated requirements, update it in the same change that updates the spec, and say so in the report.
+- Fixed defects MUST get a regression test named after the bug.
+- Tests MUST NOT depend on execution order or on data created by other test files.
+- Tests MUST NOT call real external services or production data.
+- Flaky tests are fixed or quarantined with an issue link; never silently retried more than Playwright's configured `retries: 1` (CI only).
+- When a test cannot be run locally (e.g. no emulator), state it in the task report.
+
+## 8. Playwright Conventions
+
+- Config at `apps/web/playwright.config.ts`: projects `chromium` (required), `firefox` (smoke tag `@smoke` only); `baseURL` from env; `trace: 'on-first-retry'`.
+- Authentication via an API-based fixture (`registerAndLogin()` creates a verified user directly through a test-only seeding helper calling the API e2e utilities) — do not click through registration in every test.
+- Selectors: `getByRole`/`getByLabel` first, `getByTestId` when ambiguous; never CSS class selectors.

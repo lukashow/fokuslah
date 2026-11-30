@@ -1,0 +1,39 @@
+# File Storage Architecture
+
+> **Authority:** Storage of user files (P3 large task documents, extracted text, data exports). Decision: [ADR 0014](../adr/0014-local-encrypted-file-storage.md).
+
+## 1. Location
+
+| Environment | Directory | Configuration |
+|---|---|---|
+| Local dev | `<repo root>/fokuslah-data/` (git-ignored) | `FILE_STORAGE_DIR=./fokuslah-data` (resolved from repo root) |
+| Tests | temporary dir per test run (`os.tmpdir()/fokuslah-test-<uuid>`) | set by Vitest global setup |
+| Production | Docker volume mounted at `/data/fokuslah-data` in the `api` container | `FILE_STORAGE_DIR=/data/fokuslah-data` |
+
+Layout: `objects/<first 2 hex chars of uuid>/<uuid>.enc` (sharded to avoid huge directories). No original filenames, extensions, or user ids appear in paths.
+
+## 2. Encryption Format
+
+- Algorithm: AES-256-GCM via Node `crypto` (no extra dependency).
+- Key: `FILE_ENCRYPTION_KEYS` = comma-separated `version:base64key` pairs (32-byte keys), `FILE_ENCRYPTION_ACTIVE_KEY_VERSION` selects the key for new writes. Old versions stay for reads (rotation).
+- File layout: `magic "FKE1" (4 bytes) | keyVersion (1 byte) | iv (12 bytes) | ciphertext (…) | authTag (16 bytes)`.
+- Additional authenticated data (AAD): the object UUID (prevents swapping files between records).
+- Streaming encrypt/decrypt with `createCipheriv`/`createDecipheriv` and `pipeline`; writes go to `<uuid>.enc.tmp` then `rename` (atomic).
+
+## 3. `StorageService` API (`apps/api/src/infrastructure/storage/`)
+
+```ts
+put(input: { userId: string; purpose: StoredObjectPurpose; mimeType: string; stream: Readable }): Promise<StoredObject>
+get(objectId: string, userId: string): Promise<{ meta: StoredObject; stream: Readable }>   // ownership enforced
+delete(objectId: string, userId: string): Promise<void>                                     // soft delete row, then unlink file
+purgeDeleted(): Promise<number>                                                             // maintenance job
+```
+
+- `put` computes SHA-256 of plaintext and size while streaming; enforces per-user quota (200 MB total across purposes).
+- Only `StorageService` touches the filesystem; feature modules never use `fs` for user data.
+- Downloads set `Content-Type` from metadata, `Content-Disposition: attachment` with the display name from the owning entity (sanitized), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`.
+
+## 4. Backups & Integrity
+
+- Nightly backup archives the storage directory (already encrypted) together with the database dump (deployment.md). Encryption keys are backed up **separately** (password manager / secret store), never alongside data.
+- A weekly maintenance job verifies that every non-deleted `stored_objects` row has a file and logs orphans (no auto-delete).

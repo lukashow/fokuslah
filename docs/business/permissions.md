@@ -1,0 +1,84 @@
+# Permissions & Authorization
+
+> **Authority:** Defines who may do what. Enforcement mechanics (guards, decorators) are in [`docs/standards/backend.md`](../standards/backend.md) and [`docs/architecture/auth.md`](../architecture/auth.md).
+>
+> Fokuslah! has **no teams, workspaces, or tenant RBAC**. Authorization = **system role** + **resource ownership** + (Phase 4) **room role**.
+
+---
+
+## 1. Principals
+
+| Principal | How identified | Notes |
+|---|---|---|
+| Anonymous | No/invalid access token | Only public endpoints. |
+| User | Access token, `role = USER` | Default for all registrations. |
+| Admin | Access token, `role = ADMIN` | Seeded only (`ADMIN_EMAIL`/`ADMIN_PASSWORD` env at `pnpm db:seed`). Never assignable via API. Admins are also normal users for their own data. |
+| Camera Companion | Access token with `clientType = CAMERA_COMPANION` and `focusSessionId` claim | Restricted principal (BR-PAIR-03). |
+| System | Background jobs | Bypass ownership; must still log via audit where listed. |
+
+Role values live in `packages/shared/src/constants/roles.ts`: `USER`, `ADMIN`. The legacy `OWNER/ADMIN/MEMBER/GUEST` roles and `team:*`/`project:*` permission strings are **removed**.
+
+## 2. Account Status Gates
+
+Applied by a global guard **before** ownership checks.
+
+| Status | Allowed | Denied response |
+|---|---|---|
+| `PENDING_VERIFICATION` | Auth endpoints, `GET /users/me`, `PATCH /users/me/preferences` (locale/theme/timezone only), `POST /auth/resend-verification` | `403 AUTH_EMAIL_NOT_VERIFIED` |
+| `ACTIVE` | Everything per role/ownership | — |
+| `PENDING_DELETION` | Auth endpoints, `GET /users/me`, `DELETE /users/me/deletion` (cancel), `GET /users/me/exports*` | `403 ACCOUNT_PENDING_DELETION` |
+
+Endpoints opt out of the verification gate with `@AllowUnverified()` and out of the deletion gate with `@AllowPendingDeletion()`. Default is **deny**.
+
+## 3. Ownership Rule (applies to every owned entity)
+
+1. Every query for an owned entity MUST filter by `userId = currentUser.id` **in the repository query itself** (not after fetching).
+2. A resource that exists but belongs to someone else is reported as **`404 <ENTITY>_NOT_FOUND`**, never `403`, to avoid leaking existence.
+3. Foreign keys supplied in request bodies (e.g. `taskIds`, `taskBlockId`, `calibrationProfileId`, `largeTaskId`) MUST be verified to belong to the current user before use.
+4. Admins do **not** bypass ownership for other users' data. There is no admin access to user sessions, monitoring data, tasks, or documents.
+
+## 4. Capability Matrix
+
+Legend: ✅ allowed · 🔒 owner only · ❌ denied · 🅰 admin only
+
+| Capability | Anonymous | User | Admin | Companion |
+|---|---|---|---|---|
+| Register, login, verify email, reset password | ✅ | ✅ | ✅ | ❌ |
+| Read/update own profile, preferences, goals | ❌ | 🔒 | 🔒 | ❌ |
+| Request deletion / export of own account | ❌ | 🔒 | 🔒 | ❌ |
+| Focus sessions: create/command/read | ❌ | 🔒 | 🔒 | read `{phase, runState}` of scoped session only |
+| Post distraction events | ❌ | 🔒 (own session) | 🔒 | ❌ |
+| Emit `companion:signal` | ❌ | ❌ | ❌ | scoped session only |
+| Calibration profiles, distraction targets | ❌ | 🔒 | 🔒 | ❌ |
+| Screen checks | ❌ | 🔒 (own active session) | 🔒 | ❌ |
+| Analytics | ❌ | 🔒 | 🔒 | ❌ |
+| Tasks, calendar (events, availability, fixed/flexible blocks, task blocks), habits, hydration | ❌ | 🔒 | 🔒 | ❌ |
+| Read media catalog & presets | ❌ | ✅ | ✅ | ❌ |
+| Manage media assets, presets, achievement catalog | ❌ | ❌ | 🅰 | ❌ |
+| Notifications, push subscriptions | ❌ | 🔒 | 🔒 | ❌ |
+| Create pairing codes | ❌ | 🔒 | 🔒 | ❌ |
+| Claim `CAMERA_COMPANION` code | ✅ | ✅ | ✅ | ❌ |
+| Claim `ANDROID_*` code | ❌ | 🔒 same user, ANDROID client | 🔒 | ❌ |
+| Devices, enforcement settings/rules (P2) | ❌ | 🔒 | 🔒 | ❌ |
+| Large tasks, documents, AI jobs (P3) | ❌ | 🔒 | 🔒 | ❌ |
+| List public rooms, read leaderboards (P4) | ❌ | ✅ | ✅ | ❌ |
+| Join room | ❌ | ✅ (public, or private with valid code) | ✅ | ❌ |
+| Room host actions (P4) | ❌ | room `HOST` only | room `HOST` only | ❌ |
+
+## 5. Room Roles (Phase 4)
+
+| Action | HOST | PARTICIPANT |
+|---|---|---|
+| Update room name/visibility/max participants | ✅ | ❌ |
+| Regenerate invite code | ✅ | ❌ |
+| Control room timer | ✅ | ❌ |
+| Remove a participant | ✅ | ❌ |
+| Close room | ✅ | ❌ |
+| Leave room, toggle own video/mic, toggle `followsRoomTimer` | ✅ | ✅ |
+| Get LiveKit token | ✅ (while participant) | ✅ (while participant) |
+
+Room membership is checked on every room request and every room socket subscription. Non-participants receive `404 ROOM_NOT_FOUND` for private rooms.
+
+## 6. Client-Side Authorization
+
+Clients MAY hide UI based on role or status for UX, but the API is the only enforcement point. Never rely on route guards, hidden buttons, or extension/Android checks for security.
