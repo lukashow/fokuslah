@@ -12,6 +12,6 @@ The north-star metric is **Daily Active Focus Hours (DAFH)**: more genuinely pro
 | **Week-4 Retention** | Users with ≥ 1 session in week 4 after registration ÷ registered users | > 40% | P1 |
 | **Schedule Adherence** | Task blocks marked `DONE` ÷ task blocks whose time has passed | > 70% | P1 (manual blocks), P3 (AI-scheduled) |
 | **Deadline Success** | Large tasks completed on or before their deadline ÷ large tasks with a passed deadline | > 80% | P3 |
-| **Enforcement Effectiveness** | Intercepts per focus hour, month over month | Decreasing per user over time | P2 |
+| **Enforcement Effectiveness** | Intercepts per focus hour, month over month | Decreasing per user over time | P1 web / P2 Android |
 | **Social Motivation Uplift** | DAFH of leaderboard opt-in users vs non-opt-in users (same tenure cohort) | Opt-in ≥ non-opt-in | P4 |
 | **Streak Health** | Share of weekly active users with a focus streak ≥ 7 days | > 30% | P4 |

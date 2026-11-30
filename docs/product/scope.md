@@ -134,6 +134,12 @@ Calibration should include:
 - Identify potentially unrelated or distracting content.
 - Process screen analysis locally or through a designated backend inference service.
 
+### 5.1 Desktop browser companion (Chrome and Firefox)
+
+Website blocking and screen monitoring ship together. Users can configure domain blocklists, allowlists and presets for Focus Mode (active session) and Daily Accountability Mode (until the daily productivity goal is met). Blocking is separately enabled; installing the extension does not itself authorize monitoring.
+
+A ready extension is required only for sessions selecting SCREEN. If that installation disconnects, the timer pauses without a distraction penalty; the user can resume the same session after reconnecting. Timer-only and camera-only sessions remain available without the extension.
+
 ### 6. Productivity Analytics
 
 **Objective:** Help users understand their actual productivity and identify patterns that affect focus.
@@ -159,29 +165,9 @@ Calibration should include:
 
 ---
 
-## Phase 2 — Productivity Enforcement
+## Phase 2 — Android Productivity Enforcement
 
-**Objective:** Actively reduce distractions by restricting access to selected websites and applications.
-
-### 1. Browser Extensions
-
-Support major desktop browsers, initially:
-
-- Google Chrome.
-- Mozilla Firefox.
-
-**Website Blocking:**
-
-- Block selected websites during productivity sessions.
-- Allow users to maintain a whitelist of permitted websites.
-- Provide predefined whitelist presets (e.g., Google, ChatGPT, and Notion).
-
-**Blocking Modes:**
-
-Support two independent blocking configurations:
-
-1. **Focus Mode:** Block distracting websites only during scheduled productivity periods.
-2. **Daily Accountability Mode:** Block selected websites throughout the day when the user's daily productivity target has not been achieved.
+**Objective:** Extend enforcement to the Android companion.
 
 ### 2. Android Companion App
 
