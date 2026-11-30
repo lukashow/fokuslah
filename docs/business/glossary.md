@@ -42,6 +42,10 @@
 | Calibration Benchmark | — | A short live test (≈15 s of normal work) that checks whether a calibration profile is still accurate. |
 | Camera Companion | — | A phone browser/PWA linked to a running session via a pairing code that streams **derived hand/phone signals** (not video) to the session host. |
 | Screen Check | `ScreenCheck` | One classification of a downscaled screen frame by the AI provider. Persisted without the image. |
+| Change trigger | — | A local observation that requests a fresh server check; not a relevance verdict. |
+| Screen heartbeat | `screenHeartbeatSeconds` | Maximum eligible time between fresh screen checks; distinct from the session/socket heartbeat. |
+| Fresh confirmation | — | A second distinct server verdict on a newly sampled frame; a retry or cache hit is not evidence. |
+| Browser enrichment | — | Separately consented, redacted context used only for the current screen-check prompt. |
 | Screen Relevance | `ScreenRelevance` | `RELEVANT`, `IRRELEVANT`, or `UNCERTAIN`. |
 | Distraction Category | `DistractionCategory` | `SOCIAL_MEDIA`, `VIDEO_STREAMING`, `GAMING`, `MESSAGING`, `NEWS`, `SHOPPING`, `ENTERTAINMENT`, `ADULT`, `OTHER`. |
 | Distraction Target | `DistractionTarget` | A user-configured distracting domain or desktop application name, optionally created from a preset. |

@@ -128,15 +128,15 @@ Calibration should include:
 
 **Monitoring Requirements:**
 
-- Capture screen content continuously during monitored sessions.
+- Observe the explicitly shared surface only during eligible SCREEN focus intervals. Suppress sampling and upload on sensitive/private pages or unknown browser eligibility; this is not a violation.
 - Analyze captured content to determine its relevance to the intended activity.
 - Generate a screen-content compliance score or classification.
 - Identify potentially unrelated or distracting content.
-- Process screen analysis locally or through a designated backend inference service.
+- Detect change locally; only the server-configured provider classifies a fresh frame. A heartbeat bounds staleness, and a second fresh check can confirm distraction.
 
 ### 5.1 Desktop browser companion (Chrome and Firefox)
 
-Website blocking and screen monitoring ship together. Users can configure domain blocklists, allowlists and presets for Focus Mode (active session) and Daily Accountability Mode (until the daily productivity goal is met). Blocking is separately enabled; installing the extension does not itself authorize monitoring.
+Website blocking and screen monitoring ship together. Separately opted-in users may share redacted, request-only context on supported sites and enable dismissible in-page nudges on distracting tabs. Neither is required to use SCREEN or blocking. Users can configure domain blocklists, allowlists and presets for Focus Mode (active session) and Daily Accountability Mode (until the daily productivity goal is met). Blocking is separately enabled; installing the extension does not itself authorize monitoring.
 
 A ready extension is required only for sessions selecting SCREEN. If that installation disconnects, the timer pauses without a distraction penalty; the user can resume the same session after reconnecting. Timer-only and camera-only sessions remain available without the extension.
 
