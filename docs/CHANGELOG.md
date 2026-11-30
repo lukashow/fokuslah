@@ -21,6 +21,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **repo:** `.agents/` agent config for Google Antigravity — the same skills exposed as `/fokuslah-*`, the three specialized agents with translated tool policies, a condensed rule pack, and an OpenCode → Antigravity migration map; `.opencode/` kept as the legacy mirror.
 
 ### Changed
+
+- Planned SCREEN checks now respond to visual changes, with a heartbeat and independent fresh confirmation instead of fixed polling. (CR-0003)
+- Planned sensitive-page suppression stops sampling without a distraction penalty; browser context is a separate, transient opt-in. (CR-0003)
+- Planned optional in-page nudges dismiss without blocking or changing session accounting. (CR-0003)
 - **Roadmap:** Plan screen monitoring and browser enforcement for one v1 release; Android enforcement remains in v2. (CR-0002)
 - **Screen monitoring (spec):** Require a ready extension only for SCREEN sessions. Confirmed loss pauses without a distraction penalty; reconnect and explicitly resume to continue. (CR-0002)
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.

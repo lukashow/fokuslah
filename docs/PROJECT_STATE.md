@@ -69,6 +69,8 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-01 — Applied CR-0003 to the joint M4/M7 specifications, including adaptive checks, privacy suppression, optional context and nudges. ADR 0021 is proposed only. No WP started, no active work; M0-01 remains next.
+
 - 2026-12-01 — CR-0002 and timing-only ADR 0020 approved. Updated v1 browser delivery, SCREEN readiness and technical-pause requirements. Documentation only; no WP started or completed. M0-01 remains next.
 
 - 2026-11-30 — Added `.agents/` (Antigravity-compatible agent config): 22 skills (18 migrated from `.opencode/skills/` + 4 slash entry points), 3 agents, a condensed rule pack, and `MIGRATION.md`. `.opencode/` is kept as the legacy mirror; `pnpm docs:check` now also scans `.agents/`. No application code changes.

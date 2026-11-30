@@ -60,20 +60,20 @@
 ### M4 — Screen Monitoring
 | WP | Spec | Done when |
 |---|---|---|
-| M4-01 AI infrastructure + quotas + mock provider | [architecture/ai.md](./architecture/ai.md) | Mock and one real provider configurable; quota tests pass |
+| M4-01 AI infrastructure + quotas + mock provider | [architecture/ai.md](./architecture/ai.md) | Mock and one approved real provider configurable; verify context-minimized prompt, retention assurance, 600/day quota, confirmation charge and uncharged failures |
 | M4-02 Distraction targets + presets (+ admin presets/media UI) | [features/screen-monitoring.md](./features/screen-monitoring.md), [features/admin.md](./features/admin.md) | AC-SCR-07, AC-ADM-01…05 pass |
-| M4-03 Screen checks API + client capture + violations (multi-task prompt) | screen-monitoring | AC-SCR-01…06, 09 pass |
+| M4-03 Screen checks API + client capture + violations (multi-task prompt) | screen-monitoring | AC-SCR-01…06, 09 and AC-SCR-12…14 pass, including worker-failure heartbeat, fresh confirmation, bounded RAM lifetime and no remote assets |
 
 ### M7 — Browser Extension & Server Enforcement
 | WP | Spec | Done when |
 |---|---|---|
 | M7-01 Enforcement domain logic + API + state push | [features/enforcement.md](./features/enforcement.md) | AC-ENF-01, 05…08 pass |
 | M7-02 Devices registry + presence | [features/device-pairing.md](./features/device-pairing.md) | AC-DEV-06 pass |
-| M7-03 Extension rebuild on WXT (auth, popup, background, DNR, blocked page, intercepts) | [architecture/extension.md](./architecture/extension.md) | AC-ENF-02…04 pass (Playwright) |
-| M7-04 Tab signals → DISTRACTING_SITE | screen-monitoring FR-SCR-08 | AC-SCR-08, AC-SCR-10 and AC-SCR-11 pass with the bound browser installation |
-| M7-05 Web blocking settings UI | enforcement §3 | Playwright settings flow passes |
+| M7-03 Extension rebuild on WXT (auth, popup, background, DNR, blocked page, intercepts) | [architecture/extension.md](./architecture/extension.md) | AC-ENF-02…04 and AC-ENF-11 pass (built Chromium, Firefox manual QA for permissions/nudges) |
+| M7-04 Tab signals → DISTRACTING_SITE | screen-monitoring FR-SCR-08 | AC-SCR-08, AC-SCR-10, AC-SCR-11 and AC-SCR-15 pass with the bound installation; test suppression/enrichment and disconnect with pending work |
+| M7-05 Web blocking settings UI | enforcement §3 | Playwright settings flow passes, including separate revocable enrichment and nudge settings in all three locales |
 
-**Joint P1 acceptance — required before M5 and again at M6-06.** M4-02 supplies targets to M7-01; M7-02 supplies browser identity to M7-03. M4-03 and M7-03 meet at M7-04; M7-05 verifies the integrated settings. Complete every M4 and M7 row, mock-provider API/privacy tests, Chromium capture + extension flow, Firefox install/permission/revocation/reconnect QA, package/store readiness, and browser-on/Android-off isolation. Include the shared Android calculation vectors in M7-01, not Android client delivery. Browser loss must not penalize productivity. A late browser gate delays v1.
+**Joint P1 acceptance — required before M5 and again at M6-06.** M4-02 supplies targets to M7-01; M7-02 supplies browser identity to M7-03. M4-03 and M7-03 meet at M7-04; M7-05 verifies the integrated settings. Complete every M4 and M7 row, mock-provider API/privacy tests, Chromium capture + extension flow, Firefox install/permission/revocation/reconnect QA, package/store readiness, and browser-on/Android-off isolation. Include the shared Android calculation vectors in M7-01, not Android client delivery. Browser loss must not penalize productivity. Verify cold/warm/missing assets and privacy sinks, provider retention and model redistribution, minimum-hardware performance and store disclosures. ADR 0021 must be separately accepted before adding a frontend inference dependency. A late browser gate delays v1.
 
 ### M5 — Calendar & Time Planning
 | WP | Spec | Done when |
