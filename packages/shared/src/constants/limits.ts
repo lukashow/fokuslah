@@ -6,6 +6,13 @@ import { WEEKDAYS } from '../enums';
  */
 
 export const SESSION_HEARTBEAT_SECONDS = 15;
+
+/** Inclusive local-period goal target bounds (domain-model §2.3). */
+export const GOAL_TARGET_MINUTE_BOUNDS = {
+  DAILY: { min: 15, max: 960 },
+  WEEKLY: { min: 60, max: 6720 },
+  MONTHLY: { min: 60, max: 28800 },
+} as const;
 export const SESSION_HOST_LOST_SECONDS = 120;
 export const SESSION_ABANDON_HOURS = 6;
 export const SESSION_MAX_HOURS = 12;

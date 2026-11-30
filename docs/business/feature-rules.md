@@ -337,6 +337,7 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | Constant                                                                                        | Value                                                                                              |
 | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `SESSION_HEARTBEAT_SECONDS`                                                                     | 15                                                                                                 |
+| `GOAL_TARGET_MINUTE_BOUNDS` | Inclusive minutes by period (domain-model §2.3): DAILY 15–960; WEEKLY 60–6720; MONTHLY 60–28800. |
 | `SESSION_HOST_LOST_SECONDS`                                                                     | 120                                                                                                |
 | `SESSION_ABANDON_HOURS`                                                                         | 6                                                                                                  |
 | `SESSION_MAX_HOURS`                                                                             | 12                                                                                                 |
