@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
 - **sdk:** Added repeatable OpenAPI and TypeScript generation, a typed client with single-flight refresh, build-time Kotlin SDK generation, and offline Android Tabler assets with a drift check (M0-06).
 - **api:** Added public liveness and readiness checks, a default-deny HTTP boundary, and an offline OpenAPI builder. Removed the mock login and profile routes; real authentication is not yet available (M0-05).
 - **db:** Added the P1 PostgreSQL schema and migrations, repeatable admin/catalog seeds, and live tests for session ownership and calendar constraints (M0-04).
