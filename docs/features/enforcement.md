@@ -1,8 +1,8 @@
 # Feature: Productivity Enforcement (Website, App & Notification Blocking)
 
-| Phase | Domain keys              | Depends on                                                                      | Rules                                                                                                                                 |
-| ----- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| P2    | `enforcement`, `presets` | focus-sessions, users (goals), devices, screen-monitoring (distraction targets) | BR-ENF-*, BR-MON-12, [architecture/extension.md](../architecture/extension.md), [architecture/android.md](../architecture/android.md) |
+| Phase                   | Domain keys              | Depends on                                                                      | Rules                                                                                                                                 |
+| ----------------------- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| P1 browser / P2 Android | `enforcement`, `presets` | focus-sessions, users (goals), devices, screen-monitoring (distraction targets) | BR-ENF-*, BR-MON-12, [architecture/extension.md](../architecture/extension.md), [architecture/android.md](../architecture/android.md) |
 
 ## 1. Purpose
 
@@ -12,6 +12,8 @@ Actively reduce distractions by blocking distracting websites (Chrome/Firefox ex
 
 **In:** enforcement settings, web strategy (blocklist/allowlist), web allowlist with presets, per-target flags on distraction targets, Android app rules with presets and system-critical protection, server-computed enforcement state, extension blocking via `declarativeNetRequest`, blocked page, Android AccessibilityService blocking + block screen, NotificationListenerService suppression, temporary and emergency unlock, acknowledgments and lockdown warnings, intercept recording.
 **Out:** desktop app blocking, iOS, VPN/DNS-level blocking, blocking in incognito/private windows unless the user allows the extension there (documented in UI).
+
+**Platform boundary for §§3–10:** P1 ships browser/shared rules, registry, DNR, browser state delivery and acknowledgments, overrides/intercepts and web settings. The Android fields in shared state do not expose Android APIs, pairing, FCM, blocking, mobile presence or warnings before P2. Authorize shared routes per platform. An absent extension is not a phone lockdown failure; readiness to start SCREEN is not an acknowledgment that rules were applied. Offline rules expire normally during a technical pause.
 
 ## 3. User Flows
 
@@ -39,10 +41,11 @@ Actively reduce distractions by blocking distracting websites (Chrome/Firefox ex
 | FR-ENF-10 | Temporary and emergency unlock per BR-ENF-07/08, persisted as `EnforcementOverride`; the confirmation phrase is validated server-side against the user's locale phrase (case-insensitive, trimmed).                                                                                                                                                                                                                                                                                               |
 | FR-ENF-11 | Presets for `ALLOWLIST_SITES`, `DISTRACTION_SITES`, `DISTRACTING_APPS`, `ANDROID_ALLOWED_APPS`, `ANDROID_SYSTEM_CRITICAL` are admin-managed (admin.md); applying a preset copies items.                                                                                                                                                                                                                                                                                                           |
 | FR-ENF-12 | Limits: web allowlist ≤ 200 domains; Android app rules ≤ 300.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| FR-ENF-13 | Optional in-page nudge: once per confirmed DISTRACTING_SITE episode, show dismissible localized extension-owned copy only on the eligible bound active top frame. Separate opt-in; no reading page text, task details, penalty, intercept, blocking or session transition. DNR redirects use the blocked page instead.                                                                                                                                                                            |
 
 ## 5. Data
 
-`EnforcementSettings`, `WebAllowlistEntry`, `AndroidAppRule`, `EnforcementOverride`, `DistractionTarget` (flags), `Preset`, `Device`, `DistractionEvent(INTERCEPT)` — [domain-model.md §7](../business/domain-model.md#7-devices--enforcement-phase-2).
+`EnforcementSettings`, `WebAllowlistEntry`, `AndroidAppRule`, `EnforcementOverride`, `DistractionTarget` (flags), `Preset`, `Device`, `DistractionEvent(INTERCEPT)` — [domain-model.md §7](../business/domain-model.md#7-devices--enforcement-browser-p1-android-p2).
 
 ## 6. API
 
@@ -78,18 +81,19 @@ Web: `/settings/blocking`, session page enforcement chips + warnings + unlock bu
 
 ## 10. Acceptance Criteria
 
-| ID        | Criterion                                                                                                                                            |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-ENF-01 | `computeEnforcementState` unit tests cover every BR-ENF-01…09 rule including union/intersection cases.                                               |
-| AC-ENF-02 | Starting a session with Focus Mode (BLOCKLIST with `youtube.com`) blocks `m.youtube.com` in the extension within 3 s; `google.com` loads.            |
-| AC-ENF-03 | ALLOWLIST mode blocks `reddit.com` but allows `notion.so` and the Fokuslah! app.                                                                     |
-| AC-ENF-04 | Ending the session removes all extension rules within 3 s.                                                                                           |
-| AC-ENF-05 | Daily lock: with DAILY goal 60 min and 30 min progress, blocked domains with `blockUntilDailyGoal` stay blocked; after reaching 60 min they unblock. |
-| AC-ENF-06 | Temporary unlock is rejected while the session is running in a focus phase.                                                                          |
-| AC-ENF-07 | 4th emergency unlock on the same local day returns 429 `ENFORCEMENT_UNLOCK_LIMIT`; unlocks set `hadOverride`.                                        |
-| AC-ENF-08 | A state whose `validUntil` passed while offline is not enforced.                                                                                     |
-| AC-ENF-09 | Android: opening a non-allowed app under focus lock shows `BlockActivity`; the dialer always opens.                                                  |
-| AC-ENF-10 | Android ack missing for 10 s produces `LOCKDOWN_FAILED` and the host warning.                                                                        |
+| ID        | Criterion                                                                                                                                                                                                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-ENF-01 | `computeEnforcementState` unit tests cover every BR-ENF-01…09 rule including union/intersection cases.                                                                                                                                                                                                                                    |
+| AC-ENF-02 | Starting a session with Focus Mode (BLOCKLIST with `youtube.com`) blocks `m.youtube.com` in the extension within 3 s; `google.com` loads.                                                                                                                                                                                                 |
+| AC-ENF-03 | ALLOWLIST mode blocks `reddit.com` but allows `notion.so` and the Fokuslah! app.                                                                                                                                                                                                                                                          |
+| AC-ENF-04 | Ending the session removes all extension rules within 3 s.                                                                                                                                                                                                                                                                                |
+| AC-ENF-05 | Daily lock: with DAILY goal 60 min and 30 min progress, blocked domains with `blockUntilDailyGoal` stay blocked; after reaching 60 min they unblock.                                                                                                                                                                                      |
+| AC-ENF-06 | Temporary unlock is rejected while the session is running in a focus phase.                                                                                                                                                                                                                                                               |
+| AC-ENF-07 | 4th emergency unlock on the same local day returns 429 `ENFORCEMENT_UNLOCK_LIMIT`; unlocks set `hadOverride`.                                                                                                                                                                                                                             |
+| AC-ENF-08 | A state whose `validUntil` passed while offline is not enforced.                                                                                                                                                                                                                                                                          |
+| AC-ENF-09 | Android: opening a non-allowed app under focus lock shows `BlockActivity`; the dialer always opens.                                                                                                                                                                                                                                       |
+| AC-ENF-10 | Android ack missing for 10 s produces `LOCKDOWN_FAILED` and the host warning.                                                                                                                                                                                                                                                             |
+| AC-ENF-11 | In built Chromium and Firefox verify one nudge per eligible episode; dismiss or remove on navigation, recovery, pause, disconnect, revoke or end. No injection into sensitive/private/unknown or unsupported tabs, subframes or blocked pages. Denying permission leaves baseline blocking/settings within granted permissions unchanged. |
 
 ## 11. Test Requirements
 

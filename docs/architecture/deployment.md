@@ -49,27 +49,28 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 
 `.env.example` at the repo root documents **every** variable used in development; `deploy/.env.production.example` documents production. Each app validates its env with Zod at startup and exits with a clear message on missing/invalid values.
 
-| Variable                                                                                          | Used by          | Example (dev)                                                            |
-| ------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
-| `NODE_ENV`                                                                                        | all              | `development`                                                            |
-| `DATABASE_URL`                                                                                    | api, db scripts  | `postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db`  |
-| `DATABASE_URL_TEST`                                                                               | tests            | `…/fokuslah_test`                                                        |
-| `REDIS_URL`                                                                                       | api              | `redis://localhost:6379`                                                 |
-| `PORT`                                                                                            | api              | `4000`                                                                   |
-| `WEB_APP_URL`                                                                                     | api (emails, QR) | `http://localhost:3000`                                                  |
-| `CORS_ORIGINS`                                                                                    | api              | `http://localhost:3000` (comma-separated; extension origins added in P2) |
-| `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `TERMS_VERSION` | api              | see auth.md                                                              |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                                                                   | seed             | dev values                                                               |
-| `SMTP_URL`, `MAIL_FROM`                                                                           | api              | `smtp://localhost:1025`, `Fokuslah! <no-reply@fokuslah.local>`           |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`                                          | api              | generated with `pnpm --filter @fokuslah/api vapid:generate`              |
-| `FCM_SERVICE_ACCOUNT_JSON_BASE64`                                                                 | api (P2)         | secret                                                                   |
-| `AI_PROVIDER`, `AI_MODEL_SCREEN`, `AI_MODEL_PLANNING`, provider API key, `AI_QUOTA_*`             | api              | `mock` in dev by default                                                 |
-| `FILE_STORAGE_DIR`, `FILE_ENCRYPTION_KEYS`, `FILE_ENCRYPTION_ACTIVE_KEY_VERSION`                  | api              | `./fokuslah-data`, `1:<base64>`                                          |
-| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                            | api (P4)         | dev keys                                                                 |
-| `WORKERS_ENABLED`, `SWAGGER_ENABLED`, `LOG_LEVEL`                                                 | api              | `true`, `true`, `debug`                                                  |
-| `FEATURE_ENFORCEMENT`, `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL`                                    | api              | `false` until the phase ships                                            |
-| `NEXT_PUBLIC_*`, `API_INTERNAL_URL`                                                               | web              | see frontend.md §13                                                      |
-| `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL`                                              | extension        | dev URLs                                                                 |
+| Variable                                                                                          | Used by          | Example (dev)                                                                                                                               |
+| ------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                                                        | all              | `development`                                                                                                                               |
+| `DATABASE_URL`                                                                                    | api, db scripts  | `postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db`                                                                     |
+| `DATABASE_URL_TEST`                                                                               | tests            | `…/fokuslah_test`                                                                                                                           |
+| `REDIS_URL`                                                                                       | api              | `redis://localhost:6379`                                                                                                                    |
+| `PORT`                                                                                            | api              | `4000`                                                                                                                                      |
+| `WEB_APP_URL`                                                                                     | api (emails, QR) | `http://localhost:3000`                                                                                                                     |
+| `CORS_ORIGINS`                                                                                    | api              | `http://localhost:3000` (comma-separated; exact approved extension origins added for P1 browser delivery)                                   |
+| `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `TERMS_VERSION` | api              | see auth.md                                                                                                                                 |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                                                                   | seed             | dev values                                                                                                                                  |
+| `SMTP_URL`, `MAIL_FROM`                                                                           | api              | `smtp://localhost:1025`, `Fokuslah! <no-reply@fokuslah.local>`                                                                              |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`                                          | api              | generated with `pnpm --filter @fokuslah/api vapid:generate`                                                                                 |
+| `FCM_SERVICE_ACCOUNT_JSON_BASE64`                                                                 | api (P2)         | secret                                                                                                                                      |
+| `AI_PROVIDER`, `AI_MODEL_SCREEN`, `AI_MODEL_PLANNING`, provider API key, `AI_QUOTA_*`             | api              | `mock` in dev by default                                                                                                                    |
+| `FILE_STORAGE_DIR`, `FILE_ENCRYPTION_KEYS`, `FILE_ENCRYPTION_ACTIVE_KEY_VERSION`                  | api              | `./fokuslah-data`, `1:<base64>`                                                                                                             |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`                                            | api (P4)         | dev keys                                                                                                                                    |
+| `WORKERS_ENABLED`, `SWAGGER_ENABLED`, `LOG_LEVEL`                                                 | api              | `true`, `true`, `debug`                                                                                                                     |
+| `FEATURE_BROWSER_ENFORCEMENT`                                                                     | api              | Default false. Human-controlled P1 browser release gate for extension registration, web enforcement and tab signals; never enables Android. |
+| `FEATURE_ENFORCEMENT` (Android P2), `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL`                       | api              | `false` until the phase ships                                                                                                               |
+| `NEXT_PUBLIC_*`, `API_INTERNAL_URL`                                                               | web              | see frontend.md §13                                                                                                                         |
+| `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL`                                              | extension        | dev URLs                                                                                                                                    |
 
 Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 
@@ -82,8 +83,14 @@ Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 | `build.yml`   | PR, push                     | `pnpm build`; extension zips; Android `./gradlew :app:assembleDebug :app:testDebugUnitTest` (JDK 17)                                                                                                                    |
 | `release.yml` | tag `v*`                     | build & push Docker images to GHCR, extension zips and Android release AAB as artifacts (signing via repository secrets). Deployment itself is manual via `deploy/README.md`.                                           |
 
+Before v1, CI builds both extension packages and runs Chromium blocking and joint SCREEN lifecycle tests. Require Firefox install/permission/revoke/reconnect QA and store readiness before human release. Gate shared operations by platform: browser enabled + Android disabled must not allow Android device registration, FCM, rules or lockdown. Disabled surfaces stay hidden and protected operations return `404 FEATURE_DISABLED`. No flag is enabled by a documentation change.
+
 ## 6. Operations
 
 - Backups: nightly cron on the VPS: `pg_dump` (custom format) + tar of `fokuslah_data` volume → encrypted off-site copy; keep 14 daily, 8 weekly. Restore procedure documented and tested quarterly.
 - Migrations run automatically via `migrate` service on deploy; destructive migrations require a manual maintenance window.
 - Rollback: redeploy previous image tag (migrations must be backward compatible for one release — expand/contract).
+
+### Release gate: screen-change worker and enrichment
+
+When the runtime is separately approved, serve pinned worker/loader, model, processor/config, ONNX shards and WASM exclusively from the app origin, with local models enabled and `allowRemoteModels = false` or equivalent. Verify checksums, redistribution rights, CSP, clean-profile cold/warm and absent-asset behavior without a hub/CDN request. Only static assets are cacheable; do not cache user observations. Verify the configured provider's retention terms/settings before enabling enrichment and review browser permission disclosures on both stores.

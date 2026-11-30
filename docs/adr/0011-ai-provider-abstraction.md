@@ -19,3 +19,5 @@ Screen content monitoring (Phase 1) and the AI study coach (Phase 3) need LLM ca
 
 - **Single provider SDK:** Simpler but locks the project to one vendor.
 - **Local OCR + keyword matching:** Better privacy but low accuracy for relevance judgments.
+
+> Superseded by [ADR 0020](./0020-browser-signal-delivery.md) **only for the timing of browser tab signals**. The provider abstraction and transient server classification remain in force. For the current capture cadence see [BR-SCR-01](../business/feature-rules.md) as changed by CR-0003; [ADR 0021](./0021-local-screen-change-worker.md) is a proposal for the worker dependency, not an accepted replacement provider.

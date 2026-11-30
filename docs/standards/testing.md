@@ -61,6 +61,8 @@ Mandatory cross-cutting tests:
 
 Test names reference rule or AC IDs when they verify one: `it('AC-SES-07 ends as ABORTED below 50% completion', …)`.
 
+At the P1 M4/M7 joint gate, test web capture with a synthetic display and mock AI, Chromium extension lifecycle/blocking, and Firefox permission denial/recovery. Cover FR-SCR-10/11, false-to-true browser readiness, duplicate last-socket loss, stale results and no Android exposure. Use a fake clock, synthetic display, mock worker/provider and secret canaries to exercise AC-SCR-12…15 and AC-ENF-11. Test visible/hidden operation, deadline collisions, denied/revoked permission, rapid navigation, private-window uncertainty, disconnect during pending confirmation, and stale results. Verify no sampling or upload on suppressed pages, no unauthorized context at any sink, no third-party worker requests even on cold start/missing files, and DNR/Android isolation. Disable screenshots, video and frame-bearing traces for capture tests. Shared enforcement calculation vectors include Android rules; they do not release the Android client.
+
 ## 6. Coverage
 
 | Scope                                  | Minimum (lines / branches) |

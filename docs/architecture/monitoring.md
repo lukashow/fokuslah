@@ -50,7 +50,7 @@ type ScreenResult = {
   confidence: number;
   category?: string;
 };
-type TabSignal = { t: number; domain: string }; // P2
+type TabSignal = { t: number; domain: string }; // P1 browser, host-bound
 type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // P2
 type EngineOutput =
   | { type: 'VIOLATION_STARTED'; event: DistractionEventDraft }
@@ -66,6 +66,10 @@ type EngineOutput =
 ```
 
 `ViolationEngine` API: `configure(monitoringConfig, calibrationProfile)`, `setFocusActive(boolean, t)`, `pushSignal(frame)`, `pushScreen(result)`, `pushTab(signal)`, `pushPresence(signal)`, `acknowledge(t)`, `tick(t)` → `EngineOutput[]`. Deterministic: same inputs ⇒ same outputs.
+
+### Screen worker (separate from camera feature extraction)
+
+Use only the consented screen stream. The host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. If local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. See [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md) before selecting a runtime.
 
 ## 3. Feature Extraction (worker)
 

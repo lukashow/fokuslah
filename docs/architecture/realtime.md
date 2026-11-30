@@ -56,23 +56,27 @@ export type ClientToServerEvents = {/* same pattern, with optional ack callback 
 - Realtime events are **notifications of change**, not a source of truth. Clients that miss events (reconnect) must re-fetch state via REST (`GET /focus-sessions/active`, `GET /enforcement/state`, …). On `connect`, clients always re-fetch.
 - Inbound rate limits: `session:heartbeat` ≤ 1/5 s, `companion:signal` ≤ 2/s, `extension:active-tab` ≤ 2/s, `enforcement:ack` ≤ 5/s per socket; excess dropped.
 
+Keep `extension:active-tab` domain-only. Use a transient, authenticated, owner/host/installation-bound eligibility signal without site identity on exclusion. Any on-demand context exchange is correlated to one eligible live request and tab/share generation, never a room event, offline queue, durable stream or replay. Discard on timeout/revoke/navigation; settle concrete wire schemas before implementation.
+
+For browser tab signals validate the authenticated device, owner, host binding, SCREEN selection, consent and active focus interval. On last-socket loss the authoritative session pause is published through the existing session state path (BR-SCR-11).
+
 ## 5. Event Catalog
 
-| Event                                                                                                                    | Dir                    | Phase | Spec                 |
-| ------------------------------------------------------------------------------------------------------------------------ | ---------------------- | ----- | -------------------- |
-| `session:host`, `session:heartbeat`                                                                                      | C→S                    | P1    | focus-sessions       |
-| `session:updated`, `session:ended`                                                                                       | S→C                    | P1    | focus-sessions       |
-| `companion:signal`                                                                                                       | C→S (companion) → host | P1    | attention-monitoring |
-| `companion:status`, `companion:bound`                                                                                    | S→C                    | P1    | device-pairing       |
-| `user:updated`                                                                                                           | S→C                    | P1    | users                |
-| `notification:created`                                                                                                   | S→C                    | P1    | notifications        |
-| `pairing:claimed`, `device:presence`                                                                                     | S→C                    | P1/P2 | device-pairing       |
-| `extension:active-tab`                                                                                                   | C→S → host             | P2    | screen-monitoring    |
-| `enforcement:state`, `enforcement:device-status`                                                                         | S→C                    | P2    | enforcement          |
-| `enforcement:ack`                                                                                                        | C→S                    | P2    | enforcement          |
-| `calendar:updated`                                                                                                       | S→C                    | P1    | calendar             |
-| `ai-job:updated`, `large-task:updated`                                                                                   | S→C                    | P3    | planner              |
-| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                    | P4    | social               |
+| Event                                                                                                                    | Dir                                                       | Phase                   | Spec                 |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ----------------------- | -------------------- |
+| `session:host`, `session:heartbeat`                                                                                      | C→S                                                       | P1                      | focus-sessions       |
+| `session:updated`, `session:ended`                                                                                       | S→C                                                       | P1                      | focus-sessions       |
+| `companion:signal`                                                                                                       | C→S (companion) → host                                    | P1                      | attention-monitoring |
+| `companion:status`, `companion:bound`                                                                                    | S→C                                                       | P1                      | device-pairing       |
+| `user:updated`                                                                                                           | S→C                                                       | P1                      | users                |
+| `notification:created`                                                                                                   | S→C                                                       | P1                      | notifications        |
+| `pairing:claimed`, `device:presence`                                                                                     | S→C                                                       | P1/P2                   | device-pairing       |
+| `extension:active-tab`                                                                                                   | C→S → bound host only (never fan out to the session room) | P1                      | screen-monitoring    |
+| `enforcement:state`, `enforcement:device-status`                                                                         | S→C                                                       | P1 browser / P2 Android | enforcement          |
+| `enforcement:ack`                                                                                                        | C→S                                                       | P1 browser / P2 Android | enforcement          |
+| `calendar:updated`                                                                                                       | S→C                                                       | P1                      | calendar             |
+| `ai-job:updated`, `large-task:updated`                                                                                   | S→C                                                       | P3                      | planner              |
+| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                                                       | P4                      | social               |
 
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
 

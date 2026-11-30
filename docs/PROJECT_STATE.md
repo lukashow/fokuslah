@@ -31,7 +31,7 @@ The repository contains an **unverified scaffold** generated from the project me
 | M0-06 Codegen         | Not started |                                                                                                                                                                     |
 | M0-07 Web skeleton    | Not started |                                                                                                                                                                     |
 | M0-08 Infra & CI      | Not started |                                                                                                                                                                     |
-| M1-01 … M13           | Not started | See [ROADMAP.md](./ROADMAP.md)                                                                                                                                      |
+| M1-01 … M13           | Not started | M4 and M7 now share a P1 gate before M5; M8 remains P2. See [ROADMAP.md](./ROADMAP.md)                                                                              |
 
 ## 2a. Active Work
 
@@ -65,6 +65,8 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-01 — Applied CR-0003 to the joint M4/M7 specifications, including adaptive checks, privacy suppression, optional context and nudges; ADR 0021 is proposed only. Merged CR-0002/CR-0003/ADR 0020 docs into `master`.
+- 2026-12-01 — CR-0002 and timing-only ADR 0020 approved; updated v1 browser delivery, SCREEN readiness and technical-pause requirements.
 - 2026-12-01 — **M0-03 Shared packages done** (8 commits): `as const` enum tuples and pure-domain stubs, tunable limits (§13), error-code catalog, routes/feature flags, notification and habit-icon catalogs, common schemas + users/auth schemas, realtime event skeleton. Removed the scaffold project/team modules, tables, schemas, contracts and hand-written SDK client. `pnpm lint`, `typecheck`, `test`, `format:check`, `build`, `docs:check` pass; `packages/ui` now tests that shared icon names exist in the registry.
 - 2026-12-01 — **M0-02 Upgrades & UI base done** (8 commits): design tokens + `cn`, typed Tabler registry/`<Icon>` (offline Iconify masks), shadcn Button (cva + Slot), Zod 4 (+ `@hookform/resolvers` v7, `error.issues`), Next 16 + React 19.3, Tailwind 4 CSS-first, locally bundled Inter/Plus Jakarta Sans. Checks pass (`lint`, `typecheck`, `test`, `format:check`, `build`); production CSS has 25 inlined Tabler masks, local `.woff2` only, 0 external URLs, and the runtime smoke test made 0 external requests. Reviewer findings on docs trail, font approval, shadcn aliases, `next-env` and duplication are fixed.
 - 2026-12-01 — **M0-01 Toolchain done** (8 commits): Node/pnpm engines, Prettier preset, ESLint flat config (strict TS, import-x `no-cycle`, `no-console`, ADR 0019 bans), per-workspace `lint`/`typecheck`/`test`, turbo tasks and root scripts. Verified `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`, `pnpm build` — all pass (Node 24 locally; engines pin 22). Handoff: batch M0-02…M0-08 paused at M0-02 commit 1.

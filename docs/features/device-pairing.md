@@ -1,8 +1,8 @@
 # Feature: Device Pairing & Device Registry
 
-| Phase                                                                                                  | Domain keys | Depends on           | Rules                                                                         |
-| ------------------------------------------------------------------------------------------------------ | ----------- | -------------------- | ----------------------------------------------------------------------------- |
-| P1 (pairing codes for camera companion), P2 (Android pairing, device registry, extension registration) | `devices`   | auth, focus-sessions | BR-PAIR-*, BR-ENF-10, [user-journeys.md Step 2A](../product/user-journeys.md) |
+| Phase                                                                                                         | Domain keys | Depends on           | Rules                                                                         |
+| ------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- | ----------------------------------------------------------------------------- |
+| P1 (camera companion codes, browser registry, presence and revocation); P2 (Android pairing and registration) | `devices`   | auth, focus-sessions | BR-PAIR-*, BR-ENF-10, [user-journeys.md Step 2A](../product/user-journeys.md) |
 
 ## 1. Purpose
 
@@ -20,6 +20,8 @@ Link secondary clients to a user's account or focus session using short-lived QR
 3. **Manual lockdown (P2):** when Android does not ack (BR-ENF-10), host shows a QR `fokuslah://lockdown?code=…` → phone scans → forced sync + ack.
 4. **Devices page** (`/settings/devices`): list with type icon, name, platform, version, online dot, last seen, capabilities; rename; remove (revokes the device's auth session).
 
+For a SCREEN host, associate its authenticated browser installation with that session. Publish last-socket loss to the session state machine (BR-SCR-11); other installations of the owner cannot satisfy readiness. Android devices and pairing purposes retain their P2 gate.
+
 ## 4. Functional Requirements
 
 | ID        | Requirement                                                                                                                                                                                                                               |
@@ -28,7 +30,7 @@ Link secondary clients to a user's account or focus session using short-lived QR
 | FR-DEV-02 | Claim validates code hash, expiry, consumption, purpose-specific rules (BR-PAIR-03…05) atomically (`UPDATE … WHERE consumed_at IS NULL RETURNING`).                                                                                       |
 | FR-DEV-03 | Camera companion claim returns `{ accessToken, sessionId, expiresAt }` (no refresh token; companion re-claims with a new code if expired).                                                                                                |
 | FR-DEV-04 | Android claim body: `{ code, device: { name, platform: ANDROID, appVersion, osVersion, fcmToken? } }`; returns `Device`. One device record per (user, Android installation id); re-pairing the same installation re-activates the record. |
-| FR-DEV-05 | Extension registration (P2): after login the extension calls `POST /devices` with `{ type: BROWSER_EXTENSION, platform: CHROME                                                                                                            | FIREFOX, name, appVersion }`; idempotent by installation id stored in extension local storage. |
+| FR-DEV-05 | Extension registration (P1): after login the extension calls `POST /devices` with `{ type: BROWSER_EXTENSION, platform: CHROME                                                                                                            | FIREFOX, name, appVersion }`; idempotent by installation id stored in extension local storage. |
 | FR-DEV-06 | Presence: a device is online while it has ≥ 1 authenticated socket; `device:presence` events emitted on change; `lastSeenAt` updated on disconnect and every 5 min while connected.                                                       |
 | FR-DEV-07 | Revoking a device revokes its auth session, disconnects its sockets, clears `fcmToken`, and removes it from enforcement acknowledgments.                                                                                                  |
 | FR-DEV-08 | Max 10 active devices per user.                                                                                                                                                                                                           |

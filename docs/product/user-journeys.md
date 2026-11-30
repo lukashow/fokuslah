@@ -70,7 +70,7 @@ Request the necessary permissions for supported monitoring and enforcement featu
 
 - Webcam access.
 - Screen capture access.
-- Browser extension access.
+- Browser extension access (P1): optional at onboarding. For SCREEN, show installation, permission or readiness problems before opening the picker. A disconnected extension pauses the session; offer Resume after reconnection or End session.
 - Notification permissions, where applicable.
 
 Explain the purpose of each permission before requesting access.

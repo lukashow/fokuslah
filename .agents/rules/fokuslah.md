@@ -18,7 +18,7 @@ When a higher level is silent or two same-level sources conflict, stop and ask.
 ## Non-negotiables
 
 1. **Read before writing.** `docs/PROJECT_STATE.md`, the relevant feature spec, and the rules it references come first. Never invent requirements, rules, or APIs.
-2. **Stay in phase.** Implement only the assigned work package or the next incomplete one in `docs/ROADMAP.md`. No later-phase features.
+2. **Stay in phase.** Implement only the assigned work package or the first eligible incomplete one in roadmap delivery order. No later-phase features.
 3. **One source of truth.** Zod schemas in `@fokuslah/schemas`, enums/limits/error codes in `@fokuslah/shared`, tables in `@fokuslah/db`, business rules in `docs/business/feature-rules.md`. Never duplicate them.
 4. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
 5. **Authorization on the server, scoped by owner.** Every repository query on user data filters by `userId`; another user's resource is a 404.

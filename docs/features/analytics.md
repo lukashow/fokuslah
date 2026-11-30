@@ -82,7 +82,7 @@ Recharts components in `apps/web/features/analytics/components/` (`TrendChart`, 
 
 ## 9. Platform Notes
 
-- Extension popup (P2): today's productive time vs daily goal only (`GET /analytics/overview`).
+- Extension popup (P1): today's productive time vs daily goal only (`GET /analytics/overview`).
 - Android P5: Overview, trends (week), hours, distractions using the same endpoints.
 
 ## 10. Acceptance Criteria

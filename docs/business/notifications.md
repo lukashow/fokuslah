@@ -16,29 +16,29 @@
 
 Criticality: **C** = critical (cannot be disabled, bypasses DND and throttle), **N** = normal.
 
-| Type                         | Phase | Crit. | Default channels               | Trigger                                                                  | Dedupe key                               |
-| ---------------------------- | ----- | ----- | ------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
-| `EMAIL_VERIFICATION`         | P1    | C     | EMAIL                          | Registration, resend                                                     | —                                        |
-| `PASSWORD_RESET`             | P1    | C     | EMAIL                          | Forgot password                                                          | —                                        |
-| `PASSWORD_CHANGED`           | P1    | C     | EMAIL                          | Password changed or reset                                                | —                                        |
-| `ACCOUNT_DELETION_SCHEDULED` | P1    | C     | EMAIL                          | UL-04                                                                    | —                                        |
-| `ACCOUNT_DELETION_CANCELLED` | P1    | C     | EMAIL                          | UL-05                                                                    | —                                        |
-| `GOAL_ACHIEVED`              | P1    | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-GOAL-04                                                               | `GOAL_ACHIEVED:{period}:{periodStart}`   |
-| `SESSION_HOST_LOST`          | P1    | C     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-SES-14                                                                | `SESSION_HOST_LOST:{sessionId}`          |
-| `SESSION_ABANDONED`          | P1    | N     | IN_APP                         | BR-SES-15/16                                                             | `SESSION_ABANDONED:{sessionId}`          |
-| `AI_QUOTA_EXCEEDED`          | P1    | N     | IN_APP                         | BR-SCR-07, BR-AI-01                                                      | `AI_QUOTA:{feature}:{localDate}`         |
-| `DATA_EXPORT_READY`          | P1    | N     | IN_APP, EMAIL                  | Export job done                                                          | `EXPORT:{exportId}`                      |
-| `DEVICE_PAIRED`              | P2    | N     | IN_APP                         | BR-PAIR-04                                                               | `DEVICE_PAIRED:{deviceId}`               |
-| `LOCKDOWN_FAILED`            | P2    | C     | IN_APP                         | BR-ENF-10                                                                | `LOCKDOWN_FAILED:{sessionId}:{deviceId}` |
-| `TASK_BLOCK_STARTING`        | P1    | N     | WEB_PUSH, ANDROID_PUSH         | 5 min before a `PLANNED` task block starts, if no session is active      | `BLOCK_START:{taskBlockId}`              |
-| `LARGE_TASK_ANALYZED`        | P3    | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | Analysis job succeeded (review ready)                                    | `AI_JOB:{jobId}`                         |
-| `LARGE_TASK_ANALYSIS_FAILED` | P3    | N     | IN_APP                         | Analysis job failed                                                      | `AI_JOB:{jobId}`                         |
-| `SCHEDULE_UPDATED`           | P3    | N     | IN_APP                         | BR-PLN-10                                                                | `SCHEDULE_UPDATED:{localDate}`           |
-| `DEADLINE_APPROACHING`       | P3    | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | 09:00 local, 3 days and 1 day before a `SCHEDULED` large task's deadline | `DEADLINE:{largeTaskId}:{daysBefore}`    |
-| `ACHIEVEMENT_UNLOCKED`       | P4    | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-SOC-07                                                                | `ACHIEVEMENT:{key}`                      |
-| `STREAK_AT_RISK`             | P4    | N     | WEB_PUSH, ANDROID_PUSH         | 20:00 local if current streak ≥ 3 and today not yet counted              | `STREAK_RISK:{localDate}`                |
-| `STREAK_FREEZE_USED`         | P4    | N     | IN_APP                         | BR-SOC-06                                                                | `STREAK_FREEZE:{localDate}`              |
-| `ROOM_HOST_TRANSFERRED`      | P4    | N     | IN_APP                         | BR-SOC-08                                                                | `ROOM_HOST:{roomId}:{userId}`            |
+| Type                         | Phase                                     | Crit. | Default channels               | Trigger                                                                  | Dedupe key                               |
+| ---------------------------- | ----------------------------------------- | ----- | ------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------- |
+| `EMAIL_VERIFICATION`         | P1                                        | C     | EMAIL                          | Registration, resend                                                     | —                                        |
+| `PASSWORD_RESET`             | P1                                        | C     | EMAIL                          | Forgot password                                                          | —                                        |
+| `PASSWORD_CHANGED`           | P1                                        | C     | EMAIL                          | Password changed or reset                                                | —                                        |
+| `ACCOUNT_DELETION_SCHEDULED` | P1                                        | C     | EMAIL                          | UL-04                                                                    | —                                        |
+| `ACCOUNT_DELETION_CANCELLED` | P1                                        | C     | EMAIL                          | UL-05                                                                    | —                                        |
+| `GOAL_ACHIEVED`              | P1                                        | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-GOAL-04                                                               | `GOAL_ACHIEVED:{period}:{periodStart}`   |
+| `SESSION_HOST_LOST`          | P1                                        | C     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-SES-14                                                                | `SESSION_HOST_LOST:{sessionId}`          |
+| `SESSION_ABANDONED`          | P1                                        | N     | IN_APP                         | BR-SES-15/16                                                             | `SESSION_ABANDONED:{sessionId}`          |
+| `AI_QUOTA_EXCEEDED`          | P1                                        | N     | IN_APP                         | BR-SCR-07, BR-AI-01                                                      | `AI_QUOTA:{feature}:{localDate}`         |
+| `DATA_EXPORT_READY`          | P1                                        | N     | IN_APP, EMAIL                  | Export job done                                                          | `EXPORT:{exportId}`                      |
+| `DEVICE_PAIRED`              | P2                                        | N     | IN_APP                         | BR-PAIR-04                                                               | `DEVICE_PAIRED:{deviceId}`               |
+| `LOCKDOWN_FAILED`            | P2 (Android only; never for browser loss) | C     | IN_APP                         | BR-ENF-10                                                                | `LOCKDOWN_FAILED:{sessionId}:{deviceId}` |
+| `TASK_BLOCK_STARTING`        | P1                                        | N     | WEB_PUSH, ANDROID_PUSH         | 5 min before a `PLANNED` task block starts, if no session is active      | `BLOCK_START:{taskBlockId}`              |
+| `LARGE_TASK_ANALYZED`        | P3                                        | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | Analysis job succeeded (review ready)                                    | `AI_JOB:{jobId}`                         |
+| `LARGE_TASK_ANALYSIS_FAILED` | P3                                        | N     | IN_APP                         | Analysis job failed                                                      | `AI_JOB:{jobId}`                         |
+| `SCHEDULE_UPDATED`           | P3                                        | N     | IN_APP                         | BR-PLN-10                                                                | `SCHEDULE_UPDATED:{localDate}`           |
+| `DEADLINE_APPROACHING`       | P3                                        | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | 09:00 local, 3 days and 1 day before a `SCHEDULED` large task's deadline | `DEADLINE:{largeTaskId}:{daysBefore}`    |
+| `ACHIEVEMENT_UNLOCKED`       | P4                                        | N     | IN_APP, WEB_PUSH, ANDROID_PUSH | BR-SOC-07                                                                | `ACHIEVEMENT:{key}`                      |
+| `STREAK_AT_RISK`             | P4                                        | N     | WEB_PUSH, ANDROID_PUSH         | 20:00 local if current streak ≥ 3 and today not yet counted              | `STREAK_RISK:{localDate}`                |
+| `STREAK_FREEZE_USED`         | P4                                        | N     | IN_APP                         | BR-SOC-06                                                                | `STREAK_FREEZE:{localDate}`              |
+| `ROOM_HOST_TRANSFERRED`      | P4                                        | N     | IN_APP                         | BR-SOC-08                                                                | `ROOM_HOST:{roomId}:{userId}`            |
 
 **Local-only signals** (never stored, never sent by server): attention alert chime and overlay (BR-MON-05), phase-end chime and OS notification, hydration reminder (BR-TLS-05), pre-session countdown, screen-monitoring `DEGRADED` banner.
 
