@@ -3,6 +3,9 @@ packages:
   - 'packages/*'
   - 'packages/config/*'
   - 'packages/sdk/*'
+minimumReleaseAgeExclude:
+  - '@iconify-json/tabler@1.2.48'
+  - '@hookform/resolvers@7.0.10'
 onlyBuiltDependencies:
   - bcrypt
   - esbuild

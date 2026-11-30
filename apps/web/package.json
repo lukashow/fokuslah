@@ -16,7 +16,7 @@
     "@fokuslah/schemas": "workspace:*",
     "@fokuslah/shared": "workspace:*",
     "@fokuslah/ui": "workspace:*",
-    "@hookform/resolvers": "^3.10.0",
+    "@hookform/resolvers": "^7.0.10",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -26,10 +26,11 @@
     "react-hook-form": "^7.54.2",
     "recharts": "^2.15.1",
     "tailwind-merge": "^3.0.1",
-    "zod": "^3.24.2",
+    "zod": "^4.6.7",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@fokuslah/eslint-config": "workspace:*",
     "@fokuslah/tailwind-config": "workspace:*",
     "@fokuslah/typescript-config": "workspace:*",
     "@playwright/test": "^1.50.1",
@@ -37,11 +38,10 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "autoprefixer": "^10.4.20",
+    "eslint": "^9.20.0",
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5",
-    "@fokuslah/eslint-config": "workspace:*",
-    "eslint": "^9.20.0"
+    "vitest": "^3.0.5"
   }
 }

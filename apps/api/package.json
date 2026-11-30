@@ -31,9 +31,10 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@fokuslah/eslint-config": "workspace:*",
     "@fokuslah/typescript-config": "workspace:*",
     "@nestjs/cli": "^11.0.2",
     "@nestjs/schematics": "^11.0.0",
@@ -41,10 +42,9 @@
     "@types/express": "^5.0.0",
     "@types/node": "^22.13.4",
     "@types/passport-jwt": "^4.0.1",
+    "eslint": "^9.20.0",
     "supertest": "^7.0.0",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5",
-    "@fokuslah/eslint-config": "workspace:*",
-    "eslint": "^9.20.0"
+    "vitest": "^3.0.5"
   }
 }
