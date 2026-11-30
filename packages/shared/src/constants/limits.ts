@@ -1,0 +1,101 @@
+/**
+ * Tunable business constants (feature-rules §13). Every value is defined here
+ * once; changing a value requires updating the table in `feature-rules.md`.
+ */
+
+export const SESSION_HEARTBEAT_SECONDS = 15;
+export const SESSION_HOST_LOST_SECONDS = 120;
+export const SESSION_ABANDON_HOURS = 6;
+export const SESSION_MAX_HOURS = 12;
+export const SESSION_ABORT_RATIO = 0.5;
+export const SESSION_EXTEND_OPTIONS_MINUTES = [5, 10, 15] as const;
+export const SESSION_MAX_EXTENSION_MINUTES = 60;
+export const SESSION_COUNTDOWN_SECONDS = 10;
+export const ADVANCE_TOLERANCE_SECONDS = 3;
+
+export const VIOLATION_GRACE_DEFAULT = 10;
+export const VIOLATION_GRACE_MIN = 5;
+export const VIOLATION_GRACE_MAX = 60;
+
+export const HAND_IDLE_DEFAULT = 120;
+export const HAND_IDLE_MIN = 30;
+export const HAND_IDLE_MAX = 600;
+
+export const RECOVERY_STABLE_SECONDS = 2;
+export const ALERT_REPEAT_SECONDS = 30;
+export const ALERT_MAX_REPEATS = 3;
+
+export const SCREEN_CHECK_INTERVAL_DEFAULT = 30;
+export const SCREEN_CHECK_INTERVAL_MIN = 15;
+export const SCREEN_CHECK_INTERVAL_MAX = 120;
+export const SCREEN_IRRELEVANT_MIN_CONFIDENCE = 0.7;
+export const SCREEN_IRRELEVANT_CONSECUTIVE = 2;
+export const SCREEN_MAX_EDGE_PX = 1024;
+export const SCREEN_JPEG_QUALITY = 0.6;
+export const SCREEN_MAX_BYTES = 409600;
+
+export const CALIBRATION_STALE_DAYS = 14;
+export const PAIRING_CODE_TTL_SECONDS = 120;
+export const PAIRING_CODE_LENGTH = 8;
+
+export const TEMP_UNLOCK_MAX_MINUTES = 15;
+export const EMERGENCY_UNLOCK_MINUTES = 5;
+export const EMERGENCY_UNLOCK_DAILY_MAX = 3;
+export const ENFORCEMENT_FOCUS_VALIDITY_MINUTES = 15;
+export const ENFORCEMENT_REFRESH_MINUTES = 5;
+export const ENFORCEMENT_ACK_TIMEOUT_SECONDS = 10;
+export const INTERCEPT_DEDUPE_SECONDS = 60;
+
+export const AI_QUOTA_SCREEN_CHECK = 600;
+export const AI_QUOTA_LARGE_TASK_ANALYSIS = 20;
+
+export const SESSION_MAX_TASKS = 5;
+
+export const DEFAULT_AVAILABILITY = {
+  startTime: '08:00',
+  endTime: '22:00',
+  isPreferred: false,
+} as const;
+
+export const CALENDAR_MAX_RANGE_DAYS = 62;
+export const TASK_BLOCK_MIN_MINUTES = 15;
+export const TASK_BLOCK_MAX_MINUTES = 240;
+export const AUTO_BLOCK_MIN_MINUTES = 25;
+export const TASK_BLOCK_MISSED_AFTER_MINUTES = 60;
+export const SCHEDULING_STEP_MINUTES = 15;
+export const SCHEDULING_DEBOUNCE_SECONDS = 60;
+export const REBALANCE_FREEZE_MINUTES = 60;
+
+export const PLAN_MAX_DAILY_MINUTES_DEFAULT = 360;
+export const PLAN_MAX_DAILY_MINUTES_MIN = 60;
+export const PLAN_MAX_DAILY_MINUTES_MAX = 720;
+export const PLAN_PREFERRED_BLOCK_MINUTES_DEFAULT = 50;
+export const PLAN_PREFERRED_BLOCK_MINUTES_MIN = 25;
+export const PLAN_PREFERRED_BLOCK_MINUTES_MAX = 120;
+export const PLAN_MIN_GAP_MINUTES_DEFAULT = 10;
+export const PLAN_BUFFER_RATIO = 0.1;
+export const PLAN_BUFFER_MAX_DAYS = 3;
+export const PLAN_BUFFER_MIN_SPAN_DAYS = 3;
+export const DEADLINE_SUGGESTION_FACTOR = 1.25;
+export const DEADLINE_SUGGESTION_MAX_DAYS = 180;
+export const DEADLINE_EXTRACTION_MIN_CONFIDENCE = 0.6;
+export const LARGE_TASK_ITEMS_MIN = 3;
+export const LARGE_TASK_ITEMS_MAX = 40;
+
+export const FLEXIBLE_DEFAULT_WINDOW = {
+  startTime: '08:00',
+  endTime: '23:00',
+} as const;
+
+export const STREAK_MIN_PRODUCTIVE_MINUTES = 25;
+export const STREAK_FREEZE_EVERY_DAYS = 7;
+export const STREAK_FREEZE_MAX = 2;
+export const LEADERBOARD_RATE_MIN_FOCUS_MINUTES = 60;
+export const LEADERBOARD_RECOMPUTE_MINUTES = 10;
+export const LEADERBOARD_TOP_N = 100;
+
+export const NOTIFICATION_THROTTLE_MAX = 3;
+export const NOTIFICATION_THROTTLE_WINDOW_HOURS = 4;
+
+export const ACCOUNT_DELETION_GRACE_DAYS = 30;
+export const EVENT_RETENTION_MONTHS = 12;
