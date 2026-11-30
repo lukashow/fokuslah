@@ -2,14 +2,14 @@
 
 > **Authority:** Delivery order. Product scope per phase is defined in [product/scope.md](./product/scope.md); feature specs in [features/](./features/README.md). This file defines **milestones (M)** and **work packages (WP)** in execution order with completion criteria.
 >
-> **For agents:** Work on the lowest-numbered incomplete work package unless the user assigns a specific one. A WP is done only when its *Done when* list is satisfied and the Definition of Done in AGENTS.md is met. Record status in [PROJECT_STATE.md](./PROJECT_STATE.md), not here. Do not start a later phase's features early (feature flags stay off). Each WP is delivered as a series of small commits (AGENTS.md §9).
+> **For agents:** Work on the first eligible incomplete work package in the delivery order below (WP IDs are stable, not priorities) unless the user assigns a specific one. A WP is done only when its *Done when* list is satisfied and the Definition of Done in AGENTS.md is met. Record status in [PROJECT_STATE.md](./PROJECT_STATE.md), not here. Do not start a later phase's features early (feature flags stay off). Each WP is delivered as a series of small commits (AGENTS.md §9).
 
 ## Phase Overview
 
 | Phase | Milestones | Release | Feature flags enabled at release |
 |---|---|---|---|
-| P1 — MVP: Core Focus Accountability | M0–M6 | `v1.0.0` | (core, no flag) |
-| P2 — Productivity Enforcement | M7–M8 | `v2.0.0` | `FEATURE_ENFORCEMENT` |
+| P1 — MVP: Core Focus Accountability | M0 → M1 → M2 → M3 → M4 + M7 → M5 → M6 | `v1.0.0` | `FEATURE_BROWSER_ENFORCEMENT` (browser only; core unflagged) |
+| P2 — Android Productivity Enforcement | M8 | `v2.0.0` | `FEATURE_ENFORCEMENT` |
 | P3 — AI Planner | M9–M10 | `v3.0.0` | `FEATURE_AI_PLANNING` |
 | P4 — Social | M11–M12 | `v4.0.0` | `FEATURE_SOCIAL` |
 | P5 — Full Native Android | M13 | `v5.0.0` | — |
@@ -26,11 +26,11 @@
 | M0-01 Toolchain | Node 22 (`.nvmrc`, engines), commit `pnpm-lock.yaml`, ESLint flat config in `packages/config/eslint` (typescript-eslint strict, import-x incl. `no-cycle`, `no-console`, `no-restricted-imports` per ADR 0019, prettier), Prettier config wired via root `prettier` key, per-package `lint`, `typecheck` (`tsc --noEmit`), `test` scripts; Turborepo tasks `lint`, `typecheck`, `test`, `build`, `generate`; root scripts listed in AGENTS.md §4 | `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build` all pass on a clean clone |
 | M0-02 Upgrades & UI base | Zod 4, Next.js 16, Tailwind 4 (CSS-first, theme in `packages/ui/src/styles/theme.css`), shadcn/ui initialized for `packages/ui` and `apps/web`, `@iconify/tailwind4` + `@iconify-json/tabler`, icon registry + `<Icon>` component (ADR 0019), `@fontsource-variable/inter`; remove `@iconify/react` and `lucide-react` usage | Web builds; a shadcn `Button` from `@fokuslah/ui` renders with `<Icon name="…" />`; built CSS contains the icon and no request leaves the origin |
 | M0-03 Shared packages | `shared`: `as const` enum tuples for all P1 enums, `limits.ts` (feature-rules §13), `error-codes.ts`, `routes.ts`, `feature-flags.ts`, `notification-types.ts`, `icons.ts`; remove team/project constants and TS `enum`s. `schemas`: domain-key folders, `common` helpers (`paginated`, `isoDateTime`, `IdParam`, `ErrorResponse`), auth & users schemas. `contracts`: delete hand-written interfaces, add `src/realtime/events.ts` skeleton. `shared/domain`: stubs with signatures for `computeSessionMetrics`, session machine, periods (implemented in M2) | Packages build; no team/workspace code, no `projects` module/table/schema/route, and no `OWNER`/`MEMBER`/`GUEST` roles remain in code (legitimate uses: `SessionCategory.PERSONAL_PROJECT`, `LargeTaskType.PROJECT`) |
-| M0-04 Database | Rewrite `packages/db` per architecture/database.md (P1 tables only, incl. calendar tables and `btree_gist`), `casing: 'snake_case'`, `createDb()` factory, enums from shared, first migration, idempotent seeds (admin, presets, media assets); delete scaffold `sessions/teams/projects` | `pnpm db:migrate && pnpm db:seed` twice succeeds on a fresh DB |
+| M0-04 Database | Rewrite `packages/db` per architecture/database.md (P1 tables only, including browser registry/enforcement and calendar tables and `btree_gist`), `casing: 'snake_case'`, `createDb()` factory, enums from shared, first migration, idempotent seeds (admin, presets, media assets); delete scaffold `sessions/teams/projects` | `pnpm db:migrate && pnpm db:seed` twice succeeds on a fresh DB |
 | M0-05 API skeleton | Move code into `apps/api/src/`, path aliases, env validation (`config/env.ts`), Clock, `AppException` + error filter + catalog, nestjs-zod pipe/serializer, `@ApiErrors`, pino logging with redaction, helmet, cookie-parser, CORS, throttler (Redis), Redis/BullMQ/Socket.IO infrastructure skeletons, health endpoints, `openapi.ts`; remove passport and scaffold mock auth; Vitest unit + e2e configs with SWC; e2e harness (test DB, FakeClock, Mailpit client) | `GET /api/v1/health/ready` 200 with infra up; `pnpm test:e2e:api` runs a health e2e test |
 | M0-06 Codegen | `scripts/generate-openapi.ts`, `scripts/generate-sdk.ts`, `tools/codegen/android-icons.ts`, root `pnpm generate` and `pnpm generate:icons`; `@fokuslah/sdk` with `createApiClient` + refresh middleware; Kotlin SDK Gradle project with OpenAPI Generator (package `com.stuckqueuevalley.fokuslah.sdk`) | `pnpm generate` produces deterministic output; running twice yields no diff |
 | M0-07 Web skeleton | `[locale]` routing with next-intl (en, ms, zh-CN), `proxy.ts` (incl. CSP nonce), providers (Query, Auth, Realtime, Theme), `lib/api-client.ts`, `lib/env.ts`, app shell layout, rename `features/*` folders to domain keys (delete `projects`, `teams`), PWA manifest (`app/manifest.ts`) + minimal SW build, Vitest (jsdom) + Playwright config incl. `no-external-requests.spec.ts`, `pnpm i18n:check` | Landing page in 3 locales; Playwright smoke and no-external-requests pass in Chromium |
-| M0-08 Infra & CI | `docker-compose.yml` (postgres with test DB init, redis, mailpit; no `version` key), `.env.example` per deployment.md §4, `.gitignore` adds `fokuslah-data/`, `.env*` rules, CI workflows per deployment.md §5 (without Android/extension jobs until their milestones), README rewrite | CI green on a PR |
+| M0-08 Infra & CI | `docker-compose.yml` (postgres with test DB init, redis, mailpit; no `version` key), `.env.example` per deployment.md §4, `.gitignore` adds `fokuslah-data/`, `.env*` rules, CI workflows per deployment.md §5 (extension jobs by the P1 M4/M7 gate; Android jobs at M8), README rewrite | CI green on a PR |
 
 ### M1 — Identity & Accounts
 | WP | Spec | Done when |
@@ -64,6 +64,17 @@
 | M4-02 Distraction targets + presets (+ admin presets/media UI) | [features/screen-monitoring.md](./features/screen-monitoring.md), [features/admin.md](./features/admin.md) | AC-SCR-07, AC-ADM-01…05 pass |
 | M4-03 Screen checks API + client capture + violations (multi-task prompt) | screen-monitoring | AC-SCR-01…06, 09 pass |
 
+### M7 — Browser Extension & Server Enforcement
+| WP | Spec | Done when |
+|---|---|---|
+| M7-01 Enforcement domain logic + API + state push | [features/enforcement.md](./features/enforcement.md) | AC-ENF-01, 05…08 pass |
+| M7-02 Devices registry + presence | [features/device-pairing.md](./features/device-pairing.md) | AC-DEV-06 pass |
+| M7-03 Extension rebuild on WXT (auth, popup, background, DNR, blocked page, intercepts) | [architecture/extension.md](./architecture/extension.md) | AC-ENF-02…04 pass (Playwright) |
+| M7-04 Tab signals → DISTRACTING_SITE | screen-monitoring FR-SCR-08 | AC-SCR-08, AC-SCR-10 and AC-SCR-11 pass with the bound browser installation |
+| M7-05 Web blocking settings UI | enforcement §3 | Playwright settings flow passes |
+
+**Joint P1 acceptance — required before M5 and again at M6-06.** M4-02 supplies targets to M7-01; M7-02 supplies browser identity to M7-03. M4-03 and M7-03 meet at M7-04; M7-05 verifies the integrated settings. Complete every M4 and M7 row, mock-provider API/privacy tests, Chromium capture + extension flow, Firefox install/permission/revocation/reconnect QA, package/store readiness, and browser-on/Android-off isolation. Include the shared Android calculation vectors in M7-01, not Android client delivery. Browser loss must not penalize productivity. A late browser gate delays v1.
+
 ### M5 — Calendar & Time Planning
 | WP | Spec | Done when |
 |---|---|---|
@@ -81,20 +92,11 @@
 | M6-03 Ambience (music, backgrounds, YouTube) | productivity-tools §E | AC-TLS-07, 08 pass; licenses recorded |
 | M6-04 Web Push + service worker + PWA install | notifications FR-NTF-03, frontend.md §11 | AC-NTF-02, 04, 05 pass |
 | M6-05 Account deletion, export, retention jobs | users FR-USR-10/11, BR-DATA-02, storage.md | AC-USR-06…08 pass |
-| M6-06 Hardening & release | security.md checklist, accessibility scans, i18n complete, deployment (`deploy/`) prepared | All P1 ACs green in CI; `v1.0.0` tagged by a human |
+| M6-06 Hardening & release | security.md checklist, accessibility scans, i18n complete, deployment (`deploy/`) prepared | Joint M4/M7 gate signed off; all P1 ACs green in CI; `v1.0.0` tagged by a human |
 
 ---
 
 ## Phase 2
-
-### M7 — Browser Extension & Server Enforcement
-| WP | Spec | Done when |
-|---|---|---|
-| M7-01 Enforcement domain logic + API + state push | [features/enforcement.md](./features/enforcement.md) | AC-ENF-01, 05…08 pass |
-| M7-02 Devices registry + presence | [features/device-pairing.md](./features/device-pairing.md) | AC-DEV-06 pass |
-| M7-03 Extension rebuild on WXT (auth, popup, background, DNR, blocked page, intercepts) | [architecture/extension.md](./architecture/extension.md) | AC-ENF-02…04 pass (Playwright) |
-| M7-04 Tab signals → DISTRACTING_SITE | screen-monitoring FR-SCR-08 | AC-SCR-08 pass |
-| M7-05 Web blocking settings UI | enforcement §3 | Playwright settings flow passes |
 
 ### M8 — Android Companion & Release 2.0
 | WP | Spec | Done when |
