@@ -154,13 +154,14 @@ Jobs are idempotent and use the injected `Clock`. Workers run in the API process
 
 ## 9. OpenAPI & SDK Generation Pipeline
 
-| Step                  | Command (root)                                                                                                                  | Output                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Build API document    | `pnpm generate:openapi` → runs `pnpm --filter @fokuslah/api openapi` (builds with Nest CLI, executes `dist/openapi.js`)         | `packages/contracts/openapi.json` (deterministically sorted keys) |
-| Generate TS SDK types | `pnpm generate:sdk` → `openapi-typescript packages/contracts/openapi.json -o packages/sdk/typescript/src/generated/schema.d.ts` | committed                                                         |
-| Kotlin SDK            | Gradle `openApiGenerate` task in `packages/sdk/kotlin` (runs automatically before `compileKotlin`)                              | `packages/sdk/kotlin/build/generated/` (not committed)            |
-| All                   | `pnpm generate`                                                                                                                 | runs the above in order                                           |
-| Drift check (CI)      | `pnpm generate && git diff --exit-code packages/contracts packages/sdk/typescript/src/generated`                                | fails if stale                                                    |
+| Step                  | Command (root)                                                                                            | Output                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Build API document    | `pnpm generate:openapi` builds the API and workspace dependencies, then runs its offline `openapi` script | `packages/contracts/openapi.json` (sorted keys)                                           |
+| Generate TS SDK types | `pnpm generate:sdk` reads the local contract with `openapi-typescript`                                    | `packages/sdk/typescript/src/generated/schema.d.ts` (committed)                           |
+| Kotlin SDK            | Gradle `openApiGenerate` task in `packages/sdk/kotlin` (runs automatically before `compileKotlin`)        | `packages/sdk/kotlin/build/generated/` (not committed)                                    |
+| Contract + TS types   | `pnpm generate`                                                                                           | Runs the first two steps; the Kotlin SDK generates at Gradle build time.                  |
+| Android icons         | `pnpm generate:icons`                                                                                     | Committed VectorDrawables from the local registry (ADR 0019).                             |
+| Drift check           | `pnpm generate:check`                                                                                     | Regenerates contract, TS types and icons; fails on changed, missing or untracked outputs. |
 
 `openapi.ts` must build the document **without connecting** to Postgres or Redis (providers connect lazily; `OPENAPI_GENERATE=1` disables workers and gateway listeners).
 
