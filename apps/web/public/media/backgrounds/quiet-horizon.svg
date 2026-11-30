@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img">
+  <title>Quiet horizon</title>
+  <desc>Original geometric landscape for Fokuslah!, released under CC0-1.0.</desc>
+  <rect width="1600" height="900" fill="#e5f0ef"/>
+  <circle cx="1130" cy="270" r="85" fill="#eddbab"/>
+  <path d="M0 590 Q420 220 820 540 T1600 510 V900 H0Z" fill="#a2c6be"/>
+  <path d="M0 640 Q480 810 920 560 T1600 660 V900 H0Z" fill="#507e7c"/>
+</svg>
