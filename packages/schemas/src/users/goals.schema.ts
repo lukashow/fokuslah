@@ -1,9 +1,10 @@
+import { GOAL_TARGET_MINUTE_BOUNDS as bounds } from '@fokuslah/shared';
 import { z } from 'zod';
 
 export const GoalsSchema = z.object({
-  daily: z.number().int().min(15).max(960).nullable(),
-  weekly: z.number().int().min(60).max(6720).nullable(),
-  monthly: z.number().int().min(60).max(28800).nullable(),
+  daily: z.number().int().min(bounds.DAILY.min).max(bounds.DAILY.max).nullable(),
+  weekly: z.number().int().min(bounds.WEEKLY.min).max(bounds.WEEKLY.max).nullable(),
+  monthly: z.number().int().min(bounds.MONTHLY.min).max(bounds.MONTHLY.max).nullable(),
 });
 
 export type Goals = z.infer<typeof GoalsSchema>;
