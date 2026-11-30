@@ -12,4 +12,5 @@ packages/contracts/openapi.json
 packages/sdk/typescript/src/generated
 packages/sdk/kotlin
 apps/android
+apps/web/next-env.d.ts
 fokuslah-data
