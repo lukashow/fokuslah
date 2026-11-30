@@ -129,7 +129,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 | `NEXT_PUBLIC_REALTIME_URL` | public | Socket.IO origin |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public | Web Push |
 | `NEXT_PUBLIC_LIVEKIT_URL` | public | P4 |
-| `NEXT_PUBLIC_FEATURE_*` | public | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_ENFORCEMENT`) |
+| `NEXT_PUBLIC_FEATURE_*` | public | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT`) |
 | `NEXT_PUBLIC_ENABLE_DEBUG` | public | Debug panels (false in prod) |
 | `API_INTERNAL_URL` | server only | Rewrite target |
 

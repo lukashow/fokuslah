@@ -50,7 +50,7 @@ No `notifications`, `cookies`, `history`, `webRequest` permissions.
 
 1. On install/startup: load tokens → if logged in: refresh access token, `POST /devices` (idempotent), `GET /enforcement/state` → apply → connect socket.
 2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → cache for popup; `notification:created` → badge count.
-3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect and `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
+3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a SCREEN session is bound or a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect, revalidate readiness for any bound SCREEN session without resuming its timer, and fetch blocking state via `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
 4. DNR rules persist across worker restarts (dynamic rules); state copy stored in `storage.local` to recompute after restarts.
 5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Never send tab evidence solely because local blocking is enabled.
 

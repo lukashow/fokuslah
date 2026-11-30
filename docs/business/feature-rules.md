@@ -91,6 +91,8 @@ remaining = max(0, phasePlannedSeconds - elapsed)
 | BR-SES-20a | `set-tasks {taskIds, currentTaskId}` | `ACTIVE`; selection valid (BR-SES-18) | Replaces the selection; removed tasks keep attributed time (`removedAt` set) | `TASKS_CHANGED` (+`CURRENT_TASK_CHANGED` if changed) |
 | BR-SES-20b | `set-current-task {taskId}` | `ACTIVE`; `taskId` in current selection | Changes the current task | `CURRENT_TASK_CHANGED` |
 
+For an active SCREEN session, BR-SCR-11 takes precedence over ordinary phase transitions. While paused for `EXTENSION_DISCONNECTED`, skip-break, phase advance, auto-resume and reconnect must not restart the timer. Only explicit Resume after readiness is restored can restart it; End remains available.
+
 Any command not allowed in the current state → `409 SESSION_INVALID_TRANSITION`. Commands on another user's session → `404 SESSION_NOT_FOUND`.
 
 ### 3.3 Phase Advancement (BR-SES-11)
