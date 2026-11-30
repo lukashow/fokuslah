@@ -1,42 +1,47 @@
+import { z } from 'zod';
+
 /**
- * Realtime event catalog (architecture/realtime.md §4–5). Event names are
- * fixed here; payload schemas are added to `packages/schemas/src/realtime/`
- * and registered in the maps below as each feature lands (M0-05+).
+ * Realtime event catalog (architecture/realtime.md §4–5). Every event name has
+ * a registered payload schema; `z.unknown()` is a placeholder replaced by the
+ * owning feature module as it lands (M0-05+).
  */
-export const SERVER_TO_CLIENT_EVENT_NAMES = [
-  'session:updated',
-  'session:ended',
-  'companion:status',
-  'companion:bound',
-  'user:updated',
-  'notification:created',
-  'pairing:claimed',
-  'device:presence',
-  'enforcement:state',
-  'enforcement:device-status',
-  'calendar:updated',
-  'ai-job:updated',
-  'large-task:updated',
-  'room:state',
-  'room:timer',
-  'room:participant-joined',
-  'room:participant-left',
-  'room:participant-status',
-  'room:closed',
-] as const;
+export const serverToClientEvents = {
+  'session:updated': z.unknown(),
+  'session:ended': z.unknown(),
+  'companion:status': z.unknown(),
+  'companion:bound': z.unknown(),
+  'user:updated': z.unknown(),
+  'notification:created': z.unknown(),
+  'pairing:claimed': z.unknown(),
+  'device:presence': z.unknown(),
+  'enforcement:state': z.unknown(),
+  'enforcement:device-status': z.unknown(),
+  'calendar:updated': z.unknown(),
+  'ai-job:updated': z.unknown(),
+  'large-task:updated': z.unknown(),
+  'room:state': z.unknown(),
+  'room:timer': z.unknown(),
+  'room:participant-joined': z.unknown(),
+  'room:participant-left': z.unknown(),
+  'room:participant-status': z.unknown(),
+  'room:closed': z.unknown(),
+} as const satisfies Record<string, z.ZodType>;
 
-export type ServerToClientEventName = (typeof SERVER_TO_CLIENT_EVENT_NAMES)[number];
+export const clientToServerEvents = {
+  'session:host': z.unknown(),
+  'session:heartbeat': z.unknown(),
+  'companion:signal': z.unknown(),
+  'extension:active-tab': z.unknown(),
+  'enforcement:ack': z.unknown(),
+} as const satisfies Record<string, z.ZodType>;
 
-export const CLIENT_TO_SERVER_EVENT_NAMES = [
-  'session:host',
-  'session:heartbeat',
-  'companion:signal',
-  'extension:active-tab',
-  'enforcement:ack',
-] as const;
+export type ServerToClientEventName = keyof typeof serverToClientEvents;
+export type ClientToServerEventName = keyof typeof clientToServerEvents;
 
-export type ClientToServerEventName = (typeof CLIENT_TO_SERVER_EVENT_NAMES)[number];
+export type ServerToClientEvents = {
+  [K in ServerToClientEventName]: (payload: z.infer<(typeof serverToClientEvents)[K]>) => void;
+};
 
-/** Payload schema registries; filled by the owning feature modules. */
-export const serverToClientEvents = {} as const;
-export const clientToServerEvents = {} as const;
+export type ClientToServerEvents = {
+  [K in ClientToServerEventName]: (payload: z.infer<(typeof clientToServerEvents)[K]>) => void;
+};
