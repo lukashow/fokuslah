@@ -30,6 +30,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
+- **docs:** Planned SCREEN checks now respond to visual changes, with a heartbeat and independent fresh confirmation instead of fixed polling (CR-0003).
+- **docs:** Planned sensitive-page suppression stops sampling without a distraction penalty; browser context is a separate, transient opt-in (CR-0003).
+- **docs:** Planned optional in-page nudges dismiss without blocking or changing session accounting (CR-0003).
+- **docs:** Roadmap plans screen monitoring and browser enforcement for one v1 release; Android enforcement remains in v2 (CR-0002).
+- **docs:** Screen monitoring spec requires a ready extension only for SCREEN sessions; confirmed loss pauses without a distraction penalty until reconnect and explicit resume (CR-0002).
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
 - **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
 - **docs:** Commit-convention scopes now use workspace names.

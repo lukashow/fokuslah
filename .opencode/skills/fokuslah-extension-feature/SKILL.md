@@ -9,11 +9,11 @@ Authority: `docs/architecture/extension.md`, `docs/features/enforcement.md`, `do
 
 ## Rules
 
-- Entry points only in `apps/extension/src/entrypoints/` (`background.ts`, `popup/`, `options/`, `blocked/`); shared logic in `src/shared/`. No content scripts unless a spec requires one (ask first).
+- Entry points only in `apps/extension/src/entrypoints/` (`background.ts`, `popup/`, `options/`, `blocked/`); shared logic in `src/shared/`. The only additional content entrypoint is the isolated top-frame nudge under FR-ENF-13; no scraping, credentials or broad injection.
 - Permissions are fixed in `architecture/extension.md` §3; adding a permission requires approval.
 - Pure logic (DNR rule building, domain extraction, dedupe) lives in plain TS modules with Vitest tests; browser APIs stay in thin adapters.
 - API calls via `@fokuslah/sdk`; runtime messages validated with Zod schemas in `src/shared/messages.ts`; check `sender.id`.
-- Send only registrable domains to the server, never URLs or titles.
+- Keep active-tab events domain-only. The sole exception for richer data is separately opted-in, ephemeral live prompt context under BR-SCR-13 and PRV-04, including a bounded supported-site redacted title. Never send raw URLs or arbitrary titles; fail closed on sensitive/unknown eligibility.
 - UI uses `@fokuslah/ui` + `<Icon>`; strings via the extension i18n files (en, ms, zh_CN).
 
 ## Commit sequence

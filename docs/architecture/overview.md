@@ -89,13 +89,13 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 
 1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + camera companion link.
 2. Countdown ends → `POST /focus-sessions` → API transaction (state + events) → `session:updated` to `user:{id}`.
-3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks every 30 s (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
+3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks on significant local change, eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
 4. Violation engine (pure TS) confirms violations → `POST /focus-sessions/:id/distractions` (+ `auto-pause`).
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
-### 5.2 Enforcement sync (P2)
+### 5.2 Enforcement sync (browser P1, Android P2)
 
-Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO + FCM data message → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
+Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android P2) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
 
 ### 5.3 Large task planning (P3)
 
@@ -107,26 +107,27 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 
 ## 6. Cross-Cutting Decisions
 
-| Concern               | Decision                                                                                                                                                | Record         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Monorepo              | Turborepo + pnpm workspaces                                                                                                                             | ADR 0001       |
-| API contract          | OpenAPI generated from NestJS, SDKs generated                                                                                                           | ADR 0002, 0008 |
-| ORM                   | Drizzle + PostgreSQL                                                                                                                                    | ADR 0003       |
-| Validation            | Zod everywhere                                                                                                                                          | ADR 0004       |
-| Zod↔Nest↔OpenAPI      | `nestjs-zod`                                                                                                                                            | ADR 0007       |
-| Backend               | NestJS on Express platform                                                                                                                              | ADR 0005       |
-| Auth                  | JWT access + rotating hashed refresh tokens, email/password only                                                                                        | ADR 0006       |
-| Realtime & jobs       | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009       |
-| Attention monitoring  | MediaPipe Tasks Vision on-device                                                                                                                        | ADR 0010       |
-| AI                    | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011       |
-| Extension             | WXT (Vite)                                                                                                                                              | ADR 0012       |
-| Android               | Compose + MVVM + Hilt + Retrofit + Room + DataStore                                                                                                     | ADR 0013       |
-| Files                 | Local encrypted storage in `fokuslah-data/`                                                                                                             | ADR 0014       |
-| Video rooms           | Self-hosted LiveKit                                                                                                                                     | ADR 0015       |
-| Push                  | Web Push (VAPID) + FCM                                                                                                                                  | ADR 0016       |
-| Deployment            | Docker Compose on a VPS behind Caddy                                                                                                                    | ADR 0017       |
-| i18n                  | next-intl; `en`, `ms`, `zh-CN`                                                                                                                          | ADR 0018       |
-| Icons & static assets | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019       |
+| Concern                    | Decision                                                                                                                                                | Record                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Monorepo                   | Turborepo + pnpm workspaces                                                                                                                             | ADR 0001                                                                              |
+| API contract               | OpenAPI generated from NestJS, SDKs generated                                                                                                           | ADR 0002, 0008                                                                        |
+| ORM                        | Drizzle + PostgreSQL                                                                                                                                    | ADR 0003                                                                              |
+| Validation                 | Zod everywhere                                                                                                                                          | ADR 0004                                                                              |
+| Zod↔Nest↔OpenAPI           | `nestjs-zod`                                                                                                                                            | ADR 0007                                                                              |
+| Backend                    | NestJS on Express platform                                                                                                                              | ADR 0005                                                                              |
+| Auth                       | JWT access + rotating hashed refresh tokens, email/password only                                                                                        | ADR 0006                                                                              |
+| Realtime & jobs            | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009                                                                              |
+| Attention monitoring       | MediaPipe Tasks Vision on-device                                                                                                                        | ADR 0010                                                                              |
+| AI                         | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
+| Local screen-change worker | Product behavior approved; runtime and model selection pending                                                                                          | [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md)                      |
+| Extension                  | WXT (Vite)                                                                                                                                              | ADR 0012                                                                              |
+| Android                    | Compose + MVVM + Hilt + Retrofit + Room + DataStore                                                                                                     | ADR 0013                                                                              |
+| Files                      | Local encrypted storage in `fokuslah-data/`                                                                                                             | ADR 0014                                                                              |
+| Video rooms                | Self-hosted LiveKit                                                                                                                                     | ADR 0015                                                                              |
+| Push                       | Web Push (VAPID) + FCM                                                                                                                                  | ADR 0016                                                                              |
+| Deployment                 | Docker Compose on a VPS behind Caddy                                                                                                                    | ADR 0017                                                                              |
+| i18n                       | next-intl; `en`, `ms`, `zh-CN`                                                                                                                          | ADR 0018                                                                              |
+| Icons & static assets      | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019                                                                              |
 
 ## 7. Technology Versions (major versions pinned at Milestone M0)
 
@@ -151,6 +152,8 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
 ## 8. Approved Dependencies
+
+The proposed SigLIP/ONNX frontend runtime is **not** on the allowlist. No dependency or version is approved by CR-0003; revisit §§7–8 only after separate acceptance of ADR 0021.
 
 Only the packages below may be added (plus their `@types/*`). Anything else requires approval (AGENTS.md). "P2+" means install when that phase starts.
 

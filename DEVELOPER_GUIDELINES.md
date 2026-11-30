@@ -103,7 +103,7 @@ Switch the primary agent with Tab in the TUI; commands that set `agent:` switch 
 
 ### 5.1 Implement a work package that is already specified
 
-The roadmap already contains every Phase 1–5 feature as WPs with specs and acceptance criteria.
+Choose the first eligible incomplete WP in roadmap order, not by numeric ID: M4 and M7 share a gate before M5. At v1 release preparation, verify browser packages, store readiness, Chromium integration and Firefox permission/reconnect QA; do not release Android enforcement until P2.
 
 1. `/fk-start`. Check that the proposed WP is the one you want and its dependencies are `Done`.
 2. Optional, recommended for large WPs: `/fk-plan M2-03`. Read the **brief** (ACs, endpoints, tables, out-of-scope) and the **commit plan**. Answer open questions. Typical things to correct here: wrong scope, missing AC, later-phase work sneaking in.

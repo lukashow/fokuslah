@@ -16,7 +16,7 @@ Goal: understand where the project is **without editing anything**, then report.
 3. Determine the work item:
    - If the user named a WP/CR/bug, use it.
    - Else if `PROJECT_STATE.md` → Active Work has an entry for the current branch, that is the item to resume.
-   - Else the lowest-numbered WP not `Done` in `PROJECT_STATE.md`.
+   - Else the first eligible WP in roadmap delivery order not `Done` in `PROJECT_STATE.md`.
 4. Open the item's spec(s) from AGENTS.md §2.2 and list the IDs (`BR-*`, `FR-*`, `AC-*`) it covers.
 5. Check for blockers: open decisions in the spec, unmet dependencies (earlier WPs not done), uncommitted changes that are not yours.
 

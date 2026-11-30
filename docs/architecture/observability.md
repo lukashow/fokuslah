@@ -19,6 +19,7 @@ Use the injected `PinoLogger`/Nest `Logger` with a context per class. `console.l
 ## 2. Logging (clients)
 
 - Web: no remote logging. Errors surface through error boundaries (`global-error.tsx`, feature-level boundaries) with a "copy diagnostic info" button (request id, app version, route, error code).
+- Screen checks and tab assistance: never log browser context, domain signals, titles, route templates, hashes, embeddings, frame buffers, prompts or outputs, even locally or on error. Exclude these payloads from proxy/APM traces, crash reports, test recordings and replay; use metadata-only metrics.
 - Extension/Android: local logs only (Android `Timber` in debug builds; release builds strip debug logs).
 
 ## 3. Health
