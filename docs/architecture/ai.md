@@ -1,6 +1,6 @@
 # AI Integration Architecture
 
-> **Authority:** How the API talks to LLM providers. Decision: [ADR 0011](../adr/0011-ai-provider-abstraction.md). Rules: BR-AI-*, BR-SCR-*. Features: [screen-monitoring.md](../features/screen-monitoring.md), [planner.md](../features/planner.md).
+> **Authority:** How the API talks to LLM providers. Decision: [ADR 0011](../adr/0011-ai-provider-abstraction.md). Rules: BR-AI-_, BR-SCR-_. Features: [screen-monitoring.md](../features/screen-monitoring.md), [planner.md](../features/planner.md).
 
 ## 1. Components
 
@@ -21,14 +21,14 @@ Feature modules (`screen-monitoring`, `large-tasks`) depend on `AiProvider` (inj
 
 ## 2. Provider Configuration
 
-| Env | Example | Notes |
-|---|---|---|
-| `AI_PROVIDER` | `google` \| `openai` \| `mock` | Selects the AI SDK provider package (`@ai-sdk/google` or `@ai-sdk/openai`). Only the selected package is required at runtime; both are installed. |
-| `AI_MODEL_SCREEN` | a vision-capable fast model | Must support image input + structured output |
-| `AI_MODEL_PLANNING` | a reasoning-capable model | Text only |
-| `GOOGLE_GENERATIVE_AI_API_KEY` / `OPENAI_API_KEY` | secret | Only for the selected provider |
-| `AI_TIMEOUT_MS` | `15000` (screen), jobs use `60000` | |
-| `AI_QUOTA_*` | see BR-AI-01 | Override defaults |
+| Env                                               | Example                            | Notes                                                                                                                                             |
+| ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                     | `google` \| `openai` \| `mock`     | Selects the AI SDK provider package (`@ai-sdk/google` or `@ai-sdk/openai`). Only the selected package is required at runtime; both are installed. |
+| `AI_MODEL_SCREEN`                                 | a vision-capable fast model        | Must support image input + structured output                                                                                                      |
+| `AI_MODEL_PLANNING`                               | a reasoning-capable model          | Text only                                                                                                                                         |
+| `GOOGLE_GENERATIVE_AI_API_KEY` / `OPENAI_API_KEY` | secret                             | Only for the selected provider                                                                                                                    |
+| `AI_TIMEOUT_MS`                                   | `15000` (screen), jobs use `60000` |                                                                                                                                                   |
+| `AI_QUOTA_*`                                      | see BR-AI-01                       | Override defaults                                                                                                                                 |
 
 Adding another provider = install its `@ai-sdk/*` package and extend the switch in `ai-sdk.provider.ts`; no feature code changes.
 
@@ -36,9 +36,9 @@ Adding another provider = install its `@ai-sdk/*` package and extend the switch 
 
 All calls use `generateObject({ model, schema, system, messages, abortSignal, maxRetries: 0 })` with a Zod schema from `@fokuslah/schemas/ai`. Retry policy (BR-AI-02) is implemented in `ai-sdk.provider.ts`: one retry on schema failure, none on 4xx, one on 5xx/timeout for jobs (not for screen checks).
 
-| Use | Input | Output schema | Model env |
-|---|---|---|---|
-| Screen relevance | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + 1 JPEG image | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }` | `AI_MODEL_SCREEN` |
+| Use                 | Input                                                                                                                                                                                                        | Output schema                                                                                                                                                                        | Model env           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| Screen relevance    | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + 1 JPEG image                                      | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }`                                                                                                       | `AI_MODEL_SCREEN`   |
 | Large task analysis | Title, type, description, constraints, topics, today's date and user timezone (to resolve relative dates like "next Friday"), accepted items (on re-analysis), delimited document excerpts with document ids | `LargeTaskAnalysisSchema` `{ deadline: { found, at?, quote?, documentId?, confidence }, topics[], items: [{ title, description?, estimatedMinutes, priority, order }] }` (BR-PLN-01) | `AI_MODEL_PLANNING` |
 
 Deadline handling: the model returns an ISO date-time with offset; the server re-validates that `quote` is a verbatim substring of the provided description or document text (case-insensitive, whitespace-normalized). If the quote is not found, the deadline is treated as not found (anti-hallucination).

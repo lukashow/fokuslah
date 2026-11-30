@@ -8,6 +8,7 @@ description: Use to apply an APPROVED Fokuslah! change request (CR) to the docum
 Preconditions: the CR file exists and its status is `APPROVED` (or the user approved it explicitly in this session — then set it to `APPROVED` first). Otherwise stop and run `fokuslah-requirement-change`.
 
 ## Steps
+
 1. Branch: if on `main`/`master`, `git switch -c docs/cr-NNNN-<slug>`.
 2. Re-read the CR §3–§4 and each target doc section fresh (they may have changed since the CR was drafted). If a planned edit no longer fits, update the CR and tell the user before continuing.
 3. Apply edits **in the CR's order** (= `docs/standards/documentation.md` §4.1). For each file (or tightly related group):

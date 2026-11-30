@@ -5,6 +5,8 @@ export default defineConfig({
   out: './src/migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL || 'postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db',
+    url:
+      process.env.DATABASE_URL ||
+      'postgresql://fokuslah_user:fokuslah_secret@localhost:5432/fokuslah_db',
   },
 });

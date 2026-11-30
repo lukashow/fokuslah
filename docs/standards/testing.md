@@ -4,28 +4,28 @@
 
 ## 1. Test Types & Tools
 
-| Type | Tool | Location | File pattern | Runs against |
-|---|---|---|---|---|
-| Unit (TS) | Vitest | colocated next to source (`*.test.ts(x)`); API services in `modules/<key>/tests/` | `*.test.ts`, `*.test.tsx` | Pure code, mocks allowed for collaborators |
-| API e2e / integration | Vitest + Supertest | `apps/api/tests/` | `<domain-key>.e2e.ts` | Real Nest app + Postgres (`fokuslah_test`) + Redis + Mailpit; `AI_PROVIDER=mock` |
-| Web e2e | Playwright | `apps/web/tests/e2e/` | `<feature>.spec.ts` | Built web + running API + infra |
-| Extension e2e | Playwright (Chromium persistent context) | `apps/extension/tests/e2e/` | `*.spec.ts` | Built extension + API |
-| Android unit | JUnit + Turbine + MockWebServer | `apps/android/app/src/test/` | `*Test.kt` | JVM |
-| Android instrumented | AndroidTest (AndroidX Test, Compose UI test, UiAutomator) | `apps/android/app/src/androidTest/` | `*Test.kt` | Emulator |
-| Manual checklists | Markdown | `apps/*/tests/manual/` | `*-checklist.md` | Real devices/browsers (MediaPipe accuracy, Firefox extension) |
+| Type                  | Tool                                                      | Location                                                                          | File pattern              | Runs against                                                                     |
+| --------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
+| Unit (TS)             | Vitest                                                    | colocated next to source (`*.test.ts(x)`); API services in `modules/<key>/tests/` | `*.test.ts`, `*.test.tsx` | Pure code, mocks allowed for collaborators                                       |
+| API e2e / integration | Vitest + Supertest                                        | `apps/api/tests/`                                                                 | `<domain-key>.e2e.ts`     | Real Nest app + Postgres (`fokuslah_test`) + Redis + Mailpit; `AI_PROVIDER=mock` |
+| Web e2e               | Playwright                                                | `apps/web/tests/e2e/`                                                             | `<feature>.spec.ts`       | Built web + running API + infra                                                  |
+| Extension e2e         | Playwright (Chromium persistent context)                  | `apps/extension/tests/e2e/`                                                       | `*.spec.ts`               | Built extension + API                                                            |
+| Android unit          | JUnit + Turbine + MockWebServer                           | `apps/android/app/src/test/`                                                      | `*Test.kt`                | JVM                                                                              |
+| Android instrumented  | AndroidTest (AndroidX Test, Compose UI test, UiAutomator) | `apps/android/app/src/androidTest/`                                               | `*Test.kt`                | Emulator                                                                         |
+| Manual checklists     | Markdown                                                  | `apps/*/tests/manual/`                                                            | `*-checklist.md`          | Real devices/browsers (MediaPipe accuracy, Firefox extension)                    |
 
 ## 2. Commands
 
-| Command (repo root) | What |
-|---|---|
-| `pnpm test` | All Vitest unit tests (Turborepo `test` task) |
-| `pnpm --filter <pkg> test` | Unit tests of one package |
-| `pnpm test:e2e:api` | API e2e (requires `docker compose up -d` and `pnpm db:migrate:test`) |
-| `pnpm test:e2e:web` | Playwright web (starts API + web via Playwright `webServer`) |
-| `pnpm test:e2e:extension` | Playwright extension |
-| `pnpm test:coverage` | Unit tests with coverage report |
-| `cd apps/android && ./gradlew :app:testDebugUnitTest` | Android unit |
-| `cd apps/android && ./gradlew :app:connectedDebugAndroidTest` | Android instrumented (emulator required) |
+| Command (repo root)                                           | What                                                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `pnpm test`                                                   | All Vitest unit tests (Turborepo `test` task)                        |
+| `pnpm --filter <pkg> test`                                    | Unit tests of one package                                            |
+| `pnpm test:e2e:api`                                           | API e2e (requires `docker compose up -d` and `pnpm db:migrate:test`) |
+| `pnpm test:e2e:web`                                           | Playwright web (starts API + web via Playwright `webServer`)         |
+| `pnpm test:e2e:extension`                                     | Playwright extension                                                 |
+| `pnpm test:coverage`                                          | Unit tests with coverage report                                      |
+| `cd apps/android && ./gradlew :app:testDebugUnitTest`         | Android unit                                                         |
+| `cd apps/android && ./gradlew :app:connectedDebugAndroidTest` | Android instrumented (emulator required)                             |
 
 ## 3. Vitest Configuration
 
@@ -43,17 +43,18 @@
 
 ## 5. What to Test
 
-| Layer | MUST test |
-|---|---|
+| Layer                               | MUST test                                                                                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@fokuslah/shared` domain functions | Every BR rule they implement, including vectors V1–V8 (BR-PRD), boundary values, timezone edge cases (DST zones e.g. `Europe/Berlin`, `America/New_York`, plus `Asia/Kuala_Lumpur`) |
-| `@fokuslah/schemas` | Non-trivial refinements (password policy, domain normalization, YouTube parsing) |
-| API services | Business rules, error codes, side-effect events emitted |
-| API e2e per endpoint | Success; validation failure (400); unauthenticated (401); another user's resource (404); each domain error code listed in the spec; status-gate behavior where relevant |
-| Web | Engines (violation, screen), stores with logic, hooks with logic; Playwright for each feature's primary flow + accessibility scan on key pages |
-| Extension | DNR rule builder, message validation; e2e blocking flow |
-| Android | Allowed-set logic, metrics port vectors, repositories, ViewModels; instrumented: block screen + pairing |
+| `@fokuslah/schemas`                 | Non-trivial refinements (password policy, domain normalization, YouTube parsing)                                                                                                    |
+| API services                        | Business rules, error codes, side-effect events emitted                                                                                                                             |
+| API e2e per endpoint                | Success; validation failure (400); unauthenticated (401); another user's resource (404); each domain error code listed in the spec; status-gate behavior where relevant             |
+| Web                                 | Engines (violation, screen), stores with logic, hooks with logic; Playwright for each feature's primary flow + accessibility scan on key pages                                      |
+| Extension                           | DNR rule builder, message validation; e2e blocking flow                                                                                                                             |
+| Android                             | Allowed-set logic, metrics port vectors, repositories, ViewModels; instrumented: block screen + pairing                                                                             |
 
 Mandatory cross-cutting tests:
+
 - `apps/web/tests/e2e/no-external-requests.spec.ts`: walks landing, login, dashboard, calendar week view, active session (scripted monitoring), analytics, and settings; records every request via `page.on('request')` and fails on any origin outside the allowlist (PRV-09).
 - `packages/ui` unit test: every key in `packages/shared/src/constants/icons.ts` exists in the icon registry; every registry value matches `^icon-\[tabler--[a-z0-9-]+\]$`.
 - CI drift check for generated Android icons (`pnpm generate:icons && git diff --exit-code apps/android/app/src/main/res/drawable`).
@@ -62,12 +63,12 @@ Test names reference rule or AC IDs when they verify one: `it('AC-SES-07 ends as
 
 ## 6. Coverage
 
-| Scope | Minimum (lines / branches) |
-|---|---|
-| `packages/shared/src/domain/**` | 95% / 90% |
-| `packages/schemas` | 80% / 70% |
-| `apps/api/src/modules/**/*.service.ts` | 85% / 75% |
-| `apps/web/features/**/engine/**` | 90% / 85% |
+| Scope                                  | Minimum (lines / branches) |
+| -------------------------------------- | -------------------------- |
+| `packages/shared/src/domain/**`        | 95% / 90%                  |
+| `packages/schemas`                     | 80% / 70%                  |
+| `apps/api/src/modules/**/*.service.ts` | 85% / 75%                  |
+| `apps/web/features/**/engine/**`       | 90% / 85%                  |
 
 Coverage thresholds are enforced in the Vitest configs of those packages. Do not exclude files from coverage to meet thresholds.
 

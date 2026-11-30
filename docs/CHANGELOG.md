@@ -15,23 +15,27 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ## [Unreleased]
 
 ### Added
+
 - **docs:** Calendar & time planning spec (`features/calendar.md`), AI planner spec for large tasks (`features/planner.md`), session task selection and task panel, ADR 0019 (offline icons, no third-party client requests), and `AGENTS.md`.
 - **docs:** `DEVELOPER_GUIDELINES.md` (human playbooks for driving AI agents), documentation standard, change-request and spike processes with templates.
 - **repo:** OpenCode agent system in `.opencode/` (skills, `/fk-*` commands, reviewer/auditor/docs agents, guardrail permissions) and `pnpm docs:check` (`tools/lint/check-docs.mjs`).
 - **repo:** `.agents/` agent config for Google Antigravity — the same skills exposed as `/fokuslah-*`, the three specialized agents with translated tool policies, a condensed rule pack, and an OpenCode → Antigravity migration map; `.opencode/` kept as the legacy mirror.
 
 ### Changed
+
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
 - **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
 - **docs:** Commit-convention scopes now use workspace names.
 - **docs:** Roadmap renumbered: calendar is milestone M5; Phase 1 ends at M6.
 
 ### Removed
+
 - **docs:** Feature specs `projects.md`, `teams.md`, and `ai.md` (replaced by `planner.md` and `calendar.md`).
 
 ## [0.1.0] - 2026-11-30
 
 ### Added
+
 - Initial project scaffolding for Stuck Queue Valley.
 - Monorepo structure using Turborepo and pnpm workspaces.
 - Standardized documentation in `docs/` covering product, business, architecture, standards, features, and ADRs.

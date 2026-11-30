@@ -4,7 +4,10 @@ export const ProjectSchema = z.object({
   id: z.string().uuid(),
   name: z.string().min(1),
   description: z.string().optional(),
-  color: z.string().regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i).default('#3b82f6'),
+  color: z
+    .string()
+    .regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+    .default('#3b82f6'),
   teamId: z.string().uuid().optional(),
   userId: z.string().uuid(),
   createdAt: z.date(),

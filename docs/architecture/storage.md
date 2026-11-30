@@ -4,11 +4,11 @@
 
 ## 1. Location
 
-| Environment | Directory | Configuration |
-|---|---|---|
-| Local dev | `<repo root>/fokuslah-data/` (git-ignored) | `FILE_STORAGE_DIR=./fokuslah-data` (resolved from repo root) |
-| Tests | temporary dir per test run (`os.tmpdir()/fokuslah-test-<uuid>`) | set by Vitest global setup |
-| Production | Docker volume mounted at `/data/fokuslah-data` in the `api` container | `FILE_STORAGE_DIR=/data/fokuslah-data` |
+| Environment | Directory                                                             | Configuration                                                |
+| ----------- | --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Local dev   | `<repo root>/fokuslah-data/` (git-ignored)                            | `FILE_STORAGE_DIR=./fokuslah-data` (resolved from repo root) |
+| Tests       | temporary dir per test run (`os.tmpdir()/fokuslah-test-<uuid>`)       | set by Vitest global setup                                   |
+| Production  | Docker volume mounted at `/data/fokuslah-data` in the `api` container | `FILE_STORAGE_DIR=/data/fokuslah-data`                       |
 
 Layout: `objects/<first 2 hex chars of uuid>/<uuid>.enc` (sharded to avoid huge directories). No original filenames, extensions, or user ids appear in paths.
 

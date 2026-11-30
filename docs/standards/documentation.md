@@ -4,34 +4,35 @@
 
 ## 1. Ownership of Each Document Type
 
-| Folder / file | Contains | Never contains |
-|---|---|---|
-| `docs/product/` | Why and what (scope per phase, personas, journeys, KPIs) | Numbers/limits, APIs, tech |
-| `docs/business/` | Behavior: entities, rules (`BR-*`), permissions, lifecycle (`UL-*`), notification policy (`NR-*`), glossary | UI layout, endpoints, libraries |
-| `docs/features/` | Requirements (`FR-*`), API tables, realtime events, UI routes/states, acceptance criteria (`AC-*`) | Restated business rules (reference `BR-*` instead) |
-| `docs/adr/` | One decision each: context, decision, consequences, alternatives | Implementation detail that changes often |
-| `docs/architecture/` | Structure, data flow, integration, environments | Product requirements |
-| `docs/standards/` | Conventions for code, tests, docs, security (`PRV-*`) | Feature behavior |
-| `docs/change-requests/` | History of requirement changes (CR records) | Authority — the applied docs are authoritative |
-| `docs/spikes/` | Time-boxed investigation results | Decisions (promote to an ADR) |
-| `docs/ROADMAP.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md` | Order, status + active work, history | Requirements |
+| Folder / file                                                   | Contains                                                                                                    | Never contains                                     |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `docs/product/`                                                 | Why and what (scope per phase, personas, journeys, KPIs)                                                    | Numbers/limits, APIs, tech                         |
+| `docs/business/`                                                | Behavior: entities, rules (`BR-*`), permissions, lifecycle (`UL-*`), notification policy (`NR-*`), glossary | UI layout, endpoints, libraries                    |
+| `docs/features/`                                                | Requirements (`FR-*`), API tables, realtime events, UI routes/states, acceptance criteria (`AC-*`)          | Restated business rules (reference `BR-*` instead) |
+| `docs/adr/`                                                     | One decision each: context, decision, consequences, alternatives                                            | Implementation detail that changes often           |
+| `docs/architecture/`                                            | Structure, data flow, integration, environments                                                             | Product requirements                               |
+| `docs/standards/`                                               | Conventions for code, tests, docs, security (`PRV-*`)                                                       | Feature behavior                                   |
+| `docs/change-requests/`                                         | History of requirement changes (CR records)                                                                 | Authority — the applied docs are authoritative     |
+| `docs/spikes/`                                                  | Time-boxed investigation results                                                                            | Decisions (promote to an ADR)                      |
+| `docs/ROADMAP.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md` | Order, status + active work, history                                                                        | Requirements                                       |
 
 ## 2. Identifiers
 
-| Prefix | Meaning | Defined in |
-|---|---|---|
-| `BR-<AREA>-<NN>` | Business rule | `business/feature-rules.md` |
-| `UL-<NN>` | User lifecycle transition | `business/user-lifecycle.md` |
-| `NR-<NN>` | Notification delivery rule | `business/notifications.md` |
-| `PRV-<NN>` | Privacy rule | `standards/security.md` |
-| `FR-<CODE>-<NN>` | Functional requirement | `features/<spec>.md` |
-| `AC-<CODE>-<NN>` | Acceptance criterion | `features/<spec>.md` |
-| `M<n>-<NN>` | Work package | `ROADMAP.md` |
-| `CR-<NNNN>` | Change request | `change-requests/` |
-| `SPIKE-<NNNN>` | Spike | `spikes/` |
-| `ADR <NNNN>` | Decision record | `adr/` |
+| Prefix           | Meaning                    | Defined in                   |
+| ---------------- | -------------------------- | ---------------------------- |
+| `BR-<AREA>-<NN>` | Business rule              | `business/feature-rules.md`  |
+| `UL-<NN>`        | User lifecycle transition  | `business/user-lifecycle.md` |
+| `NR-<NN>`        | Notification delivery rule | `business/notifications.md`  |
+| `PRV-<NN>`       | Privacy rule               | `standards/security.md`      |
+| `FR-<CODE>-<NN>` | Functional requirement     | `features/<spec>.md`         |
+| `AC-<CODE>-<NN>` | Acceptance criterion       | `features/<spec>.md`         |
+| `M<n>-<NN>`      | Work package               | `ROADMAP.md`                 |
+| `CR-<NNNN>`      | Change request             | `change-requests/`           |
+| `SPIKE-<NNNN>`   | Spike                      | `spikes/`                    |
+| `ADR <NNNN>`     | Decision record            | `adr/`                       |
 
 Rules:
+
 1. An ID is **defined** exactly once: as the first cell of a table row, or in a heading ending with `(ID)`.
 2. IDs are **never renumbered or reused**. New IDs take the next free number in their area; to insert between existing IDs use a letter suffix (`BR-SES-20a`).
 3. To retire an ID, keep the row and replace its text with `~~old text~~ **Deprecated by CR-NNNN** → see BR-…`. Do not delete it.
@@ -51,25 +52,27 @@ Rules:
 
 ## 4. Change Process
 
-| Change kind | Process | Approval |
-|---|---|---|
-| Typo, broken link, formatting, clarifying wording without behavior change | Edit directly, `docs(docs): …` commit | None |
-| New or changed requirement, rule, limit, UI behavior, scope, phase | Change request (`docs/change-requests/README.md`) | User approves the CR before docs are edited |
-| Technology or architecture decision | New ADR (status in PR description) + doc updates | User approves before code depends on it |
-| Implementation reveals a spec gap | Ask the user; record the answer via a CR (small CRs are fine) | User |
-| WP status | `PROJECT_STATE.md` update with evidence | None |
+| Change kind                                                               | Process                                                       | Approval                                    |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| Typo, broken link, formatting, clarifying wording without behavior change | Edit directly, `docs(docs): …` commit                         | None                                        |
+| New or changed requirement, rule, limit, UI behavior, scope, phase        | Change request (`docs/change-requests/README.md`)             | User approves the CR before docs are edited |
+| Technology or architecture decision                                       | New ADR (status in PR description) + doc updates              | User approves before code depends on it     |
+| Implementation reveals a spec gap                                         | Ask the user; record the answer via a CR (small CRs are fine) | User                                        |
+| WP status                                                                 | `PROJECT_STATE.md` update with evidence                       | None                                        |
 
 ### 4.1 Edit order when applying a CR
+
 `product/` → `business/glossary.md` → `business/*` → `features/*` → `adr/` → `architecture/*` → `standards/*` → `ROADMAP.md` → `PROJECT_STATE.md` → `CHANGELOG.md` → `AGENTS.md` (only if agent behavior/commands change) → `DEVELOPER_GUIDELINES.md` (only if the human workflow changes).
 
 ### 4.2 Propagation checklist (run for every behavior change)
+
 - [ ] Glossary terms added/updated; deprecated terms listed in glossary §8.
 - [ ] Domain model entities/fields; database inventory (`architecture/database.md` §3).
 - [ ] Rules and constants (`feature-rules.md`, §13).
 - [ ] Permissions matrix; notification catalog; user lifecycle.
 - [ ] Feature spec: FR, API table, realtime events, UI, ACs; `features/README.md` map.
 - [ ] Realtime catalog (`architecture/realtime.md` §5); jobs table (`architecture/api.md` §7); env vars (`architecture/deployment.md` §4); dependencies (`architecture/overview.md` §8).
-- [ ] Roadmap WPs (new WPs or changed *Done when*); `PROJECT_STATE.md` known issues if implemented code is now outdated.
+- [ ] Roadmap WPs (new WPs or changed _Done when_); `PROJECT_STATE.md` known issues if implemented code is now outdated.
 - [ ] CHANGELOG `[Unreleased]`.
 - [ ] `pnpm docs:check` passes.
 

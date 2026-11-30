@@ -3,12 +3,7 @@
   "name": "Fokuslah! - Focus & Distraction Blocker",
   "version": "0.1.0",
   "description": "Cross-browser deep focus companion by Stuck Queue Valley",
-  "permissions": [
-    "storage",
-    "alarms",
-    "declarativeNetRequest",
-    "tabs"
-  ],
+  "permissions": ["storage", "alarms", "declarativeNetRequest", "tabs"],
   "action": {
     "default_popup": "src/popup/index.html",
     "default_icon": {

@@ -32,11 +32,13 @@ Managed via **Turborepo** + **pnpm**:
 ## ⚡ Quick Start
 
 ### 1. Prerequisites
+
 - Node.js >= 20
 - pnpm >= 9 (`corepack enable pnpm`)
 - Docker & Docker Compose
 
 ### 2. Setup
+
 ```bash
 # Install dependencies
 pnpm install

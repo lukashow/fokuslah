@@ -10,6 +10,7 @@ description: Use when a Fokuslah! phase or milestone is about to be released —
 Input: target version (`v<phase>.0.0` or a patch) and phase.
 
 ## Steps
+
 1. Confirm every WP of the phase is `Done` in `PROJECT_STATE.md` (`ROADMAP.md` phase table). List any that are not and stop if the user did not accept the gap.
 2. AC sweep: for every `AC-*` in the phase's feature specs, find the test (grep the AC id) and run the suites. Produce an AC → test → result table; manual ACs need a recorded checklist run.
 3. Full verification: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e:api`, `pnpm test:e2e:web`, `pnpm test:e2e:extension` (P2+), `pnpm generate` drift check, `pnpm i18n:check`, `pnpm docs:check`, `pnpm build`, Android build/tests (P2+), `pnpm audit --prod`.

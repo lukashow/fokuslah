@@ -4,10 +4,11 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@iconify/react": "^5.2.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.0.1"
   },
@@ -19,6 +20,8 @@
     "@fokuslah/typescript-config": "workspace:*",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "@fokuslah/eslint-config": "workspace:*",
+    "eslint": "^9.20.0"
   }
 }

@@ -6,12 +6,14 @@ description: Use when asked for Fokuslah! project status, progress, a standup su
 # Report and reconcile project status
 
 ## Steps
+
 1. Read `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/change-requests/README.md` (open CRs), `docs/spikes/README.md`.
 2. Evidence: `git log --oneline -50`, `git branch --list`, and `Refs:` trailers (`git log --grep "Refs: M" --format="%h %s %b" -100`) to see which WPs have commits.
-3. For any WP marked `Done`, spot-check evidence: its *Done when* tests exist (grep AC ids in test names). If evidence is missing, report it as a discrepancy (do not silently change status).
+3. For any WP marked `Done`, spot-check evidence: its _Done when_ tests exist (grep AC ids in test names). If evidence is missing, report it as a discrepancy (do not silently change status).
 4. If the user asked to update state: fix discrepancies only with evidence (run the relevant tests), update Active Work, Known Issues, and the Status Log (keep ≤ 20 lines, newest first); commit `docs(docs): reconcile project state`.
 
 ## Report format
+
 ```markdown
 **Phase / milestone:** …
 **Done since <date or last log entry>:** WP list with commit counts

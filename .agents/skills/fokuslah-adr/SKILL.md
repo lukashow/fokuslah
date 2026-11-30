@@ -8,17 +8,23 @@ description: Use when a Fokuslah! technical or architectural decision is needed 
 **Slash:** `/fokuslah-adr <decision>` — The text after the command is the decision that needs an ADR.
 
 ## When an ADR is required
+
 New dependency outside `architecture/overview.md` §8, new infrastructure/service, new cross-cutting pattern, changing or reversing an existing ADR, major version upgrade of a pinned technology (overview §7). Small library choices inside an approved area do not need one.
 
 ## Steps
+
 1. Read existing ADRs (`docs/adr/`) and the affected architecture docs. Never silently contradict an ADR; a change creates a **new** ADR that states which ADR it supersedes.
 2. Research options (web search allowed for current versions/compatibility); prefer the option with the smallest footprint that satisfies the requirement and the fixed stack.
 3. Create `docs/adr/<NNNN>-<kebab-title>.md` (next number) in the existing format:
    ```markdown
    # ADR NNNN: <Title>
+
    ## Context
+
    ## Decision
+
    ## Consequences
+
    ## Alternatives Considered
    ```
    Add "Supersedes ADR XXXX" in Context when applicable; in the old ADR add a final line `> Superseded by ADR NNNN.` (the only allowed edit to an old ADR).

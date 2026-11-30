@@ -49,11 +49,11 @@ The project rules themselves are **not** here — they live in [`AGENTS.md`](../
 
 ## Editing
 
-*Skill:* one directory per skill, `SKILL.md` with `name` (kebab-case, identical to the directory) and `description`, then the procedure as a numbered list. Templates and references go next to `SKILL.md` and are linked relatively.
+_Skill:_ one directory per skill, `SKILL.md` with `name` (kebab-case, identical to the directory) and `description`, then the procedure as a numbered list. Templates and references go next to `SKILL.md` and are linked relatively.
 
-*Agent:* `agents/<name>.md` with `name` and `description`, the role in one sentence, the tool policy as a short list, then the instructions. Antigravity does not read OpenCode's permission blocks, so permissions are stated in prose; the enforcement lives in the runtime's settings.
+_Agent:_ `agents/<name>.md` with `name` and `description`, the role in one sentence, the tool policy as a short list, then the instructions. Antigravity does not read OpenCode's permission blocks, so permissions are stated in prose; the enforcement lives in the runtime's settings.
 
-*Rule:* change `AGENTS.md` first, then mirror only what an agent must know before reading anything else.
+_Rule:_ change `AGENTS.md` first, then mirror only what an agent must know before reading anything else.
 
 Before committing, run `pnpm docs:check` — it validates links, IDs, and vocabulary in this directory as well.
 

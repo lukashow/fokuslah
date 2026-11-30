@@ -35,22 +35,22 @@ When a higher level is silent or two same-level sources conflict, stop and ask.
 
 Mechanically enforced by the OpenCode config and by agent frontmatter where the runtime supports it. Treat them as rules even when your runtime does not enforce them.
 
-| Target | Policy |
-|---|---|
-| `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/*`, `apps/android/app/src/main/res/drawable/ic_tabler_*`, `pnpm-lock.yaml` | Do not edit — change the source and regenerate |
-| `packages/db/src/migrations/*` | Ask before editing (custom migrations only) |
-| `*.env`, `*.env.*`, `fokuslah-data/*` | Do not read or edit (`*.env.example` is editable) |
-| `git push`, `git tag`, `npm publish`, `pnpm publish` | Never |
-| `git reset --hard`, `git clean`, `git rebase`, `git commit --amend`, `git branch -D`, `git checkout --`, `git restore` | Ask first |
-| `docker compose down`, `docker volume rm`, `rm -rf`, `dropdb` | Ask first |
+| Target                                                                                                                                               | Policy                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/*`, `apps/android/app/src/main/res/drawable/ic_tabler_*`, `pnpm-lock.yaml` | Do not edit — change the source and regenerate    |
+| `packages/db/src/migrations/*`                                                                                                                       | Ask before editing (custom migrations only)       |
+| `*.env`, `*.env.*`, `fokuslah-data/*`                                                                                                                | Do not read or edit (`*.env.example` is editable) |
+| `git push`, `git tag`, `npm publish`, `pnpm publish`                                                                                                 | Never                                             |
+| `git reset --hard`, `git clean`, `git rebase`, `git commit --amend`, `git branch -D`, `git checkout --`, `git restore`                               | Ask first                                         |
+| `docker compose down`, `docker volume rm`, `rm -rf`, `dropdb`                                                                                        | Ask first                                         |
 
 ## Where things are
 
-| Path | Contains |
-|---|---|
-| `AGENTS.md` | Full project rules, doc map, commands, workflows |
-| `DEVELOPER_GUIDELINES.md` | Human playbooks for driving agents |
-| `.agents/skills/*/SKILL.md` | Procedures; each is slash-invokable |
-| `.agents/agents/*.md` | Specialized agents (reviewer, docs, docs auditor) |
-| `.agents/MIGRATION.md` | OpenCode → Antigravity mapping and status |
-| `docs/standards/documentation.md` | How docs and IDs are written and changed |
+| Path                              | Contains                                          |
+| --------------------------------- | ------------------------------------------------- |
+| `AGENTS.md`                       | Full project rules, doc map, commands, workflows  |
+| `DEVELOPER_GUIDELINES.md`         | Human playbooks for driving agents                |
+| `.agents/skills/*/SKILL.md`       | Procedures; each is slash-invokable               |
+| `.agents/agents/*.md`             | Specialized agents (reviewer, docs, docs auditor) |
+| `.agents/MIGRATION.md`            | OpenCode → Antigravity mapping and status         |
+| `docs/standards/documentation.md` | How docs and IDs are written and changed          |

@@ -1,11 +1,11 @@
 # SPIKE-NNNN: <Question as a title>
 
-| Field | Value |
-|---|---|
-| Related WP / CR / ADR | … |
-| Time box | e.g. 1 day |
-| Branch | `spike/<slug>` (not merged) |
-| Date | YYYY-MM-DD |
+| Field                 | Value                       |
+| --------------------- | --------------------------- |
+| Related WP / CR / ADR | …                           |
+| Time box              | e.g. 1 day                  |
+| Branch                | `spike/<slug>` (not merged) |
+| Date                  | YYYY-MM-DD                  |
 
 ## 1. Question
 
@@ -18,8 +18,8 @@ Environment (OS, browser/device versions), steps, what was measured and how.
 ## 3. Results
 
 | Scenario | Measurement | Notes |
-|---|---|---|
-| … | … | … |
+| -------- | ----------- | ----- |
+| …        | …           | …     |
 
 ## 4. Conclusion & Recommendation
 

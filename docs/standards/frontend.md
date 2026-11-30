@@ -4,15 +4,15 @@
 
 ## 1. Component Placement
 
-| Kind | Location |
-|---|---|
-| shadcn/ui primitives (Button, Dialog, Input, …) | `packages/ui/src/components/ui/` (added with the shadcn CLI configured for `packages/ui`) |
-| Shared presentational components used by web **and** extension | `packages/ui/src/components/` |
-| App-wide layout pieces (sidebar, header, page shell) | `apps/web/components/layout/` |
-| Generic form building blocks (FormField wrapper, DurationInput, TimezoneSelect) | `apps/web/components/forms/` |
-| Feedback (EmptyState, ErrorState, LoadingSkeleton, Toaster wrapper) | `apps/web/components/feedback/` |
-| Other cross-feature components (Timer display, GoalRing) | `apps/web/components/shared/` |
-| Feature-specific components | `apps/web/features/<key>/components/` |
+| Kind                                                                            | Location                                                                                  |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| shadcn/ui primitives (Button, Dialog, Input, …)                                 | `packages/ui/src/components/ui/` (added with the shadcn CLI configured for `packages/ui`) |
+| Shared presentational components used by web **and** extension                  | `packages/ui/src/components/`                                                             |
+| App-wide layout pieces (sidebar, header, page shell)                            | `apps/web/components/layout/`                                                             |
+| Generic form building blocks (FormField wrapper, DurationInput, TimezoneSelect) | `apps/web/components/forms/`                                                              |
+| Feedback (EmptyState, ErrorState, LoadingSkeleton, Toaster wrapper)             | `apps/web/components/feedback/`                                                           |
+| Other cross-feature components (Timer display, GoalRing)                        | `apps/web/components/shared/`                                                             |
+| Feature-specific components                                                     | `apps/web/features/<key>/components/`                                                     |
 
 Rules: `packages/ui` MUST NOT import from apps, `@fokuslah/sdk`, or `@fokuslah/schemas`. Feature code MUST NOT import from another feature's internals (only its `index.ts`). Do not create a competing component when a shadcn primitive exists — extend via variants (`cva`).
 

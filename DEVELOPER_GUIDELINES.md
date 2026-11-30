@@ -28,6 +28,7 @@ Three rules make this work:
 ## 2. Setup (once)
 
 ### 2.1 Repository
+
 1. The repository currently has **no commits**. Make the initial commit yourself, and use `main` as the trunk:
    ```bash
    git branch -m master main
@@ -38,47 +39,48 @@ Three rules make this work:
 3. Protect `main` on the remote: require PRs and green CI; use **Rebase and merge** or **Create a merge commit**, never **Squash** (squashing destroys the small-commit history the agents produce).
 
 ### 2.2 Tools
+
 - Node 22+, pnpm (version from root `package.json`), Docker, Git; JDK 17 + Android SDK for Android work.
 - **OpenCode** (`.opencode/`) and **Google Antigravity** (`.agents/`). Both load automatically from the repo root (no restart needed after edits). `.agents/` is canonical; `.opencode/` is the legacy mirror kept until the migration is verified — see `.agents/MIGRATION.md`.
 
 ### 2.3 What the agent system consists of
 
-| Path | What it is |
-|---|---|
-| `AGENTS.md` | Rules every agent receives automatically |
-| `DEVELOPER_GUIDELINES.md` | This guide (for humans; agents read it only when maintaining workflows) |
-| `.agents/skills/fokuslah-*/SKILL.md` | Step-by-step procedures; each is slash-invokable (`/fokuslah-*`) |
-| `.agents/agents/` | `fokuslah-docs` (docs-only writer), `fokuslah-reviewer` and `fokuslah-docs-auditor` (read-only) |
-| `.agents/rules/fokuslah.md` | Condensed non-negotiables for runtimes that load a rule directory (`AGENTS.md` stays authoritative) |
-| `.agents/MIGRATION.md` | OpenCode → Antigravity mapping and remaining follow-ups |
-| `.opencode/opencode.jsonc` | OpenCode guardrails: generated files and `.env` not editable, no `git push`/`tag`, destructive commands ask first |
-| `.opencode/commands/fk-*.md` | Legacy OpenCode slash commands (`/fk-start`, `/fk-implement`, …), §3 |
-| `.opencode/skills/`, `.opencode/agents/` | Legacy mirror of `.agents/skills/` and `.agents/agents/` |
-| `docs/standards/documentation.md` | How docs are written and changed (IDs, CR process) |
-| `docs/change-requests/`, `docs/spikes/` | Records of requirement changes and investigations |
-| `docs/PROJECT_STATE.md` | What is built, what is in progress (Active Work), known issues |
-| `tools/lint/check-docs.mjs` (`pnpm docs:check`) | Documentation consistency checker |
+| Path                                            | What it is                                                                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                                     | Rules every agent receives automatically                                                                          |
+| `DEVELOPER_GUIDELINES.md`                       | This guide (for humans; agents read it only when maintaining workflows)                                           |
+| `.agents/skills/fokuslah-*/SKILL.md`            | Step-by-step procedures; each is slash-invokable (`/fokuslah-*`)                                                  |
+| `.agents/agents/`                               | `fokuslah-docs` (docs-only writer), `fokuslah-reviewer` and `fokuslah-docs-auditor` (read-only)                   |
+| `.agents/rules/fokuslah.md`                     | Condensed non-negotiables for runtimes that load a rule directory (`AGENTS.md` stays authoritative)               |
+| `.agents/MIGRATION.md`                          | OpenCode → Antigravity mapping and remaining follow-ups                                                           |
+| `.opencode/opencode.jsonc`                      | OpenCode guardrails: generated files and `.env` not editable, no `git push`/`tag`, destructive commands ask first |
+| `.opencode/commands/fk-*.md`                    | Legacy OpenCode slash commands (`/fk-start`, `/fk-implement`, …), §3                                              |
+| `.opencode/skills/`, `.opencode/agents/`        | Legacy mirror of `.agents/skills/` and `.agents/agents/`                                                          |
+| `docs/standards/documentation.md`               | How docs are written and changed (IDs, CR process)                                                                |
+| `docs/change-requests/`, `docs/spikes/`         | Records of requirement changes and investigations                                                                 |
+| `docs/PROJECT_STATE.md`                         | What is built, what is in progress (Active Work), known issues                                                    |
+| `tools/lint/check-docs.mjs` (`pnpm docs:check`) | Documentation consistency checker                                                                                 |
 
 ---
 
 ## 3. Command Cheat Sheet
 
-| You want to… | Run | Agent | You then… |
-|---|---|---|---|
-| Start any session | `/fk-start [focus]` | build | Confirm the work item it proposes |
-| See a plan before anything changes | `/fk-plan M2-03` | plan (read-only) | Answer open questions, then `/fk-implement` |
-| Implement a roadmap work package | `/fk-implement M2-03` | build | Answer questions; review at the end |
-| Add a brand-new feature or change behavior | `/fk-change <your words>` | fokuslah-docs | Answer questions, approve the CR |
-| Apply an approved requirement change to docs | `/fk-apply CR-0004` | fokuslah-docs | Review the doc diff |
-| Fix a bug | `/fk-fix <description or failing output>` | build | Review the regression test + fix |
-| Get an independent review | `/fk-review [range or WP]` | fokuslah-reviewer (subagent) | Decide on findings |
-| Check docs consistency | `/fk-audit-docs [scope]` | fokuslah-docs-auditor (subagent) | Approve fixes |
-| Record a technical decision | `/fk-adr <decision>` | fokuslah-docs | Approve or reject the ADR |
-| Investigate feasibility | `/fk-spike <question + time box>` | build | Decide on the recommendation |
-| Status / standup | `/fk-status` | build | — |
-| Stop mid-task | `/fk-handoff` | build | — |
-| Continue later / new session | `/fk-resume` | build | — |
-| Prepare a release | `/fk-release v1.0.0` | build | Tag, release, deploy yourself |
+| You want to…                                 | Run                                       | Agent                            | You then…                                   |
+| -------------------------------------------- | ----------------------------------------- | -------------------------------- | ------------------------------------------- |
+| Start any session                            | `/fk-start [focus]`                       | build                            | Confirm the work item it proposes           |
+| See a plan before anything changes           | `/fk-plan M2-03`                          | plan (read-only)                 | Answer open questions, then `/fk-implement` |
+| Implement a roadmap work package             | `/fk-implement M2-03`                     | build                            | Answer questions; review at the end         |
+| Add a brand-new feature or change behavior   | `/fk-change <your words>`                 | fokuslah-docs                    | Answer questions, approve the CR            |
+| Apply an approved requirement change to docs | `/fk-apply CR-0004`                       | fokuslah-docs                    | Review the doc diff                         |
+| Fix a bug                                    | `/fk-fix <description or failing output>` | build                            | Review the regression test + fix            |
+| Get an independent review                    | `/fk-review [range or WP]`                | fokuslah-reviewer (subagent)     | Decide on findings                          |
+| Check docs consistency                       | `/fk-audit-docs [scope]`                  | fokuslah-docs-auditor (subagent) | Approve fixes                               |
+| Record a technical decision                  | `/fk-adr <decision>`                      | fokuslah-docs                    | Approve or reject the ADR                   |
+| Investigate feasibility                      | `/fk-spike <question + time box>`         | build                            | Decide on the recommendation                |
+| Status / standup                             | `/fk-status`                              | build                            | —                                           |
+| Stop mid-task                                | `/fk-handoff`                             | build                            | —                                           |
+| Continue later / new session                 | `/fk-resume`                              | build                            | —                                           |
+| Prepare a release                            | `/fk-release v1.0.0`                      | build                            | Tag, release, deploy yourself               |
 
 Switch the primary agent with Tab in the TUI; commands that set `agent:` switch automatically.
 
@@ -114,6 +116,7 @@ The roadmap already contains every Phase 1–5 feature as WPs with specs and acc
 6. Look yourself (§6), push the branch, open a PR, let CI run, merge (rebase or merge commit).
 
 **Example prompts**
+
 ```text
 /fk-implement M2-03
 /fk-implement M5-04 — only the week view this session; day/month views next session
@@ -132,6 +135,7 @@ Never go straight to code. The flow is **CR → docs → roadmap → implement**
 6. Merge the docs branch, then implement the new WPs with §5.1.
 
 **Example**
+
 ```text
 /fk-change Users should be able to share a read-only summary of their weekly focus stats as an image to Instagram stories. Phase 4. Web first, Android later. No personal data beyond display name.
 ```
@@ -145,6 +149,7 @@ Same as §5.2. Typical triggers: a lecturer's feedback, user testing, a rule tha
 - Pure clarifications that don't change behavior (typos, wording, broken links) need no CR: just ask the `fokuslah-docs` agent directly ("Fix the broken links reported by docs:check").
 
 **Example**
+
 ```text
 /fk-change Change the violation grace period default from 10 s to 15 s and allow up to 90 s. Users found 10 s too strict when reading printed notes.
 ```
@@ -152,6 +157,7 @@ Same as §5.2. Typical triggers: a lecturer's feedback, user testing, a rule tha
 ### 5.4 Answering agent questions and spec gaps
 
 Agents stop and ask when the docs don't answer something material. Good answers:
+
 - Pick one option clearly ("Option B, but cap it at 30").
 - If it's a real product decision, say "record this as a CR". The agent then makes a small CR so the decision isn't lost in chat.
 - If you don't know yet, say "skip that part, implement the rest, and add it to Known Issues".
@@ -183,6 +189,7 @@ Then push, open the PR, wait for CI, and merge without squashing.
 ### 5.7 Technical decisions (ADRs)
 
 Use when someone proposes a new library, service, or pattern, or an agent asks for a dependency that isn't approved.
+
 1. `/fk-adr <decision and constraints>`. The agent researches options and drafts `docs/adr/NNNN-….md`.
 2. Approve or reject. On approval it updates `architecture/overview.md` (decision table, versions, approved dependencies) and any affected docs, plus `AGENTS.md` if agent rules change.
 3. Only then may code use it.
@@ -190,9 +197,11 @@ Use when someone proposes a new library, service, or pattern, or an agent asks f
 ### 5.8 Spikes (unknowns before building)
 
 Use for risky unknowns such as background-tab camera processing, Android OEM battery killers, or AI model accuracy.
+
 ```text
 /fk-spike Can MediaPipe face landmarker keep ≥ 1 fps in a hidden Firefox tab on Linux? Time box: this session.
 ```
+
 Prototype code stays on a `spike/…` branch and is never merged; findings land in `docs/spikes/` (and wherever the roadmap says). Follow-ups become ADRs or CRs that you approve.
 
 ### 5.9 Small chores and refactors
@@ -217,16 +226,17 @@ Prototype code stays on a `spike/…` branch and is never merged; findings land 
 
 Agents already know the rules; your prompt only needs **intent and boundaries**.
 
-| Do | Don't |
-|---|---|
-| Name the work item: "M5-02", "CR-0007", "bug in calendar week view" | "Continue working on the app" |
-| State scope limits: "API only this session" | Pile three WPs into one prompt |
-| Give facts and examples: inputs, expected outputs, screenshots | Describe UI in vague adjectives only |
-| Say what you already decided | Ask the agent to guess product decisions |
-| Ask for a plan first on big items (`/fk-plan`) | Approve a plan you didn't read |
-| Paste exact error output | Paraphrase errors |
+| Do                                                                  | Don't                                    |
+| ------------------------------------------------------------------- | ---------------------------------------- |
+| Name the work item: "M5-02", "CR-0007", "bug in calendar week view" | "Continue working on the app"            |
+| State scope limits: "API only this session"                         | Pile three WPs into one prompt           |
+| Give facts and examples: inputs, expected outputs, screenshots      | Describe UI in vague adjectives only     |
+| Say what you already decided                                        | Ask the agent to guess product decisions |
+| Ask for a plan first on big items (`/fk-plan`)                      | Approve a plan you didn't read           |
+| Paste exact error output                                            | Paraphrase errors                        |
 
 Templates:
+
 ```text
 /fk-implement M4-03 — skip the Firefox-specific capture path for now; note it in Known Issues.
 
@@ -239,18 +249,18 @@ Templates:
 
 ## 7. When Things Go Wrong
 
-| Symptom | Do this |
-|---|---|
-| Agent drifts out of scope or builds a later phase | Stop it: "Stop. Revert uncommitted changes outside <scope> and continue with step N of the plan." Re-scope with `/fk-plan`. |
-| Agent claims tests pass but CI fails | Paste the CI log into `/fk-fix`; ask it to include the exact commands it ran. |
-| Agent wants to hand-edit generated files | It's blocked by the guardrails in `.opencode/opencode.jsonc` / `.agents/rules/fokuslah.md`. Tell it to change the Zod schema / registry and run `pnpm generate` / `pnpm generate:icons`. |
-| Agent keeps asking trivial questions | Point it to AGENTS.md §8.1 ("You may decide this yourself"). If a doc is genuinely unclear, fix the doc via `fokuslah-docs`. |
-| Agent invents behavior not in the docs | Treat it as a spec gap: `/fk-change` to decide it properly; make the agent revert the invented part. |
-| Docs contradict each other | `/fk-audit-docs`, then fix via a CR (behavior) or a direct docs fix (wording). |
-| Session became slow or confused | `/fk-handoff`, then a new session with `/fk-resume`. |
-| Bad commit history on the branch | Ask the agent to fix only its own unpushed commits (`git reset --soft` and re-split). Destructive git commands always ask you first. |
-| Need to undo a merged change | A human runs `git revert <commit>` on a branch and opens a PR; then decide whether a CR or bug fix is needed. |
-| Agent asks to add a dependency | Check `architecture/overview.md` §8; if it isn't there, run `/fk-adr`. Don't approve ad-hoc. |
+| Symptom                                           | Do this                                                                                                                                                                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent drifts out of scope or builds a later phase | Stop it: "Stop. Revert uncommitted changes outside <scope> and continue with step N of the plan." Re-scope with `/fk-plan`.                                                              |
+| Agent claims tests pass but CI fails              | Paste the CI log into `/fk-fix`; ask it to include the exact commands it ran.                                                                                                            |
+| Agent wants to hand-edit generated files          | It's blocked by the guardrails in `.opencode/opencode.jsonc` / `.agents/rules/fokuslah.md`. Tell it to change the Zod schema / registry and run `pnpm generate` / `pnpm generate:icons`. |
+| Agent keeps asking trivial questions              | Point it to AGENTS.md §8.1 ("You may decide this yourself"). If a doc is genuinely unclear, fix the doc via `fokuslah-docs`.                                                             |
+| Agent invents behavior not in the docs            | Treat it as a spec gap: `/fk-change` to decide it properly; make the agent revert the invented part.                                                                                     |
+| Docs contradict each other                        | `/fk-audit-docs`, then fix via a CR (behavior) or a direct docs fix (wording).                                                                                                           |
+| Session became slow or confused                   | `/fk-handoff`, then a new session with `/fk-resume`.                                                                                                                                     |
+| Bad commit history on the branch                  | Ask the agent to fix only its own unpushed commits (`git reset --soft` and re-split). Destructive git commands always ask you first.                                                     |
+| Need to undo a merged change                      | A human runs `git revert <commit>` on a branch and opens a PR; then decide whether a CR or bug fix is needed.                                                                            |
+| Agent asks to add a dependency                    | Check `architecture/overview.md` §8; if it isn't there, run `/fk-adr`. Don't approve ad-hoc.                                                                                             |
 
 ---
 
@@ -258,14 +268,14 @@ Templates:
 
 The rules, skills, and docs must stay in sync. When you change how the team works:
 
-| Change | Update |
-|---|---|
-| A rule every agent must follow | `AGENTS.md` (keep it short; link to standards for detail) |
-| A procedure for one kind of task | `.agents/skills/fokuslah-<task>/SKILL.md` (canonical; mirror it in `.opencode/skills/` while both runtimes are kept) |
-| A new entry point for humans | `.agents/skills/fokuslah-<name>/SKILL.md` + §3 of this file (legacy: `.opencode/commands/fk-<name>.md`) |
-| A permission/guardrail | The runtime's settings plus `.agents/rules/fokuslah.md`; OpenCode also reads `.opencode/opencode.jsonc` (or agent frontmatter) |
-| How docs are written or changed | `docs/standards/documentation.md` |
-| Human workflow | This file |
+| Change                           | Update                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A rule every agent must follow   | `AGENTS.md` (keep it short; link to standards for detail)                                                                      |
+| A procedure for one kind of task | `.agents/skills/fokuslah-<task>/SKILL.md` (canonical; mirror it in `.opencode/skills/` while both runtimes are kept)           |
+| A new entry point for humans     | `.agents/skills/fokuslah-<name>/SKILL.md` + §3 of this file (legacy: `.opencode/commands/fk-<name>.md`)                        |
+| A permission/guardrail           | The runtime's settings plus `.agents/rules/fokuslah.md`; OpenCode also reads `.opencode/opencode.jsonc` (or agent frontmatter) |
+| How docs are written or changed  | `docs/standards/documentation.md`                                                                                              |
+| Human workflow                   | This file                                                                                                                      |
 
 Use the `fokuslah-docs` agent for these edits ("Update the commit skill to also run …"); it is allowed to edit `AGENTS.md`, this file, `.agents/`, and `.opencode/`, but not application code. Afterwards run `/fokuslah-audit-docs` (`pnpm docs:check` also checks links inside `.agents/` and `.opencode/`).
 
@@ -275,14 +285,14 @@ All runtimes reload config, skills, agents, and the root `AGENTS.md` automatical
 
 ## 9. Responsibilities at a Glance
 
-| Activity | Human | Agent |
-|---|---|---|
-| Product scope, priorities, phases | **Decides** | Proposes, analyzes impact |
-| Change requests / ADRs | **Approves** | Drafts, applies |
-| Work package selection | **Assigns** (or accepts the default next WP) | Proposes next WP |
-| Implementation, tests, small commits | Reviews | **Does** |
-| Running checks | Spot-checks, CI | **Runs and reports truthfully** |
-| Code review | Final review, merge | Reviewer subagent first pass |
-| `PROJECT_STATE` / `CHANGELOG` | Reviews | **Updates** |
-| Push, PR, merge, tag, deploy, feature flags | **Does** | Never |
-| Secrets, production, billing, accounts | **Owns** | Never touches |
+| Activity                                    | Human                                        | Agent                           |
+| ------------------------------------------- | -------------------------------------------- | ------------------------------- |
+| Product scope, priorities, phases           | **Decides**                                  | Proposes, analyzes impact       |
+| Change requests / ADRs                      | **Approves**                                 | Drafts, applies                 |
+| Work package selection                      | **Assigns** (or accepts the default next WP) | Proposes next WP                |
+| Implementation, tests, small commits        | Reviews                                      | **Does**                        |
+| Running checks                              | Spot-checks, CI                              | **Runs and reports truthfully** |
+| Code review                                 | Final review, merge                          | Reviewer subagent first pass    |
+| `PROJECT_STATE` / `CHANGELOG`               | Reviews                                      | **Updates**                     |
+| Push, PR, merge, tag, deploy, feature flags | **Does**                                     | Never                           |
+| Secrets, production, billing, accounts      | **Owns**                                     | Never touches                   |

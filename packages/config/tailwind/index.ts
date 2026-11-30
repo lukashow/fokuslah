@@ -16,10 +16,10 @@ export const baseTailwindConfig: Partial<Config> = {
           50: '#eff6ff',
           500: '#3b82f6',
           900: '#1e3a8a',
-        }
-      }
-    }
+        },
+      },
+    },
   },
-  plugins: []
+  plugins: [],
 };
 export default baseTailwindConfig;

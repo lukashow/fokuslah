@@ -21,17 +21,22 @@
     "generate:openapi": "tsx scripts/generate-openapi.ts",
     "generate:sdk": "tsx scripts/generate-sdk.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
-    "docs:check": "node tools/lint/check-docs.mjs"
+    "docs:check": "node tools/lint/check-docs.mjs",
+    "typecheck": "turbo run typecheck"
   },
+  "prettier": "@fokuslah/prettier-config",
   "devDependencies": {
+    "@fokuslah/eslint-config": "workspace:*",
+    "@fokuslah/prettier-config": "workspace:*",
     "@turbo/gen": "^2.4.0",
+    "eslint": "^9.20.0",
     "prettier": "^3.5.0",
     "turbo": "^2.4.0",
     "typescript": "^5.7.3",
     "tsx": "^4.19.2"
   },
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=9.0.0"
+    "node": ">=22 <23",
+    "pnpm": ">=11"
   }
 }

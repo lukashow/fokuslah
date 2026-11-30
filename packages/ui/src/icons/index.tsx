@@ -1,14 +1,23 @@
-import { Icon } from '@iconify/react';
-import React from 'react';
+import * as React from 'react';
 
-export function FocusIcon({ className }: { className?: string }) {
-  return <Icon icon="tabler:target-arrow" className={className} />;
+export interface IconProps extends React.HTMLAttributes<HTMLSpanElement> {
+  name: string;
+  label?: string;
 }
 
-export function TimerIcon({ className }: { className?: string }) {
-  return <Icon icon="tabler:clock-hour-4" className={className} />;
-}
-
-export function TeamIcon({ className }: { className?: string }) {
-  return <Icon icon="tabler:users-group" className={className} />;
+/**
+ * Temporary icon placeholder installed with the toolchain baseline.
+ * M0-02 replaces it with the Tabler registry and the real <Icon> (ADR 0019).
+ */
+export function Icon({ name, label, className, ...props }: IconProps) {
+  return (
+    <span
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      data-icon={name}
+      className={className}
+      {...props}
+    />
+  );
 }

@@ -4,26 +4,30 @@
 **Depends on:** <WPs, all Done? yes/no>
 
 ## In scope
-| Type | IDs / items |
-|---|---|
-| Acceptance criteria | AC-… |
-| Business rules | BR-… |
-| Functional requirements | FR-… |
-| Endpoints | `METHOD /path` … |
-| Tables / migrations | … |
-| Realtime events | … |
-| UI routes / components | … |
-| Error codes (new) | … |
-| Constants (new) | … |
-| i18n namespaces | … |
+
+| Type                    | IDs / items      |
+| ----------------------- | ---------------- |
+| Acceptance criteria     | AC-…             |
+| Business rules          | BR-…             |
+| Functional requirements | FR-…             |
+| Endpoints               | `METHOD /path` … |
+| Tables / migrations     | …                |
+| Realtime events         | …                |
+| UI routes / components  | …                |
+| Error codes (new)       | …                |
+| Constants (new)         | …                |
+| i18n namespaces         | …                |
 
 ## Out of scope (explicitly)
+
 - …
 
 ## Open questions
+
 - none | …
 
 ## Commit plan
+
 ```text
 1. feat(shared): …
 2. feat(schemas): …
@@ -40,6 +44,7 @@
 ```
 
 ## AC → test mapping (fill during verification)
-| AC | Test (file › name) | Result |
-|---|---|---|
-| AC-… | `apps/api/tests/….e2e.ts › AC-… …` | pass |
+
+| AC   | Test (file › name)                 | Result |
+| ---- | ---------------------------------- | ------ |
+| AC-… | `apps/api/tests/….e2e.ts › AC-… …` | pass   |

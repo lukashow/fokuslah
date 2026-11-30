@@ -1,8 +1,8 @@
 # Feature: Social Productivity — Study Rooms, Leaderboards, Achievements
 
-| Phase | Domain keys | Depends on | Rules |
-|---|---|---|---|
-| P4 | `rooms`, `leaderboards`, `achievements` | focus-sessions, analytics, notifications, users (public profile prefs) | BR-SOC-*, [permissions.md §5](../business/permissions.md#5-room-roles-phase-4), [ADR 0015](../adr/0015-livekit-study-rooms.md) |
+| Phase | Domain keys                             | Depends on                                                             | Rules                                                                                                                          |
+| ----- | --------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| P4    | `rooms`, `leaderboards`, `achievements` | focus-sessions, analytics, notifications, users (public profile prefs) | BR-SOC-*, [permissions.md §5](../business/permissions.md#5-room-roles-phase-4), [ADR 0015](../adr/0015-livekit-study-rooms.md) |
 
 ## 1. Purpose
 
@@ -24,19 +24,19 @@ Add social accountability: study together in virtual rooms with optional video, 
 
 ## 4. Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| FR-SOC-01 | Rooms per BR-SOC-08/09; max participants 2–16; creating a room while in another room → `409 ROOM_ALREADY_JOINED`. |
-| FR-SOC-02 | LiveKit token: `POST /rooms/:id/livekit-token` returns a JWT (TTL 1 h) with identity = user id, name = public display name, grants: `roomJoin`, `canPublish` (camera/mic), `canSubscribe`, no `roomAdmin`, `canPublishData = false`. LiveKit room name = room id. |
-| FR-SOC-03 | Joining a room requires `publicDisplayName` set (prompt to set it); room participation does not require leaderboard opt-in. |
-| FR-SOC-04 | Room timer state lives on `StudyRoom.timerState`; host commands: `POST /rooms/:id/timer/{start,pause,resume,skip-break,stop}`; emitted as `room:timer`. Followers' clients translate each into their own session command; joining mid-phase while following starts the user's session aligned to the room phase's remaining time (first phase shortened). |
-| FR-SOC-05 | Participant status shared via `room:participant-status` events derived from each participant's `session:updated` (phase, runState, remaining) and, only if `shareFocusStatusInRooms`, `distracted: boolean`. |
-| FR-SOC-06 | Leaderboards per BR-SOC-01…04 computed by the `leaderboards` repeatable job into `leaderboard_entries`; read endpoints only read snapshots. |
-| FR-SOC-07 | Achievements catalog seeded from `packages/shared/src/constants/achievements.ts` (keys, category, threshold, icon, i18n keys) into the `achievements` table; admins may deactivate (admin.md). Evaluation per BR-SOC-07 via `AchievementEvaluator` with one pure rule function per category. |
+| ID        | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-SOC-01 | Rooms per BR-SOC-08/09; max participants 2–16; creating a room while in another room → `409 ROOM_ALREADY_JOINED`.                                                                                                                                                                                                                                                                                                                                                                                               |
+| FR-SOC-02 | LiveKit token: `POST /rooms/:id/livekit-token` returns a JWT (TTL 1 h) with identity = user id, name = public display name, grants: `roomJoin`, `canPublish` (camera/mic), `canSubscribe`, no `roomAdmin`, `canPublishData = false`. LiveKit room name = room id.                                                                                                                                                                                                                                               |
+| FR-SOC-03 | Joining a room requires `publicDisplayName` set (prompt to set it); room participation does not require leaderboard opt-in.                                                                                                                                                                                                                                                                                                                                                                                     |
+| FR-SOC-04 | Room timer state lives on `StudyRoom.timerState`; host commands: `POST /rooms/:id/timer/{start,pause,resume,skip-break,stop}`; emitted as `room:timer`. Followers' clients translate each into their own session command; joining mid-phase while following starts the user's session aligned to the room phase's remaining time (first phase shortened).                                                                                                                                                       |
+| FR-SOC-05 | Participant status shared via `room:participant-status` events derived from each participant's `session:updated` (phase, runState, remaining) and, only if `shareFocusStatusInRooms`, `distracted: boolean`.                                                                                                                                                                                                                                                                                                    |
+| FR-SOC-06 | Leaderboards per BR-SOC-01…04 computed by the `leaderboards` repeatable job into `leaderboard_entries`; read endpoints only read snapshots.                                                                                                                                                                                                                                                                                                                                                                     |
+| FR-SOC-07 | Achievements catalog seeded from `packages/shared/src/constants/achievements.ts` (keys, category, threshold, icon, i18n keys) into the `achievements` table; admins may deactivate (admin.md). Evaluation per BR-SOC-07 via `AchievementEvaluator` with one pure rule function per category.                                                                                                                                                                                                                    |
 | FR-SOC-08 | Initial catalog: `FIRST_SESSION` (1 completed), `SESSIONS_10/50/100/500`, `FOCUS_HOURS_10/50/100/500` (productive hours), `STREAK_3/7/30/100`, `PERFECT_SESSION` (≥ 25 min focus, monitored, productivity ≥ 95%), `NO_DISTRACTION_50` (50 consecutive monitored minutes without violation), `EARLY_BIRD` (completed session starting before 07:00 local), `NIGHT_OWL` (after 22:00), `GOAL_DAILY_7` (daily goal 7 days in a row), `GOAL_WEEKLY_4`, `ROOM_FIRST` (first completed session in a room), `ROOM_10`. |
-| FR-SOC-09 | Personal records computed on read from stored metrics: longest session productive time, best productivity % (≥ 25 min), longest violation-free focus stretch, best day productive time, longest streak. |
-| FR-SOC-10 | Streak per BR-SOC-05/06, stored in `FocusStreak`; `STREAK_AT_RISK` notification job at 20:00 local. |
-| FR-SOC-11 | Rate limits: room creation 10/hour/user; join 30/hour/user; LiveKit token 60/hour/user. |
+| FR-SOC-09 | Personal records computed on read from stored metrics: longest session productive time, best productivity % (≥ 25 min), longest violation-free focus stretch, best day productive time, longest streak.                                                                                                                                                                                                                                                                                                         |
+| FR-SOC-10 | Streak per BR-SOC-05/06, stored in `FocusStreak`; `STREAK_AT_RISK` notification job at 20:00 local.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| FR-SOC-11 | Rate limits: room creation 10/hour/user; join 30/hour/user; LiveKit token 60/hour/user.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## 5. Data
 
@@ -44,26 +44,26 @@ Add social accountability: study together in virtual rooms with optional video, 
 
 ## 6. API
 
-| Method & path | Request | Response | Errors |
-|---|---|---|---|
-| `GET /rooms` | `page`, `limit` | `Paginated<RoomSummary>` (public, open) | — |
-| `POST /rooms` | `CreateRoomSchema` | `201 RoomDetail` (+ `inviteCode` once if private) | `ROOM_ALREADY_JOINED`, `USER_PUBLIC_NAME_REQUIRED` |
-| `GET /rooms/current` | — | `{ room: RoomDetail \| null }` | — |
-| `GET /rooms/:id` | — | `RoomDetail` | `ROOM_NOT_FOUND` |
-| `PATCH /rooms/:id` | `UpdateRoomSchema` | `RoomDetail` | `ROOM_NOT_FOUND`, `ROOM_FORBIDDEN` |
-| `POST /rooms/:id/join` | `{ inviteCode? }` | `RoomDetail` | `ROOM_FULL`, `ROOM_CLOSED`, `ROOM_INVITE_INVALID`, `ROOM_ALREADY_JOINED` |
-| `POST /rooms/join-by-code` | `{ inviteCode }` | `RoomDetail` | 〃 |
-| `POST /rooms/:id/leave` | — | `204` | — |
-| `POST /rooms/:id/invite-code` | — | `{ inviteCode }` | `ROOM_FORBIDDEN` |
-| `DELETE /rooms/:id/participants/:userId` | — | `204` | `ROOM_FORBIDDEN` |
-| `POST /rooms/:id/close` | — | `204` | `ROOM_FORBIDDEN` |
-| `POST /rooms/:id/timer/:action` | timer config for `start` | `RoomTimerState` | `ROOM_FORBIDDEN`, `ROOM_TIMER_INVALID_TRANSITION` |
-| `PATCH /rooms/:id/me` | `{ followsRoomTimer }` | `RoomParticipant` | — |
-| `POST /rooms/:id/livekit-token` | — | `{ token, url }` | `ROOM_NOT_FOUND` |
-| `GET /leaderboards` | `metric`, `period`, `scope`, `roomId?` | `{ entries: LeaderboardEntry[], me: LeaderboardEntry \| null, computedAt }` | `LEADERBOARD_NOT_ELIGIBLE` (for `me` only → null) |
-| `GET /achievements` | — | `{ catalog: AchievementWithStatus[] }` | — |
-| `GET /users/me/records` | — | `PersonalRecordsSchema` | — |
-| `GET /users/me/streak` | — | `FocusStreak` | — |
+| Method & path                            | Request                                | Response                                                                    | Errors                                                                   |
+| ---------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /rooms`                             | `page`, `limit`                        | `Paginated<RoomSummary>` (public, open)                                     | —                                                                        |
+| `POST /rooms`                            | `CreateRoomSchema`                     | `201 RoomDetail` (+ `inviteCode` once if private)                           | `ROOM_ALREADY_JOINED`, `USER_PUBLIC_NAME_REQUIRED`                       |
+| `GET /rooms/current`                     | —                                      | `{ room: RoomDetail \| null }`                                              | —                                                                        |
+| `GET /rooms/:id`                         | —                                      | `RoomDetail`                                                                | `ROOM_NOT_FOUND`                                                         |
+| `PATCH /rooms/:id`                       | `UpdateRoomSchema`                     | `RoomDetail`                                                                | `ROOM_NOT_FOUND`, `ROOM_FORBIDDEN`                                       |
+| `POST /rooms/:id/join`                   | `{ inviteCode? }`                      | `RoomDetail`                                                                | `ROOM_FULL`, `ROOM_CLOSED`, `ROOM_INVITE_INVALID`, `ROOM_ALREADY_JOINED` |
+| `POST /rooms/join-by-code`               | `{ inviteCode }`                       | `RoomDetail`                                                                | 〃                                                                       |
+| `POST /rooms/:id/leave`                  | —                                      | `204`                                                                       | —                                                                        |
+| `POST /rooms/:id/invite-code`            | —                                      | `{ inviteCode }`                                                            | `ROOM_FORBIDDEN`                                                         |
+| `DELETE /rooms/:id/participants/:userId` | —                                      | `204`                                                                       | `ROOM_FORBIDDEN`                                                         |
+| `POST /rooms/:id/close`                  | —                                      | `204`                                                                       | `ROOM_FORBIDDEN`                                                         |
+| `POST /rooms/:id/timer/:action`          | timer config for `start`               | `RoomTimerState`                                                            | `ROOM_FORBIDDEN`, `ROOM_TIMER_INVALID_TRANSITION`                        |
+| `PATCH /rooms/:id/me`                    | `{ followsRoomTimer }`                 | `RoomParticipant`                                                           | —                                                                        |
+| `POST /rooms/:id/livekit-token`          | —                                      | `{ token, url }`                                                            | `ROOM_NOT_FOUND`                                                         |
+| `GET /leaderboards`                      | `metric`, `period`, `scope`, `roomId?` | `{ entries: LeaderboardEntry[], me: LeaderboardEntry \| null, computedAt }` | `LEADERBOARD_NOT_ELIGIBLE` (for `me` only → null)                        |
+| `GET /achievements`                      | —                                      | `{ catalog: AchievementWithStatus[] }`                                      | —                                                                        |
+| `GET /users/me/records`                  | —                                      | `PersonalRecordsSchema`                                                     | —                                                                        |
+| `GET /users/me/streak`                   | —                                      | `FocusStreak`                                                               | —                                                                        |
 
 ## 7. Realtime Events
 
@@ -79,18 +79,18 @@ Android P5: rooms (LiveKit Android SDK), leaderboards, achievements.
 
 ## 10. Acceptance Criteria
 
-| ID | Criterion |
-|---|---|
-| AC-SOC-01 | A user cannot be in two rooms; joining a second returns 409. |
-| AC-SOC-02 | Private room join with wrong code → 404/`ROOM_INVITE_INVALID`; after regeneration the old code fails. |
+| ID        | Criterion                                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------------------------- |
+| AC-SOC-01 | A user cannot be in two rooms; joining a second returns 409.                                                     |
+| AC-SOC-02 | Private room join with wrong code → 404/`ROOM_INVITE_INVALID`; after regeneration the old code fails.            |
 | AC-SOC-03 | Host leaves → longest-present participant becomes host; last participant leaves → room closes after 5 min (job). |
-| AC-SOC-04 | Followers receive `room:timer` and their sessions pause within 2 s of the host pausing. |
-| AC-SOC-05 | Leaderboard excludes non-opted-in users and unmonitored sessions; ties share rank. |
-| AC-SOC-06 | `PRODUCTIVITY_RATE` omits users with < 60 monitored focus minutes in the period. |
-| AC-SOC-07 | Streak: counted days Mon–Sun (7) grants one freeze; missing Monday consumes it and the streak continues. |
-| AC-SOC-08 | Completing the first session unlocks `FIRST_SESSION` exactly once. |
-| AC-SOC-09 | LiveKit token grants match FR-SOC-02 (decoded in test). |
-| AC-SOC-10 | A participant with `shareFocusStatusInRooms = false` never exposes `distracted` in room events. |
+| AC-SOC-04 | Followers receive `room:timer` and their sessions pause within 2 s of the host pausing.                          |
+| AC-SOC-05 | Leaderboard excludes non-opted-in users and unmonitored sessions; ties share rank.                               |
+| AC-SOC-06 | `PRODUCTIVITY_RATE` omits users with < 60 monitored focus minutes in the period.                                 |
+| AC-SOC-07 | Streak: counted days Mon–Sun (7) grants one freeze; missing Monday consumes it and the streak continues.         |
+| AC-SOC-08 | Completing the first session unlocks `FIRST_SESSION` exactly once.                                               |
+| AC-SOC-09 | LiveKit token grants match FR-SOC-02 (decoded in test).                                                          |
+| AC-SOC-10 | A participant with `shareFocusStatusInRooms = false` never exposes `distracted` in room events.                  |
 
 ## 11. Test Requirements
 

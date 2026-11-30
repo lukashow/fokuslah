@@ -2,29 +2,14 @@
   "extends": "@fokuslah/typescript-config/nestjs.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "baseUrl": "./",
     "paths": {
-      "@common/*": [
-        "src/common/*"
-      ],
-      "@config/*": [
-        "src/config/*"
-      ],
-      "@modules/*": [
-        "src/modules/*"
-      ]
+      "@common/*": ["src/common/*"],
+      "@config/*": ["src/config/*"],
+      "@modules/*": ["src/modules/*"]
     }
   },
-  "include": [
-    "src/**/*",
-    "common/**/*",
-    "config/**/*",
-    "modules/**/*",
-    "main.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src/**/*", "common/**/*", "config/**/*", "modules/**/*", "main.ts"],
+  "exclude": ["node_modules", "dist"]
 }

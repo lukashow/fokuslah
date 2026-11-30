@@ -1,8 +1,8 @@
 # Feature: Attention & Physical Activity Monitoring
 
-| Phase | Domain keys | Depends on | Rules |
-|---|---|---|---|
-| P1 | `attention-monitoring` | focus-sessions, users (consents), devices (pairing codes) | BR-MON-*, BR-DATA-01, [architecture/monitoring.md](../architecture/monitoring.md), [ADR 0010](../adr/0010-on-device-attention-monitoring.md) |
+| Phase | Domain keys            | Depends on                                                | Rules                                                                                                                                        |
+| ----- | ---------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1    | `attention-monitoring` | focus-sessions, users (consents), devices (pairing codes) | BR-MON-*, BR-DATA-01, [architecture/monitoring.md](../architecture/monitoring.md), [ADR 0010](../adr/0010-on-device-attention-monitoring.md) |
 
 ## 1. Purpose
 
@@ -29,19 +29,19 @@ Estimate whether the user is engaged in their intended work using on-device comp
 
 ## 4. Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| FR-ATT-01 | All inference runs in the browser via MediaPipe Tasks Vision (Face Landmarker with blendshapes/iris, Hand Landmarker, Object Detector for `cell phone`). Model files are self-hosted under `apps/web/public/models/` (no third-party CDN at runtime). |
-| FR-ATT-02 | No video frame, image, landmark stream, or embedding is sent to the server. Only `DistractionEvent`s and calibration numbers are persisted. |
+| ID        | Requirement                                                                                                                                                                                                                                                                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-ATT-01 | All inference runs in the browser via MediaPipe Tasks Vision (Face Landmarker with blendshapes/iris, Hand Landmarker, Object Detector for `cell phone`). Model files are self-hosted under `apps/web/public/models/` (no third-party CDN at runtime).                                                                                                          |
+| FR-ATT-02 | No video frame, image, landmark stream, or embedding is sent to the server. Only `DistractionEvent`s and calibration numbers are persisted.                                                                                                                                                                                                                    |
 | FR-ATT-03 | Processing rate: target 10 fps when the tab is visible; the engine MUST continue at ≥ 1 fps when the tab is hidden (see architecture/monitoring.md for the required technique). If effective rate drops below 1 fps for > 10 s, show "Monitoring paused – keep Fokuslah! visible or use mini window" and do not raise camera-based violations during that gap. |
-| FR-ATT-04 | Condition detection and the violation state machine follow BR-MON-02…13 and are implemented as pure TypeScript (`apps/web/features/attention-monitoring/engine/`) independent of MediaPipe, fed by a `SignalFrame` stream. |
-| FR-ATT-05 | Violations are posted via the session distraction endpoint immediately on confirmation (open) and on end (closed); failures are queued in memory and retried with backoff; the queue is flushed on session end. |
-| FR-ATT-06 | Auto-pause/resume commands are sent per BR-MON-05/06 only if `autoPauseOnViolation`. |
-| FR-ATT-07 | Calibration profiles: max 10 per user; exactly zero or one `isDefault`; deleting the default leaves none default. `algorithmVersion` = `MONITORING_ENGINE_VERSION` constant (shared). |
-| FR-ATT-08 | A "Mini window" button opens a Document Picture-in-Picture window (Chromium) showing timer + status so monitoring continues while the user works in other windows; Firefox shows guidance to keep the window visible. |
-| FR-ATT-09 | Phone companion signals (`companion:signal`) carry `{ sessionId, at, handState: IDLE|WORKING|PHONE|NO_HANDS, phoneDetected: boolean, fps }` at most 2 messages/second; the host treats them as the HAND source when `handSource = PHONE_CAMERA`. Companion disconnect for > 15 s shows a warning and suspends HAND conditions. |
-| FR-ATT-10 | All thresholds come from `packages/shared/src/constants/limits.ts` and the session's `monitoringConfig`; nothing is hard-coded in the engine. |
-| FR-ATT-11 | A developer debug panel (`?debug=monitoring`, only when `NEXT_PUBLIC_ENABLE_DEBUG=true`) shows live signals, fps and condition timers. Never shows in production builds. |
+| FR-ATT-04 | Condition detection and the violation state machine follow BR-MON-02…13 and are implemented as pure TypeScript (`apps/web/features/attention-monitoring/engine/`) independent of MediaPipe, fed by a `SignalFrame` stream.                                                                                                                                     |
+| FR-ATT-05 | Violations are posted via the session distraction endpoint immediately on confirmation (open) and on end (closed); failures are queued in memory and retried with backoff; the queue is flushed on session end.                                                                                                                                                |
+| FR-ATT-06 | Auto-pause/resume commands are sent per BR-MON-05/06 only if `autoPauseOnViolation`.                                                                                                                                                                                                                                                                           |
+| FR-ATT-07 | Calibration profiles: max 10 per user; exactly zero or one `isDefault`; deleting the default leaves none default. `algorithmVersion` = `MONITORING_ENGINE_VERSION` constant (shared).                                                                                                                                                                          |
+| FR-ATT-08 | A "Mini window" button opens a Document Picture-in-Picture window (Chromium) showing timer + status so monitoring continues while the user works in other windows; Firefox shows guidance to keep the window visible.                                                                                                                                          |
+| FR-ATT-09 | Phone companion signals (`companion:signal`) carry `{ sessionId, at, handState: IDLE                                                                                                                                                                                                                                                                           | WORKING | PHONE | NO_HANDS, phoneDetected: boolean, fps }`at most 2 messages/second; the host treats them as the HAND source when`handSource = PHONE_CAMERA`. Companion disconnect for > 15 s shows a warning and suspends HAND conditions. |
+| FR-ATT-10 | All thresholds come from `packages/shared/src/constants/limits.ts` and the session's `monitoringConfig`; nothing is hard-coded in the engine.                                                                                                                                                                                                                  |
+| FR-ATT-11 | A developer debug panel (`?debug=monitoring`, only when `NEXT_PUBLIC_ENABLE_DEBUG=true`) shows live signals, fps and condition timers. Never shows in production builds.                                                                                                                                                                                       |
 
 ## 5. Data
 
@@ -49,21 +49,21 @@ Estimate whether the user is engaged in their intended work using on-device comp
 
 ## 6. API
 
-| Method & path | Auth | Request | Response | Errors |
-|---|---|---|---|---|
-| `GET /calibration-profiles` | User | — | `CalibrationProfile[]` | — |
-| `POST /calibration-profiles` | User | `CreateCalibrationProfileSchema` | `201 CalibrationProfile` | `CALIBRATION_PROFILE_LIMIT`, `CALIBRATION_PROFILE_NAME_TAKEN` |
-| `PATCH /calibration-profiles/:id` | User | `UpdateCalibrationProfileSchema` (name, isDefault, component data, `lastValidatedAt`) | `CalibrationProfile` | `CALIBRATION_PROFILE_NOT_FOUND` |
-| `DELETE /calibration-profiles/:id` | User | — | `204` | `CALIBRATION_PROFILE_NOT_FOUND` |
-| `POST /focus-sessions/:id/distractions` | User (host) | see focus-sessions | — | — |
-| Pairing endpoints | — | see [device-pairing.md](./device-pairing.md) | — | — |
+| Method & path                           | Auth        | Request                                                                               | Response                 | Errors                                                        |
+| --------------------------------------- | ----------- | ------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------- |
+| `GET /calibration-profiles`             | User        | —                                                                                     | `CalibrationProfile[]`   | —                                                             |
+| `POST /calibration-profiles`            | User        | `CreateCalibrationProfileSchema`                                                      | `201 CalibrationProfile` | `CALIBRATION_PROFILE_LIMIT`, `CALIBRATION_PROFILE_NAME_TAKEN` |
+| `PATCH /calibration-profiles/:id`       | User        | `UpdateCalibrationProfileSchema` (name, isDefault, component data, `lastValidatedAt`) | `CalibrationProfile`     | `CALIBRATION_PROFILE_NOT_FOUND`                               |
+| `DELETE /calibration-profiles/:id`      | User        | —                                                                                     | `204`                    | `CALIBRATION_PROFILE_NOT_FOUND`                               |
+| `POST /focus-sessions/:id/distractions` | User (host) | see focus-sessions                                                                    | —                        | —                                                             |
+| Pairing endpoints                       | —           | see [device-pairing.md](./device-pairing.md)                                          | —                        | —                                                             |
 
 ## 7. Realtime Events
 
-| Event | Direction | Payload |
-|---|---|---|
-| `companion:signal` | Companion → S → host (`session:{id}` room) | `CompanionSignalSchema` |
-| `companion:status` | S → host | `{ sessionId, connected: boolean }` |
+| Event              | Direction                                  | Payload                             |
+| ------------------ | ------------------------------------------ | ----------------------------------- |
+| `companion:signal` | Companion → S → host (`session:{id}` room) | `CompanionSignalSchema`             |
+| `companion:status` | S → host                                   | `{ sessionId, connected: boolean }` |
 
 ## 8. UI
 
@@ -80,17 +80,17 @@ Alert overlay: accessible (focus trapped, `role="alertdialog"`), respects reduce
 
 ## 10. Acceptance Criteria
 
-| ID | Criterion |
-|---|---|
+| ID        | Criterion                                                                                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AC-ATT-01 | With a synthetic signal stream (engine unit test), a face absence of 8 s with grace 10 s produces no violation; 12 s produces one violation with `startedAt` at onset. |
-| AC-ATT-02 | Face absence suppresses head/gaze violations for the same interval (BR-MON-03). |
-| AC-ATT-03 | HAND_IDLE is not raised while gaze is in range (BR-MON-11). |
-| AC-ATT-04 | Network inspection during a monitored session shows no request or socket payload containing image data from the camera. |
-| AC-ATT-05 | Starting a session with a profile whose `algorithmVersion` is outdated returns 422 `CALIBRATION_REQUIRED`. |
-| AC-ATT-06 | With auto-pause on, a confirmed violation pauses the timer; recovering resumes it; focus/violation metrics match BR-PRD. |
-| AC-ATT-07 | Phone companion: claiming a code twice fails the second time; after session end the companion token is rejected. |
-| AC-ATT-08 | Revoking camera permission mid-session shows the lost state and produces no camera violations. |
-| AC-ATT-09 | Pressing "I'm back" ends the violation with `ACKNOWLEDGED` and resumes the timer if no other violation is open. |
+| AC-ATT-02 | Face absence suppresses head/gaze violations for the same interval (BR-MON-03).                                                                                        |
+| AC-ATT-03 | HAND_IDLE is not raised while gaze is in range (BR-MON-11).                                                                                                            |
+| AC-ATT-04 | Network inspection during a monitored session shows no request or socket payload containing image data from the camera.                                                |
+| AC-ATT-05 | Starting a session with a profile whose `algorithmVersion` is outdated returns 422 `CALIBRATION_REQUIRED`.                                                             |
+| AC-ATT-06 | With auto-pause on, a confirmed violation pauses the timer; recovering resumes it; focus/violation metrics match BR-PRD.                                               |
+| AC-ATT-07 | Phone companion: claiming a code twice fails the second time; after session end the companion token is rejected.                                                       |
+| AC-ATT-08 | Revoking camera permission mid-session shows the lost state and produces no camera violations.                                                                         |
+| AC-ATT-09 | Pressing "I'm back" ends the violation with `ACKNOWLEDGED` and resumes the timer if no other violation is open.                                                        |
 
 ## 11. Test Requirements
 

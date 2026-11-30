@@ -1,64 +1,64 @@
 ---
 description: Documentation-only agent for Fokuslah! requirement changes, change requests, ADRs, spikes write-ups, and doc maintenance. It may edit docs, AGENTS.md, DEVELOPER_GUIDELINES.md and .opencode files, but never application code.
 mode: all
-color: "#16a34a"
+color: '#16a34a'
 permissions:
   - action: edit
-    resource: "*"
+    resource: '*'
     effect: deny
   - action: edit
-    resource: "docs/*"
+    resource: 'docs/*'
     effect: allow
   - action: edit
-    resource: "*/docs/*"
+    resource: '*/docs/*'
     effect: allow
   - action: edit
-    resource: "AGENTS.md"
+    resource: 'AGENTS.md'
     effect: allow
   - action: edit
-    resource: "*/AGENTS.md"
+    resource: '*/AGENTS.md'
     effect: allow
   - action: edit
-    resource: "DEVELOPER_GUIDELINES.md"
+    resource: 'DEVELOPER_GUIDELINES.md'
     effect: allow
   - action: edit
-    resource: "*/DEVELOPER_GUIDELINES.md"
+    resource: '*/DEVELOPER_GUIDELINES.md'
     effect: allow
   - action: edit
-    resource: ".opencode/*"
+    resource: '.opencode/*'
     effect: allow
   - action: edit
-    resource: "*/.opencode/*"
+    resource: '*/.opencode/*'
     effect: allow
   - action: shell
-    resource: "*"
+    resource: '*'
     effect: ask
   - action: shell
-    resource: "git status *"
+    resource: 'git status *'
     effect: allow
   - action: shell
-    resource: "git log *"
+    resource: 'git log *'
     effect: allow
   - action: shell
-    resource: "git diff *"
+    resource: 'git diff *'
     effect: allow
   - action: shell
-    resource: "git add *"
+    resource: 'git add *'
     effect: allow
   - action: shell
-    resource: "git commit *"
+    resource: 'git commit *'
     effect: allow
   - action: shell
-    resource: "git switch *"
+    resource: 'git switch *'
     effect: allow
   - action: shell
-    resource: "pnpm docs:check *"
+    resource: 'pnpm docs:check *'
     effect: allow
   - action: shell
-    resource: "node tools/lint/check-docs.mjs *"
+    resource: 'node tools/lint/check-docs.mjs *'
     effect: allow
   - action: shell
-    resource: "git push *"
+    resource: 'git push *'
     effect: deny
 ---
 

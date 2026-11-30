@@ -37,20 +37,20 @@
 
 ## 2. Components
 
-| Component | Location | Responsibility | Must not |
-|---|---|---|---|
-| Web app | `apps/web` | UI for all features; **session host** (timer display, MediaPipe monitoring, screen capture, violation engine); phone camera companion page; PWA + service worker | Hold business rules other than the shared pure functions; persist monitoring media |
-| API | `apps/api` | All business logic and authorization; REST + Socket.IO gateway; background jobs (BullMQ workers in the same process); AI orchestration; file storage | Trust client-computed metrics or state |
-| Extension | `apps/extension` | Website blocking (DNR), active-tab domain signals, popup status | Hold business rules beyond applying `EnforcementState` |
-| Android | `apps/android` | P2: app/notification enforcement, pairing; P5: full client | Duplicate API DTOs by hand |
-| `@fokuslah/shared` | `packages/shared` | Constants, `as const` enums, error codes, limits, **pure domain functions** (productivity, session machine, enforcement state, streaks, time/period math), validators | Import from any other workspace package or any framework |
-| `@fokuslah/schemas` | `packages/schemas` | Zod schemas for every API request/response, realtime payload, and JSON column | Contain business logic beyond validation |
-| `@fokuslah/db` | `packages/db` | Drizzle schema, migrations, seeds, DB client factory | Import from apps or `schemas` |
-| `@fokuslah/contracts` | `packages/contracts` | Generated `openapi.json`; realtime event catalog (event name → schema) and typed Socket.IO interfaces | Contain hand-written HTTP client interfaces |
-| `@fokuslah/sdk` | `packages/sdk/typescript` | Generated OpenAPI types + typed `openapi-fetch` client factory with auth/refresh middleware | Be edited by hand in `src/generated/` |
-| Kotlin SDK | `packages/sdk/kotlin` | Generated Retrofit + kotlinx.serialization client for Android | Be edited by hand in generated sources |
-| `@fokuslah/ui` | `packages/ui` | shadcn/ui primitives and shared presentational components, theme CSS, icon usage | Fetch data or import feature code |
-| `@fokuslah/*-config` | `packages/config/*` | ESLint, Prettier, TypeScript, Tailwind (CSS theme), Vitest presets | — |
+| Component             | Location                  | Responsibility                                                                                                                                                        | Must not                                                                           |
+| --------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Web app               | `apps/web`                | UI for all features; **session host** (timer display, MediaPipe monitoring, screen capture, violation engine); phone camera companion page; PWA + service worker      | Hold business rules other than the shared pure functions; persist monitoring media |
+| API                   | `apps/api`                | All business logic and authorization; REST + Socket.IO gateway; background jobs (BullMQ workers in the same process); AI orchestration; file storage                  | Trust client-computed metrics or state                                             |
+| Extension             | `apps/extension`          | Website blocking (DNR), active-tab domain signals, popup status                                                                                                       | Hold business rules beyond applying `EnforcementState`                             |
+| Android               | `apps/android`            | P2: app/notification enforcement, pairing; P5: full client                                                                                                            | Duplicate API DTOs by hand                                                         |
+| `@fokuslah/shared`    | `packages/shared`         | Constants, `as const` enums, error codes, limits, **pure domain functions** (productivity, session machine, enforcement state, streaks, time/period math), validators | Import from any other workspace package or any framework                           |
+| `@fokuslah/schemas`   | `packages/schemas`        | Zod schemas for every API request/response, realtime payload, and JSON column                                                                                         | Contain business logic beyond validation                                           |
+| `@fokuslah/db`        | `packages/db`             | Drizzle schema, migrations, seeds, DB client factory                                                                                                                  | Import from apps or `schemas`                                                      |
+| `@fokuslah/contracts` | `packages/contracts`      | Generated `openapi.json`; realtime event catalog (event name → schema) and typed Socket.IO interfaces                                                                 | Contain hand-written HTTP client interfaces                                        |
+| `@fokuslah/sdk`       | `packages/sdk/typescript` | Generated OpenAPI types + typed `openapi-fetch` client factory with auth/refresh middleware                                                                           | Be edited by hand in `src/generated/`                                              |
+| Kotlin SDK            | `packages/sdk/kotlin`     | Generated Retrofit + kotlinx.serialization client for Android                                                                                                         | Be edited by hand in generated sources                                             |
+| `@fokuslah/ui`        | `packages/ui`             | shadcn/ui primitives and shared presentational components, theme CSS, icon usage                                                                                      | Fetch data or import feature code                                                  |
+| `@fokuslah/*-config`  | `packages/config/*`       | ESLint, Prettier, TypeScript, Tailwind (CSS theme), Vitest presets                                                                                                    | —                                                                                  |
 
 ## 3. Workspace Dependency Graph (allowed directions only)
 
@@ -86,6 +86,7 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 ## 5. Key Runtime Flows
 
 ### 5.1 Monitored focus session (P1)
+
 1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + camera companion link.
 2. Countdown ends → `POST /focus-sessions` → API transaction (state + events) → `session:updated` to `user:{id}`.
 3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks every 30 s (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
@@ -93,56 +94,59 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
 ### 5.2 Enforcement sync (P2)
+
 Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO + FCM data message → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
 
 ### 5.3 Large task planning (P3)
+
 `POST /large-tasks/:id/analyze` → `ai_jobs` row + BullMQ job → worker loads extracted text (decrypt) → AI SDK `generateObject` with Zod schema → deadline proposal + `DRAFT` items → `ai-job:updated` + `LARGE_TASK_ANALYZED` → user confirms deadline and accepts items → `POST /large-tasks/:id/schedule` → deterministic scheduler (`modules/calendar/scheduling`) reads free focus time → `AUTO` task blocks → `calendar:updated`. Later changes enqueue a debounced `rebalance` job.
 
 ### 5.4 Calendar inputs (P1)
+
 Any change to availability, fixed/flexible blocks, events, or task blocks → enqueue debounced `calendar-schedule` (flexible auto-placement) and, in P3, `rebalance` → `calendar:updated` to the user's clients.
 
 ## 6. Cross-Cutting Decisions
 
-| Concern | Decision | Record |
-|---|---|---|
-| Monorepo | Turborepo + pnpm workspaces | ADR 0001 |
-| API contract | OpenAPI generated from NestJS, SDKs generated | ADR 0002, 0008 |
-| ORM | Drizzle + PostgreSQL | ADR 0003 |
-| Validation | Zod everywhere | ADR 0004 |
-| Zod↔Nest↔OpenAPI | `nestjs-zod` | ADR 0007 |
-| Backend | NestJS on Express platform | ADR 0005 |
-| Auth | JWT access + rotating hashed refresh tokens, email/password only | ADR 0006 |
-| Realtime & jobs | Socket.IO + Redis adapter; BullMQ on Redis | ADR 0009 |
-| Attention monitoring | MediaPipe Tasks Vision on-device | ADR 0010 |
-| AI | Vercel AI SDK, provider chosen by env; hybrid screen monitoring | ADR 0011 |
-| Extension | WXT (Vite) | ADR 0012 |
-| Android | Compose + MVVM + Hilt + Retrofit + Room + DataStore | ADR 0013 |
-| Files | Local encrypted storage in `fokuslah-data/` | ADR 0014 |
-| Video rooms | Self-hosted LiveKit | ADR 0015 |
-| Push | Web Push (VAPID) + FCM | ADR 0016 |
-| Deployment | Docker Compose on a VPS behind Caddy | ADR 0017 |
-| i18n | next-intl; `en`, `ms`, `zh-CN` | ADR 0018 |
-| Icons & static assets | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019 |
+| Concern               | Decision                                                                                                                                                | Record         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Monorepo              | Turborepo + pnpm workspaces                                                                                                                             | ADR 0001       |
+| API contract          | OpenAPI generated from NestJS, SDKs generated                                                                                                           | ADR 0002, 0008 |
+| ORM                   | Drizzle + PostgreSQL                                                                                                                                    | ADR 0003       |
+| Validation            | Zod everywhere                                                                                                                                          | ADR 0004       |
+| Zod↔Nest↔OpenAPI      | `nestjs-zod`                                                                                                                                            | ADR 0007       |
+| Backend               | NestJS on Express platform                                                                                                                              | ADR 0005       |
+| Auth                  | JWT access + rotating hashed refresh tokens, email/password only                                                                                        | ADR 0006       |
+| Realtime & jobs       | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009       |
+| Attention monitoring  | MediaPipe Tasks Vision on-device                                                                                                                        | ADR 0010       |
+| AI                    | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011       |
+| Extension             | WXT (Vite)                                                                                                                                              | ADR 0012       |
+| Android               | Compose + MVVM + Hilt + Retrofit + Room + DataStore                                                                                                     | ADR 0013       |
+| Files                 | Local encrypted storage in `fokuslah-data/`                                                                                                             | ADR 0014       |
+| Video rooms           | Self-hosted LiveKit                                                                                                                                     | ADR 0015       |
+| Push                  | Web Push (VAPID) + FCM                                                                                                                                  | ADR 0016       |
+| Deployment            | Docker Compose on a VPS behind Caddy                                                                                                                    | ADR 0017       |
+| i18n                  | next-intl; `en`, `ms`, `zh-CN`                                                                                                                          | ADR 0018       |
+| Icons & static assets | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019       |
 
 ## 7. Technology Versions (major versions pinned at Milestone M0)
 
-| Technology | Major | Notes |
-|---|---|---|
-| Node.js | 22 LTS | `engines.node: ">=22 <23"`, `.nvmrc` |
-| pnpm | as in root `packageManager` | Do not change without approval |
-| TypeScript | 5.x | `strict: true` everywhere |
-| Next.js / React | 16 / 19 | App Router; `proxy.ts` (not `middleware.ts`); ESLint CLI (no `next lint`) |
-| Tailwind CSS | 4 | CSS-first config; shadcn/ui CLI for v4 |
-| NestJS | 11 | Express platform |
-| Zod | 4 | `nestjs-zod` 5 |
-| Drizzle ORM / drizzle-kit | latest stable at M0 | `casing: 'snake_case'` |
-| PostgreSQL / Redis | 16 / 7 | Docker images `postgres:16-alpine`, `redis:7-alpine` |
-| TanStack Query / Zustand | 5 / 5 | |
-| Socket.IO | 4 | Server + `socket.io-client`; Java client on Android |
-| BullMQ | 5 | `@nestjs/bullmq` |
-| Vitest / Playwright | latest stable at M0 | |
-| WXT | latest stable at M0 | |
-| Kotlin / AGP / Compose BOM | latest stable at M0 | Version catalog `gradle/libs.versions.toml` |
+| Technology                 | Major                       | Notes                                                                     |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------- |
+| Node.js                    | 22 LTS                      | `engines.node: ">=22 <23"`, `.nvmrc`                                      |
+| pnpm                       | as in root `packageManager` | Do not change without approval                                            |
+| TypeScript                 | 5.x                         | `strict: true` everywhere                                                 |
+| Next.js / React            | 16 / 19                     | App Router; `proxy.ts` (not `middleware.ts`); ESLint CLI (no `next lint`) |
+| Tailwind CSS               | 4                           | CSS-first config; shadcn/ui CLI for v4                                    |
+| NestJS                     | 11                          | Express platform                                                          |
+| Zod                        | 4                           | `nestjs-zod` 5                                                            |
+| Drizzle ORM / drizzle-kit  | latest stable at M0         | `casing: 'snake_case'`                                                    |
+| PostgreSQL / Redis         | 16 / 7                      | Docker images `postgres:16-alpine`, `redis:7-alpine`                      |
+| TanStack Query / Zustand   | 5 / 5                       |                                                                           |
+| Socket.IO                  | 4                           | Server + `socket.io-client`; Java client on Android                       |
+| BullMQ                     | 5                           | `@nestjs/bullmq`                                                          |
+| Vitest / Playwright        | latest stable at M0         |                                                                           |
+| WXT                        | latest stable at M0         |                                                                           |
+| Kotlin / AGP / Compose BOM | latest stable at M0         | Version catalog `gradle/libs.versions.toml`                               |
 
 Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
@@ -150,15 +154,15 @@ Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
 Only the packages below may be added (plus their `@types/*`). Anything else requires approval (AGENTS.md). "P2+" means install when that phase starts.
 
-| Workspace | Runtime | Dev |
-|---|---|---|
-| root | — | `turbo`, `typescript`, `prettier`, `tsx`, `eslint` (flat config), `typescript-eslint`, `eslint-plugin-import-x`, `eslint-config-prettier`, `openapi-typescript`, `@iconify-json/tabler`, `@iconify/utils`, `svg2vectordrawable` (Android icon generator in `tools/codegen`) |
-| `packages/shared` | `date-fns`, `@date-fns/tz` | `vitest` |
-| `packages/schemas` | `zod` (v4) | `vitest` |
-| `packages/db` | `drizzle-orm`, `postgres` | `drizzle-kit`, `tsx` |
-| `packages/contracts` | `zod` (types only via schemas) | — |
-| `packages/sdk/typescript` | `openapi-fetch` | `openapi-typescript` |
-| `packages/ui` | `react`/`react-dom` (peer), Radix primitives pulled by shadcn, `class-variance-authority`, `clsx`, `tailwind-merge` | `tailwindcss`, `@iconify/tailwind4`, `@iconify-json/tabler` |
+| Workspace                 | Runtime                                                                                                             | Dev                                                                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| root                      | —                                                                                                                   | `turbo`, `typescript`, `prettier`, `tsx`, `eslint` (flat config), `typescript-eslint`, `eslint-plugin-import-x`, `eslint-config-prettier`, `openapi-typescript`, `@iconify-json/tabler`, `@iconify/utils`, `svg2vectordrawable` (Android icon generator in `tools/codegen`) |
+| `packages/shared`         | `date-fns`, `@date-fns/tz`                                                                                          | `vitest`                                                                                                                                                                                                                                                                    |
+| `packages/schemas`        | `zod` (v4)                                                                                                          | `vitest`                                                                                                                                                                                                                                                                    |
+| `packages/db`             | `drizzle-orm`, `postgres`                                                                                           | `drizzle-kit`, `tsx`                                                                                                                                                                                                                                                        |
+| `packages/contracts`      | `zod` (types only via schemas)                                                                                      | —                                                                                                                                                                                                                                                                           |
+| `packages/sdk/typescript` | `openapi-fetch`                                                                                                     | `openapi-typescript`                                                                                                                                                                                                                                                        |
+| `packages/ui`             | `react`/`react-dom` (peer), Radix primitives pulled by shadcn, `class-variance-authority`, `clsx`, `tailwind-merge` | `tailwindcss`, `@iconify/tailwind4`, `@iconify-json/tabler`                                                                                                                                                                                                                 |
 
 **Not allowed (client-side network or duplicate icon systems):** `@iconify/react`, `@iconify/iconify`, `iconify-icon`, `lucide-react`, `@tabler/icons-react`, `@tabler/icons-webfont`, `react-icons`, `next/font/google`, any CDN `<script>`/`<link>`. See [ADR 0019](../adr/0019-offline-icons-and-assets.md).
 | `apps/api` | `@nestjs/{common,core,platform-express,swagger,jwt,websockets,platform-socket.io,throttler,event-emitter,bullmq}`, `nestjs-zod`, `zod`, `bullmq`, `ioredis`, `socket.io`, `@socket.io/redis-adapter`, `@nest-lab/throttler-storage-redis`, `nestjs-pino`, `pino`, `pino-http`, `helmet`, `cookie-parser`, `bcrypt`, `nodemailer`, `web-push`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `file-type`, `date-fns`, `@date-fns/tz`, `reflect-metadata`, `rxjs`; P2+: `firebase-admin`; P3+: `unpdf`, `mammoth`; P4+: `livekit-server-sdk` | `@nestjs/cli`, `@nestjs/testing`, `vitest`, `unplugin-swc`, `@swc/core`, `supertest`, `pino-pretty` |
@@ -170,17 +174,17 @@ Removed from the scaffold: `passport`, `passport-jwt`, `@nestjs/passport` (JWT v
 
 ## 9. Detailed Architecture Documents
 
-| Area | Document |
-|---|---|
-| REST API, errors, pagination, codegen | [api.md](./api.md) |
-| Realtime (Socket.IO) | [realtime.md](./realtime.md) |
-| Authentication & tokens | [auth.md](./auth.md) |
-| Database | [database.md](./database.md) |
-| Web frontend & PWA | [frontend.md](./frontend.md) |
-| On-device monitoring engine | [monitoring.md](./monitoring.md) |
-| AI integration | [ai.md](./ai.md) |
-| File storage | [storage.md](./storage.md) |
-| Browser extension | [extension.md](./extension.md) |
-| Android | [android.md](./android.md) |
-| Deployment & environments | [deployment.md](./deployment.md) |
-| Logging, health, auditing | [observability.md](./observability.md) |
+| Area                                  | Document                               |
+| ------------------------------------- | -------------------------------------- |
+| REST API, errors, pagination, codegen | [api.md](./api.md)                     |
+| Realtime (Socket.IO)                  | [realtime.md](./realtime.md)           |
+| Authentication & tokens               | [auth.md](./auth.md)                   |
+| Database                              | [database.md](./database.md)           |
+| Web frontend & PWA                    | [frontend.md](./frontend.md)           |
+| On-device monitoring engine           | [monitoring.md](./monitoring.md)       |
+| AI integration                        | [ai.md](./ai.md)                       |
+| File storage                          | [storage.md](./storage.md)             |
+| Browser extension                     | [extension.md](./extension.md)         |
+| Android                               | [android.md](./android.md)             |
+| Deployment & environments             | [deployment.md](./deployment.md)       |
+| Logging, health, auditing             | [observability.md](./observability.md) |
