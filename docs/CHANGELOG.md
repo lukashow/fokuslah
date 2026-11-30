@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Added public liveness and readiness checks, a default-deny HTTP boundary, and an offline OpenAPI builder. Removed the mock login and profile routes; real authentication is not yet available (M0-05).
 - **db:** Added the P1 PostgreSQL schema and migrations, repeatable admin/catalog seeds, and live tests for session ownership and calendar constraints (M0-04).
 
 - **docs:** Calendar & time planning spec (`features/calendar.md`), AI planner spec for large tasks (`features/planner.md`), session task selection and task panel, ADR 0019 (offline icons, no third-party client requests), and `AGENTS.md`.
