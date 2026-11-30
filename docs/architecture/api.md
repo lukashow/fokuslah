@@ -128,7 +128,7 @@ BullMQ queues (names in `apps/api/src/infrastructure/queue/queue-names.ts`): `em
 | `retention-purge` | maintenance | daily 03:30 UTC | BR-DATA-02 |
 | `account-purge` | maintenance | hourly | user-lifecycle §3 |
 | `unverified-purge` | maintenance | daily | UL-03 |
-| `enforcement-refresh` | maintenance | every 5 min | BR-ENF-09 (P2) |
+| `enforcement-refresh` | maintenance | every 5 min | BR-ENF-09 (browser P1, Android P2) |
 | `local-midnight` | maintenance | every 15 min (processes users whose local midnight passed) | BR-ENF-02, BR-SOC-05 |
 | `calendar-schedule` | scheduling | on demand, debounced 60 s per user (job id `calendar-schedule:{userId}`) | BR-CAL-06/07 |
 | `flexible-next-week` | scheduling | every 15 min (users at 00:30 local) | BR-CAL-07 |

@@ -24,7 +24,7 @@ apps/extension/
 │   │   ├── enforcement/
 │   │   │   ├── rules.ts          # pure: EnforcementState → DNR rules (unit-tested)
 │   │   │   └── apply.ts          # updateDynamicRules diffing
-│   │   ├── tab-signals.ts        # active-tab domain tracking (P2)
+│   │   ├── tab-signals.ts        # active-tab domain tracking (P1)
 │   │   ├── intercepts.ts         # batching + dedupe
 │   │   └── messages.ts           # Zod schemas for popup/options ↔ background runtime messages
 │   └── assets/                   # icons (16/32/48/128), CSS entry
@@ -38,7 +38,7 @@ No content scripts (minimize permissions). The scaffold `src/content`, `manifest
 
 | Item | Value | Reason |
 |---|---|---|
-| `permissions` | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking; active-tab domain (P2) |
+| `permissions` | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking; active-tab domain (P1) |
 | `host_permissions` | `<all_urls>` | DNR redirect to the blocked page on any site; on Firefox requested at runtime from options/onboarding |
 | `web_accessible_resources` | `blocked.html` for `<all_urls>` | redirect target |
 | `background` | Chrome: `service_worker`; Firefox: `scripts` (WXT) | |
@@ -52,7 +52,9 @@ No `notifications`, `cookies`, `history`, `webRequest` permissions.
 2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → cache for popup; `notification:created` → badge count.
 3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect and `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
 4. DNR rules persist across worker restarts (dynamic rules); state copy stored in `storage.local` to recompute after restarts.
-5. Tab signals (P2): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only when an active session exists and the domain changed.
+5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Never send tab evidence solely because local blocking is enabled.
+
+The authenticated installation advertises permission, ownership and rule readiness separately from the latest enforcement acknowledgment. The server binds readiness to the current host and processes last-socket loss per BR-SCR-11; another installation or stale acknowledgment cannot clear the pause.
 
 ## 5. Popup (React)
 

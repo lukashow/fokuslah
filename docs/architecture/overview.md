@@ -92,8 +92,8 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 4. Violation engine (pure TS) confirms violations → `POST /focus-sessions/:id/distractions` (+ `auto-pause`).
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
-### 5.2 Enforcement sync (P2)
-Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO + FCM data message → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
+### 5.2 Enforcement sync (browser P1, Android P2)
+Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android P2) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
 
 ### 5.3 Large task planning (P3)
 `POST /large-tasks/:id/analyze` → `ai_jobs` row + BullMQ job → worker loads extracted text (decrypt) → AI SDK `generateObject` with Zod schema → deadline proposal + `DRAFT` items → `ai-job:updated` + `LARGE_TASK_ANALYZED` → user confirms deadline and accepts items → `POST /large-tasks/:id/schedule` → deterministic scheduler (`modules/calendar/scheduling`) reads free focus time → `AUTO` task blocks → `calendar:updated`. Later changes enqueue a debounced `rebalance` job.
@@ -114,7 +114,7 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 | Auth | JWT access + rotating hashed refresh tokens, email/password only | ADR 0006 |
 | Realtime & jobs | Socket.IO + Redis adapter; BullMQ on Redis | ADR 0009 |
 | Attention monitoring | MediaPipe Tasks Vision on-device | ADR 0010 |
-| AI | Vercel AI SDK, provider chosen by env; hybrid screen monitoring | ADR 0011 |
+| AI | Vercel AI SDK, provider chosen by env; hybrid screen monitoring | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
 | Extension | WXT (Vite) | ADR 0012 |
 | Android | Compose + MVVM + Hilt + Retrofit + Room + DataStore | ADR 0013 |
 | Files | Local encrypted storage in `fokuslah-data/` | ADR 0014 |

@@ -36,7 +36,7 @@ packages/db/
 │   │   ├── calendar.ts          # calendar_events, availability_windows, fixed_blocks, flexible_blocks, flexible_placements, task_blocks
 │   │   ├── notifications.ts     # notifications, push_subscriptions
 │   │   ├── presets.ts           # presets
-│   │   ├── enforcement.ts       # enforcement_settings, web_allowlist_entries, android_app_rules, enforcement_overrides (P2)
+│   │   ├── enforcement.ts       # enforcement_settings, web_allowlist_entries, android_app_rules, enforcement_overrides (P1 web; android_app_rules P2)
 │   │   ├── storage.ts           # stored_objects, data_exports
 │   │   ├── ai.ts                # ai_jobs, ai_usage (P1 usage)
 │   │   ├── planner.ts           # large_tasks, large_task_documents (P3)
@@ -72,7 +72,7 @@ The scaffold files `sessions.ts`, `teams.ts`, `projects.ts` are **removed**; `se
 | `calibration_profiles` | P1 | `user_id` cascade | unique(`user_id`, `name`); partial unique(`user_id`) where `is_default` |
 | `distraction_targets` | P1 | `user_id` cascade; `preset_id` set null | unique(`user_id`, `type`, `value`) |
 | `pairing_codes` | P1 | `user_id` cascade | unique(`code_hash`); index(`expires_at`) |
-| `devices` | P2 | `user_id` cascade; `auth_session_id` set null | unique(`user_id`, `installation_id`) |
+| `devices` | P1 (web); P2 Android | `user_id` cascade; `auth_session_id` set null | unique(`user_id`, `installation_id`) |
 | `tasks` | P1 | `user_id` cascade; `large_task_id` set null (P3); `created_in_session_id` set null | index(`user_id`, `status`, `sort_order`); index(`user_id`, `due_date`); index(`large_task_id`, `order_in_large_task`) |
 | `calendar_events` | P1 | `user_id` cascade | index(`user_id`, `starts_at`) |
 | `availability_windows` | P1 | `user_id` cascade | index(`user_id`, `weekday`) |
@@ -90,10 +90,10 @@ The scaffold files `sessions.ts`, `teams.ts`, `projects.ts` are **removed**; `se
 | `ai_usage` | P1 | `user_id` cascade | unique(`user_id`, `local_date`, `feature`) |
 | `stored_objects` | P1 | `user_id` cascade | index(`user_id`); index(`deleted_at`) |
 | `data_exports` | P1 | `user_id` cascade; `stored_object_id` set null | index(`user_id`, `created_at`) |
-| `enforcement_settings` | P2 | `user_id` PK/FK cascade | — |
-| `web_allowlist_entries` | P2 | `user_id` cascade | unique(`user_id`, `domain`) |
+| `enforcement_settings` | P1 (web); P2 Android | `user_id` PK/FK cascade | — |
+| `web_allowlist_entries` | P1 (web); P2 Android | `user_id` cascade | unique(`user_id`, `domain`) |
 | `android_app_rules` | P2 | `user_id` cascade | unique(`user_id`, `package_name`) |
-| `enforcement_overrides` | P2 | `user_id` cascade | index(`user_id`, `started_at`) |
+| `enforcement_overrides` | P1 (web); P2 Android | `user_id` cascade | index(`user_id`, `started_at`) |
 | `large_tasks` | P3 | `user_id` cascade | index(`user_id`, `status`, `deadline_at`) |
 | `large_task_documents` | P3 | `large_task_id` cascade, `user_id` cascade | index(`large_task_id`) |
 | `ai_jobs` | P3 | `user_id` cascade | index(`user_id`, `created_at`), index(`status`) |

@@ -54,6 +54,8 @@ export type ClientToServerEvents = { /* same pattern, with optional ack callback
 - Realtime events are **notifications of change**, not a source of truth. Clients that miss events (reconnect) must re-fetch state via REST (`GET /focus-sessions/active`, `GET /enforcement/state`, …). On `connect`, clients always re-fetch.
 - Inbound rate limits: `session:heartbeat` ≤ 1/5 s, `companion:signal` ≤ 2/s, `extension:active-tab` ≤ 2/s, `enforcement:ack` ≤ 5/s per socket; excess dropped.
 
+For browser tab signals validate the authenticated device, owner, host binding, SCREEN selection, consent and active focus interval. On last-socket loss the authoritative session pause is published through the existing session state path (BR-SCR-11).
+
 ## 5. Event Catalog
 
 | Event | Dir | Phase | Spec |
@@ -65,9 +67,9 @@ export type ClientToServerEvents = { /* same pattern, with optional ack callback
 | `user:updated` | S→C | P1 | users |
 | `notification:created` | S→C | P1 | notifications |
 | `pairing:claimed`, `device:presence` | S→C | P1/P2 | device-pairing |
-| `extension:active-tab` | C→S → host | P2 | screen-monitoring |
-| `enforcement:state`, `enforcement:device-status` | S→C | P2 | enforcement |
-| `enforcement:ack` | C→S | P2 | enforcement |
+| `extension:active-tab` | C→S → bound host only (never fan out to the session room) | P1 | screen-monitoring |
+| `enforcement:state`, `enforcement:device-status` | S→C | P1 browser / P2 Android | enforcement |
+| `enforcement:ack` | C→S | P1 browser / P2 Android | enforcement |
 | `calendar:updated` | S→C | P1 | calendar |
 | `ai-job:updated`, `large-task:updated` | S→C | P3 | planner |
 | `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C | P4 | social |

@@ -40,7 +40,7 @@ type SignalFrame = {
   fps: number;
 };
 type ScreenResult = { t: number; relevance: 'RELEVANT' | 'IRRELEVANT' | 'UNCERTAIN' | 'ERROR'; confidence: number; category?: string };
-type TabSignal = { t: number; domain: string };          // P2
+type TabSignal = { t: number; domain: string };          // P1 browser, host-bound
 type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // P2
 type EngineOutput =
   | { type: 'VIOLATION_STARTED'; event: DistractionEventDraft }
