@@ -1,0 +1,41 @@
+# Node / Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build Outputs
+dist
+build
+.next
+out
+.turbo
+
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Testing & Coverage
+coverage
+.nyc_output
+playwright-report
+test-results
+
+# Android & Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db
