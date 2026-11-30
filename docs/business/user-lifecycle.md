@@ -41,7 +41,7 @@ Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = nul
 | 1. Category | Student / Professional / Worker | Yes | `users.userCategory` |
 | 2. Goals | Daily, weekly, monthly productive-minute targets (pre-filled suggestion: daily 120, weekly 600, monthly 2400) | Daily required; weekly/monthly optional | `productivity_goals` |
 | 3. Your week | Weekly grid: available focus time, fixed unavailable time (classes, sleep, …), flexible time (e.g. entertainment 2 h × 3/week) | Optional, skippable (default availability applies, BR-CAL-02) | `availability_windows`, `fixed_blocks`, `flexible_blocks` |
-| 4. Permissions | Explain then request: webcam, screen capture, notifications; extension install link (P1, required to start only with SCREEN) | Each optional; consent recorded only on acceptance | `monitoringConsentAt`, `screenConsentAt`, push subscription |
+| 4. Permissions | Explain then request: webcam, screen capture, notifications; extension install link (P1, required to start only with SCREEN) | Each optional; consent recorded only on acceptance | `monitoringConsentAt`, `screenConsentAt`, push subscription; separate versioned opt-in for browser enrichment (existing users off) |
 | 5. Mobile pairing | Offer Android pairing (P2) or phone camera explanation (P1) | Optional, skippable | `devices` (P2) |
 | 6. First session | Explain the workflow (pick a task → calibrate → focus); CTA "Start first session" | — | Sets `onboardingCompletedAt` when the user reaches this step |
 
@@ -64,3 +64,5 @@ No automatic deactivation for inactivity. `lastActiveAt` is maintained for analy
 ## 5. Data Export
 
 `POST /users/me/exports` queues a `data-export` job producing an encrypted JSON file (`StoredObject` purpose `DATA_EXPORT`). Rules: BR-DATA-04. Exports are deleted on expiry and on hard deletion.
+
+On revocation, stop the affected monitoring/enrichment immediately, discard transient state and withhold pending results. Disclose the configured provider as recipient and the limits of browser sensitive-page detection. Declining enrichment leaves base SCREEN available; eligible local blocking does not require enrichment.

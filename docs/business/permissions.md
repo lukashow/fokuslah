@@ -50,6 +50,7 @@ Legend: ✅ allowed · 🔒 owner only · ❌ denied · 🅰 admin only
 | Post distraction events | ❌ | 🔒 (own session) | 🔒 | ❌ |
 | Emit `companion:signal` | ❌ | ❌ | ❌ | scoped session only |
 | Calibration profiles, distraction targets | ❌ | 🔒 | 🔒 | ❌ |
+| Browser enrichment (request only) | ❌ | 🔒 (own active SCREEN focus interval; separate current consent, host/tab binding) | Same ownership restrictions | ❌ |
 | Screen checks | ❌ | 🔒 (own active session) | 🔒 | ❌ |
 | Analytics | ❌ | 🔒 | 🔒 | ❌ |
 | Tasks, calendar (events, availability, fixed/flexible blocks, task blocks), habits, hydration | ❌ | 🔒 | 🔒 | ❌ |

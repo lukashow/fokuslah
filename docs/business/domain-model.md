@@ -81,10 +81,11 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | theme | `Theme` | `SYSTEM` | `LIGHT`, `DARK`, `SYSTEM`. |
 | notificationSettings | object | see [`notifications.md`](./notifications.md) | Per-type channel toggles, sound id, volume 0–100. |
 | focusDefaults | `TimerConfig` + flags | `CLASSIC` preset, `autoStartBreaks=true`, `autoStartFocus=false` | Used to pre-fill new sessions. |
-| monitoringDefaults | object | components `[]`, `violationGraceSeconds=10`, `autoPauseOnViolation=true`, `handIdleThresholdSeconds=120`, `screenCheckIntervalSeconds=30`, alert types `[SOUND, OVERLAY]` | Used to pre-fill new sessions. |
+| monitoringDefaults | object | components `[]`, `violationGraceSeconds=10`, `autoPauseOnViolation=true`, `handIdleThresholdSeconds=120`, `screenHeartbeatSeconds` (BR-SCR-01), alert types `[SOUND, OVERLAY]` | Used to pre-fill new sessions. |
 | hydration | object | `enabled=false`, `intervalMinutes=45`, `activeFrom=09:00`, `activeTo=22:00`, `onlyDuringSessions=false` | Interval 15–180. |
 | ambience | object | `musicAssetId=null`, `musicVolume=50`, `backgroundAssetId=null`, `backgroundYoutubeUrl=null` | YouTube URL validated (BR-TLS-06). |
 | monitoringConsentAt | instant? | null | Set when the user accepts the camera monitoring disclosure. |
+| browserEnrichmentConsentAt | instant? | null | Separate opt-in with disclosure version; stale or missing consent is off. No browser context or derivative is user data to persist. |
 | screenConsentAt | instant? | null | Set when the user accepts the screen monitoring disclosure. |
 | leaderboardOptIn | boolean | false | P4. |
 | publicDisplayName | string? | null | P4. 3–24 chars, unique case-insensitive among opted-in users. Required if opted in. |
@@ -123,7 +124,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | category | `SessionCategory` | Required. |
 | intendedActivity | string? | ≤ 500 chars. Pre-filled from selected tasks (BR-SES-19). Required (non-empty) if `SCREEN` enabled. |
 | timerConfig | `TimerConfig` | Snapshot at start: `focusMinutes`, `shortBreakMinutes`, `longBreakMinutes`, `cyclesBeforeLongBreak`, `plannedCycles`, `autoStartBreaks`, `autoStartFocus`. Immutable after start. |
-| monitoringConfig | object | Snapshot: `components[]`, `handSource` (`WEBCAM`/`PHONE_CAMERA`), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenCheckIntervalSeconds`, `alertTypes[]`. Immutable after start. |
+| monitoringConfig | object | Snapshot: `components[]`, `handSource` (`WEBCAM`/`PHONE_CAMERA`), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenHeartbeatSeconds`, `alertTypes[]`. Immutable after start. |
 | isMonitored | boolean | Derived from components at start. |
 | calibrationProfileId | uuid? | Required if FACE/GAZE/HAND(webcam) enabled. |
 | currentTaskId | uuid? | One of the session's selected tasks (see `FocusSessionTask`); required when ≥ 1 task is selected. |
@@ -359,3 +360,5 @@ Large-task items are `Task` rows (§5.1) with `largeTaskId`; their calendar time
 ## 10. Phase 5 (Native Android)
 
 Phase 5 introduces **no new server entities**. The native app consumes the same entities through the same API. Android-local entities (Room cache tables, DataStore keys) are defined in [`architecture/android.md`](../architecture/android.md).
+
+**Monitoring settings compatibility (CR-0003).** Deprecate `screenCheckIntervalSeconds`: retain any historical immutable session snapshot as recorded. For new sessions use the new heartbeat default, not the old interval value. An old SCREEN consent never enables enrichment; nudge preference is separately opt-in (off by default).
