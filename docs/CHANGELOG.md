@@ -22,10 +22,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **repo:** `.agents/` agent config for Google Antigravity — the same skills exposed as `/fokuslah-*`, the three specialized agents with translated tool policies, a condensed rule pack, and an OpenCode → Antigravity migration map; `.opencode/` kept as the legacy mirror.
 - **ui:** Design tokens and `cn` helper, a typed Tabler icon registry with the `<Icon>` component, Iconify Tailwind 4 build-time masks, and a shadcn `Button` (M0-02).
 - **web:** Self-hosted Inter and Plus Jakarta Sans fonts; scaffold pages now use the shared `Button` and registry icons (M0-02).
+- **shared:** Product enum tuples, tunable limits (§13), error-code catalog, routes, phase flags, notification catalog, habit icon names and pure-domain stubs (M0-03).
+- **schemas:** Common helpers (`paginated`, `isoDateTime`, `IdParam`, `ErrorResponse`) plus auth and users schemas (M0-03).
+- **contracts:** Realtime event-name catalog for the Socket.IO surface (M0-03).
 
 ### Changed
 
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
+- **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
 - **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
 - **docs:** Commit-convention scopes now use workspace names.
