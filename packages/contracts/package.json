@@ -1,0 +1,16 @@
+{
+  "name": "@fokuslah/contracts",
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@fokuslah/schemas": "workspace:*"
+  },
+  "devDependencies": {
+    "@fokuslah/typescript-config": "workspace:*",
+    "typescript": "^5.7.3"
+  }
+}
