@@ -1,4 +1,5 @@
 import type {
+  FocusSessionEventType,
   PauseReason,
   RunState,
   SessionEndReason,
@@ -8,7 +9,8 @@ import type {
 } from '../enums';
 
 export interface TimerConfig {
-  preset: TimerPreset;
+  /** null = custom timer configuration. */
+  preset: TimerPreset | null;
   focusMinutes: number;
   shortBreakMinutes: number;
   longBreakMinutes: number;
@@ -24,6 +26,7 @@ export interface SessionState {
   currentCycle: number;
   runState: RunState;
   pauseReason: PauseReason | null;
+  phaseStartedAt: number;
   phasePlannedSeconds: number;
   phaseElapsedSeconds: number;
   runStateChangedAt: number;
@@ -47,11 +50,11 @@ export type SessionCommand =
 
 export interface SessionTransition {
   state: SessionState;
-  events: SessionCommand['type'][];
+  events: FocusSessionEventType[];
 }
 
 /**
- * BR-SES-01…12: the pure focus-session state machine. Implemented in M2.
+ * BR-SES-02…12: the pure focus-session state machine. Implemented in M2.
  * `now` is epoch milliseconds.
  */
 export function transitionSession(
@@ -62,7 +65,7 @@ export function transitionSession(
   throw new Error('transitionSession is implemented in M2');
 }
 
-/** BR-SES-01: remaining seconds of the current phase, identical on every client. */
+/** §3.1: remaining seconds of the current phase, identical on every client. */
 export function getPhaseRemainingSeconds(_state: SessionState, _now: number): number {
   throw new Error('getPhaseRemainingSeconds is implemented in M2');
 }

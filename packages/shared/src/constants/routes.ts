@@ -17,6 +17,7 @@ export const APP_ROUTES = {
   FOCUS_PREPARE: '/focus/prepare',
   FOCUS_CALIBRATE: '/focus/calibrate',
   FOCUS_SESSION: (sessionId: string) => `/focus/session/${sessionId}`,
+  FOCUS_SESSION_SUMMARY: (sessionId: string) => `/focus/session/${sessionId}/summary`,
   CAMERA_COMPANION: '/companion/camera',
   HISTORY: '/history',
 

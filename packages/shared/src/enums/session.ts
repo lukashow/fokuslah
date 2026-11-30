@@ -100,3 +100,6 @@ export const PAIRING_PURPOSES = [
   'ANDROID_LOCKDOWN',
 ] as const;
 export type PairingPurpose = (typeof PAIRING_PURPOSES)[number];
+
+export const DISTRACTION_TARGET_TYPES = ['DOMAIN', 'APP_NAME'] as const;
+export type DistractionTargetType = (typeof DISTRACTION_TARGET_TYPES)[number];

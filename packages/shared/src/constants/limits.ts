@@ -1,3 +1,5 @@
+import { WEEKDAYS } from '../enums';
+
 /**
  * Tunable business constants (feature-rules §13). Every value is defined here
  * once; changing a value requires updating the table in `feature-rules.md`.
@@ -51,7 +53,17 @@ export const AI_QUOTA_LARGE_TASK_ANALYSIS = 20;
 
 export const SESSION_MAX_TASKS = 5;
 
+/** Timer configuration limits from BR-SES-17 (validation bounds, not §13 tunables). */
+export const SESSION_TIMER_BOUNDS = {
+  focusMinutes: { min: 5, max: 180 },
+  shortBreakMinutes: { min: 1, max: 30 },
+  longBreakMinutes: { min: 5, max: 60 },
+  cyclesBeforeLongBreak: { min: 2, max: 8 },
+  plannedCycles: { min: 1, max: 12 },
+} as const;
+
 export const DEFAULT_AVAILABILITY = {
+  weekdays: WEEKDAYS,
   startTime: '08:00',
   endTime: '22:00',
   isPreferred: false,
@@ -83,8 +95,8 @@ export const LARGE_TASK_ITEMS_MIN = 3;
 export const LARGE_TASK_ITEMS_MAX = 40;
 
 export const FLEXIBLE_DEFAULT_WINDOW = {
-  startTime: '08:00',
-  endTime: '23:00',
+  windowStart: '08:00',
+  windowEnd: '23:00',
 } as const;
 
 export const STREAK_MIN_PRODUCTIVE_MINUTES = 25;
