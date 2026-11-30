@@ -2,6 +2,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LoginSchema, LoginInput } from '@fokuslah/schemas';
+import { Button } from '@fokuslah/ui';
 
 export function LoginForm() {
   const { register, handleSubmit } = useForm<LoginInput>({
@@ -22,9 +23,9 @@ export function LoginForm() {
         <label className="block text-sm font-medium mb-1">Password</label>
         <input {...register('password')} type="password" className="w-full border rounded-md p-2" />
       </div>
-      <button type="submit" className="w-full py-2 bg-blue-600 text-white rounded-md font-medium">
+      <Button type="submit" className="w-full">
         Sign In
-      </button>
+      </Button>
     </form>
   );
 }

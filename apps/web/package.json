@@ -16,6 +16,8 @@
     "@fokuslah/schemas": "workspace:*",
     "@fokuslah/shared": "workspace:*",
     "@fokuslah/ui": "workspace:*",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@hookform/resolvers": "^7.0.10",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
