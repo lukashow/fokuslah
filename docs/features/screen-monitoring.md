@@ -40,7 +40,7 @@ Check whether what is on the user's screen is relevant to their declared intende
 | FR-SCR-12 | The frontend screen worker detects significant change only; the server classifies. Follow BR-SCR-01/09 for baseline, confirmation, coalescing and heartbeat. Show heartbeat-only fallback if local inference is unavailable; no remote model fallback. |
 | FR-SCR-13 | Accept only distinct fresh observations for confirmation under BR-SCR-04. Bind in-flight results to the observation generation; ignore stale, duplicate or replayed evidence. |
 | FR-SCR-14 | Enforce worker-RAM lifetime and invalidation (BR-SCR-12). Show capture and sensitive-page suppression status; fail closed under BR-SCR-14, invalidate pending work and take a fresh baseline when eligible again. |
-| FR-SCR-15 | Provide separate versioned enrichment opt-in and immediate revocation in settings. Display recipient, fields, purpose, exclusions and non-retention. Use BR-SCR-13 fields for one live request only; base SCREEN works without enhancement. |
+| FR-SCR-15 | Provide separate versioned enrichment opt-in and immediate revocation in settings. Display recipient, fields, purpose, exclusions and non-retention. Use BR-SCR-13 fields for one live request only; base SCREEN works without enrichment. |
 
 ## 5. Data
 

@@ -45,6 +45,8 @@ Only the restricted WXT entrypoint for FR-ENF-13 is permitted. Gate eligibility 
 | `background` | Chrome: `service_worker`; Firefox: `scripts` (WXT) | |
 | CSP | WXT default MV3 (no remote code) | |
 
+Before M7-03 choose and test an opt-in injection mechanism on both browsers that checks eligibility **before code enters the page**. A static all-pages script that merely hides a banner does not qualify. The permission table does not grant new permissions: if dynamic injection needs an additional permission, seek approval and document the exact optional grant, disclosure and denial behavior before implementation.
+
 No `notifications`, `cookies`, `history`, `webRequest` permissions.
 
 ## 4. Background Lifecycle
