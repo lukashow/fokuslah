@@ -12,7 +12,7 @@
 **Team:** Stuck Queue Valley
 **Current phase:** Phase 1 — MVP (not yet started)
 **Current milestone:** M0 — Foundation
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 ## 1. Summary
 
@@ -30,7 +30,7 @@ The repository contains an **unverified scaffold** generated from the project me
 | M0-06 Codegen | Not started | |
 | M0-07 Web skeleton | Not started | |
 | M0-08 Infra & CI | Not started | |
-| M1-01 … M13 | Not started | See [ROADMAP.md](./ROADMAP.md) |
+| M1-01 … M13 | Not started | M4 and M7 now share a P1 gate before M5; M8 remains P2. See [ROADMAP.md](./ROADMAP.md) |
 
 ## 2a. Active Work
 
@@ -68,6 +68,8 @@ One row per work item currently in progress or paused (written by agents via the
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-01 — CR-0002 and timing-only ADR 0020 approved. Updated v1 browser delivery, SCREEN readiness and technical-pause requirements. Documentation only; no WP started or completed. M0-01 remains next.
 
 - 2026-11-30 — Added `.agents/` (Antigravity-compatible agent config): 22 skills (18 migrated from `.opencode/skills/` + 4 slash entry points), 3 agents, a condensed rule pack, and `MIGRATION.md`. `.opencode/` is kept as the legacy mirror; `pnpm docs:check` now also scans `.agents/`. No application code changes.
 - 2026-11-30 — Added DEVELOPER_GUIDELINES.md, documentation standard, change-request and spike processes, `pnpm docs:check`, and the OpenCode agent system (`.opencode/`: 18 skills, 14 `/fk-*` commands, 3 agents, guardrail permissions). No application code changes.
