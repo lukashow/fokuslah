@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "eslint .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -20,14 +21,17 @@
   },
   "devDependencies": {
     "@fokuslah/eslint-config": "workspace:*",
+    "@fokuslah/shared": "workspace:*",
     "@fokuslah/typescript-config": "workspace:*",
+    "@fokuslah/vitest-config": "workspace:*",
     "@iconify-json/tabler": "^1.2.48",
     "@iconify/tailwind4": "^1.2.3",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.20.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.7"
   },
   "exports": {
     ".": {
