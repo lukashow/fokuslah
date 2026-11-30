@@ -41,6 +41,7 @@ Actively reduce distractions by blocking distracting websites (Chrome/Firefox ex
 | FR-ENF-10 | Temporary and emergency unlock per BR-ENF-07/08, persisted as `EnforcementOverride`; the confirmation phrase is validated server-side against the user's locale phrase (case-insensitive, trimmed). |
 | FR-ENF-11 | Presets for `ALLOWLIST_SITES`, `DISTRACTION_SITES`, `DISTRACTING_APPS`, `ANDROID_ALLOWED_APPS`, `ANDROID_SYSTEM_CRITICAL` are admin-managed (admin.md); applying a preset copies items. |
 | FR-ENF-12 | Limits: web allowlist ≤ 200 domains; Android app rules ≤ 300. |
+| FR-ENF-13 | Optional in-page nudge: once per confirmed DISTRACTING_SITE episode, show dismissible localized extension-owned copy only on the eligible bound active top frame. Separate opt-in; no reading page text, task details, penalty, intercept, blocking or session transition. DNR redirects use the blocked page instead. |
 
 ## 5. Data
 
@@ -92,6 +93,7 @@ Web: `/settings/blocking`, session page enforcement chips + warnings + unlock bu
 | AC-ENF-08 | A state whose `validUntil` passed while offline is not enforced. |
 | AC-ENF-09 | Android: opening a non-allowed app under focus lock shows `BlockActivity`; the dialer always opens. |
 | AC-ENF-10 | Android ack missing for 10 s produces `LOCKDOWN_FAILED` and the host warning. |
+| AC-ENF-11 | In built Chromium and Firefox verify one nudge per eligible episode; dismiss or remove on navigation, recovery, pause, disconnect, revoke or end. No injection into sensitive/private/unknown or unsupported tabs, subframes or blocked pages. Denying permission leaves baseline blocking/settings within granted permissions unchanged. |
 
 ## 11. Test Requirements
 
