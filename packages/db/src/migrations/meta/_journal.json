@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796064661535,
+      "tag": "0000_initial_p1",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796064664732,
+      "tag": "0001_planned_task_exclusion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796064833260,
+      "tag": "0002_scope_and_invariant_checks",
+      "breakpoints": true
+    }
+  ]
+}

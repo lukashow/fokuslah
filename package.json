@@ -16,6 +16,7 @@
     "test:e2e": "turbo run test:e2e",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:generate": "pnpm --filter @fokuslah/db db:generate",
+    "db:migrate:test": "pnpm --filter @fokuslah/db exec drizzle-kit migrate --config drizzle.test.config.ts",
     "db:migrate": "pnpm --filter @fokuslah/db db:migrate",
     "db:seed": "pnpm --filter @fokuslah/db db:seed",
     "generate:openapi": "tsx scripts/generate-openapi.ts",
