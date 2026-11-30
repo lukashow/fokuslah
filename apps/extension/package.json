@@ -1,0 +1,20 @@
+{
+  "name": "@fokuslah/extension",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fokuslah/schemas": "workspace:*",
+    "@fokuslah/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@fokuslah/typescript-config": "workspace:*",
+    "@types/chrome": "^0.0.308",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
