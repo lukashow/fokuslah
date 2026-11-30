@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/theme.css",
+    "baseColor": "slate",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "tabler",
+  "aliases": {
+    "components": "@fokuslah/ui/components",
+    "utils": "@fokuslah/ui/lib/utils",
+    "ui": "@fokuslah/ui/components/ui",
+    "lib": "@fokuslah/ui/lib",
+    "hooks": "@fokuslah/ui/hooks"
+  }
+}
