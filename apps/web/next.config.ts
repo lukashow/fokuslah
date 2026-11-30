@@ -1,7 +1,32 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+import { getInternalApiOrigin, isDevelopment, isProductionBuild } from './lib/env';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()',
+          },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          ...(isProductionBuild()
+            ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
+            : []),
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return isDevelopment()
+      ? [{ source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` }]
+      : [];
+  },
   transpilePackages: [
     '@fokuslah/ui',
     '@fokuslah/schemas',
@@ -10,4 +35,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+export default createNextIntlPlugin('./i18n/request.ts')(nextConfig);
