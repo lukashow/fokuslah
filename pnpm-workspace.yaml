@@ -8,6 +8,7 @@ allowBuilds:
   esbuild: true
   '@swc/core': false
   msgpackr-extract: false
+  '@parcel/watcher': false
 # pnpm 11 enforces a default release-age cooldown. These exact versions are
 # required by M0-02 (Tabler icon set, zod 4 form resolver) and were published
 # inside the cooldown window, so they are explicitly exempted.

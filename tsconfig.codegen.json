@@ -13,6 +13,7 @@
     "scripts/codegen*.ts",
     "scripts/check-generated.ts",
     "scripts/generate-*.ts",
-    "tools/codegen/android-icons*.ts"
+    "tools/codegen/android-icons*.ts",
+    "scripts/check-i18n*.ts"
   ]
 }

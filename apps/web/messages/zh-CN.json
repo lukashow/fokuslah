@@ -1,0 +1,26 @@
+{
+  "shell": {
+    "brand": "Fokuslah!",
+    "languages": "语言",
+    "skip": "跳至正文",
+    "names": {
+      "en": "English",
+      "ms": "Bahasa Melayu",
+      "zh-CN": "简体中文"
+    }
+  },
+  "landing": {
+    "title": "Fokuslah! · 专注空间",
+    "eyebrow": "为自主学习与工作而设",
+    "heading": "专注于一件事。",
+    "description": "把注意力放在一个任务上。从小处着手，为自己留出专注的空间，需要时就休息一下。",
+    "action": "阅读专注提示",
+    "noteLabel": "专注提示",
+    "noteTitle": "开始之前",
+    "steps": {
+      "task": "选定一个可以完成的小任务。",
+      "space": "把暂时用不到的东西放到一旁。",
+      "start": "想好做到哪一步就可以停下来。"
+    }
+  }
+}

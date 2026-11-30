@@ -9,10 +9,10 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/generate-*.ts tools/codegen/android-icons*.ts",
+    "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/generate-*.ts tools/codegen/android-icons*.ts scripts/check-i18n*.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "test": "turbo run test && pnpm test:codegen",
+    "test": "turbo run test && pnpm test:codegen && tsx --test scripts/check-i18n.test.ts",
     "test:e2e": "turbo run test:e2e",
     "clean": "turbo run clean && rm -rf node_modules",
     "db:generate": "pnpm --filter @fokuslah/db db:generate",
@@ -28,7 +28,8 @@
     "generate": "pnpm generate:openapi && pnpm generate:sdk",
     "generate:icons": "tsx tools/codegen/android-icons.ts",
     "test:codegen": "tsx --test scripts/codegen.test.ts tools/codegen/android-icons.test.ts",
-    "generate:check": "pnpm generate && pnpm generate:icons && tsx scripts/check-generated.ts"
+    "generate:check": "pnpm generate && pnpm generate:icons && tsx scripts/check-generated.ts",
+    "i18n:check": "turbo run build --filter=@fokuslah/shared && tsx scripts/check-i18n.ts"
   },
   "prettier": "@fokuslah/prettier-config",
   "devDependencies": {
@@ -44,7 +45,8 @@
     "@iconify-json/tabler": "^1.2.48",
     "@iconify/utils": "^3.1.7",
     "svg2vectordrawable": "^2.9.1",
-    "@types/node": "^22.13.4"
+    "@types/node": "^22.13.4",
+    "@fokuslah/shared": "workspace:*"
   },
   "engines": {
     "node": ">=22 <23",

@@ -1,0 +1,26 @@
+{
+  "shell": {
+    "brand": "Fokuslah!",
+    "languages": "Language",
+    "skip": "Skip to content",
+    "names": {
+      "en": "English",
+      "ms": "Bahasa Melayu",
+      "zh-CN": "简体中文"
+    }
+  },
+  "landing": {
+    "title": "Fokuslah! · Space to focus",
+    "eyebrow": "For individual study and work",
+    "heading": "Focus on one thing.",
+    "description": "Give one task your full attention. Start small, make room to concentrate, and take a break when you need one.",
+    "action": "Read the focus note",
+    "noteLabel": "Focus note",
+    "noteTitle": "Before you begin",
+    "steps": {
+      "task": "Name one small task you can finish.",
+      "space": "Set aside anything you won’t need.",
+      "start": "Decide what a good stopping point looks like."
+    }
+  }
+}
