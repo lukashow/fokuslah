@@ -60,6 +60,8 @@ Mandatory cross-cutting tests:
 
 Test names reference rule or AC IDs when they verify one: `it('AC-SES-07 ends as ABORTED below 50% completion', …)`.
 
+At the P1 M4/M7 joint gate, test web capture with a synthetic display and mock AI, Chromium extension lifecycle/blocking, and Firefox permission denial/recovery. Cover FR-SCR-10/11, false-to-true browser readiness, duplicate last-socket loss, stale results and no Android exposure. No recorded frames in test logs or traces. Shared enforcement calculation vectors include Android rules; they do not release the Android client.
+
 ## 6. Coverage
 
 | Scope | Minimum (lines / branches) |

@@ -57,7 +57,7 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 | `REDIS_URL` | api | `redis://localhost:6379` |
 | `PORT` | api | `4000` |
 | `WEB_APP_URL` | api (emails, QR) | `http://localhost:3000` |
-| `CORS_ORIGINS` | api | `http://localhost:3000` (comma-separated; extension origins added in P2) |
+| `CORS_ORIGINS` | api | `http://localhost:3000` (comma-separated; exact approved extension origins added for P1 browser delivery) |
 | `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `TERMS_VERSION` | api | see auth.md |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed | dev values |
 | `SMTP_URL`, `MAIL_FROM` | api | `smtp://localhost:1025`, `Fokuslah! <no-reply@fokuslah.local>` |
@@ -67,7 +67,8 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 | `FILE_STORAGE_DIR`, `FILE_ENCRYPTION_KEYS`, `FILE_ENCRYPTION_ACTIVE_KEY_VERSION` | api | `./fokuslah-data`, `1:<base64>` |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | api (P4) | dev keys |
 | `WORKERS_ENABLED`, `SWAGGER_ENABLED`, `LOG_LEVEL` | api | `true`, `true`, `debug` |
-| `FEATURE_ENFORCEMENT`, `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL` | api | `false` until the phase ships |
+| `FEATURE_BROWSER_ENFORCEMENT` | api | Default false. Human-controlled P1 browser release gate for extension registration, web enforcement and tab signals; never enables Android. |
+| `FEATURE_ENFORCEMENT` (Android P2), `FEATURE_AI_PLANNING`, `FEATURE_SOCIAL` | api | `false` until the phase ships |
 | `NEXT_PUBLIC_*`, `API_INTERNAL_URL` | web | see frontend.md §13 |
 | `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL` | extension | dev URLs |
 
@@ -81,6 +82,8 @@ Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 | `test.yml` | PR, push | services Postgres/Redis/Mailpit → `pnpm db:migrate` (test DB) → `pnpm test` → `pnpm test:e2e:api` → Playwright (web) with built apps |
 | `build.yml` | PR, push | `pnpm build`; extension zips; Android `./gradlew :app:assembleDebug :app:testDebugUnitTest` (JDK 17) |
 | `release.yml` | tag `v*` | build & push Docker images to GHCR, extension zips and Android release AAB as artifacts (signing via repository secrets). Deployment itself is manual via `deploy/README.md`. |
+
+Before v1, CI builds both extension packages and runs Chromium blocking and joint SCREEN lifecycle tests. Require Firefox install/permission/revoke/reconnect QA and store readiness before human release. Gate shared operations by platform: browser enabled + Android disabled must not allow Android device registration, FCM, rules or lockdown. Disabled surfaces stay hidden and protected operations return `404 FEATURE_DISABLED`. No flag is enabled by a documentation change.
 
 ## 6. Operations
 

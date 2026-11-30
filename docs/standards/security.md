@@ -37,7 +37,7 @@
 | PRV-01 | Camera frames, landmarks, and embeddings MUST NOT leave the device (BR-DATA-01). |
 | PRV-02 | Screen frames are sent only to `POST /screen-checks`, held in memory, forwarded only to the configured AI provider, never persisted, logged, cached, or included in error reports. |
 | PRV-03 | Monitoring requires explicit, versioned consent per type (camera / screen) and a visible indicator while active (status chips + browser indicators). Users can revoke consent at any time; revocation stops monitoring immediately. |
-| PRV-04 | Only the registrable domain of browser tabs is collected (P2), never full URLs, paths, query strings, or titles. |
+| PRV-04 | Only the registrable domain of browser tabs is collected (P1; consented SCREEN session, bound host only), never full URLs, paths, query strings, or titles. |
 | PRV-05 | Android collects only package names for blocked attempts and counts for suppressed notifications; never notification content. |
 | PRV-06 | Room participants see others' distraction state only if that user opted in (`shareFocusStatusInRooms`). Room media is never recorded. |
 | PRV-07 | AI prompts contain the minimum data (architecture/ai.md §4); provider accounts must have training on API data disabled. |
