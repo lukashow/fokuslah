@@ -1,0 +1,11 @@
+# Keep the generator's model serializers and collection format helpers, not its
+# alternative SDK factories/transports. Android owns authentication and logging.
+**/infrastructure/ApiClient.kt
+**/auth/**
+gradle/**
+gradlew*
+build.gradle*
+settings.gradle*
+README*
+docs/**
+src/test/**

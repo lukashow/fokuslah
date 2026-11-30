@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Fokuslah"
 include(":app")
+includeBuild("../../packages/sdk/kotlin")
