@@ -8,8 +8,8 @@
     "start": "next start -p 3000",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test --project=chromium",
+    "typecheck": "next typegen && tsc --noEmit",
     "build:sw": "esbuild app/sw.ts --bundle --format=iife --platform=browser --target=es2022 --minify --outfile=public/sw.js"
   },
   "dependencies": {
