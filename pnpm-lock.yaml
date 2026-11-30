@@ -340,6 +340,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@fokuslah/shared':
+        specifier: workspace:*
+        version: link:../shared
       drizzle-orm:
         specifier: ^0.38.4
         version: 0.38.4(@types/react@19.3.3)(postgres@3.4.9)(react@19.3.1)
