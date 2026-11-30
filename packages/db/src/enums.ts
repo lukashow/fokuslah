@@ -1,5 +1,14 @@
 import {
   ALERT_TYPES,
+  DEVICE_TYPES,
+  DEVICE_PLATFORMS,
+  DEVICE_CAPABILITIES,
+  WEB_STRATEGIES,
+  ENFORCEMENT_OVERRIDE_KINDS,
+  SCREEN_REASON_CODES,
+  PRESET_KINDS,
+  STORED_OBJECT_PURPOSES,
+  AI_FEATURES,
   AUTH_CLIENT_TYPES,
   DATA_EXPORT_STATUSES,
   DISTRACTION_CATEGORIES,
@@ -43,6 +52,19 @@ import {
   WEEKDAYS,
 } from '@fokuslah/shared';
 import { pgEnum } from 'drizzle-orm/pg-core';
+
+export const deviceTypeEnum = pgEnum('device_type', DEVICE_TYPES);
+export const devicePlatformEnum = pgEnum('device_platform', DEVICE_PLATFORMS);
+export const deviceCapabilityEnum = pgEnum('device_capability', DEVICE_CAPABILITIES);
+export const webStrategyEnum = pgEnum('web_strategy', WEB_STRATEGIES);
+export const enforcementOverrideKindEnum = pgEnum(
+  'enforcement_override_kind',
+  ENFORCEMENT_OVERRIDE_KINDS,
+);
+export const screenReasonCodeEnum = pgEnum('screen_reason_code', SCREEN_REASON_CODES);
+export const presetKindEnum = pgEnum('preset_kind', PRESET_KINDS);
+export const storedObjectPurposeEnum = pgEnum('stored_object_purpose', STORED_OBJECT_PURPOSES);
+export const aiFeatureEnum = pgEnum('ai_feature', AI_FEATURES);
 
 export const userRoleEnum = pgEnum('user_role', USER_ROLES);
 export const userStatusEnum = pgEnum('user_status', USER_STATUSES);
