@@ -29,7 +29,7 @@ export default function HomePage() {
           <span className="text-primary">Conquer Distractions.</span>
         </h1>
         <p className="mb-10 max-w-2xl text-lg text-muted-foreground">
-          Cross-platform focus tracking, Pomodoro flow timers, real-time team synchronization, and
+          Cross-platform focus tracking, Pomodoro flow timers, on-device attention monitoring, and
           distraction blocking across browser and mobile.
         </p>
         <div className="flex gap-4">
@@ -40,9 +40,9 @@ export default function HomePage() {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/projects">
-              <Icon name="folder" />
-              <span>Explore Projects</span>
+            <Link href="/calendar">
+              <Icon name="calendar" />
+              <span>View Calendar</span>
             </Link>
           </Button>
         </div>

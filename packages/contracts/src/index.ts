@@ -1,1 +1,1 @@
-export * from './auth/auth.contract';
+export * from './realtime/events';

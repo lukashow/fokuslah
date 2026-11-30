@@ -4,7 +4,7 @@ import { QueryProvider } from '../providers/query-provider';
 
 export const metadata: Metadata = {
   title: 'Fokuslah! - Deep Work & Focus Management',
-  description: 'Built by Stuck Queue Valley. Supercharge your focus and team productivity.',
+  description: 'Built by Stuck Queue Valley. Supercharge your focus and personal productivity.',
   manifest: '/manifest.json',
 };
 
