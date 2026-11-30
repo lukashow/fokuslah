@@ -13,7 +13,7 @@
 **Team:** Stuck Queue Valley
 **Current phase:** Phase 1 — MVP (not yet started)
 **Current milestone:** M0 — Foundation
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 ## 1. Summary
 
@@ -21,48 +21,46 @@ The repository contains an **unverified scaffold** generated from the project me
 
 ## 2. Work Package Status
 
-| WP                    | Status      | Notes                          |
-| --------------------- | ----------- | ------------------------------ |
-| M0-01 Toolchain       | Not started |                                |
-| M0-02 Upgrades        | Not started |                                |
-| M0-03 Shared packages | Not started |                                |
-| M0-04 Database        | Not started |                                |
-| M0-05 API skeleton    | Not started |                                |
-| M0-06 Codegen         | Not started |                                |
-| M0-07 Web skeleton    | Not started |                                |
-| M0-08 Infra & CI      | Not started |                                |
-| M1-01 … M13           | Not started | See [ROADMAP.md](./ROADMAP.md) |
+| WP                    | Status      | Notes                                                                                                    |
+| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| M0-01 Toolchain       | Done        | 8 commits; `pnpm lint`, `typecheck`, `format:check`, `test`, `build` pass (Node 24 local; CI targets 22) |
+| M0-02 Upgrades        | Not started |                                                                                                          |
+| M0-03 Shared packages | Not started |                                                                                                          |
+| M0-04 Database        | Not started |                                                                                                          |
+| M0-05 API skeleton    | Not started |                                                                                                          |
+| M0-06 Codegen         | Not started |                                                                                                          |
+| M0-07 Web skeleton    | Not started |                                                                                                          |
+| M0-08 Infra & CI      | Not started |                                                                                                          |
+| M1-01 … M13           | Not started | See [ROADMAP.md](./ROADMAP.md)                                                                           |
 
 ## 2a. Active Work
 
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
 
-| Item | Branch | Last commit | Done so far | Next step | Blockers / questions | Updated |
-| ---- | ------ | ----------- | ----------- | --------- | -------------------- | ------- |
-| —    | —      | —           | —           | —         | —                    | —       |
+| Item                  | Branch                 | Last commit                                                             | Done so far                                              | Next step                                                                                                                   | Blockers / questions                                                                                                                                | Updated    |
+| --------------------- | ---------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| M0-02 … M0-08 (batch) | `feat/m0-01-toolchain` | `000bd56` feat(config): add typecheck and test scripts with turbo tasks | M0-01 complete (8/8 commits). M0-02 … M0-08 not started. | Create `feat/m0-02-ui-base` from this branch, then M0-02 commit 1/8: add theme tokens in `packages/ui/src/styles/theme.css` | Local Node is 24 while `engines` pins `>=22 <23` (CI uses 22). User asked for exactly 8 commits per WP; full plan is in the Status Log entry below. | 2026-12-01 |
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
-| #   | Issue                                                                                                                                                                                                                          | Fix in                                                                                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| 1   | No `pnpm-lock.yaml`; git repository initialized but has no commits yet                                                                                                                                                         | M0-01 (lockfile); the initial commit of the scaffold + docs is made by a human or by the first agent task when instructed |
-| 2   | No `typecheck` script/task; ESLint config is legacy `.eslintrc` style without TypeScript support; `next lint` used                                                                                                             | M0-01                                                                                                                     |
-| 3   | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile                                                                                        | M0-05                                                                                                                     |
-| 4   | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01                                                                                                             |
-| 5   | Team/project concepts (modules, schemas, contracts, constants, roles OWNER/ADMIN/MEMBER/GUEST, routes, landing copy) contradict scope                                                                                          | M0-03 / M0-04 / M0-07                                                                                                     |
-| 6   | `packages/db`: table `sessions` (auth) misnamed; missing `updated_at` columns; module-level DB connection; no migrations; `require.main` in ESM-ish seed                                                                       | M0-04                                                                                                                     |
-| 7   | `packages/contracts` hand-written `IXxxApi` interfaces and hand-written TS SDK duplicate the API                                                                                                                               | M0-03 / M0-06                                                                                                             |
-| 8   | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op                                                                                                                                               | M0-06                                                                                                                     |
-| 9   | `packages/shared` uses TS `enum`; `hasPermission` grants everything to OWNER/ADMIN                                                                                                                                             | M0-03                                                                                                                     |
-| 10  | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present, Tailwind 3 config                                                 | M0-02 / M0-07                                                                                                             |
-| 11  | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                                          | M7-03                                                                                                                     |
-| 12  | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace                                                          | M8-01 (SDK package fixed in M0-06)                                                                                        |
-| 13  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                                 | M0-08                                                                                                                     |
-| 14  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                                                                            | M0-08                                                                                                                     |
-| 15  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                                                                                | M0-08 / M6-06                                                                                                             |
-| 16  | `README.md` describes team features and outdated setup                                                                                                                                                                         | M0-08                                                                                                                     |
-| 17  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                                | Human decides whether to delete it                                                                                        |
-| 18  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1)                                                                                      |
+| #   | Issue                                                                                                                                                                                                                          | Fix in                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| 1   | `apps/api`: code lives outside `src/` while `tsconfig.rootDir`, `nest-cli.sourceRoot` and path aliases expect `src/` → does not compile                                                                                        | M0-05                                |
+| 2   | `apps/api`: mock `AuthService` returns fake tokens; passport-based JWT; fallback secrets in `config/env.ts`; hand-written `@ApiProperty` DTOs; `TransformInterceptor` success envelope conflicts with the no-envelope decision | M0-05 / M1-01                        |
+| 3   | Team/project concepts (modules, schemas, contracts, constants, roles OWNER/ADMIN/MEMBER/GUEST, routes, landing copy) contradict scope                                                                                          | M0-03 / M0-04 / M0-07                |
+| 4   | `packages/db`: table `sessions` (auth) misnamed; missing `updated_at` columns; module-level DB connection; no migrations; `require.main` in ESM-ish seed                                                                       | M0-04                                |
+| 5   | `packages/contracts` hand-written `IXxxApi` interfaces and hand-written TS SDK duplicate the API                                                                                                                               | M0-03 / M0-06                        |
+| 6   | `scripts/generate-openapi.ts` writes an empty spec; `generate-sdk.ts` is a no-op                                                                                                                                               | M0-06                                |
+| 7   | `packages/shared` uses TS `enum`; `hasPermission` grants everything to OWNER/ADMIN                                                                                                                                             | M0-03                                |
+| 8   | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present, Tailwind 3 config                                                 | M0-02 / M0-07                        |
+| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                                          | M7-03                                |
+| 10  | `apps/android`: Kotlin files outside Gradle source sets, no version catalog, no `MainActivity`, Kotlin SDK package `com.fokuslah.sdk` inconsistent with app namespace                                                          | M8-01 (SDK package fixed in M0-06)   |
+| 11  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                                 | M0-08                                |
+| 12  | `.env.example` contains `REFRESH_TOKEN_SECRET`/`JWT_EXPIRATION` (replaced) and lacks most variables                                                                                                                            | M0-08                                |
+| 13  | CI workflows lack typecheck, services, drift checks; release workflow is a stub                                                                                                                                                | M0-08 / M6-06                        |
+| 14  | `README.md` describes team features and outdated setup                                                                                                                                                                         | M0-08                                |
+| 15  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                                | Human decides whether to delete it   |
+| 16  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1) |
 
 ## 4. Decisions Since Scaffold
 
@@ -70,6 +68,8 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-01 — **M0-01 Toolchain done** (8 commits): Node/pnpm engines, Prettier preset, ESLint flat config (strict TS, import-x `no-cycle`, `no-console`, ADR 0019 bans), per-workspace `lint`/`typecheck`/`test`, turbo tasks and root scripts. Verified `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm test`, `pnpm build` — all pass (Node 24 locally; engines pin 22). Handoff: batch M0-02…M0-08 paused at M0-02 commit 1.
+- 2026-12-01 — Remaining batch plan (exactly 8 commits per WP, bottom-up): **M0-02** theme tokens · Tabler registry+`<Icon>` · iconify Tailwind4 plugin+set · shadcn Button · Next 16+React 19 · Tailwind 4 CSS-first · web shadcn+registry icons · self-host Inter. **M0-03** enum tuples · `limits.ts` §13 · error codes · routes/flags/notification types · icon names · schema domain restructure · auth+users schemas · realtime catalog. **M0-04** `createDb`+enums · identity/auth tables · focus/monitoring tables · productivity tables · calendar+`btree_gist` · notifications/presets/storage/AI tables · initial migration · idempotent seeds. **M0-05** move under `src`+aliases · env+Clock · `AppException`/filter/catalog · nestjs-zod+`@ApiErrors` · pino/helmet/cookies/CORS/throttler · Redis/BullMQ/Socket.IO · health+openapi · Vitest+SWC unit/e2e. **M0-06** openapi script · sdk script · Android icon generator · SDK client+refresh · generate OpenAPI · generate TS types · Kotlin SDK · wire scripts+drift. **M0-07** next-intl locales · proxy CSP · providers · api-client+env · shell+localized landing · rename features to domain keys · PWA manifest+SW · Vitest jsdom+Playwright `no-external-requests`. **M0-08** compose (postgres/test DB/redis/mailpit) · `.env.example` · gitignore+hygiene · CI lint/typecheck/format/docs/drift · CI tests with services · CI build+commit lint · README · docs state+changelog.
 - 2026-11-30 — Added `.agents/` (Antigravity-compatible agent config): 22 skills (18 migrated from `.opencode/skills/` + 4 slash entry points), 3 agents, a condensed rule pack, and `MIGRATION.md`. `.opencode/` is kept as the legacy mirror; `pnpm docs:check` now also scans `.agents/`. No application code changes.
 - 2026-11-30 — Added DEVELOPER_GUIDELINES.md, documentation standard, change-request and spike processes, `pnpm docs:check`, and the OpenCode agent system (`.opencode/`: 18 skills, 14 `/fk-*` commands, 3 agents, guardrail permissions). No application code changes.
 - 2026-11-30 — Product docs updated (vision, scope, journeys, success metrics: individual focus + motivation). Added calendar & time planning (P1), session task selection/panel (P1), AI planner for large tasks (P3, replaces assessments/weekly plans), offline icons ADR 0019, and AGENTS.md. Roadmap renumbered (M0–M13). No code changes.
