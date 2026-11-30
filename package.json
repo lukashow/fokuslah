@@ -23,7 +23,9 @@
     "bootstrap": "tsx scripts/bootstrap.ts",
     "docs:check": "node tools/lint/check-docs.mjs"
   },
+  "prettier": "@fokuslah/prettier-config",
   "devDependencies": {
+    "@fokuslah/prettier-config": "workspace:*",
     "@turbo/gen": "^2.4.0",
     "prettier": "^3.5.0",
     "turbo": "^2.4.0",
