@@ -27,7 +27,11 @@ export const RECOVERY_STABLE_SECONDS = 2;
 export const ALERT_REPEAT_SECONDS = 30;
 export const ALERT_MAX_REPEATS = 3;
 
+/** Historical session snapshots only; new sessions use an eligible-time heartbeat. */
 export const SCREEN_CHECK_INTERVAL_DEFAULT = 30;
+export const SCREEN_HEARTBEAT_SECONDS = 60;
+export const SCREEN_CONFIRM_DELAY_SECONDS = 5;
+export const SCREEN_MIN_DISPATCH_GAP_SECONDS = 5;
 export const SCREEN_CHECK_INTERVAL_MIN = 15;
 export const SCREEN_CHECK_INTERVAL_MAX = 120;
 export const SCREEN_IRRELEVANT_MIN_CONFIDENCE = 0.7;

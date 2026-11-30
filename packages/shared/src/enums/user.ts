@@ -37,7 +37,11 @@ export const ONBOARDING_STEPS = [
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
-export const CONSENT_TYPES = ['CAMERA_MONITORING', 'SCREEN_MONITORING'] as const;
+export const CONSENT_TYPES = [
+  'CAMERA_MONITORING',
+  'SCREEN_MONITORING',
+  'BROWSER_ENRICHMENT',
+] as const;
 export type ConsentType = (typeof CONSENT_TYPES)[number];
 
 export const AUTH_CLIENT_TYPES = ['WEB', 'EXTENSION', 'ANDROID', 'CAMERA_COMPANION'] as const;

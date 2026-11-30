@@ -10,7 +10,12 @@ export type SessionPhase = (typeof SESSION_PHASES)[number];
 export const RUN_STATES = ['RUNNING', 'PAUSED', 'AUTO_PAUSED'] as const;
 export type RunState = (typeof RUN_STATES)[number];
 
-export const PAUSE_REASONS = ['USER', 'PHASE_BOUNDARY', 'HOST_LOST'] as const;
+export const PAUSE_REASONS = [
+  'USER',
+  'PHASE_BOUNDARY',
+  'HOST_LOST',
+  'EXTENSION_DISCONNECTED',
+] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 
 export const SESSION_END_REASONS = [
