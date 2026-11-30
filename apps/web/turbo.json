@@ -1,6 +1,9 @@
 {
   "extends": ["//"],
   "tasks": {
+    "dev": {
+      "passThroughEnv": ["API_INTERNAL_URL", "NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_REALTIME_URL"]
+    },
     "build": {
       "outputs": [".next/**", "!.next/cache/**", "public/sw.js"],
       "env": ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_REALTIME_URL"]

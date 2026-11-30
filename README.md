@@ -1,66 +1,52 @@
-# Fokuslah! 🚀
+# Fokuslah!
 
-> Team: **Stuck Queue Valley**  
-> Tentative Project Name: **Fokuslah!**
+Fokuslah! is a focus accountability app for individual students and professionals. The foundation currently includes a landing page in English, Malay and Simplified Chinese, a health-checked API, a database schema and generated SDKs. Sign-in, focus sessions and monitoring are planned features, not part of this setup. See [project state](docs/PROJECT_STATE.md) for what is implemented and the [roadmap](docs/ROADMAP.md) for delivery order.
 
-> **Contributing with AI agents:** read [`DEVELOPER_GUIDELINES.md`](DEVELOPER_GUIDELINES.md) (humans) and [`AGENTS.md`](AGENTS.md) (agents). Project status: [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md). This README is rewritten in work package M0-08.
+## Run locally
 
-Fokuslah! is an all-in-one productivity and deep-focus platform engineered to empower modern knowledge workers, engineering teams, and students to conquer distractions, track meaningful progress, and achieve peak flow state.
+You need **Node 22** (a current 22.x patch), **pnpm 11.22.0** (pinned in [package.json](package.json)), and Docker with Compose v2 or newer. Run the commands from the repository root.
 
----
+1. Install dependencies: `pnpm install --frozen-lockfile`.
+2. **On a fresh checkout**, copy [.env.example](.env.example) to `.env` (`cp .env.example .env` or PowerShell `Copy-Item .env.example .env`). If you already have a private `.env`, reconcile it with the example instead of replacing it.
+3. Set `POSTGRES_PASSWORD` to a new random URL-safe value and substitute that same value in **both** database URLs. Set a different private `ADMIN_PASSWORD` before seeding (8–72 characters, at least one letter and one digit, at most 72 UTF-8 bytes). Keep the AI provider set to `mock` and release flags off. Nothing in `NEXT_PUBLIC_*` or `WXT_*` is secret.
+4. Start local services, build workspace packages, migrate and seed the development database:
 
-## 🏗 Monorepo Architecture
+   ```sh
+   docker compose up -d --wait
+   pnpm exec turbo run build --filter=@fokuslah/api --filter=@fokuslah/web
+   node --env-file=.env --run db:migrate
+   node --env-file=.env --run db:seed
+   ```
 
-Managed via **Turborepo** + **pnpm**:
+5. Start the two host apps. The API reads the private root configuration; Turbo passes only the web app's documented development origins to the web task:
 
-- **Apps**:
-  - `apps/web`: Next.js (App Router), Tailwind CSS, shadcn/UI, Tabler Icons (@iconify), Zustand, Recharts, PWA.
-  - `apps/api`: NestJS, Drizzle ORM, PostgreSQL, OpenAPI/Swagger.
-  - `apps/extension`: Cross-browser extension (Chrome & Firefox Manifest V3) for tab/focus supervision.
-  - `apps/android`: Native Android app written in Kotlin (Jetpack Compose, MVVM/Clean Architecture).
-- **Packages**:
-  - `packages/schemas`: Single source of truth for runtime validation & types using Zod.
-  - `packages/db`: Drizzle ORM schema definitions, migrations, seeds, and PostgreSQL connection.
-  - `packages/shared`: Shared enums, constants (roles, permissions, feature flags), utils.
-  - `packages/contracts`: API interface definitions and contract definitions.
-  - `packages/sdk`: TypeScript and Kotlin generated API client SDKs.
-  - `packages/ui`: Shared UI components, layout tokens, theme definitions.
-  - `packages/config`: Reusable workspace configurations for ESLint, Prettier, Tailwind, TypeScript, Vitest.
+   ```sh
+   node --env-file=.env --run dev -- --filter=@fokuslah/api --filter=@fokuslah/web
+   ```
 
----
+Open [the landing page](http://localhost:3000/en), [API readiness](http://localhost:4000/api/v1/health/ready) or [Mailpit](http://localhost:8025). PostgreSQL (5432), Redis (6379), Mailpit SMTP (1025) and the Mailpit UI (8025) are bound to loopback. If you change ports, also update the corresponding URLs. Stop the apps with Ctrl+C and use `docker compose stop` to keep your data.
 
-## ⚡ Quick Start
+**Existing PostgreSQL volume?** Keep its existing credentials; changing `.env` does not change an initialized role's password. A fresh volume creates `fokuslah_test` automatically. For an older volume, run the idempotent initializer once (substitute your configured `POSTGRES_USER` if different):
 
-### 1. Prerequisites
-
-- Node.js >= 20
-- pnpm >= 9 (`corepack enable pnpm`)
-- Docker & Docker Compose
-
-### 2. Setup
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start local infrastructure (PostgreSQL & Redis)
-docker compose up -d
-
-# Copy environment variables
-cp .env.example .env
-
-# Bootstrap schema and seeds
-pnpm db:migrate
-pnpm db:seed
-
-# Start development servers
-pnpm dev
+```sh
+docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-entrypoint-initdb.d/01-create-test-db.sql
 ```
 
----
+## Run the checks
 
-## 🧪 Testing
+| Check                                                    | From the repo root                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Source and docs                                          | `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm i18n:check`, `pnpm docs:check`                            |
+| Unit tests and production build                          | `pnpm test`, `pnpm build`                                                                                           |
+| Generated OpenAPI, TypeScript SDK and Android icon drift | `pnpm generate:check`                                                                                               |
+| Migrate isolated test DB; run API integration tests      | `node --env-file=.env --run db:migrate:test`, then `node --env-file=.env --run test:e2e:api`                        |
+| Web end-to-end and first-party request checks            | Install Chromium once with `pnpm --filter @fokuslah/web exec playwright install chromium`, then `pnpm test:e2e:web` |
 
-- **Unit / Integration**: `pnpm test` (Vitest)
-- **E2E**: `pnpm test:e2e` (Playwright)
-- **Android**: `./gradlew test` / `./gradlew connectedAndroidTest`
+The API test harness writes **only** to `fokuslah_test` and clears Redis DB **15**. Never point either at application data. GitHub Actions also runs the database integration suite. A green pull request is the M0-08 acceptance criterion; a local pass does not replace it. Browser extension packaging is due at the joint M4/M7 gate and Android jobs at M8. Nothing here publishes or deploys a release.
+
+## Find your way around
+
+- [Web](apps/web/README.md) and [API architecture](docs/architecture/api.md): Next.js host and NestJS server.
+- [Database](docs/architecture/database.md) and [API contracts](docs/standards/openapi.md): Drizzle schema, Zod schemas, generated clients and contracts.
+- [Deployment and environment contract](docs/architecture/deployment.md): local services, CI and production design are distinct.
+- [Contributor guide](DEVELOPER_GUIDELINES.md) and [agent instructions](AGENTS.md): work packages, small commits, review and handoff.
