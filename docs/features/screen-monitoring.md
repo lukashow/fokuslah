@@ -2,7 +2,7 @@
 
 | Phase | Domain keys | Depends on | Rules |
 |---|---|---|---|
-| P1 (capture + AI classification), P2 (extension tab signals) | `screen-monitoring` (+ `ai` infra, `presets`) | focus-sessions, users (consent), ai | BR-SCR-*, BR-AI-01/02, BR-MON-13, BR-DATA-01, [architecture/ai.md](../architecture/ai.md), [ADR 0011](../adr/0011-ai-provider-abstraction.md) |
+| P1 (capture, AI classification and browser signals) | `screen-monitoring` (+ `ai` infra, `presets`) | focus-sessions, users (consent), ai | BR-SCR-*, BR-AI-01/02, BR-MON-13, BR-DATA-01, [architecture/ai.md](../architecture/ai.md), [ADR 0011](../adr/0011-ai-provider-abstraction.md) |
 
 ## 1. Purpose
 
@@ -11,7 +11,7 @@ Check whether what is on the user's screen is relevant to their declared intende
 ## 2. Scope
 
 **In (P1):** screen consent, distraction targets (user list + presets), screen capture via `getDisplayMedia`, periodic downscaled frame upload, server-side multimodal LLM classification, `ScreenCheck` records, `SCREEN_IRRELEVANT` violations, quota handling, degraded state.
-**In (P2):** extension active-tab domain signals → `DISTRACTING_SITE` violations and check skipping.
+**In (P1):** extension active-tab domain signals → `DISTRACTING_SITE` violations and check skipping.
 **Out:** local OCR, recording/screenshots history, native desktop app monitoring, Android screen monitoring (excluded by scope).
 
 ## 3. User Flows
@@ -33,8 +33,10 @@ Check whether what is on the user's screen is relevant to their declared intende
 | FR-SCR-05 | The client applies BR-SCR-03…06 to produce `SCREEN_IRRELEVANT` violations through the standard distraction pipeline. |
 | FR-SCR-06 | Provider timeout 15 s; on timeout/5xx return `502 AI_PROVIDER_UNAVAILABLE` (no quota consumed). |
 | FR-SCR-07 | Distraction targets: max 200 per user; domains normalized to registrable domain (lowercase, no scheme/path, punycode for IDN); app names trimmed (1–60). Adding a preset copies its items as targets with `presetId` (later preset changes do not modify user copies). |
-| FR-SCR-08 | (P2) The extension emits `extension:active-tab` `{ domain, at }` on tab activation/navigation (domain only, never full URL or title); the server relays it to the host (`session:{id}`) only during an active session. The host applies BR-MON-13 and BR-SCR-09. |
+| FR-SCR-08 | (P1) The extension emits `extension:active-tab` `{ domain, at }` on tab activation/navigation (domain only, never full URL or title); only the bound extension of an active, consented SCREEN session emits during focus intervals; the server verifies ownership and delivers only to the current host, not the whole session room. The host applies BR-MON-13 and BR-SCR-09. |
 | FR-SCR-09 | `GET /screen-monitoring/status` returns today's quota usage and remaining checks. |
+| FR-SCR-10 | Enforce BR-SCR-10 before the picker and at session creation. Display the cause and offer retry or explicit SCREEN deselection; installation is not consent. |
+| FR-SCR-11 | On confirmed loss follow BR-SCR-11. Show why the timer stopped, with Resume and End session. Do not report blocking as confirmed while disconnected. |
 
 ## 5. Data
 
@@ -50,7 +52,7 @@ Check whether what is on the user's screen is relevant to their declared intende
 | `GET /distraction-targets` | — | `DistractionTarget[]` | — |
 | `POST /distraction-targets` | `CreateDistractionTargetSchema` | `201 DistractionTarget` | `DISTRACTION_TARGET_EXISTS`, `DISTRACTION_TARGET_LIMIT` |
 | `POST /distraction-targets/from-preset` | `{ presetId }` | `DistractionTarget[]` (created) | `PRESET_NOT_FOUND` |
-| `PATCH /distraction-targets/:id` | `UpdateDistractionTargetSchema` (category, P2 flags) | `DistractionTarget` | `DISTRACTION_TARGET_NOT_FOUND` |
+| `PATCH /distraction-targets/:id` | `UpdateDistractionTargetSchema` (category, web blocking flags) | `DistractionTarget` | `DISTRACTION_TARGET_NOT_FOUND` |
 | `DELETE /distraction-targets/:id` | — | `204` | 〃 |
 | `GET /presets?kind=` | — | `Preset[]` (active only) | — |
 
@@ -58,7 +60,7 @@ Check whether what is on the user's screen is relevant to their declared intende
 
 | Event | Direction | Payload |
 |---|---|---|
-| `extension:active-tab` (P2) | Extension → S → host | `{ sessionId?, domain, at }` |
+| `extension:active-tab` (P1) | Extension → S → host | `{ sessionId?, domain, at }` |
 
 ## 8. UI
 
@@ -66,7 +68,7 @@ Routes: `/settings/distractions`, screen sections inside `/focus`, `/focus/prepa
 
 ## 9. Platform Notes
 
-Extension (P2) needs `tabs` permission to read active tab URLs; it extracts the domain locally and sends only the domain.
+Extension (P1) needs `tabs` permission to read active tab URLs; it extracts the domain locally and sends only the domain.
 
 ## 10. Acceptance Criteria
 
@@ -79,8 +81,10 @@ Extension (P2) needs `tabs` permission to read active tab URLs; it extracts the 
 | AC-SCR-05 | The 601st check of the day returns 429 `AI_QUOTA_EXCEEDED`; a provider failure does not increase usage. |
 | AC-SCR-06 | A check for a session in a break returns 409 `SESSION_NOT_IN_FOCUS`. |
 | AC-SCR-07 | Adding `https://www.YouTube.com/watch?v=x` as a target stores `youtube.com`. |
-| AC-SCR-08 | (P2) Switching to a tab on a distraction-target domain for longer than the grace period produces a `DISTRACTING_SITE` violation. |
+| AC-SCR-08 | (P1) Switching to a tab on a distraction-target domain for longer than the grace period produces a `DISTRACTING_SITE` violation. |
 | AC-SCR-09 | The prompt builder snapshot for a session with two selected tasks contains both task titles (current marked) and no task notes or document text. |
+| AC-SCR-10 | Missing, busy, permission-denied or errored bound extension prevents SCREEN start and upload. Ready permits one start; timer-only and camera-only start without an extension and emit no tab telemetry even with prior consent. |
+| AC-SCR-11 | With a fake clock, lose the bound installation's last socket: one system pause at loss, no uploads, focus credit or new distraction. Close open violations once without recovery credit. Duplicate loss or late results do nothing. Reconnect stays paused; only explicit Resume with fresh readiness, consent and live share restores the same remaining time. Cover running break, already paused, unrelated device loss and non-SCREEN controls. |
 
 ## 11. Test Requirements
 
