@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0 # read the PR head and base, not the synthetic merge's message
           persist-credentials: false
       - uses: ./.github/actions/setup-workspace
       - run: pnpm lint
@@ -23,3 +24,10 @@ jobs:
       - run: pnpm i18n:check
       - run: pnpm docs:check
       - run: pnpm generate:check
+      - name: Verify commit lint fixtures
+        run: node --test tools/ci/check-commits.test.mjs
+      - name: Check introduced commit subjects and work-item trailers
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.after }}
+        run: node tools/ci/check-commits.mjs
