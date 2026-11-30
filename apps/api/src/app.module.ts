@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ApiConfigModule } from './config/env.module';
-import { Clock } from './common/clock/clock';
+import { BoundaryModule } from './http.module';
+import { DatabaseModule } from '@/infrastructure/database/database.module';
+import { QueueModule } from '@/infrastructure/queue/queue.module';
+import { RealtimeModule } from '@/infrastructure/realtime/realtime.module';
+import { RedisModule } from '@/infrastructure/redis/redis.module';
+import { HealthModule } from '@/modules/health/health.module';
 
-@Module({ imports: [ApiConfigModule], providers: [Clock] })
+@Module({
+  imports: [BoundaryModule, DatabaseModule, RedisModule, QueueModule, RealtimeModule, HealthModule],
+})
 export class AppModule {}

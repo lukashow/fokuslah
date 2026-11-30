@@ -1,0 +1,70 @@
+import { createHash } from 'node:crypto';
+import { Global, Module, type ExecutionContext } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import { LoggerModule } from 'nestjs-pino';
+import { ZodSerializerInterceptor } from 'nestjs-zod';
+import type { Redis } from 'ioredis';
+import type { Request } from 'express';
+import { ApiConfigModule } from './config/env.module';
+import { API_ENV, type ApiEnv } from './config/env';
+import { REDIS, RedisModule } from './infrastructure/redis/redis.module';
+import { AppExceptionFilter } from './common/errors/app-exception.filter';
+import { DefaultDenyGuard } from './common/auth/default-deny.guard';
+import { Clock } from './common/clock/clock';
+import { logOptions } from './common/logging';
+import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
+
+type ClientRequest = Request & { user?: { id: string } };
+const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
+
+const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 : 60);
+
+@Global()
+@Module({
+  imports: [
+    ApiConfigModule,
+    LoggerModule.forRootAsync({
+      imports: [ApiConfigModule],
+      inject: [API_ENV],
+      useFactory: (env: ApiEnv) => ({ pinoHttp: logOptions(env) }),
+    }),
+    ThrottlerModule.forRootAsync({
+      imports: [RedisModule],
+      inject: [REDIS],
+      useFactory: (redis: Redis) => ({
+        storage: new ThrottlerStorageRedisService(redis),
+        // Never key limits by caller-supplied headers. M1 supplies the verified user.
+        getTracker: (_req, context) => {
+          const req = client(context);
+          return req.user ? 'user:' + req.user.id : 'ip:' + (req.ip ?? req.socket.remoteAddress);
+        },
+        throttlers: [
+          {
+            name: 'global',
+            ttl: 60_000,
+            limit: clientBudget,
+            generateKey: (_context, tracker) =>
+              createHash('sha256')
+                .update('fokuslah:global:' + tracker)
+                .digest('hex'),
+          },
+          // Native default keys include the controller/handler. A stricter route never
+          // consumes another route's allowance, but both still debit the global budget.
+          { name: 'default', ttl: 60_000, limit: clientBudget },
+        ],
+      }),
+    }),
+  ],
+  providers: [
+    Clock,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: DefaultDenyGuard },
+    { provide: APP_PIPE, useClass: RequestValidationPipe },
+    { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+    { provide: APP_FILTER, useClass: AppExceptionFilter },
+  ],
+  exports: [Clock],
+})
+export class BoundaryModule {}
