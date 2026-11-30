@@ -9,7 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/generate-*.ts",
+    "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/generate-*.ts tools/codegen/android-icons*.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "test": "turbo run test && pnpm test:codegen",
@@ -26,7 +26,9 @@
     "typecheck": "turbo run typecheck && tsc -p tsconfig.codegen.json",
     "test:e2e:api": "turbo run build --filter=@fokuslah/api && pnpm --filter @fokuslah/api test:e2e",
     "generate": "pnpm generate:openapi && pnpm generate:sdk",
-    "test:codegen": "tsx --test scripts/codegen.test.ts"
+    "generate:icons": "tsx tools/codegen/android-icons.ts",
+    "test:codegen": "tsx --test scripts/codegen.test.ts tools/codegen/android-icons.test.ts",
+    "generate:check": "pnpm generate && pnpm generate:icons && tsx scripts/check-generated.ts"
   },
   "prettier": "@fokuslah/prettier-config",
   "devDependencies": {
