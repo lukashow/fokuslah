@@ -20,9 +20,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **docs:** `DEVELOPER_GUIDELINES.md` (human playbooks for driving AI agents), documentation standard, change-request and spike processes with templates.
 - **repo:** OpenCode agent system in `.opencode/` (skills, `/fk-*` commands, reviewer/auditor/docs agents, guardrail permissions) and `pnpm docs:check` (`tools/lint/check-docs.mjs`).
 - **repo:** `.agents/` agent config for Google Antigravity — the same skills exposed as `/fokuslah-*`, the three specialized agents with translated tool policies, a condensed rule pack, and an OpenCode → Antigravity migration map; `.opencode/` kept as the legacy mirror.
+- **ui:** Design tokens and `cn` helper, a typed Tabler icon registry with the `<Icon>` component, Iconify Tailwind 4 build-time masks, and a shadcn `Button` (M0-02).
+- **web:** Self-hosted Inter and Plus Jakarta Sans fonts; scaffold pages now use the shared `Button` and registry icons (M0-02).
 
 ### Changed
 
+- **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
 - **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
 - **docs:** Commit-convention scopes now use workspace names.
