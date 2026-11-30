@@ -17,7 +17,7 @@
 
 ## 1. Summary
 
-M0-01 through M0-06 are complete. The workspace, database, API health boundary, generated contract and both SDKs are verified. The Android launcher is not implemented; app lint still reports the M8-01 missing activity. No authentication flow or other end-user feature has shipped.
+M0-01 through M0-07 are complete. The public landing page is available in English, Malay and Simplified Chinese; Chromium verifies locale navigation, accessibility, the PWA worker and first-party-only traffic. The workspace, database, API health boundary, contract and both SDKs were verified in earlier packages. Authentication and monitoring are not implemented. Android app lint still reports the missing M8-01 launcher. Next: M0-08 Infra & CI.
 
 ## 2. Work Package Status
 
@@ -29,7 +29,7 @@ M0-01 through M0-06 are complete. The workspace, database, API health boundary, 
 | M0-04 Database        | Done        | 39 P1 tables; 3 migrations; repeat seed and live ownership/calendar checks passed on fresh PostgreSQL 16.                                                           |
 | M0-05 API skeleton    | Done        | Compiled readiness 200 on PostgreSQL/Redis/writable storage; 36 API unit and 10 real e2e tests pass.                                                                |
 | M0-06 Codegen         | Done        | Deterministic OpenAPI/TS/55 icons; 13 TS SDK tests, 3 Kotlin JVM tests, Android debug assembly. Pre-existing M8-01 lint error recorded by agreement.                |
-| M0-07 Web skeleton    | Not started |                                                                                                                                                                     |
+| M0-07 Web skeleton    | Done        | Landing in 3 locales; 16 web unit tests, 8 Chromium tests and 3 i18n checker tests passed. Anonymous landing made no third-party requests or socket connections.    |
 | M0-08 Infra & CI      | Not started |                                                                                                                                                                     |
 | M1-01 … M13           | Not started | M4 and M7 now share a P1 gate before M5; M8 remains P2. See [ROADMAP.md](./ROADMAP.md)                                                                              |
 
@@ -46,7 +46,6 @@ One row per work item currently in progress or paused (written by agents via the
 | #   | Issue                                                                                                                                                                                                          | Fix in                               |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                          | Done                                 |
-| 8   | `apps/web`: no locale routing, `@iconify/react` runtime icon fetching, `hooks/use-focus-timer.ts` local timer, `public/manifest.json` without icons present                                                    | M0-07                                |
 | 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03                                |
 | 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01                                |
 | 11  | `docker-compose.yml` uses obsolete `version` key; no Mailpit; no test database                                                                                                                                 | M0-08                                |
@@ -61,6 +60,8 @@ One row per work item currently in progress or paused (written by agents via the
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-01 — **M0-07 Web skeleton complete.** The production landing passed eight Chromium tests, including accessibility scans in all three locales, two distinct CSP nonces on repeat requests, an active worker without cached user data, and first-party-only networking. Sixteen web unit tests and three i18n checker tests passed; 16 message keys match in every locale. Lint, typecheck, build, unit, format and docs checks passed (one pre-existing README terminology warning). Independent review approved. M1 authentication and M6-04 push/offline fallback remain separate. Next: M0-08 Infra & CI.
 
 - 2026-12-01 — **M0-06 Codegen complete.** Two root generations were byte-identical; the drift check covered the OpenAPI contract, TS declarations and all 55 local Tabler resources. Thirteen SDK tests, five codegen tests, three Kotlin JVM tests and ten API e2e tests passed. The generated Kotlin client compiled and the Android debug APK assembled. Repository lint, typecheck, tests, build, formatting and docs checks passed; one existing docs warning. Independent review approved. By explicit agreement the unchanged M8-01 launcher lint error remains open; no rule was suppressed. Next: M0-07 Web skeleton.
 
