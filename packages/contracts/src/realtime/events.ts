@@ -1,4 +1,11 @@
-import { NotificationSchema, UserUpdatedSchema } from '@fokuslah/schemas';
+import {
+  FocusSessionStateSchema,
+  NotificationSchema,
+  SessionEndedEventSchema,
+  SessionHeartbeatEventSchema,
+  SessionHostEventSchema,
+  UserUpdatedSchema,
+} from '@fokuslah/schemas';
 import { z } from 'zod';
 
 /**
@@ -7,8 +14,8 @@ import { z } from 'zod';
  * owning feature module as it lands (M0-05+).
  */
 export const serverToClientEvents = {
-  'session:updated': z.unknown(),
-  'session:ended': z.unknown(),
+  'session:updated': FocusSessionStateSchema,
+  'session:ended': SessionEndedEventSchema,
   'companion:status': z.unknown(),
   'companion:bound': z.unknown(),
   'user:updated': UserUpdatedSchema,
@@ -29,8 +36,8 @@ export const serverToClientEvents = {
 } as const satisfies Record<string, z.ZodType>;
 
 export const clientToServerEvents = {
-  'session:host': z.unknown(),
-  'session:heartbeat': z.unknown(),
+  'session:host': SessionHostEventSchema,
+  'session:heartbeat': SessionHeartbeatEventSchema,
   'companion:signal': z.unknown(),
   'extension:active-tab': z.unknown(),
   'enforcement:ack': z.unknown(),
