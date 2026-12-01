@@ -58,14 +58,14 @@ describe('M4-02 owner-scoped distraction targets and active presets', () => {
     }
   });
 
-  it('AC-SCR-07: normalizes, rejects equivalent duplicates, enforces owner-only changes and blocking flags', async () => {
-    const a = await owner(),
-      b = await owner();
-    const input = {
-      type: 'DOMAIN',
-      value: 'https://www.YouTube.com/watch?v=1',
-      category: 'VIDEO_STREAMING',
-    };
+  const input = {
+    type: 'DOMAIN',
+    value: 'https://www.YouTube.com/watch?v=1',
+    category: 'VIDEO_STREAMING',
+  };
+
+  it('AC-SCR-07: normalizes a URL and rejects an equivalent duplicate for the same owner', async () => {
+    const a = await owner();
     const { body: row } = await f().http.post(targetsPath).set(a.headers).send(input).expect(201);
     expect(row).toMatchObject({
       value: 'youtube.com',
@@ -81,11 +81,23 @@ describe('M4-02 owner-scoped distraction targets and active presets', () => {
       .send({ ...input, value: 'm.youtube.com' })
       .expect(409);
     expect(duplicate.body.error.code).toBe('DISTRACTION_TARGET_EXISTS');
+  });
+
+  it('isolates each owner’s target list, mutations and duplicate checks', async () => {
+    const a = await owner();
+    const b = await owner();
+    const { body: row } = await f().http.post(targetsPath).set(a.headers).send(input).expect(201);
     const path = targetsPath + '/' + row.id;
     await f().http.patch(path).set(b.headers).send({ category: 'OTHER' }).expect(404);
     await f().http.delete(path).set(b.headers).expect(404);
     await f().http.get(targetsPath).set(b.headers).expect(200, []);
     await f().http.post(targetsPath).set(b.headers).send(input).expect(201);
+  });
+
+  it('allows the owner to edit category and blocking flags but not identity fields', async () => {
+    const a = await owner();
+    const { body: row } = await f().http.post(targetsPath).set(a.headers).send(input).expect(201);
+    const path = targetsPath + '/' + row.id;
     const { body: changed } = await f()
       .http.patch(path)
       .set(a.headers)
@@ -97,7 +109,7 @@ describe('M4-02 owner-scoped distraction targets and active presets', () => {
       blockInFocusMode: false,
       blockUntilDailyGoal: true,
     });
-    for (const invalid of [{}, { value: 'a.co' }, { userId: b.id }])
+    for (const invalid of [{}, { value: 'a.co' }, { userId: randomUUID() }])
       await f().http.patch(path).set(a.headers).send(invalid).expect(400);
     await f().http.delete(path).set(a.headers).expect(204);
     await f().http.get(targetsPath).set(a.headers).expect(200, []);
