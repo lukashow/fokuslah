@@ -252,6 +252,108 @@ describe('M1-03 users', () => {
     }
   });
 
+  it('rejects unknown preference keys instead of stripping them (FR-USR-03)', async () => {
+    const user = await activeUser();
+    const response = await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ theme: 'DARK', unknownKey: 1 })
+      .expect(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+
+    // P4-only fields stay closed until the social phase.
+    await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ leaderboardOptIn: true })
+      .expect(400);
+  });
+
+  it('rejects an unauthenticated request and an out-of-range goal', async () => {
+    await http.get('/api/v1/users/me').set(web).expect(401);
+    const user = await activeUser();
+    await http
+      .put('/api/v1/users/me/goals')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ daily: 10, weekly: null, monthly: null })
+      .expect(400);
+  });
+
+  it('records and revokes consents with the disclosure version (FR-USR-08)', async () => {
+    const user = await activeUser();
+
+    await http
+      .post('/api/v1/users/me/consents')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ type: 'CAMERA_MONITORING' })
+      .expect(204);
+    const granted = await http
+      .get('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(granted.body.monitoringConsentAt).toEqual(expect.any(String));
+
+    await http
+      .delete('/api/v1/users/me/consents/CAMERA_MONITORING')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(204);
+    const revoked = await http
+      .get('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(revoked.body.monitoringConsentAt).toBeNull();
+  });
+
+  it('changes the password, revokes other sessions and notifies (FR-USR-09)', async () => {
+    const user = await activeUser();
+    // A second client gets its own refresh token before the change.
+    const other = await http
+      .post('/api/v1/auth/login')
+      .set({ 'x-client-type': 'EXTENSION' })
+      .send({ email: user.email, password: 'focus1234' })
+      .expect(200);
+    const otherRefresh = other.body.refreshToken as string;
+
+    const wrong = await http
+      .post('/api/v1/users/me/password')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ currentPassword: 'wrong-pass-1', newPassword: 'newfocus123' })
+      .expect(401);
+    expect(wrong.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+
+    await http
+      .post('/api/v1/users/me/password')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ currentPassword: 'focus1234', newPassword: 'newfocus123' })
+      .expect(204);
+
+    // The other client's refresh token is revoked; the current session survives.
+    await http
+      .post('/api/v1/auth/refresh')
+      .set({ 'x-client-type': 'EXTENSION' })
+      .send({ refreshToken: otherRefresh })
+      .expect(401);
+    await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: user.email, password: 'newfocus123' })
+      .expect(200);
+
+    // PASSWORD_CHANGED is a critical email; no in-app record (EMAIL-only channel).
+    await expect
+      .poll(async () => (await mailpit.messageIds(user.email)).length, { timeout: 5000 })
+      .toBeGreaterThan(1);
+  });
+
   it('lets an unverified account read its profile and change presentation only', async () => {
     const email = uniqueEmail();
     const registered = await register(email).expect(201);
@@ -270,7 +372,7 @@ describe('M1-03 users', () => {
       .patch('/api/v1/users/me/preferences')
       .set(web)
       .set(auth(token))
-      .send({ leaderboardOptIn: true })
+      .send({ weekStartsOn: 'SUNDAY' })
       .expect(403);
     expect(denied.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
 
