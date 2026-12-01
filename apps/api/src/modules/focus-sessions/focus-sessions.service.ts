@@ -1,0 +1,979 @@
+import { randomUUID } from 'node:crypto';
+import { Injectable } from '@nestjs/common';
+import type {
+  AdvanceFocusSessionInput,
+  EndFocusSessionInput,
+  FocusSessionListQuery,
+  FocusSessionState,
+  FocusSessionStateInput,
+  SetSessionTasksInput,
+  SessionEventPayload,
+  SessionInsight,
+  StartFocusSessionInput,
+  UpsertDistractionEventsInput,
+} from '@fokuslah/schemas';
+import {
+  SESSION_MAX_TASKS,
+  SessionTransitionError,
+  transitionSession,
+  type FocusSessionEventType,
+  type SessionMetrics,
+  type SessionState,
+} from '@fokuslah/shared';
+import { AppException } from '../../common/errors/app.exception';
+import { Clock } from '../../common/clock/clock';
+import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
+import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
+import { NotificationsService } from '../notifications/notifications.service';
+import { UsersService } from '../users/users.service';
+import { localDateIn } from '../users/users.rules';
+import {
+  FocusSessionsRepository,
+  type FocusSessionRow,
+  type SessionTx,
+  type TaskRow,
+} from './focus-sessions.repository';
+import {
+  activeTaskIds,
+  buildMetrics,
+  toDistractionEvent,
+  toFocusSessionState,
+  toListItem,
+  toSessionState,
+} from './focus-sessions.mapper';
+
+const LATE_FLUSH_MS = 5 * 60 * 1000;
+
+type TransitionExtras = {
+  violationId?: string;
+  minutes?: number;
+};
+
+@Injectable()
+export class FocusSessionsService {
+  constructor(
+    private readonly repository: FocusSessionsRepository,
+    private readonly users: UsersService,
+    private readonly notifications: NotificationsService,
+    private readonly realtime: RealtimeEmitter,
+    private readonly clock: Clock,
+  ) {}
+
+  // ---------------------------------------------------------------------------
+  // Start & queries
+  // ---------------------------------------------------------------------------
+
+  /** BR-SES-01/17/18, FR-SES-01/02: one ACTIVE session per user, validated setup. */
+  async start(userId: string, input: StartFocusSessionInput): Promise<FocusSessionStateInput> {
+    const now = this.clock.now();
+    const preferences = await this.repository.preferences(userId);
+    if (!preferences) throw new AppException('UNAUTHENTICATED');
+
+    const active = await this.repository.findActive(userId);
+    if (active) throw new AppException('SESSION_ALREADY_ACTIVE', { sessionId: active.id });
+
+    const taskIds = [...input.taskIds];
+    const currentTaskId = input.currentTaskId ?? null;
+    await this.validateSelection(userId, taskIds, currentTaskId);
+    await this.validateMonitoring(userId, input);
+
+    let taskBlockId: string | null = null;
+    if (input.taskBlockId) {
+      const block = await this.repository.taskBlockById(userId, input.taskBlockId);
+      if (!block) throw new AppException('TASK_BLOCK_NOT_FOUND');
+      taskBlockId = block.id;
+    }
+
+    const selectedTasks = await this.repository.availableTasks(userId, taskIds);
+    const connectionId = input.connectionId ?? randomUUID();
+    const focusSeconds = input.timerConfig.focusMinutes * 60;
+    const localDate = localDateIn(preferences.timezone, now);
+
+    try {
+      const row = await this.repository.transaction(async (tx) => {
+        const created = await this.repository.insertSession(tx, {
+          userId,
+          name: input.name,
+          category: input.category,
+          intendedActivity: input.intendedActivity ?? null,
+          timerConfig: input.timerConfig,
+          monitoringConfig: input.monitoringConfig,
+          isMonitored: input.monitoringConfig.components.length > 0,
+          calibrationProfileId: input.calibrationProfileId ?? null,
+          currentTaskId,
+          taskBlockId,
+          status: 'ACTIVE',
+          currentPhase: 'FOCUS',
+          currentCycle: 1,
+          runState: 'RUNNING',
+          pauseReason: null,
+          phaseStartedAt: now,
+          phasePlannedSeconds: focusSeconds,
+          phaseElapsedSeconds: 0,
+          runStateChangedAt: now,
+          hostConnectionId: connectionId,
+          startedAt: now,
+          endedAt: null,
+          endReason: null,
+          localDate,
+        });
+        await this.repository.addSessionTasks(
+          tx,
+          created.id,
+          selectedTasks.map((task) => ({ taskId: task.id, title: task.title })),
+          now,
+        );
+        await this.repository.insertEvent(tx, created.id, 'STARTED', now, {
+          taskIds,
+          currentTaskId,
+        });
+        await this.repository.insertEvent(tx, created.id, 'PHASE_STARTED', now, {
+          phase: 'FOCUS',
+          cycle: 1,
+        });
+        return created;
+      });
+      const state = await this.stateOf(row, connectionId);
+      this.emitUpdated(userId, state);
+      return state;
+    } catch (error) {
+      if (isUniqueViolation(error, 'focus_sessions_active_user_uq')) {
+        const raced = await this.repository.findActive(userId);
+        throw new AppException('SESSION_ALREADY_ACTIVE', raced ? { sessionId: raced.id } : {});
+      }
+      throw error;
+    }
+  }
+
+  async active(
+    userId: string,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput | null> {
+    const row = await this.repository.findActive(userId);
+    if (!row) return null;
+    return this.stateOf(row, connectionId);
+  }
+
+  async list(userId: string, query: FocusSessionListQuery) {
+    const { rows, total } = await this.repository.listHistory(userId, query);
+    return {
+      items: rows.map(toListItem),
+      page: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  /** GET /focus-sessions/:id: live metrics for an active session (FR-SES-08). */
+  async detail(userId: string, id: string, connectionId?: string) {
+    const row = await this.requireSession(userId, id);
+    const [tasks, events, distractions] = await Promise.all([
+      this.repository.sessionTasks(id),
+      this.repository.events(id),
+      this.repository.distractionsOf(id),
+    ]);
+    const now = this.clock.now();
+    const metrics = row.metrics ?? buildMetrics(row, events, distractions, now);
+    return {
+      session: toFocusSessionState(row, tasks, metrics, { now, connectionId }),
+      distractions: distractions.map(toDistractionEvent),
+    };
+  }
+
+  /** GET /focus-sessions/:id/summary: metrics + goal progress + insights (FR-SES-09). */
+  async summary(userId: string, id: string) {
+    const row = await this.requireSession(userId, id);
+    if (row.status === 'ACTIVE') throw new AppException('SESSION_NOT_ENDED');
+    const [events, distractions] = await Promise.all([
+      this.repository.events(id),
+      this.repository.distractionsOf(id),
+    ]);
+    const now = this.clock.now();
+    const metrics = row.metrics ?? buildMetrics(row, events, distractions, now);
+    const [goals, tasksCompleted, tasksAdded] = await Promise.all([
+      this.users.goalProgress(userId, row.localDate),
+      this.repository.completedTasks(userId, row.startedAt, row.endedAt ?? now),
+      this.repository.tasksCreatedInSession(userId, id),
+    ]);
+    return {
+      sessionId: row.id,
+      name: row.name,
+      category: row.category,
+      status: row.status,
+      startedAt: row.startedAt,
+      endedAt: row.endedAt,
+      metrics,
+      goals,
+      insights: this.insights(distractions, metrics),
+      tasksCompleted: tasksCompleted.map((task) => ({ taskId: task.id, title: task.title })),
+      tasksAdded: tasksAdded.map((task) => ({ taskId: task.id, title: task.title })),
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Commands (BR-SES-02…12)
+  // ---------------------------------------------------------------------------
+
+  async pause(userId: string, id: string, connectionId?: string): Promise<FocusSessionStateInput> {
+    return this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
+      closeViolations: 'SESSION_PAUSED',
+    });
+  }
+
+  async resume(userId: string, id: string, connectionId?: string): Promise<FocusSessionStateInput> {
+    const row = await this.requireSession(userId, id);
+    await this.validateMonitoring(userId, {
+      monitoringConfig: row.monitoringConfig,
+      calibrationProfileId: row.calibrationProfileId ?? undefined,
+    });
+    return this.simpleCommand(userId, id, { type: 'resume' }, connectionId);
+  }
+
+  async autoPause(
+    userId: string,
+    id: string,
+    distractionEventId: string,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.simpleCommand(
+      userId,
+      id,
+      { type: 'auto-pause', violationId: distractionEventId },
+      connectionId,
+      { hostOnly: true, violationId: distractionEventId },
+    );
+  }
+
+  async autoResume(
+    userId: string,
+    id: string,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
+      this.requireHost(row, connectionId);
+      // BR-SES-05: auto-resume only while no violation is open.
+      if ((await this.repository.countOpenViolations(tx, row.id)) > 0) {
+        throw new AppException('SESSION_INVALID_TRANSITION');
+      }
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'auto-resume' }, now);
+      const updated = await this.persistState(tx, userId, row, next, now);
+      await this.appendEvents(tx, row.id, ['AUTO_RESUMED'], next, now, {});
+      return { row: updated };
+    });
+  }
+
+  async extend(
+    userId: string,
+    id: string,
+    minutes: 5 | 10 | 15,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.simpleCommand(userId, id, { type: 'extend', minutes }, connectionId, { minutes });
+  }
+
+  async skipBreak(
+    userId: string,
+    id: string,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
+      closeViolations: 'PHASE_ENDED',
+    });
+  }
+
+  /** BR-SES-08/11: host-only, due-gated; a stale expected pair is an idempotent no-op. */
+  async advance(
+    userId: string,
+    id: string,
+    input: AdvanceFocusSessionInput,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, input.connectionId, async (tx, row) => {
+      this.requireHost(row, input.connectionId);
+      if (row.currentPhase !== input.expectedPhase || row.currentCycle !== input.expectedCycle) {
+        return { row };
+      }
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'advance' }, now);
+      if (next.status !== 'ACTIVE') {
+        const finished = await this.finalize(tx, userId, row, next, now);
+        return { row: finished.row, ended: true, metrics: finished.metrics };
+      }
+      await this.repository.closeOpenViolations(tx, row.id, now, 'PHASE_ENDED');
+      const updated = await this.persistState(tx, userId, row, next, now);
+      await this.appendEvents(tx, row.id, ['PHASE_STARTED'], next, now, {});
+      return { row: updated };
+    });
+  }
+
+  async end(
+    userId: string,
+    id: string,
+    input: EndFocusSessionInput,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'end' }, now);
+      const finished = await this.finalize(tx, userId, row, next, now, input.abortReasonText);
+      return { row: finished.row, ended: true, metrics: finished.metrics };
+    });
+  }
+
+  async claimHost(
+    userId: string,
+    id: string,
+    connectionId: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'claim-host' }, now);
+      const updated = await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        { hostConnectionId: connectionId, lastHeartbeatAt: now },
+        now,
+      );
+      await this.appendEvents(tx, row.id, ['HOST_CHANGED'], next, now, {});
+      return { row: updated };
+    });
+  }
+
+  /** BR-SES-20a: replaces the selection inside the session row lock. */
+  async setTasks(
+    userId: string,
+    id: string,
+    input: SetSessionTasksInput,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, undefined, async (tx, row) => {
+      await this.validateSelection(userId, input.taskIds, input.currentTaskId);
+      const selected = await this.repository.findTasksByIds(tx, userId, input.taskIds);
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(
+        row,
+        tasks,
+        { type: 'set-tasks', taskIds: input.taskIds, currentTaskId: input.currentTaskId },
+        now,
+      );
+      await this.repository.replaceSessionTasks(
+        tx,
+        row.id,
+        selected.map((task) => ({ taskId: task.id, title: task.title })),
+        now,
+      );
+      const updated = await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        { currentTaskId: input.currentTaskId },
+        now,
+      );
+      const events: FocusSessionEventType[] = ['TASKS_CHANGED'];
+      if (input.currentTaskId !== row.currentTaskId) events.push('CURRENT_TASK_CHANGED');
+      await this.appendEvents(tx, row.id, events, next, now, {});
+      return { row: updated };
+    });
+  }
+
+  async setCurrentTask(
+    userId: string,
+    id: string,
+    taskId: string,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const target = tasks.find((task) => task.taskId === taskId && task.removedAt === null);
+      if (!target) {
+        if (await this.repository.findTask(tx, userId, taskId)) {
+          throw new AppException('SESSION_TASK_INVALID');
+        }
+        throw new AppException('TASK_NOT_FOUND');
+      }
+      const now = this.clock.now();
+      const { next } = this.transition(row, tasks, { type: 'set-current-task', taskId }, now);
+      const updated = await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        { currentTaskId: taskId },
+        now,
+      );
+      await this.appendEvents(tx, row.id, ['CURRENT_TASK_CHANGED'], next, now, {});
+      return { row: updated };
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Distractions (FR-SES-07, BR-GEN-02)
+  // ---------------------------------------------------------------------------
+
+  async upsertDistractions(
+    userId: string,
+    id: string,
+    input: UpsertDistractionEventsInput,
+  ): Promise<{ accepted: number; metrics: SessionMetrics }> {
+    const result = await this.locked(userId, id, async (tx, row) => {
+      this.requireHost(row, input.connectionId);
+      const now = this.clock.now();
+      if (row.endedAt && now.getTime() - row.endedAt.getTime() > LATE_FLUSH_MS) {
+        // FR-SES-07: the late-flush window closed; keep the persisted metrics.
+        const metrics = row.metrics ?? (await this.computeFor(row, tx));
+        return { accepted: 0, metrics, ended: true };
+      }
+      const events = input.events.map((event) => {
+        const startedAt = this.clamp(row, new Date(event.startedAt), now);
+        const clampedEnd = event.endedAt ? this.clamp(row, new Date(event.endedAt), now) : null;
+        return {
+          id: event.id,
+          kind: event.kind,
+          source: event.source,
+          startedAt,
+          endedAt: clampedEnd && clampedEnd < startedAt ? startedAt : clampedEnd,
+          endReason: event.endReason ?? null,
+          category: event.category ?? null,
+          target: event.target ?? null,
+          platform: event.platform ?? null,
+        };
+      });
+      const accepted = await this.repository.upsertDistractions(tx, userId, row.id, events);
+      if (row.endedAt) {
+        const metrics = await this.recomputeFinished(tx, userId, row, now);
+        return { accepted, metrics, ended: true };
+      }
+      const metrics = await this.computeFor(row, tx, now);
+      return { accepted, metrics, ended: false };
+    });
+    if (result.ended) {
+      const row = await this.repository.findById(userId, id);
+      if (row) this.emitUpdated(userId, await this.stateOf(row));
+    }
+    return { accepted: result.accepted, metrics: result.metrics };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Watchdog entry points (BR-SES-14…16)
+  // ---------------------------------------------------------------------------
+
+  /** BR-SES-14: pause HOST_LOST backdated to the last heartbeat. */
+  async applyHostLost(userId: string, id: string, at: Date): Promise<void> {
+    const changed = await this.repository.transaction(async (tx) => {
+      const row = await this.repository.lockSession(tx, userId, id);
+      if (!row || row.status !== 'ACTIVE' || row.runState === 'PAUSED') return false;
+      const elapsed =
+        row.phaseElapsedSeconds +
+        Math.max(0, (at.getTime() - row.runStateChangedAt.getTime()) / 1000);
+      const phaseElapsedSeconds = Math.min(
+        row.phasePlannedSeconds,
+        Math.max(0, Math.floor(elapsed)),
+      );
+      const updated = await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        {
+          runState: 'PAUSED',
+          pauseReason: 'HOST_LOST',
+          phaseElapsedSeconds,
+          runStateChangedAt: at,
+          hostConnectionId: null,
+        },
+        this.clock.now(),
+      );
+      await this.repository.closeOpenViolations(tx, row.id, at, 'SESSION_PAUSED');
+      await this.repository.insertEvent(tx, row.id, 'PAUSED', at, { pauseReason: 'HOST_LOST' });
+      return Boolean(updated);
+    });
+    if (!changed) return;
+    const row = await this.repository.findById(userId, id);
+    if (row) this.emitUpdated(userId, await this.stateOf(row));
+    await this.notifications.notify({
+      userId,
+      type: 'SESSION_HOST_LOST',
+      params: { sessionId: id },
+    });
+  }
+
+  /** BR-SES-15/16: system end with `ABANDONED` (status by BR-SES-12 ratio). */
+  async applyAbandoned(userId: string, id: string, now: Date): Promise<void> {
+    const finished = await this.repository.transaction(async (tx) => {
+      const row = await this.repository.lockSession(tx, userId, id);
+      if (!row || row.status !== 'ACTIVE') return undefined;
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const state = toSessionState(row, activeTaskIds(tasks));
+      let next: SessionState;
+      try {
+        next = transitionSession(state, { type: 'end' }, now.getTime()).state;
+      } catch {
+        return undefined;
+      }
+      next = { ...next, endReason: 'ABANDONED' };
+      return this.finalize(tx, userId, row, next, now);
+    });
+    if (!finished) return;
+    this.emitEnded(userId, finished.row, finished.metrics);
+    this.emitUpdated(userId, await this.stateOf(finished.row));
+    await this.users.evaluateGoalAchievements(userId);
+    await this.notifications.notify({
+      userId,
+      type: 'SESSION_ABANDONED',
+      params: { sessionId: id },
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Realtime host binding (FR-SES-05, BR-SES-13)
+  // ---------------------------------------------------------------------------
+
+  /** `session:host`: the socket of the owner becomes the single host connection. */
+  async registerHost(userId: string, connectionId: string, sessionId: string): Promise<void> {
+    const row = await this.repository.transaction(async (tx) => {
+      const current = await this.repository.lockSession(tx, userId, sessionId);
+      if (!current || current.status !== 'ACTIVE') return undefined;
+      return this.repository.updateSession(
+        tx,
+        userId,
+        current.id,
+        { hostConnectionId: connectionId, lastHeartbeatAt: this.clock.now() },
+        this.clock.now(),
+      );
+    });
+    if (row) this.emitUpdated(userId, await this.stateOf(row, connectionId));
+  }
+
+  /** `session:heartbeat`: only the registered host refreshes liveness. */
+  async heartbeat(userId: string, connectionId: string, sessionId: string): Promise<void> {
+    await this.repository.transaction(async (tx) => {
+      const row = await this.repository.lockSession(tx, userId, sessionId);
+      if (!row || row.status !== 'ACTIVE' || row.hostConnectionId !== connectionId) return;
+      await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        { lastHeartbeatAt: this.clock.now() },
+        this.clock.now(),
+      );
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Internals
+  // ---------------------------------------------------------------------------
+
+  private async simpleCommand(
+    userId: string,
+    id: string,
+    command: Parameters<typeof transitionSession>[1],
+    connectionId: string | undefined,
+    options: {
+      hostOnly?: boolean;
+      violationId?: string;
+      minutes?: number;
+      closeViolations?: 'SESSION_PAUSED' | 'PHASE_ENDED';
+    } = {},
+  ): Promise<FocusSessionStateInput> {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
+      if (options.hostOnly) this.requireHost(row, connectionId);
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, command, now);
+      if (options.closeViolations) {
+        await this.repository.closeOpenViolations(tx, row.id, now, options.closeViolations);
+      }
+      const updated = await this.persistState(tx, userId, row, next, now);
+      await this.appendEvents(tx, row.id, this.eventsFor(command), next, now, {
+        violationId: options.violationId,
+        minutes: options.minutes,
+      });
+      return { row: updated };
+    });
+  }
+
+  private async locked<T>(
+    userId: string,
+    id: string,
+    run: (tx: SessionTx, row: FocusSessionRow) => Promise<T>,
+  ): Promise<T> {
+    return this.repository.transaction(async (tx) => {
+      const row = await this.repository.lockSession(tx, userId, id);
+      if (!row) throw new AppException('SESSION_NOT_FOUND');
+      return run(tx, row);
+    });
+  }
+
+  private transition(
+    row: FocusSessionRow,
+    tasks: Awaited<ReturnType<FocusSessionsRepository['listSessionTasks']>>,
+    command: Parameters<typeof transitionSession>[1],
+    now: Date,
+  ): { next: SessionState } {
+    const state = toSessionState(row, activeTaskIds(tasks));
+    try {
+      return { next: transitionSession(state, command, now.getTime()).state };
+    } catch (error) {
+      if (error instanceof SessionTransitionError) throw new AppException(error.code);
+      throw error;
+    }
+  }
+
+  private async persistState(
+    tx: SessionTx,
+    userId: string,
+    row: FocusSessionRow,
+    state: SessionState,
+    now: Date,
+  ): Promise<FocusSessionRow> {
+    return this.repository.updateSession(
+      tx,
+      userId,
+      row.id,
+      {
+        status: state.status,
+        currentPhase: state.currentPhase,
+        currentCycle: state.currentCycle,
+        runState: state.runState,
+        pauseReason: state.pauseReason,
+        phaseStartedAt: new Date(state.phaseStartedAt),
+        phasePlannedSeconds: state.phasePlannedSeconds,
+        phaseElapsedSeconds: state.phaseElapsedSeconds,
+        runStateChangedAt: new Date(state.runStateChangedAt),
+        endReason: state.endReason,
+        currentTaskId: state.currentTaskId,
+      },
+      now,
+    );
+  }
+
+  private eventsFor(command: Parameters<typeof transitionSession>[1]): FocusSessionEventType[] {
+    switch (command.type) {
+      case 'pause':
+        return ['PAUSED'];
+      case 'resume':
+        return ['RESUMED'];
+      case 'auto-pause':
+        return ['AUTO_PAUSED'];
+      case 'auto-resume':
+        return ['AUTO_RESUMED'];
+      case 'extend':
+        return ['PHASE_EXTENDED'];
+      case 'skip-break':
+        return ['BREAK_SKIPPED', 'PHASE_STARTED'];
+      default:
+        return [];
+    }
+  }
+
+  private async appendEvents(
+    tx: SessionTx,
+    sessionId: string,
+    types: FocusSessionEventType[],
+    state: SessionState,
+    at: Date,
+    extras: TransitionExtras,
+  ): Promise<void> {
+    for (const type of types) {
+      const payload = this.payloadFor(type, state, extras);
+      if (payload) await this.repository.insertEvent(tx, sessionId, type, at, payload);
+    }
+  }
+
+  private payloadFor(
+    type: FocusSessionEventType,
+    state: SessionState,
+    extras: TransitionExtras,
+  ): SessionEventPayload | undefined {
+    switch (type) {
+      case 'PAUSED':
+        return { pauseReason: state.pauseReason ?? 'USER' };
+      case 'RESUMED':
+      case 'AUTO_RESUMED':
+      case 'BREAK_SKIPPED':
+      case 'HOST_CHANGED':
+        return {};
+      case 'AUTO_PAUSED':
+        return extras.violationId ? { violationId: extras.violationId } : undefined;
+      case 'PHASE_STARTED':
+        return { phase: state.currentPhase, cycle: state.currentCycle };
+      case 'PHASE_EXTENDED':
+        return extras.minutes === 5 || extras.minutes === 10 || extras.minutes === 15
+          ? { minutes: extras.minutes }
+          : undefined;
+      case 'TASKS_CHANGED':
+        return { taskIds: state.taskIds, currentTaskId: state.currentTaskId };
+      case 'CURRENT_TASK_CHANGED':
+        return { currentTaskId: state.currentTaskId };
+      case 'ENDED':
+        return { endReason: state.endReason ?? 'USER_STOPPED' };
+      case 'STARTED':
+        // `start` writes STARTED explicitly because it also carries the selection.
+        return undefined;
+      default:
+        return undefined;
+    }
+  }
+
+  /**
+   * BR-SES-12 / BR-SES-22: closes open violations, persists metrics, attributes
+   * per-task time, marks the started block DONE and recomputes the daily stat.
+   */
+  private async finalize(
+    tx: SessionTx,
+    userId: string,
+    row: FocusSessionRow,
+    state: SessionState,
+    now: Date,
+    abortReasonText?: string,
+  ): Promise<{ row: FocusSessionRow; metrics: SessionMetrics }> {
+    await this.repository.closeOpenViolations(tx, row.id, now, 'SESSION_ENDED');
+    await this.repository.insertEvent(tx, row.id, 'ENDED', now, {
+      endReason: state.endReason ?? 'USER_STOPPED',
+    });
+    const [events, distractions] = await Promise.all([
+      this.repository.listEvents(tx, row.id),
+      this.repository.listDistractions(tx, row.id),
+    ]);
+    const ended: FocusSessionRow = { ...row, endedAt: now };
+    const metrics = buildMetrics(ended, events, distractions, now);
+    const updated = await this.repository.updateSession(
+      tx,
+      userId,
+      row.id,
+      {
+        status: state.status,
+        endedAt: now,
+        endReason: state.endReason,
+        abortReasonText: abortReasonText ?? null,
+        phaseElapsedSeconds: state.phaseElapsedSeconds,
+        runStateChangedAt: now,
+        metrics,
+      },
+      now,
+    );
+    await this.repository.setSessionTaskMetrics(tx, row.id, metrics.perTask, now);
+    await this.repository.incrementTaskProductiveSeconds(
+      tx,
+      userId,
+      metrics.perTask.map((entry) => ({
+        taskId: entry.taskId,
+        seconds: entry.productiveSeconds,
+      })),
+      now,
+    );
+    if (state.status === 'COMPLETED' && row.taskBlockId) {
+      await this.repository.markTaskBlockDone(tx, userId, row.taskBlockId, now);
+    }
+    await this.repository.recomputeDailyStats(tx, userId, row.localDate, now);
+    return { row: updated, metrics };
+  }
+
+  /** Late distraction flush: recompute persisted metrics and keep attribution in sync. */
+  private async recomputeFinished(
+    tx: SessionTx,
+    userId: string,
+    row: FocusSessionRow,
+    now: Date,
+  ): Promise<SessionMetrics> {
+    const previous = row.metrics;
+    const [events, distractions] = await Promise.all([
+      this.repository.listEvents(tx, row.id),
+      this.repository.listDistractions(tx, row.id),
+    ]);
+    const metrics = buildMetrics(row, events, distractions, now);
+    await this.repository.updateSession(tx, userId, row.id, { metrics }, now);
+    await this.repository.setSessionTaskMetrics(tx, row.id, metrics.perTask, now);
+    if (previous) {
+      const before = new Map(
+        previous.perTask.map((entry) => [entry.taskId, entry.productiveSeconds]),
+      );
+      await this.repository.incrementTaskProductiveSeconds(
+        tx,
+        userId,
+        metrics.perTask.map((entry) => ({
+          taskId: entry.taskId,
+          seconds: entry.productiveSeconds - (before.get(entry.taskId) ?? 0),
+        })),
+        now,
+      );
+    }
+    await this.repository.recomputeDailyStats(tx, userId, row.localDate, now);
+    return metrics;
+  }
+
+  /** Runs a command under the session row lock, then emits and evaluates goals
+   * only after the transaction committed (standards/backend.md §1.5). */
+  private async execute(
+    userId: string,
+    id: string,
+    connectionId: string | undefined,
+    run: (
+      tx: SessionTx,
+      row: FocusSessionRow,
+    ) => Promise<{ row: FocusSessionRow; ended?: boolean; metrics?: SessionMetrics }>,
+  ): Promise<FocusSessionStateInput> {
+    const result = await this.repository.transaction(async (tx) => {
+      const row = await this.repository.lockSession(tx, userId, id);
+      if (!row) throw new AppException('SESSION_NOT_FOUND');
+      return run(tx, row);
+    });
+    const state = await this.stateOf(result.row, connectionId);
+    if (result.ended) {
+      this.emitEnded(userId, result.row, result.metrics ?? state.liveMetrics);
+      await this.users.evaluateGoalAchievements(userId);
+    }
+    this.emitUpdated(userId, state);
+    return state;
+  }
+
+  private emitUpdated(userId: string, state: FocusSessionStateInput): void {
+    // `isHost` is per-connection, so the broadcast tells everyone else `false`.
+    this.realtime.toUser(userId, 'session:updated', {
+      ...state,
+      isHost: false,
+    } as unknown as FocusSessionState);
+  }
+
+  private emitEnded(userId: string, row: FocusSessionRow, metrics: SessionMetrics): void {
+    if (row.status !== 'COMPLETED' && row.status !== 'ABORTED') return;
+    this.realtime.toUser(userId, 'session:ended', {
+      sessionId: row.id,
+      status: row.status,
+      metrics,
+    });
+  }
+
+  private async stateOf(
+    row: FocusSessionRow,
+    connectionId?: string,
+  ): Promise<FocusSessionStateInput> {
+    const [tasks, events, distractions] = await Promise.all([
+      this.repository.sessionTasks(row.id),
+      this.repository.events(row.id),
+      this.repository.distractionsOf(row.id),
+    ]);
+    const now = this.clock.now();
+    const metrics = row.metrics ?? buildMetrics(row, events, distractions, now);
+    return toFocusSessionState(row, tasks, metrics, { now, connectionId });
+  }
+
+  private async computeFor(
+    row: FocusSessionRow,
+    tx: SessionTx,
+    now: Date = this.clock.now(),
+  ): Promise<SessionMetrics> {
+    const [events, distractions] = await Promise.all([
+      this.repository.listEvents(tx, row.id),
+      this.repository.listDistractions(tx, row.id),
+    ]);
+    return buildMetrics(row, events, distractions, now);
+  }
+
+  private async requireSession(userId: string, id: string): Promise<FocusSessionRow> {
+    const row = await this.repository.findById(userId, id);
+    if (!row) throw new AppException('SESSION_NOT_FOUND');
+    return row;
+  }
+
+  private requireHost(row: FocusSessionRow, connectionId: string | undefined): void {
+    // FR-SES-05: only the socket registered as host may advance or auto-pause.
+    if (!connectionId || row.hostConnectionId !== connectionId) {
+      throw new AppException('SESSION_NOT_HOST');
+    }
+  }
+
+  /** BR-SES-18: owned, not DRAFT/DONE, ≤5, current task required and selected. */
+  private async validateSelection(
+    userId: string,
+    taskIds: string[],
+    currentTaskId: string | null,
+  ): Promise<void> {
+    if (taskIds.length > SESSION_MAX_TASKS) throw new AppException('SESSION_TASK_LIMIT');
+    if (new Set(taskIds).size !== taskIds.length) throw new AppException('SESSION_TASK_INVALID');
+    if (taskIds.length > 0 && (!currentTaskId || !taskIds.includes(currentTaskId))) {
+      throw new AppException('SESSION_TASK_INVALID');
+    }
+    if (taskIds.length === 0 && currentTaskId !== null) {
+      throw new AppException('SESSION_TASK_INVALID');
+    }
+    if (taskIds.length === 0) return;
+    const tasks = await this.repository.availableTasks(userId, taskIds);
+    if (tasks.length !== taskIds.length) throw new AppException('TASK_NOT_FOUND');
+    for (const task of tasks) this.assertSelectable(task);
+  }
+
+  private assertSelectable(task: TaskRow): void {
+    if (task.status === 'DRAFT' || task.status === 'DONE') {
+      throw new AppException('SESSION_TASK_INVALID');
+    }
+  }
+
+  /** BR-MON-14/15: consent for selected components and an owned calibration profile. */
+  private async validateMonitoring(
+    userId: string,
+    input: Pick<StartFocusSessionInput, 'monitoringConfig' | 'calibrationProfileId'>,
+  ): Promise<void> {
+    const components = input.monitoringConfig.components;
+    const preferences = await this.repository.preferences(userId);
+    if (!preferences) throw new AppException('UNAUTHENTICATED');
+    const camera = components.some(
+      (component) => component === 'FACE' || component === 'GAZE' || component === 'HAND',
+    );
+    if (camera && !preferences.monitoringConsentAt) {
+      throw new AppException('MONITORING_CONSENT_REQUIRED');
+    }
+    if (components.includes('SCREEN') && !preferences.screenConsentAt) {
+      throw new AppException('MONITORING_CONSENT_REQUIRED');
+    }
+    const phoneHand =
+      components.length === 1 &&
+      components[0] === 'HAND' &&
+      input.monitoringConfig.handSource === 'PHONE_CAMERA';
+    if (camera && !phoneHand && !input.calibrationProfileId) {
+      throw new AppException('CALIBRATION_REQUIRED');
+    }
+    if (input.calibrationProfileId) {
+      const owned = await this.repository.ownsCalibrationProfile(userId, input.calibrationProfileId);
+      if (!owned) throw new AppException('CALIBRATION_REQUIRED');
+    }
+  }
+
+  /** BR-GEN-02: clamp client timestamps to the session window. */
+  private clamp(row: FocusSessionRow, value: Date, now: Date): Date {
+    const lower = row.startedAt.getTime();
+    const upper = Math.min(now.getTime() + 5000, row.endedAt?.getTime() ?? Number.MAX_SAFE_INTEGER);
+    return new Date(Math.min(Math.max(value.getTime(), lower), upper));
+  }
+
+  private insights(
+    distractions: Awaited<ReturnType<FocusSessionsRepository['listDistractions']>>,
+    metrics: SessionMetrics,
+  ): SessionInsight[] {
+    const violations = distractions.filter((event) => event.kind === 'VIOLATION');
+    if (violations.length === 0) return [];
+    const bySource = new Map<string, number>();
+    for (const event of violations) {
+      bySource.set(event.source, (bySource.get(event.source) ?? 0) + 1);
+    }
+    const top = [...bySource.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!top) return [];
+    const insights: SessionInsight[] = [
+      {
+        code: 'TOP_DISTRACTION_SOURCE',
+        params: { source: top[0], count: top[1], seconds: metrics.violationSeconds },
+        severity: 'INFO',
+      },
+    ];
+    if (top[0] === 'PHONE_IN_HAND') {
+      insights.push({ code: 'SUGGEST_PHONE_AWAY', params: {}, severity: 'SUGGESTION' });
+    }
+    return insights;
+  }
+}
