@@ -22,13 +22,15 @@ Role values live in `packages/shared/src/constants/roles.ts`: `USER`, `ADMIN`. T
 
 Applied by a global guard **before** ownership checks.
 
-| Status                 | Allowed                                                                                                                       | Denied response                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `PENDING_VERIFICATION` | Auth endpoints, `GET /users/me`, `PATCH /users/me/preferences` (locale/theme/timezone only), `POST /auth/resend-verification` | `403 AUTH_EMAIL_NOT_VERIFIED`  |
-| `ACTIVE`               | Everything per role/ownership                                                                                                 | —                              |
-| `PENDING_DELETION`     | Auth endpoints, `GET /users/me`, `DELETE /users/me/deletion` (cancel), `GET /users/me/exports*`                               | `403 ACCOUNT_PENDING_DELETION` |
+| Status                 | Allowed                                                                                                                                                                                                                                                                    | Denied response                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `PENDING_VERIFICATION` | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/auth/logout-all`; `GET /users/me`; `PATCH /users/me/preferences` (locale/theme/timezone only) | `403 AUTH_EMAIL_NOT_VERIFIED`  |
+| `ACTIVE`               | Everything per role/ownership                                                                                                                                                                                                                                              | —                              |
+| `PENDING_DELETION`     | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/logout`, `/auth/logout-all`; `GET /users/me`; `DELETE /users/me/deletion` (cancel); `GET /users/me/exports*`                          | `403 ACCOUNT_PENDING_DELETION` |
 
 Endpoints opt out of the verification gate with `@AllowUnverified()` and out of the deletion gate with `@AllowPendingDeletion()`. Default is **deny**.
+
+`GET /auth/sessions` and `DELETE /auth/sessions/:id` are session administration, not sign-in or recovery: they require `ACTIVE` and are the endpoint pair that exercises the verification gate end to end. Signing out is never gated — a blocked logout would leave the client holding a live refresh cookie.
 
 ## 3. Ownership Rule (applies to every owned entity)
 
