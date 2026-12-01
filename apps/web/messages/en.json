@@ -69,6 +69,94 @@
       "chartSummary": "Daily revenue for the week. Friday is the strongest day at 20% above the weekly trend."
     }
   },
+  "landingBento": {
+    "eyebrow": "Built for deep work",
+    "heading": "Everything your focus practice needs",
+    "dashboard": {
+      "title": "Unified dashboard",
+      "body": "Track all your sessions, streaks, and growth metrics in one intuitive interface.",
+      "preview": {
+        "trends": "Market Trends"
+      }
+    },
+    "collaborative": {
+      "title": "Collaborative",
+      "body": "Sub-agents work together seamlessly to handle complex scenarios, achieving superior results.",
+      "people": {
+        "robert": { "name": "Robert Wilson", "initials": "RW" },
+        "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
+        "elizabeth": { "name": "Elizabeth Taylor", "initials": "ET" }
+      }
+    },
+    "investment": {
+      "title": "From single tasks to a focus streak",
+      "body": "Start with one small task and build from there. Consistent sessions compound into deep, satisfying work.",
+      "cta": "Start focusing",
+      "agents": {
+        "title": "Lead Performing Agents",
+        "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
+        "bruce": { "name": "Bruce Walker", "initials": "BW" },
+        "closed": "Closed",
+        "projected": "Projected",
+        "closedCount": "12",
+        "projectedCount": "16"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "Sustainable",
+      "title": "Smart habits. Smarter results.",
+      "body": "Data-driven insights to help you secure the best focus blocks for deep work. High demand. High returns."
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "From first session",
+      "tagline2": "to lasting focus habits."
+    },
+    "taglineAriaLabel": "Fokuslah! tagline: from first session to lasting focus habits.",
+    "columns": {
+      "products": {
+        "title": "Products",
+        "links": {
+          "focusSessions": "Focus sessions",
+          "analytics": "Analytics",
+          "calendar": "Calendar",
+          "tasks": "Tasks",
+          "blocking": "Site blocking"
+        }
+      },
+      "customers": {
+        "title": "Customers",
+        "links": {
+          "successStories": "Success stories",
+          "guide": "Getting started guide",
+          "reports": "Focus reports",
+          "webinars": "Webinars"
+        }
+      },
+      "company": {
+        "title": "Company",
+        "links": {
+          "about": "About us",
+          "partnerships": "Partnership program",
+          "compliance": "Legal compliance",
+          "careers": "Careers",
+          "contact": "Contact us"
+        }
+      }
+    },
+    "legal": {
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "copyright": "© {year} Fokuslah! All Rights Reserved"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
   "auth": {
     "footer": "Local attention & deep work suite",
     "login": {

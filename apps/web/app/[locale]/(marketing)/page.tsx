@@ -3,6 +3,7 @@ import { hasLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { LocaleHeader } from '@/components/layout/locale-header';
 import { Landing } from '@/components/layout/landing';
+import { LandingFooter } from '@/components/marketing/landing-footer';
 import { routing } from '@/i18n/routing';
 
 export default async function HomePage() {
@@ -12,6 +13,7 @@ export default async function HomePage() {
     <>
       <LocaleHeader locale={locale} />
       <Landing />
+      <LandingFooter />
     </>
   );
 }

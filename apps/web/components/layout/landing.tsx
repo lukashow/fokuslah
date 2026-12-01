@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { pillButtonClasses } from '@/components/design';
+import { FeatureBento } from '@/components/marketing/feature-bento';
 import { FeatureSplit } from '@/components/marketing/feature-split';
 import { Link } from '@/i18n/navigation';
 
@@ -60,6 +61,7 @@ export async function Landing() {
           </section>
         </div>
         <FeatureSplit />
+        <FeatureBento />
       </div>
     </main>
   );

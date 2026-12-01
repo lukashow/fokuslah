@@ -69,6 +69,94 @@
       "chartSummary": "Hasil harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."
     }
   },
+  "landingBento": {
+    "eyebrow": "Dibina untuk kerja mendalam",
+    "heading": "Semua yang amalan fokus anda perlukan",
+    "dashboard": {
+      "title": "Papan pemuka bersepadu",
+      "body": "Jejaki semua sesi, rentak dan metrik pertumbuhan anda dalam satu antara muka yang intuitif.",
+      "preview": {
+        "trends": "Trend Pasaran"
+      }
+    },
+    "collaborative": {
+      "title": "Kolaboratif",
+      "body": "Sub-ejen bekerjasama dengan lancar untuk mengendalikan senario kompleks dan mencapai hasil cemerlang.",
+      "people": {
+        "robert": { "name": "Robert Wilson", "initials": "RW" },
+        "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
+        "elizabeth": { "name": "Elizabeth Taylor", "initials": "ET" }
+      }
+    },
+    "investment": {
+      "title": "Daripada satu tugas kepada rentak fokus",
+      "body": "Mulakan dengan satu tugas kecil dan binakan dari situ. Sesi yang konsisten bertimbun menjadi kerja mendalam yang memuaskan.",
+      "cta": "Mula fokus",
+      "agents": {
+        "title": "Ejen Berprestasi Terbaik",
+        "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
+        "bruce": { "name": "Bruce Walker", "initials": "BW" },
+        "closed": "Selesai",
+        "projected": "Unjuran",
+        "closedCount": "12",
+        "projectedCount": "16"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "Mampan",
+      "title": "Tabiat pintar. Hasil lebih pintar.",
+      "body": "Insight berasaskan data untuk membantu anda mendapatkan blok fokus terbaik untuk kerja mendalam. Permintaan tinggi. Pulangan tinggi."
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "Daripada sesi pertama",
+      "tagline2": "kepada tabiat fokus kekal."
+    },
+    "taglineAriaLabel": "Slogan Fokuslah!: daripada sesi pertama kepada tabiat fokus kekal.",
+    "columns": {
+      "products": {
+        "title": "Produk",
+        "links": {
+          "focusSessions": "Sesi fokus",
+          "analytics": "Analitik",
+          "calendar": "Kalendar",
+          "tasks": "Tugas",
+          "blocking": "Sekatan laman"
+        }
+      },
+      "customers": {
+        "title": "Pelanggan",
+        "links": {
+          "successStories": "Kisah kejayaan",
+          "guide": "Panduan permulaan",
+          "reports": "Laporan fokus",
+          "webinars": "Webinar"
+        }
+      },
+      "company": {
+        "title": "Syarikat",
+        "links": {
+          "about": "Tentang kami",
+          "partnerships": "Program perkongsian",
+          "compliance": "Pematuhan undang-undang",
+          "careers": "Kerjaya",
+          "contact": "Hubungi kami"
+        }
+      }
+    },
+    "legal": {
+      "terms": "Terma Penggunaan",
+      "privacy": "Polisi Privasi",
+      "copyright": "© {year} Fokuslah! Hak Cipta Terpelihara"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {

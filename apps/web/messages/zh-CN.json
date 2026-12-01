@@ -69,6 +69,94 @@
       "chartSummary": "一周每日收入。周五表现最强，高于周趋势 20%。"
     }
   },
+  "landingBento": {
+    "eyebrow": "为深度工作而生",
+    "heading": "专注练习所需的一切",
+    "dashboard": {
+      "title": "统一仪表盘",
+      "body": "在一个直观的界面中追踪你的所有专注时段、连续记录和成长指标。",
+      "preview": {
+        "trends": "市场趋势"
+      }
+    },
+    "collaborative": {
+      "title": "协作",
+      "body": "子智能体无缝协作，处理复杂场景，取得更出色的成果。",
+      "people": {
+        "robert": { "name": "Robert Wilson", "initials": "RW" },
+        "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
+        "elizabeth": { "name": "Elizabeth Taylor", "initials": "ET" }
+      }
+    },
+    "investment": {
+      "title": "从一个任务到专注连续记录",
+      "body": "从一个小任务开始，逐步积累。持续的专注时段会汇聚成深入而令人满足的工作。",
+      "cta": "开始专注",
+      "agents": {
+        "title": "表现领先的代理",
+        "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
+        "bruce": { "name": "Bruce Walker", "initials": "BW" },
+        "closed": "已完成",
+        "projected": "预计",
+        "closedCount": "12",
+        "projectedCount": "16"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "可持续",
+      "title": "聪明习惯。更聪明的成果。",
+      "body": "以数据驱动的洞察，帮你锁定最适合深度工作的专注时段。高需求。高回报。"
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "从第一次专注时段",
+      "tagline2": "到长久的专注习惯。"
+    },
+    "taglineAriaLabel": "Fokuslah! 标语：从第一次专注时段到长久的专注习惯。",
+    "columns": {
+      "products": {
+        "title": "产品",
+        "links": {
+          "focusSessions": "专注时段",
+          "analytics": "数据分析",
+          "calendar": "日历",
+          "tasks": "任务",
+          "blocking": "网站屏蔽"
+        }
+      },
+      "customers": {
+        "title": "客户",
+        "links": {
+          "successStories": "成功故事",
+          "guide": "入门指南",
+          "reports": "专注报告",
+          "webinars": "线上研讨会"
+        }
+      },
+      "company": {
+        "title": "公司",
+        "links": {
+          "about": "关于我们",
+          "partnerships": "合作伙伴计划",
+          "compliance": "法律合规",
+          "careers": "加入我们",
+          "contact": "联系我们"
+        }
+      }
+    },
+    "legal": {
+      "terms": "使用条款",
+      "privacy": "隐私政策",
+      "copyright": "© {year} Fokuslah! 版权所有"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
   "auth": {
     "footer": "本地注意力与深度工作套件",
     "login": {
