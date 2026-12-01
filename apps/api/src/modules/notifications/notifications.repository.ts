@@ -23,6 +23,8 @@ export interface CreateNotificationData {
   params: NotificationParams;
   deliveredChannels: NotificationChannel[];
   dedupeKey: string | null;
+  /** Injected clock, so tests and audits see the same instant across services. */
+  createdAt: Date;
 }
 
 @Injectable()
@@ -64,6 +66,7 @@ export class NotificationsRepository {
         params: data.params,
         deliveredChannels: data.deliveredChannels,
         dedupeKey: data.dedupeKey,
+        createdAt: data.createdAt,
       })
       .onConflictDoNothing()
       .returning();

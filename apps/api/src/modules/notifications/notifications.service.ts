@@ -6,11 +6,12 @@ import {
   type NotificationChannel,
   type NotificationType,
 } from '@fokuslah/shared';
+import type { z } from 'zod';
 import {
   DEFAULT_PREFERENCES,
   NotificationSchema,
+  NotificationListSchema,
   type Notification,
-  type NotificationList,
   type NotificationParams,
   type NotificationListQuery,
 } from '@fokuslah/schemas';
@@ -91,6 +92,7 @@ export class NotificationsService {
         params,
         deliveredChannels: channels,
         dedupeKey,
+        createdAt: now,
       });
       if (!row) return { created: false }; // NR-02: an earlier identical notification wins.
       created = true;
@@ -126,14 +128,18 @@ export class NotificationsService {
     return count;
   }
 
-  async list(userId: string, query: NotificationListQuery): Promise<NotificationList> {
+  async list(
+    userId: string,
+    query: NotificationListQuery,
+  ): Promise<z.input<typeof NotificationListSchema>> {
     const { items, total } = await this.repository.list(userId, {
       page: query.page,
       limit: query.limit,
       unreadOnly: query.unreadOnly ?? false,
     });
+    // Dates stay Date instances here; ZodSerializerInterceptor encodes them (api.md §5).
     return {
-      items: items.map((item) => this.serialize(item)),
+      items,
       page: {
         page: query.page,
         limit: query.limit,
