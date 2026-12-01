@@ -1,4 +1,4 @@
-# CR-0007: Expand the Phase 2 Android companion
+# CR-0010: Expand the Phase 2 Android companion
 
 | Field                         | Value                                                                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@
 | Exact release when a session ends early?            | Accept OS-timed redelivery with a **tested, disclosed maximum lag**; no cancel/repost. No numerical bound is assumed. Validate the supported API/OEM matrix and agree the bound before shipping; if no reliable bound is demonstrated, hold this slice.                                                                                                              | Requester, 2026-12-01              |
 | Does local processing automatically satisfy PRV-05? | **No. Keep the text unchanged. Gate both Usage Access processing and pickup detection/relay** on a privacy review of precisely what each collects, transmits and retains. If either does not fit, defer that feature, not the rule.                                                                                                                                  | Requester, 2026-12-01              |
 | Camera and Android detect the same phone episode?   | Count it once; prefer the bound phone's confirmed pickup for the overlap. Retain camera-only detection when it is the sole evidence.                                                                                                                                                                                                                                 | Requester, 2026-12-01              |
-| Remaining product defaults                          | Approved with this CR: fixed pickup-specific grace, upright AND unlocked; the default counts toward ten; preserve the existing limit of 300 saved app rules **per user across profiles**; one default outside sessions; the tile refreshes status. Notification exceptions are stored per profile; the global notification-management switch still takes precedence. | Requester, via approval of CR-0007 |
+| Remaining product defaults                          | Approved with this CR: fixed pickup-specific grace, upright AND unlocked; the default counts toward ten; preserve the existing limit of 300 saved app rules **per user across profiles**; one default outside sessions; the tile refreshes status. Notification exceptions are stored per profile; the global notification-management switch still takes precedence. | Requester, via approval of CR-0010 |
 
 ### What would cross the privacy boundary?
 

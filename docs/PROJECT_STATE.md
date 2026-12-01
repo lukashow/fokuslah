@@ -113,9 +113,9 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
-- 2026-12-01 — **CR-0008 applied to Phase 3 documentation only.** M9-04 adds timetable import; M9/M10 now share the v3.0 release gate for import, OCR and milestones. Technical decisions on the parser and OCR runtime remain proposed. No implementation, flag or M5 change.
+- 2026-12-01 — **CR-0011 applied to Phase 3 documentation only.** M9-04 adds timetable import; M9/M10 now share the v3.0 release gate for import, OCR and milestones. Technical decisions on the parser and OCR runtime remain proposed. No implementation, flag or M5 change.
 
-- 2026-12-01 — **CR-0007 applied to P2 documentation only.** M8 has six unstarted packages; the two ADR proposals, independent privacy reviews and supported-device redelivery evidence remain outstanding. No P1 delivery, code or flag change.
+- 2026-12-01 — **CR-0010 applied to P2 documentation only.** M8 has six unstarted packages; the two ADR proposals, independent privacy reviews and supported-device redelivery evidence remain outstanding. No P1 delivery, code or flag change.
 
 - 2026-12-01 — **M1-01 reviewer follow-ups closed; reviewer APPROVE.** Residual MINORs fixed: `X-Client-Type` is schema-validated (400 instead of a cast), token bytes come from `AUTH_TOKEN_BYTES`, `JWT_ACCESS_SECRET` is mandatory everywhere, duplicate-email inserts map SQLSTATE 23505 on `users_email_uq` to 409, logout/logout-all are usable while unverified or pending deletion, `@ClientTypes` reads the signed claim (not the header), logging reuses one parser, and AC-AUTH-10 now has a redaction test with the e2e AC titles corrected. Also regenerated the drifted OpenAPI/SDK after `a40a10e`. Verification: API e2e 29/29, units 54/54, schemas 29/29, SDK 13/13, root lint/typecheck/format/build/test, `docs:check`, deterministic `pnpm generate`. Open: CR-0006 (auth endpoint status exemptions) and the react-hook-form spec gap.
 

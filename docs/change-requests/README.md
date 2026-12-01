@@ -31,5 +31,5 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0004](./CR-0004-study-room-voting-breakouts-chooser.md) | Study room voting, polls, breakout groups, random chooser                          | PROPOSED | P4                         | 2026-12-01 |
 | [CR-0005](./CR-0005-smtp-mode-real-server.md)               | Configurable real SMTP for transactional email (dev flag, Mailpit stays test-only) | PROPOSED | P1                         | 2026-12-01 |
 | [CR-0006](./CR-0006-auth-endpoint-status-exemptions.md)     | Enumerate the auth endpoints exempt from account-status gates                      | PROPOSED | P1                         | 2026-12-01 |
-| [CR-0007](./CR-0007-android-companion.md)                   | Expand the Phase 2 Android companion                                               | APPLIED  | P2 (M8 only)               | 2026-12-01 |
-| [CR-0008](./CR-0008-calendar-import-ocr-milestones.md)      | Timetable import, OCR assignment briefs and planner milestones                     | APPLIED  | P3 (joint v3.0 release)    | 2026-12-01 |
+| [CR-0010](./CR-0010-android-companion.md)                   | Expand the Phase 2 Android companion                                               | APPLIED  | P2 (M8 only)               | 2026-12-01 |
+| [CR-0011](./CR-0011-calendar-import-ocr-milestones.md)      | Timetable import, OCR assignment briefs and planner milestones                     | APPLIED  | P3 (joint v3.0 release)    | 2026-12-01 |
