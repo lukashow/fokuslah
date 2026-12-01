@@ -59,6 +59,8 @@ export function getPeriodBounds(
 }
 
 /**
+ * TODO(M2-01): implement with the on-track vectors.
+ *
  * BR-GOAL-03: expected progress fraction (0–1) for the period window that has
  * already elapsed at `now` in the user's timezone. Implemented in M2.
  */
