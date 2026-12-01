@@ -127,6 +127,14 @@ describe('M1-01 auth', () => {
     expect(response.body.error.code).toBe('AUTH_EMAIL_TAKEN');
   });
 
+  it('FR-AUTH-02: concurrent registrations of one email yield one 201 and one 409', async () => {
+    const email = uniqueEmail();
+    const [first, second] = await Promise.all([register(email), register(email)]);
+    expect([first.status, second.status].sort()).toEqual([201, 409]);
+    const conflict = first.status === 409 ? first : second;
+    expect(conflict.body.error.code).toBe('AUTH_EMAIL_TAKEN');
+  });
+
   it('FR-AUTH-08: an unknown x-client-type header is rejected instead of cast', async () => {
     clientIp = '192.0.2.251';
     const response = await http

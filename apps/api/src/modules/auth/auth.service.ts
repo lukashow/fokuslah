@@ -14,8 +14,8 @@ import {
   type Locale,
 } from '@fokuslah/shared';
 import { REDIS } from '../../infrastructure/redis/redis.module';
-import { AppException } from '../../common/errors/app.exception';
-import { Clock } from '../../common/clock/clock';
+import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
+import { AppException } from '../../common/errors/app.exception';import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthResultSchema, type Me } from '@fokuslah/schemas';
 import type { z } from 'zod';
@@ -76,15 +76,23 @@ export class AuthService {
     const existing = await this.repository.findUserByEmail(input.email);
     if (existing) throw new AppException('AUTH_EMAIL_TAKEN');
     const passwordHash = await hash(input.password, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
-    const user = await this.repository.createUser({
-      email: input.email,
-      passwordHash,
-      displayName: input.displayName,
-      timezone: input.timezone,
-      locale: input.locale,
-      termsVersion: TERMS_VERSION,
-      termsAcceptedAt: this.clock.now(),
-    });
+    let user: UserRow;
+    try {
+      user = await this.repository.createUser({
+        email: input.email,
+        passwordHash,
+        displayName: input.displayName,
+        timezone: input.timezone,
+        locale: input.locale,
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAt: this.clock.now(),
+      });
+    } catch (error) {
+      // Two concurrent registrations can both pass the pre-check (FR-AUTH-02);
+      // the users.email unique constraint is the real arbiter.
+      if (isUniqueViolation(error)) throw new AppException('AUTH_EMAIL_TAKEN');
+      throw error;
+    }
     await this.repository.insertAudit({
       userId: user.id,
       actorRole: 'USER',
