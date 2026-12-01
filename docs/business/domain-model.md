@@ -38,8 +38,10 @@ User ─1:1─ UserPreferences
  │ ├─1:N─ PairingCode
  │ ├─1:N─ Device                                  (web P1 / Android P2)
  │ ├─1:1─ EnforcementSettings                     (web P1 / Android P2)
- │ ├─1:N─ WebAllowlistEntry / AndroidAppRule      (web P1 / Android P2)
- │ ├─1:N─ EnforcementOverride                     (web P1 / Android P2)
+ │ ├─1:N─ WebAllowlistEntry (web P1)
+ │ ├─1:N─ AndroidAppProfile ─┬─1:N─ AndroidAppRule (P2)
+ │                           └─1:N─ AndroidAppProfileCategory (P2)
+ │ ├─1:N─ EnforcementOverride (web P1 / Android P2)
  │ ├─1:N─ LargeTask ─1:N─ LargeTaskDocument ─1:1─ StoredObject  (P3)
  │ ├─1:N─ AiJob, AiUsage                          (P1 usage, P3 jobs)
  │ ├─1:N─ RoomParticipant ──N:1── StudyRoom       (P4)
@@ -134,7 +136,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | intendedActivity     | string?             | ≤ 500 chars. Pre-filled from selected tasks (BR-SES-19). Required (non-empty) if `SCREEN` enabled.                                                                                                                                                                                                                                                     |
 | timerConfig          | `TimerConfig`       | Snapshot at start: `focusMinutes`, `shortBreakMinutes`, `longBreakMinutes`, `cyclesBeforeLongBreak`, `plannedCycles`, `autoStartBreaks`, `autoStartFocus`. Immutable after start.                                                                                                                                                                      |
 | monitoringConfig     | object              | Snapshot: `components[]`, `handSource` (`WEBCAM`/`PHONE_CAMERA`), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenHeartbeatSeconds`, `alertTypes[]`. Immutable after start.                                                                                                                                        |
-| isMonitored          | boolean             | Derived from components at start.                                                                                                                                                                                                                                                                                                                      |
+| isMonitored          | boolean             | Derived from components at start; for P2 include an explicitly enabled, privacy-cleared pickup binding, even without HAND. Pairing and Usage Access alone never mark a session as monitored.                                                                                                                                                           |
 | calibrationProfileId | uuid?               | Required if FACE/GAZE/HAND(webcam) enabled.                                                                                                                                                                                                                                                                                                            |
 | currentTaskId        | uuid?               | One of the session's selected tasks (see `FocusSessionTask`); required when ≥ 1 task is selected.                                                                                                                                                                                                                                                      |
 | taskBlockId          | uuid?               | The calendar task block the session was started from.                                                                                                                                                                                                                                                                                                  |
@@ -181,6 +183,8 @@ Invariants: at most one `ACTIVE` session per user (DB partial unique index); `ti
 | category  | `DistractionCategory`? | For screen/site/app sources.                                                   |
 | target    | string?                | Domain or package name for site/app sources. Never full URLs.                  |
 | platform  | `Platform`?            | `WEB`, `ANDROID` for intercepts.                                               |
+
+The P2 pickup is a host-recorded `VIOLATION` with `source = PHONE_PICKUP`, not an intercept. Its `target`, `category` and intercept `platform` stay absent. The ordinary event idempotency and retention rules apply after privacy clearance; no package, sensor samples, notification data or foreground/unlock history is stored. See BR-MON-18/19 for overlapping camera evidence.
 
 ### 3.4 ScreenCheck (owned, append-only)
 
@@ -312,6 +316,8 @@ Planned task blocks of the same user must not overlap each other.
 
 `type` (`BROWSER_EXTENSION`, `ANDROID`), `platform` (`CHROME`, `FIREFOX`, `ANDROID`), `installationId` (client-generated UUID persisted on the device; unique per user), `name` (≤ 60), `appVersion`, `fcmToken?` (Android), `lastSeenAt`, `revokedAt?`, `authSessionId` (the auth session it uses), `capabilities[]` (`WEB_BLOCKING`, `APP_BLOCKING`, `NOTIFICATION_SUPPRESSION`).
 
+A P2 pickup-capable installation may be separately selected for the current desktop session after privacy clearance. Treat the single owner/device/session binding as live authority, not as a permanent grant from pairing or a sensor-history entity. End or revoke the binding on session end or device revocation.
+
 ### 7.2 EnforcementSettings (owned, 1:1)
 
 `focusModeEnabled` (false), `webStrategy` (`BLOCKLIST`), `androidFocusEnabled` (false), `dailyAccountabilityEnabled` (false), `androidDailyEnabled` (false), `suppressNotifications` (true). `dailyAccountabilityEnabled` requires a DAILY goal.
@@ -322,7 +328,14 @@ Planned task blocks of the same user must not overlap each other.
 
 ### 7.4 AndroidAppRule (owned)
 
-`packageName`, `label`, `allowDuringFocus` (bool), `allowBeforeDailyGoal` (bool), `presetId?`. Unique per (userId, packageName).
+`profileId`, `packageName`, `label`, `allowDuringFocus` (bool), `allowBeforeDailyGoal` (bool), `allowNotifications` (bool), `presetId?`. Unique per (userId, profileId, packageName); the referenced profile must share the owner. Notification exceptions do not grant app access; the global `suppressNotifications` switch gates holding, not app access. Author-selected policy only, never an upload of installed or frequent apps.
+
+### 7.4a AndroidAppProfile and AndroidAppProfileCategory (P2, owned)
+
+- `AndroidAppProfile`: `id`, `userId`, user-editable `name`, `isDefault`. Exactly one fallback among a user's configured profiles. Its rules are copied from a preset or entered by the user; preset edits do not mutate the copy.
+- `AndroidAppProfileCategory`: `userId`, `category` (`SessionCategory`), `profileId`. Unique per (userId, category); same-owner profile reference. Unmapping or deleting a non-default profile falls back rather than leaving a dangling reference. Selection, atomic replacement and limits follow BR-ENF-13/14.
+- Existing flat Android rules migrate into the owner's default without loss, initially setting `allowNotifications` from `allowDuringFocus`. The two controls are independent thereafter. The legacy flat operations read/write only the default.
+- Export/delete the user's authored policies under BR-DATA-04/05; no cloud or app-owned history entity for usage insights, live device signals or snoozed notifications.
 
 ### 7.5 EnforcementOverride (owned, append-only)
 
