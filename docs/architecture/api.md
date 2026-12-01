@@ -148,9 +148,15 @@ BullMQ queues (names in `apps/api/src/infrastructure/queue/queue-names.ts`): `em
 
 Jobs are idempotent and use the injected `Clock`. Workers run in the API process (`WORKERS_ENABLED=true`, default) and can be disabled per instance.
 
+In P3, `DOCUMENT_EXTRACTION` accepts document/object references only. Reuse the extraction job for native text and local OCR; never queue a source file, rendered page, extracted text or external OCR request. If still pending at the analysis wait limit, expose processing/retry without invoking the model. Partial or failed extraction must be visible and explicitly omitted or corrected before proceeding. Stage membership, order, target and imported busy-time changes feed the existing per-user debounced scheduling jobs; milestone markers create no new reminder job.
+
 ## 8. File Uploads
 
 `multipart/form-data` via `@nestjs/platform-express` (Multer) with **memory storage only**; per-route size limits (`screen-checks` 400 KB, documents 10 MB). For screen checks only, `tabContext` is an optional bounded request-only field: enforce BR-SCR-13/14 before prompt assembly. Omit unverified context; reject malformed fields without echoing values. Never store context or include it in result/history, job payloads or diagnostics. Content type is sniffed (`file-type` package) — never trust the extension or client MIME.
+
+P3 timetable routes (`POST /calendar-imports/preview`, `POST /calendar-imports/commit`) require authentication, ownership and `FEATURE_AI_PLANNING`. Bound the file, term and expansion by BR-CAL-10/11; validate iCalendar content, not just its declared MIME. The preview is a dry run with no database, queue or realtime side effects. Commit must freshly validate the owner-bound preview and selected rows against current inputs in one transaction; a stale preview needs a new review, not silent edits. Notify only after a nonempty commit. Never persist the feed, fetch a referenced resource or send input to the AI provider.
+
+Planner document routes may receive sniffed PNG/JPEG and scanned PDFs as well as the existing formats. Only first-party upload, storage, native extraction/OCR and owner-authorized download paths handle original media; no external OCR service or planning-model provider receives it. Scope milestone CRUD, reordering and item assignment by owner **and** project; keep DTOs schema-first and generated clients compatible with flat projects (see [planner](../features/planner.md)).
 
 ## 9. OpenAPI & SDK Generation Pipeline
 

@@ -34,3 +34,5 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0007](./CR-0007-notification-dedupe-window.md)          | Bound NR-02 dedupe for notifications without an in-app record                      | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0008](./CR-0008-dedicated-test-redis.md)                | Disposable Dockerized Redis for automated suites                                   | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0009](./CR-0009-defer-ac-anl-08-large-task-clause.md)   | Defer the large-task clause of AC-ANL-08 to P3                                     | APPLIED  | P1 → P3                    | 2026-12-01 |
+| [CR-0010](./CR-0010-android-companion.md)                   | Expand the Phase 2 Android companion                                               | APPLIED  | P2 (M8 only)               | 2026-12-01 |
+| [CR-0011](./CR-0011-calendar-import-ocr-milestones.md)      | Timetable import, OCR assignment briefs and planner milestones                     | APPLIED  | P3 (joint v3.0 release)    | 2026-12-01 |

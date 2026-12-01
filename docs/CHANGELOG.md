@@ -28,6 +28,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **db:** `daily_stats` and `hourly_stats` now record monitored focus time, and are recomputed idempotently from real focus intervals when a session ends or receives late distractions (M2-05).
 - **web:** Dashboard with daily/weekly/monthly goal rings, on-track badges, active-session banner, today's sessions and last-session summary, plus an analytics page with a day/week/month switcher, trend chart, 24-hour heatmap, distraction breakdown, comparison and insights in English, Malay and Simplified Chinese (M2-05).
 - **sdk:** Seven `/analytics` operations and their schemas (M2-05).
+- **docs:** The Phase 3 calendar will preview a local timetable file, highlight conflicts and save selected classes without duplicating them on reimport (CR-0011).
+- **docs:** The Phase 3 planner will accept scanned PDFs and printed PNG/JPEG briefs using server-side OCR; only extracted text reaches the configured planning LLM (CR-0011).
+- **docs:** Phase 3 projects can have ordered milestones with user-reviewed targets, non-busy calendar markers and grouped task/session lists. Rebalance prioritizes the earliest eligible deadline across projects (CR-0011).
+- **docs:** Phase 2 specifies optional, on-device app suggestions and usage charts with manual setup on denial; live usage processing requires its own PRV-05 review (CR-0010).
+- **docs:** Phase 2 specifies one host-accounted phone pickup per confirmed episode, including when the camera also sees it; live detection requires separate privacy and runtime clearance (CR-0010).
+- **docs:** Phase 2 specifies shared Android/Web app profiles with category mappings and a default fallback (CR-0010).
+- **docs:** Phase 2 specifies a user-added goal/timer/lock widget and an independent status-refresh tile; neither is required for pairing or enforcement (CR-0010).
 - **api:** Full authentication: register, login, email verification, resend, rotating refresh with reuse detection and family revocation, forgot/reset password, logout, logout-all, session listing/revocation — with account-status gates, per-route rate limits and transactional emails (M1-01).
 - **web:** Sign-in, registration, email verification (one-shot link), pending-verification with resend cooldown, forgot-password and reset-password pages in English, Malay and Simplified Chinese, plus a silent cookie-based session refresh and an onboarding placeholder (M1-01).
 - **sdk:** Regenerated OpenAPI contract and TypeScript SDK with the eleven `/auth` operations (M1-01).
@@ -57,6 +64,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **contracts:** Realtime event-name catalog for the Socket.IO surface (M0-03).
 
 ### Changed
+
+- **docs:** Planned Android focus lock now snoozes original notifications instead of cancelling and summarizing them. Per-app sound/notification exceptions are independent of app access; shipment requires a tested, disclosed maximum redelivery lag (CR-0010).
 
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).

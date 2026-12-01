@@ -12,12 +12,12 @@ apps/api/src/infrastructure/ai/
 ├── mock.provider.ts        # deterministic provider for tests/dev (AI_PROVIDER=mock)
 ├── prompts/
 │   ├── screen-relevance.v2.ts
-│   └── large-task-analysis.v1.ts
+│   └── large-task-analysis.v2.ts
 └── quota.service.ts        # BR-AI-01 (Redis counter + ai_usage upsert)
 apps/api/src/modules/ai/    # GET /ai/quota, GET /ai-jobs/:id (thin domain module)
 ```
 
-Feature modules (`screen-monitoring`, `large-tasks`) depend on `AiProvider` (injected token `AI_PROVIDER`), never on the AI SDK directly. The AI never produces calendar times; scheduling is deterministic (BR-AI-04).
+Feature modules (`screen-monitoring`, `large-tasks`) depend on `AiProvider` (injected token `AI_PROVIDER`), never on the AI SDK directly. AI may propose reviewable target deadlines but never chooses task-block times; scheduling is deterministic (BR-AI-04).
 
 ## 2. Provider Configuration
 
@@ -36,12 +36,16 @@ Adding another provider = install its `@ai-sdk/*` package and extend the switch 
 
 All calls use `generateObject({ model, schema, system, messages, abortSignal, maxRetries: 0 })` with a Zod schema from `@fokuslah/schemas/ai`. Retry policy (BR-AI-02) is implemented in `ai-sdk.provider.ts`: one retry on schema failure, none on 4xx, one on 5xx/timeout for jobs (not for screen checks).
 
-| Use                 | Input                                                                                                                                                                                                                       | Output schema                                                                                                                                                                        | Model env           |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
-| Screen relevance    | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + optional validated request-only tab context + 1 fresh JPEG image | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }`                                                                                                       | `AI_MODEL_SCREEN`   |
-| Large task analysis | Title, type, description, constraints, topics, today's date and user timezone (to resolve relative dates like "next Friday"), accepted items (on re-analysis), delimited document excerpts with document ids                | `LargeTaskAnalysisSchema` `{ deadline: { found, at?, quote?, documentId?, confidence }, topics[], items: [{ title, description?, estimatedMinutes, priority, order }] }` (BR-PLN-01) | `AI_MODEL_PLANNING` |
+| Use                 | Input                                                                                                                                                                                                                       | Output schema                                                                                                                                                          | Model env           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Screen relevance    | System prompt + user text (`intendedActivity`, selected tasks with large task title and ≤ 10 topics, current task marked, category, distraction targets) + optional validated request-only tab context + 1 fresh JPEG image | `ScreenClassificationSchema` `{ relevance, category, confidence, reasonCode }`                                                                                         | `AI_MODEL_SCREEN`   |
+| Large task analysis | Title, type, description, constraints, topics, today's date and user timezone (to resolve relative dates like "next Friday"), accepted items (on re-analysis), delimited document excerpts with document ids                | `LargeTaskAnalysisSchema` parent deadline/evidence, topics, ordered items, and optional **draft** milestones with proposed target dates and item groupings (BR-PLN-01) | `AI_MODEL_PLANNING` |
 
 Deadline handling: the model returns an ISO date-time with offset; the server re-validates that `quote` is a verbatim substring of the provided description or document text (case-insensitive, whitespace-normalized). If the quote is not found, the deadline is treated as not found (anti-hallucination).
+
+For P3, `DOCUMENT_EXTRACTION` is a local job, not an `AiProvider` call. Use native text first, rendering and OCRing only pages without usable text; assemble each page once in order. The configured `AiProvider.analyzeLargeTask` receives only bounded, delimited text and normal task inputs, never files, pixels, EXIF or parser diagnostics. Keep the existing token budget, quota and validation retry. Do not call the model while extraction is pending or silently analyze partial input. See [storage](./storage.md) and [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md).
+
+Use a versioned planning prompt and schema; missing milestones in older fixtures means a flat plan. A model may propose stages/dates and item groupings, but the review screen owns acceptance. Preserve accepted tasks and approved dates on reanalysis; no generated dates become scheduling constraints without user acceptance. Stage markers are not model-generated task blocks.
 
 `reasonCode` is an enum (`MATCHES_ACTIVITY`, `DISTRACTION_TARGET_VISIBLE`, `ENTERTAINMENT_CONTENT`, `SOCIAL_FEED`, `UNRELATED_DOCUMENT`, `BLANK_OR_LOCKED`, `AMBIGUOUS`); no free text is stored.
 

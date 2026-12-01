@@ -33,6 +33,14 @@ purgeDeleted(): Promise<number>                                                 
 - Only `StorageService` touches the filesystem; feature modules never use `fs` for user data.
 - Downloads set `Content-Type` from metadata, `Content-Disposition: attachment` with the display name from the owning entity (sanitized), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`.
 
+### P3 planner extraction
+
+Content-sniff explicitly uploaded documents. Store the original assignment file and the resulting normalized `EXTRACTED_TEXT` as **separate owner-scoped encrypted objects**; the quota includes both. Reject mislabeled media. Rasterized PDF pages, decoded photo pixels and intermediate plaintext exist only in bounded memory for the extraction job. Release them on success, failure, timeout, cancellation or deletion; never create plaintext temp files, thumbnails, traces or support bundles. An uploaded assignment image is a document, not a camera/screen-monitoring frame.
+
+Queue references only. Before reading the original or attaching extracted text, verify that the document, owning large task and owner are still active; deletion racing extraction must not recreate an object or a link. Clean up any unattached output and follow the existing owner export/deletion and backup policy. Full extracted text stays out of database rows; only the existing bounded review evidence is retained there. The configured model gets text only. See [planner](../features/planner.md) and [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md).
+
+Timetable files are **not** planner documents. Neither preview nor commit archives the uploaded file in this store; only selected calendar entities and opaque import identities persist after commit.
+
 ## 4. Backups & Integrity
 
 - Nightly backup archives the storage directory (already encrypted) together with the database dump (deployment.md). Encryption keys are backed up **separately** (password manager / secret store), never alongside data.

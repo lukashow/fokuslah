@@ -6,22 +6,25 @@
 
 ## 1. Purpose
 
-- **Phase 2 — Companion:** enforce focus on the phone (app blocking, notification suppression) and report presence, paired to the user's account.
+- **Phase 2 — Companion:** enforce focus on the phone (app blocking, notification holding), manage app profiles and report presence, paired to the user's account.
 - **Phase 5 — Full app:** standalone native app with the platform's core features, except screen content monitoring (scope limitation).
 
 ## 2. Phase 2 Companion Scope
 
-| Area        | Included                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Auth        | Login, logout, token refresh (registration opens the web app in a Custom Tab)                                                              |
-| Pairing     | QR scan (`ANDROID_PAIRING`, `ANDROID_LOCKDOWN`), deep links, device registration, FCM token registration                                   |
-| Permissions | Prominent disclosure, Accessibility service, Notification listener, POST_NOTIFICATIONS, battery optimization exemption request (explained) |
-| Allowlists  | Two-condition app allowlist (during focus / before daily goal), presets, system-critical locked list                                       |
-| Enforcement | Apply `EnforcementState`, BlockActivity, notification suppression, temporary/emergency unlock UI, intercept batching, ack                  |
-| Status      | Home screen: lock status, active session phase/remaining (observer), today's progress vs daily goal                                        |
-| Presence    | Socket connection while app process alive; FCM data wakeups                                                                                |
+| Area                    | Included                                                                                                                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth                    | Login, logout, token refresh (registration opens the web app in a Custom Tab)                                                                                                                                                                |
+| Pairing                 | QR scan (`ANDROID_PAIRING`, `ANDROID_LOCKDOWN`), deep links, device registration, FCM token registration                                                                                                                                     |
+| Permissions             | Separate disclosures for Accessibility, notification listener and POST_NOTIFICATIONS. Battery optimization exemption is explained and optional. Usage Access and pickup opt-in are separate; neither is required for pairing or enforcement. |
+| Allowlists              | Owner profiles: independent app access during focus / before daily goal, and “Allow notifications & sound” per app; system-critical protections are locked.                                                                                  |
+| Enforcement             | Apply versioned `EnforcementState`, `BlockActivity`, focus-lock notification snooze, temporary/emergency unlock, intercept batching and acknowledgment.                                                                                      |
+| Status                  | Observe the active phase, remaining time, lock and daily goal; user-added widget and Quick Settings tile are optional.                                                                                                                       |
+| Presence                | Socket connection while app process alive; FCM data wakeups                                                                                                                                                                                  |
+| Optional local features | Usage Access suggestions/charts and bound-device pickup evidence are independently blocked pending PRV-05 review (below).                                                                                                                    |
 
-Not in P2: starting/controlling sessions from the phone (except pause/resume/stop buttons on the status screen, which call the API), analytics, tools, AI, social.
+Not in P2: phone-hosted sessions, platform analytics, tools, AI or social. Existing pause/resume/stop buttons on the companion status screen call the API; surfaces and gestures do not control sessions.
+
+**Privacy gates:** Before enabling either local usage processing or pickup sensing/relay, obtain separate documented clearance under unchanged PRV-05 for the exact inputs, runtime access, outputs, sinks and retention. Until cleared, use synthetic evidence only; if a slice cannot comply, defer it. The P2 release flag and a user’s OS permission are not privacy clearance.
 
 ## 3. Phase 5 Full App Parity Matrix
 
@@ -43,32 +46,45 @@ Not in P2: starting/controlling sessions from the phone (except pause/resume/sto
 
 ## 4. Functional Requirements
 
-| ID        | Requirement                                                                                                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-AND-01 | All HTTP calls go through the generated Kotlin SDK (`packages/sdk/kotlin`), wrapped by repositories in `data/`. No hand-written Retrofit interfaces for endpoints in the OpenAPI spec.        |
-| FR-AND-02 | Realtime via Socket.IO Java client; event payload classes come from the Kotlin SDK models generated from realtime schemas included in the OpenAPI document (see architecture/realtime.md §6). |
-| FR-AND-03 | Tokens stored in DataStore encrypted with a Keystore-backed AES key (Tink `Aead`); refresh rotation identical to other clients.                                                               |
-| FR-AND-04 | Enforcement state persisted in DataStore and applied by the services even when the UI is not running; `validUntil` honored (BR-ENF-09).                                                       |
-| FR-AND-05 | `computeSessionMetrics` and `computeEnforcementState` Kotlin ports (`domain/`) pass the shared JSON test vectors (BR-PRD-10). P2 needs only the enforcement allowed-set logic.                |
-| FR-AND-06 | Offline: P5 caches lists (Room) for read; session commands require connectivity; distraction events are queued in Room and flushed (idempotent ids).                                          |
-| FR-AND-07 | Localization: `values/`, `values-ms/`, `values-zh-rCN/` with the same keys semantics as web messages; locale follows the user preference after login.                                         |
-| FR-AND-08 | Min SDK 26, target SDK = latest stable required by Google Play at release time.                                                                                                               |
+| ID        | Requirement                                                                                                                                                                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-AND-01 | All HTTP calls go through the generated Kotlin SDK (`packages/sdk/kotlin`), wrapped by repositories in `data/`. No hand-written Retrofit interfaces for endpoints in the OpenAPI spec.                                                                                                                |
+| FR-AND-02 | Realtime via Socket.IO Java client; event payload classes come from the Kotlin SDK models generated from realtime schemas included in the OpenAPI document (see architecture/realtime.md §6).                                                                                                         |
+| FR-AND-03 | Tokens stored in DataStore encrypted with a Keystore-backed AES key (Tink `Aead`); refresh rotation identical to other clients.                                                                                                                                                                       |
+| FR-AND-04 | Enforcement state persisted in DataStore and applied by the services even when the UI is not running; `validUntil` honored (BR-ENF-09).                                                                                                                                                               |
+| FR-AND-05 | `computeSessionMetrics` and `computeEnforcementState` Kotlin ports (`domain/`) pass the shared JSON test vectors (BR-PRD-10). P2 needs only the enforcement allowed-set logic.                                                                                                                        |
+| FR-AND-06 | Offline: P5 caches lists (Room) for read; session commands require connectivity; distraction events are queued in Room and flushed (idempotent ids).                                                                                                                                                  |
+| FR-AND-07 | Localization: `values/`, `values-ms/`, `values-zh-rCN/` with the same keys semantics as web messages; locale follows the user preference after login.                                                                                                                                                 |
+| FR-AND-08 | Min SDK 26, target SDK = latest stable required by Google Play at release time.                                                                                                                                                                                                                       |
+| FR-AND-14 | Use Android’s notification listener to snooze originals per BR-ENF-11 and FR-ENF-07. Stop renewing when focus lock or authority ends. Never cancel, copy, read content, repost, keep a summary count, or override the user's sound/DND settings.                                                      |
+| FR-AND-15 | After usage privacy clearance and separate voluntary Usage Access, rank launchable apps by foreground time over the last seven local calendar days, including today. Show on-device daily totals and mark missing or partial data. Query aggregates on demand; never auto-select or auto-block.       |
+| FR-AND-16 | After pickup privacy/architecture clearance and explicit opt-in, use motion/proximity and screen-on/unlock state during the bound desktop session per BR-MON-18/19. Evaluate app-access exemptions locally without Usage Access. Unknown evidence is not a pickup; no camera or native host required. |
+| FR-AND-17 | On Android and web, create profiles from a preset or scratch; edit app access, notification exceptions, category links and default via the owner's profile operations (FR-ENF-14/15). Never publish the launchable app list or prefill server rules from rankings.                                    |
+| FR-AND-13 | Optional widget renders the daily goal ring, active session timer and lock state; optional Quick Settings tile refreshes status only. Both observe the same deadline/state as Home and require user addition; neither supplies commands, heartbeats, permissions or monitoring.                       |
+
+For FR-AND-15, keep results only in memory while needed. Denial/revocation clears app-owned results, retains the manual picker and makes charts unavailable; no history cache, backups, export, telemetry, crash logs or network payloads. For FR-AND-16, never send raw samples, package/foreground history or screen contents. Loss of evidence cannot create or prolong a penalty.
 
 ## 5. UI Screens (Compose)
 
-P2: `LoginScreen`, `PairScanScreen`, `PairConfirmScreen`, `PermissionsScreen`, `AllowlistScreen`, `HomeStatusScreen`, `BlockActivity`, `UnlockSheet`, `SettingsScreen` (logout, unpair, about). P5 adds screens per parity matrix under `ui/<domain>/`.
+P2: `LoginScreen`, `PairScanScreen`, `PairConfirmScreen`, `PermissionsScreen`, profile editor and manual app picker, gated local usage charts, `HomeStatusScreen`, `BlockActivity`, `UnlockSheet`, `SettingsScreen` (logout, unpair, about). P5 adds screens per parity matrix under `ui/<domain>/`.
 
 ## 6. Acceptance Criteria
 
-| ID        | Criterion                                                                                                                                                             |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-AND-01 | (P2) After pairing and permissions, starting a session on web blocks a non-allowed app on the emulator within 5 s (instrumented test with a fake FCM/socket trigger). |
-| AC-AND-02 | (P2) Notification from a blocked app during focus lock is cancelled; from the dialer it is not.                                                                       |
-| AC-AND-03 | (P2) Killing the app process keeps enforcement active via the accessibility service until `validUntil`.                                                               |
-| AC-AND-04 | (P2) Expired state unlocks everything.                                                                                                                                |
-| AC-AND-05 | (P5) Kotlin metrics port passes all vectors V1–V8.                                                                                                                    |
-| AC-AND-06 | (P5) A session hosted on Android keeps heartbeats with the screen off for 30 min (foreground service).                                                                |
-| AC-AND-07 | No hand-written DTO duplicates a generated SDK model (lint/check script).                                                                                             |
+| ID        | Criterion                                                                                                                                                                                                                                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-AND-01 | (P2) After pairing and permissions, starting a session on web blocks a non-allowed app on the emulator within 5 s (instrumented test with a fake FCM/socket trigger).                                                                                                                                                                                         |
+| AC-AND-02 | Under focus lock use synthetic posts: a blocked app with notification permission passes; an accessible app without it is snoozed. Verify system-critical/CALL/ALARM pass, no hold under daily lock alone/global-off, original OS redelivery within the disclosed maximum lag, and no app repost, content access or end summary.                               |
+| AC-AND-03 | (P2) Killing the app process keeps enforcement active via the accessibility service until `validUntil`.                                                                                                                                                                                                                                                       |
+| AC-AND-04 | (P2) Expired state unlocks everything.                                                                                                                                                                                                                                                                                                                        |
+| AC-AND-05 | (P5) Kotlin metrics port passes all vectors V1–V8.                                                                                                                                                                                                                                                                                                            |
+| AC-AND-06 | (P5) A session hosted on Android keeps heartbeats with the screen off for 30 min (foreground service).                                                                                                                                                                                                                                                        |
+| AC-AND-07 | No hand-written DTO duplicates a generated SDK model (lint/check script).                                                                                                                                                                                                                                                                                     |
+| AC-AND-14 | Synthetic seven-day totals rank suggestions without selecting any rule; partial/no data is labelled. Decline or revoke Usage Access: manual setup and enforcement still work, and inspection finds no app-owned history on disk, in backups, telemetry or network traffic.                                                                                    |
+| AC-AND-15 | Only the opted-in bound phone supplies eligible pickup evidence; flat/docked, pocket motion, screen-on but locked, allowed/unknown foreground app, missing sensors or lost access produce no pickup. Breaks and pauses disarm new onsets; validate grace/overlap on the host.                                                                                 |
+| AC-AND-16 | Create from a preset and scratch on different clients; both show the same saved profiles, default, category mappings and independent app/notification permissions. No unsaved package inventory appears on the web.                                                                                                                                           |
+| AC-AND-17 | Add/remove the widget: ring, remaining time and lock reflect Home. No goal/session, expired/offline state and sign-out show appropriate empty/stale/unavailable state, not another user's values; no device heartbeat or timer polling is added.                                                                                                              |
+| AC-AND-12 | Add/refresh/remove the tile; only status refresh occurs. With neither surface installed the same pairing, enforcement, session and permission flows work; no bypass or monitoring activation occurs.                                                                                                                                                          |
+| AC-AND-13 | On stock and non-stock physical devices exercise screen-off, Doze, OEM power saving, process death, reboot and grant loss. Record missed inputs, latency, power and expiry; no stale enforcement or false pickup. Measure notification release on end/early end, extension, override and expiry; withhold holding if the tested, disclosed lag cannot be met. |
 
 ## 7. Test Requirements
 

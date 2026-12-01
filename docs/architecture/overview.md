@@ -69,6 +69,8 @@ ui ──── (no internal deps)            config ── (no internal deps; a
 
 Rules: packages never import apps; `db` never imports `schemas` (DB enums come from `shared`); `ui` never imports `sdk`/`schemas`; cycles are forbidden (enforced by ESLint `import/no-cycle` and Turborepo graph).
 
+The Android and web profile editors use their generated SDKs against the same P2 enforcement contract. The Android widget/tile are local observers. Usage aggregates are not SDK or telemetry payloads; the proposed pickup relay has its own approval gate.
+
 ## 4. Source of Truth Chain
 
 ```text
@@ -97,13 +99,19 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 
 Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android P2) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
 
+In P2, the resolved profile supplies independent app-access and notification policy. The Android listener requests OS snoozes only while authorized; the widget/tile read status. Local usage suggestions and pickup sensing require separate PRV-05 reviews. If approved for pickup, only derived transitions from one paired Android installation reach the bound desktop host: it alone correlates camera episodes, confirms violations and requests automatic timer commands. No change to the P1 flows.
+
 ### 5.3 Large task planning (P3)
 
-`POST /large-tasks/:id/analyze` → `ai_jobs` row + BullMQ job → worker loads extracted text (decrypt) → AI SDK `generateObject` with Zod schema → deadline proposal + `DRAFT` items → `ai-job:updated` + `LARGE_TASK_ANALYZED` → user confirms deadline and accepts items → `POST /large-tasks/:id/schedule` → deterministic scheduler (`modules/calendar/scheduling`) reads free focus time → `AUTO` task blocks → `calendar:updated`. Later changes enqueue a debounced `rebalance` job.
+Uploaded documents → encrypted original → local native text extraction or server OCR for printed pages/photos → encrypted extracted text. The configured text-only `AiProvider` returns a structured draft (items, parent deadline and optional milestone proposals); it never receives source images. The owner reviews stages/items and confirms targets before the pure calendar scheduler places blocks. Rebalance compares the next eligible stages across projects by effective deadline, preserving protected work; unstaged plans retain parent deadline ordering.
 
 ### 5.4 Calendar inputs (P1)
 
 Any change to availability, fixed/flexible blocks, events, or task blocks → enqueue debounced `calendar-schedule` (flexible auto-placement) and, in P3, `rebalance` → `calendar:updated` to the user's clients.
+
+### 5.5 Timetable import (P3)
+
+Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts, then explicitly commits selected rows. Revalidate inputs and owner, insert exact weekly fixed blocks or individual calendar events atomically, and invalidate the affected calendar range only for new rows. No change to M5 calendar CRUD, no subscriptions and no AI call for import.
 
 ## 6. Cross-Cutting Decisions
 
@@ -120,6 +128,8 @@ Any change to availability, fixed/flexible blocks, events, or task blocks → en
 | Attention monitoring       | MediaPipe Tasks Vision on-device                                                                                                                        | ADR 0010                                                                              |
 | AI                         | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
 | Local screen-change worker | Product behavior approved; runtime and model selection pending                                                                                          | [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md)                      |
+| P3 timetable parser        | File-only import approved; parser selection pending                                                                                                     | [ADR 0025 (proposed)](../adr/0025-timetable-import-parser.md)                         |
+| P3 planner document OCR    | Server-only extraction approved; renderer, runtime and language assets pending                                                                          | [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md)                             |
 | Extension                  | WXT (Vite)                                                                                                                                              | ADR 0012                                                                              |
 | Android                    | Compose + MVVM + Hilt + Retrofit + Room + DataStore                                                                                                     | ADR 0013                                                                              |
 | Files                      | Local encrypted storage in `fokuslah-data/`                                                                                                             | ADR 0014                                                                              |
@@ -174,6 +184,10 @@ Only the packages below may be added (plus their `@types/*`). Anything else requ
 | `apps/android` | see [android.md §1](./android.md#1-stack) | JUnit, Turbine, MockWebServer, AndroidX Test, Compose UI test, UiAutomator |
 
 Removed from the scaffold: `passport`, `passport-jwt`, `@nestjs/passport` (JWT verified with `@nestjs/jwt` in `JwtAuthGuard`), `dotenv` (env loaded by Nest config / Node `--env-file`), `swagger-ui-express` is kept only as a transitive of `@nestjs/swagger`. **`lucide-react` is not allowed**: after adding a shadcn component, replace its Lucide icons with Tabler Iconify classes.
+
+**Not approved additions:** [ADR 0023 (proposed)](../adr/0023-android-status-widget.md) compares platform widgets with Jetpack Glance; [ADR 0024 (proposed)](../adr/0024-android-pickup-runtime.md) evaluates a session-limited sensor runtime and bound signal path. Neither admits a new dependency, grants permission or relaxes PRV-05.
+
+**P3 evaluation only:** [ADR 0025](../adr/0025-timetable-import-parser.md) and [ADR 0026](../adr/0026-server-document-ocr.md) do not approve adding an iCalendar parser, OCR engine, PDF rasterizer or language asset to this list. Existing PDF/DOCX text extraction and configured planning-provider dependencies remain unchanged.
 
 ## 9. Detailed Architecture Documents
 

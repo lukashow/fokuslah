@@ -38,8 +38,10 @@ User ─1:1─ UserPreferences
  │ ├─1:N─ PairingCode
  │ ├─1:N─ Device                                  (web P1 / Android P2)
  │ ├─1:1─ EnforcementSettings                     (web P1 / Android P2)
- │ ├─1:N─ WebAllowlistEntry / AndroidAppRule      (web P1 / Android P2)
- │ ├─1:N─ EnforcementOverride                     (web P1 / Android P2)
+ │ ├─1:N─ WebAllowlistEntry (web P1)
+ │ ├─1:N─ AndroidAppProfile ─┬─1:N─ AndroidAppRule (P2)
+ │                           └─1:N─ AndroidAppProfileCategory (P2)
+ │ ├─1:N─ EnforcementOverride (web P1 / Android P2)
  │ ├─1:N─ LargeTask ─1:N─ LargeTaskDocument ─1:1─ StoredObject  (P3)
  │ ├─1:N─ AiJob, AiUsage                          (P1 usage, P3 jobs)
  │ ├─1:N─ RoomParticipant ──N:1── StudyRoom       (P4)
@@ -134,7 +136,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | intendedActivity     | string?             | ≤ 500 chars. Pre-filled from selected tasks (BR-SES-19). Required (non-empty) if `SCREEN` enabled.                                                                                                                                                                                                                                                     |
 | timerConfig          | `TimerConfig`       | Snapshot at start: `focusMinutes`, `shortBreakMinutes`, `longBreakMinutes`, `cyclesBeforeLongBreak`, `plannedCycles`, `autoStartBreaks`, `autoStartFocus`. Immutable after start.                                                                                                                                                                      |
 | monitoringConfig     | object              | Snapshot: `components[]`, `handSource` (`WEBCAM`/`PHONE_CAMERA`), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenHeartbeatSeconds`, `alertTypes[]`. Immutable after start.                                                                                                                                        |
-| isMonitored          | boolean             | Derived from components at start.                                                                                                                                                                                                                                                                                                                      |
+| isMonitored          | boolean             | Derived from components at start; for P2 include an explicitly enabled, privacy-cleared pickup binding, even without HAND. Pairing and Usage Access alone never mark a session as monitored.                                                                                                                                                           |
 | calibrationProfileId | uuid?               | Required if FACE/GAZE/HAND(webcam) enabled.                                                                                                                                                                                                                                                                                                            |
 | currentTaskId        | uuid?               | One of the session's selected tasks (see `FocusSessionTask`); required when ≥ 1 task is selected.                                                                                                                                                                                                                                                      |
 | taskBlockId          | uuid?               | The calendar task block the session was started from.                                                                                                                                                                                                                                                                                                  |
@@ -182,6 +184,8 @@ Invariants: at most one `ACTIVE` session per user (DB partial unique index); `ti
 | target    | string?                | Domain or package name for site/app sources. Never full URLs.                  |
 | platform  | `Platform`?            | `WEB`, `ANDROID` for intercepts.                                               |
 
+The P2 pickup is a host-recorded `VIOLATION` with `source = PHONE_PICKUP`, not an intercept. Its `target`, `category` and intercept `platform` stay absent. The ordinary event idempotency and retention rules apply after privacy clearance; no package, sensor samples, notification data or foreground/unlock history is stored. See BR-MON-18/19 for overlapping camera evidence.
+
 ### 3.4 ScreenCheck (owned, append-only)
 
 `sessionId`, `checkedAt`, `relevance`, `category?`, `confidence` (0–1), `reasonCode` (short enum-like string), `latencyMs`, `provider`, `model`. **No image, no OCR text, no free-text model reasoning is stored.**
@@ -226,25 +230,30 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 
 ### 5.1 Task (owned)
 
-| Attribute              | Type           | Rules                                                                                         |
-| ---------------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| title                  | string         | 1–200.                                                                                        |
-| notes                  | string?        | ≤ 5000.                                                                                       |
-| status                 | `TaskStatus`   | `DRAFT` (AI only), `TODO`, `IN_PROGRESS`, `DONE`.                                             |
-| priority               | `TaskPriority` | `LOW`, `MEDIUM` (default), `HIGH`.                                                            |
-| dueDate                | localDate?     |                                                                                               |
-| sortOrder              | int            | Manual ordering within the list.                                                              |
-| completedAt            | instant?       | Set when status becomes `DONE`.                                                               |
-| source                 | `TaskSource`   | `USER` or `AI`.                                                                               |
-| largeTaskId            | uuid?          | P3. Item of a large task.                                                                     |
-| orderInLargeTask       | int?           | P3. Execution order within the large task (1-based).                                          |
-| estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for large-task items. Used by the scheduler.        |
-| createdInSessionId     | uuid?          | Set when quick-added from the session task panel.                                             |
-| productiveSecondsTotal | int            | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0. |
+| Attribute              | Type           | Rules                                                                                                                                                                                          |
+| ---------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title                  | string         | 1–200.                                                                                                                                                                                         |
+| notes                  | string?        | ≤ 5000.                                                                                                                                                                                        |
+| status                 | `TaskStatus`   | `DRAFT` (AI only), `TODO`, `IN_PROGRESS`, `DONE`.                                                                                                                                              |
+| priority               | `TaskPriority` | `LOW`, `MEDIUM` (default), `HIGH`.                                                                                                                                                             |
+| dueDate                | localDate?     |                                                                                                                                                                                                |
+| sortOrder              | int            | Manual ordering within the list.                                                                                                                                                               |
+| completedAt            | instant?       | Set when status becomes `DONE`.                                                                                                                                                                |
+| source                 | `TaskSource`   | `USER` or `AI`.                                                                                                                                                                                |
+| largeTaskId            | uuid?          | P3. Item of a large task.                                                                                                                                                                      |
+| orderInLargeTask       | int?           | P3. Execution order within the large task (1-based).                                                                                                                                           |
+| milestoneId            | uuid?          | P3. Optional stage of the same owner and large task; null on unstaged tasks, and always null if `largeTaskId` is null. The stable Task ID and session attribution do not change on assignment. |
+| estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for large-task items. Used by the scheduler.                                                                                                         |
+| createdInSessionId     | uuid?          | Set when quick-added from the session task panel.                                                                                                                                              |
+| productiveSecondsTotal | int            | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0.                                                                                                  |
 
 ### 5.2 CalendarEvent (owned)
 
 `title` (1–120), `description?` (≤ 2000), `startsAt`, `endsAt?` (≥ startsAt), `allDay` (bool), `isCountdown` (bool), `isBusy` (bool; default true for timed events, false for all-day; busy events block focus time), `color` (one of 8 palette tokens). No recurrence (recurring commitments are `FixedBlock`s).
+
+### 5.2a CalendarImportIdentity (P3, owned)
+
+A confirmed import records an owner-scoped, opaque key derived from the source UID and original recurrence identity (not the moved start), a normalized-content fingerprint and a reference to exactly one owned `FixedBlock` or `CalendarEvent`. The key is unique per owner and imported target identity. A duplicate submit does not create a second entity; changed content at that key is a conflict, not an overwrite. Preview creates no rows. Do not store the original file, raw UID, attendees or organizer metadata. Export/delete the owner’s imported records under the ordinary calendar lifecycle.
 
 ### 5.3 Habit (owned)
 
@@ -312,6 +321,8 @@ Planned task blocks of the same user must not overlap each other.
 
 `type` (`BROWSER_EXTENSION`, `ANDROID`), `platform` (`CHROME`, `FIREFOX`, `ANDROID`), `installationId` (client-generated UUID persisted on the device; unique per user), `name` (≤ 60), `appVersion`, `fcmToken?` (Android), `lastSeenAt`, `revokedAt?`, `authSessionId` (the auth session it uses), `capabilities[]` (`WEB_BLOCKING`, `APP_BLOCKING`, `NOTIFICATION_SUPPRESSION`).
 
+A P2 pickup-capable installation may be separately selected for the current desktop session after privacy clearance. Treat the single owner/device/session binding as live authority, not as a permanent grant from pairing or a sensor-history entity. End or revoke the binding on session end or device revocation.
+
 ### 7.2 EnforcementSettings (owned, 1:1)
 
 `focusModeEnabled` (false), `webStrategy` (`BLOCKLIST`), `androidFocusEnabled` (false), `dailyAccountabilityEnabled` (false), `androidDailyEnabled` (false), `suppressNotifications` (true). `dailyAccountabilityEnabled` requires a DAILY goal.
@@ -322,7 +333,14 @@ Planned task blocks of the same user must not overlap each other.
 
 ### 7.4 AndroidAppRule (owned)
 
-`packageName`, `label`, `allowDuringFocus` (bool), `allowBeforeDailyGoal` (bool), `presetId?`. Unique per (userId, packageName).
+`profileId`, `packageName`, `label`, `allowDuringFocus` (bool), `allowBeforeDailyGoal` (bool), `allowNotifications` (bool), `presetId?`. Unique per (userId, profileId, packageName); the referenced profile must share the owner. Notification exceptions do not grant app access; the global `suppressNotifications` switch gates holding, not app access. Author-selected policy only, never an upload of installed or frequent apps.
+
+### 7.4a AndroidAppProfile and AndroidAppProfileCategory (P2, owned)
+
+- `AndroidAppProfile`: `id`, `userId`, user-editable `name`, `isDefault`. Exactly one fallback among a user's configured profiles. Its rules are copied from a preset or entered by the user; preset edits do not mutate the copy.
+- `AndroidAppProfileCategory`: `userId`, `category` (`SessionCategory`), `profileId`. Unique per (userId, category); same-owner profile reference. Unmapping or deleting a non-default profile falls back rather than leaving a dangling reference. Selection, atomic replacement and limits follow BR-ENF-13/14.
+- Existing flat Android rules migrate into the owner's default without loss, initially setting `allowNotifications` from `allowDuringFocus`. The two controls are independent thereafter. The legacy flat operations read/write only the default.
+- Export/delete the user's authored policies under BR-DATA-04/05; no cloud or app-owned history entity for usage insights, live device signals or snoozed notifications.
 
 ### 7.5 EnforcementOverride (owned, append-only)
 
@@ -338,28 +356,32 @@ Planned task blocks of the same user must not overlap each other.
 
 ### 8.1 LargeTask (owned)
 
-| Attribute           | Type              | Rules                                                                                                                                      |
-| ------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| title               | string            | 1–150.                                                                                                                                     |
-| description         | string?           | ≤ 10000.                                                                                                                                   |
-| type                | `LargeTaskType`   | `EXAM`, `ASSIGNMENT`, `PROJECT`, `WORK`, `OTHER`.                                                                                          |
-| importance          | int               | 1–5, default 3.                                                                                                                            |
-| topics              | string[]          | ≤ 100 items, each ≤ 200; user-entered and/or AI-proposed.                                                                                  |
-| constraints         | string?           | ≤ 2000 (e.g. "must use Java 21").                                                                                                          |
-| sessionCategory     | `SessionCategory` | Default derived from type: EXAM/ASSIGNMENT → `STUDY`, WORK → `WORK`, PROJECT/OTHER → `PERSONAL_PROJECT`; editable.                         |
-| startDate           | localDate         | Earliest date work may be scheduled. Default: creation date.                                                                               |
-| deadlineAt          | instant?          | Null until known.                                                                                                                          |
-| deadlineSource      | `DeadlineSource`? | `USER`, `EXTRACTED`, `SUGGESTED`.                                                                                                          |
-| deadlineEvidence    | object?           | `{ quote (≤ 300), documentId? }` for `EXTRACTED`.                                                                                          |
-| deadlineConfirmedAt | instant?          | Required before scheduling (BR-PLN-04).                                                                                                    |
-| status              | `LargeTaskStatus` | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`.                                          |
-| color               | string            | Palette token used for its task blocks.                                                                                                    |
-| scheduleSummary     | object?           | Last scheduling result: `{ totalMinutes, scheduledMinutes, unscheduledMinutes, workWindowEnd, warnings: [{ code, params }], computedAt }`. |
-| completedAt         | instant?          | Set when all items are `DONE` (auto) or the user marks it complete.                                                                        |
+| Attribute           | Type              | Rules                                                                                                                                                                                                                        |
+| ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title               | string            | 1–150.                                                                                                                                                                                                                       |
+| description         | string?           | ≤ 10000.                                                                                                                                                                                                                     |
+| type                | `LargeTaskType`   | `EXAM`, `ASSIGNMENT`, `PROJECT`, `WORK`, `OTHER`.                                                                                                                                                                            |
+| importance          | int               | 1–5, default 3.                                                                                                                                                                                                              |
+| topics              | string[]          | ≤ 100 items, each ≤ 200; user-entered and/or AI-proposed.                                                                                                                                                                    |
+| constraints         | string?           | ≤ 2000 (e.g. "must use Java 21").                                                                                                                                                                                            |
+| sessionCategory     | `SessionCategory` | Default derived from type: EXAM/ASSIGNMENT → `STUDY`, WORK → `WORK`, PROJECT/OTHER → `PERSONAL_PROJECT`; editable.                                                                                                           |
+| startDate           | localDate         | Earliest date work may be scheduled. Default: creation date.                                                                                                                                                                 |
+| deadlineAt          | instant?          | Null until known.                                                                                                                                                                                                            |
+| deadlineSource      | `DeadlineSource`? | `USER`, `EXTRACTED`, `SUGGESTED`.                                                                                                                                                                                            |
+| deadlineEvidence    | object?           | `{ quote (≤ 300), documentId? }` for `EXTRACTED`.                                                                                                                                                                            |
+| deadlineConfirmedAt | instant?          | Required before scheduling (BR-PLN-04).                                                                                                                                                                                      |
+| status              | `LargeTaskStatus` | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`.                                                                                                                            |
+| color               | string            | Palette token used for its task blocks.                                                                                                                                                                                      |
+| scheduleSummary     | object?           | Last scheduling result: `{ totalMinutes, scheduledMinutes, unscheduledMinutes, workWindowEnd, warnings: [{ code, params }], computedAt }`; staged plans also identify the shortfall per stage and protected-block conflicts. |
+| completedAt         | instant?          | Set when all items are `DONE` (auto) or the user marks it complete.                                                                                                                                                          |
+
+### 8.1a LargeTaskMilestone (owned)
+
+`id`, `userId`, `largeTaskId`, `title`, `position`, `targetDeadlineAt?` (instant). A stage has one owning project; positions are unique within that owner/project. A `Task.milestoneId` must reference a stage of its own `largeTaskId` and owner. User-approved stages, not draft model proposals, provide the targets for scheduling. Undated stages have no marker. Dated markers are derived, non-busy and do not create duplicate events, countdowns or reminders. Stage deletion reassigns/ungroups tasks; parent deletion clears both references on surviving accepted items. See BR-PLN-15/16 for date and ordering invariants.
 
 ### 8.2 LargeTaskDocument (owned)
 
-`largeTaskId`, `storedObjectId`, `originalName` (≤ 255, display only), `mimeType`, `sizeBytes`, `extractedTextObjectId?`, `extractionStatus` (`PENDING`, `DONE`, `FAILED`, `UNSUPPORTED`).
+`largeTaskId`, `storedObjectId`, `originalName` (≤ 255, display only), `mimeType`, `sizeBytes`, `extractedTextObjectId?`, `extractionStatus` (`PENDING`, `DONE`, `FAILED`, `UNSUPPORTED`). Existing types plus content-verified PNG/JPEG are supported. Partial/unreadable results identify affected document/pages without storing plaintext excerpts or pretending success. Originals and normalized extracted text are separate encrypted owner-bound objects. No raw OCR/raster intermediate entity.
 
 ### 8.3 StoredObject (owned)
 

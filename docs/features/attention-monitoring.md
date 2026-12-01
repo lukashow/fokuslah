@@ -1,8 +1,8 @@
 # Feature: Attention & Physical Activity Monitoring
 
-| Phase | Domain keys            | Depends on                                                | Rules                                                                                                                                        |
-| ----- | ---------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1    | `attention-monitoring` | focus-sessions, users (consents), devices (pairing codes) | BR-MON-*, BR-DATA-01, [architecture/monitoring.md](../architecture/monitoring.md), [ADR 0010](../adr/0010-on-device-attention-monitoring.md) |
+| Phase                                    | Domain keys            | Depends on                                                | Rules                                                                                                                                        |
+| ---------------------------------------- | ---------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1 camera; P2 gated Android pickup input | `attention-monitoring` | focus-sessions, users (consents), devices (pairing codes) | BR-MON-*, BR-DATA-01, [architecture/monitoring.md](../architecture/monitoring.md), [ADR 0010](../adr/0010-on-device-attention-monitoring.md) |
 
 ## 1. Purpose
 
@@ -11,7 +11,8 @@ Estimate whether the user is engaged in their intended work using on-device comp
 ## 2. Scope
 
 **In:** consent disclosure, calibration (head, gaze 4-point, hand), calibration profiles (CRUD, default, staleness, benchmark), runtime detection on the web host, phone camera companion page (hand/phone signals), violation state machine, alerts and focus overlay, auto-pause integration, monitoring status UI.
-**Out:** screen content (screen-monitoring), mobile presence (enforcement/device-pairing, P2), Android-native monitoring (P5, android-app.md).
+**Out:** screen content (screen-monitoring), mobile presence (enforcement/device-pairing, P2), Android-native camera inference (P5, android-app.md).
+P2 only: the desktop host may accept an explicitly enabled pickup source from one bound Android phone without camera input (FR-ATT-12). Pairing alone does not enable sensing. No live processing or relay until PRV-05 review and a separate architecture decision clear this source.
 
 ## 3. User Flows
 
@@ -31,7 +32,7 @@ Estimate whether the user is engaged in their intended work using on-device comp
 
 | ID        | Requirement                                                                                                                                                                                                                                                                                                                                                    |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-ATT-01 | All inference runs in the browser via MediaPipe Tasks Vision (Face Landmarker with blendshapes/iris, Hand Landmarker, Object Detector for `cell phone`). Model files are self-hosted under `apps/web/public/models/` (no third-party CDN at runtime).                                                                                                          |
+| FR-ATT-01 | P1 camera inference runs in the browser via MediaPipe Tasks Vision (Face Landmarker with blendshapes/iris, Hand Landmarker, Object Detector for `cell phone`). Model files are self-hosted under `apps/web/public/models/` (no third-party CDN at runtime).                                                                                                    |
 | FR-ATT-02 | No video frame, image, landmark stream, or embedding is sent to the server. Only `DistractionEvent`s and calibration numbers are persisted.                                                                                                                                                                                                                    |
 | FR-ATT-03 | Processing rate: target 10 fps when the tab is visible; the engine MUST continue at ≥ 1 fps when the tab is hidden (see architecture/monitoring.md for the required technique). If effective rate drops below 1 fps for > 10 s, show "Monitoring paused – keep Fokuslah! visible or use mini window" and do not raise camera-based violations during that gap. |
 | FR-ATT-04 | Condition detection and the violation state machine follow BR-MON-02…13 and are implemented as pure TypeScript (`apps/web/features/attention-monitoring/engine/`) independent of MediaPipe, fed by a `SignalFrame` stream.                                                                                                                                     |
@@ -42,6 +43,7 @@ Estimate whether the user is engaged in their intended work using on-device comp
 | FR-ATT-09 | Phone companion signals (`companion:signal`) carry `{ sessionId, at, handState: IDLE                                                                                                                                                                                                                                                                           | WORKING | PHONE | NO_HANDS, phoneDetected: boolean, fps }`at most 2 messages/second; the host treats them as the HAND source when`handSource = PHONE_CAMERA`. Companion disconnect for > 15 s shows a warning and suspends HAND conditions. |
 | FR-ATT-10 | All thresholds come from `packages/shared/src/constants/limits.ts` and the session's `monitoringConfig`; nothing is hard-coded in the engine.                                                                                                                                                                                                                  |
 | FR-ATT-11 | A developer debug panel (`?debug=monitoring`, only when `NEXT_PUBLIC_ENABLE_DEBUG=true`) shows live signals, fps and condition timers. Never shows in production builds.                                                                                                                                                                                       |
+| FR-ATT-12 | P2: only the desktop host ViolationEngine confirms a fresh bound-device pickup under BR-MON-18/19; it opens/closes one ordinary `VIOLATION/PHONE_PICKUP` using the existing host-only path. Do not run a second grace timer on Android or treat loss as pickup.                                                                                                |
 
 ## 5. Data
 
@@ -65,6 +67,8 @@ Estimate whether the user is engaged in their intended work using on-device comp
 | `companion:signal` | Companion → S → host (`session:{id}` room) | `CompanionSignalSchema`             |
 | `companion:status` | S → host                                   | `{ sessionId, connected: boolean }` |
 
+P2 pickup is a separate candidate channel (`android:pickup`, not the P1 camera `companion:signal`). An approved transport and PRV-05 review are prerequisites; only the current desktop host receives derived transitions, never the session room. See [device pairing](./device-pairing.md) and [realtime architecture](../architecture/realtime.md).
+
 ## 8. UI
 
 Routes: `/focus/calibrate`, `/settings/calibration` (profile list: rename, set default, recalibrate, delete), `/companion/camera` (mobile-first, no app chrome, works without login after code claim; keeps screen awake via Wake Lock API).
@@ -76,21 +80,23 @@ Alert overlay: accessible (focus trapped, `role="alertdialog"`), respects reduce
 ## 9. Platform Notes
 
 - Desktop Chrome/Edge/Firefox latest 2 versions supported for host; mobile Chrome (Android) and Safari (iOS ≥ 17) supported for the companion page.
-- Android native monitoring is specified in android-app.md (P5).
+- The paired Android companion may supply gated P2 pickup evidence; native camera monitoring remains P5. Neither changes the P1 phone-camera page.
 
 ## 10. Acceptance Criteria
 
-| ID        | Criterion                                                                                                                                                              |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-ATT-01 | With a synthetic signal stream (engine unit test), a face absence of 8 s with grace 10 s produces no violation; 12 s produces one violation with `startedAt` at onset. |
-| AC-ATT-02 | Face absence suppresses head/gaze violations for the same interval (BR-MON-03).                                                                                        |
-| AC-ATT-03 | HAND_IDLE is not raised while gaze is in range (BR-MON-11).                                                                                                            |
-| AC-ATT-04 | Network inspection during a monitored session shows no request or socket payload containing image data from the camera.                                                |
-| AC-ATT-05 | Starting a session with a profile whose `algorithmVersion` is outdated returns 422 `CALIBRATION_REQUIRED`.                                                             |
-| AC-ATT-06 | With auto-pause on, a confirmed violation pauses the timer; recovering resumes it; focus/violation metrics match BR-PRD.                                               |
-| AC-ATT-07 | Phone companion: claiming a code twice fails the second time; after session end the companion token is rejected.                                                       |
-| AC-ATT-08 | Revoking camera permission mid-session shows the lost state and produces no camera violations.                                                                         |
-| AC-ATT-09 | Pressing "I'm back" ends the violation with `ACKNOWLEDGED` and resumes the timer if no other violation is open.                                                        |
+| ID        | Criterion                                                                                                                                                                                                                                                                                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-ATT-01 | With a synthetic signal stream (engine unit test), a face absence of 8 s with grace 10 s produces no violation; 12 s produces one violation with `startedAt` at onset.                                                                                                                                                                                               |
+| AC-ATT-02 | Face absence suppresses head/gaze violations for the same interval (BR-MON-03).                                                                                                                                                                                                                                                                                      |
+| AC-ATT-03 | HAND_IDLE is not raised while gaze is in range (BR-MON-11).                                                                                                                                                                                                                                                                                                          |
+| AC-ATT-04 | Network inspection during a monitored session shows no request or socket payload containing image data from the camera.                                                                                                                                                                                                                                              |
+| AC-ATT-05 | Starting a session with a profile whose `algorithmVersion` is outdated returns 422 `CALIBRATION_REQUIRED`.                                                                                                                                                                                                                                                           |
+| AC-ATT-06 | With auto-pause on, a confirmed violation pauses the timer; recovering resumes it; focus/violation metrics match BR-PRD.                                                                                                                                                                                                                                             |
+| AC-ATT-07 | Phone companion: claiming a code twice fails the second time; after session end the companion token is rejected.                                                                                                                                                                                                                                                     |
+| AC-ATT-08 | Revoking camera permission mid-session shows the lost state and produces no camera violations.                                                                                                                                                                                                                                                                       |
+| AC-ATT-09 | Pressing "I'm back" ends the violation with `ACKNOWLEDGED` and resumes the timer if no other violation is open.                                                                                                                                                                                                                                                      |
+| AC-ATT-10 | In a simulated desktop focus session 9 s yields nothing; 10 s continuously eligible yields one violation backdated to onset. Break/manual or technical pause discards candidates; auto-pause monitors recovery only. Verify two-second clear/acknowledgment, auto-resume only after all violations close, and productive-time subtraction.                           |
+| AC-ATT-11 | In both arrival orders, overlapping PHONE_IN_HAND/confirmed PHONE_PICKUP produce one logical ID and at most one confirmation alert/auto-pause when enabled; prefer pickup in the overlap, preserve camera-only time and subtract the union once. Reordered/duplicate/stale inputs cannot add, replay or prolong a penalty; distinct episodes still count separately. |
 
 ## 11. Test Requirements
 
