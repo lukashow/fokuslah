@@ -1,4 +1,68 @@
 {
+  "screen": {
+    "eyebrow": "Pemantauan skrin",
+    "loading": "Sedang memuatkan…",
+    "error": "Permintaan itu gagal diselesaikan.",
+    "retry": "Semak semula",
+    "share": "Kongsi skrin",
+    "shared": "Seluruh skrin anda dikongsi.",
+    "limited": "Hanya tetingkap atau tab yang dipilih dikongsi.",
+    "resumeShare": "Sambung perkongsian skrin",
+    "pickerError": "Perkongsian skrin belum bermula. Pilih skrin untuk mencuba lagi.",
+    "consent": {
+      "title": "Benarkan semakan skrin?",
+      "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan penyedia AI penglihatan-bahasa yang dikonfigurasi untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
+      "quota": "Sehingga {limit} semakan berjaya bagi setiap hari mengikut waktu tempatan. Semakan yang gagal tidak menggunakan kuota.",
+      "optional": "Pilihan ini tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan di tetapan pemantauan.",
+      "accept": "Benarkan semakan skrin",
+      "cancel": "Bukan sekarang"
+    },
+    "setup": {
+      "select": "Pantau skrin saya",
+      "hint": "Pemantauan skrin memerlukan sambungan pelayar berpasangan yang sedia digunakan. Matikan pilihan ini untuk memulakan pemasa tanpa berkongsi skrin."
+    },
+    "binding": {
+      "MISSING": "Tiada sambungan pelayar yang sedia dan terikat pada hos ini. Sambungkannya atau matikan pemantauan skrin.",
+      "BUSY": "Sambungan pelayar sedang digunakan oleh tab lain.",
+      "PERMISSION": "Sambungan pelayar memerlukan keizinan laman.",
+      "ERROR": "Sambungan pelayar melaporkan ralat peraturan.",
+      "READY": "Sambungan pelayar sedia."
+    },
+    "live": {
+      "returnTitle": "Mari fokus semula",
+      "duration": "{seconds} saat",
+      "imBack": "Saya kembali",
+      "title": "Status skrin",
+      "disconnect": "Sambungan pelayar terputus. Pemasa dijeda tanpa penalti gangguan. Sambung dan kongsi semula, kemudian pilih Sambung, atau tamatkan sesi.",
+      "noConsent": "Tiada persetujuan aktif untuk skrin. Tiada imej diambil.",
+      "stopped": "Perkongsian skrin dihentikan. Ini bukan pelanggaran.",
+      "fallback": "Pengesanan perubahan setempat tidak tersedia. Hanya semakan berkala digunakan.",
+      "last": "{at} · {result}",
+      "used": "{used} daripada {limit} semakan digunakan hari ini",
+      "violation": "Skrin anda kelihatan tidak berkaitan dengan {task}.",
+      "category": "Kategori: {category}",
+      "SUSPENDED": "Semakan skrin dijeda.",
+      "SUPPRESSED": "Paparan peribadi atau belum disahkan. Tiada imej diambil.",
+      "ACTIVE": "Semakan skrin aktif",
+      "DEGRADED": "Semakan skrin terganggu buat sementara.",
+      "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis."
+    },
+    "settings": {
+      "title": "Keizinan pemantauan",
+      "revoke": "Tarik balik persetujuan skrin",
+      "off": "Pemantauan skrin tidak dibenarkan.",
+      "revokeError": "Perkongsian dihentikan pada peranti ini tetapi pelayan belum mengesahkan penarikan persetujuan. Cuba lagi."
+    },
+    "timeline": {
+      "title": "Semakan skrin",
+      "empty": "Tiada semakan skrin direkodkan."
+    },
+    "verdict": {
+      "RELEVANT": "Berkaitan",
+      "IRRELEVANT": "Tidak berkaitan",
+      "UNCERTAIN": "Tidak pasti"
+    }
+  },
   "catalog": {
     "eyebrow": "Tetapan fokus",
     "admin": "Alat pentadbir",

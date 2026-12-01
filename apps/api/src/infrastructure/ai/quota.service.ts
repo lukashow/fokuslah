@@ -26,8 +26,8 @@ export class QuotaService {
     @Inject(API_ENV) private readonly env: Pick<ApiEnv, 'AI_QUOTA_SCREEN_CHECK' | 'AI_TIMEOUT_MS'>,
   ) {}
 
-  async screenStatus(userId: string) {
-    const day = await this.repository.localDate(userId, this.clock.now());
+  async screenStatus(userId: string, at = this.clock.now()) {
+    const day = await this.repository.localDate(userId, at);
     return { used: await this.repository.used(userId, day), limit: this.env.AI_QUOTA_SCREEN_CHECK };
   }
 

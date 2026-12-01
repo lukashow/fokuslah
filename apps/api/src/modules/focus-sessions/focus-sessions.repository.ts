@@ -33,6 +33,7 @@ export interface SessionPreferences {
   weekStartsOn: Weekday;
   monitoringConsentAt: Date | null;
   screenConsentAt: Date | null;
+  screenConsentVersion: string | null;
 }
 
 export interface DistractionUpsert {
@@ -460,17 +461,19 @@ export class FocusSessionsRepository {
     return { rows, total: totals?.total ?? 0 };
   }
 
-  async preferences(userId: string): Promise<SessionPreferences | undefined> {
-    const [row] = await this.db
+  async preferences(userId: string, tx?: SessionTx): Promise<SessionPreferences | undefined> {
+    const q = (tx ?? this.db)
       .select({
         timezone: userPreferences.timezone,
         weekStartsOn: userPreferences.weekStartsOn,
         monitoringConsentAt: userPreferences.monitoringConsentAt,
         screenConsentAt: userPreferences.screenConsentAt,
+        screenConsentVersion: userPreferences.screenConsentVersion,
       })
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId))
       .limit(1);
+    const [row] = await (tx ? q.for('share') : q);
     return row;
   }
 

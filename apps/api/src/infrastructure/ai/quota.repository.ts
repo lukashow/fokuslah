@@ -4,7 +4,11 @@ import { and, eq, sql } from 'drizzle-orm';
 import { AppException } from '../../common/errors/app.exception';
 import { DB } from '../database/database.module';
 
+export type QuotaTx = Parameters<Parameters<Database['transaction']>[0]>[0];
+
 export interface MeteredResult<T> {
+  /** Only metadata may be inserted here. A failed/obsolete verdict rolls back its quota charge. */
+  commit?: (tx: QuotaTx) => Promise<void>;
   value: T;
   inputTokens: number;
   outputTokens: number;
@@ -78,6 +82,8 @@ export class QuotaRepository {
         ![result.inputTokens, result.outputTokens].every((n) => Number.isSafeInteger(n) && n >= 0)
       )
         throw new AppException('AI_INVALID_OUTPUT');
+      await result.commit?.(tx);
+      assertLive();
       const [updated] = await tx
         .update(aiUsage)
         .set({

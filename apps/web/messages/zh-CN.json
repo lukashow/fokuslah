@@ -1,4 +1,68 @@
 {
+  "screen": {
+    "eyebrow": "屏幕监测",
+    "loading": "正在加载…",
+    "error": "未能完成请求。",
+    "retry": "重新检查",
+    "share": "共享屏幕",
+    "shared": "正在共享整个屏幕。",
+    "limited": "仅共享所选窗口或标签页。",
+    "resumeShare": "恢复屏幕共享",
+    "pickerError": "屏幕共享未开始。请选择屏幕，然后重试。",
+    "consent": {
+      "title": "允许屏幕检查吗？",
+      "explain": "在符合条件的专注时段，Fokuslah! 会将缩小的 JPEG 屏幕画面发送到其服务器及其配置的视觉语言 AI 提供商，以判断屏幕内容是否与任务相关。画面不会被保存或写入日志。",
+      "quota": "每天按当地时间最多可完成 {limit} 次检查。失败的检查不占用配额。",
+      "optional": "这是一项可选功能，不代表您同意收集浏览器标题或页面内容。您可随时在监测设置中撤回屏幕监测授权。",
+      "accept": "允许屏幕检查",
+      "cancel": "暂不允许"
+    },
+    "setup": {
+      "select": "监测我的屏幕",
+      "hint": "屏幕监测需要已配对且就绪的浏览器扩展。关闭此选项即可开始计时，无需共享屏幕。"
+    },
+    "binding": {
+      "MISSING": "当前主机尚未绑定就绪的扩展。请连接扩展或关闭屏幕监测。",
+      "BUSY": "扩展正在另一个标签页中使用。",
+      "PERMISSION": "扩展需要此网站的访问权限。",
+      "ERROR": "扩展报告了规则错误。",
+      "READY": "扩展已就绪。"
+    },
+    "live": {
+      "returnTitle": "回到专注状态",
+      "duration": "{seconds} 秒",
+      "imBack": "我回来了",
+      "title": "屏幕状态",
+      "disconnect": "扩展连接已断开。计时已暂停，不会计为分心。重新连接并共享后，选择继续，或结束本次专注。",
+      "noConsent": "屏幕监测未获授权。不会采集画面。",
+      "stopped": "屏幕共享已停止。这不会计为分心。",
+      "fallback": "本地变化检测不可用，仅执行定期检查。",
+      "last": "{at} · {result}",
+      "used": "今日已用 {used} 次，共 {limit} 次",
+      "violation": "屏幕内容似乎与“{task}”无关。",
+      "category": "类别：{category}",
+      "SUSPENDED": "屏幕检查已暂停。",
+      "SUPPRESSED": "当前画面为隐私页面或未通过验证，不会采集画面。",
+      "ACTIVE": "屏幕检查已启用",
+      "DEGRADED": "屏幕检查暂时受限。",
+      "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。"
+    },
+    "settings": {
+      "title": "监测权限",
+      "revoke": "撤回屏幕监测授权",
+      "off": "屏幕监测尚未获授权。",
+      "revokeError": "本地共享已停止，但服务器尚未确认撤回授权。请重试。"
+    },
+    "timeline": {
+      "title": "屏幕检查记录",
+      "empty": "尚无屏幕检查记录。"
+    },
+    "verdict": {
+      "RELEVANT": "相关",
+      "IRRELEVANT": "无关",
+      "UNCERTAIN": "不确定"
+    }
+  },
   "catalog": {
     "eyebrow": "专注设置",
     "admin": "管理工具",

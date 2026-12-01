@@ -291,7 +291,8 @@ export class UsersService {
       hydration: preferences.hydration,
       ambience: preferences.ambience,
       monitoringConsentAt: preferences.monitoringConsentAt,
-      screenConsentAt: preferences.screenConsentAt,
+      screenConsentAt:
+        preferences.screenConsentVersion === CONSENT_VERSION ? preferences.screenConsentAt : null,
       browserEnrichmentConsentAt: preferences.browserEnrichmentConsentAt,
       browserNudgesEnabled: preferences.browserNudgesEnabled,
       leaderboardOptIn: preferences.leaderboardOptIn,

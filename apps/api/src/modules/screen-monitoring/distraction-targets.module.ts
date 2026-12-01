@@ -4,10 +4,22 @@ import { Clock } from '../../common/clock/clock';
 import { DistractionTargetsController, PresetsController } from './distraction-targets.controller';
 import { DistractionTargetsRepository } from './distraction-targets.repository';
 import { DistractionTargetsService } from './distraction-targets.service';
+import { AiModule } from '../../infrastructure/ai/ai.module';
+import { ScreenBindingModule } from './screen-binding.module';
+import { ScreenChecksController } from './screen-checks.controller';
+import { ScreenChecksRepository } from './screen-checks.repository';
+import { ScreenChecksService } from './screen-checks.service';
+
 @Module({
-  imports: [DatabaseModule],
-  controllers: [DistractionTargetsController, PresetsController],
-  providers: [DistractionTargetsRepository, DistractionTargetsService, Clock],
+  imports: [DatabaseModule, AiModule, ScreenBindingModule],
+  controllers: [ScreenChecksController, DistractionTargetsController, PresetsController],
+  providers: [
+    ScreenChecksRepository,
+    ScreenChecksService,
+    DistractionTargetsRepository,
+    DistractionTargetsService,
+    Clock,
+  ],
   exports: [DistractionTargetsService],
 })
 export class DistractionTargetsModule {}

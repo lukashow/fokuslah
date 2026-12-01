@@ -29,6 +29,42 @@ function fixture(send: (request: Request) => Promise<Response>) {
 }
 
 describe('contract-backed SDK', () => {
+  it('rotates expired credentials but never clones or replays a screen observation', async () => {
+    type Screen = {
+      post: {
+        requestBody: { content: { 'multipart/form-data': FormData } };
+        responses: { 401: never };
+      };
+    };
+    const { session } = fixture(async () => success());
+    const sent = vi.fn(async (request: Request) => {
+      expect(request.headers.get('authorization')).toBe('Bearer old');
+      await request.arrayBuffer();
+      return denial();
+    });
+    const api = createClient<Record<'/screen-checks', Screen>>({
+      baseUrl,
+      redirect: 'error',
+      fetch: sent,
+    });
+    api.use(authMiddleware(new URL(baseUrl), session));
+    const clone = vi.spyOn(Request.prototype, 'clone');
+    try {
+      const body = new FormData();
+      body.append('image', new Blob(['synthetic'], { type: 'image/jpeg' }));
+      const { response } = await api.POST('/screen-checks', {
+        body,
+        bodySerializer: (value) => value,
+        cache: 'no-store',
+      });
+      expect(response.status).toBe(401);
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(session.refresh).toHaveBeenCalledTimes(1);
+      expect(clone).not.toHaveBeenCalled();
+    } finally {
+      clone.mockRestore();
+    }
+  });
   it('calls a typed operation under the configured versioned base and attaches the bearer', async () => {
     const { api } = fixture(async (request) => {
       expect(request.url).toBe(baseUrl + '/health');

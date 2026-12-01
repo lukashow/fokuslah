@@ -2,6 +2,17 @@ import { clientToServerEvents, serverToClientEvents } from '@fokuslah/contracts'
 import { expect, it } from 'vitest';
 import { offlineDocument } from '../tests/fixtures/openapi';
 
+it('describes the JPEG part in OpenAPI 3.0 without JSON Schema 3.1 encoding keywords', async () => {
+  const doc = await offlineDocument();
+  const part = doc.components?.schemas?.ScreenMultipartDto;
+  expect(part).toMatchObject({ properties: { image: { type: 'string', format: 'binary' } } });
+  expect(part).not.toHaveProperty('properties.image.contentEncoding');
+  expect(part).not.toHaveProperty('properties.image.contentMediaType');
+  expect(doc.paths['/api/v1/screen-checks']?.post?.requestBody).toMatchObject({
+    content: { 'multipart/form-data': { encoding: { image: { contentType: 'image/jpeg' } } } },
+  });
+});
+
 it('documents the real readiness response and catalog error, not scaffold payloads', async () => {
   const doc = await offlineDocument();
   const operation = doc.paths['/api/v1/health/ready']?.get;

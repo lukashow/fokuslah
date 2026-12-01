@@ -26,7 +26,7 @@ async function needsRefresh(response: Response): Promise<boolean> {
 /** One client instance is one credential context; neither credentials nor bodies are persisted. */
 export function authMiddleware(base: URL | undefined, session: SessionCallbacks): Middleware {
   let active: Batch | undefined;
-  const pending = new WeakMap<Request, { batch: Batch; replay: Request }>();
+  const pending = new WeakMap<Request, { batch: Batch; replay?: Request }>();
   const prefix = base && base.pathname.replace(/\/$/, '') + '/';
 
   const reportFailure = (batch: Batch) =>
@@ -65,6 +65,12 @@ export function authMiddleware(base: URL | undefined, session: SessionCallbacks)
       if (token) request.headers.set('Authorization', 'Bearer ' + token);
       if (schemaPath === '/auth/refresh') return; // A rotation through this same client cannot recurse.
       if (!active || active.token !== token) active = { token };
+      // PRV-02 / BR-SCR-04: never tee the JPEG stream or replay a sampled observation.
+      // A 401 can rotate the token, but any later attempt needs a fresh eligibility check and frame.
+      if (request.method === 'POST' && url.pathname === prefix + 'screen-checks') {
+        pending.set(request, { batch: active });
+        return;
+      }
       // A network fetch consumes a POST body. Keep just one transient replay copy.
       pending.set(request, { batch: active, replay: request.body ? request.clone() : request });
     },
@@ -83,7 +89,7 @@ export function authMiddleware(base: URL | undefined, session: SessionCallbacks)
         const token = await (batch.refresh ??= rotate(batch));
         // Late 401s share their original rotation; requests from a signed-out session never
         // replay under a different login.
-        if (!token || (await session.getAccessToken()) !== token) return;
+        if (!replay || !token || (await session.getAccessToken()) !== token) return;
         request.signal.throwIfAborted();
         replay.headers.set('Authorization', 'Bearer ' + token);
         const retried = await options.fetch(replay);
@@ -92,7 +98,7 @@ export function authMiddleware(base: URL | undefined, session: SessionCallbacks)
         }
         return retried;
       } finally {
-        if (replay.body && !replay.bodyUsed) void replay.body.cancel().catch(() => {});
+        if (replay?.body && !replay.bodyUsed) void replay.body.cancel().catch(() => {});
       }
     },
     onError({ request }) {

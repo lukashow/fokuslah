@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ScreenClassificationSchema } from '@fokuslah/schemas';
+import { ScreenClassificationSchema, type ScreenClassification } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { AI_PROVIDER, type AiProvider, type ScreenCallInput } from './ai-provider';
+import type { QuotaTx } from './quota.repository';
 import { QuotaService } from './quota.service';
 
 /** The only exported dispatch path. Call once per eligible fresh check, never for a cache hit.
@@ -14,15 +15,25 @@ export class ScreenAiService {
     @Inject(QuotaService) private readonly quota: QuotaService,
   ) {}
 
-  async classify(userId: string, input: ScreenCallInput) {
+  async classify(
+    userId: string,
+    input: ScreenCallInput,
+    hooks?: {
+      beforeDispatch: () => Promise<void>;
+      commit: (tx: QuotaTx, verdict: ScreenClassification) => Promise<void>;
+    },
+  ) {
     const { value, quota } = await this.quota.runScreenCheck(
       userId,
       async (signal) => {
+        await hooks?.beforeDispatch();
+        if (signal.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
         const output = await this.provider.classifyScreen({ ...input, signal });
         const parsed = ScreenClassificationSchema.safeParse(output.classification);
         if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
         return {
           value: parsed.data,
+          ...(hooks && { commit: (tx: QuotaTx) => hooks.commit(tx, parsed.data) }),
           inputTokens: output.inputTokens,
           outputTokens: output.outputTokens,
         };
@@ -31,7 +42,7 @@ export class ScreenAiService {
     );
     return { classification: value, quota };
   }
-  status(userId: string) {
-    return this.quota.screenStatus(userId);
+  status(userId: string, at?: Date) {
+    return this.quota.screenStatus(userId, at);
   }
 }

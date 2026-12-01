@@ -61,7 +61,11 @@ export class FocusSessionsController {
     'VALIDATION_FAILED',
   )
   async start(@CurrentUser() user: User, @Body() body: StartFocusSessionDto) {
-    return (await this.sessions.start(user.id, body)) as unknown as StateBody;
+    return (await this.sessions.start(
+      user.id,
+      body,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
+    )) as unknown as StateBody;
   }
 
   // Literal paths are declared before `:id` so they are never captured as ids.
@@ -194,7 +198,12 @@ export class FocusSessionsController {
     @Param() params: FocusSessionIdParamDto,
     @Query('connectionId') connectionId?: string,
   ) {
-    return (await this.sessions.resume(user.id, params.id, connectionId)) as unknown as StateBody;
+    return (await this.sessions.resume(
+      user.id,
+      params.id,
+      connectionId,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/auto-pause')
@@ -239,6 +248,7 @@ export class FocusSessionsController {
       user.id,
       params.id,
       body.connectionId,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
     )) as unknown as StateBody;
   }
 
@@ -264,6 +274,7 @@ export class FocusSessionsController {
       params.id,
       body.minutes,
       connectionId,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
     )) as unknown as StateBody;
   }
 
@@ -282,6 +293,7 @@ export class FocusSessionsController {
       user.id,
       params.id,
       connectionId,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
     )) as unknown as StateBody;
   }
 
@@ -301,7 +313,12 @@ export class FocusSessionsController {
     @Param() params: FocusSessionIdParamDto,
     @Body() body: AdvanceFocusSessionDto,
   ) {
-    return (await this.sessions.advance(user.id, params.id, body)) as unknown as StateBody;
+    return (await this.sessions.advance(
+      user.id,
+      params.id,
+      body,
+      user.clientType === 'WEB' ? user.authSessionId : undefined,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/end')

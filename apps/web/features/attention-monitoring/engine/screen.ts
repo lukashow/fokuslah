@@ -12,11 +12,19 @@ export class ScreenMonitor {
   private first: number | undefined;
   private qualifying = 0;
   private failures = 0;
+  /** Per-generation count changes only after validation, monotonic-time and deduplication checks. */
+  get revision(): number {
+    return this.seen.size;
+  }
   get degraded(): boolean {
     return this.failures >= SCREEN_DEGRADED_FAILURES;
   }
   get onset(): number | undefined {
     return this.qualifying >= SCREEN_IRRELEVANT_CONSECUTIVE ? this.first : undefined;
+  }
+  /** Only a distinct first accepted observation can arm the host's one fresh follow-up. */
+  get pendingConfirmationAt(): number | undefined {
+    return this.qualifying === 1 ? this.first : undefined;
   }
 
   resetStreak(): void {

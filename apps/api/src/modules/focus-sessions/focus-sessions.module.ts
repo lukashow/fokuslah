@@ -11,8 +11,17 @@ import { FocusSessionsRepository } from './focus-sessions.repository';
 import { FocusSessionsService } from './focus-sessions.service';
 import { SessionWatchdogService } from './session-watchdog.service';
 
+import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module';
+
 @Module({
-  imports: [DatabaseModule, RealtimeModule, NotificationsModule, UsersModule, AnalyticsModule],
+  imports: [
+    ScreenBindingModule,
+    DatabaseModule,
+    RealtimeModule,
+    NotificationsModule,
+    UsersModule,
+    AnalyticsModule,
+  ],
   controllers: [FocusSessionsController],
   providers: [
     FocusSessionsRepository,
