@@ -23,7 +23,10 @@ export type Notification = z.infer<typeof NotificationSchema>;
 
 /** `GET /notifications` query (FR-NTF-06): newest first, cursor-free pagination. */
 export const NotificationListQuerySchema = PaginationQuerySchema.extend({
-  unreadOnly: z.stringbool({ truthy: ['true'], falsy: ['false'] }).optional(),
+  unreadOnly: z
+    .stringbool({ truthy: ['true'], falsy: ['false'] })
+    .optional()
+    .describe('true to return only unread notifications'),
 });
 
 export type NotificationListQuery = z.infer<typeof NotificationListQuerySchema>;

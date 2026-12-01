@@ -79,6 +79,10 @@ export class NotificationsService {
     const channels = resolveChannels(input.type, settings);
     const now = this.clock.now();
     const dedupeKey = input.dedupeKey ?? dedupeKeyFor(input.type, params);
+    if (definition.dedupeKey !== null && dedupeKey === null && input.dedupeKey === undefined) {
+      // A caller that dropped a catalog param would otherwise silently allow duplicates.
+      this.logger.error(`Notification ${input.type} is missing params for its dedupe key`);
+    }
     const claimKey = dedupeKey === null ? null : dedupeClaimKey(input.userId, dedupeKey);
 
     // NR-02 applies to every channel: push-only types and users who disabled
