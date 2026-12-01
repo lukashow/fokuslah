@@ -22,12 +22,14 @@ test('SDK generation follows the input contract, is repeatable and preserves goo
             get: { operationId: 'fixture_read', responses: { '204': { description: 'Done' } } },
           },
         },
+        components: { schemas: { JpegPart: { type: 'string', format: 'binary' } } },
       }),
     );
     await generateSdk(input, output);
     const generated = await readFile(output, 'utf8');
     const { mtimeMs } = await stat(output);
     assert.match(generated, /fixture_read/);
+    assert.match(generated, /JpegPart: Blob/);
     await generateSdk(input, output);
     assert.equal(await readFile(output, 'utf8'), generated);
     assert.equal((await stat(output)).mtimeMs, mtimeMs);
