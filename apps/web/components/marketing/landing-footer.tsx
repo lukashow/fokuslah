@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Icon } from '@fokuslah/ui';
+import { BrandLogo } from '@/components/layout/brand-logo';
 import { Link } from '@/i18n/navigation';
 
 const SOCIALS = ['brand-x', 'brand-instagram', 'brand-facebook'] as const;
@@ -21,21 +22,15 @@ const COLUMN_LINKS: Record<ColumnId, string[]> = {
  */
 export async function LandingFooter() {
   const t = await getTranslations('landingFooter');
+  const tShell = await getTranslations('shell');
   const year = 2026;
 
   return (
-    <footer className="px-[8%] pb-8 pt-24">
+    <footer className="px-[8%] pb-8 pt-24 bg-white dark:bg-[#1E1F24]">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-full bg-lavender text-ink">
-                <Icon name="target-arrow" className="size-5" aria-hidden="true" />
-              </span>
-              <span className="text-lg font-semibold tracking-tight text-ink dark:text-white">
-                {t('brand.name')}
-              </span>
-            </div>
+            <BrandLogo href="/" name={tShell('brand')} size="lg" />
             <p className="mt-4 max-w-[24ch] text-sm leading-relaxed text-[#374151] dark:text-[#B0B3B8]">
               {t('brand.tagline1')}
               <br />

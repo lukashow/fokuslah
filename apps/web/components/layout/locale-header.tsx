@@ -1,7 +1,6 @@
 import type { Locale } from '@fokuslah/shared';
-import { Icon } from '@fokuslah/ui';
 import { getTranslations } from 'next-intl/server';
-import Link from 'next/link';
+import { BrandLogo } from './brand-logo';
 import { LocaleMenu } from './locale-menu';
 import { ThemeToggle } from './theme-toggle';
 
@@ -16,15 +15,7 @@ export async function LocaleHeader({ locale }: { locale: Locale }) {
         {t('skip')}
       </a>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <Link
-          href={`/${locale}`}
-          className="inline-flex items-center gap-2 rounded-control text-xl font-semibold tracking-tight text-ink dark:text-white focus-visible:outline-2"
-        >
-          <span className="inline-grid size-9 place-items-center rounded-tile bg-ink text-white dark:bg-white dark:text-ink">
-            <Icon name="target-arrow" className="size-5" />
-          </span>
-          {t('brand')}
-        </Link>
+        <BrandLogo href={`/${locale}`} name={t('brand')} />
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <LocaleMenu />
