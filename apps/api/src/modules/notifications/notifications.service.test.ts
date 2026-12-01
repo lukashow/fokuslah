@@ -213,6 +213,34 @@ describe('NotificationsService.notify', () => {
     expect(delivery.recordPushDelivery).not.toHaveBeenCalled();
   });
 
+  it('flushes deferred pushes in order and requeues the rest when throttled (FR-NTF-07)', async () => {
+    const { service, delivery, push } = build();
+    const deferred = [
+      {
+        type: 'GOAL_ACHIEVED' as const,
+        params: { period: 'DAILY', periodStart: '2026-12-01' },
+        createdAt: NOW.getTime() - 60_000,
+        notificationId: 'row-1',
+      },
+      {
+        type: 'GOAL_ACHIEVED' as const,
+        params: { period: 'DAILY', periodStart: '2026-12-02' },
+        createdAt: NOW.getTime() - 120_000,
+        notificationId: 'row-2',
+      },
+    ];
+    delivery.takeDeferred.mockResolvedValue(deferred);
+    // First item fits the budget, the second finds it exhausted.
+    delivery.isPushThrottled.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+    await service.flushDeferred('user-1');
+
+    expect(push.send).toHaveBeenCalledTimes(2); // one delivery, both push channels
+    expect(delivery.recordPushDelivery).toHaveBeenCalledTimes(1);
+    // The remaining item keeps its row link so the later flush can still update it.
+    expect(delivery.defer).toHaveBeenCalledWith('user-1', deferred[1]);
+  });
+
   it('returns the cached unread count and refreshes it when missing (FR-NTF-06)', async () => {
     expect(await build({ cachedUnread: '7' }).service.unreadCount('user-1')).toBe(7);
 
