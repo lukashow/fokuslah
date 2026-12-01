@@ -157,8 +157,31 @@ Deviations from §4.1, all within the approved decisions:
 - `ROADMAP.md` M3-03 also requires the manual checklist on at least two different webcams.
 - `features/attention-monitoring.md` FR-ATT-09 was rewritten whole, which also escapes the `|` characters that broke its table row.
 
-| Commit                                       | Summary |
-| -------------------------------------------- | ------- |
-| (filled when the rebuilt branch is complete) |         |
+| Commit        | Summary                                                                         |
+| ------------- | ------------------------------------------------------------------------------- |
+| `be0028e`     | docs(docs): record spike-0002 hand activity prototype results                   |
+| `0c9a189`     | docs(docs): add cr-0009 hand activity monitoring                                |
+| `b32aa24`     | docs(docs): index spike-0002 and cr-0009                                        |
+| `96ee162`     | docs(docs): add two-step hand and reusable phone calibration to scope           |
+| `7e4be3a`     | docs(docs): update the hand calibration journey                                 |
+| `92fa30f`     | docs(docs): define hand activity rules and specify them in attention monitoring |
+| `f8a70f1`     | docs(docs): add hand activity and phone calibration terms                       |
+| `dd4dae2`     | docs(docs): add camera source and hand calibration shape to profiles            |
+| `6249cf7`     | docs(docs): let companions exchange hand calibration with their host            |
+| `5f3b568`     | docs(docs): send or record phone calibration during pairing                     |
+| `0896a8d`     | docs(docs): add phone profile choice to the session pre-check                   |
+| `71e75c7`     | docs(docs): note the classic worker consequence in adr 0010                     |
+| `bfb946f`     | docs(docs): describe the hand activity pipeline in monitoring                   |
+| `4fb88b2`     | docs(docs): add companion rooms and calibration events                          |
+| `03c10a1`     | docs(docs): add camera source and checks to calibration profiles                |
+| `204240b`     | docs(docs): add the monitoring worker build step                                |
+| `8f5e20b`     | docs(docs): extend m3 done-when criteria for cr-0009                            |
+| `896a2eb`     | docs(docs): record cr-0009 in project state                                     |
+| `f6ae088`     | docs(docs): log the hand monitoring changes                                     |
+| `98c460e`     | docs(docs): let the host send companion check resets                            |
+| `e75f3fc`     | docs(docs): add check-reset, low-fps hint wording and handshake offset          |
+| `e25e7fc`     | docs(docs): deliver companion check resets to the companion room                |
+| `7266023`     | docs(docs): anchor companion check windows on host resets                       |
+| (this commit) | Record the application log                                                      |
 
 `pnpm docs:check`: 0 errors, 0 warnings (2026-12-01).
