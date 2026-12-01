@@ -3,6 +3,7 @@ import { Icon } from '@fokuslah/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LocaleMenu } from './locale-menu';
+import { ThemeToggle } from './theme-toggle';
 
 export async function LocaleHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations('shell');
@@ -24,7 +25,10 @@ export async function LocaleHeader({ locale }: { locale: Locale }) {
           </span>
           {t('brand')}
         </Link>
-        <LocaleMenu />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LocaleMenu />
+        </div>
       </div>
     </header>
   );
