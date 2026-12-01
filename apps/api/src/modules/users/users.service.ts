@@ -4,6 +4,7 @@ import {
   CONSENT_VERSION,
   GOAL_PERIODS,
   USER_CATEGORIES,
+  getElapsedPeriodFraction,
   getPeriodBounds,
   type ConsentType,
   type GoalPeriod,
@@ -12,6 +13,7 @@ import {
   GoalsSchema,
   UpdateGoalsSchema,
   UserPreferencesSchema,
+  type GoalProgress,
   type Goals,
   type Me,
   type OnboardingStepInput,
@@ -149,6 +151,58 @@ export class UsersService {
     newPassword: string,
   ): Promise<void> {
     await this.auth.changePassword(userId, currentSessionId, currentPassword, newPassword);
+  }
+
+  /**
+   * BR-GOAL-03: current progress for the DAILY/WEEKLY/MONTHLY windows of a local
+   * date. The session summary and analytics reuse this instead of re-deriving it.
+   */
+  async goalProgress(
+    userId: string,
+    localDate: string,
+  ): Promise<{ daily: GoalProgress | null; weekly: GoalProgress | null; monthly: GoalProgress | null }> {
+    const result: {
+      daily: GoalProgress | null;
+      weekly: GoalProgress | null;
+      monthly: GoalProgress | null;
+    } = { daily: null, weekly: null, monthly: null };
+    const [preferences, rows] = await Promise.all([
+      this.repository.findPreferences(userId),
+      this.repository.listGoals(userId),
+    ]);
+    if (!preferences) return result;
+    const goals = toGoals(rows);
+    const weekStartsOn = preferences.weekStartsOn === 'SUNDAY' ? 'SUNDAY' : 'MONDAY';
+    const now = this.clock.now();
+    for (const period of GOAL_PERIODS) {
+      const target = goals[goalKey(period)];
+      if (target === null) continue;
+      const bounds = getPeriodBounds(period, localDate, weekStartsOn);
+      const productiveSeconds = await this.repository.sumProductiveSeconds(
+        userId,
+        bounds.startDate,
+        bounds.endDate,
+      );
+      const fraction = getElapsedPeriodFraction(period, bounds, now, preferences.timezone);
+      const targetSeconds = target * 60;
+      result[goalKey(period)] = {
+        targetMinutes: target,
+        productiveSeconds,
+        percent: targetSeconds === 0 ? 0 : Math.round((productiveSeconds / targetSeconds) * 1000) / 10,
+        onTrack: targetSeconds === 0 || productiveSeconds >= targetSeconds * fraction,
+      };
+    }
+    return result;
+  }
+
+  /** BR-GOAL-04: re-evaluate achievements after a session end changed DailyStat. */
+  async evaluateGoalAchievements(userId: string): Promise<void> {
+    const [preferences, rows] = await Promise.all([
+      this.repository.findPreferences(userId),
+      this.repository.listGoals(userId),
+    ]);
+    if (!preferences) return;
+    await this.evaluateAchievements(userId, toGoals(rows), preferences);
   }
 
   private async evaluateAchievements(
