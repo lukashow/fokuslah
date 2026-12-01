@@ -23,7 +23,11 @@ function context(headers: Record<string, string>): ExecutionContext {
 function reflector(metadata: { isPublic?: boolean; allowed?: readonly string[] }): Reflector {
   return {
     getAllAndOverride: (key: unknown) =>
-      key === PUBLIC_ROUTE ? metadata.isPublic : key === CLIENT_TYPES ? metadata.allowed : undefined,
+      key === PUBLIC_ROUTE
+        ? metadata.isPublic
+        : key === CLIENT_TYPES
+          ? metadata.allowed
+          : undefined,
   } as unknown as Reflector;
 }
 
