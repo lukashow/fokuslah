@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
 import { ZodResponse } from 'nestjs-zod';
 import type {
@@ -135,6 +135,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/current-task')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({
     summary: 'Switch the current session task',
@@ -148,6 +149,7 @@ export class FocusSessionsController {
     'TASK_NOT_FOUND',
     'VALIDATION_FAILED',
   )
+  @ApiQuery({ name: 'connectionId', required: false })
   async setCurrentTask(
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
@@ -163,6 +165,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/pause')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({ summary: 'Pause the session', operationId: 'focusSessions_pause' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
@@ -176,6 +179,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/resume')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({ summary: 'Resume the session', operationId: 'focusSessions_resume' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
@@ -239,6 +243,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/extend')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({ summary: 'Extend the focus phase', operationId: 'focusSessions_extend' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
@@ -263,6 +268,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/skip-break')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({ summary: 'Skip the break', operationId: 'focusSessions_skipBreak' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
@@ -299,6 +305,7 @@ export class FocusSessionsController {
   }
 
   @Post(':id/end')
+  @ApiQuery({ name: 'connectionId', required: false })
   @HttpCode(200)
   @ApiOperation({ summary: 'End the session', operationId: 'focusSessions_end' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
