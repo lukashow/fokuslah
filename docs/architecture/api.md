@@ -122,7 +122,7 @@ Domain codes are listed in each feature spec's API table; every code used in cod
 
 ## 6. Cross-Cutting Middleware Order
 
-`helmet` → CORS (origins from `CORS_ORIGINS`) → cookie-parser → request id + pino HTTP logger → throttler guard (Redis store) → `JwtAuthGuard` (global; `@Public()` opts out) → `AccountStatusGuard` (global) → `RolesGuard` → validation pipe → handler → serializer interceptor → exception filter.
+`helmet` → CORS (origins from `CORS_ORIGINS`) → cookie-parser → request id + pino HTTP logger → `JwtAuthGuard` (global; `@Public()` opts out) → throttler guard (Redis store, so user-keyed trackers see the JWT) → `AccountStatusGuard` (global) → `RolesGuard` → validation pipe → handler → serializer interceptor → exception filter.
 
 ## 7. Background Jobs
 

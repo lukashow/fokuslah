@@ -24,7 +24,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **sdk:** Four `/notifications` operations and the typed `notification:created` realtime payload (M1-02).
 - **api:** Profile, preferences, productivity goals with achievements, onboarding progression, monitoring consents and password change; realtime sockets now authenticate and `user:updated` keeps clients in sync (M1-03).
 - **web:** Onboarding wizard, preference settings with instant theme and language changes, and cross-tab refresh through `user:updated` in English, Malay and Simplified Chinese (M1-03).
-- **sdk:** Nine `/users/me` operations and the typed `user:updated` realtime payload (M1-03).
+- **sdk:** Ten `/users/me` operations and the typed `user:updated` realtime payload (M1-03).
 
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
