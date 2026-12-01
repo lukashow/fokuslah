@@ -93,14 +93,23 @@ export class UsersRepository {
    * FR-USR-06 / BR-GOAL-06: replaces all three targets. Deleting the DAILY goal
    * disables Daily Accountability in the same transaction.
    */
-  async replaceGoals(userId: string, goals: Record<GoalPeriod, number | null>): Promise<void> {
+  async replaceGoals(
+    userId: string,
+    goals: { daily: number | null; weekly: number | null; monthly: number | null },
+  ): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx.delete(productivityGoals).where(eq(productivityGoals.userId, userId));
-      const rows = (Object.entries(goals) as [GoalPeriod, number | null][])
+      const rows = (
+        [
+          ['DAILY', goals.daily],
+          ['WEEKLY', goals.weekly],
+          ['MONTHLY', goals.monthly],
+        ] as [GoalPeriod, number | null][]
+      )
         .filter((entry): entry is [GoalPeriod, number] => entry[1] !== null)
         .map(([period, targetMinutes]) => ({ userId, period, targetMinutes }));
       if (rows.length > 0) await tx.insert(productivityGoals).values(rows);
-      if (goals.DAILY === null) {
+      if (goals.daily === null) {
         await tx
           .update(enforcementSettings)
           .set({ dailyAccountabilityEnabled: false })
