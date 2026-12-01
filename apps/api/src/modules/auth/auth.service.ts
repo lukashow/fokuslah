@@ -288,6 +288,9 @@ export class AuthService {
     const daySince = new Date(now.getTime() - dayMs);
     const daily = await this.repository.countVerificationTokensSince(user.id, daySince);
     if (daily >= AUTH_RESEND_DAILY_MAX) throw new AppException('RATE_LIMITED');
+    // A resend invalidates every live verification token, so only the
+    // newest mailed link can verify the account (FR-AUTH-05 part 2).
+    await this.repository.invalidateActionTokens(user.id, 'EMAIL_VERIFICATION');
     await this.issueVerificationEmail(user);
   }
 
