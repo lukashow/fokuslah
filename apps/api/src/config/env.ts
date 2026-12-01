@@ -54,6 +54,7 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
+    FEATURE_ENFORCEMENT: flag.default(false),
     // Auth (architecture/auth.md §5). Always required: a shared default would
     // leave any deployment that forgot to set one with forgeable access tokens.
     JWT_ACCESS_SECRET: z
