@@ -22,6 +22,7 @@ import {
   UpsertDistractionEventsResultSchema,
   UpsertDistractionEventsSchema,
 } from '@fokuslah/schemas';
+import { SESSION_TIMER_BOUNDS } from '@fokuslah/shared';
 import { createZodDto } from 'nestjs-zod';
 
 /**
@@ -30,7 +31,7 @@ import { createZodDto } from 'nestjs-zod';
  * environment schema, and OpenAPI generation runs without it.
  */
 const shortTimers = ['1', 'true'].includes(process.env.E2E_SHORT_TIMERS ?? '');
-const minFocusMinutes = shortTimers ? 1 : 5;
+const minFocusMinutes = shortTimers ? 1 : SESSION_TIMER_BOUNDS.focusMinutes.min;
 const startFocusSessionSchema = createStartFocusSessionSchema(minFocusMinutes);
 const focusSessionStateSchema = shortTimers
   ? createFocusSessionStateSchema(minFocusMinutes)

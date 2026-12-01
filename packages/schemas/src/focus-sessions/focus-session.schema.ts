@@ -9,6 +9,7 @@ import {
   SESSION_END_REASONS,
   SESSION_PHASES,
   SESSION_STATUSES,
+  SESSION_TIMER_BOUNDS,
   VIOLATION_END_REASONS,
 } from '@fokuslah/shared';
 import { z } from 'zod';
@@ -31,7 +32,9 @@ export const FocusSessionTaskSchema = z.object({
  * focus-sessions §5: response of every command, `GET /focus-sessions/active`,
  * `GET /focus-sessions/:id` and the `session:updated` event.
  */
-export function createFocusSessionStateSchema(minFocusMinutes: number = 5) {
+export function createFocusSessionStateSchema(
+  minFocusMinutes: number = SESSION_TIMER_BOUNDS.focusMinutes.min,
+) {
   return z.object({
     id: z.uuid(),
     name: z.string().min(1).max(100),
@@ -71,7 +74,9 @@ export type FocusSessionState = z.infer<typeof FocusSessionStateSchema>;
 export type FocusSessionStateInput = z.input<typeof FocusSessionStateSchema>;
 
 /** `GET /focus-sessions/active` (FR-SES-02). */
-export function createActiveFocusSessionSchema(minFocusMinutes: number = 5) {
+export function createActiveFocusSessionSchema(
+  minFocusMinutes: number = SESSION_TIMER_BOUNDS.focusMinutes.min,
+) {
   return z.object({ session: createFocusSessionStateSchema(minFocusMinutes).nullable() });
 }
 
@@ -143,7 +148,9 @@ export const DistractionEventSchema = z.object({
 export type DistractionEvent = z.infer<typeof DistractionEventSchema>;
 
 /** `GET /focus-sessions/:id` (focus-sessions §6). */
-export function createFocusSessionDetailSchema(minFocusMinutes: number = 5) {
+export function createFocusSessionDetailSchema(
+  minFocusMinutes: number = SESSION_TIMER_BOUNDS.focusMinutes.min,
+) {
   return z.object({
     session: createFocusSessionStateSchema(minFocusMinutes),
     distractions: z.array(DistractionEventSchema),
