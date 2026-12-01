@@ -26,6 +26,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Onboarding wizard, preference settings with instant theme and language changes, and cross-tab refresh through `user:updated` in English, Malay and Simplified Chinese (M1-03).
 - **sdk:** Ten `/users/me` operations and the typed `user:updated` realtime payload (M1-03).
 
+- **docs:** Phone-camera hand calibration can be saved under a name and reused in later sessions (CR-0009).
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
 - **sdk:** Added repeatable OpenAPI and TypeScript generation, a typed client with single-flight refresh, build-time Kotlin SDK generation, and offline Android Tabler assets with a drift check (M0-06).
@@ -44,6 +45,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **docs:** Hand monitoring now follows the tested prototype: whole-hand and finger motion against a two-step calibration, a phone counts only when held, missing hands show a hint instead of a violation, and calibrations no longer expire — short check windows at the start of monitoring, after breaks and after a phone reconnects confirm hand detection instead; a phone without a usable calibration reports itself as uncalibrated, and each phone camera gets its own private realtime channel (CR-0009).
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
 - **docs:** Planned SCREEN checks now respond to visual changes, with a heartbeat and independent fresh confirmation instead of fixed polling (CR-0003).
