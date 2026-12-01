@@ -32,6 +32,8 @@ import {
 } from './auth-token.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuthRepository, type UserRow } from './auth.repository';
+import { nextStepOf } from '../users/users.rules';
+import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 
 export interface ClientContext {
   clientType: AuthClientType;
@@ -52,6 +54,7 @@ export class AuthService {
     private readonly repository: AuthRepository,
     private readonly tokens: AuthTokenService,
     private readonly notifications: NotificationsService,
+    private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(REDIS) private readonly redis: Redis,
@@ -242,10 +245,12 @@ export class AuthService {
   // FR-AUTH-10: logout / logout-all
   async logout(currentAuthSessionId: string): Promise<void> {
     await this.repository.revokeSession(currentAuthSessionId, 'LOGOUT');
+    this.realtime.disconnectSession(currentAuthSessionId);
   }
 
   async logoutAll(userId: string): Promise<void> {
-    await this.repository.revokeAllUserSessions(userId, 'LOGOUT_ALL');
+    const revoked = await this.repository.revokeAllUserSessions(userId, 'LOGOUT_ALL');
+    for (const sessionId of revoked) this.realtime.disconnectSession(sessionId);
     await this.repository.insertAudit({
       userId,
       actorRole: 'USER',
@@ -281,6 +286,8 @@ export class AuthService {
     });
     const fresh = await this.repository.findUserById(user.id);
     if (!fresh) throw new AppException('AUTH_TOKEN_INVALID');
+    // The status guard caches for 60 s; verification must be visible immediately.
+    await this.redis.del(`fokuslah:status:${user.id}`);
     // The verification link may be clicked in a fresh browser: a new session.
     return this.startSession(fresh, client);
   }
@@ -337,7 +344,11 @@ export class AuthService {
     const now = this.clock.now();
     const passwordHash = await hash(password, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
     await this.repository.updateUserPassword(actionToken.userId, passwordHash, now);
-    await this.repository.revokeAllUserSessions(actionToken.userId, 'PASSWORD_RESET');
+    const revoked = await this.repository.revokeAllUserSessions(
+      actionToken.userId,
+      'PASSWORD_RESET',
+    );
+    for (const sessionId of revoked) this.realtime.disconnectSession(sessionId);
     await this.repository.insertAudit({
       userId: actionToken.userId,
       actorRole: 'USER',
@@ -367,6 +378,7 @@ export class AuthService {
     const session = await this.repository.findSessionByIdForUser(userId, sessionId);
     if (!session) throw new AppException('AUTH_SESSION_NOT_FOUND');
     await this.repository.revokeSession(sessionId, 'USER_REVOKED');
+    this.realtime.disconnectSession(sessionId);
   }
 
   private async issueVerificationEmail(user: UserRow): Promise<void> {
@@ -421,23 +433,56 @@ export class AuthService {
     );
   }
 
-  private buildResult(
+  private async buildResult(
     user: UserRow,
     preferences: Me['preferences'],
     tokens: IssuedTokens,
     refreshToken: string,
     expiresAt: Date,
-  ): AuthResultBody & SessionCookies {
+  ): Promise<AuthResultBody & SessionCookies> {
     return {
       accessToken: tokens.accessToken,
       accessTokenExpiresAt: tokens.accessTokenExpiresAt,
-      user: this.toMe(user, preferences),
+      user: await this.toMe(user, preferences),
       refreshToken,
       expiresAt,
     };
   }
 
-  private toMe(user: UserRow, preferences: Me['preferences']): Me {
+  /**
+   * FR-USR-09: verify the current password, rotate it, revoke the other sessions
+   * (and their sockets) and notify. Lives here because it owns credentials.
+   */
+  async changePassword(
+    userId: string,
+    currentAuthSessionId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
+    const user = await this.repository.findUserById(userId);
+    const valid = user && (await compare(currentPassword, user.passwordHash).catch(() => false));
+    if (!user || !valid) throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const now = this.clock.now();
+    const passwordHash = await hash(newPassword, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
+    await this.repository.updateUserPassword(userId, passwordHash, now);
+    const revoked = await this.repository.revokeOtherUserSessions(
+      userId,
+      currentAuthSessionId,
+      'PASSWORD_CHANGED',
+    );
+    for (const sessionId of revoked) this.realtime.disconnectSession(sessionId);
+    await this.repository.insertAudit({
+      userId,
+      actorRole: 'USER',
+      action: 'AUTH_PASSWORD_CHANGED',
+      entity: 'USER',
+      entityId: userId,
+    });
+    await this.notifications.notify({ userId, type: 'PASSWORD_CHANGED' });
+  }
+
+  private async toMe(user: UserRow, preferences: Me['preferences']): Promise<Me> {
+    const periods = await this.repository.listGoalPeriods(user.id);
     return {
       id: user.id,
       email: user.email,
@@ -449,7 +494,7 @@ export class AuthService {
       onboardingCompleted: user.onboardingCompletedAt !== null,
       onboarding: {
         completed: user.onboardingCompletedAt !== null,
-        nextStep: user.onboardingCompletedAt ? null : 'CATEGORY',
+        nextStep: nextStepOf(user, periods),
       },
       preferences,
     };

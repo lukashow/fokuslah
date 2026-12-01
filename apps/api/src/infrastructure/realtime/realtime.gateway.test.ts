@@ -47,6 +47,14 @@ describe('RealtimeGateway authentication', () => {
     );
   });
 
+  it('rejects companion tokens from the user room (realtime.md §3)', () => {
+    const { next } = authorizeWith(
+      'token',
+      vi.fn().mockReturnValue({ ...activeUser, clientType: 'CAMERA_COMPANION' }),
+    );
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ data: { code: 'FORBIDDEN' } }));
+  });
+
   it('rejects unverified and pending-deletion accounts with their gate code', () => {
     const unverified = authorizeWith(
       'token',
@@ -68,6 +76,10 @@ describe('RealtimeGateway authentication', () => {
   it('attaches an active user so the connection can join its room', () => {
     const { next, socket } = authorizeWith('token', vi.fn().mockReturnValue(activeUser));
     expect(next).toHaveBeenCalledWith();
-    expect(socket.data.user).toEqual({ id: 'user-1', status: 'ACTIVE' });
+    expect(socket.data.user).toEqual({
+      id: 'user-1',
+      status: 'ACTIVE',
+      authSessionId: 'session-1',
+    });
   });
 });

@@ -6,7 +6,7 @@ import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { RealtimeEmitter } from './realtime-emitter';
 
 type AuthenticatedSocket = Socket & {
-  data: { user?: { id: string; status: string } };
+  data: { user?: { id: string; status: string; authSessionId: string } };
 };
 
 @WebSocketGateway({ path: '/socket.io' })
@@ -30,6 +30,11 @@ export class RealtimeGateway
         next(Object.assign(new Error('Unauthenticated'), { data: { code: 'UNAUTHENTICATED' } }));
         return;
       }
+      if (user.clientType === 'CAMERA_COMPANION') {
+        // realtime.md §3: companion sockets never join user rooms (M3 binds them to a session).
+        next(Object.assign(new Error('Forbidden'), { data: { code: 'FORBIDDEN' } }));
+        return;
+      }
       if (user.status === 'PENDING_VERIFICATION') {
         next(
           Object.assign(new Error('Email not verified'), {
@@ -46,13 +51,15 @@ export class RealtimeGateway
         );
         return;
       }
-      (socket as AuthenticatedSocket).data.user = { id: user.id, status: user.status };
+      (socket as AuthenticatedSocket).data.user = {
+        id: user.id,
+        status: user.status,
+        authSessionId: user.authSessionId,
+      };
       next();
     });
-    server.use((_socket, next) => {
-      this.emitter.enableAdapter();
-      next();
-    });
+    // Install the shared adapter before any socket exists (realtime.md §1).
+    this.emitter.enableAdapter();
   }
 
   handleConnection(socket: AuthenticatedSocket): void {
@@ -61,7 +68,9 @@ export class RealtimeGateway
       socket.disconnect(true);
       return;
     }
-    // realtime.md §3: every authenticated socket of the user joins its room.
+    // realtime.md §3: every authenticated socket joins its user room and the
+    // session room used to disconnect it when the auth session is revoked.
     void socket.join(`user:${user.id}`);
+    if (user.authSessionId) void socket.join(`auth:${user.authSessionId}`);
   }
 }

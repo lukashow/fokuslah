@@ -1,13 +1,19 @@
 import type { Database } from '@fokuslah/db';
 import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
 import { Inject, Injectable } from '@nestjs/common';
-import { type AuthClientType, type Locale, type UserStatus } from '@fokuslah/shared';
+import {
+  type AuthClientType,
+  type GoalPeriod,
+  type Locale,
+  type UserStatus,
+} from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 import {
   auditLogs,
   authSessionRotations,
   authSessions,
+  productivityGoals,
   userActionTokens,
   userPreferences,
   users,
@@ -198,12 +204,23 @@ export class AuthRepository {
       .where(eq(authSessions.id, sessionId));
   }
 
-  /** FR-AUTH-10: logout-all revokes every session of the user. */
-  async revokeAllUserSessions(userId: string, reason: string): Promise<void> {
-    await this.db
+  /** FR-AUTH-10: logout-all revokes every session; returns the ids for socket teardown. */
+  async revokeAllUserSessions(userId: string, reason: string): Promise<string[]> {
+    const rows = await this.db
       .update(authSessions)
       .set({ revokedAt: new Date(), revokedReason: reason, updatedAt: new Date() })
-      .where(and(eq(authSessions.userId, userId), isNull(authSessions.revokedAt)));
+      .where(and(eq(authSessions.userId, userId), isNull(authSessions.revokedAt)))
+      .returning({ id: authSessions.id });
+    return rows.map((row) => row.id);
+  }
+
+  /** Goal periods drive the onboarding next step in the auth payload (FR-USR-07). */
+  async listGoalPeriods(userId: string): Promise<GoalPeriod[]> {
+    const rows = await this.db
+      .select({ period: productivityGoals.period })
+      .from(productivityGoals)
+      .where(eq(productivityGoals.userId, userId));
+    return rows.map((row) => row.period);
   }
 
   /** FR-USR-09: a password change keeps the current session and revokes the rest. */
@@ -211,8 +228,8 @@ export class AuthRepository {
     userId: string,
     keepSessionId: string,
     reason: string,
-  ): Promise<void> {
-    await this.db
+  ): Promise<string[]> {
+    const rows = await this.db
       .update(authSessions)
       .set({ revokedAt: new Date(), revokedReason: reason, updatedAt: new Date() })
       .where(
@@ -221,7 +238,9 @@ export class AuthRepository {
           isNull(authSessions.revokedAt),
           ne(authSessions.id, keepSessionId),
         ),
-      );
+      )
+      .returning({ id: authSessions.id });
+    return rows.map((row) => row.id);
   }
 
   async listActiveSessions(userId: string): Promise<AuthSessionRow[]> {

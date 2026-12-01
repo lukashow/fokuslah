@@ -16,7 +16,11 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server = server;
   }
 
-  /** Register Redis pub/sub once, after socket authentication or on first emission. */
+  /**
+   * Register Redis pub/sub once. Must run in `afterInit`, before the first socket
+   * is constructed: a Socket snapshots the namespace adapter, so swapping it later
+   * leaves earlier sockets outside the shared rooms.
+   */
   enableAdapter(): void {
     if (!this.server) throw new Error('Realtime gateway is not active');
     if (this.subscriber) return;
@@ -31,8 +35,16 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     event: K,
     ...args: Parameters<ServerToClientEvents[K]>
   ): void {
-    this.enableAdapter();
     this.server?.to(`user:${userId}`).emit(event, ...args);
+  }
+
+  /** realtime.md §2: revoking an auth session ends its sockets immediately. */
+  disconnectSession(authSessionId: string): void {
+    this.server?.in(`auth:${authSessionId}`).disconnectSockets(true);
+  }
+
+  disconnectUser(userId: string): void {
+    this.server?.in(`user:${userId}`).disconnectSockets(true);
   }
 
   onApplicationShutdown(): void {

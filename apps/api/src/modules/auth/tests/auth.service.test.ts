@@ -4,6 +4,7 @@ import { parseEnv } from '../../../config/env';
 import { AppException } from '../../../common/errors/app.exception';
 import type { Clock } from '../../../common/clock/clock';
 import type { NotificationsService } from '../../notifications/notifications.service';
+import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
 import type { AuthRepository, UserRow } from '../auth.repository';
 import type { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
@@ -20,6 +21,7 @@ function serviceWith(repository: Partial<AuthRepository>): AuthService {
     repository as AuthRepository,
     {} as AuthTokenService,
     {} as NotificationsService,
+    { disconnectSession: vi.fn() } as unknown as RealtimeEmitter,
     { now: () => new Date('2026-01-01T00:00:00Z') } as Clock,
     env,
     {} as Redis,
