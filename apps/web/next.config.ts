@@ -20,6 +20,16 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      {
+        // SPIKE M3-01: the classic worker's own policy (the proxy skips /models).
+        source: '/models/monitoring.worker.js',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {
