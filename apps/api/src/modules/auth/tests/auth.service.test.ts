@@ -40,7 +40,9 @@ describe('AuthService.register', () => {
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
       createUser: vi
         .fn()
-        .mockRejectedValue(Object.assign(new Error('duplicate'), { code: '23505' })),
+        .mockRejectedValue(
+          Object.assign(new Error('duplicate'), { code: '23505', constraint: 'users_email_uq' }),
+        ),
     };
     const service = serviceWith(repository);
 
@@ -50,6 +52,19 @@ describe('AuthService.register', () => {
     await expect(service.register(registration, { clientType: 'WEB' })).rejects.toBeInstanceOf(
       AppException,
     );
+  });
+
+  it('rethrows a unique violation on another constraint of the transaction', async () => {
+    const failure = Object.assign(new Error('duplicate'), {
+      code: '23505',
+      constraint: 'user_preferences_pkey',
+    });
+    const service = serviceWith({
+      findUserByEmail: vi.fn().mockResolvedValue(undefined),
+      createUser: vi.fn().mockRejectedValue(failure),
+    });
+
+    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toBe(failure);
   });
 
   it('rethrows an unrelated insert failure instead of masking it', async () => {

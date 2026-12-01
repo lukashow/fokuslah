@@ -90,8 +90,8 @@ export class AuthService {
       });
     } catch (error) {
       // Two concurrent registrations can both pass the pre-check (FR-AUTH-02);
-      // the users.email unique constraint is the real arbiter.
-      if (isUniqueViolation(error)) throw new AppException('AUTH_EMAIL_TAKEN');
+      // the users_email_uq index is the real arbiter.
+      if (isUniqueViolation(error, 'users_email_uq')) throw new AppException('AUTH_EMAIL_TAKEN');
       throw error;
     }
     await this.repository.insertAudit({
