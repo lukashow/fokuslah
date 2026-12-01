@@ -17,6 +17,7 @@ import { API_ENV, type ApiEnv } from '../../config/env';
 import { ZodResponse } from 'nestjs-zod';
 import { Public } from '../../common/auth/public.decorator';
 import {
+  AllowPendingDeletion,
   AllowUnverified,
   CurrentUser,
   type CurrentUser as User,
@@ -116,6 +117,10 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(204)
+  // permissions.md §2 allows every auth endpoint for unverified and
+  // pending-deletion accounts; signing out must never be gated (FR-AUTH-10).
+  @AllowUnverified()
+  @AllowPendingDeletion()
   @ApiOperation({ summary: 'Sign out this session', operationId: 'auth_logout' })
   async logout(@CurrentUser() user: User): Promise<void> {
     await this.auth.logout(user.authSessionId);
@@ -123,6 +128,8 @@ export class AuthController {
 
   @Post('logout-all')
   @HttpCode(204)
+  @AllowUnverified()
+  @AllowPendingDeletion()
   @ApiOperation({ summary: 'Sign out every session', operationId: 'auth_logoutAll' })
   async logoutAll(@CurrentUser() user: User): Promise<void> {
     await this.auth.logoutAll(user.id);

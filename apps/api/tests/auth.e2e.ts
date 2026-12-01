@@ -380,8 +380,6 @@ describe('M1-01 auth', () => {
 
     // The first token was invalidated by the resend: only the newest
     // mailed link can verify (FR-AUTH-05 part 2).
-    // The first token was invalidated by the resend: only the newest
-    // mailed link can verify (FR-AUTH-05 part 2).
     await http.post('/api/v1/auth/verify-email').set(web).send({ token: firstToken }).expect(410);
     const freshToken = await verificationTokenFromMail(email, 2);
     const verified = await http
@@ -403,6 +401,16 @@ describe('M1-01 auth', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(403);
     expect(response.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
+  });
+
+  it('FR-AUTH-10: an unverified user can still sign out', async () => {
+    const registered = await register().expect(201);
+    const { accessToken } = registered.body as { accessToken: string };
+    await http
+      .post('/api/v1/auth/logout')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(204);
   });
 
   it('AC-AUTH-06: expired/invalid bearer tokens are unauthenticated', async () => {
