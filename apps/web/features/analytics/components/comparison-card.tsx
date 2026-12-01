@@ -7,7 +7,8 @@ import { Duration, formatPercent } from './format';
 export function ComparisonCard({ comparison }: { comparison: AnalyticsComparison }) {
   const t = useTranslations('analytics.comparison');
   const productiveSign = comparison.productiveSecondsDelta >= 0 ? '+' : '';
-  const pointsSign = comparison.productivityPointsDelta >= 0 ? '+' : '';
+  const points = comparison.productivityPointsDelta;
+  const pointsSign = points !== null && points >= 0 ? '+' : '';
 
   return (
     <section aria-labelledby="comparison" className="flex flex-col gap-2">
@@ -26,9 +27,15 @@ export function ComparisonCard({ comparison }: { comparison: AnalyticsComparison
         <div className="rounded-lg border border-slate-200 p-3">
           <p className="text-xs uppercase text-slate-500">{t('productivityDelta')}</p>
           <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
-            {pointsSign}
-            {comparison.productivityPointsDelta}
-            {t('points')}
+            {points === null ? (
+              t('notAvailable')
+            ) : (
+              <>
+                {pointsSign}
+                {points}
+                {t('points')}
+              </>
+            )}
           </p>
         </div>
       </div>

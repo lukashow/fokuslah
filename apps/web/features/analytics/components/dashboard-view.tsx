@@ -82,7 +82,14 @@ export function DashboardView() {
             {t('analyticsLink')}
           </Link>
         </div>
-        {loading ? <p className="text-sm text-slate-600">{t('loading')}</p> : null}
+        {loading ? (
+          <div role="status" aria-label={t('loading')} className="grid gap-3 sm:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="h-24 animate-pulse rounded-lg bg-slate-100" />
+            ))}
+            <span className="sr-only">{t('loading')}</span>
+          </div>
+        ) : null}
         {error ? (
           <div className="flex flex-col items-start gap-2">
             <p role="alert" className="text-sm text-red-700">

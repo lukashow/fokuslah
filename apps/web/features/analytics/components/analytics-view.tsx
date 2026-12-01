@@ -1,7 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { format } from 'date-fns';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
@@ -14,7 +13,8 @@ import {
   useAnalyticsOverviewQuery,
   useAnalyticsTrendsQuery,
 } from '../hooks';
-import { rangeFor, shiftAnchor, type AnalyticsViewPeriod } from '../periods';
+import { usePreferencesQuery } from '@/features/users';
+import { rangeFor, shiftAnchor, todayIn, type AnalyticsViewPeriod } from '../periods';
 import { PeriodSwitcher } from './period-switcher';
 import { SummaryCards } from './summary-cards';
 import { TrendChart } from './trend-chart';
@@ -25,10 +25,19 @@ import { InsightList } from './insight-list';
 
 export function AnalyticsView() {
   const t = useTranslations('analytics');
+  const preferences = usePreferencesQuery();
+  const timezone = preferences.data?.timezone ?? 'UTC';
+  const weekStartsOn = preferences.data?.weekStartsOn ?? 'MONDAY';
   const [view, setView] = useState<AnalyticsViewPeriod>('DAY');
-  const [anchor, setAnchor] = useState(() => new Date());
-  const range = useMemo(() => rangeFor(view, anchor), [view, anchor]);
-  const date = format(anchor, 'yyyy-MM-dd');
+  const [anchor, setAnchor] = useState(() => todayIn(timezone));
+  const navigated = useRef(false);
+  const range = useMemo(() => rangeFor(view, anchor, weekStartsOn), [view, anchor, weekStartsOn]);
+  const date = anchor;
+
+  // Re-anchor on "today" once the profile arrives, unless the user navigated.
+  useEffect(() => {
+    if (preferences.data && !navigated.current) setAnchor(todayIn(preferences.data.timezone));
+  }, [preferences.data]);
 
   const overview = useAnalyticsOverviewQuery(range.goalPeriod, date);
   const trends = useAnalyticsTrendsQuery(range.from, range.to, range.granularity);
@@ -64,10 +73,23 @@ export function AnalyticsView() {
         anchor={anchor}
         periodLabel={t(`period.range.${view}`)}
         onView={setView}
-        onShift={(direction) => setAnchor((current) => shiftAnchor(view, current, direction))}
+        onShift={(direction) => {
+          navigated.current = true;
+          setAnchor((current) => shiftAnchor(view, current, direction));
+        }}
       />
 
-      {loading ? <p className="text-sm text-slate-600">{t('loading')}</p> : null}
+      {loading ? (
+        <div role="status" aria-label={t('loading')} className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="h-20 animate-pulse rounded-lg bg-slate-100" />
+            ))}
+          </div>
+          <div className="h-56 animate-pulse rounded-lg bg-slate-100" />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
+      ) : null}
       {failed ? (
         <div className="flex flex-col items-start gap-2">
           <p role="alert" className="text-sm text-red-700">

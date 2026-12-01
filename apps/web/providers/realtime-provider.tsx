@@ -58,6 +58,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const onSessionUpdated = () => {
         void queries.invalidateQueries({ queryKey: focusSessionKeys.all });
         void queries.invalidateQueries({ queryKey: ['tasks'] });
+        // FR-ANL-02: a late distraction flush recomputes daily/hourly stats and
+        // emits `session:updated` (not `session:ended`), so analytics must refresh.
+        void queries.invalidateQueries({ queryKey: analyticsKeys.all });
       };
       const onSessionEnded = () => {
         void queries.invalidateQueries({ queryKey: focusSessionKeys.all });

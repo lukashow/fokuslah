@@ -50,12 +50,12 @@ describe('focus session timer', () => {
     expect(readout.remainingSeconds).toBe(1400);
   });
 
-  it('keeps counting while auto-paused (BR-PRD-02)', () => {
+  it('freezes the countdown while auto-paused (V3 §3.1)', () => {
     const readout = readTimer(
       { ...base, runState: 'AUTO_PAUSED' },
       Date.parse('2026-12-01T10:20:00.000Z'),
     );
-    expect(readout.elapsedSeconds).toBeGreaterThan(100);
+    expect(readout.elapsedSeconds).toBe(100);
   });
 
   it('never reports negative remaining time after the phase is due', () => {

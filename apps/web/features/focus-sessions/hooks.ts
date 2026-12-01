@@ -181,6 +181,29 @@ export function useExtendFocusSessionMutation() {
   });
 }
 
+export function useAdvanceFocusSessionMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      expectedPhase,
+      expectedCycle,
+      connectionId,
+    }: SessionCommandVars & { expectedPhase: string; expectedCycle: number }) => {
+      const { data, error } = await api.POST('/focus-sessions/{id}/advance', {
+        params: { path: { id } },
+        body: {
+          expectedPhase: expectedPhase as 'FOCUS' | 'SHORT_BREAK' | 'LONG_BREAK',
+          expectedCycle,
+          ...(connectionId ? { connectionId } : {}),
+        },
+      });
+      return unwrap(data, error) as unknown as FocusSessionState;
+    },
+    onSuccess: (state) => publishState(queries, state),
+  });
+}
+
 export function useSkipBreakMutation() {
   const queries = useQueryClient();
   return useMutation({

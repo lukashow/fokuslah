@@ -17,9 +17,7 @@ import {
 } from './hooks';
 
 interface NextPrompt {
-  doneId: string;
   doneTitle: string;
-  selection: string[];
   next: { id: string; title: string } | null;
 }
 
@@ -57,28 +55,33 @@ export function SessionTaskPanel({
   const markDone = (task: PanelTask) => {
     complete.mutate(task.id, {
       onSuccess: () => {
+        // BR-SES-18/BR-SES-21: a DONE task can no longer stay selected, so drop it
+        // from the selection before prompting for the next task.
         const remaining = selected.filter((item) => item.id !== task.id && item.status !== 'DONE');
         const next = remaining[0] ?? null;
-        setPrompt({
-          doneId: task.id,
-          doneTitle: task.title,
-          selection: ids,
-          next: next ? { id: next.id, title: next.title } : null,
-        });
+        setTasks.mutate(
+          {
+            id: sessionId,
+            taskIds: remaining.map((item) => item.id),
+            currentTaskId: next?.id ?? null,
+            connectionId,
+          },
+          {
+            onSuccess: () =>
+              setPrompt({
+                doneTitle: task.title,
+                next: next ? { id: next.id, title: next.title } : null,
+              }),
+          },
+        );
       },
     });
   };
 
   const useNext = () => {
-    if (!prompt) return;
-    const nextSelection = prompt.selection.filter((id) => id !== prompt.doneId);
-    setTasks.mutate(
-      {
-        id: sessionId,
-        taskIds: nextSelection,
-        currentTaskId: prompt.next?.id ?? nextSelection[0] ?? null,
-        connectionId,
-      },
+    if (!prompt?.next) return;
+    setCurrent.mutate(
+      { id: sessionId, taskId: prompt.next.id, connectionId },
       { onSuccess: () => setPrompt(null) },
     );
   };

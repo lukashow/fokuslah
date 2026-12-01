@@ -13,6 +13,8 @@ interface GoalRingProps {
 export function GoalRing({ label, overview }: GoalRingProps) {
   const t = useTranslations('dashboard.goals');
   const percent = overview.completionPercentCapped ?? 0;
+  // BR-GOAL-01: the active session is counted for display only.
+  const productiveSeconds = overview.productiveSeconds + (overview.live?.productiveSeconds ?? 0);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - Math.min(100, Math.max(0, percent)) / 100);
@@ -52,7 +54,7 @@ export function GoalRing({ label, overview }: GoalRingProps) {
           {overview.targetMinutes === null
             ? t('noGoalHint')
             : t('progress', {
-                productive: Math.round(overview.productiveSeconds / 60),
+                productive: Math.round(productiveSeconds / 60),
                 target: overview.targetMinutes,
               })}
         </p>

@@ -11,6 +11,7 @@ import {
   SESSION_CATEGORIES,
   SESSION_MAX_TASKS,
   SESSION_TIMER_BOUNDS,
+  TIMER_PRESET_CONFIG,
   TIMER_PRESETS,
   buildSessionDefaults,
   type TimerPreset,
@@ -18,36 +19,25 @@ import {
 import {
   DEFAULT_PREFERENCES,
   StartFocusSessionSchema,
+  createStartFocusSessionSchema,
   type StartFocusSessionInput,
-  type TimerConfig,
 } from '@fokuslah/schemas';
 import { useRouter } from '@/i18n/navigation';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
+import { rememberHostSession } from './host-recovery';
 import { sessionErrorCode, useStartFocusSessionMutation } from './hooks';
 
-const PRESET_CONFIG: Record<
-  TimerPreset,
-  Pick<
-    TimerConfig,
-    'focusMinutes' | 'shortBreakMinutes' | 'longBreakMinutes' | 'cyclesBeforeLongBreak'
-  >
-> = {
-  CLASSIC: {
-    focusMinutes: 25,
-    shortBreakMinutes: 5,
-    longBreakMinutes: 15,
-    cyclesBeforeLongBreak: 4,
-  },
-  EXTENDED: {
-    focusMinutes: 50,
-    shortBreakMinutes: 10,
-    longBreakMinutes: 30,
-    cyclesBeforeLongBreak: 2,
-  },
-};
+/** focus-sessions §11: the browser test build allows a one-minute focus phase. */
+const MIN_FOCUS_MINUTES =
+  process.env.NEXT_PUBLIC_E2E_SHORT_TIMERS === '1' ? 1 : SESSION_TIMER_BOUNDS.focusMinutes.min;
 
-type SetupValues = z.input<typeof StartFocusSessionSchema>;
+const setupSchema =
+  process.env.NEXT_PUBLIC_E2E_SHORT_TIMERS === '1'
+    ? createStartFocusSessionSchema(1)
+    : StartFocusSessionSchema;
+
+type SetupValues = z.input<typeof setupSchema>;
 
 export function FocusSetupForm() {
   const t = useTranslations('focus.setup');
@@ -61,7 +51,7 @@ export function FocusSetupForm() {
     unknown,
     StartFocusSessionInput
   >({
-    resolver: zodResolver(StartFocusSessionSchema),
+    resolver: zodResolver(setupSchema),
     defaultValues: {
       name: '',
       category: 'WORK',
@@ -136,7 +126,7 @@ export function FocusSetupForm() {
     }
     setValue('timerConfig', {
       ...timerConfig,
-      ...PRESET_CONFIG[value],
+      ...TIMER_PRESET_CONFIG[value],
       preset: value,
     });
   };
@@ -152,7 +142,11 @@ export function FocusSetupForm() {
       ...(connectionId ? { connectionId } : {}),
     };
     start.mutate(input, {
-      onSuccess: (session) => router.push(APP_ROUTES.FOCUS_SESSION(session.id)),
+      onSuccess: (session) => {
+        // FR-SES-11: this tab is the host; a reload resumes hosting from here.
+        rememberHostSession(session.id);
+        router.push(APP_ROUTES.FOCUS_SESSION(session.id));
+      },
     });
   });
 
@@ -280,7 +274,7 @@ export function FocusSetupForm() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <NumberField
               label={t('timer.focusMinutes')}
-              min={SESSION_TIMER_BOUNDS.focusMinutes.min}
+              min={MIN_FOCUS_MINUTES}
               max={SESSION_TIMER_BOUNDS.focusMinutes.max}
               registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
             />

@@ -1,12 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiError } from '@fokuslah/sdk';
-import type { CreateTaskInput, Task, TaskListQuery, UpdateTaskInput } from '@fokuslah/schemas';
+import type {
+  CreateTaskInput,
+  Task,
+  TaskDetail,
+  TaskList,
+  TaskListQuery,
+  UpdateTaskInput,
+} from '@fokuslah/schemas';
 import { useAuthStore } from '@/providers/auth-provider';
 import { api } from '@/lib/api-client';
 
+export interface TaskQueryOptions {
+  status?: TaskListQuery['status'];
+  due?: TaskListQuery['due'];
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
 export const taskKeys = {
   all: ['tasks'] as const,
-  list: (status?: string) => ['tasks', 'list', status ?? 'open'] as const,
+  list: (options: TaskQueryOptions) => ['tasks', 'list', options] as const,
+  detail: (id: string) => ['tasks', 'detail', id] as const,
 };
 
 function unwrap<T>(data: T | undefined, error: ApiError | undefined): T {
@@ -15,16 +31,40 @@ function unwrap<T>(data: T | undefined, error: ApiError | undefined): T {
   return data;
 }
 
-export function useTasksQuery(status?: TaskListQuery['status']) {
+export function useTasksQuery(options: TaskQueryOptions | TaskListQuery['status'] = {}) {
   const token = useAuthStore(({ session }) => session?.accessToken);
+  const query = typeof options === 'string' ? { status: options } : options;
   return useQuery({
     enabled: Boolean(token),
-    queryKey: taskKeys.list(status),
+    queryKey: taskKeys.list(query),
     queryFn: async () => {
       const { data, error } = await api.GET('/tasks', {
-        params: { query: { limit: 100, ...(status ? { status } : {}) } },
+        params: {
+          query: {
+            limit: query.limit ?? 20,
+            page: query.page ?? 1,
+            ...(query.status ? { status: query.status } : {}),
+            ...(query.due ? { due: query.due } : {}),
+            ...(query.search ? { search: query.search } : {}),
+          },
+        },
       });
-      return unwrap(data, error) as unknown as { items: Task[] };
+      return unwrap(data, error) as unknown as TaskList;
+    },
+  });
+}
+
+/** FR-TLS-04: linked sessions, productive total and blocks for one task. */
+export function useTaskDetailQuery(id: string | null) {
+  const token = useAuthStore(({ session }) => session?.accessToken);
+  return useQuery({
+    enabled: Boolean(token) && Boolean(id),
+    queryKey: taskKeys.detail(id ?? 'none'),
+    queryFn: async () => {
+      const { data, error } = await api.GET('/tasks/{id}', {
+        params: { path: { id: id ?? '' } },
+      });
+      return unwrap(data, error) as unknown as TaskDetail;
     },
   });
 }

@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
+import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
   sessionErrorCode,
+  useAdvanceFocusSessionMutation,
   useClaimHostMutation,
   useEndFocusSessionMutation,
   useExtendFocusSessionMutation,
@@ -31,9 +33,13 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const skipBreak = useSkipBreakMutation();
   const end = useEndFocusSessionMutation();
   const claim = useClaimHostMutation();
+  const advance = useAdvanceFocusSessionMutation();
   const [confirmingStop, setConfirmingStop] = useState(false);
+  const [abortReason, setAbortReason] = useState('');
+  const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const [offset, setOffset] = useState(0);
+  const advancedFor = useRef<string | null>(null);
 
   const session = detail.data?.session;
   const serverTime = session?.serverTime;
@@ -50,10 +56,22 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  // AC-SES-12: registering the socket after mount (including after a reload)
-  // resumes hosting without creating another session. Re-register on reconnect.
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+
+  // AC-SES-12 / FR-SES-11: only the tab that created (or claimed) the session has
+  // the recovery record. Observers must not steal hosting just by opening the page.
   useEffect(() => {
     if (!socket || !connected) return;
+    if (!isRememberedHost(sessionId)) return;
     const register = () => socket.emit('session:host', { sessionId });
     register();
     socket.on('connect', register);
@@ -61,6 +79,35 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       socket.off('connect', register);
     };
   }, [socket, connected, sessionId]);
+
+  // Retry a refused takeover (a live host is never replaced silently).
+  useEffect(() => {
+    if (!socket || !connected || !session || session.status !== 'ACTIVE') return;
+    if (session.isHost || !isRememberedHost(sessionId)) return;
+    const register = () => socket.emit('session:host', { sessionId });
+    const timer = window.setInterval(register, 5_000);
+    return () => window.clearInterval(timer);
+  }, [socket, connected, session?.isHost, session?.status, sessionId]);
+
+  // BR-SES-08/§4.4: the host advances the phase when the countdown reaches zero.
+  useEffect(() => {
+    if (!session || session.status !== 'ACTIVE' || !session.isHost) return;
+    if (session.runState === 'PAUSED') return;
+    const readout = readTimer(session, serverNowMs(offset, now));
+    if (readout.remainingSeconds > 0) return;
+    const key = `${session.id}:${session.currentPhase}:${session.currentCycle}`;
+    if (advancedFor.current === key) return;
+    advancedFor.current = key;
+    advance.mutate(
+      {
+        id: sessionId,
+        expectedPhase: session.currentPhase,
+        expectedCycle: session.currentCycle,
+        connectionId,
+      },
+      { onError: () => (advancedFor.current = null) },
+    );
+  }, [session, offset, now, sessionId, connectionId, advance]);
 
   // BR-SES-13: the host refreshes liveness while it owns the timer.
   useEffect(() => {
@@ -71,11 +118,37 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     return () => window.clearInterval(timer);
   }, [socket, connected, session?.isHost, session?.status, sessionId]);
 
+  // §8 keyboard shortcuts on the active page (ignored inside form fields).
+  useEffect(() => {
+    if (!session || session.status !== 'ACTIVE') return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+        return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        if (session.runState === 'RUNNING') pause.mutate({ id: sessionId, connectionId });
+        else resume.mutate({ id: sessionId, connectionId });
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key === 'e' && session.currentPhase === 'FOCUS') {
+        extend.mutate({ id: sessionId, minutes: 5, connectionId });
+      }
+      if (key === 's' && session.currentPhase !== 'FOCUS') {
+        skipBreak.mutate({ id: sessionId, connectionId });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [session, sessionId, connectionId, pause, resume, extend, skipBreak]);
+
   // `session:ended` navigates the host (and observers) to the summary.
   useEffect(() => {
     if (!socket) return;
     const onEnded = (payload: { sessionId: string }) => {
       if (payload.sessionId === sessionId) {
+        forgetHostSession(sessionId);
         router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
       }
     };
@@ -87,6 +160,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
 
   useEffect(() => {
     if (session && session.status !== 'ACTIVE') {
+      forgetHostSession(sessionId);
       router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
     }
   }, [session, router, sessionId]);
@@ -112,7 +186,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const inFocus = session.currentPhase === 'FOCUS';
   const inBreak = !inFocus;
   const extensions = [5, 10, 15] as const;
-  const busy = pause.isPending || resume.isPending || extend.isPending || skipBreak.isPending;
+  const busy =
+    !online || pause.isPending || resume.isPending || extend.isPending || skipBreak.isPending;
   const mutationError = [
     pause.error,
     resume.error,
@@ -145,7 +220,14 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           <p className="text-sm text-slate-600">
             {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
           </p>
+          <p className="text-xs text-slate-500">{t('shortcuts')}</p>
         </header>
+
+        {!online ? (
+          <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {t('offline')}
+          </p>
+        ) : null}
 
         <div
           role="timer"
@@ -184,7 +266,11 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             className="w-fit rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
             disabled={!connectionId || claim.isPending}
             onClick={() => {
-              if (connectionId) claim.mutate({ id: sessionId, connectionId });
+              if (!connectionId) return;
+              claim.mutate(
+                { id: sessionId, connectionId },
+                { onSuccess: () => rememberHostSession(sessionId) },
+              );
             }}
           >
             {t('claimHost')}
@@ -277,6 +363,20 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               {t('stopTitle')}
             </h2>
             <p className="text-sm text-slate-600">{t('stopBody')}</p>
+            {session.liveMetrics.plannedFocusSeconds > 0 &&
+            session.liveMetrics.focusSeconds / session.liveMetrics.plannedFocusSeconds < 0.5 ? (
+              <label className="flex flex-col gap-1 text-sm text-slate-700">
+                {t('abortReason.label')}
+                <textarea
+                  className="rounded-md border px-3 py-2 text-sm"
+                  rows={2}
+                  maxLength={500}
+                  placeholder={t('abortReason.placeholder')}
+                  value={abortReason}
+                  onChange={(event) => setAbortReason(event.target.value)}
+                />
+              </label>
+            ) : null}
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
@@ -292,9 +392,16 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 disabled={end.isPending}
                 onClick={() =>
                   end.mutate(
-                    { id: sessionId, connectionId },
                     {
-                      onSuccess: () => router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId)),
+                      id: sessionId,
+                      connectionId,
+                      ...(abortReason.trim() ? { abortReasonText: abortReason.trim() } : {}),
+                    },
+                    {
+                      onSuccess: () => {
+                        forgetHostSession(sessionId);
+                        router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
+                      },
                     },
                   )
                 }

@@ -6,13 +6,12 @@ import type { AnalyticsHours } from '@fokuslah/schemas';
 /** FR-ANL-05 24-bucket heatmap with a visually hidden table fallback. */
 export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
   const t = useTranslations('analytics.hours');
-  const max = Math.max(1, ...hours.buckets.map((bucket) => bucket.focusSeconds));
-  const level = (seconds: number) => {
-    if (seconds <= 0) return 'bg-slate-100';
-    const ratio = seconds / max;
-    if (ratio < 0.25) return 'bg-emerald-100';
-    if (ratio < 0.5) return 'bg-emerald-200';
-    if (ratio < 0.75) return 'bg-emerald-400';
+  // FR-ANL-05: the heatmap reflects monitored productivity, not raw focus time.
+  const level = (percent: number | null) => {
+    if (percent === null) return 'bg-slate-100';
+    if (percent < 50) return 'bg-amber-200';
+    if (percent < 75) return 'bg-emerald-200';
+    if (percent < 90) return 'bg-emerald-400';
     return 'bg-emerald-600';
   };
 
@@ -23,10 +22,11 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
         {hours.buckets.map((bucket) => (
           <div
             key={bucket.hour}
-            className={`flex h-12 flex-col items-center justify-center rounded text-[10px] ${level(bucket.focusSeconds)}`}
+            className={`flex h-12 flex-col items-center justify-center rounded text-[10px] ${level(bucket.productivityPercent)}`}
             title={t('tooltip', {
               hour: bucket.hour,
               minutes: Math.round(bucket.focusSeconds / 60),
+              percent: bucket.productivityPercent ?? t('none'),
             })}
           >
             <span className="font-medium">{String(bucket.hour).padStart(2, '0')}</span>
@@ -51,6 +51,7 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
             <th scope="col">{t('hour')}</th>
             <th scope="col">{t('focus')}</th>
             <th scope="col">{t('productive')}</th>
+            <th scope="col">{t('productivity')}</th>
           </tr>
         </thead>
         <tbody>
@@ -59,6 +60,7 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
               <td>{bucket.hour}</td>
               <td>{Math.round(bucket.focusSeconds / 60)}</td>
               <td>{Math.round(bucket.productiveSeconds / 60)}</td>
+              <td>{bucket.productivityPercent ?? '—'}</td>
             </tr>
           ))}
         </tbody>
