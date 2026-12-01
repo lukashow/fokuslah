@@ -89,6 +89,12 @@ Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 
 Before v1, CI builds both extension packages and runs Chromium blocking and joint SCREEN lifecycle tests. Require Firefox install/permission/revoke/reconnect QA and store readiness before human release. Gate shared operations by platform: browser enabled + Android disabled must not allow Android device registration, FCM, rules or lockdown. Disabled surfaces stay hidden and protected operations return `404 FEATURE_DISABLED`. No flag is enabled by a documentation change.
 
+### P2 Android release gate
+
+Keep the existing Android gate (`FEATURE_ENFORCEMENT`) separate from P1 browser enforcement. The Android gate covers profile APIs/web settings, policy delivery and Android-only signal handlers; a browser-only release grants none of them. M8 adds no server job, mandatory environment variable or third-party origin.
+
+Before the human v2.0.0 release, attach the [M8 test evidence](../standards/testing.md#phase-2-android-companion-evidence), including physical stock/OEM results. Publish a tested maximum notification-redelivery lag and its support envelope, or hold that slice. Document separate PRV-05 clearance for usage and pickup or keep the respective slice unavailable; require a separate approved technical decision for the widget renderer and pickup design before shipping them. Verify store disclosures in en/ms/zh-CN, accessibility, zero-surface operation, account change and no P1 regression. A CR, ADR proposal or emulator run never enables a flag, tags a release or publishes the app.
+
 ## 6. Operations
 
 - Backups: nightly cron on the VPS: `pg_dump` (custom format) + tar of `fokuslah_data` volume → encrypted off-site copy; keep 14 daily, 8 weekly. Restore procedure documented and tested quarterly.
