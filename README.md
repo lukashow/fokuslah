@@ -24,7 +24,7 @@ You need **Node 22** (a current 22.x patch), **pnpm 11.22.0** (pinned in [packag
    node --env-file=.env --run dev -- --filter=@fokuslah/api --filter=@fokuslah/web
    ```
 
-Open [the landing page](http://localhost:3000/en), [API readiness](http://localhost:4000/api/v1/health/ready) or [Mailpit](http://localhost:8025). PostgreSQL (5432), Redis (6379), Mailpit SMTP (1025) and the Mailpit UI (8025) are bound to loopback. If you change ports, also update the corresponding URLs. Stop the apps with Ctrl+C and use `docker compose stop` to keep your data.
+Open [the landing page](http://localhost:3000/en), [API readiness](http://localhost:4000/api/v1/health/ready) or [Mailpit](http://localhost:8025). PostgreSQL (5432), Redis (6379), the disposable test Redis (6380), Mailpit SMTP (1025) and the Mailpit UI (8025) are bound to loopback. If you change ports, also update the corresponding URLs. Stop the apps with Ctrl+C and use `docker compose stop` to keep your data.
 
 **Existing PostgreSQL volume?** Keep its existing credentials; changing `.env` does not change an initialized role's password. A fresh volume creates `fokuslah_test` automatically. For an older volume, run the idempotent initializer once (substitute your configured `POSTGRES_USER` if different):
 
@@ -42,7 +42,7 @@ docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-ent
 | Migrate isolated test DB; run API integration tests      | `node --env-file=.env --run db:migrate:test`, then `node --env-file=.env --run test:e2e:api`                        |
 | Web end-to-end and first-party request checks            | Install Chromium once with `pnpm --filter @fokuslah/web exec playwright install chromium`, then `pnpm test:e2e:web` |
 
-The API test harness writes **only** to `fokuslah_test` and clears Redis DB **15**. Never point either at application data. GitHub Actions also runs the database integration suite. A green pull request is the M0-08 acceptance criterion; a local pass does not replace it. Browser extension packaging is due at the joint M4/M7 gate and Android jobs at M8. Nothing here publishes or deploys a release.
+Automated suites write **only** to `fokuslah_test` and the disposable `redis-test` container (DB **15**); both harnesses clear that database before running. Never point either at application data. GitHub Actions also runs the database integration suite. A green pull request is the M0-08 acceptance criterion; a local pass does not replace it. Browser extension packaging is due at the joint M4/M7 gate and Android jobs at M8. Nothing here publishes or deploys a release.
 
 ## Find your way around
 

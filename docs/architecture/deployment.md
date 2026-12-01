@@ -14,12 +14,13 @@ No staging environment in Phases 1–5 (can be added by duplicating the producti
 
 ## 2. Local Infrastructure (`docker-compose.yml` at repo root)
 
-| Service        | Image                    | Ports                      | Notes                                                       |
-| -------------- | ------------------------ | -------------------------- | ----------------------------------------------------------- |
-| `postgres`     | `postgres:16-alpine`     | 5432                       | volume `postgres_data`; init script creates `fokuslah_test` |
-| `redis`        | `redis:7-alpine`         | 6379                       | volume `redis_data`                                         |
-| `mailpit`      | `axllent/mailpit`        | 1025 (SMTP), 8025 (UI/API) | catches all dev/test email                                  |
-| `livekit` (P4) | `livekit/livekit-server` | 7880, 7881, 7882/udp       | `--dev` mode with dev keys                                  |
+| Service        | Image                    | Ports                      | Notes                                                         |
+| -------------- | ------------------------ | -------------------------- | ------------------------------------------------------------- |
+| `postgres`     | `postgres:16-alpine`     | 5432                       | volume `postgres_data`; init script creates `fokuslah_test`   |
+| `redis`        | `redis:7-alpine`         | 6379                       | volume `redis_data`; application runtime                      |
+| `redis-test`   | `redis:7-alpine`         | 6380 (`REDIS_TEST_PORT`)   | disposable: no volume, persistence off; automated suites only |
+| `mailpit`      | `axllent/mailpit`        | 1025 (SMTP), 8025 (UI/API) | catches all dev/test email                                    |
+| `livekit` (P4) | `livekit/livekit-server` | 7880, 7881, 7882/udp       | `--dev` mode with dev keys                                    |
 
 Remove the obsolete top-level `version:` key. Apps run on the host: web `:3000`, api `:4000`.
 
@@ -72,7 +73,7 @@ Dockerfiles: `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage using 
 | `NEXT_PUBLIC_*`, `API_INTERNAL_URL`                                                               | web              | see frontend.md §13                                                                                                                         |
 | `WXT_API_URL`, `WXT_REALTIME_URL`, `WXT_WEB_APP_URL`                                              | extension        | dev URLs                                                                                                                                    |
 
-The local Compose inputs are `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `REDIS_PORT`, `MAILPIT_SMTP_PORT` and `MAILPIT_HTTP_PORT`. Supply the database password privately. Use separate test targets: `DATABASE_URL_TEST` selects `fokuslah_test`, `REDIS_URL_TEST` selects database 15, and `MAILPIT_URL_TEST` points to the local Mailpit HTTP API. The optional `PLAYWRIGHT_BASE_URL` selects a dedicated loopback web test port.
+The local Compose inputs are `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `REDIS_PORT`, `REDIS_TEST_PORT`, `MAILPIT_SMTP_PORT` and `MAILPIT_HTTP_PORT`. Supply the database password privately. Use separate test targets: `DATABASE_URL_TEST` selects `fokuslah_test`, `REDIS_URL_TEST` points at the disposable `redis-test` container (port 6380) and selects database 15, and `MAILPIT_URL_TEST` points to the local Mailpit HTTP API. Both test harnesses flush database 15 before running; never point the test URL at the application Redis. The optional `PLAYWRIGHT_BASE_URL` selects a dedicated loopback web test port.
 
 The example lists tool/test-only switches separately (`OPENAPI_GENERATE`, `E2E_SHORT_TIMERS`, `NEXT_PUBLIC_MONITORING_TEST_SOURCE`, `BCRYPT_COST`). Keep them unset for normal development. See [AI configuration](./ai.md) for provider-specific keys, the timeout and quotas. Leave domain credentials empty until the relevant component is used.
 

@@ -16,22 +16,22 @@
 
 ## 2. Commands
 
-| Command (repo root)                                           | What                                                                 |
-| ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm test`                                                   | All Vitest unit tests (Turborepo `test` task)                        |
-| `pnpm --filter <pkg> test`                                    | Unit tests of one package                                            |
-| `pnpm test:e2e:api`                                           | API e2e (requires `docker compose up -d` and `pnpm db:migrate:test`) |
-| `pnpm test:e2e:web`                                           | Playwright web (starts API + web via Playwright `webServer`)         |
-| `pnpm test:e2e:extension`                                     | Playwright extension                                                 |
-| `pnpm test:coverage`                                          | Unit tests with coverage report                                      |
-| `cd apps/android && ./gradlew :app:testDebugUnitTest`         | Android unit                                                         |
-| `cd apps/android && ./gradlew :app:connectedDebugAndroidTest` | Android instrumented (emulator required)                             |
+| Command (repo root)                                           | What                                                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm test`                                                   | All Vitest unit tests (Turborepo `test` task)                                                 |
+| `pnpm --filter <pkg> test`                                    | Unit tests of one package                                                                     |
+| `pnpm test:e2e:api`                                           | API e2e (requires `docker compose up -d`, including `redis-test`, and `pnpm db:migrate:test`) |
+| `pnpm test:e2e:web`                                           | Playwright web (starts API + web via Playwright `webServer`)                                  |
+| `pnpm test:e2e:extension`                                     | Playwright extension                                                                          |
+| `pnpm test:coverage`                                          | Unit tests with coverage report                                                               |
+| `cd apps/android && ./gradlew :app:testDebugUnitTest`         | Android unit                                                                                  |
+| `cd apps/android && ./gradlew :app:connectedDebugAndroidTest` | Android instrumented (emulator required)                                                      |
 
 ## 3. Vitest Configuration
 
 - Shared presets in `packages/config/vitest`: `node` (packages, api), `jsdom` (web components), plus `api` preset adding `unplugin-swc` (required for NestJS decorator metadata).
 - API unit and e2e are separate Vitest projects (`vitest.config.ts` / `vitest.e2e.config.ts`); e2e runs files sequentially (`fileParallelism: false`) against the shared test DB.
-- Global setup for e2e: migrate `fokuslah_test`, flush Redis DB 15 (`REDIS_URL_TEST`), create temp storage dir.
+- Global setup for e2e: API migrates `fokuslah_test`, flushes Redis DB 15 on the disposable `redis-test` container (`REDIS_URL_TEST`), and creates a temp storage dir. Web Playwright runs `tests/e2e/global-setup.ts`, which validates `REDIS_URL_TEST` and flushes the same database so rate-limit and socket state never leak between runs.
 
 ## 4. Determinism
 
