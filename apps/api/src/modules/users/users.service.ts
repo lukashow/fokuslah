@@ -1,8 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { compare, hash } from 'bcrypt';
 import { z } from 'zod';
 import {
-  AUTH_BCRYPT_COST,
   CONSENT_VERSION,
   GOAL_PERIODS,
   USER_CATEGORIES,
@@ -24,7 +22,7 @@ import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
-import { AuthRepository } from '../auth/auth.repository';
+import { AuthService } from '../auth/auth.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { UsersRepository, type PreferencesRow, type UserRow } from './users.repository';
 import { localDateIn, mergePreferences, nextStepOf } from './users.rules';
@@ -41,7 +39,7 @@ export class UsersService {
 
   constructor(
     private readonly repository: UsersRepository,
-    private readonly authRepository: AuthRepository,
+    private readonly auth: AuthService,
     private readonly notifications: NotificationsService,
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
@@ -108,11 +106,13 @@ export class UsersService {
         const data = OnboardingCategoryData.safeParse(input.data);
         if (!data.success) throw new AppException('VALIDATION_FAILED');
         await this.repository.updateProfile(userId, { userCategory: data.data.category });
+        this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
         break;
       }
       case 'GOALS': {
         const data = OnboardingGoalsData.safeParse(input.data);
         if (!data.success) throw new AppException('VALIDATION_FAILED');
+        // replaceGoals emits the goals change itself.
         await this.replaceGoals(userId, data.data.goals);
         break;
       }
@@ -123,44 +123,32 @@ export class UsersService {
         break;
       case 'FIRST_SESSION':
         await this.repository.completeOnboarding(userId, now);
+        this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
         break;
     }
-    this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
     return this.me(userId);
   }
 
   async setConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.setConsent(userId, type, this.clock.now(), CONSENT_VERSION);
+    this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
   }
 
   async clearConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.clearConsent(userId, type);
+    this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
   }
 
-  /** FR-USR-09: verify the current password, rotate, revoke other sessions, notify. */
+  /** FR-USR-09: credential handling lives in the auth module. */
   async changePassword(
     userId: string,
     currentSessionId: string,
     currentPassword: string,
     newPassword: string,
   ): Promise<void> {
-    const user = await this.authRepository.findUserById(userId);
-    const valid = user && (await compare(currentPassword, user.passwordHash).catch(() => false));
-    if (!user || !valid) throw new AppException('AUTH_INVALID_CREDENTIALS');
-    const now = this.clock.now();
-    const passwordHash = await hash(newPassword, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
-    await this.authRepository.updateUserPassword(userId, passwordHash, now);
-    await this.authRepository.revokeOtherUserSessions(userId, currentSessionId, 'PASSWORD_CHANGED');
-    await this.authRepository.insertAudit({
-      userId,
-      actorRole: 'USER',
-      action: 'AUTH_PASSWORD_CHANGED',
-      entity: 'USER',
-      entityId: userId,
-    });
-    await this.notifications.notify({ userId, type: 'PASSWORD_CHANGED' });
+    await this.auth.changePassword(userId, currentSessionId, currentPassword, newPassword);
   }
 
   private async evaluateAchievements(
@@ -235,7 +223,8 @@ export class UsersService {
     return {
       locale: preferences.locale,
       timezone: preferences.timezone,
-      weekStartsOn: preferences.weekStartsOn,
+      // domain-model §2.2: only MONDAY or SUNDAY is a valid week start.
+      weekStartsOn: preferences.weekStartsOn === 'SUNDAY' ? 'SUNDAY' : 'MONDAY',
       theme: preferences.theme,
       notificationSettings: preferences.notificationSettings,
       focusDefaults: preferences.focusDefaults,
