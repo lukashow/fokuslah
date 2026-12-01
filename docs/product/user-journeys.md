@@ -77,11 +77,11 @@ Explain the purpose of each permission before requesting access.
 
 Allow users to continue with optional monitoring features disabled.
 
-### 2.5 Mobile Device Pairing
+### 2.5 Android App Setup
 
-- Offer optional mobile device pairing (Android app, Phase 2).
-- Allow users to skip pairing and continue onboarding.
-- If pairing is selected, proceed to Step 2A.
+- Offer the optional Android app for hand detection and app blocking.
+- Allow users to skip it and continue onboarding.
+- If the user installs it, proceed to Step 2A.
 
 ### 2.6 First Focus Session
 
@@ -95,23 +95,20 @@ After completing onboarding:
 
 ---
 
-## Step 2A — Mobile Device Pairing (Phase 2)
+## Step 2A — Android App Setup
 
-**Objective:** Connect the user's Android device to the primary desktop or laptop session for mobile distraction enforcement.
+**Objective:** Connect the user's Android phone to their account so it can serve as the hand-detection camera and enforce mobile distraction rules.
 
-### 2A.1 Desktop Pairing Initialization
+### 2A.1 Sign In on the Phone
 
-- Generate a unique pairing QR code.
-- Display the QR code on the desktop browser.
-- Set the QR code expiration time to 2 minutes.
-- Allow the user to regenerate an expired QR code.
+- The user installs the Android app and signs in with their account.
+- After sign-in the app registers itself as one of the user's devices; no QR code is needed.
+- The desktop shows the phone in the device list.
 
-### 2A.2 Mobile Authentication
+### 2A.2 Hand Detection Readiness
 
-- Prompt the user to scan the displayed QR code using the mobile application.
-- Validate the pairing request.
-- Prompt the user to log in or authenticate on their mobile device.
-- Request authorization to link the mobile device to the user's account.
+- Explain that the phone can be used as the camera for hand detection and that camera frames never leave the phone.
+- Request camera permission when the user first accepts "Use this phone as hand detection" (Step 3.4).
 
 ### 2A.3 Mobile Permissions
 
@@ -131,14 +128,14 @@ Allow users to configure applications that remain accessible under two separate 
 
 System-critical applications must always remain accessible.
 
-### 2A.5 Pairing Completion
+### 2A.5 Setup Completion
 
-- Confirm successful device pairing.
+- Confirm successful device setup.
 - Synchronize relevant user settings.
 - Display the connected device status on the desktop.
 - Allow users to remove or reconnect their mobile device later.
 
-**Expected Outcome:** Mobile device is successfully linked and ready for productivity enforcement.
+**Expected Outcome:** The Android phone is linked to the account and ready for hand detection and productivity enforcement.
 
 ---
 
@@ -161,7 +158,7 @@ Before every monitored session:
 
 - Check whether the user's current calibration profile is available.
 - For face and eye monitoring, determine whether the camera has changed since the profile was recorded; if it has, initiate a calibration benchmark.
-- For hand monitoring, use the existing profile directly; the first seconds of monitored work check that the camera can see the hands.
+- For hand monitoring (Android phone camera), use the chosen phone profile directly; the first seconds of monitored work check that the phone can see the hands.
 
 ### 3.2 Calibration Benchmark
 
@@ -176,7 +173,7 @@ Allow users to select which monitoring components will be enabled for the sessio
 
 - Face detection.
 - Eye attention detection.
-- Hand activity detection.
+- Hand activity detection (requires the Android app; see Step 2A).
 - Screen content monitoring.
 - Mobile device presence monitoring.
 
@@ -210,16 +207,22 @@ Only perform calibration for selected monitoring components.
 
 #### C. Hand Calibration
 
-**Objective:** Identify common working and non-working hand states.
+**Objective:** Identify common working and non-working hand states. Hands are watched by the Android phone, never by the webcam.
 
-Ask the user to:
+To connect the phone:
+
+- The user chooses "Use phone camera" on the web.
+- Each of the user's signed-in Android phones shows "Use this phone as hand detection"; the first phone that accepts becomes the camera, and the prompt disappears on the others.
+- If no phone accepts in time, the web offers to ask again or to continue without hand detection.
+
+On the phone, ask the user to:
 
 - Hold their hands completely still.
 - Then work normally, such as typing or writing.
 
 Record the still and working motion levels. Holding a phone needs no calibration step; it is detected directly.
 
-When the phone camera watches the hands instead of the webcam:
+Calibration choices on the web:
 
 - Offer the saved phone calibration profiles (the default is preselected), recalibration of one of them, or calibration on the phone now.
 - A new phone calibration can be used for this session without saving; afterwards, offer to save it under a name for reuse.
@@ -228,7 +231,7 @@ When the phone camera watches the hands instead of the webcam:
 
 **Objective:** Verify mobile device presence and connectivity.
 
-- Check whether the paired mobile device is connected.
+- Check whether the signed-in Android phone is connected.
 - Allow users to toggle mobile presence detection.
 - Verify that the device can communicate with the desktop session.
 
@@ -445,7 +448,7 @@ A successful end-to-end journey should satisfy the following conditions:
 
 1. User can register, authenticate, and complete onboarding.
 2. User can configure productivity goals and device permissions.
-3. User can optionally pair an Android device.
+3. User can optionally set up the Android app for hand detection and app blocking.
 4. User can configure and complete monitoring calibration.
 5. User can start, pause, resume, and stop focus sessions.
 6. System can detect and record configured attention violations.
