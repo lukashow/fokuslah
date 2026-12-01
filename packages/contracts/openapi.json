@@ -4929,8 +4929,6 @@
             "type": "string"
           },
           "image": {
-            "contentEncoding": "binary",
-            "contentMediaType": "image/jpeg",
             "format": "binary",
             "maxLength": 409600,
             "type": "string"
@@ -10118,6 +10116,11 @@
         "requestBody": {
           "content": {
             "multipart/form-data": {
+              "encoding": {
+                "image": {
+                  "contentType": "image/jpeg"
+                }
+              },
               "schema": {
                 "$ref": "#/components/schemas/ScreenMultipartDto"
               }
