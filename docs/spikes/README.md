@@ -11,6 +11,6 @@ Rules:
 
 ## Index
 
-| Spike | Question   | Outcome | Date |
-| ----- | ---------- | ------- | ---- |
-| —     | (none yet) | —       | —    |
+| Spike                                            | Question                                   | Outcome                                                                                      | Date       |
+| ------------------------------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------- | ---------- |
+| [SPIKE-0001](./SPIKE-0001-self-hosted-siglip.md) | Self-hosted Transformers.js SigLIP worker? | Cold, warm and missing-asset cases passed on Chromium and Firefox. Runtime approval pending. | 2026-12-01 |
