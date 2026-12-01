@@ -11,9 +11,9 @@ export interface SessionTimelineEvent {
   at: number;
   /** Current task after this event (STARTED / TASKS_CHANGED / CURRENT_TASK_CHANGED). */
   taskId?: string | null;
-  /** PHASE_STARTED only. */
+  /** PHASE_STARTED / PHASE_EXTENDED only. */
   phase?: SessionPhase;
-  /** Planned length of the phase that starts with this event, in seconds. */
+  /** Length planned by this event: a phase's length, or an extension's minutes. */
   plannedSeconds?: number;
 }
 
@@ -111,6 +111,7 @@ export function computeSessionIntervals(
   events: readonly SessionTimelineEvent[],
   distractions: readonly SessionDistraction[],
   now: number,
+  plannedFocusSecondsBase = 0,
 ): SessionIntervals {
   const ordered = [...events].sort((a, b) => a.at - b.at);
   const endedAt = ordered.find((event) => event.type === 'ENDED')?.at;
@@ -122,7 +123,8 @@ export function computeSessionIntervals(
   let breakOpenAt: number | null = null;
   let pausedOpenAt: number | null = null;
   let currentTask: string | null = null;
-  let plannedFocusSeconds = 0;
+  let startedFocusSeconds = 0;
+  let extensionSeconds = 0;
   const focus: SessionInterval[] = [];
   const breaks: SessionInterval[] = [];
   const pauses: SessionInterval[] = [];
@@ -153,18 +155,22 @@ export function computeSessionIntervals(
         currentTask = event.taskId ?? null;
         phase = 'FOCUS';
         runState = 'RUNNING';
-        plannedFocusSeconds += event.plannedSeconds ?? 0;
+        startedFocusSeconds += event.plannedSeconds ?? 0;
         focusOpenAt ??= at;
         break;
       case 'PHASE_STARTED':
         closeFocus(at);
         closeBreak(at);
         phase = event.phase ?? 'FOCUS';
-        if (phase === 'FOCUS') plannedFocusSeconds += event.plannedSeconds ?? 0;
+        if (phase === 'FOCUS') startedFocusSeconds += event.plannedSeconds ?? 0;
         if (runState === 'RUNNING') {
           if (phase === 'FOCUS') focusOpenAt = at;
           else breakOpenAt = at;
         }
+        break;
+      case 'PHASE_EXTENDED':
+        // BR-PRD-07: extensions of started focus phases add to the plan.
+        if (phase === 'FOCUS') extensionSeconds += event.plannedSeconds ?? 0;
         break;
       case 'PAUSED':
         closeFocus(at);
@@ -212,7 +218,9 @@ export function computeSessionIntervals(
 
   return {
     end,
-    plannedFocusSeconds,
+    // BR-PRD-07: planned lengths of the started phases, the not-yet-started
+    // remaining cycles (`plannedFocusSecondsBase`) and every focus extension.
+    plannedFocusSeconds: Math.max(startedFocusSeconds, plannedFocusSecondsBase) + extensionSeconds,
     focus,
     breaks,
     pauses,
@@ -228,8 +236,9 @@ export function computeSessionMetrics(
   events: readonly SessionTimelineEvent[],
   distractions: readonly SessionDistraction[],
   now: number,
+  plannedFocusSecondsBase = 0,
 ): SessionMetrics {
-  const intervals = computeSessionIntervals(events, distractions, now);
+  const intervals = computeSessionIntervals(events, distractions, now, plannedFocusSecondsBase);
   const { end, focus, violations } = intervals;
 
   const focusSeconds = total(focus);

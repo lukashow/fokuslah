@@ -18,3 +18,7 @@ export const ANALYTICS_INSIGHT_CODES = [
   'ESTIMATES_TOO_LOW',
 ] as const;
 export type AnalyticsInsightCode = (typeof ANALYTICS_INSIGHT_CODES)[number];
+
+/** Insight severities rendered by the client (features/analytics.md FR-ANL-08). */
+export const ANALYTICS_INSIGHT_SEVERITIES = ['INFO', 'SUGGESTION'] as const;
+export type AnalyticsInsightSeverity = (typeof ANALYTICS_INSIGHT_SEVERITIES)[number];

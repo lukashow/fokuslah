@@ -167,14 +167,15 @@ describe('transitionSession', () => {
     expect(ratio).toBeCloseTo(1500 / 3300);
   });
 
-  it('keeps counting auto-paused time in the remaining seconds (BR-PRD-02)', () => {
+  it('freezes the countdown while auto-paused (V3 §3.1)', () => {
     const running = transitionSession(initial(), { type: 'start' }, 0).state;
     const autoPaused = transitionSession(
       running,
       { type: 'auto-pause', violationId: 'v' },
       610_000,
     ).state;
-    expect(getPhaseRemainingSeconds(autoPaused, 700_000)).toBe(1500 - 700);
+    // Focus time keeps accruing (BR-PRD-02) but the timer stays at 890 s.
+    expect(getPhaseRemainingSeconds(autoPaused, 700_000)).toBe(1500 - 610);
   });
 
   it('does not count paused time in the remaining seconds', () => {

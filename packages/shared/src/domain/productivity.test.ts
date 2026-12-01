@@ -66,3 +66,33 @@ describe('computeSessionMetrics test vectors (BR-PRD §2.1)', () => {
     expect(metrics.interceptCount).toBe(1);
   });
 });
+
+describe('BR-PRD-07 planned focus time', () => {
+  it('includes not-yet-started remaining cycles', () => {
+    const metrics = computeSessionMetrics(
+      [
+        { type: 'STARTED', at: 0, plannedSeconds: 1500 },
+        { type: 'ENDED', at: 900 },
+      ],
+      [],
+      900,
+      4 * 1500,
+    );
+    expect(metrics.focusSeconds).toBe(900);
+    expect(metrics.plannedFocusSeconds).toBe(6000);
+  });
+
+  it('adds extensions of started focus phases', () => {
+    const metrics = computeSessionMetrics(
+      [
+        { type: 'STARTED', at: 0, plannedSeconds: 1500 },
+        { type: 'PHASE_EXTENDED', at: 600, plannedSeconds: 900 },
+        { type: 'ENDED', at: 2400 },
+      ],
+      [],
+      2400,
+      1500,
+    );
+    expect(metrics.plannedFocusSeconds).toBe(2400);
+  });
+});

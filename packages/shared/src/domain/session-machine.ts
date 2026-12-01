@@ -97,14 +97,15 @@ function phaseSeconds(config: TimerConfig, phase: SessionPhase): number {
 
 /** §3.1: remaining seconds of the current phase, identical on every client. */
 export function getPhaseRemainingSeconds(state: SessionState, now: number): number {
-  // Auto-paused time is focus time (BR-PRD-02), so only manual pauses freeze it.
-  const running = state.runState !== 'PAUSED' ? (now - state.runStateChangedAt) / 1000 : 0;
+  // §3.1/V3: only RUNNING advances the countdown. Auto-paused time still counts
+  // as focus time (BR-PRD-02) but freezes the remaining time.
+  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
   const elapsed = state.phaseElapsedSeconds + running;
   return Math.max(0, state.phasePlannedSeconds - elapsed);
 }
 
 function elapsedSeconds(state: SessionState, now: number): number {
-  const running = state.runState !== 'PAUSED' ? (now - state.runStateChangedAt) / 1000 : 0;
+  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
   return state.phaseElapsedSeconds + running;
 }
 
@@ -208,12 +209,12 @@ export function transitionSession(
       if (!active || state.currentPhase !== 'FOCUS' || state.runState !== 'RUNNING') {
         fail('SESSION_INVALID_TRANSITION');
       }
-      // Auto-pause keeps counting focus time (BR-PRD-02): no elapsed freeze.
       return {
         state: {
           ...state,
           runState: 'AUTO_PAUSED',
-          // Carry the elapsed time forward; auto-paused time still counts.
+          // Freeze the countdown at the transition (§3.1) while the focus interval
+          // keeps accruing auto-paused time (BR-PRD-02).
           phaseElapsedSeconds: elapsedSeconds(state, now),
           runStateChangedAt: now,
         },

@@ -67,6 +67,19 @@ describe('FR-ANL-05 hour highlights', () => {
       worstHour: null,
     });
   });
+
+  it('never highlights an unmonitored bucket (FR-ANL-09)', () => {
+    const hours = [
+      bucket({ hour: 9, focusSeconds: 3600, monitoredFocusSeconds: 0 }),
+      bucket({
+        hour: 10,
+        focusSeconds: 3600,
+        monitoredFocusSeconds: 1800,
+        monitoredProductiveSeconds: 1800,
+      }),
+    ];
+    expect(hourHighlights(hours)).toEqual({ bestHour: null, worstHour: null });
+  });
 });
 
 describe('FR-ANL-09 monitored share and productivity', () => {
@@ -112,7 +125,7 @@ describe('AC-ANL-05 / FR-ANL-08 insight rules', () => {
     expect(computeAnalyticsInsights(baseInput({ monitoredSessionsLast30Days: 2 }))).toEqual([]);
   });
 
-  it('orders trend before top source before suggestions and caps at five', () => {
+  it('orders trend before top source before suggestions and caps at five (§4.1)', () => {
     const insights = computeAnalyticsInsights(
       baseInput({
         comparison: { productivityDeltaPoints: -7.5 },
@@ -135,6 +148,30 @@ describe('AC-ANL-05 / FR-ANL-08 insight rules', () => {
     expect(insights.map((insight) => insight.code)).toEqual([
       'PRODUCTIVITY_TREND_DOWN',
       'TOP_DISTRACTION_SOURCE',
+      'SUGGEST_SHORTER_FOCUS',
+      'SUGGEST_PHONE_AWAY',
+      'SUGGEST_BLOCK_SITE',
+    ]);
+  });
+
+  it('places informational rules after the trend, top source and suggestions', () => {
+    const insights = computeAnalyticsInsights(
+      baseInput({
+        hours: {
+          buckets: [bucket({ hour: 9, focusSeconds: 3600 })],
+          bestHour: 9,
+          worstHour: 8,
+        },
+        distractions: {
+          topSource: null,
+          sessionsWithViolations: 3,
+          avgTimeToFirstViolationSeconds: 900,
+          topTargets: [],
+          violations: 0,
+        },
+      }),
+    );
+    expect(insights.map((insight) => insight.code)).toEqual([
       'AVG_TIME_TO_FIRST_DISTRACTION',
       'BEST_HOUR',
       'WORST_HOUR',

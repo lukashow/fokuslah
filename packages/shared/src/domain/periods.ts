@@ -65,6 +65,16 @@ export function getElapsedPeriodFraction(
   now: Date,
   timeZone: string,
 ): number {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  // Dates are timezone-free ISO strings, so lexical comparison is chronological.
+  if (bounds.endDate < today) return 1;
+  if (bounds.startDate > today) return 0;
+
   if (period === 'DAILY') {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone,
@@ -77,12 +87,6 @@ export function getElapsedPeriodFraction(
     const elapsed = hour * 60 + minute - 8 * 60; // local window 08:00–22:00
     return Math.min(1, Math.max(0, elapsed / (14 * 60)));
   }
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
   const start = Date.parse(`${bounds.startDate}T00:00:00Z`);
   const end = Date.parse(`${bounds.endDate}T00:00:00Z`);
   const current = Date.parse(`${today}T00:00:00Z`);

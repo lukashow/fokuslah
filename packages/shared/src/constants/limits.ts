@@ -73,6 +73,22 @@ export const SESSION_TIMER_BOUNDS = {
   plannedCycles: { min: 1, max: 12 },
 } as const;
 
+/** BR-SES-17 presets: CLASSIC 25/5/15 every 4; EXTENDED 50/10/30 every 2. */
+export const TIMER_PRESET_CONFIG = {
+  CLASSIC: {
+    focusMinutes: 25,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 15,
+    cyclesBeforeLongBreak: 4,
+  },
+  EXTENDED: {
+    focusMinutes: 50,
+    shortBreakMinutes: 10,
+    longBreakMinutes: 30,
+    cyclesBeforeLongBreak: 2,
+  },
+} as const;
+
 export const DEFAULT_AVAILABILITY = {
   weekdays: WEEKDAYS,
   startTime: '08:00',
@@ -134,15 +150,28 @@ export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
 
 /**
- * Analytics limits (features/analytics.md §4). Not yet listed in
- * feature-rules §13; recorded here as the single source until the rules table
- * catches up.
+ * Analytics limits and insight thresholds (features/analytics.md §4, §4.1).
  */
 export const ANALYTICS_MAX_RANGE_DAYS = 366;
 export const ANALYTICS_INSIGHTS_MAX = 5;
 export const ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS = 3;
 export const ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS = 30;
 export const ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS = 3600;
+/** §4.1: average time-to-first-distraction needs this many violation sessions. */
+export const ANALYTICS_SESSIONS_WITH_VIOLATIONS_MIN = 3;
+/** §4.1: |Δ productivity| at least this many points emits a trend insight. */
+export const ANALYTICS_TREND_MIN_DELTA_POINTS = 5;
+/** §4.1: average time to first distraction below this share of a focus phase. */
+export const ANALYTICS_SHORTER_FOCUS_MAX_RATIO = 0.5;
+export const ANALYTICS_SHORTER_FOCUS_MIN_MINUTES = 15;
+export const ANALYTICS_SHORTER_FOCUS_STEP_MINUTES = 5;
+/** §4.1: a domain must appear at least this often in the top targets. */
+export const ANALYTICS_REPEATED_TARGET_MIN_COUNT = 3;
+/** §4.1: best hour holds less than this share of total focus time. */
+export const ANALYTICS_BEST_HOUR_MAX_SHARE = 0.3;
+/** §4.1: estimates are flagged only with this many completed samples. */
+export const ANALYTICS_ESTIMATE_SAMPLE_MIN = 5;
+export const ANALYTICS_ESTIMATE_MEDIAN_RATIO_MAX = 1.3;
 
 /** Auth token lifetimes and rate limits (feature-rules §13, architecture/auth.md). */
 export const AUTH_ACCESS_TOKEN_SECONDS = 900;

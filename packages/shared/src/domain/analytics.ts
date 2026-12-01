@@ -1,9 +1,18 @@
 import {
+  ANALYTICS_BEST_HOUR_MAX_SHARE,
   ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS,
+  ANALYTICS_ESTIMATE_MEDIAN_RATIO_MAX,
+  ANALYTICS_ESTIMATE_SAMPLE_MIN,
   ANALYTICS_INSIGHTS_MAX,
   ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS,
+  ANALYTICS_REPEATED_TARGET_MIN_COUNT,
+  ANALYTICS_SESSIONS_WITH_VIOLATIONS_MIN,
+  ANALYTICS_SHORTER_FOCUS_MAX_RATIO,
+  ANALYTICS_SHORTER_FOCUS_MIN_MINUTES,
+  ANALYTICS_SHORTER_FOCUS_STEP_MINUTES,
+  ANALYTICS_TREND_MIN_DELTA_POINTS,
 } from '../constants/limits';
-import type { AnalyticsInsightCode } from '../enums';
+import type { AnalyticsInsightCode, AnalyticsInsightSeverity } from '../enums';
 
 /** One hour-of-day bucket (features/analytics.md FR-ANL-05). */
 export interface AnalyticsHourBucket {
@@ -23,7 +32,7 @@ export interface AnalyticsHourHighlights {
 export interface AnalyticsInsight {
   code: AnalyticsInsightCode;
   params: Record<string, string | number>;
-  severity: 'INFO' | 'SUGGESTION';
+  severity: AnalyticsInsightSeverity;
 }
 
 export interface AnalyticsInsightInput {
@@ -62,16 +71,20 @@ export function monitoredShare(monitoredFocusSeconds: number, focusSeconds: numb
   return Math.round((monitoredFocusSeconds / focusSeconds) * 1000) / 1000;
 }
 
-/** FR-ANL-05: best/worst among buckets with ≥ 60 min focus. */
+/**
+ * FR-ANL-05 / FR-ANL-09: best/worst among buckets with ≥ 60 min *monitored*
+ * focus, because productivity % excludes unmonitored time. Unmonitored buckets
+ * therefore never win a highlight.
+ */
 export function hourHighlights(buckets: readonly AnalyticsHourBucket[]): AnalyticsHourHighlights {
   const eligible = buckets.filter(
-    (bucket) => bucket.focusSeconds >= ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS,
+    (bucket) =>
+      bucket.focusSeconds >= ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS &&
+      bucket.monitoredFocusSeconds >= ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS,
   );
   if (eligible.length === 0) return { bestHour: null, worstHour: null };
   const rate = (bucket: AnalyticsHourBucket) =>
-    bucket.monitoredFocusSeconds <= 0
-      ? -1
-      : bucket.monitoredProductiveSeconds / bucket.monitoredFocusSeconds;
+    bucket.monitoredProductiveSeconds / bucket.monitoredFocusSeconds;
   const sorted = [...eligible].sort((a, b) => rate(b) - rate(a) || a.hour - b.hour);
   return { bestHour: sorted[0]?.hour ?? null, worstHour: sorted[sorted.length - 1]?.hour ?? null };
 }
@@ -147,8 +160,8 @@ export function median(values: readonly number[]): number | null {
 /**
  * FR-ANL-08 / §4.1: deterministic rules-based insights. Requires at least three
  * ended monitored sessions in the last 30 days, otherwise `[]`. The result is
- * capped at five and ordered trend → top source → informational → suggestions;
- * within a group the rule-table order is preserved.
+ * capped at five and ordered trend → top source → suggestions, then the
+ * informational rules; within a group the rule-table order is preserved.
  */
 export function computeAnalyticsInsights(input: AnalyticsInsightInput): AnalyticsInsight[] {
   if (input.monitoredSessionsLast30Days < ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS) return [];
@@ -159,7 +172,7 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
   const suggestions: AnalyticsInsight[] = [];
 
   const delta = input.comparison?.productivityDeltaPoints ?? null;
-  if (delta !== null && Math.abs(delta) >= 5) {
+  if (delta !== null && Math.abs(delta) >= ANALYTICS_TREND_MIN_DELTA_POINTS) {
     trend.push({
       code: delta > 0 ? 'PRODUCTIVITY_TREND_UP' : 'PRODUCTIVITY_TREND_DOWN',
       params: { deltaPoints: Math.round(Math.abs(delta) * 10) / 10 },
@@ -178,7 +191,7 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
 
   if (
     input.distractions.avgTimeToFirstViolationSeconds !== null &&
-    input.distractions.sessionsWithViolations >= 3
+    input.distractions.sessionsWithViolations >= ANALYTICS_SESSIONS_WITH_VIOLATIONS_MIN
   ) {
     informational.push({
       code: 'AVG_TIME_TO_FIRST_DISTRACTION',
@@ -206,9 +219,13 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
     avgFirst !== null &&
     input.avgFocusPhaseSeconds !== null &&
     input.avgFocusPhaseSeconds > 0 &&
-    avgFirst < input.avgFocusPhaseSeconds * 0.5
+    avgFirst < input.avgFocusPhaseSeconds * ANALYTICS_SHORTER_FOCUS_MAX_RATIO
   ) {
-    const suggestedFocusMinutes = Math.max(15, Math.floor(avgFirst / 60 / 5) * 5);
+    const suggestedFocusMinutes = Math.max(
+      ANALYTICS_SHORTER_FOCUS_MIN_MINUTES,
+      Math.floor(avgFirst / 60 / ANALYTICS_SHORTER_FOCUS_STEP_MINUTES) *
+        ANALYTICS_SHORTER_FOCUS_STEP_MINUTES,
+    );
     suggestions.push({
       code: 'SUGGEST_SHORTER_FOCUS',
       params: { suggestedFocusMinutes },
@@ -219,7 +236,7 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
     suggestions.push({ code: 'SUGGEST_PHONE_AWAY', params: {}, severity: 'SUGGESTION' });
   }
   const repeatedTarget = input.distractions.topTargets.find(
-    (target) => target.target !== null && target.count >= 3,
+    (target) => target.target !== null && target.count >= ANALYTICS_REPEATED_TARGET_MIN_COUNT,
   );
   if (repeatedTarget?.target) {
     suggestions.push({
@@ -233,7 +250,7 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
     const bestFocus = input.hours.buckets
       .filter((bucket) => bucket.hour === input.hours.bestHour)
       .reduce((sum, bucket) => sum + bucket.focusSeconds, 0);
-    if (focusTotal > 0 && bestFocus / focusTotal < 0.3) {
+    if (focusTotal > 0 && bestFocus / focusTotal < ANALYTICS_BEST_HOUR_MAX_SHARE) {
       suggestions.push({
         code: 'SUGGEST_SCHEDULE_BEST_HOUR',
         params: { hour: input.hours.bestHour },
@@ -243,8 +260,8 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
   }
   if (
     input.estimateAccuracy &&
-    input.estimateAccuracy.sampleSize >= 5 &&
-    input.estimateAccuracy.medianRatio > 1.3
+    input.estimateAccuracy.sampleSize >= ANALYTICS_ESTIMATE_SAMPLE_MIN &&
+    input.estimateAccuracy.medianRatio > ANALYTICS_ESTIMATE_MEDIAN_RATIO_MAX
   ) {
     suggestions.push({
       code: 'ESTIMATES_TOO_LOW',
@@ -253,7 +270,7 @@ export function computeAnalyticsInsights(input: AnalyticsInsightInput): Analytic
     });
   }
 
-  return [...trend, ...topSource, ...informational, ...suggestions].slice(
+  return [...trend, ...topSource, ...suggestions, ...informational].slice(
     0,
     ANALYTICS_INSIGHTS_MAX,
   );

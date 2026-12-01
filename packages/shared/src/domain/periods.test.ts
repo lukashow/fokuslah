@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPeriodBounds } from './periods';
+import { getElapsedPeriodFraction, getPeriodBounds } from './periods';
 
 describe('getPeriodBounds', () => {
   it('returns the same local date for a daily period', () => {
@@ -41,5 +41,58 @@ describe('getPeriodBounds', () => {
       startDate: '2026-10-26',
       endDate: '2026-11-01',
     });
+  });
+});
+
+describe('getElapsedPeriodFraction (BR-GOAL-03)', () => {
+  const now = new Date('2026-12-01T03:00:00.000Z'); // 11:00 Asia/Kuala_Lumpur
+
+  it('treats a past daily window as fully elapsed and a future one as not started', () => {
+    expect(
+      getElapsedPeriodFraction(
+        'DAILY',
+        { startDate: '2026-11-30', endDate: '2026-11-30' },
+        now,
+        'Asia/Kuala_Lumpur',
+      ),
+    ).toBe(1);
+    expect(
+      getElapsedPeriodFraction(
+        'DAILY',
+        { startDate: '2026-12-02', endDate: '2026-12-02' },
+        now,
+        'Asia/Kuala_Lumpur',
+      ),
+    ).toBe(0);
+  });
+
+  it('uses the local clock only for today inside the 08:00–22:00 window', () => {
+    expect(
+      getElapsedPeriodFraction(
+        'DAILY',
+        { startDate: '2026-12-01', endDate: '2026-12-01' },
+        now,
+        'Asia/Kuala_Lumpur',
+      ),
+    ).toBeCloseTo(180 / 840);
+  });
+
+  it('clamps past and future multi-day periods', () => {
+    expect(
+      getElapsedPeriodFraction(
+        'WEEKLY',
+        { startDate: '2026-11-16', endDate: '2026-11-22' },
+        now,
+        'Asia/Kuala_Lumpur',
+      ),
+    ).toBe(1);
+    expect(
+      getElapsedPeriodFraction(
+        'WEEKLY',
+        { startDate: '2026-12-07', endDate: '2026-12-13' },
+        now,
+        'Asia/Kuala_Lumpur',
+      ),
+    ).toBe(0);
   });
 });
