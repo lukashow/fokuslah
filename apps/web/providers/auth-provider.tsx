@@ -7,6 +7,11 @@ import { getAuthStore, type AuthStore } from '../stores/auth';
 
 const AuthContext = createContext<AuthStore | null>(null);
 
+function hasAuthHint(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((part) => part.trim() === 'fk_auth=1');
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [store] = useState(getAuthStore);
   const queries = useQueryClient();
@@ -19,9 +24,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queries, store],
   );
   // The access token lives in memory only; a reload restores it once from the httpOnly
-  // refresh cookie so authenticated pages do not flash an empty state.
+  // refresh cookie so authenticated pages do not flash an empty state. The readable
+  // `fk_auth` hint is the only signal that a session may exist, so anonymous pages
+  // never make an auth request (PRV-09, M0-07 landing contract).
   useEffect(() => {
-    if (store.getState().session) return;
+    if (store.getState().session || !hasAuthHint()) return;
     let active = true;
     type RefreshResult = {
       data?: { accessToken: string; accessTokenExpiresAt: string; user: { id: string } };
