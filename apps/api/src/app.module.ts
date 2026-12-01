@@ -6,6 +6,7 @@ import { RealtimeModule } from '@/infrastructure/realtime/realtime.module';
 import { RedisModule } from '@/infrastructure/redis/redis.module';
 import { HealthModule } from '@/modules/health/health.module';
 import { AuthModule } from '@/modules/auth/auth.module';
+import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthModule } from '@/modules/auth/auth.module';
     RealtimeModule,
     HealthModule,
     AuthModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

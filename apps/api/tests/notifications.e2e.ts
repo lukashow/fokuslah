@@ -1,0 +1,251 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import request from 'supertest';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
+import { Test as NestTest } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { AppModule } from '../src/app.module';
+import { Clock, FakeClock } from '../src/common/clock/clock';
+import { configureHttp } from '../src/http';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
+import { PUSH_SENDER } from '../src/modules/notifications/push-sender';
+import { MailpitClient } from './fixtures/mailpit';
+
+/**
+ * M1-02 notifications e2e: real Postgres, Redis 15 and Mailpit. Internal
+ * callers reach `notify()` through the Nest container (no HTTP trigger exists
+ * until goals and sessions land); the in-app surface is exercised over HTTP.
+ */
+describe('M1-02 notifications', () => {
+  let app: NestExpressApplication;
+  let clock: FakeClock;
+  let http: ReturnType<typeof request>;
+  let mailpit: MailpitClient;
+  let clientIp = '203.0.113.1';
+  const web = { 'x-client-type': 'WEB' };
+  const pushSend = vi.fn().mockResolvedValue(undefined);
+
+  const uniqueEmail = () => `m1-02-${randomUUID()}@example.test`;
+
+  const register = (email = uniqueEmail(), locale?: string) => {
+    clientIp = `203.0.113.${(registerIpCounter = (registerIpCounter % 200) + 1)}`;
+    return http.post('/api/v1/auth/register').set(web).send({
+      email,
+      displayName: 'M1-02 User',
+      password: 'focus1234',
+      acceptTerms: true,
+      termsVersion: '2026-11-01',
+      locale,
+    });
+  };
+  let registerIpCounter = 0;
+
+  const tokenFromMail = async (email: string): Promise<string> => {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const ids = await mailpit.messageIds(email);
+      if (ids.length > 0) {
+        const raw = await mailpit.readRaw(ids[0]!);
+        const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+        const match = decoded.match(/verify-email\?token=([A-Za-z0-9_-]+)/);
+        if (match?.[1]) return match[1];
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error(`No verification token for ${email}`);
+  };
+
+  const activeUser = async (): Promise<{ id: string; email: string; accessToken: string }> => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const token = await tokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(200);
+    return {
+      id: verified.body.user.id as string,
+      email,
+      accessToken: verified.body.accessToken as string,
+    };
+  };
+
+  const auth = (accessToken: string) => ({ Authorization: `Bearer ${accessToken}` });
+
+  beforeAll(async () => {
+    clock = new FakeClock(new Date('2026-12-01T08:00:00.000Z'));
+    const module = await NestTest.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Clock)
+      .useValue(clock)
+      .overrideProvider(PUSH_SENDER)
+      .useValue({ send: pushSend })
+      .compile();
+    app = module.createNestApplication<NestExpressApplication>({ logger: false });
+    configureHttp(app);
+    app.use((req: Request, _res: Response, next: NextFunction) => {
+      Object.defineProperty(req, 'ip', { get: () => clientIp });
+      next();
+    });
+    await app.init();
+    http = request(app.getHttpServer());
+    mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('lists an empty in-app center for a new account', async () => {
+    const user = await activeUser();
+    const response = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set('Authorization', `Bearer ${user.accessToken}`)
+      .expect(200);
+    expect(response.body).toMatchObject({
+      items: [],
+      page: { page: 1, limit: 20, total: 0, totalPages: 0 },
+    });
+    const unread = await http
+      .get('/api/v1/notifications/unread-count')
+      .set(web)
+      .set('Authorization', `Bearer ${user.accessToken}`)
+      .expect(200);
+    expect(unread.body).toEqual({ count: 0 });
+  });
+
+  it('AC-NTF-01: achieving the same goal twice creates one notification', async () => {
+    const user = await activeUser();
+    const notifications = app.get(NotificationsService);
+    const params = { period: 'DAILY', periodStart: '2026-12-01' };
+
+    const first = await notifications.notify({ userId: user.id, type: 'GOAL_ACHIEVED', params });
+    const second = await notifications.notify({ userId: user.id, type: 'GOAL_ACHIEVED', params });
+    expect(first.created).toBe(true);
+    expect(second.created).toBe(false); // NR-02: dedupeKey GOAL_ACHIEVED:DAILY:2026-12-01
+
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(listed.body.items).toHaveLength(1);
+    expect(listed.body.items[0]).toMatchObject({
+      type: 'GOAL_ACHIEVED',
+      titleKey: 'notifications.goalAchieved.title',
+      deliveredChannels: ['IN_APP', 'WEB_PUSH', 'ANDROID_PUSH'],
+    });
+    expect(listed.body.items[0].createdAt).toBe('2026-12-01T08:00:00.000Z');
+  });
+
+  it('marks one notification read and rejects an unknown id (FR-NTF-06)', async () => {
+    const user = await activeUser();
+    const notifications = app.get(NotificationsService);
+    await notifications.notify({
+      userId: user.id,
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    const id = listed.body.items[0].id as string;
+
+    await http
+      .post(`/api/v1/notifications/${id}/read`)
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(204);
+    const unread = await http
+      .get('/api/v1/notifications/unread-count')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(unread.body).toEqual({ count: 0 });
+
+    // Already read is idempotent, an unknown id is a 404.
+    await http
+      .post(`/api/v1/notifications/${id}/read`)
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(204);
+    await http
+      .post(`/api/v1/notifications/${randomUUID()}/read`)
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(404);
+
+    // Another user's id is indistinguishable from a missing one (permissions §3).
+    const stranger = await activeUser();
+    await http
+      .post(`/api/v1/notifications/${id}/read`)
+      .set(web)
+      .set(auth(stranger.accessToken))
+      .expect(404);
+
+    await notifications.notify({
+      userId: user.id,
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-02' },
+    });
+    await http
+      .post('/api/v1/notifications/read-all')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(204);
+    const after = await http
+      .get('/api/v1/notifications?unreadOnly=true')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(after.body.items).toEqual([]);
+  });
+
+  it('AC-NTF-03: the fourth normal push in four hours stays in-app only', async () => {
+    const user = await activeUser();
+    const notifications = app.get(NotificationsService);
+    pushSend.mockClear();
+
+    for (const day of ['01', '02', '03', '04']) {
+      await notifications.notify({
+        userId: user.id,
+        type: 'GOAL_ACHIEVED',
+        params: { period: 'DAILY', periodStart: `2026-12-${day}` },
+      });
+    }
+
+    // Two push channels per delivery, three deliveries; the fourth is throttled (NR-04).
+    expect(pushSend).toHaveBeenCalledTimes(6);
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(listed.body.items).toHaveLength(4);
+  });
+
+  it('AC-NTF-06: the verification email renders in the user locale', async () => {
+    const email = uniqueEmail();
+    await register(email, 'ms').expect(201);
+    await tokenFromMail(email);
+
+    const ids = await mailpit.messageIds(email);
+    const raw = await mailpit.readRaw(ids[0]!);
+    const subject = raw.match(/^Subject: (.+)$/m)?.[1] ?? '';
+    expect(subject).toContain('Sahkan emel anda');
+    expect(raw).toContain('/ms/verify-email?token=');
+  });
+
+  it('gates the notification center on a verified account (permissions §2)', async () => {
+    const email = uniqueEmail();
+    const registered = await register(email).expect(201);
+    const response = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(registered.body.accessToken as string))
+      .expect(403);
+    expect(response.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
+  });
+});
