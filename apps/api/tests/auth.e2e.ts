@@ -127,6 +127,22 @@ describe('M1-01 auth', () => {
     expect(response.body.error.code).toBe('AUTH_EMAIL_TAKEN');
   });
 
+  it('FR-AUTH-08: an unknown x-client-type header is rejected instead of cast', async () => {
+    clientIp = '192.0.2.251';
+    const response = await http
+      .post('/api/v1/auth/register')
+      .set({ 'x-client-type': 'IOS' })
+      .send({
+        email: uniqueEmail(),
+        displayName: 'E2E User',
+        password: 'focus1234',
+        acceptTerms: true,
+        termsVersion: '2026-11-01',
+      })
+      .expect(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
   it('AC-AUTH-02: login returns a fresh session; wrong password is a uniform 401', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);

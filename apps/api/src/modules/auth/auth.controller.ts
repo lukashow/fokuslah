@@ -23,6 +23,7 @@ import {
 } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { AppException } from '../../common/errors/app.exception';
+import { parseClientType } from '../../common/auth/client-type';
 import { AuthService } from './auth.service';
 import {
   ForgotPasswordRateLimit,
@@ -199,7 +200,7 @@ export class AuthController {
     userAgent?: string;
   } {
     const header = request.headers['x-client-type'];
-    const clientType = (typeof header === 'string' ? header : 'WEB') as AuthClientType;
+    const clientType = parseClientType(header);
     const ip = request.ip;
     const userAgent =
       typeof request.headers['user-agent'] === 'string' ? request.headers['user-agent'] : undefined;

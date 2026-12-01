@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { PUBLIC_ROUTE } from './public.decorator';
 import { CLIENT_TYPES, type CurrentUser } from './current-user.decorator';
+import { parseClientType } from './client-type';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { AppException } from '../errors/app.exception';
 
@@ -29,7 +30,7 @@ export class JwtAuthGuard implements CanActivate {
       context.getClass(),
     ]);
     const clientTypeHeader = request.headers['x-client-type'];
-    const clientType = typeof clientTypeHeader === 'string' ? clientTypeHeader : 'WEB';
+    const clientType = parseClientType(clientTypeHeader);
     if (allowed && !allowed.includes(clientType)) {
       throw new AppException('FORBIDDEN');
     }
