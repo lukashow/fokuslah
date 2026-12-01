@@ -1,0 +1,115 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
+const password = 'focus1234';
+
+interface MailpitMessage {
+  ID: string;
+  To: Array<{ Address: string }>;
+  Text: string;
+}
+
+async function waitForVerificationLink(email: string): Promise<string> {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const list = await fetch(`${mailpit}/api/v1/messages?limit=50`);
+    if (!list.ok) throw new Error(`Mailpit unreachable: ${list.status}`);
+    const { messages } = (await list.json()) as {
+      messages: Array<{ ID: string; To: Array<{ Address: string }> }>;
+    };
+    for (const message of messages) {
+      if (!message.To.some((to) => to.Address === email)) continue;
+      const detail = await fetch(`${mailpit}/api/v1/message/${message.ID}`);
+      if (!detail.ok) continue;
+      const full = (await detail.json()) as MailpitMessage;
+      const body = (full.Text ?? '').replace(/=\n/g, '').replace(/=3D/g, '=');
+      const link = body.match(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/);
+      if (link) return link[0];
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`No verification mail for ${email} within 30 s.`);
+}
+
+function uniqueEmail(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
+}
+
+/** Registers through the UI, verifies through the mailed link, and lands in onboarding. */
+async function registerAndVerify(page: Page): Promise<string> {
+  const email = uniqueEmail('m1-03-web');
+  await page.goto('/en/register');
+  await page.getByLabel(/Email/i).fill(email);
+  await page.getByLabel(/display name/i).fill('M1-03 Web');
+  await page.getByLabel(/password/i).fill(password);
+  await page.getByLabel(/terms/i).check();
+  await page.getByRole('button', { name: /create account/i }).click();
+  await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible();
+
+  const link = await waitForVerificationLink(email);
+  const token = new URL(link).searchParams.get('token');
+  await page.goto(`/en/verify-email?token=${token}`);
+  // The panel consumes the token and opens a fresh session at onboarding.
+  await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
+  return email;
+}
+
+async function login(page: Page, email: string, locale = 'en'): Promise<void> {
+  await page.goto(`/${locale}/login`);
+  await page.getByLabel(/Email/i).fill(email);
+  await page.getByLabel(/password/i).fill(password);
+  await page.getByRole('button', { name: /^sign in$/i }).click();
+}
+
+test('M1-03: the onboarding wizard completes category, goals and first session', async ({
+  page,
+}) => {
+  await registerAndVerify(page);
+
+  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Student' }).click();
+  await expect(page.getByLabel(/daily goal/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByText(/Weekly planning arrives with the calendar/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+
+  await expect(page.getByText(/permissions are requested when you first need them/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Skip for now' }).click();
+
+  await page.getByRole('button', { name: 'Start my first session' }).click();
+  await expect(page.getByText('Your setup is complete.')).toBeVisible();
+});
+
+test('M1-03: the language preference changes the route and survives a reload', async ({ page }) => {
+  const email = await registerAndVerify(page);
+  await login(page, email);
+  await page.goto('/en/settings/preferences');
+  await page.locator('main').getByLabel('Language', { exact: true }).selectOption('ms');
+  await expect(page).toHaveURL(/\/ms\/settings\/preferences/);
+  await expect(page.getByRole('heading', { name: 'Keutamaan' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Keutamaan' })).toBeVisible();
+});
+
+test('AC-USR-09: a preference change reaches another open tab within two seconds', async ({
+  page,
+  context,
+}) => {
+  const email = await registerAndVerify(page);
+  await login(page, email);
+
+  const settings = context.pages()[0] ?? page;
+  await settings.goto('/en/settings/preferences');
+  await expect(settings.getByTestId('theme-value')).toHaveText('SYSTEM');
+
+  const other = await context.newPage();
+  await login(other, email);
+  await other.goto('/en/settings/preferences');
+  await expect(other.getByTestId('theme-value')).toHaveText('SYSTEM');
+
+  await settings.locator('main').getByLabel('Theme', { exact: true }).selectOption('DARK');
+  await expect(other.getByTestId('theme-value')).toHaveText('DARK', { timeout: 2000 });
+});
