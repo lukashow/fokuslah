@@ -532,12 +532,18 @@ importers:
       '@fokuslah/typescript-config':
         specifier: workspace:*
         version: link:../config/typescript
+      '@fokuslah/vitest-config':
+        specifier: workspace:*
+        version: link:../config/vitest
       eslint:
         specifier: ^9.20.0
         version: 9.39.5(jiti@1.21.7)(supports-color@10.2.2)
       typescript:
         specifier: ^5.7.3
         version: 5.9.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(jsdom@26.1.0(supports-color@10.2.2))(lightningcss@1.33.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.15)
 
   packages/ui:
     dependencies:
