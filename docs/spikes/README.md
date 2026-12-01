@@ -11,6 +11,7 @@ Rules:
 
 ## Index
 
-| Spike                                            | Question                                   | Outcome                                                                                      | Date       |
-| ------------------------------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------- | ---------- |
-| [SPIKE-0001](./SPIKE-0001-self-hosted-siglip.md) | Self-hosted Transformers.js SigLIP worker? | Cold, warm and missing-asset cases passed on Chromium and Firefox. Runtime approval pending. | 2026-12-01 |
+| Spike                                            | Question                                                         | Outcome                                                                                      | Date       |
+| ------------------------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------- |
+| [SPIKE-0001](./SPIKE-0001-self-hosted-siglip.md) | Self-hosted Transformers.js SigLIP worker?                       | Cold, warm and missing-asset cases passed on Chromium and Firefox. Runtime approval pending. | 2026-12-01 |
+| [SPIKE-0002](./SPIKE-0002-hand-activity-demo.md) | Can webcam hand landmarks tell working / idle / holding a phone? | Yes with per-user calibration (medium confidence); led to CR-0009                            | 2026-12-01 |
