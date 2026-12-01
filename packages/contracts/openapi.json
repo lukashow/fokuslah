@@ -381,7 +381,7 @@
                   },
                   "focusMinutes": {
                     "maximum": 180,
-                    "minimum": 5,
+                    "minimum": 1,
                     "type": "integer"
                   },
                   "longBreakMinutes": {
@@ -584,6 +584,7 @@
             "type": "integer"
           },
           "productivityPointsDelta": {
+            "nullable": true,
             "type": "number"
           }
         },
@@ -1517,8 +1518,8 @@
             "type": "string"
           },
           "estimatedMinutes": {
-            "exclusiveMinimum": 0,
-            "maximum": 1440,
+            "maximum": 600,
+            "minimum": 5,
             "nullable": true,
             "type": "integer"
           },
@@ -2201,7 +2202,7 @@
                   },
                   "focusMinutes": {
                     "maximum": 180,
-                    "minimum": 5,
+                    "minimum": 1,
                     "type": "integer"
                   },
                   "longBreakMinutes": {
@@ -2814,7 +2815,7 @@
               },
               "focusMinutes": {
                 "maximum": 180,
-                "minimum": 5,
+                "minimum": 1,
                 "type": "integer"
               },
               "longBreakMinutes": {
@@ -3928,7 +3929,7 @@
               },
               "focusMinutes": {
                 "maximum": 180,
-                "minimum": 5,
+                "minimum": 1,
                 "type": "integer"
               },
               "longBreakMinutes": {
@@ -4770,8 +4771,8 @@
                 "type": "string"
               },
               "estimatedMinutes": {
-                "exclusiveMinimum": 0,
-                "maximum": 1440,
+                "maximum": 600,
+                "minimum": 5,
                 "nullable": true,
                 "type": "integer"
               },
@@ -4902,8 +4903,8 @@
             "type": "string"
           },
           "estimatedMinutes": {
-            "exclusiveMinimum": 0,
-            "maximum": 1440,
+            "maximum": 600,
+            "minimum": 5,
             "nullable": true,
             "type": "integer"
           },
@@ -4997,8 +4998,8 @@
                   "type": "string"
                 },
                 "estimatedMinutes": {
-                  "exclusiveMinimum": 0,
-                  "maximum": 1440,
+                  "maximum": 600,
+                  "minimum": 5,
                   "nullable": true,
                   "type": "integer"
                 },
@@ -5574,8 +5575,8 @@
             "type": "string"
           },
           "estimatedMinutes": {
-            "exclusiveMinimum": 0,
-            "maximum": 1440,
+            "maximum": 600,
+            "minimum": 5,
             "nullable": true,
             "type": "integer"
           },

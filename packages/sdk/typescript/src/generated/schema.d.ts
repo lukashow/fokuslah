@@ -1003,7 +1003,7 @@ export interface components {
                 startDate: string;
             };
             productiveSecondsDelta: number;
-            productivityPointsDelta: number;
+            productivityPointsDelta: number | null;
         };
         AnalyticsDistractionsDto_Output: {
             avgTimeToFirstViolationSeconds: number | null;
