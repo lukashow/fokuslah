@@ -1,0 +1,113 @@
+[
+  {
+    "name": "V1",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "ENDED", "at": 1500 }
+    ],
+    "distractions": [],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+  },
+  {
+    "name": "V2",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "ENDED", "at": 1500 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 600, "endedAt": 720, "endReason": "RECOVERED" }
+    ],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 120, "productiveSeconds": 1380, "productivityPercent": 92 }
+  },
+  {
+    "name": "V3",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "AUTO_PAUSED", "at": 610 },
+      { "type": "AUTO_RESUMED", "at": 720 },
+      { "type": "ENDED", "at": 1610 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 600, "endedAt": 720, "endReason": "RECOVERED" }
+    ],
+    "expected": { "focusSeconds": 1610, "violationSeconds": 120, "productiveSeconds": 1490, "productivityPercent": 92.5 }
+  },
+  {
+    "name": "V4",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "PAUSED", "at": 300 },
+      { "type": "RESUMED", "at": 600 },
+      { "type": "ENDED", "at": 1800 }
+    ],
+    "distractions": [],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+  },
+  {
+    "name": "V5",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "ENDED", "at": 1500 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 100, "endedAt": 160, "endReason": "RECOVERED" },
+      { "kind": "VIOLATION", "source": "PHONE_IN_HAND", "startedAt": 130, "endedAt": 190, "endReason": "RECOVERED" }
+    ],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 90, "productiveSeconds": 1410, "productivityPercent": 94 }
+  },
+  {
+    "name": "V6",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "PHASE_STARTED", "at": 1500, "phase": "SHORT_BREAK", "plannedSeconds": 300 },
+      { "type": "ENDED", "at": 1600 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 1550, "endedAt": 1600, "endReason": "RECOVERED" }
+    ],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+  },
+  {
+    "name": "V7",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "PAUSED", "at": 300 },
+      { "type": "RESUMED", "at": 500 },
+      { "type": "ENDED", "at": 1700 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 250, "endedAt": 400, "endReason": "SESSION_PAUSED" }
+    ],
+    "expected": { "focusSeconds": 1500, "violationSeconds": 50, "productiveSeconds": 1450, "productivityPercent": 96.7 }
+  },
+  {
+    "name": "V8",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500 },
+      { "type": "ENDED", "at": 0 }
+    ],
+    "distractions": [],
+    "expected": { "focusSeconds": 0, "violationSeconds": 0, "productiveSeconds": 0, "productivityPercent": null }
+  },
+  {
+    "name": "V9",
+    "events": [
+      { "type": "STARTED", "at": 0, "plannedSeconds": 1500, "taskId": "a" },
+      { "type": "CURRENT_TASK_CHANGED", "at": 900, "taskId": "b" },
+      { "type": "ENDED", "at": 1500 }
+    ],
+    "distractions": [
+      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 800, "endedAt": 1000, "endReason": "RECOVERED" }
+    ],
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 200,
+      "productiveSeconds": 1300,
+      "productivityPercent": 86.7,
+      "perTask": [
+        { "taskId": "a", "focusSeconds": 900, "productiveSeconds": 800 },
+        { "taskId": "b", "focusSeconds": 600, "productiveSeconds": 500 }
+      ]
+    }
+  }
+]
