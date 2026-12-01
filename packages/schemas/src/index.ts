@@ -1,4 +1,5 @@
 export * from './auth';
+export * from './analytics';
 export * from './auth/audit-details.schema';
 export * from './notifications/notification.schema';
 export * from './tasks';
