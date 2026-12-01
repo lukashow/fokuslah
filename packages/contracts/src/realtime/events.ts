@@ -1,3 +1,4 @@
+import { NotificationSchema } from '@fokuslah/schemas';
 import { z } from 'zod';
 
 /**
@@ -11,7 +12,7 @@ export const serverToClientEvents = {
   'companion:status': z.unknown(),
   'companion:bound': z.unknown(),
   'user:updated': z.unknown(),
-  'notification:created': z.unknown(),
+  'notification:created': NotificationSchema,
   'pairing:claimed': z.unknown(),
   'device:presence': z.unknown(),
   'enforcement:state': z.unknown(),
