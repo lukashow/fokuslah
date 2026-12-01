@@ -95,7 +95,11 @@ export function OnboardingWizard() {
           ))}
           <div className="flex gap-3">
             {current > 0 ? (
-              <button type="button" className="text-sm text-slate-600" onClick={() => setIndex(current - 1)}>
+              <button
+                type="button"
+                className="text-sm text-slate-600"
+                onClick={() => setIndex(current - 1)}
+              >
                 {t('back')}
               </button>
             ) : null}
@@ -114,7 +118,11 @@ export function OnboardingWizard() {
         <div className="flex flex-col gap-3 rounded-md border border-slate-200 p-4 text-sm text-slate-600">
           <p>{t(`step.${currentStep}.note`)}</p>
           <div className="flex gap-3">
-            <button type="button" className="text-sm text-slate-600" onClick={() => setIndex(current - 1)}>
+            <button
+              type="button"
+              className="text-sm text-slate-600"
+              onClick={() => setIndex(current - 1)}
+            >
               {t('back')}
             </button>
             <button
