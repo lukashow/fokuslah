@@ -6,7 +6,12 @@
       { "type": "ENDED", "at": 1500 }
     ],
     "distractions": [],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 0,
+      "productiveSeconds": 1500,
+      "productivityPercent": 100
+    }
   },
   {
     "name": "V2",
@@ -15,9 +20,20 @@
       { "type": "ENDED", "at": 1500 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 600, "endedAt": 720, "endReason": "RECOVERED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 600,
+        "endedAt": 720,
+        "endReason": "RECOVERED"
+      }
     ],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 120, "productiveSeconds": 1380, "productivityPercent": 92 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 120,
+      "productiveSeconds": 1380,
+      "productivityPercent": 92
+    }
   },
   {
     "name": "V3",
@@ -28,9 +44,20 @@
       { "type": "ENDED", "at": 1610 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 600, "endedAt": 720, "endReason": "RECOVERED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 600,
+        "endedAt": 720,
+        "endReason": "RECOVERED"
+      }
     ],
-    "expected": { "focusSeconds": 1610, "violationSeconds": 120, "productiveSeconds": 1490, "productivityPercent": 92.5 }
+    "expected": {
+      "focusSeconds": 1610,
+      "violationSeconds": 120,
+      "productiveSeconds": 1490,
+      "productivityPercent": 92.5
+    }
   },
   {
     "name": "V4",
@@ -41,7 +68,12 @@
       { "type": "ENDED", "at": 1800 }
     ],
     "distractions": [],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 0,
+      "productiveSeconds": 1500,
+      "productivityPercent": 100
+    }
   },
   {
     "name": "V5",
@@ -50,10 +82,27 @@
       { "type": "ENDED", "at": 1500 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 100, "endedAt": 160, "endReason": "RECOVERED" },
-      { "kind": "VIOLATION", "source": "PHONE_IN_HAND", "startedAt": 130, "endedAt": 190, "endReason": "RECOVERED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 100,
+        "endedAt": 160,
+        "endReason": "RECOVERED"
+      },
+      {
+        "kind": "VIOLATION",
+        "source": "PHONE_IN_HAND",
+        "startedAt": 130,
+        "endedAt": 190,
+        "endReason": "RECOVERED"
+      }
     ],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 90, "productiveSeconds": 1410, "productivityPercent": 94 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 90,
+      "productiveSeconds": 1410,
+      "productivityPercent": 94
+    }
   },
   {
     "name": "V6",
@@ -63,9 +112,20 @@
       { "type": "ENDED", "at": 1600 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 1550, "endedAt": 1600, "endReason": "RECOVERED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 1550,
+        "endedAt": 1600,
+        "endReason": "RECOVERED"
+      }
     ],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 0, "productiveSeconds": 1500, "productivityPercent": 100 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 0,
+      "productiveSeconds": 1500,
+      "productivityPercent": 100
+    }
   },
   {
     "name": "V7",
@@ -76,9 +136,20 @@
       { "type": "ENDED", "at": 1700 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 250, "endedAt": 400, "endReason": "SESSION_PAUSED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 250,
+        "endedAt": 400,
+        "endReason": "SESSION_PAUSED"
+      }
     ],
-    "expected": { "focusSeconds": 1500, "violationSeconds": 50, "productiveSeconds": 1450, "productivityPercent": 96.7 }
+    "expected": {
+      "focusSeconds": 1500,
+      "violationSeconds": 50,
+      "productiveSeconds": 1450,
+      "productivityPercent": 96.7
+    }
   },
   {
     "name": "V8",
@@ -87,7 +158,12 @@
       { "type": "ENDED", "at": 0 }
     ],
     "distractions": [],
-    "expected": { "focusSeconds": 0, "violationSeconds": 0, "productiveSeconds": 0, "productivityPercent": null }
+    "expected": {
+      "focusSeconds": 0,
+      "violationSeconds": 0,
+      "productiveSeconds": 0,
+      "productivityPercent": null
+    }
   },
   {
     "name": "V9",
@@ -97,7 +173,13 @@
       { "type": "ENDED", "at": 1500 }
     ],
     "distractions": [
-      { "kind": "VIOLATION", "source": "FACE_ABSENT", "startedAt": 800, "endedAt": 1000, "endReason": "RECOVERED" }
+      {
+        "kind": "VIOLATION",
+        "source": "FACE_ABSENT",
+        "startedAt": 800,
+        "endedAt": 1000,
+        "endReason": "RECOVERED"
+      }
     ],
     "expected": {
       "focusSeconds": 1500,
