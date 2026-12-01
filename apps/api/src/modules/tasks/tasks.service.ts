@@ -79,8 +79,8 @@ export class TasksService {
 
   async update(userId: string, id: string, patch: UpdateTaskInput): Promise<Task> {
     const current = await this.requireTask(userId, id);
-    // BR-TLS-03: only large-task acceptance may move a DRAFT into the to-do list.
-    if (current.status === 'DRAFT' && patch.status && patch.status !== 'DRAFT') {
+    // BR-TLS-03: DRAFT is created only by the P3 acceptance flow in either direction.
+    if (patch.status === 'DRAFT' || (current.status === 'DRAFT' && patch.status)) {
       throw new AppException('TASK_INVALID_STATUS');
     }
     const now = this.clock.now();

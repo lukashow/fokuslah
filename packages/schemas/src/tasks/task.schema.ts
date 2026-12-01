@@ -12,7 +12,7 @@ export const TaskSchema = z.object({
   status: z.enum(TASK_STATUSES),
   priority: z.enum(TASK_PRIORITIES),
   dueDate: LocalDate.nullable(),
-  estimatedMinutes: z.int().positive().max(1440).nullable(),
+  estimatedMinutes: z.int().min(5).max(600).nullable(),
   sortOrder: z.int(),
   productiveSecondsTotal: z.int().nonnegative(),
   completedAt: isoDateTime().nullable(),
@@ -28,7 +28,7 @@ export const CreateTaskSchema = z.strictObject({
   notes: z.string().max(5000).nullable().optional(),
   priority: z.enum(TASK_PRIORITIES).optional(),
   dueDate: LocalDate.nullable().optional(),
-  estimatedMinutes: z.int().positive().max(1440).nullable().optional(),
+  estimatedMinutes: z.int().min(5).max(600).nullable().optional(),
   createdInSessionId: z.uuid().optional(),
 });
 
@@ -41,8 +41,14 @@ export const UpdateTaskSchema = z
     notes: z.string().max(5000).nullable().optional(),
     priority: z.enum(TASK_PRIORITIES).optional(),
     dueDate: LocalDate.nullable().optional(),
-    estimatedMinutes: z.int().positive().max(1440).nullable().optional(),
-    status: z.enum(TASK_STATUSES).optional(),
+    estimatedMinutes: z.int().min(5).max(600).nullable().optional(),
+    // DRAFT is reserved for P3 large-task acceptance (BR-TLS-03).
+    status: z
+      .enum(TASK_STATUSES)
+      .refine((status) => status !== 'DRAFT', {
+        message: 'DRAFT tasks are created by the planner only',
+      })
+      .optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
 
@@ -51,7 +57,13 @@ export type UpdateTaskInput = z.infer<typeof UpdateTaskSchema>;
 export const TASK_DUE_FILTERS = ['TODAY', 'OVERDUE', 'UPCOMING', 'NONE'] as const;
 
 export const TaskListQuerySchema = PaginationQuerySchema.extend({
-  status: z.enum(TASK_STATUSES).optional(),
+  // DRAFT is reserved for P3 large-task acceptance (BR-TLS-03).
+  status: z
+    .enum(TASK_STATUSES)
+    .refine((status) => status !== 'DRAFT', {
+      message: 'DRAFT tasks are created by the planner only',
+    })
+    .optional(),
   due: z.enum(TASK_DUE_FILTERS).optional(),
   search: z.string().trim().max(200).optional(),
   createdInSessionId: z.uuid().optional(),
