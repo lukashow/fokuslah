@@ -152,6 +152,11 @@ describe('M1-03 users', () => {
       .set(web)
       .send({ email: user.email, password: 'focus1234' })
       .expect(200);
+    // The login payload itself must resume at the same step (no duplicate derivation).
+    expect(login.body.user.onboarding).toEqual({
+      completed: false,
+      nextStep: 'FIRST_SESSION',
+    });
     const resumed = await http
       .get('/api/v1/users/me')
       .set(web)
