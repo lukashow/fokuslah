@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`notification payload privacy (NR-06, AC-NTF-07) > matches the payload builder snapshot 1`] = `
+[
+  {
+    "body": "Reopen Fokuslah! to keep your session.",
+    "deepLink": "/focus",
+    "tag": "SESSION_HOST_LOST",
+    "title": "Focus session lost its host",
+  },
+  {
+    "body": "Reopen Fokuslah! to keep your session.",
+    "deepLink": "/focus",
+    "tag": "SESSION_HOST_LOST",
+    "title": "Focus session lost its host",
+  },
+]
+`;
