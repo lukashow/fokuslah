@@ -1,0 +1,17 @@
+import { Module } from '@nestjs/common';
+import { DatabaseModule } from '../../infrastructure/database/database.module';
+import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
+import { AuthModule } from '../auth/auth.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { Clock } from '../../common/clock/clock';
+import { UsersController } from './users.controller';
+import { UsersRepository } from './users.repository';
+import { UsersService } from './users.service';
+
+@Module({
+  imports: [DatabaseModule, RealtimeModule, AuthModule, NotificationsModule],
+  controllers: [UsersController],
+  providers: [UsersRepository, UsersService, Clock],
+  exports: [UsersService],
+})
+export class UsersModule {}

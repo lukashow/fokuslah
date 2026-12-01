@@ -1,3 +1,4 @@
+export * from './change-password.schema';
 export * from './consent.schema';
 export * from './data-export.schema';
 export * from './deletion.schema';

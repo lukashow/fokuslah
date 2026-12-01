@@ -7,6 +7,7 @@ import { RedisModule } from '@/infrastructure/redis/redis.module';
 import { HealthModule } from '@/modules/health/health.module';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
+import { UsersModule } from '@/modules/users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
     HealthModule,
     AuthModule,
     NotificationsModule,
+    UsersModule,
   ],
 })
 export class AppModule {}
