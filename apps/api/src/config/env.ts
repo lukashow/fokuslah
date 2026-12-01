@@ -32,6 +32,10 @@ const origin = z.string().refine((value) => {
 });
 
 // Validate only configuration consumed by this WP. Domain secrets are not needed to serve health.
+const duration = z
+  .string()
+  .regex(/^\d+[smhd]$/, "Expected a duration like '15m' or '30d'")
+  .transform((value) => value);
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -49,6 +53,23 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
+    // Auth (architecture/auth.md §5). Secrets never get code defaults.
+    JWT_ACCESS_SECRET: z
+      .string()
+      .refine(
+        (value) => Buffer.byteLength(value, 'utf8') >= 32,
+        'Expected at least 32 bytes',
+      )
+      .optional(),
+    JWT_ACCESS_TTL: duration.default('15m'),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    COOKIE_SECURE: flag.default(false),
+    TERMS_VERSION: z.string().trim().min(1).default('2026-11-01'),
+    BCRYPT_COST: z.coerce.number().int().min(4).max(13).optional(),
+    // Transactional email (notifications FR-NTF-05); Mailpit in dev/test.
+    SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }).optional(),
+    MAIL_FROM: z.string().trim().min(3).optional(),
+    WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -60,6 +81,14 @@ const schema = z
         path: ['E2E_SHORT_TIMERS'],
         message: 'forbidden in production',
       });
+    if (!env.JWT_ACCESS_SECRET)
+      ctx.addIssue({ code: 'custom', path: ['JWT_ACCESS_SECRET'], message: 'required in production' });
+    if (!env.SMTP_URL || !env.MAIL_FROM)
+      ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required in production' });
+    if (env.COOKIE_SECURE !== true)
+      ctx.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'must be true in production' });
+    if (env.BCRYPT_COST !== undefined && env.BCRYPT_COST < 12)
+      ctx.addIssue({ code: 'custom', path: ['BCRYPT_COST'], message: 'below 12 is test-only' });
   });
 
 export function parseEnv(input: Record<string, string | undefined>) {
@@ -70,12 +99,15 @@ export function parseEnv(input: Record<string, string | undefined>) {
     throw new Error(`Invalid API environment: ${fields.join(', ')}`);
   }
   const env = result.data;
+  const test = env.NODE_ENV === 'test';
   return {
     ...env,
     FILE_STORAGE_DIR: resolve(workspaceRoot(), env.FILE_STORAGE_DIR),
     LOG_LEVEL: env.LOG_LEVEL ?? (env.NODE_ENV === 'development' ? 'debug' : 'info'),
     CORS_ORIGINS: env.CORS_ORIGINS ?? ['http://localhost:3000'],
     SWAGGER_ENABLED: env.SWAGGER_ENABLED ?? env.NODE_ENV !== 'production',
+    // Test-only relaxation (architecture/auth.md §1); production rejects it above.
+    BCRYPT_COST: env.BCRYPT_COST ?? (test ? 4 : 12),
   };
 }
 
