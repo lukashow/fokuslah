@@ -120,7 +120,7 @@ Milestone M3 (WP M3-01) starts with a **technical spike** validating (1)–(3) o
 
 Delegate: try `GPU`, fall back to `CPU` on initialization failure; record which in the status. Exception: the int8 ObjectDetector on the Android companion always uses `CPU`.
 
-Model budget (web): FaceLandmarker ≈ 3.7 MB (not measured), within the 15 MB budget. The Android APK bundles HandLandmarker float16 ≈ 7.5 MB and ObjectDetector int8 ≈ 4.6 MB (CR-0010); their on-device cost is measured in M8-06.
+Model budget (web): FaceLandmarker ≈ 3.7 MB (not measured), within the 15 MB budget. The Android APK bundles HandLandmarker float16 ≈ 7.5 MB and ObjectDetector int8 ≈ 4.6 MB (CR-0013); their on-device cost is measured in M8-06.
 
 ## 7. Privacy Guarantees (verified by tests)
 

@@ -9,7 +9,7 @@
 | Phase                               | Milestones                                         | Release  | Feature flags enabled at release                                                                                                 |
 | ----------------------------------- | -------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | P1 — MVP: Core Focus Accountability | M0 → M1 → M2 → M3 + M8 → M4 + M7 → M8-03 → M5 → M6 | `v1.0.0` | `FEATURE_BROWSER_ENFORCEMENT` (browser), `FEATURE_ENFORCEMENT` (Android blocking); core and the Android hand companion unflagged |
-| P2 — Reserved (empty since CR-0010) | —                                                  | —        | —                                                                                                                                |
+| P2 — Reserved (empty since CR-0013) | —                                                  | —        | —                                                                                                                                |
 | P3 — AI Planner                     | M9–M10                                             | `v3.0.0` | `FEATURE_AI_PLANNING`                                                                                                            |
 | P4 — Social                         | M11–M12                                            | `v4.0.0` | `FEATURE_SOCIAL`                                                                                                                 |
 | P5 — Full Native Android            | M13                                                | `v5.0.0` | —                                                                                                                                |
@@ -54,7 +54,7 @@
 
 | WP                                                                               | Spec                                                                                                   | Done when                                                                                                                                                                                                                                                   |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M3-01 Hidden-tab spike                                                           | [architecture/monitoring.md](./architecture/monitoring.md) §5, §8                                      | Spike table filled for Chrome, Edge, Firefox; chosen strategy confirmed or escalated to the user; a classic monitoring worker loads MediaPipe's Face Landmarker via `importScripts` in Chrome, Edge and Firefox under the production CSP (CR-0009, CR-0010) |
+| M3-01 Hidden-tab spike                                                           | [architecture/monitoring.md](./architecture/monitoring.md) §5, §8                                      | Spike table filled for Chrome, Edge, Firefox; chosen strategy confirmed or escalated to the user; a classic monitoring worker loads MediaPipe's Face Landmarker via `importScripts` in Chrome, Edge and Firefox under the production CSP (CR-0012, CR-0013) |
 | M3-02 Engine (pure)                                                              | BR-MON-* evaluated on the host, monitoring.md §2 (the hand state itself is computed on Android, M8-06) | Engine unit tests for every host-side BR-MON rule, including HAND timing, hints and suspensions from scripted `companion:signal` sequences                                                                                                                  |
 | M3-03 Worker + MediaPipe face/gaze + calibration + profiles                      | [features/attention-monitoring.md](./features/attention-monitoring.md)                                 | AC-ATT-01…05, 08, 19 pass; model budget (architecture/monitoring.md §6) met; manual checklist executed once on at least two different webcams                                                                                                               |
 | M3-04 Companion protocol: Companion Offers, binding, relay (server and web host) | [features/device-pairing.md](./features/device-pairing.md), attention-monitoring §7                    | AC-DEV-04, 08, 09 and AC-ATT-16, 17 pass with scripted web and Android socket clients; host side of calibration exchange and `companion:check-reset` covered by realtime e2e                                                                                |
@@ -120,7 +120,7 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 
 ## Phase 2
 
-Reserved. Its former milestone M8 (Android companion) is delivered in Phase 1 (CR-0010).
+Reserved. Its former milestone M8 (Android companion) is delivered in Phase 1 (CR-0013).
 
 ---
 

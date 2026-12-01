@@ -11,7 +11,7 @@ Link the user's Android phone to a focus session as the camera companion through
 ## 2. Scope
 
 **In:** Companion Offers (create, deliver, accept, cancel, expire), Android and extension self-registration after sign-in, lockdown pairing codes (create, display as QR, regenerate, claim; behind `FEATURE_ENFORCEMENT`), device list/rename/revoke, presence (online/offline), FCM token registration.
-**Out:** iOS app, pairing without an account, multiple accounts per device, the browser camera companion page (backup plan, not built; CR-0010).
+**Out:** iOS app, pairing without an account, multiple accounts per device, the browser camera companion page (backup plan, not built; CR-0013).
 
 ## 3. User Flows
 

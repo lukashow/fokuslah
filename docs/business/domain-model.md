@@ -220,7 +220,7 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 
 ### 4.3 PairingCode (owned)
 
-`purpose` (`ANDROID_LOCKDOWN` is the only purpose issued; `CAMERA_COMPANION` is kept for the browser backup plan and `ANDROID_PAIRING` is unused since CR-0010), `codeHash`, `focusSessionId?` (required for `ANDROID_LOCKDOWN`), `expiresAt` (created + 120 s), `consumedAt?`, `consumedByDeviceId?`.
+`purpose` (`ANDROID_LOCKDOWN` is the only purpose issued; `CAMERA_COMPANION` is kept for the browser backup plan and `ANDROID_PAIRING` is unused since CR-0013), `codeHash`, `focusSessionId?` (required for `ANDROID_LOCKDOWN`), `expiresAt` (created + 120 s), `consumedAt?`, `consumedByDeviceId?`.
 
 ### 4.4 CompanionOffer (owned)
 

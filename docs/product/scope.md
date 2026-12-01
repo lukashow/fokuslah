@@ -192,7 +192,7 @@ Application blocking and notification management ship in Phase 1 behind their ow
 
 ## Phase 2 — Reserved
 
-Phase 2 has no scope. Android productivity enforcement moved to Phase 1 (§7, CR-0010).
+Phase 2 has no scope. Android productivity enforcement moved to Phase 1 (§7, CR-0013).
 
 ---
 
