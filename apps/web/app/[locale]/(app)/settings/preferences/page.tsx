@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PreferencesForm } from '@/features/users';
+import { CatalogSettingsLinks } from '@/components/catalog/settings-links';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings.preferences');
@@ -8,5 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PreferencesPage() {
-  return <PreferencesForm />;
+  return (
+    <>
+      <CatalogSettingsLinks />
+      <PreferencesForm />
+    </>
+  );
 }
