@@ -16,6 +16,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **docs:** Phase 2 specifies optional, on-device app suggestions and usage charts with manual setup on denial; live usage processing requires its own PRV-05 review (CR-0007).
+- **docs:** Phase 2 specifies one host-accounted phone pickup per confirmed episode, including when the camera also sees it; live detection requires separate privacy and runtime clearance (CR-0007).
+- **docs:** Phase 2 specifies shared Android/Web app profiles with category mappings and a default fallback (CR-0007).
+- **docs:** Phase 2 specifies a user-added goal/timer/lock widget and an independent status-refresh tile; neither is required for pairing or enforcement (CR-0007).
+
 - **api:** Full authentication: register, login, email verification, resend, rotating refresh with reuse detection and family revocation, forgot/reset password, logout, logout-all, session listing/revocation — with account-status gates, per-route rate limits and transactional emails (M1-01).
 - **web:** Sign-in, registration, email verification (one-shot link), pending-verification with resend cooldown, forgot-password and reset-password pages in English, Malay and Simplified Chinese, plus a silent cookie-based session refresh and an onboarding placeholder (M1-01).
 - **sdk:** Regenerated OpenAPI contract and TypeScript SDK with the eleven `/auth` operations (M1-01).
@@ -37,6 +42,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **contracts:** Realtime event-name catalog for the Socket.IO surface (M0-03).
 
 ### Changed
+
+- **docs:** Planned Android focus lock now snoozes original notifications instead of cancelling and summarizing them. Per-app sound/notification exceptions are independent of app access; shipment requires a tested, disclosed maximum redelivery lag (CR-0007).
 
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
