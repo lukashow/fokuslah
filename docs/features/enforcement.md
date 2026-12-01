@@ -94,6 +94,7 @@ Web: `/settings/blocking`, session page enforcement chips + warnings + unlock bu
 | AC-ENF-09 | Android: opening a non-allowed app under focus lock shows `BlockActivity`; the dialer always opens.                                                                                                                                                                                                                                       |
 | AC-ENF-10 | Android ack missing for 10 s produces `LOCKDOWN_FAILED` and the host warning.                                                                                                                                                                                                                                                             |
 | AC-ENF-11 | In built Chromium and Firefox verify one nudge per eligible episode; dismiss or remove on navigation, recovery, pause, disconnect, revoke or end. No injection into sensitive/private/unknown or unsupported tabs, subframes or blocked pages. Denying permission leaves baseline blocking/settings within granted permissions unchanged. |
+| AC-ENF-12 | With `MOBILE_PRESENCE` enabled, an Android device that is offline or has not acknowledged an active lockdown for `MOBILE_PRESENCE_TIMEOUT_SECONDS` raises `MOBILE_DISCONNECTED`; it ends when the device is present and acknowledged again (BR-MON-12).                                                                                   |
 
 ## 11. Test Requirements
 
