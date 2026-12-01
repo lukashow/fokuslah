@@ -293,6 +293,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my profile */
+        get: operations["users_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update my profile */
+        patch: operations["users_updateMe"];
+        trace?: never;
+    };
+    "/api/v1/users/me/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a consent */
+        post: operations["users_setConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/consents/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a consent */
+        delete: operations["users_clearConsent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my goals */
+        get: operations["users_getGoals"];
+        /** Replace my goals */
+        put: operations["users_replaceGoals"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Advance onboarding */
+        patch: operations["users_onboarding"];
+        trace?: never;
+    };
+    "/api/v1/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change my password */
+        post: operations["users_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my preferences */
+        get: operations["users_getPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update my preferences */
+        patch: operations["users_updatePreferences"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -340,6 +462,14 @@ export interface components {
             /** Format: date-time */
             lastUsedAt: string;
         }[];
+        ChangePasswordDto: {
+            currentPassword: string;
+            newPassword: unknown & unknown;
+        };
+        ConsentDto: {
+            /** @enum {string} */
+            type: "CAMERA_MONITORING" | "SCREEN_MONITORING" | "BROWSER_ENRICHMENT";
+        };
         ErrorResponse: {
             error: {
                 /** @enum {string} */
@@ -352,6 +482,11 @@ export interface components {
         ForgotPasswordDto: {
             email: string;
         };
+        GoalsDto_Output: {
+            daily: number | null;
+            monthly: number | null;
+            weekly: number | null;
+        };
         Health_Output: {
             /** @enum {string} */
             status: "ok";
@@ -359,6 +494,33 @@ export interface components {
         LoginDto: {
             email: string;
             password: string;
+        };
+        MeDto_Output: {
+            displayName: string;
+            /** Format: email */
+            email: string;
+            emailVerified: boolean;
+            /** Format: uuid */
+            id: string;
+            onboarding: {
+                completed: boolean;
+                /** @enum {string|null} */
+                nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION" | null;
+            };
+            onboardingCompleted: boolean;
+            preferences: {
+                /** @enum {string} */
+                locale: "en" | "ms" | "zh-CN";
+                /** @enum {string} */
+                theme: "LIGHT" | "DARK" | "SYSTEM";
+                timezone: string;
+            };
+            /** @enum {string} */
+            role: "USER" | "ADMIN";
+            /** @enum {string} */
+            status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
+            /** @enum {string|null} */
+            userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
         };
         NotificationListDto_Output: {
             items: {
@@ -383,6 +545,13 @@ export interface components {
                 total: number;
                 totalPages: number;
             };
+        };
+        OnboardingStepDto: {
+            data?: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION";
         };
         RealtimeAiJobUpdated: unknown;
         RealtimeCalendarUpdated: unknown;
@@ -422,7 +591,9 @@ export interface components {
         RealtimeSessionHeartbeat: unknown;
         RealtimeSessionHost: unknown;
         RealtimeSessionUpdated: unknown;
-        RealtimeUserUpdated: unknown;
+        RealtimeUserUpdated: {
+            changed: ("profile" | "preferences" | "goals")[];
+        };
         /** @default {} */
         RefreshTokenDto: {
             refreshToken?: string;
@@ -444,6 +615,148 @@ export interface components {
         };
         UnreadCountDto_Output: {
             count: number;
+        };
+        UpdateGoalsDto: {
+            daily: number | null;
+            monthly: number | null;
+            weekly: number | null;
+        };
+        UpdateMeDto: {
+            displayName?: string;
+            /** @enum {string|null} */
+            userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+        };
+        UpdatePreferencesDto: {
+            ambience?: {
+                /** Format: uuid */
+                backgroundAssetId?: string | null;
+                backgroundYoutubeUrl?: string | null;
+                /** Format: uuid */
+                musicAssetId?: string | null;
+                musicVolume?: number;
+            };
+            browserNudgesEnabled?: boolean;
+            focusDefaults?: {
+                autoStartBreaks?: boolean;
+                autoStartFocus?: boolean;
+                cyclesBeforeLongBreak?: number;
+                focusMinutes?: number;
+                longBreakMinutes?: number;
+                plannedCycles?: number;
+                /** @enum {string|null} */
+                preset?: "CLASSIC" | "EXTENDED" | null;
+                shortBreakMinutes?: number;
+            };
+            hydration?: {
+                activeFrom?: string;
+                activeTo?: string;
+                enabled?: boolean;
+                intervalMinutes?: number;
+                onlyDuringSessions?: boolean;
+            };
+            leaderboardOptIn?: boolean;
+            /** @enum {string} */
+            locale?: "en" | "ms" | "zh-CN";
+            monitoringDefaults?: {
+                alertTypes?: ("SOUND" | "OVERLAY")[];
+                autoPauseOnViolation?: boolean;
+                components?: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                handIdleThresholdSeconds?: number;
+                /** @enum {string} */
+                handSource?: "WEBCAM" | "PHONE_CAMERA";
+                screenHeartbeatSeconds?: number;
+                violationGraceSeconds?: number;
+            };
+            notificationSettings?: {
+                soundId?: string;
+                types?: {
+                    [key: string]: {
+                        [key: string]: boolean;
+                    };
+                };
+                volume?: number;
+            };
+            planning?: {
+                maxDailyPlannedMinutes?: number;
+                minGapMinutes?: number;
+                preferredBlockMinutes?: number;
+            };
+            publicDisplayName?: string | null;
+            shareFocusStatusInRooms?: boolean;
+            /** @enum {string} */
+            theme?: "LIGHT" | "DARK" | "SYSTEM";
+            timezone?: string;
+            /** @enum {string} */
+            weekStartsOn?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        };
+        UserPreferencesDto_Output: {
+            ambience: {
+                /** Format: uuid */
+                backgroundAssetId: string | null;
+                backgroundYoutubeUrl: string | null;
+                /** Format: uuid */
+                musicAssetId: string | null;
+                musicVolume: number;
+            };
+            /** Format: date-time */
+            browserEnrichmentConsentAt: string | null;
+            browserNudgesEnabled: boolean;
+            focusDefaults: {
+                autoStartBreaks: boolean;
+                autoStartFocus: boolean;
+                cyclesBeforeLongBreak: number;
+                focusMinutes: number;
+                longBreakMinutes: number;
+                plannedCycles: number;
+                /** @enum {string|null} */
+                preset: "CLASSIC" | "EXTENDED" | null;
+                shortBreakMinutes: number;
+            };
+            hydration: {
+                activeFrom: string;
+                activeTo: string;
+                enabled: boolean;
+                intervalMinutes: number;
+                onlyDuringSessions: boolean;
+            };
+            leaderboardOptIn: boolean;
+            /** @enum {string} */
+            locale: "en" | "ms" | "zh-CN";
+            /** Format: date-time */
+            monitoringConsentAt: string | null;
+            monitoringDefaults: {
+                alertTypes: ("SOUND" | "OVERLAY")[];
+                autoPauseOnViolation: boolean;
+                components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                handIdleThresholdSeconds: number;
+                /** @enum {string} */
+                handSource: "WEBCAM" | "PHONE_CAMERA";
+                screenHeartbeatSeconds: number;
+                violationGraceSeconds: number;
+            };
+            notificationSettings: {
+                soundId: string;
+                types: {
+                    [key: string]: {
+                        [key: string]: boolean;
+                    };
+                };
+                volume: number;
+            };
+            planning: {
+                maxDailyPlannedMinutes: number;
+                minGapMinutes: number;
+                preferredBlockMinutes: number;
+            };
+            publicDisplayName: string | null;
+            /** Format: date-time */
+            screenConsentAt: string | null;
+            shareFocusStatusInRooms: boolean;
+            /** @enum {string} */
+            theme: "LIGHT" | "DARK" | "SYSTEM";
+            timezone: string;
+            /** @enum {string} */
+            weekStartsOn: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
         };
         VerifyEmailDto: {
             token: string;
@@ -875,6 +1188,273 @@ export interface operations {
         responses: {
             /** @description NOTIFICATION_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto_Output"];
+                };
+            };
+        };
+    };
+    users_updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_setConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    users_clearConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "CAMERA_MONITORING" | "SCREEN_MONITORING" | "BROWSER_ENRICHMENT";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    users_getGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalsDto_Output"];
+                };
+            };
+        };
+    };
+    users_replaceGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGoalsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalsDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_onboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingStepDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_getPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPreferencesDto_Output"];
+                };
+            };
+        };
+    };
+    users_updatePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePreferencesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserPreferencesDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_EMAIL_NOT_VERIFIED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

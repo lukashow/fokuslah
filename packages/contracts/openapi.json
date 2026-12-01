@@ -189,6 +189,48 @@
         },
         "type": "array"
       },
+      "ChangePasswordDto": {
+        "properties": {
+          "currentPassword": {
+            "maxLength": 72,
+            "minLength": 1,
+            "type": "string"
+          },
+          "newPassword": {
+            "allOf": [
+              {
+                "pattern": "[A-Za-z]"
+              },
+              {
+                "pattern": "[0-9]"
+              }
+            ],
+            "maxLength": 72,
+            "minLength": 8
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "ConsentDto": {
+        "properties": {
+          "type": {
+            "enum": [
+              "CAMERA_MONITORING",
+              "SCREEN_MONITORING",
+              "BROWSER_ENRICHMENT"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
       "ErrorResponse": {
         "properties": {
           "error": {
@@ -335,6 +377,35 @@
         ],
         "type": "object"
       },
+      "GoalsDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "daily": {
+            "maximum": 960,
+            "minimum": 15,
+            "nullable": true,
+            "type": "integer"
+          },
+          "monthly": {
+            "maximum": 28800,
+            "minimum": 60,
+            "nullable": true,
+            "type": "integer"
+          },
+          "weekly": {
+            "maximum": 6720,
+            "minimum": 60,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "type": "object"
+      },
       "Health_Output": {
         "additionalProperties": false,
         "properties": {
@@ -364,6 +435,128 @@
         "required": [
           "email",
           "password"
+        ],
+        "type": "object"
+      },
+      "MeDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "displayName": {
+            "maxLength": 50,
+            "minLength": 2,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "onboarding": {
+            "additionalProperties": false,
+            "properties": {
+              "completed": {
+                "type": "boolean"
+              },
+              "nextStep": {
+                "enum": [
+                  "CATEGORY",
+                  "GOALS",
+                  "WEEK",
+                  "PERMISSIONS",
+                  "PAIRING",
+                  "FIRST_SESSION",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "completed",
+              "nextStep"
+            ],
+            "type": "object"
+          },
+          "onboardingCompleted": {
+            "type": "boolean"
+          },
+          "preferences": {
+            "additionalProperties": false,
+            "properties": {
+              "locale": {
+                "enum": [
+                  "en",
+                  "ms",
+                  "zh-CN"
+                ],
+                "type": "string"
+              },
+              "theme": {
+                "enum": [
+                  "LIGHT",
+                  "DARK",
+                  "SYSTEM"
+                ],
+                "type": "string"
+              },
+              "timezone": {
+                "maxLength": 64,
+                "type": "string"
+              }
+            },
+            "required": [
+              "locale",
+              "theme",
+              "timezone"
+            ],
+            "type": "object"
+          },
+          "role": {
+            "enum": [
+              "USER",
+              "ADMIN"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PENDING_VERIFICATION",
+              "ACTIVE",
+              "PENDING_DELETION"
+            ],
+            "type": "string"
+          },
+          "userCategory": {
+            "enum": [
+              "STUDENT",
+              "PROFESSIONAL",
+              "WORKER",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role",
+          "status",
+          "emailVerified",
+          "userCategory",
+          "onboardingCompleted",
+          "onboarding",
+          "preferences"
         ],
         "type": "object"
       },
@@ -501,6 +694,29 @@
         "required": [
           "items",
           "page"
+        ],
+        "type": "object"
+      },
+      "OnboardingStepDto": {
+        "properties": {
+          "data": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "step": {
+            "enum": [
+              "CATEGORY",
+              "GOALS",
+              "WEEK",
+              "PERMISSIONS",
+              "PAIRING",
+              "FIRST_SESSION"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
         ],
         "type": "object"
       },
@@ -664,6 +880,25 @@
         "x-fokuslah-realtime": "session:updated"
       },
       "RealtimeUserUpdated": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "items": {
+              "enum": [
+                "profile",
+                "preferences",
+                "goals"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "user:updated"
       },
       "RefreshTokenDto": {
@@ -767,6 +1002,630 @@
         },
         "required": [
           "count"
+        ],
+        "type": "object"
+      },
+      "UpdateGoalsDto": {
+        "properties": {
+          "daily": {
+            "maximum": 960,
+            "minimum": 15,
+            "nullable": true,
+            "type": "integer"
+          },
+          "monthly": {
+            "maximum": 28800,
+            "minimum": 60,
+            "nullable": true,
+            "type": "integer"
+          },
+          "weekly": {
+            "maximum": 6720,
+            "minimum": 60,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "daily",
+          "weekly",
+          "monthly"
+        ],
+        "type": "object"
+      },
+      "UpdateMeDto": {
+        "properties": {
+          "displayName": {
+            "maxLength": 50,
+            "minLength": 2,
+            "type": "string"
+          },
+          "userCategory": {
+            "enum": [
+              "STUDENT",
+              "PROFESSIONAL",
+              "WORKER",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdatePreferencesDto": {
+        "properties": {
+          "ambience": {
+            "properties": {
+              "backgroundAssetId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "backgroundYoutubeUrl": {
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "musicAssetId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "musicVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "browserNudgesEnabled": {
+            "type": "boolean"
+          },
+          "focusDefaults": {
+            "properties": {
+              "autoStartBreaks": {
+                "type": "boolean"
+              },
+              "autoStartFocus": {
+                "type": "boolean"
+              },
+              "cyclesBeforeLongBreak": {
+                "maximum": 8,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "focusMinutes": {
+                "maximum": 180,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "longBreakMinutes": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "plannedCycles": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "preset": {
+                "enum": [
+                  "CLASSIC",
+                  "EXTENDED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "shortBreakMinutes": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "hydration": {
+            "properties": {
+              "activeFrom": {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "activeTo": {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "intervalMinutes": {
+                "maximum": 180,
+                "minimum": 15,
+                "type": "integer"
+              },
+              "onlyDuringSessions": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "leaderboardOptIn": {
+            "type": "boolean"
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "ms",
+              "zh-CN"
+            ],
+            "type": "string"
+          },
+          "monitoringDefaults": {
+            "properties": {
+              "alertTypes": {
+                "items": {
+                  "enum": [
+                    "SOUND",
+                    "OVERLAY"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "autoPauseOnViolation": {
+                "type": "boolean"
+              },
+              "components": {
+                "items": {
+                  "enum": [
+                    "FACE",
+                    "GAZE",
+                    "HAND",
+                    "SCREEN",
+                    "MOBILE_PRESENCE"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "handIdleThresholdSeconds": {
+                "maximum": 600,
+                "minimum": 30,
+                "type": "integer"
+              },
+              "handSource": {
+                "enum": [
+                  "WEBCAM",
+                  "PHONE_CAMERA"
+                ],
+                "type": "string"
+              },
+              "screenHeartbeatSeconds": {
+                "exclusiveMinimum": true,
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationGraceSeconds": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "notificationSettings": {
+            "properties": {
+              "soundId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "types": {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "volume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "planning": {
+            "properties": {
+              "maxDailyPlannedMinutes": {
+                "maximum": 720,
+                "minimum": 60,
+                "type": "integer"
+              },
+              "minGapMinutes": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "preferredBlockMinutes": {
+                "maximum": 120,
+                "minimum": 25,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "publicDisplayName": {
+            "maxLength": 24,
+            "minLength": 3,
+            "nullable": true,
+            "type": "string"
+          },
+          "shareFocusStatusInRooms": {
+            "type": "boolean"
+          },
+          "theme": {
+            "enum": [
+              "LIGHT",
+              "DARK",
+              "SYSTEM"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "weekStartsOn": {
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UserPreferencesDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "ambience": {
+            "additionalProperties": false,
+            "properties": {
+              "backgroundAssetId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "backgroundYoutubeUrl": {
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "musicAssetId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "musicVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "musicAssetId",
+              "musicVolume",
+              "backgroundAssetId",
+              "backgroundYoutubeUrl"
+            ],
+            "type": "object"
+          },
+          "browserEnrichmentConsentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "browserNudgesEnabled": {
+            "type": "boolean"
+          },
+          "focusDefaults": {
+            "additionalProperties": false,
+            "properties": {
+              "autoStartBreaks": {
+                "type": "boolean"
+              },
+              "autoStartFocus": {
+                "type": "boolean"
+              },
+              "cyclesBeforeLongBreak": {
+                "maximum": 8,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "focusMinutes": {
+                "maximum": 180,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "longBreakMinutes": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "plannedCycles": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "preset": {
+                "enum": [
+                  "CLASSIC",
+                  "EXTENDED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "shortBreakMinutes": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "preset",
+              "focusMinutes",
+              "shortBreakMinutes",
+              "longBreakMinutes",
+              "cyclesBeforeLongBreak",
+              "plannedCycles",
+              "autoStartBreaks",
+              "autoStartFocus"
+            ],
+            "type": "object"
+          },
+          "hydration": {
+            "additionalProperties": false,
+            "properties": {
+              "activeFrom": {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "activeTo": {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "intervalMinutes": {
+                "maximum": 180,
+                "minimum": 15,
+                "type": "integer"
+              },
+              "onlyDuringSessions": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "intervalMinutes",
+              "activeFrom",
+              "activeTo",
+              "onlyDuringSessions"
+            ],
+            "type": "object"
+          },
+          "leaderboardOptIn": {
+            "type": "boolean"
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "ms",
+              "zh-CN"
+            ],
+            "type": "string"
+          },
+          "monitoringConsentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "monitoringDefaults": {
+            "additionalProperties": false,
+            "properties": {
+              "alertTypes": {
+                "items": {
+                  "enum": [
+                    "SOUND",
+                    "OVERLAY"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "autoPauseOnViolation": {
+                "type": "boolean"
+              },
+              "components": {
+                "items": {
+                  "enum": [
+                    "FACE",
+                    "GAZE",
+                    "HAND",
+                    "SCREEN",
+                    "MOBILE_PRESENCE"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "handIdleThresholdSeconds": {
+                "maximum": 600,
+                "minimum": 30,
+                "type": "integer"
+              },
+              "handSource": {
+                "enum": [
+                  "WEBCAM",
+                  "PHONE_CAMERA"
+                ],
+                "type": "string"
+              },
+              "screenHeartbeatSeconds": {
+                "exclusiveMinimum": true,
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationGraceSeconds": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "components",
+              "handSource",
+              "violationGraceSeconds",
+              "autoPauseOnViolation",
+              "handIdleThresholdSeconds",
+              "screenHeartbeatSeconds",
+              "alertTypes"
+            ],
+            "type": "object"
+          },
+          "notificationSettings": {
+            "additionalProperties": false,
+            "properties": {
+              "soundId": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "types": {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              "volume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "soundId",
+              "volume",
+              "types"
+            ],
+            "type": "object"
+          },
+          "planning": {
+            "additionalProperties": false,
+            "properties": {
+              "maxDailyPlannedMinutes": {
+                "maximum": 720,
+                "minimum": 60,
+                "type": "integer"
+              },
+              "minGapMinutes": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "preferredBlockMinutes": {
+                "maximum": 120,
+                "minimum": 25,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "maxDailyPlannedMinutes",
+              "preferredBlockMinutes",
+              "minGapMinutes"
+            ],
+            "type": "object"
+          },
+          "publicDisplayName": {
+            "maxLength": 24,
+            "minLength": 3,
+            "nullable": true,
+            "type": "string"
+          },
+          "screenConsentAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "shareFocusStatusInRooms": {
+            "type": "boolean"
+          },
+          "theme": {
+            "enum": [
+              "LIGHT",
+              "DARK",
+              "SYSTEM"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "weekStartsOn": {
+            "enum": [
+              "MONDAY",
+              "TUESDAY",
+              "WEDNESDAY",
+              "THURSDAY",
+              "FRIDAY",
+              "SATURDAY",
+              "SUNDAY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "timezone",
+          "weekStartsOn",
+          "theme",
+          "notificationSettings",
+          "focusDefaults",
+          "monitoringDefaults",
+          "hydration",
+          "ambience",
+          "monitoringConsentAt",
+          "screenConsentAt",
+          "browserEnrichmentConsentAt",
+          "browserNudgesEnabled",
+          "leaderboardOptIn",
+          "publicDisplayName",
+          "shareFocusStatusInRooms",
+          "planning"
         ],
         "type": "object"
       },
@@ -1349,6 +2208,340 @@
         "summary": "Mark one notification read",
         "tags": [
           "Notifications"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "operationId": "users_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get my profile",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "users_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Update my profile",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/consents": {
+      "post": {
+        "operationId": "users_setConsent",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Record a consent",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/consents/{type}": {
+      "delete": {
+        "operationId": "users_clearConsent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "CAMERA_MONITORING",
+                "SCREEN_MONITORING",
+                "BROWSER_ENRICHMENT"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Revoke a consent",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals": {
+      "get": {
+        "operationId": "users_getGoals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalsDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get my goals",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "operationId": "users_replaceGoals",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGoalsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalsDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Replace my goals",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/onboarding": {
+      "patch": {
+        "operationId": "users_onboarding",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingStepDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Advance onboarding",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/password": {
+      "post": {
+        "operationId": "users_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          }
+        },
+        "summary": "Change my password",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/preferences": {
+      "get": {
+        "operationId": "users_getPreferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferencesDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get my preferences",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "users_updatePreferences",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPreferencesDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_EMAIL_NOT_VERIFIED"
+          }
+        },
+        "summary": "Update my preferences",
+        "tags": [
+          "Users"
         ]
       }
     }
