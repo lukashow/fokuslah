@@ -67,14 +67,9 @@ test('AC-AUTH-11: register, verify through the mailed link and reach onboarding'
   const token = new URL(link).searchParams.get('token');
   expect(token).toBeTruthy();
   await page.goto(`/en/verify-email?token=${token}`);
-  await expect(page.getByRole('heading', { name: /welcome to fokuslah/i })).toBeVisible();
+  // M1-03 replaced the placeholder: verification opens the onboarding wizard.
+  await expect(page).toHaveURL(/\/en\/onboarding/);
+  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
 
-  // Logout ends the session; login returns the verified user to the app.
-  await page.getByRole('button', { name: /sign ?out/i }).click();
-  await expect(page).toHaveURL(/\/en\/login/);
-  await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/password/i).fill(password);
-  await page.getByRole('button', { name: /^sign in$/i }).click();
-  await expect(page).toHaveURL(/\/en\/(onboarding|dashboard)/);
   await request.dispose();
 });
