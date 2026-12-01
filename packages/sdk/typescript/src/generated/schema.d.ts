@@ -293,6 +293,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tasks */
+        get: operations["tasks_list"];
+        put?: never;
+        /** Create a task */
+        post: operations["tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/panel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session task panel */
+        get: operations["tasks_panel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder tasks */
+        post: operations["tasks_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Task detail */
+        get: operations["tasks_detail"];
+        put?: never;
+        post?: never;
+        /** Delete a task */
+        delete: operations["tasks_delete"];
+        options?: never;
+        head?: never;
+        /** Update a task */
+        patch: operations["tasks_update"];
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -470,6 +541,17 @@ export interface components {
             /** @enum {string} */
             type: "CAMERA_MONITORING" | "SCREEN_MONITORING" | "BROWSER_ENRICHMENT";
         };
+        CreateTaskDto: {
+            /** Format: uuid */
+            createdInSessionId?: string;
+            /** Format: date */
+            dueDate?: string | null;
+            estimatedMinutes?: number | null;
+            notes?: string | null;
+            /** @enum {string} */
+            priority?: "LOW" | "MEDIUM" | "HIGH";
+            title: string;
+        };
         ErrorResponse: {
             error: {
                 /** @enum {string} */
@@ -609,9 +691,140 @@ export interface components {
             termsVersion: string;
             timezone?: string;
         };
+        ReorderTasksDto: {
+            ids: string[];
+        };
         ResetPasswordDto: {
             password: unknown & unknown;
             token: string;
+        };
+        TaskDetailDto_Output: {
+            sessions: {
+                focusSeconds: number;
+                productiveSeconds: number;
+                /** Format: uuid */
+                sessionId: string;
+                /** Format: date-time */
+                startedAt: string;
+            }[];
+            task: {
+                /** Format: date-time */
+                completedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uuid */
+                createdInSessionId: string | null;
+                /** Format: date */
+                dueDate: string | null;
+                estimatedMinutes: number | null;
+                /** Format: uuid */
+                id: string;
+                notes: string | null;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
+                productiveSecondsTotal: number;
+                sortOrder: number;
+                /** @enum {string} */
+                status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            };
+            taskBlocks: {
+                /** Format: date-time */
+                endsAt: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                startsAt: string;
+                status: string;
+            }[];
+        };
+        TaskDto_Output: {
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdInSessionId: string | null;
+            /** Format: date */
+            dueDate: string | null;
+            estimatedMinutes: number | null;
+            /** Format: uuid */
+            id: string;
+            notes: string | null;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
+            productiveSecondsTotal: number;
+            sortOrder: number;
+            /** @enum {string} */
+            status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+            title: string;
+        };
+        TaskListDto_Output: {
+            items: {
+                /** Format: date-time */
+                completedAt: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uuid */
+                createdInSessionId: string | null;
+                /** Format: date */
+                dueDate: string | null;
+                estimatedMinutes: number | null;
+                /** Format: uuid */
+                id: string;
+                notes: string | null;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
+                productiveSecondsTotal: number;
+                sortOrder: number;
+                /** @enum {string} */
+                status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            }[];
+            page: {
+                limit: number;
+                page: number;
+                total: number;
+                totalPages: number;
+            };
+        };
+        TaskPanelDto_Output: {
+            dueTodayOrOverdue: {
+                current?: boolean;
+                /** Format: date */
+                dueDate: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
+                /** @enum {string} */
+                status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            }[];
+            selected: {
+                current?: boolean;
+                /** Format: date */
+                dueDate: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
+                /** @enum {string} */
+                status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            }[];
+            undated: {
+                current?: boolean;
+                /** Format: date */
+                dueDate: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
+                /** @enum {string} */
+                status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            }[];
         };
         UnreadCountDto_Output: {
             count: number;
@@ -685,6 +898,17 @@ export interface components {
             timezone?: string;
             /** @enum {string} */
             weekStartsOn?: "MONDAY" | "SUNDAY";
+        };
+        UpdateTaskDto: {
+            /** Format: date */
+            dueDate?: string | null;
+            estimatedMinutes?: number | null;
+            notes?: string | null;
+            /** @enum {string} */
+            priority?: "LOW" | "MEDIUM" | "HIGH";
+            /** @enum {string} */
+            status?: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+            title?: string;
         };
         UserPreferencesDto_Output: {
             ambience: {
@@ -1185,6 +1409,249 @@ export interface operations {
         responses: {
             /** @description NOTIFICATION_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                status?: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                due?: "TODAY" | "OVERDUE" | "UPCOMING" | "NONE";
+                search?: string;
+                createdInSessionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskListDto_Output"];
+                };
+            };
+        };
+    };
+    tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_panel: {
+        parameters: {
+            query: {
+                sessionId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskPanelDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderTasksDto"];
+            };
+        };
+        responses: {
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailDto_Output"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_INVALID_STATUS */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
