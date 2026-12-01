@@ -58,6 +58,16 @@ export class ViolationEngine {
   get screenGeneration(): number {
     return this.generation;
   }
+  /** Never sample if the configured engine has no active SCREEN focus interval. */
+  get hasActiveScreenFocus(): boolean {
+    return this.active && this.inputs?.enabled('SCREEN') === true;
+  }
+  get pendingScreenConfirmationAt(): number | undefined {
+    return this.screen.pendingConfirmationAt;
+  }
+  get screenEvidenceRevision(): number {
+    return this.screen.revision;
+  }
   private resetScreen(): void {
     this.generation++;
     this.eligible = this.tabMatches = false;
