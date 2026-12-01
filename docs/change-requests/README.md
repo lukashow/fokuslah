@@ -30,3 +30,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0003](./CR-0003-adaptive-screen-monitoring.md)          | Change-driven screen checks and consented browser assistance                       | APPLIED  | P1 (joint M4/M7)           | 2026-12-01 |
 | [CR-0004](./CR-0004-study-room-voting-breakouts-chooser.md) | Study room voting, polls, breakout groups, random chooser                          | PROPOSED | P4                         | 2026-12-01 |
 | [CR-0005](./CR-0005-smtp-mode-real-server.md)               | Configurable real SMTP for transactional email (dev flag, Mailpit stays test-only) | PROPOSED | P1                         | 2026-12-01 |
+| [CR-0006](./CR-0006-auth-endpoint-status-exemptions.md)     | Enumerate the auth endpoints exempt from account-status gates                      | PROPOSED | P1                         | 2026-12-01 |
