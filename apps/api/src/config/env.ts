@@ -53,14 +53,15 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
-    // Auth (architecture/auth.md §5). Secrets never get code defaults.
+    // Auth (architecture/auth.md §5). Production requires an explicit secret;
+    // local dev/test get a fixed non-production value so the API boots offline.
     JWT_ACCESS_SECRET: z
       .string()
       .refine(
         (value) => Buffer.byteLength(value, 'utf8') >= 32,
         'Expected at least 32 bytes',
       )
-      .optional(),
+      .default('dev-only-access-secret-0000000000000000'),
     JWT_ACCESS_TTL: duration.default('15m'),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     COOKIE_SECURE: flag.default(false),
@@ -83,6 +84,12 @@ const schema = z
       });
     if (!env.JWT_ACCESS_SECRET)
       ctx.addIssue({ code: 'custom', path: ['JWT_ACCESS_SECRET'], message: 'required in production' });
+    if (env.JWT_ACCESS_SECRET === 'dev-only-access-secret-0000000000000000')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_ACCESS_SECRET'],
+        message: 'the development default is not allowed in production',
+      });
     if (!env.SMTP_URL || !env.MAIL_FROM)
       ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required in production' });
     if (env.COOKIE_SECURE !== true)
