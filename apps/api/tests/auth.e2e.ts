@@ -70,18 +70,25 @@ describe('M1-01 auth', () => {
   let registerIpCounter = 0;
 
   const extractToken = (raw: string, path: string): string => {
-    // Mailpit serves quoted-printable: join soft breaks, then decode =3D.
+    // Mailpit serves quoted-printable: strip soft line breaks (=, =\r\n or =\n)
+    // and decode =3D before matching, so a long token split across wrapped
+    // lines is reassembled correctly.
     const decoded = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
     const match = decoded.match(new RegExp(`${path}\\?token=([A-Za-z0-9_-]+)`));
     if (!match) throw new Error(`No token found in email at ${path}`);
     return match[1]!;
   };
 
-  const verificationTokenFromMail = async (email: string): Promise<string> => {
+  const verificationTokenFromMail = async (
+    email: string,
+    /** Poll until this many messages exist (a resend adds a second one). */
+    minMessages = 1,
+  ): Promise<string> => {
     for (let attempt = 0; attempt < 20; attempt++) {
       const ids = await mailpit.messageIds(email);
-      if (ids.length > 0) {
-        const raw = await mailpit.readRaw(ids[ids.length - 1]!);
+      if (ids.length >= minMessages) {
+        // Mailpit search results are newest-first.
+        const raw = await mailpit.readRaw(ids[0]!);
         return extractToken(raw, '/en/verify-email');
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
@@ -93,7 +100,7 @@ describe('M1-01 auth', () => {
   const firstVerificationTokenFromMail = async (email: string): Promise<string> => {
     const ids = await mailpit.messageIds(email);
     if (ids.length === 0) throw new Error('Verification email never arrived');
-    const raw = await mailpit.readRaw(ids[0]!);
+    const raw = await mailpit.readRaw(ids[ids.length - 1]!);
     return extractToken(raw, '/en/verify-email');
   };
 
@@ -328,14 +335,10 @@ describe('M1-01 auth', () => {
     const { accessToken } = registerResponse.body as { accessToken: string };
     const firstToken = await firstVerificationTokenFromMail(email);
 
-    // A resend is accepted (FR-AUTH-05) while the account is pending.
-    await http
-      .post('/api/v1/auth/resend-verification')
-      .set(web)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .expect(202);
-
-    // Within the 60 s cooldown a second resend is rate limited.
+    // The register token was just issued: a resend within its 60 s cooldown
+    // is rate limited (FR-AUTH-05 part 1). The register token's DB createdAt
+    // is the real wall clock, so the fake clock must be within 60 s after it.
+    clock.setNow(new Date(Date.now() + 30_000));
     const early = await http
       .post('/api/v1/auth/resend-verification')
       .set(web)
@@ -343,10 +346,20 @@ describe('M1-01 auth', () => {
       .expect(429);
     expect(early.body.error.code).toBe('RATE_LIMITED');
 
+    // After the cooldown passes, the resend is accepted.
+    clock.setNow(new Date(Date.now() + 90_000));
+    await http
+      .post('/api/v1/auth/resend-verification')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(202);
+
+    // The first token was invalidated by the resend: only the newest
+    // mailed link can verify (FR-AUTH-05 part 2).
     // The first token was invalidated by the resend: only the newest
     // mailed link can verify (FR-AUTH-05 part 2).
     await http.post('/api/v1/auth/verify-email').set(web).send({ token: firstToken }).expect(410);
-    const freshToken = await verificationTokenFromMail(email);
+    const freshToken = await verificationTokenFromMail(email, 2);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)
