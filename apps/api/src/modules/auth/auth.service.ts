@@ -15,7 +15,8 @@ import {
 } from '@fokuslah/shared';
 import { REDIS } from '../../infrastructure/redis/redis.module';
 import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
-import { AppException } from '../../common/errors/app.exception';import { Clock } from '../../common/clock/clock';
+import { AppException } from '../../common/errors/app.exception';
+import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthResultSchema, type Me } from '@fokuslah/schemas';
 import type { z } from 'zod';

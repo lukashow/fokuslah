@@ -38,7 +38,9 @@ describe('AuthService.register', () => {
   it('maps a concurrent duplicate insert to AUTH_EMAIL_TAKEN (FR-AUTH-02)', async () => {
     const repository = {
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
-      createUser: vi.fn().mockRejectedValue(Object.assign(new Error('duplicate'), { code: '23505' })),
+      createUser: vi
+        .fn()
+        .mockRejectedValue(Object.assign(new Error('duplicate'), { code: '23505' })),
     };
     const service = serviceWith(repository);
 

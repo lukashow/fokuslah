@@ -38,9 +38,9 @@ describe('API configuration', () => {
     expect(() => parseEnv({ ...required, DATABASE_URL: 'postgres:db' })).toThrow('DATABASE_URL');
     expect(() => parseEnv({ ...required, REDIS_URL: 'redis:cache' })).toThrow('REDIS_URL');
     expect(() => parseEnv({ ...required, WORKERS_ENABLED: 'yes' })).toThrow('WORKERS_ENABLED');
-    expect(() =>
-      parseEnv({ ...local, DATABASE_URL: 'https://user:private@localhost/db' }),
-    ).toThrow(/^Invalid API environment: DATABASE_URL$/);
+    expect(() => parseEnv({ ...local, DATABASE_URL: 'https://user:private@localhost/db' })).toThrow(
+      /^Invalid API environment: DATABASE_URL$/,
+    );
     expect(() =>
       parseEnv({
         ...required,
@@ -86,9 +86,7 @@ describe('API configuration', () => {
     ).toThrow('BCRYPT_COST');
     expect(parseEnv({ ...local, NODE_ENV: 'test' }).BCRYPT_COST).toBe(4);
     expect(parseEnv(local).BCRYPT_COST).toBe(12);
-    expect(() => parseEnv({ ...local, JWT_ACCESS_SECRET: 'short' })).toThrow(
-      'JWT_ACCESS_SECRET',
-    );
+    expect(() => parseEnv({ ...local, JWT_ACCESS_SECRET: 'short' })).toThrow('JWT_ACCESS_SECRET');
     expect(parseEnv({ ...local, JWT_ACCESS_TTL: '30m' }).JWT_ACCESS_TTL).toBe('30m');
     expect(() => parseEnv({ ...local, JWT_ACCESS_TTL: '15x' })).toThrow('JWT_ACCESS_TTL');
   });
