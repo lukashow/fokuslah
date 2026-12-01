@@ -32,59 +32,53 @@ export async function screenFixture(db: Database, tokens: AuthTokenService, now:
     authSessionId = randomUUID(),
     host = randomUUID(),
     sessionId = randomUUID();
-  await db
-    .insert(users)
-    .values({
-      id,
-      email: id + '@example.test',
-      passwordHash: 'not-a-password',
-      role: 'USER',
-      status: 'ACTIVE',
-      emailVerifiedAt: now,
-      displayName: 'Fixture',
-      termsVersion: 'test',
-      termsAcceptedAt: now,
-    });
-  await db
-    .insert(userPreferences)
-    .values({
-      userId: id,
-      locale,
-      timezone,
-      weekStartsOn,
-      theme,
-      notificationSettings,
-      focusDefaults,
-      monitoringDefaults,
-      hydration,
-      ambience,
-      planning,
-      screenConsentAt: now,
-      screenConsentVersion: CONSENT_VERSION,
-    });
-  await db
-    .insert(focusSessions)
-    .values({
-      id: sessionId,
-      userId: id,
-      name: 'private session',
-      category: 'STUDY',
-      intendedActivity: '[mock:irrelevant] Study algebra',
-      monitoringConfig: { ...monitoringDefaults, components: ['SCREEN'] },
-      timerConfig: focusDefaults,
-      isMonitored: true,
-      hostConnectionId: host,
-      status: 'ACTIVE',
-      currentPhase: 'FOCUS',
-      currentCycle: 1,
-      runState: 'RUNNING',
-      phaseStartedAt: now,
-      phasePlannedSeconds: 1500,
-      phaseElapsedSeconds: 0,
-      runStateChangedAt: now,
-      startedAt: now,
-      localDate: '2026-01-01',
-    });
+  await db.insert(users).values({
+    id,
+    email: id + '@example.test',
+    passwordHash: 'not-a-password',
+    role: 'USER',
+    status: 'ACTIVE',
+    emailVerifiedAt: now,
+    displayName: 'Fixture',
+    termsVersion: 'test',
+    termsAcceptedAt: now,
+  });
+  await db.insert(userPreferences).values({
+    userId: id,
+    locale,
+    timezone,
+    weekStartsOn,
+    theme,
+    notificationSettings,
+    focusDefaults,
+    monitoringDefaults,
+    hydration,
+    ambience,
+    planning,
+    screenConsentAt: now,
+    screenConsentVersion: CONSENT_VERSION,
+  });
+  await db.insert(focusSessions).values({
+    id: sessionId,
+    userId: id,
+    name: 'private session',
+    category: 'STUDY',
+    intendedActivity: '[mock:irrelevant] Study algebra',
+    monitoringConfig: { ...monitoringDefaults, components: ['SCREEN'] },
+    timerConfig: focusDefaults,
+    isMonitored: true,
+    hostConnectionId: host,
+    status: 'ACTIVE',
+    currentPhase: 'FOCUS',
+    currentCycle: 1,
+    runState: 'RUNNING',
+    phaseStartedAt: now,
+    phasePlannedSeconds: 1500,
+    phaseElapsedSeconds: 0,
+    runStateChangedAt: now,
+    startedAt: now,
+    localDate: '2026-01-01',
+  });
   const token = tokens.signAccessToken({
     id,
     authSessionId,
