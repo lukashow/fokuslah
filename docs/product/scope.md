@@ -171,19 +171,13 @@ A ready extension is required only for sessions selecting SCREEN. If that instal
 
 ### 2. Android Companion App
 
-Develop an Android companion application to enforce productivity restrictions on mobile devices.
+The companion helps the user follow a focus session hosted on their desktop. It does not start a session when they turn the phone over.
 
-**Application Blocking:**
-
-- Block selected applications during productivity periods.
-- Allow users to configure an application whitelist.
-- Provide predefined application permission rules.
-- System-critical applications must always remain accessible.
-
-**Notification Management:**
-
-- Suppress or restrict distracting notifications during productivity periods.
-- Allow essential system notifications where required.
+- **App access:** Create profiles from presets or from scratch on Android or Web. Link them to Study, Work or Personal Project, or use the default. Focus and daily-goal app access remain separate; system-critical apps are always accessible.
+- **Notifications:** During focus lock, hold eligible notifications for automatic Android redelivery rather than cancel them. Users choose “Allow notifications & sound” independently of whether an app may open. System-critical apps, calls and alarms pass through. No post-session count or summary. Ship only with a tested, disclosed maximum redelivery lag.
+- **Optional local insights:** With separate Usage Access, use recent app usage to suggest apps during setup and show simple totals on the phone. Without access, the user chooses apps manually; no usage history is sent to Fokuslah!. This is not native platform analytics.
+- **Optional pickup detection:** A confirmed pickup on the bound phone during desktop focus can count as a real distraction without a camera. A break, pause or allowed app does not start a pickup violation. Local usage processing and pickup detection each need a documented review against unchanged PRV-05; defer any slice that does not pass.
+- **Optional surfaces:** Users may add a home-screen widget for goal progress, timer and lock status, and a Quick Settings tile to refresh status. Omitting or removing both changes nothing about pairing, enforcement or the session.
 
 ---
 

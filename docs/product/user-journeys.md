@@ -115,21 +115,13 @@ After completing onboarding:
 
 ### 2A.3 Mobile Permissions
 
-Request the necessary Android permissions:
+Explain Accessibility access for app blocking and Notification access for holding notifications separately. Where the privacy-cleared local insights feature is available, offer **optional** Usage Access: accepting shows suggestions ranked by recent use and simple usage totals on the phone; declining or revoking keeps the manual picker and all baseline companion functions. A suggestion does not select an app on the user's behalf.
 
-- Accessibility Service permission for application blocking.
-- Other required permissions for supported enforcement features.
+### 2A.4 App and Notification Profiles
 
-Clearly explain why each permission is required.
+On Android or Web, create a profile from a preset or from scratch. Choose which apps can open during focus and before the daily goal is met. Set “Allow notifications & sound” separately: a blocked app can notify, or an accessible app can have its notifications held. Calls, alarms and system-critical apps always pass through. The settings explain when Android will redeliver held notifications, without promising immediate release or overriding silent mode.
 
-### 2A.4 Application Whitelist Configuration
-
-Allow users to configure applications that remain accessible under two separate conditions:
-
-1. **During Focus Sessions:** Applications permitted while the user is actively focusing.
-2. **Before Daily Goal Completion:** Applications permitted while the user's daily productivity target remains incomplete.
-
-System-critical applications must always remain accessible.
+Optionally link a profile to a session category; otherwise the default applies. Only settings the user saves are synchronized. The Web editor never shows a discovered phone inventory, usage chart or suggestions ranked from the phone's history.
 
 ### 2A.5 Pairing Completion
 
@@ -137,6 +129,8 @@ System-critical applications must always remain accessible.
 - Synchronize relevant user settings.
 - Display the connected device status on the desktop.
 - Allow users to remove or reconnect their mobile device later.
+- If the pickup feature has cleared privacy and runtime review, offer a separate opt-in for one paired phone during desktop focus. Explain what counts and how the user can stop sensing. Pairing does not enable it.
+- Offer the optional goal/timer/lock widget and status-refresh tile. Skip both to use the same companion without adding anything to the launcher or Quick Settings.
 
 **Expected Outcome:** Mobile device is successfully linked and ready for productivity enforcement.
 
