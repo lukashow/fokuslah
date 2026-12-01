@@ -36,7 +36,8 @@ Endpoints opt out of the verification gate with `@AllowUnverified()` and out of 
 2. A resource that exists but belongs to someone else is reported as **`404 <ENTITY>_NOT_FOUND`**, never `403`, to avoid leaking existence.
 3. Foreign keys supplied in request bodies (e.g. `taskIds`, `taskBlockId`, `calibrationProfileId`, `largeTaskId`) MUST be verified to belong to the current user before use.
 4. P2 Android app profiles, category mappings, rules and default replacement all use same-owner foreign keys. Reads, writes, export and deletion never expose another user's data; no permission grants access to another user's device signals or local usage charts.
-5. Admins do **not** bypass ownership for other users' data. There is no admin access to user sessions, monitoring data, tasks, or documents.
+5. P3 timetable previews/commits use only the caller’s calendar. An import preview or import identity cannot be reused across owners. Large-task documents, jobs, milestones, task membership and reordering enforce both owner and parent project on reads/writes; export/delete cover owned data. Foreign resources return 404.
+6. Admins do **not** bypass ownership for other users' data. There is no admin access to user sessions, monitoring data, tasks, or documents.
 
 ## 4. Capability Matrix
 
@@ -64,7 +65,7 @@ Legend: ✅ allowed · 🔒 owner only · ❌ denied · 🅰 admin only
 | Devices and enforcement settings/rules (web P1, Android P2)                                   | ❌        | 🔒                                                                                         | 🔒                          | ❌                                              |
 | Edit Android app profiles and category mappings (P2)                                          | ❌        | 🔒 from web or Android                                                                     | 🔒                          | ❌                                              |
 | Supply a live Android pickup signal (P2, privacy-gated)                                       | ❌        | 🔒 selected, opted-in paired Android installation bound to own active desktop session only | Same restrictions           | ❌                                              |
-| Large tasks, documents, AI jobs (P3)                                                          | ❌        | 🔒                                                                                         | 🔒                          | ❌                                              |
+| Large tasks, milestones, documents, OCR/AI jobs and timetable import preview/commit (P3)      | ❌        | 🔒                                                                                         | 🔒                          | ❌                                              |
 | List public rooms, read leaderboards (P4)                                                     | ❌        | ✅                                                                                         | ✅                          | ❌                                              |
 | Join room                                                                                     | ❌        | ✅ (public, or private with valid code)                                                    | ✅                          | ❌                                              |
 | Room host actions (P4)                                                                        | ❌        | room `HOST` only                                                                           | room `HOST` only            | ❌                                              |
