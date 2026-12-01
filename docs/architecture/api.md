@@ -13,7 +13,7 @@
 | Health             | `GET /api/v1/health` (liveness), `GET /api/v1/health/ready` (DB + Redis)                                                                    |
 | Content type       | `application/json; charset=utf-8` (except uploads: `multipart/form-data`, downloads: file streams)                                          |
 | Auth header        | `Authorization: Bearer <accessToken>`                                                                                                       |
-| Client type header | `X-Client-Type: WEB \| EXTENSION \| ANDROID \| CAMERA_COMPANION` (default `WEB`)                                                            |
+| Client type header | `X-Client-Type: WEB \| EXTENSION \| ANDROID \| CAMERA_COMPANION` (absent → `WEB`; any other value → `400 VALIDATION_FAILED`)                |
 | Request id         | `X-Request-Id` accepted or generated; echoed in responses and logs                                                                          |
 | Versioning         | URI major version (`v1`). Breaking changes require a new major path or explicit approval (AGENTS.md). Additive changes are allowed in `v1`. |
 
