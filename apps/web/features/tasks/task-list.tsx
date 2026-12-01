@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import type { TaskStatus } from '@fokuslah/shared';
+import type { TaskListQuery } from '@fokuslah/schemas';
 import {
   useCreateTaskMutation,
   useReorderTasksMutation,
@@ -10,7 +10,7 @@ import {
   useUpdateTaskMutation,
 } from './hooks';
 
-const FILTERS: { key: 'open' | 'done'; status?: TaskStatus }[] = [
+const FILTERS: { key: 'open' | 'done'; status?: TaskListQuery['status'] }[] = [
   { key: 'open' },
   { key: 'done', status: 'DONE' },
 ];

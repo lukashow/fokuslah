@@ -234,8 +234,9 @@ export function transitionSession(
     }
     case 'extend': {
       if (!active || state.currentPhase !== 'FOCUS') fail('SESSION_INVALID_TRANSITION');
-      if (!SESSION_EXTEND_OPTIONS_MINUTES.includes(command.minutes))
+      if (!(SESSION_EXTEND_OPTIONS_MINUTES as readonly number[]).includes(command.minutes)) {
         fail('SESSION_INVALID_TRANSITION');
+      }
       const seconds = command.minutes * 60;
       if (state.phaseExtensionSeconds + seconds > SESSION_MAX_EXTENSION_SECONDS) {
         fail('SESSION_EXTENSION_LIMIT');

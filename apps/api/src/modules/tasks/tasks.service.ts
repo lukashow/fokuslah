@@ -79,8 +79,9 @@ export class TasksService {
 
   async update(userId: string, id: string, patch: UpdateTaskInput): Promise<Task> {
     const current = await this.requireTask(userId, id);
-    // BR-TLS-03: DRAFT is created only by the P3 acceptance flow in either direction.
-    if (patch.status === 'DRAFT' || (current.status === 'DRAFT' && patch.status)) {
+    // BR-TLS-03: leaving DRAFT is reserved for the P3 acceptance flow; the schema
+    // already rejects writing DRAFT from a normal client.
+    if (current.status === 'DRAFT' && patch.status) {
       throw new AppException('TASK_INVALID_STATUS');
     }
     const now = this.clock.now();
