@@ -67,6 +67,8 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 }
 ```
 
+P2 pickup does not change FR-SES-05/07: the phone supplies eligible evidence, never a violation or automatic timer command. The desktop host uses the existing idempotent distraction endpoint; confirmed evidence overlapping an open camera-phone event updates the same logical episode without a second ID or losing its onset. Only confirmed episode metadata goes into normal server metrics, not raw pickup transitions. See [attention monitoring](./attention-monitoring.md).
+
 ## 6. API
 
 | Method & path                           | Request                                                                      | Response                                                          | Errors                                                                                                                                                                                                |
@@ -116,7 +118,7 @@ A SCREEN start or restart without a ready authenticated installation bound to th
 ## 9. Platform Notes
 
 - **Extension (P1):** popup shows current phase and remaining time from `session:updated`; pause/resume/stop buttons call the same endpoints.
-- **Android companion (P2):** notification-shade status only. **P5:** full host (foreground service timer); see android-app.md.
+- **Android companion (P2):** observes desktop-hosted sessions in the companion, optional home widget and status-refresh tile. If separately cleared and enabled, a bound phone can supply pickup evidence; it never becomes host. Status-screen user commands remain as specified in [Android app](./android-app.md). **P5:** full host (foreground service timer); see android-app.md.
 
 ## 10. Acceptance Criteria
 
