@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import openapiTS, { astToString, COMMENT_HEADER } from 'openapi-typescript';
-import ts from 'typescript';
+import * as ts from 'typescript';
 import { contractFile, sdkTypesFile, writeGenerated } from './codegen-output';
 
 /** The checked-in contract is the only input; Kotlin generation belongs to Gradle. */
