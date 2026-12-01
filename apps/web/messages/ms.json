@@ -179,5 +179,26 @@
         "SUNDAY": "Ahad"
       }
     }
+  },
+  "tasks": {
+    "title": "Tugasan",
+    "body": "Senarai tugasan anda, mengikut keutamaan.",
+    "quickAdd": {
+      "label": "Tugasan baharu",
+      "placeholder": "Tambah tugasan dan tekan Enter",
+      "submit": "Tambah"
+    },
+    "filters": {
+      "label": "Penapis tugasan",
+      "open": "Terbuka",
+      "done": "Selesai"
+    },
+    "loading": "Memuatkan tugasan…",
+    "error": "Tugasan tidak dapat dimuatkan.",
+    "empty": "Belum ada tugasan. Tambah di atas.",
+    "complete": "Tandakan {title} selesai",
+    "moveUp": "Alih {title} ke atas",
+    "moveDown": "Alih {title} ke bawah",
+    "saveError": "Perubahan itu tidak dapat disimpan."
   }
 }

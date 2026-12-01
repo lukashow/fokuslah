@@ -179,5 +179,26 @@
         "SUNDAY": "Sunday"
       }
     }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "body": "Your to-do list, ordered by priority.",
+    "quickAdd": {
+      "label": "New task",
+      "placeholder": "Add a task and press Enter",
+      "submit": "Add"
+    },
+    "filters": {
+      "label": "Task filters",
+      "open": "Open",
+      "done": "Done"
+    },
+    "loading": "Loading tasks…",
+    "error": "Tasks could not be loaded.",
+    "empty": "No tasks yet. Add one above.",
+    "complete": "Mark {title} complete",
+    "moveUp": "Move {title} up",
+    "moveDown": "Move {title} down",
+    "saveError": "That change could not be saved."
   }
 }

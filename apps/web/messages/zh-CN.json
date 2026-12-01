@@ -179,5 +179,26 @@
         "SUNDAY": "星期日"
       }
     }
+  },
+  "tasks": {
+    "title": "任务",
+    "body": "你的待办清单，按优先级排序。",
+    "quickAdd": {
+      "label": "新任务",
+      "placeholder": "添加任务并按回车",
+      "submit": "添加"
+    },
+    "filters": {
+      "label": "任务筛选",
+      "open": "未完成",
+      "done": "已完成"
+    },
+    "loading": "正在加载任务…",
+    "error": "无法加载任务。",
+    "empty": "还没有任务，请在上方添加。",
+    "complete": "将 {title} 标记为完成",
+    "moveUp": "上移 {title}",
+    "moveDown": "下移 {title}",
+    "saveError": "无法保存该更改。"
   }
 }
