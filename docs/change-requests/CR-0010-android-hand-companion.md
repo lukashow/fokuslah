@@ -104,34 +104,43 @@ Approved by the requester on 2026-12-01 as proposed ("Approve and apply"); appro
 
 Applied on 2026-12-01 on branch `docs/cr-0010-android-hand-companion`.
 
-| Commit    | Summary                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------- |
-| `2666fa7` | docs(docs): propose cr-0010 android hand-detection companion                                       |
-| `7d0502a` | docs(docs): approve cr-0010                                                                        |
-| `9e81b01` | docs(docs): move phone hand detection and android enforcement to phase one in scope                |
-| `75cfbf8` | docs(docs): use the android app for hand detection in user journeys                                |
-| `6cba10d` | docs(docs): define the android camera companion and companion offer in the glossary                |
-| `8f8f9a3` | docs(docs): add companion offers and android hand profiles to the domain model                     |
-| `f4c2d24` | docs(docs): move hand rules to the android companion and add the companion offer rule              |
-| `9c31111` | docs(docs): let android devices accept companion offers in permissions                             |
-| `c747098` | docs(docs): deliver companion offers by fcm data message in notifications                          |
-| `d927248` | docs(docs): replace camera pairing codes with companion offers in device pairing                   |
-| `20c1400` | docs(docs): specify the android hand-detection companion in the android app spec                   |
-| `477cad4` | docs(docs): limit web monitoring to face and gaze and move hand detection to the android companion |
-| `d2721ed` | docs(docs): use the android companion for the phone branch of session preparation                  |
-| `2ef2953` | docs(docs): move android enforcement into phase one in the feature map                             |
-| `eb20d38` | docs(docs): drop stale phase two android labels after cr-0010                                      |
-| `335ce16` | docs(docs): add adr 0022 native android hand detection                                             |
-| `2f2cbda` | docs(docs): add the camera companion runtime to the android architecture                           |
-| `b27dac6` | docs(docs): split monitoring between the web face worker and the android hand engine               |
-| `90f89dd` | docs(docs): add companion offer events to the realtime catalog                                     |
-| `f228b13` | docs(docs): make the android camera companion a phase one component in the architecture            |
-| `fe8a964` | docs(docs): add android companion tests and drop companion page standards                          |
-| `2ed157c` | docs(docs): move m8 into phase one beside m3 and reshape the companion work packages               |
-| `39dae46` | docs(docs): record cr-0010 in project state                                                        |
-| `f1d9665` | docs(docs): log the android hand companion in the changelog                                        |
-| `cfdddef` | docs(guidelines): reflect the phase one android companion in agent and developer guides            |
-| `0af5462` | docs(docs): forbid hand data in webcam calibration profiles (consistency sweep fix)                |
+| Commit    | Summary                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `2666fa7` | docs(docs): propose cr-0010 android hand-detection companion                                         |
+| `7d0502a` | docs(docs): approve cr-0010                                                                          |
+| `9e81b01` | docs(docs): move phone hand detection and android enforcement to phase one in scope                  |
+| `75cfbf8` | docs(docs): use the android app for hand detection in user journeys                                  |
+| `6cba10d` | docs(docs): define the android camera companion and companion offer in the glossary                  |
+| `8f8f9a3` | docs(docs): add companion offers and android hand profiles to the domain model                       |
+| `f4c2d24` | docs(docs): move hand rules to the android companion and add the companion offer rule                |
+| `9c31111` | docs(docs): let android devices accept companion offers in permissions                               |
+| `c747098` | docs(docs): deliver companion offers by fcm data message in notifications                            |
+| `d927248` | docs(docs): replace camera pairing codes with companion offers in device pairing                     |
+| `20c1400` | docs(docs): specify the android hand-detection companion in the android app spec                     |
+| `477cad4` | docs(docs): limit web monitoring to face and gaze and move hand detection to the android companion   |
+| `d2721ed` | docs(docs): use the android companion for the phone branch of session preparation                    |
+| `2ef2953` | docs(docs): move android enforcement into phase one in the feature map                               |
+| `eb20d38` | docs(docs): drop stale phase two android labels after cr-0010                                        |
+| `335ce16` | docs(docs): add adr 0022 native android hand detection                                               |
+| `2f2cbda` | docs(docs): add the camera companion runtime to the android architecture                             |
+| `b27dac6` | docs(docs): split monitoring between the web face worker and the android hand engine                 |
+| `90f89dd` | docs(docs): add companion offer events to the realtime catalog                                       |
+| `f228b13` | docs(docs): make the android camera companion a phase one component in the architecture              |
+| `fe8a964` | docs(docs): add android companion tests and drop companion page standards                            |
+| `2ed157c` | docs(docs): move m8 into phase one beside m3 and reshape the companion work packages                 |
+| `39dae46` | docs(docs): record cr-0010 in project state                                                          |
+| `f1d9665` | docs(docs): log the android hand companion in the changelog                                          |
+| `cfdddef` | docs(guidelines): reflect the phase one android companion in agent and developer guides              |
+| `0af5462` | docs(docs): forbid hand data in webcam calibration profiles (consistency sweep fix)                  |
+| `c1b3ef6` | docs(docs): put m8 in the phase one delivery order in project state (docs audit)                     |
+| `58924d9` | docs(docs): move fcm and the android enforcement flag into phase one (docs audit)                    |
+| `5d6bf57` | docs(docs): mark android enforcement tables as phase one (docs audit)                                |
+| `84bbddf` | docs(docs): re-set companion constants in m8-06 and align offer close recipients (docs audit)        |
+| `e7598d6` | docs(docs): accept the companion offer before phone calibration in session preparation (docs audit)  |
+| `abcc481` | docs(docs): revoke camera companion sessions with their device (docs audit)                          |
+| `86f3c5f` | docs(docs): link adr 0022 and leave p5 hand detection to a later cr in the android spec (docs audit) |
+| `b977d07` | docs(guidelines): verify the android app in v1 release preparation (docs audit)                      |
+| `b4c4844` | docs(docs): drop remaining phase two android labels (docs audit)                                     |
 
 **Deviations from §4.1, recorded during apply:**
 
