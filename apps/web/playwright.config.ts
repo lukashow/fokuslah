@@ -40,9 +40,21 @@ export default defineConfig({
         SWAGGER_ENABLED: 'false',
         OPENAPI_GENERATE: '0',
         CORS_ORIGINS: web,
-        // M0 public landing uses neither service. Isolate future e2e journeys explicitly.
-        DATABASE_URL: 'postgresql://127.0.0.1:1/fokuslah_test',
-        REDIS_URL: 'redis://127.0.0.1:1/15',
+        // M0 public landing journeys use neither service; auth e2e overrides these
+        // with the real test infrastructure via PLAYWRIGHT_DATABASE_URL and
+        // PLAYWRIGHT_REDIS_URL so Postgres/Redis stay isolated per run.
+        DATABASE_URL:
+          process.env.PLAYWRIGHT_DATABASE_URL ?? 'postgresql://127.0.0.1:1/fokuslah_test',
+        REDIS_URL: process.env.PLAYWRIGHT_REDIS_URL ?? 'redis://127.0.0.1:1/15',
+        SMTP_URL: process.env.PLAYWRIGHT_SMTP_URL ?? 'smtp://127.0.0.1:1',
+        MAIL_FROM: process.env.PLAYWRIGHT_MAIL_FROM ?? 'no-reply@127.0.0.1',
+        WEB_APP_URL: web,
+        // Production rejects COOKIE_SECURE=false; 127.0.0.1 is a trustworthy
+        // origin, so the browser still accepts the Secure cookie over plain HTTP.
+        COOKIE_SECURE: 'true',
+        JWT_ACCESS_SECRET:
+          process.env.PLAYWRIGHT_JWT_ACCESS_SECRET ??
+          'e2e-jwt-secret-e2e-jwt-secret-e2e-jwt-secret',
       },
     },
     {
@@ -50,7 +62,13 @@ export default defineConfig({
       url: web + '/en',
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1' },
+      env: {
+        NODE_ENV: 'production',
+        NEXT_TELEMETRY_DISABLED: '1',
+        // Without the production edge (Caddy), Next itself proxies /api/* to the API.
+        PLAYWRIGHT_API_REWRITE: '1',
+        API_INTERNAL_URL: api,
+      },
     },
   ],
 });

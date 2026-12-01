@@ -65,26 +65,26 @@ The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in de
 
 ## 4. Guards & Decorators (API)
 
-| Decorator / Guard                               | Purpose                                                                                                                      |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `JwtAuthGuard` (global)                         | Verifies access token; attaches `CurrentUser { id, role, status, authSessionId, clientType, focusSessionId? }`               |
-| `@Public()`                                     | Skips `JwtAuthGuard`                                                                                                         |
-| `AccountStatusGuard` (global)                   | Applies status gates from permissions.md §2                                                                                  |
-| `@AllowUnverified()`, `@AllowPendingDeletion()` | Opt-in exceptions to status gates                                                                                            |
-| `@Roles('ADMIN')` + `RolesGuard`                | Admin endpoints                                                                                                              |
-| `@ClientTypes('ANDROID')`                       | Restricts endpoints to client types (e.g. Android pairing claim); companions are denied everywhere unless explicitly allowed |
-| `@CurrentUser()`                                | Param decorator returning `CurrentUser`                                                                                      |
+| Decorator / Guard                               | Purpose                                                                                                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JwtAuthGuard` (global)                         | Verifies access token; attaches `CurrentUser { id, role, status, authSessionId, clientType, focusSessionId? }`                                                                        |
+| `@Public()`                                     | Skips `JwtAuthGuard`                                                                                                                                                                  |
+| `AccountStatusGuard` (global)                   | Applies status gates from permissions.md §2                                                                                                                                           |
+| `@AllowUnverified()`, `@AllowPendingDeletion()` | Opt-in exceptions to status gates                                                                                                                                                     |
+| `@Roles('ADMIN')` + `RolesGuard`                | Admin endpoints                                                                                                                                                                       |
+| `@ClientTypes('ANDROID')`                       | Restricts endpoints to client types (e.g. Android pairing claim) read from the signed `ctp` claim, not the request header; companions are denied everywhere unless explicitly allowed |
+| `@CurrentUser()`                                | Param decorator returning `CurrentUser`                                                                                                                                               |
 
 ## 5. Secrets & Environment
 
-| Variable                        | Purpose                                                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `JWT_ACCESS_SECRET`             | HS256 signing key (rotate by deploying a new value; all access tokens become invalid; refresh continues to work) |
-| `JWT_ACCESS_TTL`                | default `15m`                                                                                                    |
-| `REFRESH_TOKEN_TTL_DAYS`        | default `30`                                                                                                     |
-| `COOKIE_SECURE`                 | `true` in production                                                                                             |
-| `TERMS_VERSION`                 | current Terms version string                                                                                     |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only                                                                                                        |
+| Variable                        | Purpose                                                                                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_ACCESS_SECRET`             | HS256 signing key, **required in every environment** (single line, ≥ 32 bytes — the API refuses to start without it); rotate by deploying a new value (all access tokens become invalid; refresh continues to work) |
+| `JWT_ACCESS_TTL`                | default `15m`                                                                                                                                                                                                       |
+| `REFRESH_TOKEN_TTL_DAYS`        | default `30`                                                                                                                                                                                                        |
+| `COOKIE_SECURE`                 | `true` in production                                                                                                                                                                                                |
+| `TERMS_VERSION`                 | current Terms version string                                                                                                                                                                                        |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only                                                                                                                                                                                                           |
 
 `REFRESH_TOKEN_SECRET` and `JWT_EXPIRATION` from the scaffold `.env.example` are **replaced** by the variables above.
 

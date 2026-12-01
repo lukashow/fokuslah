@@ -122,3 +122,19 @@ export const NOTIFICATION_THROTTLE_WINDOW_HOURS = 4;
 
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
+
+/** Auth token lifetimes and rate limits (feature-rules §13, architecture/auth.md). */
+export const AUTH_ACCESS_TOKEN_SECONDS = 900;
+export const AUTH_REFRESH_TOKEN_TTL_DAYS = 30;
+export const AUTH_VERIFY_TOKEN_TTL_HOURS = 24;
+export const AUTH_RESET_TOKEN_MINUTES = 30;
+export const AUTH_REFRESH_REUSE_GRACE_SECONDS = 10;
+export const AUTH_RESEND_COOLDOWN_SECONDS = 60;
+export const AUTH_RESEND_DAILY_MAX = 5;
+export const AUTH_LOGIN_IP_EMAIL_PER_MINUTE = 5;
+export const AUTH_LOGIN_IP_PER_MINUTE = 20;
+export const AUTH_REGISTER_IP_PER_HOUR = 5;
+export const AUTH_FORGOT_EMAIL_PER_HOUR = 3;
+export const AUTH_REFRESH_PER_MINUTE = 30;
+export const AUTH_TOKEN_BYTES = 32;
+export const AUTH_BCRYPT_COST = 12;

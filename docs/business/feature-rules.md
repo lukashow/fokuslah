@@ -386,3 +386,11 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `NOTIFICATION_THROTTLE_MAX` / `NOTIFICATION_THROTTLE_WINDOW_HOURS`                              | 3 / 4                                                                                              |
 | `ACCOUNT_DELETION_GRACE_DAYS`                                                                   | 30                                                                                                 |
 | `EVENT_RETENTION_MONTHS`                                                                        | 12                                                                                                 |
+| `AUTH_ACCESS_TOKEN_SECONDS`                                                                     | 900 (15 min access JWT TTL)                                                                        |
+| `AUTH_REFRESH_TOKEN_TTL_DAYS`                                                                   | 30 (sliding)                                                                                       |
+| `AUTH_VERIFY_TOKEN_TTL_HOURS` / `AUTH_RESET_TOKEN_MINUTES`                                      | 24 / 30                                                                                            |
+| `AUTH_REFRESH_REUSE_GRACE_SECONDS`                                                              | 10 (concurrent refresh grace, cached in Redis)                                                     |
+| `AUTH_RESEND_COOLDOWN_SECONDS` / `AUTH_RESEND_DAILY_MAX`                                        | 60 / 5 per user (FR-AUTH-05)                                                                       |
+| `AUTH_LOGIN_IP_EMAIL_PER_MINUTE` / `AUTH_LOGIN_IP_PER_MINUTE`                                   | 5 / 20 (FR-AUTH-12)                                                                                |
+| `AUTH_REGISTER_IP_PER_HOUR` / `AUTH_FORGOT_EMAIL_PER_HOUR` / `AUTH_REFRESH_PER_MINUTE`          | 5 per IP / 3 per email / 30 per auth session (FR-AUTH-12)                                          |
+| `AUTH_TOKEN_BYTES` / `AUTH_BCRYPT_COST`                                                         | 32 random bytes (base64url) / 12 (4 in tests)                                                      |

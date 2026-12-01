@@ -11,10 +11,13 @@ import { ApiConfigModule } from './config/env.module';
 import { API_ENV, type ApiEnv } from './config/env';
 import { REDIS, RedisModule } from './infrastructure/redis/redis.module';
 import { AppExceptionFilter } from './common/errors/app-exception.filter';
-import { DefaultDenyGuard } from './common/auth/default-deny.guard';
+import { JwtAuthGuard } from './common/auth/jwt-auth.guard';
+import { AccountStatusGuard } from './common/auth/account-status.guard';
+import { AUTH_ROUTE_THROTTLERS } from './modules/auth/auth-rate-limit.decorator';
 import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
+import { AuthModule } from './modules/auth/auth.module';
 
 type ClientRequest = Request & { user?: { id: string } };
 const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
@@ -25,6 +28,8 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
 @Module({
   imports: [
     ApiConfigModule,
+    AuthModule,
+    RedisModule,
     LoggerModule.forRootAsync({
       imports: [ApiConfigModule],
       inject: [API_ENV],
@@ -53,14 +58,20 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
           // Native default keys include the controller/handler. A stricter route never
           // consumes another route's allowance, but both still debit the global budget.
           { name: 'default', ttl: 60_000, limit: clientBudget },
+          // FR-AUTH-12 named auth throttlers. The guard only evaluates configured
+          // names, so they must be declared here; route metadata supplies the
+          // per-route limits and each is skipped on undecorated routes.
+          ...AUTH_ROUTE_THROTTLERS,
         ],
       }),
     }),
   ],
   providers: [
     Clock,
+    // Authentication first: the throttler keys authenticated budgets by user id.
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_GUARD, useClass: DefaultDenyGuard },
+    { provide: APP_GUARD, useClass: AccountStatusGuard },
     { provide: APP_PIPE, useClass: RequestValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     { provide: APP_FILTER, useClass: AppExceptionFilter },

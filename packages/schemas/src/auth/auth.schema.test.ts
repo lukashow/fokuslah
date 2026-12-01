@@ -1,5 +1,6 @@
 import { TERMS_VERSION } from '@fokuslah/shared';
 import { describe, expect, it } from 'vitest';
+import { AuthClientTypeHeaderSchema } from './client-type.schema';
 import { LoginSchema } from './login.schema';
 import { RegisterSchema } from './register.schema';
 
@@ -16,10 +17,11 @@ describe('RegisterSchema', () => {
     expect(RegisterSchema.parse(validRegistration).email).toBe('student@example.com');
   });
 
-  it('rejects an outdated terms version', () => {
-    expect(() =>
-      RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' }),
-    ).toThrow();
+  it('accepts any well-formed terms version so the service can flag outdated ones', () => {
+    expect(RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' })).toEqual(
+      expect.objectContaining({ termsVersion: '2020-01-01' }),
+    );
+    expect(() => RegisterSchema.parse({ ...validRegistration, termsVersion: '' })).toThrow();
   });
 
   it('requires accepting the terms', () => {
@@ -33,5 +35,15 @@ describe('LoginSchema', () => {
       email: 'user@example.com',
       password: 'x',
     });
+  });
+});
+
+describe('AuthClientTypeHeaderSchema', () => {
+  it('accepts the catalogued client types and rejects anything else', () => {
+    expect(AuthClientTypeHeaderSchema.parse('EXTENSION')).toBe('EXTENSION');
+    expect(AuthClientTypeHeaderSchema.parse('CAMERA_COMPANION')).toBe('CAMERA_COMPANION');
+    for (const header of ['web', 'IOS', '']) {
+      expect(AuthClientTypeHeaderSchema.safeParse(header).success).toBe(false);
+    }
   });
 });

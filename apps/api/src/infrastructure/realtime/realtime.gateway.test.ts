@@ -10,6 +10,7 @@ describe('RealtimeGateway', () => {
     const env = parseEnv({
       DATABASE_URL: 'postgresql://localhost/fokuslah_test',
       REDIS_URL: 'redis://localhost/15',
+      JWT_ACCESS_SECRET: 'r'.repeat(32),
     });
     const redis = new Redis(env.REDIS_URL, { lazyConnect: true });
     try {
