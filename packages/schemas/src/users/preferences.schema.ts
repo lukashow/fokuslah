@@ -28,6 +28,8 @@ import { TimerConfigSchema } from '../common/timer-config.schema';
 
 const LocalTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm');
 
+export const WeekStartSchema = z.enum(['MONDAY', 'SUNDAY']);
+
 export const NotificationSettingsSchema = z.object({
   soundId: z.string().min(1),
   volume: z.number().int().min(0).max(100),
@@ -85,7 +87,7 @@ export const PlanningSettingsSchema = z.object({
 export const UserPreferencesSchema = z.object({
   locale: LocaleSchema,
   timezone: TimezoneSchema,
-  weekStartsOn: WeekdaySchema,
+  weekStartsOn: WeekStartSchema,
   theme: ThemeSchema,
   notificationSettings: NotificationSettingsSchema,
   focusDefaults: FocusDefaultsSchema,
@@ -105,22 +107,28 @@ export const UserPreferencesSchema = z.object({
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
 
 /** Deep-partial PATCH document (FR-USR-03). */
-export const UpdateUserPreferencesSchema = z.object({
-  locale: LocaleSchema.optional(),
-  timezone: TimezoneSchema.optional(),
-  weekStartsOn: WeekdaySchema.optional(),
-  theme: ThemeSchema.optional(),
-  notificationSettings: NotificationSettingsSchema.partial().optional(),
-  focusDefaults: FocusDefaultsSchema.partial().optional(),
-  monitoringDefaults: MonitoringDefaultsSchema.partial().optional(),
-  hydration: HydrationSettingsSchema.partial().optional(),
-  ambience: AmbienceSettingsSchema.partial().optional(),
-  browserNudgesEnabled: z.boolean().optional(),
-  leaderboardOptIn: z.boolean().optional(),
-  publicDisplayName: z.string().min(3).max(24).nullable().optional(),
-  shareFocusStatusInRooms: z.boolean().optional(),
-  planning: PlanningSettingsSchema.partial().optional(),
-});
+export const UpdateUserPreferencesSchema = z
+  .strictObject({
+    locale: LocaleSchema.optional(),
+    timezone: TimezoneSchema.optional(),
+    weekStartsOn: WeekStartSchema.optional(),
+    theme: ThemeSchema.optional(),
+    notificationSettings: NotificationSettingsSchema.partial().strict().optional(),
+    focusDefaults: FocusDefaultsSchema.partial().strict().optional(),
+    monitoringDefaults: MonitoringDefaultsSchema.partial().strict().optional(),
+    hydration: HydrationSettingsSchema.partial().strict().optional(),
+    ambience: AmbienceSettingsSchema.partial().strict().optional(),
+    browserNudgesEnabled: z.boolean().optional(),
+    planning: PlanningSettingsSchema.partial().strict().optional(),
+  })
+  // P4 fields are not writable until the social phase (AGENTS.md §6.6).
+  .superRefine((value, ctx) => {
+    for (const key of ['leaderboardOptIn', 'publicDisplayName', 'shareFocusStatusInRooms']) {
+      if (key in value) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'Not available before Phase 4' });
+      }
+    }
+  });
 
 export type UpdateUserPreferencesInput = z.infer<typeof UpdateUserPreferencesSchema>;
 

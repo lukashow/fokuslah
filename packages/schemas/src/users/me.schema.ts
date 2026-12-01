@@ -30,7 +30,7 @@ export const MeSchema = z.object({
 export type Me = z.infer<typeof MeSchema>;
 
 /** `PATCH /users/me` (FR-USR-02). */
-export const UpdateMeSchema = z.object({
+export const UpdateMeSchema = z.strictObject({
   displayName: z.string().min(2).max(50).optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable().optional(),
 });
