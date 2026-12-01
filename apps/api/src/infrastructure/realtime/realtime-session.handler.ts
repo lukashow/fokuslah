@@ -8,6 +8,8 @@ export interface RealtimeSessionHandler {
   registerHost(userId: string, connectionId: string, sessionId: string): Promise<void>;
   /** `session:heartbeat`: refresh host liveness (BR-SES-13). */
   heartbeat(userId: string, connectionId: string, sessionId: string): Promise<void>;
+  /** Socket disconnect: clears the host binding so a reloaded tab can take over. */
+  releaseHost(userId: string, connectionId: string): Promise<void>;
 }
 
 export const REALTIME_SESSION_HANDLER = Symbol('REALTIME_SESSION_HANDLER');

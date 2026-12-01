@@ -56,12 +56,10 @@ export class SessionWatchdogService implements OnApplicationBootstrap, OnApplica
     const rows = await this.repository.activeSessions();
     for (const row of rows) {
       const startedAt = row.startedAt.getTime();
-      // BR-SES-15: commands (updatedAt) and heartbeats both count as activity.
-      const lastActivity = Math.max(
-        startedAt,
-        row.lastHeartbeatAt?.getTime() ?? 0,
-        row.updatedAt.getTime(),
-      );
+      // BR-SES-14: only heartbeats keep a running session alive.
+      const lastHeartbeat = Math.max(startedAt, row.lastHeartbeatAt?.getTime() ?? 0);
+      // BR-SES-15: commands also count as activity for the 6 h abandon rule.
+      const lastActivity = Math.max(lastHeartbeat, row.updatedAt.getTime());
 
       if (now.getTime() - startedAt >= SESSION_MAX_HOURS * HOUR_MS) {
         await this.sessions.applyAbandoned(row.userId, row.id, now);
@@ -70,9 +68,9 @@ export class SessionWatchdogService implements OnApplicationBootstrap, OnApplica
 
       if (
         (row.runState === 'RUNNING' || row.runState === 'AUTO_PAUSED') &&
-        now.getTime() - lastActivity >= SESSION_HOST_LOST_SECONDS * 1000
+        now.getTime() - lastHeartbeat >= SESSION_HOST_LOST_SECONDS * 1000
       ) {
-        await this.sessions.applyHostLost(row.userId, row.id, new Date(lastActivity));
+        await this.sessions.applyHostLost(row.userId, row.id, new Date(lastHeartbeat));
       }
 
       if (now.getTime() - lastActivity >= SESSION_ABANDON_HOURS * HOUR_MS) {

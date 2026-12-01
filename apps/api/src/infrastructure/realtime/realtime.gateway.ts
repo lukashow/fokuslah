@@ -90,15 +90,25 @@ export class RealtimeGateway
     if (!handler) return;
     let lastHeartbeatAt = 0;
 
+    let hostedSession: string | undefined;
     socket.on('session:host', (payload: unknown) => {
       const parsed = SessionHostEventSchema.safeParse(payload);
       if (!parsed.success) {
         this.logger.warn('Dropped invalid session:host payload');
         return;
       }
+      if (hostedSession && hostedSession !== parsed.data.sessionId) {
+        void socket.leave(`session:${hostedSession}`);
+      }
+      hostedSession = parsed.data.sessionId;
+      void socket.join(`session:${hostedSession}`);
       void this.dispatch('session:host', () =>
         handler.registerHost(userId, socket.id, parsed.data.sessionId),
       );
+    });
+
+    socket.on('disconnect', () => {
+      void this.dispatch('session:disconnect', () => handler.releaseHost(userId, socket.id));
     });
 
     socket.on('session:heartbeat', (payload: unknown) => {
