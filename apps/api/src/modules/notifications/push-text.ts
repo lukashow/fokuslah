@@ -19,12 +19,21 @@ export const PUSH_TEXTS: Partial<Record<NotificationType, Record<Locale, PushTex
   },
   SESSION_HOST_LOST: {
     en: { title: 'Focus session lost its host', body: 'Reopen Fokuslah! to keep your session.' },
-    ms: { title: 'Sesi fokus kehilangan hos', body: 'Buka semula Fokuslah! untuk meneruskan sesi.' },
+    ms: {
+      title: 'Sesi fokus kehilangan hos',
+      body: 'Buka semula Fokuslah! untuk meneruskan sesi.',
+    },
     'zh-CN': { title: '专注会话已失去主机', body: '请重新打开 Fokuslah! 以继续会话。' },
   },
   TASK_BLOCK_STARTING: {
-    en: { title: 'Planned block starting soon', body: 'A planned focus block starts in 5 minutes.' },
-    ms: { title: 'Blok dirancang akan bermula', body: 'Blok fokus yang dirancang bermula dalam 5 minit.' },
+    en: {
+      title: 'Planned block starting soon',
+      body: 'A planned focus block starts in 5 minutes.',
+    },
+    ms: {
+      title: 'Blok dirancang akan bermula',
+      body: 'Blok fokus yang dirancang bermula dalam 5 minit.',
+    },
     'zh-CN': { title: '计划时段即将开始', body: '一个计划的专注时段将在 5 分钟后开始。' },
   },
 };
