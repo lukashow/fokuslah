@@ -7,6 +7,22 @@
       "en": "English",
       "ms": "Bahasa Melayu",
       "zh-CN": "简体中文"
+    },
+    "nav": {
+      "label": "Primary",
+      "dashboard": "Dashboard",
+      "focus": "Focus",
+      "tasks": "Tasks",
+      "analytics": "Analytics",
+      "history": "History",
+      "settings": "Settings"
+    },
+    "actions": {
+      "toggleTheme": "Toggle dark mode",
+      "notifications": "Notifications",
+      "noNotifications": "No notifications yet.",
+      "accountSettings": "Account settings",
+      "signOut": "Sign out"
     }
   },
   "landing": {
@@ -24,8 +40,11 @@
     }
   },
   "auth": {
+    "footer": "Local attention & deep work suite",
     "login": {
-      "title": "Sign in",
+      "title": "Welcome back",
+      "eyebrow": "01 / Sign in",
+      "body": "Sign in to return to your focus studio, goals and productivity insights.",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
@@ -35,7 +54,9 @@
       "registerLink": "Create one"
     },
     "register": {
-      "title": "Create your account",
+      "title": "Get started",
+      "eyebrow": "02 / Create account",
+      "body": "Create your Fokuslah! account to sync goals, sessions and preferences.",
       "email": "Email",
       "displayName": "Display name",
       "password": "Password (8+ characters, a letter and a digit)",
@@ -47,6 +68,8 @@
     },
     "verifyEmail": {
       "title": "Verify your email",
+      "eyebrow": "03 / Email verification",
+      "body": "We are activating your account with the link you followed.",
       "missingToken": "This link is missing its token.",
       "backToLogin": "Back to sign in",
       "success": "Your email is verified.",
@@ -55,6 +78,7 @@
     },
     "pending": {
       "title": "Check your inbox",
+      "eyebrow": "03 / Email verification",
       "instructions": "We sent a verification link to your email address.",
       "resend": "Resend verification email",
       "resending": "Sending…",
@@ -62,7 +86,9 @@
       "backToLogin": "Back to sign in"
     },
     "forgot": {
-      "title": "Reset your password",
+      "title": "Reset password",
+      "eyebrow": "04 / Account recovery",
+      "body": "Enter the email address on your account and we will send a recovery link.",
       "email": "Email",
       "submit": "Send reset link",
       "submitting": "Sending…",
@@ -71,6 +97,8 @@
     },
     "reset": {
       "title": "Choose a new password",
+      "eyebrow": "05 / New password",
+      "body": "Pick a password with at least eight characters, including a letter and a digit.",
       "newPassword": "New password",
       "submit": "Set new password",
       "submitting": "Saving…",
@@ -165,6 +193,8 @@
     "preferences": {
       "title": "Preferences",
       "body": "Appearance, language and calendar settings.",
+      "appearance": "Appearance & language",
+      "calendar": "Calendar",
       "loading": "Loading preferences…",
       "error": "Preferences could not be loaded or saved.",
       "save": "Save timezone",
@@ -424,8 +454,27 @@
     "startFocus": "Start focus session",
     "empty": "Complete your first session to see your goals in action.",
     "emptyCta": "Start your first session",
+    "quickFocus": {
+      "label": "Quick focus",
+      "action": "Start a session"
+    },
+    "presets": {
+      "title": "Focus sessions",
+      "subtitle": "Pick a preset or plan what comes next.",
+      "open": "Open focus setup",
+      "classicBody": "Short Pomodoro intervals for reading, tickets and everyday work.",
+      "classicDuration": "25m focus / 5m rest",
+      "extendedBody": "A longer block for deep study, writing and creative flow.",
+      "extendedDuration": "50m focus / 10m rest",
+      "tasksTitle": "Plan your tasks",
+      "tasksBody": "Keep the to-do list tidy so a session can start with one click.",
+      "tasksMeta": "Tasks and priorities",
+      "openTasks": "Open tasks",
+      "start": "Start"
+    },
     "goals": {
       "title": "Goal progress",
+      "subtitle": "Verified productive time against your targets.",
       "daily": "Daily goal",
       "weekly": "Weekly goal",
       "monthly": "Monthly goal",
@@ -446,7 +495,8 @@
     "last": {
       "title": "Last session",
       "metrics": "Focus {focusMinutes} min · productive {productiveMinutes} min · {violations} violations",
-      "open": "Open the summary"
+      "open": "Open the summary",
+      "empty": "Your most recent session will appear here."
     }
   },
   "analytics": {

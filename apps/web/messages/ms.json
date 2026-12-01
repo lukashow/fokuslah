@@ -7,6 +7,22 @@
       "en": "English",
       "ms": "Bahasa Melayu",
       "zh-CN": "简体中文"
+    },
+    "nav": {
+      "label": "Utama",
+      "dashboard": "Papan pemuka",
+      "focus": "Fokus",
+      "tasks": "Tugasan",
+      "analytics": "Analitik",
+      "history": "Sejarah",
+      "settings": "Tetapan"
+    },
+    "actions": {
+      "toggleTheme": "Tukar mod gelap",
+      "notifications": "Pemberitahuan",
+      "noNotifications": "Tiada pemberitahuan lagi.",
+      "accountSettings": "Tetapan akaun",
+      "signOut": "Log keluar"
     }
   },
   "landing": {
@@ -24,8 +40,11 @@
     }
   },
   "auth": {
+    "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {
-      "title": "Log masuk",
+      "title": "Selamat kembali",
+      "eyebrow": "01 / Log masuk",
+      "body": "Log masuk untuk kembali ke studio fokus, matlamat dan analitik anda.",
       "email": "Emel",
       "password": "Kata laluan",
       "submit": "Log masuk",
@@ -35,7 +54,9 @@
       "registerLink": "Daftar akaun"
     },
     "register": {
-      "title": "Cipta akaun anda",
+      "title": "Mula sekarang",
+      "eyebrow": "02 / Cipta akaun",
+      "body": "Cipta akaun Fokuslah! untuk menyegerakkan matlamat, sesi dan pilihan.",
       "email": "Emel",
       "displayName": "Nama paparan",
       "password": "Kata laluan (8+ aksara, satu huruf dan satu nombor)",
@@ -47,6 +68,8 @@
     },
     "verifyEmail": {
       "title": "Sahkan emel anda",
+      "eyebrow": "03 / Pengesahan emel",
+      "body": "Kami sedang mengaktifkan akaun anda melalui pautan yang anda ikuti.",
       "missingToken": "Pautan ini tiada token.",
       "backToLogin": "Kembali log masuk",
       "success": "Emel anda disahkan.",
@@ -55,6 +78,7 @@
     },
     "pending": {
       "title": "Semak kotak masuk anda",
+      "eyebrow": "03 / Pengesahan emel",
       "instructions": "Kami menghantar pautan pengesahan ke alamat emel anda.",
       "resend": "Hantar semula emel pengesahan",
       "resending": "Sedang menghantar…",
@@ -63,6 +87,8 @@
     },
     "forgot": {
       "title": "Set semula kata laluan",
+      "eyebrow": "04 / Pemulihan akaun",
+      "body": "Masukkan emel akaun anda dan kami akan menghantar pautan pemulihan.",
       "email": "Emel",
       "submit": "Hantar pautan set semula",
       "submitting": "Sedang menghantar…",
@@ -71,6 +97,8 @@
     },
     "reset": {
       "title": "Pilih kata laluan baharu",
+      "eyebrow": "05 / Kata laluan baharu",
+      "body": "Pilih kata laluan sekurang-kurangnya lapan aksara, termasuk huruf dan nombor.",
       "newPassword": "Kata laluan baharu",
       "submit": "Simpan kata laluan",
       "submitting": "Sedang menyimpan…",
@@ -165,6 +193,8 @@
     "preferences": {
       "title": "Keutamaan",
       "body": "Tetapan rupa, bahasa dan kalendar.",
+      "appearance": "Rupa & bahasa",
+      "calendar": "Kalendar",
       "loading": "Memuatkan keutamaan…",
       "error": "Keutamaan tidak dapat dimuatkan atau disimpan.",
       "save": "Simpan zon waktu",
@@ -424,8 +454,27 @@
     "startFocus": "Mulakan sesi fokus",
     "empty": "Selesaikan sesi pertama anda untuk melihat sasaran anda beraksi.",
     "emptyCta": "Mulakan sesi pertama",
+    "quickFocus": {
+      "label": "Fokus pantas",
+      "action": "Mulakan sesi"
+    },
+    "presets": {
+      "title": "Sesi fokus",
+      "subtitle": "Pilih pratetap atau rancang langkah seterusnya.",
+      "open": "Buka persediaan fokus",
+      "classicBody": "Selang Pomodoro pendek untuk bacaan, tiket dan kerja harian.",
+      "classicDuration": "25m fokus / 5m rehat",
+      "extendedBody": "Blok lebih panjang untuk kajian mendalam, penulisan dan aliran kreatif.",
+      "extendedDuration": "50m fokus / 10m rehat",
+      "tasksTitle": "Rancang tugasan anda",
+      "tasksBody": "Kekalkan senarai tugasan supaya sesi boleh dimulakan dengan satu klik.",
+      "tasksMeta": "Tugasan dan keutamaan",
+      "openTasks": "Buka tugasan",
+      "start": "Mula"
+    },
     "goals": {
       "title": "Kemajuan sasaran",
+      "subtitle": "Masa produktif yang disahkan berbanding sasaran anda.",
       "daily": "Sasaran harian",
       "weekly": "Sasaran mingguan",
       "monthly": "Sasaran bulanan",
@@ -446,7 +495,8 @@
     "last": {
       "title": "Sesi terakhir",
       "metrics": "Fokus {focusMinutes} min · produktif {productiveMinutes} min · {violations} pelanggaran",
-      "open": "Buka ringkasan"
+      "open": "Buka ringkasan",
+      "empty": "Sesi terbaharu anda akan dipaparkan di sini."
     }
   },
   "analytics": {

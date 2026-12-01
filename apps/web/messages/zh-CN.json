@@ -7,6 +7,22 @@
       "en": "English",
       "ms": "Bahasa Melayu",
       "zh-CN": "简体中文"
+    },
+    "nav": {
+      "label": "主导航",
+      "dashboard": "仪表盘",
+      "focus": "专注",
+      "tasks": "任务",
+      "analytics": "分析",
+      "history": "历史",
+      "settings": "设置"
+    },
+    "actions": {
+      "toggleTheme": "切换深色模式",
+      "notifications": "通知",
+      "noNotifications": "暂无通知。",
+      "accountSettings": "账户设置",
+      "signOut": "退出登录"
     }
   },
   "landing": {
@@ -24,8 +40,11 @@
     }
   },
   "auth": {
+    "footer": "本地注意力与深度工作套件",
     "login": {
-      "title": "登录",
+      "title": "欢迎回来",
+      "eyebrow": "01 / 登录",
+      "body": "登录以回到你的专注工作室、目标和效率分析。",
       "email": "邮箱",
       "password": "密码",
       "submit": "登录",
@@ -35,7 +54,9 @@
       "registerLink": "注册一个"
     },
     "register": {
-      "title": "创建账号",
+      "title": "开始使用",
+      "eyebrow": "02 / 创建账号",
+      "body": "创建 Fokuslah! 账号，同步你的目标、专注时段和偏好。",
       "email": "邮箱",
       "displayName": "显示名称",
       "password": "密码（8 位以上，含字母和数字）",
@@ -47,6 +68,8 @@
     },
     "verifyEmail": {
       "title": "验证邮箱",
+      "eyebrow": "03 / 邮箱验证",
+      "body": "我们正在通过你打开的链接激活账号。",
       "missingToken": "链接缺少令牌。",
       "backToLogin": "返回登录",
       "success": "邮箱已验证。",
@@ -55,6 +78,7 @@
     },
     "pending": {
       "title": "请查收邮件",
+      "eyebrow": "03 / 邮箱验证",
       "instructions": "我们已向你的邮箱发送验证链接。",
       "resend": "重新发送验证邮件",
       "resending": "正在发送…",
@@ -63,6 +87,8 @@
     },
     "forgot": {
       "title": "重置密码",
+      "eyebrow": "04 / 账号恢复",
+      "body": "输入账号邮箱，我们会发送一条恢复链接。",
       "email": "邮箱",
       "submit": "发送重置链接",
       "submitting": "正在发送…",
@@ -71,6 +97,8 @@
     },
     "reset": {
       "title": "设置新密码",
+      "eyebrow": "05 / 新密码",
+      "body": "请选择至少八位、包含字母和数字的密码。",
       "newPassword": "新密码",
       "submit": "保存新密码",
       "submitting": "正在保存…",
@@ -165,6 +193,8 @@
     "preferences": {
       "title": "偏好设置",
       "body": "外观、语言与日历设置。",
+      "appearance": "外观与语言",
+      "calendar": "日历",
       "loading": "正在加载偏好设置…",
       "error": "无法加载或保存偏好设置。",
       "save": "保存时区",
@@ -424,8 +454,27 @@
     "startFocus": "开始专注会话",
     "empty": "完成第一次会话后即可查看目标进展。",
     "emptyCta": "开始第一次会话",
+    "quickFocus": {
+      "label": "快速专注",
+      "action": "开始会话"
+    },
+    "presets": {
+      "title": "专注会话",
+      "subtitle": "选择预设，或规划下一步。",
+      "open": "打开专注设置",
+      "classicBody": "较短的番茄钟间隔，适合阅读、处理工单和日常工作。",
+      "classicDuration": "专注 25 分钟 / 休息 5 分钟",
+      "extendedBody": "更长的专注块，适合深度学习、写作和创作。",
+      "extendedDuration": "专注 50 分钟 / 休息 10 分钟",
+      "tasksTitle": "规划任务",
+      "tasksBody": "整理待办清单，让会话可以一键开始。",
+      "tasksMeta": "任务与优先级",
+      "openTasks": "打开任务",
+      "start": "开始"
+    },
     "goals": {
       "title": "目标进度",
+      "subtitle": "已验证的高效时间与目标的对比。",
       "daily": "每日目标",
       "weekly": "每周目标",
       "monthly": "每月目标",
@@ -446,7 +495,8 @@
     "last": {
       "title": "最近一次会话",
       "metrics": "专注 {focusMinutes} 分钟 · 高效 {productiveMinutes} 分钟 · {violations} 次违规",
-      "open": "打开总结"
+      "open": "打开总结",
+      "empty": "最近一次会话会显示在这里。"
     }
   },
   "analytics": {
