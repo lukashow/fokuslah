@@ -9,6 +9,8 @@ describe('critical email templates', () => {
     '$type in $locale renders subject, html and text without remote assets',
     ({ type, locale }) => {
       const email = EMAIL_TEMPLATES[type][locale]({ link });
+      // Snapshot per type × locale so copy changes are reviewed deliberately (notifications.md §11).
+      expect(email).toMatchSnapshot();
       expect(email.subject.length).toBeGreaterThan(3);
       expect(email.html).toContain('href="https://app.example.test/en/settings/security"');
       expect(email.text).toContain(link);
