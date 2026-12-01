@@ -107,5 +107,77 @@
     "AUTH_REFRESH_INVALID": "会话已过期，请重新登录。",
     "AUTH_REFRESH_REUSED": "出于安全原因会话已被吊销，请重新登录。",
     "AUTH_SESSION_NOT_FOUND": "该会话已不存在。"
+  },
+  "onboarding": {
+    "title": "设置 Fokuslah!",
+    "loading": "正在加载你的设置…",
+    "error": "无法加载你的设置。",
+    "completed": "你的设置已完成。",
+    "goToApp": "前往仪表板",
+    "progress": "第 {current} 步，共 {total} 步",
+    "back": "返回",
+    "next": "继续",
+    "skip": "暂时跳过",
+    "finish": "开始我的第一次专注",
+    "saveError": "该步骤无法保存，请重试。",
+    "category": {
+      "STUDENT": "学生",
+      "PROFESSIONAL": "职场人士",
+      "WORKER": "工作者"
+    },
+    "goals": {
+      "daily": "每日目标（分钟）",
+      "weekly": "每周目标（分钟）",
+      "monthly": "每月目标（分钟）"
+    },
+    "step": {
+      "CATEGORY": {
+        "body": "哪一项最符合你？"
+      },
+      "GOALS": {
+        "body": "你希望达成多少高效时间？每日目标为必填。"
+      },
+      "WEEK": {
+        "body": "规划你的一周",
+        "note": "每周规划将随日历推出，在此之前使用默认可用时间。"
+      },
+      "PERMISSIONS": {
+        "body": "权限",
+        "note": "摄像头、屏幕与通知权限会在首次需要时请求。"
+      },
+      "FIRST_SESSION": {
+        "body": "准备专注",
+        "note": "选择一个任务，然后从仪表板开始专注会话。"
+      }
+    }
+  },
+  "settings": {
+    "preferences": {
+      "title": "偏好设置",
+      "body": "外观、语言与日历设置。",
+      "loading": "正在加载偏好设置…",
+      "error": "无法加载或保存偏好设置。",
+      "save": "保存时区",
+      "theme": {
+        "label": "主题",
+        "LIGHT": "浅色",
+        "DARK": "深色",
+        "SYSTEM": "跟随系统"
+      },
+      "language": {
+        "label": "语言",
+        "en": "English",
+        "ms": "Bahasa Melayu",
+        "zhCN": "简体中文"
+      },
+      "timezone": {
+        "label": "时区"
+      },
+      "weekStart": {
+        "label": "每周开始于",
+        "MONDAY": "星期一",
+        "SUNDAY": "星期日"
+      }
+    }
   }
 }

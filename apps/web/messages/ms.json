@@ -107,5 +107,77 @@
     "AUTH_REFRESH_INVALID": "Sesi anda telah tamat. Sila log masuk semula.",
     "AUTH_REFRESH_REUSED": "Sesi anda dibatalkan atas sebab keselamatan. Sila log masuk semula.",
     "AUTH_SESSION_NOT_FOUND": "Sesi ini tidak lagi wujud."
+  },
+  "onboarding": {
+    "title": "Sediakan Fokuslah!",
+    "loading": "Memuatkan persediaan anda…",
+    "error": "Persediaan anda tidak dapat dimuatkan.",
+    "completed": "Persediaan anda selesai.",
+    "goToApp": "Pergi ke papan pemuka",
+    "progress": "Langkah {current} daripada {total}",
+    "back": "Kembali",
+    "next": "Teruskan",
+    "skip": "Langkau buat masa ini",
+    "finish": "Mulakan sesi pertama saya",
+    "saveError": "Langkah itu tidak dapat disimpan. Cuba lagi.",
+    "category": {
+      "STUDENT": "Pelajar",
+      "PROFESSIONAL": "Profesional",
+      "WORKER": "Pekerja"
+    },
+    "goals": {
+      "daily": "Sasaran harian (minit)",
+      "weekly": "Sasaran mingguan (minit)",
+      "monthly": "Sasaran bulanan (minit)"
+    },
+    "step": {
+      "CATEGORY": {
+        "body": "Apa yang paling menggambarkan anda?"
+      },
+      "GOALS": {
+        "body": "Berapa banyak masa produktif yang anda sasarkan? Sasaran harian diwajibkan."
+      },
+      "WEEK": {
+        "body": "Rancang minggu anda",
+        "note": "Perancangan mingguan tiba bersama kalendar. Ketersediaan lalai digunakan sehingga itu."
+      },
+      "PERMISSIONS": {
+        "body": "Kebenaran",
+        "note": "Kebenaran kamera, skrin dan pemberitahuan diminta apabila pertama kali diperlukan."
+      },
+      "FIRST_SESSION": {
+        "body": "Sedia untuk fokus",
+        "note": "Pilih tugasan, kemudian mulakan sesi fokus dari papan pemuka."
+      }
+    }
+  },
+  "settings": {
+    "preferences": {
+      "title": "Keutamaan",
+      "body": "Tetapan rupa, bahasa dan kalendar.",
+      "loading": "Memuatkan keutamaan…",
+      "error": "Keutamaan tidak dapat dimuatkan atau disimpan.",
+      "save": "Simpan zon waktu",
+      "theme": {
+        "label": "Tema",
+        "LIGHT": "Cerah",
+        "DARK": "Gelap",
+        "SYSTEM": "Sistem"
+      },
+      "language": {
+        "label": "Bahasa",
+        "en": "English",
+        "ms": "Bahasa Melayu",
+        "zhCN": "简体中文"
+      },
+      "timezone": {
+        "label": "Zon waktu"
+      },
+      "weekStart": {
+        "label": "Minggu bermula pada",
+        "MONDAY": "Isnin",
+        "SUNDAY": "Ahad"
+      }
+    }
   }
 }

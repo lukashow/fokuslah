@@ -107,5 +107,77 @@
     "AUTH_REFRESH_INVALID": "Your session has expired. Please sign in again.",
     "AUTH_REFRESH_REUSED": "Your session was revoked for security reasons. Please sign in again.",
     "AUTH_SESSION_NOT_FOUND": "This session no longer exists."
+  },
+  "onboarding": {
+    "title": "Set up Fokuslah!",
+    "loading": "Loading your setup…",
+    "error": "Your setup could not be loaded.",
+    "completed": "Your setup is complete.",
+    "goToApp": "Go to the dashboard",
+    "progress": "Step {current} of {total}",
+    "back": "Back",
+    "next": "Continue",
+    "skip": "Skip for now",
+    "finish": "Start my first session",
+    "saveError": "That step could not be saved. Try again.",
+    "category": {
+      "STUDENT": "Student",
+      "PROFESSIONAL": "Professional",
+      "WORKER": "Worker"
+    },
+    "goals": {
+      "daily": "Daily goal (minutes)",
+      "weekly": "Weekly goal (minutes)",
+      "monthly": "Monthly goal (minutes)"
+    },
+    "step": {
+      "CATEGORY": {
+        "body": "What best describes you?"
+      },
+      "GOALS": {
+        "body": "How much productive time do you aim for? The daily goal is required."
+      },
+      "WEEK": {
+        "body": "Plan your week",
+        "note": "Weekly planning arrives with the calendar. Your default availability applies until then."
+      },
+      "PERMISSIONS": {
+        "body": "Permissions",
+        "note": "Camera, screen and notification permissions are requested when you first need them."
+      },
+      "FIRST_SESSION": {
+        "body": "Ready to focus",
+        "note": "Pick a task, then start a focus session from the dashboard."
+      }
+    }
+  },
+  "settings": {
+    "preferences": {
+      "title": "Preferences",
+      "body": "Appearance, language and calendar settings.",
+      "loading": "Loading preferences…",
+      "error": "Preferences could not be loaded or saved.",
+      "save": "Save timezone",
+      "theme": {
+        "label": "Theme",
+        "LIGHT": "Light",
+        "DARK": "Dark",
+        "SYSTEM": "System"
+      },
+      "language": {
+        "label": "Language",
+        "en": "English",
+        "ms": "Bahasa Melayu",
+        "zhCN": "简体中文"
+      },
+      "timezone": {
+        "label": "Timezone"
+      },
+      "weekStart": {
+        "label": "Week starts on",
+        "MONDAY": "Monday",
+        "SUNDAY": "Sunday"
+      }
+    }
   }
 }
