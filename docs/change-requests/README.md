@@ -33,4 +33,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0006](./CR-0006-auth-endpoint-status-exemptions.md)     | Enumerate the auth endpoints exempt from account-status gates                      | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0007](./CR-0007-notification-dedupe-window.md)          | Bound NR-02 dedupe for notifications without an in-app record                      | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0008](./CR-0008-dedicated-test-redis.md)                | Disposable Dockerized Redis for automated suites                                   | APPLIED  | P1                         | 2026-12-01 |
-| [CR-0009](./CR-0009-defer-ac-anl-08-large-task-clause.md)   | Defer the large-task clause of AC-ANL-08 to P3                                     | PROPOSED | P1 → P3                    | 2026-12-01 |
+| [CR-0009](./CR-0009-defer-ac-anl-08-large-task-clause.md)   | Defer the large-task clause of AC-ANL-08 to P3                                     | APPLIED  | P1 → P3                    | 2026-12-01 |

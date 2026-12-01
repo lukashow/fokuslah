@@ -366,7 +366,6 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `AI_QUOTA_SCREEN_CHECK` / `AI_QUOTA_LARGE_TASK_ANALYSIS`                                        | 600 / 20                                                                                           |
 | `SESSION_MAX_TASKS`                                                                             | 5                                                                                                  |
 | `SESSION_ABORT_REASON_MAX`                                                                      | 280 (optional abort reason text)                                                                   |
-| `TASK_CLIENT_STATUSES`                                                                          | TODO, IN_PROGRESS, DONE (DRAFT is planner-only)                                                    |
 | `ANALYTICS_MAX_RANGE_DAYS`                                                                      | 366 (FR-ANL-04 maximum trend range)                                                                |
 | `ANALYTICS_INSIGHTS_MAX`                                                                        | 5                                                                                                  |
 | `ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS` / `ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS`        | 3 / 30 (FR-ANL-08 guard)                                                                           |
@@ -410,3 +409,5 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `AUTH_LOGIN_IP_EMAIL_PER_MINUTE` / `AUTH_LOGIN_IP_PER_MINUTE`                                   | 5 / 20 (FR-AUTH-12)                                                                                |
 | `AUTH_REGISTER_IP_PER_HOUR` / `AUTH_FORGOT_EMAIL_PER_HOUR` / `AUTH_REFRESH_PER_MINUTE`          | 5 per IP / 3 per email / 30 per auth session (FR-AUTH-12)                                          |
 | `AUTH_TOKEN_BYTES` / `AUTH_BCRYPT_COST`                                                         | 32 random bytes (base64url) / 12 (4 in tests)                                                      |
+
+Enum tuples are not tunables: `TASK_CLIENT_STATUSES` = TODO, IN_PROGRESS, DONE; `DRAFT` is reachable only through the P3 planner acceptance flow.

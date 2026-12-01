@@ -2,7 +2,7 @@
 
 | Field                         | Value         |
 | ----------------------------- | ------------- |
-| Status                        | PROPOSED      |
+| Status                        | APPLIED       |
 | Requested by                  | M2-05 review  |
 | Date                          | 2026-12-01    |
 | Phase                         | P1 → P3       |
@@ -27,10 +27,10 @@
 
 ## 3. Decisions
 
-| #   | Question                                      | Decision                                                                                       | Decided by                                   |
-| --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 1   | Implement large-task grouping in M2 or defer? | Defer to P3: the entity and columns do not exist before the planner.                           | agent recommendation, awaiting user approval |
-| 2   | What does AC-ANL-08 assert in M2?             | The per-task 30 + 20 productive-minute total for task T; the large-task assertion moves to P3. | agent recommendation, awaiting user approval |
+| #   | Question                                      | Decision                                                                                       | Decided by               |
+| --- | --------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
+| 1   | Implement large-task grouping in M2 or defer? | Defer to P3: the entity and columns do not exist before the planner.                           | user approved 2026-12-01 |
+| 2   | What does AC-ANL-08 assert in M2?             | The per-task 30 + 20 productive-minute total for task T; the large-task assertion moves to P3. | user approved 2026-12-01 |
 
 ## 4. Impact Analysis
 

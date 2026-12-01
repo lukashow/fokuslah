@@ -55,7 +55,8 @@ export class RealtimeEmitter implements OnApplicationShutdown {
       .fetchSockets()
       .then((sockets) => {
         for (const socket of sockets) socket.emit(event, build(socket.id));
-      });
+      })
+      .catch(() => Logger.warn('Realtime personal broadcast failed', 'Realtime'));
   }
 
   /** realtime.md §2: revoking an auth session ends its sockets immediately. */
