@@ -10,8 +10,8 @@ type ColumnId = (typeof COLUMNS)[number];
 
 const COLUMN_LINKS: Record<ColumnId, string[]> = {
   products: ['focusSessions', 'analytics', 'calendar', 'tasks', 'blocking'],
-  customers: ['successStories', 'guide', 'reports', 'webinars'],
-  company: ['about', 'partnerships', 'compliance', 'careers', 'contact'],
+  customers: ['successStories', 'guide', 'pomodoro', 'deepWork'],
+  company: ['about', 'privacy', 'careers', 'contact'],
 };
 
 /**
@@ -29,7 +29,7 @@ export async function LandingFooter() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-[10px] bg-lavender text-ink">
+              <span className="grid size-9 place-items-center rounded-full bg-lavender text-ink">
                 <Icon name="target-arrow" className="size-5" aria-hidden="true" />
               </span>
               <span className="text-lg font-semibold tracking-tight text-ink dark:text-white">
