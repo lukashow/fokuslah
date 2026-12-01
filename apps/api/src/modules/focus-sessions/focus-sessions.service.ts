@@ -487,7 +487,7 @@ export class FocusSessionsService {
           runStateChangedAt: at,
           hostConnectionId: null,
         },
-        this.clock.now(),
+        at,
       );
       await this.repository.closeOpenViolations(tx, row.id, at, 'SESSION_PAUSED');
       await this.repository.insertEvent(tx, row.id, 'PAUSED', at, { pauseReason: 'HOST_LOST' });
@@ -590,7 +590,12 @@ export class FocusSessionsService {
         await this.repository.closeOpenViolations(tx, row.id, now, options.closeViolations);
       }
       const updated = await this.persistState(tx, userId, row, next, now);
-      await this.appendEvents(tx, row.id, this.eventsFor(command), next, now, {
+      const events = this.eventsFor(command);
+      // BR-SES-03: resuming a PHASE_BOUNDARY pause starts the pending phase.
+      if (command.type === 'resume' && row.pauseReason === 'PHASE_BOUNDARY') {
+        events.push('PHASE_STARTED');
+      }
+      await this.appendEvents(tx, row.id, events, next, now, {
         violationId: options.violationId,
         minutes: options.minutes,
       });

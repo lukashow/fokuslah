@@ -56,7 +56,12 @@ export class SessionWatchdogService implements OnApplicationBootstrap, OnApplica
     const rows = await this.repository.activeSessions();
     for (const row of rows) {
       const startedAt = row.startedAt.getTime();
-      const lastActivity = (row.lastHeartbeatAt ?? row.startedAt).getTime();
+      // BR-SES-15: commands (updatedAt) and heartbeats both count as activity.
+      const lastActivity = Math.max(
+        startedAt,
+        row.lastHeartbeatAt?.getTime() ?? 0,
+        row.updatedAt.getTime(),
+      );
 
       if (now.getTime() - startedAt >= SESSION_MAX_HOURS * HOUR_MS) {
         await this.sessions.applyAbandoned(row.userId, row.id, now);
