@@ -15,7 +15,7 @@ Link secondary clients to a user's account or focus session using short-lived QR
 
 ## 3. User Flows
 
-1. **Camera companion (P1):** in `/focus/prepare` (before the session exists) → "Use phone camera" → `POST /pairing-codes {purpose: CAMERA_COMPANION}` → QR of `{WEB_APP_URL}/{locale}/companion/camera?code=XXXXXXXX` with 2-min countdown and "Regenerate" → phone opens URL → `POST /pairing-codes/claim` → companion token → socket connects → host receives `companion:status {connected: true}` → user optionally calibrates hands on the phone → session starts and the server **binds** the companion auth session to the new focus session (`companion:bound`). If an active session already exists when the code is created (re-linking mid-session), the code is bound to it immediately. An unbound companion that is not bound within 10 minutes is revoked.
+1. **Camera companion (P1):** in `/focus/prepare` (before the session exists) → "Use phone camera" → `POST /pairing-codes {purpose: CAMERA_COMPANION}` → QR of `{WEB_APP_URL}/{locale}/companion/camera?code=XXXXXXXX` with 2-min countdown and "Regenerate" → phone opens URL → `POST /pairing-codes/claim` → companion token → socket connects → host receives `companion:status {connected: true}` → host sends the chosen phone calibration profile (`companion:hand-profile`) or the user calibrates hands on the phone and may save the result as a named profile (BR-MON-22; without a usable calibration, hand-idle detection stays off, BR-MON-15) → session starts and the server **binds** the companion auth session to the new focus session (`companion:bound`). If an active session already exists when the code is created (re-linking mid-session), the code is bound to it immediately. An unbound companion that is not bound within `COMPANION_BIND_WINDOW_MINUTES` is revoked.
 2. **Android pairing (P2):** web `/devices/pair` → `POST /pairing-codes {purpose: ANDROID_PAIRING}` → QR `fokuslah://pair?code=XXXXXXXX` → Android app (logged in; if not, log in first, then continue) scans with camera → `POST /pairing-codes/claim` with device info → confirmation screen on phone ("Link this phone to <email>?") → device created → desktop shows "Pixel 8 connected" and moves to permissions/allowlist steps on phone (enforcement.md).
 3. **Manual lockdown (P2):** when Android does not ack (BR-ENF-10), host shows a QR `fokuslah://lockdown?code=…` → phone scans → forced sync + ack.
 4. **Devices page** (`/settings/devices`): list with type icon, name, platform, version, online dot, last seen, capabilities; rename; remove (revokes the device's auth session).
@@ -52,12 +52,12 @@ For a SCREEN host, associate its authenticated browser installation with that se
 
 ## 7. Realtime Events
 
-| Event              | Direction          | Payload                                   |
-| ------------------ | ------------------ | ----------------------------------------- |
-| `pairing:claimed`  | S → user's clients | `{ purpose, deviceId?, focusSessionId? }` |
-| `device:presence`  | S → user's clients | `{ deviceId, online, lastSeenAt }`        |
-| `companion:status` | S → host           | `{ sessionId: uuid \| null, connected }`  |
-| `companion:bound`  | S → companion      | `{ sessionId }`                           |
+| Event              | Direction          | Payload                                               |
+| ------------------ | ------------------ | ----------------------------------------------------- |
+| `pairing:claimed`  | S → user's clients | `{ purpose, deviceId?, focusSessionId? }`             |
+| `device:presence`  | S → user's clients | `{ deviceId, online, lastSeenAt }`                    |
+| `companion:status` | S → host           | `{ sessionId: uuid \| null, companionId, connected }` |
+| `companion:bound`  | S → companion      | `{ sessionId }`                                       |
 
 ## 8. UI
 
