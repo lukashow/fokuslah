@@ -43,12 +43,12 @@ One row per work item currently in progress or paused (written by agents via the
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
-| #   | Issue                                                                                                                                                                                                          | Fix in                               |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                          | Done                                 |
-| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03                                |
-| 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01                                |
-| 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                     | M6-06                                |
+| #   | Issue                                                                                                                                                                                                          | Fix in |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                          | Done   |
+| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03  |
+| 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01  |
+| 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                     | M6-06  |
 
 ## 4. Decisions Since Scaffold
 
