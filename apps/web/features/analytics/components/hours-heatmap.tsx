@@ -1,0 +1,68 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { AnalyticsHours } from '@fokuslah/schemas';
+
+/** FR-ANL-05 24-bucket heatmap with a visually hidden table fallback. */
+export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
+  const t = useTranslations('analytics.hours');
+  const max = Math.max(1, ...hours.buckets.map((bucket) => bucket.focusSeconds));
+  const level = (seconds: number) => {
+    if (seconds <= 0) return 'bg-slate-100';
+    const ratio = seconds / max;
+    if (ratio < 0.25) return 'bg-emerald-100';
+    if (ratio < 0.5) return 'bg-emerald-200';
+    if (ratio < 0.75) return 'bg-emerald-400';
+    return 'bg-emerald-600';
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold text-slate-900">{t('title')}</h2>
+      <div className="grid grid-cols-12 gap-1" aria-hidden="true">
+        {hours.buckets.map((bucket) => (
+          <div
+            key={bucket.hour}
+            className={`flex h-12 flex-col items-center justify-center rounded text-[10px] ${level(bucket.focusSeconds)}`}
+            title={t('tooltip', {
+              hour: bucket.hour,
+              minutes: Math.round(bucket.focusSeconds / 60),
+            })}
+          >
+            <span className="font-medium">{String(bucket.hour).padStart(2, '0')}</span>
+            <span>{Math.round(bucket.focusSeconds / 60)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-4 text-xs text-slate-600">
+        <span>
+          {t('best')}{' '}
+          {hours.bestHour === null ? t('none') : String(hours.bestHour).padStart(2, '0')}
+        </span>
+        <span>
+          {t('worst')}{' '}
+          {hours.worstHour === null ? t('none') : String(hours.worstHour).padStart(2, '0')}
+        </span>
+      </div>
+      <table className="sr-only">
+        <caption>{t('tableCaption')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t('hour')}</th>
+            <th scope="col">{t('focus')}</th>
+            <th scope="col">{t('productive')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hours.buckets.map((bucket) => (
+            <tr key={bucket.hour}>
+              <td>{bucket.hour}</td>
+              <td>{Math.round(bucket.focusSeconds / 60)}</td>
+              <td>{Math.round(bucket.productiveSeconds / 60)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

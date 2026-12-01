@@ -26,6 +26,7 @@ import { Clock } from '../../common/clock/clock';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
 import { NotificationsService } from '../notifications/notifications.service';
+import { AnalyticsStatsService } from '../analytics/analytics-stats.service';
 import { UsersService } from '../users/users.service';
 import { localDateIn } from '../users/users.rules';
 import {
@@ -56,6 +57,7 @@ export class FocusSessionsService {
     private readonly repository: FocusSessionsRepository,
     private readonly users: UsersService,
     private readonly notifications: NotificationsService,
+    private readonly analytics: AnalyticsStatsService,
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
   ) {}
@@ -842,7 +844,7 @@ export class FocusSessionsService {
     if (state.status === 'COMPLETED' && row.taskBlockId) {
       await this.repository.markTaskBlockDone(tx, userId, row.taskBlockId, now);
     }
-    await this.repository.recomputeDailyStats(tx, userId, row.localDate, now);
+    await this.analytics.recompute(userId, row.localDate, now, tx);
     return { row: updated, metrics };
   }
 
@@ -875,7 +877,7 @@ export class FocusSessionsService {
         now,
       );
     }
-    await this.repository.recomputeDailyStats(tx, userId, row.localDate, now);
+    await this.analytics.recompute(userId, row.localDate, now, tx);
     return metrics;
   }
 

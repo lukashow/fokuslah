@@ -16,6 +16,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
+- **db:** `daily_stats` and `hourly_stats` now record monitored focus time, and are recomputed idempotently from real focus intervals when a session ends or receives late distractions (M2-05).
+- **web:** Dashboard with daily/weekly/monthly goal rings, on-track badges, active-session banner, today's sessions and last-session summary, plus an analytics page with a day/week/month switcher, trend chart, 24-hour heatmap, distraction breakdown, comparison and insights in English, Malay and Simplified Chinese (M2-05).
+- **sdk:** Seven `/analytics` operations and their schemas (M2-05).
 - **api:** Full authentication: register, login, email verification, resend, rotating refresh with reuse detection and family revocation, forgot/reset password, logout, logout-all, session listing/revocation — with account-status gates, per-route rate limits and transactional emails (M1-01).
 - **web:** Sign-in, registration, email verification (one-shot link), pending-verification with resend cooldown, forgot-password and reset-password pages in English, Malay and Simplified Chinese, plus a silent cookie-based session refresh and an onboarding placeholder (M1-01).
 - **sdk:** Regenerated OpenAPI contract and TypeScript SDK with the eleven `/auth` operations (M1-01).

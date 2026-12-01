@@ -375,5 +375,207 @@
         "ACTIVE": "进行中"
       }
     }
+  },
+  "dashboard": {
+    "title": "仪表板",
+    "body": "你的目标、今天的专注记录和下一步。",
+    "loading": "正在加载仪表板…",
+    "error": "无法加载仪表板。",
+    "retry": "重试",
+    "activeSession": "专注会话“{name}”正在进行",
+    "analyticsLink": "打开分析",
+    "startFocus": "开始专注会话",
+    "empty": "完成第一次会话后即可查看目标进展。",
+    "emptyCta": "开始第一次会话",
+    "goals": {
+      "title": "目标进度",
+      "daily": "每日目标",
+      "weekly": "每周目标",
+      "monthly": "每月目标",
+      "noGoal": "未设置目标",
+      "noGoalHint": "在设置中设定目标以跟踪进度。",
+      "notAvailable": "—",
+      "progress": "{productive} / {target} 分钟",
+      "onTrack": "按计划",
+      "behind": "落后",
+      "focusLabel": "专注时间"
+    },
+    "today": {
+      "title": "今天的会话",
+      "empty": "今天还没有会话。",
+      "notAvailable": "—",
+      "summary": "总结"
+    },
+    "last": {
+      "title": "最近一次会话",
+      "metrics": "专注 {focusMinutes} 分钟 · 高效 {productiveMinutes} 分钟 · {violations} 次违规",
+      "open": "打开总结"
+    }
+  },
+  "analytics": {
+    "title": "分析",
+    "body": "真实的专注效率、趋势、最佳时段和分心模式。",
+    "loading": "正在加载分析…",
+    "error": "无法加载分析。",
+    "retry": "重试",
+    "empty": "完成第一次会话后即可查看分析。",
+    "emptyCta": "开始专注会话",
+    "units": {
+      "minutes": "{minutes} 分钟",
+      "hoursMinutes": "{hours} 小时 {minutes} 分钟"
+    },
+    "period": {
+      "label": "周期",
+      "DAY": "日",
+      "WEEK": "周",
+      "MONTH": "月",
+      "previous": "上一周期",
+      "next": "下一周期",
+      "range": {
+        "DAY": "显示一天",
+        "WEEK": "显示一周",
+        "MONTH": "显示一个月"
+      }
+    },
+    "summary": {
+      "productive": "高效时间",
+      "focus": "专注时间",
+      "productivity": "专注效率",
+      "completion": "目标完成度",
+      "noGoal": "未设置目标",
+      "notAvailable": "—"
+    },
+    "trend": {
+      "title": "趋势",
+      "productive": "高效（分钟）",
+      "focus": "专注（分钟）",
+      "goal": "目标（分钟）",
+      "productivity": "专注效率 %",
+      "date": "日期",
+      "notAvailable": "—",
+      "tableCaption": "趋势数据表"
+    },
+    "hours": {
+      "title": "一天中的时段",
+      "best": "最佳时段",
+      "worst": "最差时段",
+      "none": "专注时间不足",
+      "tooltip": "{hour} 点：专注 {minutes} 分钟",
+      "tableCaption": "按小时统计的专注和高效时间",
+      "hour": "小时",
+      "focus": "专注分钟",
+      "productive": "高效分钟"
+    },
+    "distractions": {
+      "title": "分心记录",
+      "empty": "此周期没有分心记录。",
+      "bySource": "按来源",
+      "byCategory": "按类别",
+      "topTargets": "主要目标",
+      "count": "{count, plural, other {# 次}}",
+      "minutesSuffix": " 分钟",
+      "intercepts": "拦截 {count} 次",
+      "avgTimeToFirst": "首次分心的平均时间",
+      "perFocusHour": "每专注小时的违规数",
+      "notAvailable": "—",
+      "seconds": "{seconds} 秒",
+      "sources": {
+        "en": {
+          "FACE_ABSENT": "Face not visible",
+          "HEAD_OUT_OF_RANGE": "Head out of frame",
+          "GAZE_OUT_OF_RANGE": "Gaze away",
+          "HAND_IDLE": "Hands idle",
+          "PHONE_IN_HAND": "Phone in hand",
+          "SCREEN_IRRELEVANT": "Irrelevant screen",
+          "DISTRACTING_SITE": "Distracting site",
+          "MOBILE_DISCONNECTED": "Phone disconnected",
+          "BLOCKED_SITE": "Blocked site",
+          "BLOCKED_APP": "Blocked app"
+        },
+        "ms": {
+          "FACE_ABSENT": "Wajah tidak kelihatan",
+          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
+          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
+          "HAND_IDLE": "Tangan tidak aktif",
+          "PHONE_IN_HAND": "Telefon di tangan",
+          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
+          "DISTRACTING_SITE": "Laman mengganggu",
+          "MOBILE_DISCONNECTED": "Telefon terputus",
+          "BLOCKED_SITE": "Laman disekat",
+          "BLOCKED_APP": "Apl disekat"
+        },
+        "zh-CN": {
+          "FACE_ABSENT": "未检测到人脸",
+          "HEAD_OUT_OF_RANGE": "头部离开画面",
+          "GAZE_OUT_OF_RANGE": "视线偏离",
+          "HAND_IDLE": "双手空闲",
+          "PHONE_IN_HAND": "手持手机",
+          "SCREEN_IRRELEVANT": "无关屏幕",
+          "DISTRACTING_SITE": "干扰网站",
+          "MOBILE_DISCONNECTED": "手机已断开",
+          "BLOCKED_SITE": "已拦截网站",
+          "BLOCKED_APP": "已拦截应用"
+        }
+      },
+      "categories": {
+        "en": {
+          "SOCIAL_MEDIA": "Social media",
+          "VIDEO_STREAMING": "Video streaming",
+          "GAMING": "Gaming",
+          "MESSAGING": "Messaging",
+          "NEWS": "News",
+          "SHOPPING": "Shopping",
+          "ENTERTAINMENT": "Entertainment",
+          "ADULT": "Adult content",
+          "OTHER": "Other"
+        },
+        "ms": {
+          "SOCIAL_MEDIA": "Media sosial",
+          "VIDEO_STREAMING": "Penstriman video",
+          "GAMING": "Permainan",
+          "MESSAGING": "Pemesejan",
+          "NEWS": "Berita",
+          "SHOPPING": "Beli-belah",
+          "ENTERTAINMENT": "Hiburan",
+          "ADULT": "Kandungan dewasa",
+          "OTHER": "Lain-lain"
+        },
+        "zh-CN": {
+          "SOCIAL_MEDIA": "社交媒体",
+          "VIDEO_STREAMING": "视频流媒体",
+          "GAMING": "游戏",
+          "MESSAGING": "即时通讯",
+          "NEWS": "新闻",
+          "SHOPPING": "购物",
+          "ENTERTAINMENT": "娱乐",
+          "ADULT": "成人内容",
+          "OTHER": "其他"
+        }
+      }
+    },
+    "comparison": {
+      "title": "与上一周期比较",
+      "productiveDelta": "高效时间变化",
+      "productivityDelta": "专注效率变化",
+      "points": " 个百分点",
+      "previous": "上一周期：{percent} 专注效率 · {productiveMinutes} 分钟高效",
+      "notAvailable": "—"
+    },
+    "insights": {
+      "title": "洞察",
+      "empty": "暂无洞察。完成几次受监控的会话后再查看。",
+      "TOP_DISTRACTION_SOURCE": "{source} 是你最主要的分心来源（{count} 次，{seconds} 秒）。",
+      "AVG_TIME_TO_FIRST_DISTRACTION": "你通常在第 {seconds} 秒开始分心。",
+      "BEST_HOUR": "你最高效的时段是 {hour}:00。",
+      "WORST_HOUR": "你效率最低的时段是 {hour}:00。",
+      "PRODUCTIVITY_TREND_UP": "专注效率提升了 {deltaPoints} 个百分点。",
+      "PRODUCTIVITY_TREND_DOWN": "专注效率下降了 {deltaPoints} 个百分点。",
+      "SUGGEST_SHORTER_FOCUS": "尝试 {suggestedFocusMinutes} 分钟的专注阶段，在分心出现前完成。",
+      "SUGGEST_PHONE_AWAY": "专注时把手机放远一些。",
+      "SUGGEST_BLOCK_SITE": "专注时屏蔽 {domain}。",
+      "SUGGEST_SCHEDULE_BEST_HOUR": "在 {hour}:00 前后安排更多专注时间。",
+      "SCHEDULE_ADHERENCE_LOW": "你只完成了 {adherencePercent}% 的计划时段。",
+      "ESTIMATES_TOO_LOW": "任务耗时约为预估的 {medianRatio} 倍，请增加时间。"
+    }
   }
 }

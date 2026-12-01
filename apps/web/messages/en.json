@@ -375,5 +375,207 @@
         "ACTIVE": "Active"
       }
     }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "body": "Your goals, today’s sessions and the next step.",
+    "loading": "Loading your dashboard…",
+    "error": "Your dashboard could not be loaded.",
+    "retry": "Try again",
+    "activeSession": "Focus session “{name}” is running",
+    "analyticsLink": "Open analytics",
+    "startFocus": "Start focus session",
+    "empty": "Complete your first session to see your goals in action.",
+    "emptyCta": "Start your first session",
+    "goals": {
+      "title": "Goal progress",
+      "daily": "Daily goal",
+      "weekly": "Weekly goal",
+      "monthly": "Monthly goal",
+      "noGoal": "No goal",
+      "noGoalHint": "Set a goal in settings to track progress.",
+      "notAvailable": "—",
+      "progress": "{productive} / {target} min",
+      "onTrack": "On track",
+      "behind": "Behind",
+      "focusLabel": "Focus time"
+    },
+    "today": {
+      "title": "Today’s sessions",
+      "empty": "No sessions yet today.",
+      "notAvailable": "—",
+      "summary": "Summary"
+    },
+    "last": {
+      "title": "Last session",
+      "metrics": "Focus {focusMinutes} min · productive {productiveMinutes} min · {violations} violations",
+      "open": "Open the summary"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "body": "Your real productive time, trends, best hours and distraction patterns.",
+    "loading": "Loading analytics…",
+    "error": "Analytics could not be loaded.",
+    "retry": "Try again",
+    "empty": "Complete your first session to see analytics.",
+    "emptyCta": "Start a focus session",
+    "units": {
+      "minutes": "{minutes} min",
+      "hoursMinutes": "{hours} h {minutes} min"
+    },
+    "period": {
+      "label": "Period",
+      "DAY": "Day",
+      "WEEK": "Week",
+      "MONTH": "Month",
+      "previous": "Previous period",
+      "next": "Next period",
+      "range": {
+        "DAY": "Showing one day",
+        "WEEK": "Showing one week",
+        "MONTH": "Showing one month"
+      }
+    },
+    "summary": {
+      "productive": "Productive",
+      "focus": "Focus",
+      "productivity": "Productivity",
+      "completion": "Goal completion",
+      "noGoal": "No goal",
+      "notAvailable": "—"
+    },
+    "trend": {
+      "title": "Trend",
+      "productive": "Productive (min)",
+      "focus": "Focus (min)",
+      "goal": "Goal (min)",
+      "productivity": "Productivity %",
+      "date": "Date",
+      "notAvailable": "—",
+      "tableCaption": "Trend values as a table"
+    },
+    "hours": {
+      "title": "Hours of the day",
+      "best": "Best hour",
+      "worst": "Worst hour",
+      "none": "Not enough focus time",
+      "tooltip": "Hour {hour}: {minutes} min focus",
+      "tableCaption": "Focus and productive time by hour",
+      "hour": "Hour",
+      "focus": "Focus minutes",
+      "productive": "Productive minutes"
+    },
+    "distractions": {
+      "title": "Distractions",
+      "empty": "No distractions in this period.",
+      "bySource": "By source",
+      "byCategory": "By category",
+      "topTargets": "Top targets",
+      "count": "{count, plural, one {# time} other {# times}}",
+      "minutesSuffix": " min",
+      "intercepts": "{count} blocked",
+      "avgTimeToFirst": "Average time to first distraction",
+      "perFocusHour": "Violations per focus hour",
+      "notAvailable": "—",
+      "seconds": "{seconds} s",
+      "sources": {
+        "en": {
+          "FACE_ABSENT": "Face not visible",
+          "HEAD_OUT_OF_RANGE": "Head out of frame",
+          "GAZE_OUT_OF_RANGE": "Gaze away",
+          "HAND_IDLE": "Hands idle",
+          "PHONE_IN_HAND": "Phone in hand",
+          "SCREEN_IRRELEVANT": "Irrelevant screen",
+          "DISTRACTING_SITE": "Distracting site",
+          "MOBILE_DISCONNECTED": "Phone disconnected",
+          "BLOCKED_SITE": "Blocked site",
+          "BLOCKED_APP": "Blocked app"
+        },
+        "ms": {
+          "FACE_ABSENT": "Wajah tidak kelihatan",
+          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
+          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
+          "HAND_IDLE": "Tangan tidak aktif",
+          "PHONE_IN_HAND": "Telefon di tangan",
+          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
+          "DISTRACTING_SITE": "Laman mengganggu",
+          "MOBILE_DISCONNECTED": "Telefon terputus",
+          "BLOCKED_SITE": "Laman disekat",
+          "BLOCKED_APP": "Apl disekat"
+        },
+        "zh-CN": {
+          "FACE_ABSENT": "未检测到人脸",
+          "HEAD_OUT_OF_RANGE": "头部离开画面",
+          "GAZE_OUT_OF_RANGE": "视线偏离",
+          "HAND_IDLE": "双手空闲",
+          "PHONE_IN_HAND": "手持手机",
+          "SCREEN_IRRELEVANT": "无关屏幕",
+          "DISTRACTING_SITE": "干扰网站",
+          "MOBILE_DISCONNECTED": "手机已断开",
+          "BLOCKED_SITE": "已拦截网站",
+          "BLOCKED_APP": "已拦截应用"
+        }
+      },
+      "categories": {
+        "en": {
+          "SOCIAL_MEDIA": "Social media",
+          "VIDEO_STREAMING": "Video streaming",
+          "GAMING": "Gaming",
+          "MESSAGING": "Messaging",
+          "NEWS": "News",
+          "SHOPPING": "Shopping",
+          "ENTERTAINMENT": "Entertainment",
+          "ADULT": "Adult content",
+          "OTHER": "Other"
+        },
+        "ms": {
+          "SOCIAL_MEDIA": "Media sosial",
+          "VIDEO_STREAMING": "Penstriman video",
+          "GAMING": "Permainan",
+          "MESSAGING": "Pemesejan",
+          "NEWS": "Berita",
+          "SHOPPING": "Beli-belah",
+          "ENTERTAINMENT": "Hiburan",
+          "ADULT": "Kandungan dewasa",
+          "OTHER": "Lain-lain"
+        },
+        "zh-CN": {
+          "SOCIAL_MEDIA": "社交媒体",
+          "VIDEO_STREAMING": "视频流媒体",
+          "GAMING": "游戏",
+          "MESSAGING": "即时通讯",
+          "NEWS": "新闻",
+          "SHOPPING": "购物",
+          "ENTERTAINMENT": "娱乐",
+          "ADULT": "成人内容",
+          "OTHER": "其他"
+        }
+      }
+    },
+    "comparison": {
+      "title": "Compared with the previous period",
+      "productiveDelta": "Productive time change",
+      "productivityDelta": "Productivity change",
+      "points": " pp",
+      "previous": "Previous period: {percent} productivity · {productiveMinutes} min productive",
+      "notAvailable": "—"
+    },
+    "insights": {
+      "title": "Insights",
+      "empty": "No insights yet. Complete a few monitored sessions.",
+      "TOP_DISTRACTION_SOURCE": "{source} was your top distraction source ({count} times, {seconds} s).",
+      "AVG_TIME_TO_FIRST_DISTRACTION": "Your first distraction usually arrives after {seconds} s.",
+      "BEST_HOUR": "Your most productive hour is {hour}:00.",
+      "WORST_HOUR": "Your least productive hour is {hour}:00.",
+      "PRODUCTIVITY_TREND_UP": "Productivity is up {deltaPoints} percentage points.",
+      "PRODUCTIVITY_TREND_DOWN": "Productivity is down {deltaPoints} percentage points.",
+      "SUGGEST_SHORTER_FOCUS": "Try {suggestedFocusMinutes}-minute focus phases to finish before distractions set in.",
+      "SUGGEST_PHONE_AWAY": "Keep your phone out of reach during focus sessions.",
+      "SUGGEST_BLOCK_SITE": "Block {domain} during focus sessions.",
+      "SUGGEST_SCHEDULE_BEST_HOUR": "Schedule more focus time around {hour}:00.",
+      "SCHEDULE_ADHERENCE_LOW": "You completed only {adherencePercent}% of planned blocks.",
+      "ESTIMATES_TOO_LOW": "Tasks take about {medianRatio}× your estimate; add more time."
+    }
   }
 }

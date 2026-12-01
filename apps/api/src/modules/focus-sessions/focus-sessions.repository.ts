@@ -1,19 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { FocusSessionListQuery, SessionEventPayload } from '@fokuslah/schemas';
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gte,
-  inArray,
-  isNotNull,
-  isNull,
-  lte,
-  ne,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import {
   calibrationProfiles,
   dailyStats,
@@ -452,49 +439,6 @@ export class FocusSessionsRepository {
   }
 
   /** FR-ANL-02: DailyStat is recomputed idempotently from ended sessions of one date. */
-  async recomputeDailyStats(
-    tx: SessionTx,
-    userId: string,
-    localDate: string,
-    now: Date,
-  ): Promise<void> {
-    const [totals] = await tx
-      .select({
-        focusSeconds: sql<number>`coalesce(sum((${focusSessions.metrics}->>'focusSeconds')::int), 0)::int`,
-        productiveSeconds: sql<number>`coalesce(sum((${focusSessions.metrics}->>'productiveSeconds')::int), 0)::int`,
-        violationSeconds: sql<number>`coalesce(sum((${focusSessions.metrics}->>'violationSeconds')::int), 0)::int`,
-        violationCount: sql<number>`coalesce(sum((${focusSessions.metrics}->>'violationCount')::int), 0)::int`,
-        sessionsCompleted: sql<number>`count(*) filter (where ${focusSessions.status} = 'COMPLETED')::int`,
-        sessionsAborted: sql<number>`count(*) filter (where ${focusSessions.status} = 'ABORTED')::int`,
-        monitoredProductiveSeconds: sql<number>`coalesce(sum((${focusSessions.metrics}->>'productiveSeconds')::int) filter (where ${focusSessions.isMonitored}), 0)::int`,
-      })
-      .from(focusSessions)
-      .where(
-        and(
-          eq(focusSessions.userId, userId),
-          eq(focusSessions.localDate, localDate),
-          ne(focusSessions.status, 'ACTIVE'),
-          isNotNull(focusSessions.metrics),
-        ),
-      );
-    const values = {
-      focusSeconds: totals?.focusSeconds ?? 0,
-      productiveSeconds: totals?.productiveSeconds ?? 0,
-      violationSeconds: totals?.violationSeconds ?? 0,
-      violationCount: totals?.violationCount ?? 0,
-      sessionsCompleted: totals?.sessionsCompleted ?? 0,
-      sessionsAborted: totals?.sessionsAborted ?? 0,
-      monitoredProductiveSeconds: totals?.monitoredProductiveSeconds ?? 0,
-    };
-    await tx
-      .insert(dailyStats)
-      .values({ userId, localDate, ...values, updatedAt: now })
-      .onConflictDoUpdate({
-        target: [dailyStats.userId, dailyStats.localDate],
-        set: { ...values, updatedAt: now },
-      });
-  }
-
   async listHistory(
     userId: string,
     query: FocusSessionListQuery,

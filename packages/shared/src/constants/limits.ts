@@ -133,6 +133,17 @@ export const NOTIFICATION_EMAIL_BACKOFF_MS = 1000;
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
 
+/**
+ * Analytics limits (features/analytics.md §4). Not yet listed in
+ * feature-rules §13; recorded here as the single source until the rules table
+ * catches up.
+ */
+export const ANALYTICS_MAX_RANGE_DAYS = 366;
+export const ANALYTICS_INSIGHTS_MAX = 5;
+export const ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS = 3;
+export const ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS = 30;
+export const ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS = 3600;
+
 /** Auth token lifetimes and rate limits (feature-rules §13, architecture/auth.md). */
 export const AUTH_ACCESS_TOKEN_SECONDS = 900;
 export const AUTH_REFRESH_TOKEN_TTL_DAYS = 30;

@@ -22,6 +22,7 @@ export const dailyStats = pgTable(
     sessionsCompleted: integer().notNull().default(0),
     sessionsAborted: integer().notNull().default(0),
     violationCount: integer().notNull().default(0),
+    monitoredFocusSeconds: integer().notNull().default(0),
     monitoredProductiveSeconds: integer().notNull().default(0),
   },
   (t) => [
@@ -30,19 +31,30 @@ export const dailyStats = pgTable(
       'daily_stats_values_chk',
       sql`
  ${t.productiveSeconds} >= 0 AND ${t.violationSeconds} >= 0 AND ${t.focusSeconds} = ${t.productiveSeconds} + ${t.violationSeconds} AND
- ${t.sessionsCompleted} >= 0 AND ${t.sessionsAborted} >= 0 AND ${t.violationCount} >= 0 AND ${t.monitoredProductiveSeconds} BETWEEN 0 AND ${t.productiveSeconds}`,
+ ${t.sessionsCompleted} >= 0 AND ${t.sessionsAborted} >= 0 AND ${t.violationCount} >= 0 AND
+ ${t.monitoredFocusSeconds} BETWEEN 0 AND ${t.focusSeconds} AND
+ ${t.monitoredProductiveSeconds} BETWEEN 0 AND ${t.monitoredFocusSeconds}`,
     ),
   ],
 );
 export const hourlyStats = pgTable(
   'hourly_stats',
-  { ...common(), hour: integer().notNull() },
+  {
+    ...common(),
+    hour: integer().notNull(),
+    monitoredFocusSeconds: integer().notNull().default(0),
+    monitoredProductiveSeconds: integer().notNull().default(0),
+  },
   (t) => [
     uniqueIndex('hourly_stats_user_id_local_date_hour_uq').on(t.userId, t.localDate, t.hour),
     check('hourly_stats_hour_chk', sql`${t.hour} BETWEEN 0 AND 23`),
     check(
       'hourly_stats_seconds_chk',
       sql`${t.productiveSeconds} >= 0 AND ${t.violationSeconds} >= 0 AND ${t.focusSeconds} = ${t.productiveSeconds} + ${t.violationSeconds}`,
+    ),
+    check(
+      'hourly_stats_monitored_chk',
+      sql`${t.monitoredFocusSeconds} BETWEEN 0 AND ${t.focusSeconds} AND ${t.monitoredProductiveSeconds} BETWEEN 0 AND ${t.monitoredFocusSeconds}`,
     ),
   ],
 );

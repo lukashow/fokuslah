@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { useQueryClient } from '@tanstack/react-query';
 import type { WebSocketClient } from '../lib/realtime';
 import { focusSessionKeys } from '../features/focus-sessions/keys';
+import { analyticsKeys } from '../features/analytics/keys';
 import { getAuthStore } from '../stores/auth';
 import { useAuthStore } from './auth-provider';
 
@@ -61,6 +62,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const onSessionEnded = () => {
         void queries.invalidateQueries({ queryKey: focusSessionKeys.all });
         void queries.invalidateQueries({ queryKey: ['tasks'] });
+        // features/analytics.md §7: stat-backed analytics refresh after a session.
+        void queries.invalidateQueries({ queryKey: analyticsKeys.all });
       };
       client.on('connect', onConnect);
       client.on('disconnect', onDisconnect);

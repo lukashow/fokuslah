@@ -48,15 +48,26 @@ export interface SessionMetrics {
   perTask: TaskMetrics[];
 }
 
-interface Interval {
+export interface SessionInterval {
   start: number;
   end: number;
   taskId: string | null;
 }
 
-function mergeIntervals(intervals: readonly Interval[]): Interval[] {
+/** Derived intervals (seconds from session start) shared by metrics and analytics. */
+export interface SessionIntervals {
+  end: number;
+  plannedFocusSeconds: number;
+  focus: SessionInterval[];
+  breaks: SessionInterval[];
+  pauses: SessionInterval[];
+  /** BR-PRD-03: union of violation intervals clipped to focus intervals. */
+  violations: SessionInterval[];
+}
+
+function mergeIntervals(intervals: readonly SessionInterval[]): SessionInterval[] {
   const sorted = [...intervals].sort((a, b) => a.start - b.start || a.end - b.end);
-  const merged: Interval[] = [];
+  const merged: SessionInterval[] = [];
   for (const interval of sorted) {
     const last = merged[merged.length - 1];
     if (last && interval.start <= last.end) last.end = Math.max(last.end, interval.end);
@@ -65,22 +76,22 @@ function mergeIntervals(intervals: readonly Interval[]): Interval[] {
   return merged;
 }
 
-function total(intervals: readonly Interval[]): number {
+function total(intervals: readonly SessionInterval[]): number {
   return intervals.reduce((sum, interval) => sum + Math.max(0, interval.end - interval.start), 0);
 }
 
 /** BR-PRD-03: union of violation intervals clipped to the focus intervals. */
 function violationIntervals(
   distractions: readonly SessionDistraction[],
-  focus: readonly Interval[],
+  focus: readonly SessionInterval[],
   end: number,
-): Interval[] {
+): SessionInterval[] {
   const union = mergeIntervals(
     distractions
       .filter((item) => item.kind === 'VIOLATION')
       .map((item) => ({ start: item.startedAt, end: item.endedAt ?? end, taskId: null })),
   );
-  const clipped: Interval[] = [];
+  const clipped: SessionInterval[] = [];
   for (const violation of union) {
     for (const interval of focus) {
       const start = Math.max(violation.start, interval.start);
@@ -92,14 +103,15 @@ function violationIntervals(
 }
 
 /**
- * BR-PRD-10: the single authoritative productivity calculation, shared by API
- * and web. Times are seconds from session start; `now` yields live values.
+ * BR-PRD-01/02/03: derives focus, break, pause and violation intervals from the
+ * event log. Shared so analytics can distribute real intervals into hour buckets
+ * instead of fabricating them from totals.
  */
-export function computeSessionMetrics(
+export function computeSessionIntervals(
   events: readonly SessionTimelineEvent[],
   distractions: readonly SessionDistraction[],
   now: number,
-): SessionMetrics {
+): SessionIntervals {
   const ordered = [...events].sort((a, b) => a.at - b.at);
   const endedAt = ordered.find((event) => event.type === 'ENDED')?.at;
   const end = Math.max(0, Math.min(endedAt ?? now, now));
@@ -111,9 +123,9 @@ export function computeSessionMetrics(
   let pausedOpenAt: number | null = null;
   let currentTask: string | null = null;
   let plannedFocusSeconds = 0;
-  const focus: Interval[] = [];
-  const breaks: Interval[] = [];
-  const pauses: Interval[] = [];
+  const focus: SessionInterval[] = [];
+  const breaks: SessionInterval[] = [];
+  const pauses: SessionInterval[] = [];
 
   const closeFocus = (at: number) => {
     if (focusOpenAt !== null && at > focusOpenAt) {
@@ -197,8 +209,29 @@ export function computeSessionMetrics(
   closeBreak(end);
   closePause(end);
 
+  return {
+    end,
+    plannedFocusSeconds,
+    focus,
+    breaks,
+    pauses,
+    violations: violationIntervals(distractions, focus, end),
+  };
+}
+
+/**
+ * BR-PRD-10: the single authoritative productivity calculation, shared by API
+ * and web. Times are seconds from session start; `now` yields live values.
+ */
+export function computeSessionMetrics(
+  events: readonly SessionTimelineEvent[],
+  distractions: readonly SessionDistraction[],
+  now: number,
+): SessionMetrics {
+  const intervals = computeSessionIntervals(events, distractions, now);
+  const { end, focus, violations } = intervals;
+
   const focusSeconds = total(focus);
-  const violations = violationIntervals(distractions, focus, end);
   const violationSeconds = total(violations);
   const productiveSeconds = Math.max(0, focusSeconds - violationSeconds);
 
@@ -206,12 +239,12 @@ export function computeSessionMetrics(
     ...new Set(focus.map((interval) => interval.taskId).filter((id): id is string => Boolean(id))),
   ];
   const perTask: TaskMetrics[] = taskIds.map((taskId) => {
-    const intervals = focus.filter((interval) => interval.taskId === taskId);
-    const taskFocus = total(intervals);
+    const taskIntervals = focus.filter((interval) => interval.taskId === taskId);
+    const taskFocus = total(taskIntervals);
     const taskViolation = violations.reduce(
       (sum, violation) =>
         sum +
-        intervals.reduce(
+        taskIntervals.reduce(
           (inner, interval) =>
             inner +
             Math.max(
@@ -240,10 +273,11 @@ export function computeSessionMetrics(
 
   return {
     totalSeconds: end,
-    plannedFocusSeconds: plannedFocusSeconds > 0 ? plannedFocusSeconds : focusSeconds,
+    plannedFocusSeconds:
+      intervals.plannedFocusSeconds > 0 ? intervals.plannedFocusSeconds : focusSeconds,
     focusSeconds,
-    breakSeconds: total(breaks),
-    pausedSeconds: total(pauses),
+    breakSeconds: total(intervals.breaks),
+    pausedSeconds: total(intervals.pauses),
     violationSeconds,
     productiveSeconds,
     productivityPercent:

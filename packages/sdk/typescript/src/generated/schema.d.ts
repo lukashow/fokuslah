@@ -4,6 +4,125 @@
  */
 
 export interface paths {
+    "/api/v1/analytics/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare with the previous period */
+        get: operations["analytics_comparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/distractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get distraction breakdown */
+        get: operations["analytics_distractions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get hour-of-day buckets */
+        get: operations["analytics_hours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get rules-based insights */
+        get: operations["analytics_insights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get goal-period overview */
+        get: operations["analytics_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get per-task analytics */
+        get: operations["analytics_tasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get zero-filled trends */
+        get: operations["analytics_trends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -861,6 +980,154 @@ export interface components {
             expectedCycle: number;
             /** @enum {string} */
             expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+        };
+        AnalyticsComparisonDto_Output: {
+            current: {
+                /** Format: date */
+                endDate: string;
+                focusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                /** Format: date */
+                startDate: string;
+            };
+            /** @enum {string} */
+            period: "DAILY" | "WEEKLY" | "MONTHLY";
+            previous: {
+                /** Format: date */
+                endDate: string;
+                focusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                /** Format: date */
+                startDate: string;
+            };
+            productiveSecondsDelta: number;
+            productivityPointsDelta: number;
+        };
+        AnalyticsDistractionsDto_Output: {
+            avgTimeToFirstViolationSeconds: number | null;
+            byCategory: {
+                /** @enum {string} */
+                category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+                count: number;
+                seconds: number;
+            }[];
+            bySource: {
+                count: number;
+                seconds: number;
+                /** @enum {string} */
+                source: "FACE_ABSENT" | "HEAD_OUT_OF_RANGE" | "GAZE_OUT_OF_RANGE" | "HAND_IDLE" | "PHONE_IN_HAND" | "SCREEN_IRRELEVANT" | "DISTRACTING_SITE" | "MOBILE_DISCONNECTED" | "BLOCKED_SITE" | "BLOCKED_APP";
+            }[];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            topTargets: {
+                count: number;
+                intercepts: number;
+                target: string;
+            }[];
+            totalViolations: number;
+            violationsPerFocusHour: number;
+        };
+        AnalyticsHoursDto_Output: {
+            bestHour: number | null;
+            buckets: {
+                focusSeconds: number;
+                hour: number;
+                monitoredFocusSeconds: number;
+                monitoredProductiveSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+            }[];
+            /** Format: date */
+            from: string;
+            monitoredShare: number;
+            /** Format: date */
+            to: string;
+            worstHour: number | null;
+        };
+        AnalyticsInsightDto_Output: {
+            /** @enum {string} */
+            code: "TOP_DISTRACTION_SOURCE" | "AVG_TIME_TO_FIRST_DISTRACTION" | "BEST_HOUR" | "WORST_HOUR" | "PRODUCTIVITY_TREND_UP" | "PRODUCTIVITY_TREND_DOWN" | "SUGGEST_SHORTER_FOCUS" | "SUGGEST_PHONE_AWAY" | "SUGGEST_BLOCK_SITE" | "SUGGEST_SCHEDULE_BEST_HOUR" | "SCHEDULE_ADHERENCE_LOW" | "ESTIMATES_TOO_LOW";
+            params: {
+                [key: string]: string | number;
+            };
+            /** @enum {string} */
+            severity: "INFO" | "SUGGESTION";
+        };
+        AnalyticsOverviewDto_Output: {
+            completionPercent: number | null;
+            completionPercentCapped: number | null;
+            /** Format: date */
+            endDate: string;
+            focusSeconds: number;
+            live: {
+                focusSeconds: number;
+                productiveSeconds: number;
+                /** Format: uuid */
+                sessionId: string;
+            } | null;
+            monitoredShare: number;
+            onTrack: boolean | null;
+            /** @enum {string} */
+            period: "DAILY" | "WEEKLY" | "MONTHLY";
+            productiveSeconds: number;
+            productivityPercent: number | null;
+            /** Format: date */
+            startDate: string;
+            targetMinutes: number | null;
+        };
+        AnalyticsTasksDto_Output: {
+            estimateAccuracy: {
+                medianRatio: number | null;
+                sampleSize: number;
+            };
+            /** Format: date */
+            from: string;
+            largeTasks: {
+                focusSeconds: number;
+                /** Format: uuid */
+                largeTaskId: string;
+                productiveSeconds: number;
+                title: string;
+            }[];
+            tasks: {
+                estimatedMinutes: number | null;
+                focusSeconds: number;
+                productiveSeconds: number;
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+            /** Format: date */
+            to: string;
+            topTasks: {
+                estimatedMinutes: number | null;
+                focusSeconds: number;
+                productiveSeconds: number;
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+        };
+        AnalyticsTrendDto_Output: {
+            /** Format: date */
+            from: string;
+            /** @enum {string} */
+            granularity: "DAY" | "WEEK";
+            monitoredShare: number;
+            points: {
+                /** Format: date */
+                date: string;
+                focusSeconds: number;
+                goalMinutes: number | null;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+            }[];
+            /** Format: date */
+            to: string;
         };
         AuthResultDto_Output: {
             accessToken: string;
@@ -1896,6 +2163,224 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analytics_comparison: {
+        parameters: {
+            query: {
+                period: "DAILY" | "WEEKLY" | "MONTHLY";
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsComparisonDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_distractions: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsDistractionsDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_hours: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsHoursDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_insights: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsInsightDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_overview: {
+        parameters: {
+            query?: {
+                date?: string;
+                period?: "DAILY" | "WEEKLY" | "MONTHLY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOverviewDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_tasks: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsTasksDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_trends: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                granularity: "DAY" | "WEEK";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsTrendDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     auth_forgotPassword: {
         parameters: {
             query?: never;
