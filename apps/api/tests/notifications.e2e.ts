@@ -4,6 +4,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
+import { createDb, userPreferences } from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
@@ -201,6 +203,48 @@ describe('M1-02 notifications', () => {
       .set(auth(user.accessToken))
       .expect(200);
     expect(after.body.items).toEqual([]);
+  });
+
+  it('NR-02: dedupes a push-only delivery when IN_APP is disabled', async () => {
+    const user = await activeUser();
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      const [preference] = await connection.db
+        .select()
+        .from(userPreferences)
+        .where(eq(userPreferences.userId, user.id))
+        .limit(1);
+      const settings = preference?.notificationSettings;
+      if (!settings) throw new Error('Preferences missing');
+      await connection.db
+        .update(userPreferences)
+        .set({
+          notificationSettings: {
+            ...settings,
+            types: {
+              ...settings.types,
+              GOAL_ACHIEVED: { IN_APP: false, WEB_PUSH: true, ANDROID_PUSH: true },
+            },
+          },
+        })
+        .where(eq(userPreferences.userId, user.id));
+    } finally {
+      await connection.close();
+    }
+
+    pushSend.mockClear();
+    const notifications = app.get(NotificationsService);
+    const params = { period: 'DAILY', periodStart: '2026-12-01' };
+    await notifications.notify({ userId: user.id, type: 'GOAL_ACHIEVED', params });
+    await notifications.notify({ userId: user.id, type: 'GOAL_ACHIEVED', params });
+
+    expect(pushSend).toHaveBeenCalledTimes(2); // one delivery, both push channels
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(listed.body.items).toEqual([]);
   });
 
   it('AC-NTF-03: the fourth normal push in four hours stays in-app only', async () => {

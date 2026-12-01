@@ -49,10 +49,14 @@ function build(
     throttled?: boolean;
     cachedUnread?: string | null;
     repoUnread?: number;
+    notificationSettings?: typeof DEFAULT_PREFERENCES.notificationSettings;
   } = {},
 ) {
   const repository = {
-    findRecipient: vi.fn().mockResolvedValue(recipient),
+    findRecipient: vi.fn().mockResolvedValue({
+      ...recipient,
+      notificationSettings: options.notificationSettings ?? recipient.notificationSettings,
+    }),
     create: vi.fn().mockResolvedValue(options.dedupeHit ? undefined : row()),
     unreadCount: vi.fn().mockResolvedValue(options.repoUnread ?? 0),
     markRead: vi.fn().mockResolvedValue(true),
@@ -71,7 +75,8 @@ function build(
   const realtime = { toUser: vi.fn() };
   const redis = {
     get: vi.fn().mockResolvedValue(options.cachedUnread ?? null),
-    set: vi.fn().mockResolvedValue('OK'),
+    // SET ... NX returns null when the dedupe claim already exists.
+    set: vi.fn().mockResolvedValue(options.dedupeHit ? null : 'OK'),
     del: vi.fn().mockResolvedValue(1),
   };
   const service = new NotificationsService(
@@ -116,10 +121,37 @@ describe('NotificationsService.notify', () => {
     });
 
     expect(result.created).toBe(false);
-    expect(repository.create).toHaveBeenCalledTimes(1);
+    expect(repository.create).not.toHaveBeenCalled();
     expect(emailQueue.enqueue).not.toHaveBeenCalled();
     expect(push.send).not.toHaveBeenCalled();
     expect(realtime.toUser).not.toHaveBeenCalled();
+  });
+
+  it('dedupes a push-only delivery even when IN_APP is disabled (NR-02)', async () => {
+    const settings = {
+      ...DEFAULT_PREFERENCES.notificationSettings,
+      types: {
+        ...DEFAULT_PREFERENCES.notificationSettings.types,
+        GOAL_ACHIEVED: { IN_APP: false, WEB_PUSH: true, ANDROID_PUSH: true },
+      },
+    } as unknown as typeof DEFAULT_PREFERENCES.notificationSettings;
+
+    const first = build({ notificationSettings: settings });
+    await first.service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+    expect(first.repository.create).not.toHaveBeenCalled();
+    expect(first.push.send).toHaveBeenCalledTimes(2);
+
+    const duplicate = build({ notificationSettings: settings, dedupeHit: true });
+    await duplicate.service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+    expect(duplicate.push.send).not.toHaveBeenCalled();
   });
 
   it('delivers in-app immediately and defers push during a focus interval (NR-03)', async () => {

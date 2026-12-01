@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type Redis from 'ioredis';
 import {
+  NOTIFICATION_DEDUPE_TTL_HOURS,
   NOTIFICATION_TYPE_DEFINITIONS,
   type Locale,
   type NotificationChannel,
@@ -47,6 +48,8 @@ export interface NotifyResult {
 }
 
 const unreadKey = (userId: string) => `fokuslah:notif:unread:${userId}`;
+const dedupeClaimKey = (userId: string, dedupeKey: string) =>
+  `fokuslah:notif:dedupe:${userId}:${dedupeKey}`;
 
 /**
  * FR-NTF-01: the only entry point for creating notifications. Callers pass a
@@ -80,21 +83,31 @@ export class NotificationsService {
     const channels = resolveChannels(input.type, settings);
     const now = this.clock.now();
     const dedupeKey = input.dedupeKey ?? dedupeKeyFor(input.type, params);
+    const claimKey = dedupeKey === null ? null : dedupeClaimKey(input.userId, dedupeKey);
+
+    // NR-02 applies to every channel: push-only types and users who disabled
+    // IN_APP still get one delivery per dedupe key. The row stays the durable record.
+    if (claimKey && !(await this.claimDedupe(claimKey))) return { created: false };
 
     let created = false;
     let row: NotificationRow | undefined;
     if (channels.includes('IN_APP')) {
-      row = await this.repository.create({
-        userId: input.userId,
-        type: input.type,
-        titleKey: definition.titleKey,
-        bodyKey: definition.bodyKey,
-        params,
-        deliveredChannels: channels,
-        dedupeKey,
-        createdAt: now,
-      });
-      if (!row) return { created: false }; // NR-02: an earlier identical notification wins.
+      try {
+        row = await this.repository.create({
+          userId: input.userId,
+          type: input.type,
+          titleKey: definition.titleKey,
+          bodyKey: definition.bodyKey,
+          params,
+          deliveredChannels: channels,
+          dedupeKey,
+          createdAt: now,
+        });
+      } catch (error) {
+        if (claimKey) await this.redis.del(claimKey);
+        throw error;
+      }
+      if (!row) return { created: false }; // An earlier identical row wins (NR-02).
       created = true;
       await this.invalidateUnread(input.userId);
       this.realtime.toUser(input.userId, 'notification:created', this.serialize(row));
@@ -254,6 +267,18 @@ export class NotificationsService {
 
   private async invalidateUnread(userId: string): Promise<void> {
     await this.redis.del(unreadKey(userId));
+  }
+
+  /** SET NX claim with a TTL; false means an identical notification already ran. */
+  private async claimDedupe(key: string): Promise<boolean> {
+    const result = await this.redis.set(
+      key,
+      '1',
+      'EX',
+      NOTIFICATION_DEDUPE_TTL_HOURS * 60 * 60,
+      'NX',
+    );
+    return result !== null;
   }
 }
 

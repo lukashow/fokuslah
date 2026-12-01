@@ -58,7 +58,7 @@ function build(locale: 'en' | 'ms' | 'zh-CN' = 'en') {
     { toUser: vi.fn() } as unknown as RealtimeEmitter,
     new FakeClock(new Date('2026-12-01T08:00:00.000Z')),
     env,
-    { del: vi.fn() } as unknown as Redis,
+    { set: vi.fn().mockResolvedValue('OK'), del: vi.fn() } as unknown as Redis,
   );
   return { service, push, emailQueue };
 }

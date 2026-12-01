@@ -385,6 +385,7 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `LEADERBOARD_RECOMPUTE_MINUTES` / `LEADERBOARD_TOP_N`                                           | 10 / 100                                                                                           |
 | `NOTIFICATION_THROTTLE_MAX` / `NOTIFICATION_THROTTLE_WINDOW_HOURS`                              | 3 / 4                                                                                              |
 | `NOTIFICATION_DEFERRAL_MAX_HOURS`                                                               | 12 (older deferred pushes are dropped; the in-app record stays)                                    |
+| `NOTIFICATION_DEDUPE_TTL_HOURS`                                                                 | 24 (Redis claim on a catalog dedupe key; the notification row remains the durable record)          |
 | `NOTIFICATION_EMAIL_MAX_RETRIES` / `NOTIFICATION_EMAIL_BACKOFF_MS`                              | 5 / 1000 (exponential backoff base for the email queue)                                            |
 | `ACCOUNT_DELETION_GRACE_DAYS`                                                                   | 30                                                                                                 |
 | `EVENT_RETENTION_MONTHS`                                                                        | 12                                                                                                 |
