@@ -58,17 +58,35 @@ export function getPeriodBounds(
   }
 }
 
-/**
- * TODO(M2-01): implement with the on-track vectors.
- *
- * BR-GOAL-03: expected progress fraction (0–1) for the period window that has
- * already elapsed at `now` in the user's timezone. Implemented in M2.
- */
+/** BR-GOAL-03: expected progress fraction (0–1) for the period window elapsed at `now`. */
 export function getElapsedPeriodFraction(
-  _period: GoalPeriod,
-  _bounds: PeriodBounds,
-  _now: Date,
-  _timeZone: string,
+  period: GoalPeriod,
+  bounds: PeriodBounds,
+  now: Date,
+  timeZone: string,
 ): number {
-  throw new Error('getElapsedPeriodFraction is implemented in M2');
+  if (period === 'DAILY') {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+    const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
+    const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? '0');
+    const elapsed = hour * 60 + minute - 8 * 60; // local window 08:00–22:00
+    return Math.min(1, Math.max(0, elapsed / (14 * 60)));
+  }
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  const start = Date.parse(`${bounds.startDate}T00:00:00Z`);
+  const end = Date.parse(`${bounds.endDate}T00:00:00Z`);
+  const current = Date.parse(`${today}T00:00:00Z`);
+  const totalDays = Math.round((end - start) / DAY_MS) + 1;
+  const elapsedDays = Math.min(totalDays, Math.max(1, Math.round((current - start) / DAY_MS) + 1));
+  return Math.min(1, Math.max(0, elapsedDays / totalDays));
 }
