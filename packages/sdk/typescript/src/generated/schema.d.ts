@@ -807,6 +807,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                /** @description true to return only unread notifications */
                 unreadOnly?: string;
             };
             header?: never;

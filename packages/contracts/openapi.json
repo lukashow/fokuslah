@@ -1255,6 +1255,7 @@
             }
           },
           {
+            "description": "true to return only unread notifications",
             "in": "query",
             "name": "unreadOnly",
             "required": false,
