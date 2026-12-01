@@ -13,6 +13,7 @@ import { authErrorCode, useVerifyEmailMutation } from './hooks';
  */
 export function VerifyEmailPanel() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const params = useSearchParams();
   const router = useRouter();
   const verify = useVerifyEmailMutation();
@@ -57,7 +58,7 @@ export function VerifyEmailPanel() {
       <p className="text-sm text-slate-700">{t('verifyEmail.working')}</p>
       {verify.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(verify.error, 'AUTH_TOKEN_INVALID'))}
+          {tError(authErrorCode(verify.error, 'AUTH_TOKEN_INVALID'))}
         </p>
       ) : null}
     </div>

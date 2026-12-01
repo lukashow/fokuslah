@@ -12,6 +12,7 @@ import { authErrorCode, useForgotPasswordMutation } from './hooks';
  */
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const forgot = useForgotPasswordMutation();
   const [sent, setSent] = useState(false);
 
@@ -44,7 +45,7 @@ export function ForgotPasswordForm() {
       />
       {forgot.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(forgot.error, 'RATE_LIMITED'))}
+          {tError(authErrorCode(forgot.error, 'RATE_LIMITED'))}
         </p>
       ) : null}
     </div>

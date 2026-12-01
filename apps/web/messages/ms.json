@@ -81,6 +81,10 @@
       "title": "Selamat datang ke Fokuslah!",
       "body": "Persediaan bermula di sini. Wizard penuh akan tiba bersama pencapaian seterusnya.",
       "continue": "Teruskan ke papan pemuka"
+    },
+    "logout": {
+      "submit": "Log keluar",
+      "submitting": "Sedang log keluar…"
     }
   },
   "errors": {

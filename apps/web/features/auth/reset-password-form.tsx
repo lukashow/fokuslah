@@ -12,6 +12,7 @@ import { authErrorCode, useResetPasswordMutation } from './hooks';
  */
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const params = useSearchParams();
   const router = useRouter();
   const reset = useResetPasswordMutation();
@@ -48,7 +49,7 @@ export function ResetPasswordForm() {
       />
       {reset.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(reset.error, 'AUTH_TOKEN_INVALID'))}
+          {tError(authErrorCode(reset.error, 'AUTH_TOKEN_INVALID'))}
         </p>
       ) : null}
     </div>

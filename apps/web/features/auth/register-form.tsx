@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { APP_ROUTES } from '@fokuslah/shared';
+import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
 import { AuthForm } from './auth-form';
 import { authErrorCode, useRegisterMutation } from './hooks';
@@ -13,6 +13,7 @@ import { authErrorCode, useRegisterMutation } from './hooks';
  */
 export function RegisterForm() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const router = useRouter();
   const register = useRegisterMutation();
 
@@ -30,7 +31,7 @@ export function RegisterForm() {
               displayName: values.displayName ?? '',
               password: values.password ?? '',
               acceptTerms: true,
-              termsVersion: '2026-11-01',
+              termsVersion: TERMS_VERSION,
             });
             router.push(APP_ROUTES.VERIFY_EMAIL_PENDING);
           } catch {
@@ -45,7 +46,7 @@ export function RegisterForm() {
       </AuthForm>
       {register.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(register.error, 'VALIDATION_FAILED'))}
+          {tError(authErrorCode(register.error, 'VALIDATION_FAILED'))}
         </p>
       ) : null}
       <p className="text-sm text-slate-600">

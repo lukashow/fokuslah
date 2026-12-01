@@ -81,6 +81,10 @@
       "title": "Welcome to Fokuslah!",
       "body": "Onboarding starts here. The full setup wizard arrives with the next milestone.",
       "continue": "Continue to the dashboard"
+    },
+    "logout": {
+      "submit": "Sign out",
+      "submitting": "Signing out…"
     }
   },
   "errors": {

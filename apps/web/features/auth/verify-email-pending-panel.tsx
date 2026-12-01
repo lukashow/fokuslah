@@ -14,6 +14,7 @@ const COOLDOWN_SECONDS = 60;
  */
 export function VerifyEmailPendingPanel() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const resend = useResendVerificationMutation();
   const [cooldown, setCooldown] = useState(0);
 
@@ -25,6 +26,7 @@ export function VerifyEmailPendingPanel() {
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
+      <h1 className="text-xl font-semibold text-slate-900">{t('pending.title')}</h1>
       <p className="text-sm text-slate-700">{t('pending.instructions')}</p>
       <button
         type="button"
@@ -45,7 +47,7 @@ export function VerifyEmailPendingPanel() {
       </button>
       {resend.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(resend.error, 'RATE_LIMITED'))}
+          {tError(authErrorCode(resend.error, 'RATE_LIMITED'))}
         </p>
       ) : null}
       <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.LOGIN}>

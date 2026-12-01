@@ -81,6 +81,10 @@
       "title": "欢迎来到 Fokuslah！",
       "body": "新手引导从这里开始，完整的设置向导将在下一个里程碑推出。",
       "continue": "前往仪表盘"
+    },
+    "logout": {
+      "submit": "退出登录",
+      "submitting": "正在退出…"
     }
   },
   "errors": {

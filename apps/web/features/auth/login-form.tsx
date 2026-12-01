@@ -9,6 +9,7 @@ import { authErrorCode, useLoginMutation } from './hooks';
 /** FR-AUTH-06: identical 401 for wrong email and wrong password. */
 export function LoginForm() {
   const t = useTranslations('auth');
+  const tError = useTranslations('errors');
   const router = useRouter();
   const params = useSearchParams();
   const login = useLoginMutation();
@@ -42,7 +43,7 @@ export function LoginForm() {
       />
       {login.error ? (
         <p role="alert" className="text-sm text-red-600">
-          {t(authErrorCode(login.error, 'AUTH_INVALID_CREDENTIALS'))}
+          {tError(authErrorCode(login.error, 'AUTH_INVALID_CREDENTIALS'))}
         </p>
       ) : null}
       <p className="text-sm text-slate-600">

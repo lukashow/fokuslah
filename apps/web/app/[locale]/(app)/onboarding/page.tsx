@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { APP_ROUTES } from '@fokuslah/shared';
+import { LogoutButton } from '@/features/auth/logout-button';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.onboardingPlaceholder');
@@ -22,12 +23,15 @@ export default async function OnboardingPage() {
     >
       <h1 className="text-xl font-semibold text-slate-900">{t('title')}</h1>
       <p className="max-w-sm text-center text-sm text-slate-600">{t('body')}</p>
-      <Link
-        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-        href={APP_ROUTES.DASHBOARD}
-      >
-        {t('continue')}
-      </Link>
+      <div className="flex items-center gap-3">
+        <Link
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          href={APP_ROUTES.DASHBOARD}
+        >
+          {t('continue')}
+        </Link>
+        <LogoutButton />
+      </div>
     </main>
   );
 }
