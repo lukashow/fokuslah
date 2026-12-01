@@ -2,7 +2,7 @@
 
 | Field                         | Value                              |
 | ----------------------------- | ---------------------------------- |
-| Status                        | PROPOSED                           |
+| Status                        | APPROVED                           |
 | Requested by                  | Agent review of M1-02 (2026-12-01) |
 | Date                          | 2026-12-01                         |
 | Phase                         | P1                                 |

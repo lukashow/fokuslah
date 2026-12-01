@@ -2,7 +2,7 @@
 
 | Field                         | Value                              |
 | ----------------------------- | ---------------------------------- |
-| Status                        | PROPOSED                           |
+| Status                        | APPLIED                            |
 | Requested by                  | Agent review of M1-01 (2026-12-01) |
 | Date                          | 2026-12-01                         |
 | Phase                         | P1                                 |
@@ -66,8 +66,8 @@
 
 ## 5. Application Log
 
-| Commit | Summary         |
-| ------ | --------------- |
-| —      | Not applied yet |
+| Commit    | Summary                                                                              |
+| --------- | ------------------------------------------------------------------------------------ |
+| `8f5378c` | `docs(docs): enumerate the auth endpoints exempt from status gates` (permissions §2) |
 
-`pnpm docs:check`: pass (draft)
+`pnpm docs:check`: pass (153 files, 492 IDs, 869 references; 0 errors, 0 warnings)
