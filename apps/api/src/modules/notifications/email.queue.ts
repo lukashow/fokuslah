@@ -1,31 +1,47 @@
-import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { Job, Queue } from 'bullmq';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { Queue, Worker, type Job } from 'bullmq';
+import type Redis from 'ioredis';
 import { NOTIFICATION_EMAIL_BACKOFF_MS, NOTIFICATION_EMAIL_MAX_RETRIES } from '@fokuslah/shared';
 import { API_ENV, type ApiEnv } from '../../config/env';
+import { REDIS } from '../../infrastructure/redis/redis.module';
 import { NotificationEmailService, type NotificationEmail } from './email.service';
 
 export const EMAIL_QUEUE = 'email';
 export const EMAIL_JOB = 'notification-email';
 
 /**
- * NR-09: emails go through the `email` queue with retries so a slow SMTP server
- * never blocks the triggering request. Codegen and the e2e harness run without
- * workers (`WORKERS_ENABLED=false`), so there the send happens inline.
+ * NR-09: emails go through a BullMQ queue with retries so a slow SMTP server
+ * never blocks the triggering request. The queue and worker exist only when
+ * workers are enabled (not during codegen or the e2e harness); without them the
+ * send happens inline so development and tests still get their mail.
  */
 @Injectable()
-export class NotificationEmailQueue {
+export class NotificationEmailQueue implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(NotificationEmailQueue.name);
+  private queue?: Queue<NotificationEmail>;
+  private worker?: Worker<NotificationEmail>;
 
   constructor(
-    @InjectQueue(EMAIL_QUEUE) private readonly queue: Queue<NotificationEmail>,
     @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(REDIS) private readonly redis: Redis,
     private readonly email: NotificationEmailService,
   ) {}
 
+  onApplicationBootstrap(): void {
+    if (!this.env.WORKERS_ENABLED || this.env.OPENAPI_GENERATE) return;
+    this.queue = this.createQueue();
+    this.worker = this.createWorker();
+  }
+
   async enqueue(payload: NotificationEmail): Promise<void> {
     try {
-      if (!this.env.WORKERS_ENABLED) {
+      if (!this.queue) {
         await this.email.send(payload);
         return;
       }
@@ -40,16 +56,26 @@ export class NotificationEmailQueue {
       this.logger.error(`Notification email could not be queued: ${String(error)}`);
     }
   }
-}
 
-/** Executes queued email jobs; registered by QueueModule only when workers are enabled. */
-@Processor(EMAIL_QUEUE)
-export class NotificationEmailProcessor extends WorkerHost {
-  constructor(private readonly email: NotificationEmailService) {
-    super();
+  async onApplicationShutdown(): Promise<void> {
+    await this.worker?.close();
+    await this.queue?.close();
   }
 
-  async process(job: Job<NotificationEmail>): Promise<void> {
-    await this.email.send(job.data);
+  /** One connection per queue and worker; never logs the Redis URL. */
+  private connection() {
+    return { ...this.redis.options, maxRetriesPerRequest: null, commandTimeout: undefined };
+  }
+
+  protected createQueue(): Queue<NotificationEmail> {
+    return new Queue<NotificationEmail>(EMAIL_QUEUE, { connection: this.connection() });
+  }
+
+  protected createWorker(): Worker<NotificationEmail> {
+    return new Worker<NotificationEmail>(
+      EMAIL_QUEUE,
+      (job: Job<NotificationEmail>) => this.email.send(job.data),
+      { connection: this.connection() },
+    );
   }
 }

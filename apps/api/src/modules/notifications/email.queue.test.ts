@@ -1,7 +1,8 @@
-import type { Job, Queue } from 'bullmq';
+import type { Queue, Worker } from 'bullmq';
+import type Redis from 'ioredis';
 import { describe, expect, it, vi } from 'vitest';
 import { parseEnv } from '../../config/env';
-import { EMAIL_JOB, NotificationEmailProcessor, NotificationEmailQueue } from './email.queue';
+import { EMAIL_JOB, NotificationEmailQueue } from './email.queue';
 import type { NotificationEmailService, NotificationEmail } from './email.service';
 
 const payload: NotificationEmail = {
@@ -19,38 +20,46 @@ const envWith = (workers: boolean) =>
     WORKERS_ENABLED: workers ? 'true' : 'false',
   });
 
+const redis = { options: { host: '127.0.0.1', port: 6379 } } as unknown as Redis;
+
+class FakeEmailQueue extends NotificationEmailQueue {
+  readonly add = vi.fn().mockResolvedValue({});
+  readonly workerClose = vi.fn().mockResolvedValue(undefined);
+  readonly queueClose = vi.fn().mockResolvedValue(undefined);
+
+  protected override createQueue(): Queue<NotificationEmail> {
+    return { add: this.add, close: this.queueClose } as unknown as Queue<NotificationEmail>;
+  }
+
+  protected override createWorker(): Worker<NotificationEmail> {
+    return { close: this.workerClose } as unknown as Worker<NotificationEmail>;
+  }
+}
+
 function build(workers: boolean, send = vi.fn().mockResolvedValue(undefined)) {
-  const add = vi.fn().mockResolvedValue({});
   const email = { send } as unknown as NotificationEmailService;
-  const queue = new NotificationEmailQueue(
-    { add } as unknown as Queue<NotificationEmail>,
-    envWith(workers),
-    email,
-  );
-  return { queue, add, send, email };
+  return { queue: new FakeEmailQueue(envWith(workers), redis, email), send };
 }
 
 describe('NotificationEmailQueue', () => {
   it('enqueues a job with five retries and exponential backoff (NR-09)', async () => {
-    const { queue, add, send } = build(true);
+    const { queue } = build(true);
+    queue.onApplicationBootstrap();
     await queue.enqueue(payload);
 
-    expect(send).not.toHaveBeenCalled();
-    expect(add).toHaveBeenCalledWith(
+    expect(queue.add).toHaveBeenCalledWith(
       EMAIL_JOB,
       payload,
-      expect.objectContaining({
-        attempts: 6,
-        backoff: { type: 'exponential', delay: 1000 },
-      }),
+      expect.objectContaining({ attempts: 6, backoff: { type: 'exponential', delay: 1000 } }),
     );
   });
 
-  it('sends inline when workers are disabled so tests and codegen keep mail', async () => {
-    const { queue, add, send } = build(false);
+  it('sends inline when workers are disabled and starts no queue', async () => {
+    const { queue, send } = build(false);
+    queue.onApplicationBootstrap();
     await queue.enqueue(payload);
 
-    expect(add).not.toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(payload);
   });
 
@@ -59,16 +68,13 @@ describe('NotificationEmailQueue', () => {
     const { queue } = build(false, send);
     await expect(queue.enqueue(payload)).resolves.toBeUndefined();
   });
-});
 
-describe('NotificationEmailProcessor', () => {
-  it('sends the job payload through the email service', async () => {
-    const send = vi.fn().mockResolvedValue(undefined);
-    const processor = new NotificationEmailProcessor({
-      send,
-    } as unknown as NotificationEmailService);
+  it('closes the worker and queue on shutdown', async () => {
+    const { queue } = build(true);
+    queue.onApplicationBootstrap();
+    await queue.onApplicationShutdown();
 
-    await processor.process({ data: payload } as Job<NotificationEmail>);
-    expect(send).toHaveBeenCalledWith(payload);
+    expect(queue.workerClose).toHaveBeenCalled();
+    expect(queue.queueClose).toHaveBeenCalled();
   });
 });
