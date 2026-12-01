@@ -50,11 +50,13 @@ type SignalFrame = {
 };
 type ScreenResult = {
   t: number;
+  observationId: string; // immutable identity; retries reuse it
+  generation: number; // live host/share generation at dispatch
   relevance: 'RELEVANT' | 'IRRELEVANT' | 'UNCERTAIN' | 'ERROR';
   confidence: number;
-  category?: string;
+  cached?: boolean; // never evidence of distraction or recovery
 };
-type TabSignal = { t: number; domain: string }; // P1 browser, host-bound
+type TabSignal = { t: number; domain: string; generation: number }; // P1 browser, host-bound
 type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // Android, behind FEATURE_ENFORCEMENT
 type EngineOutput =
   | { type: 'VIOLATION_STARTED'; event: DistractionEventDraft }
@@ -66,10 +68,13 @@ type EngineOutput =
       type: 'STATUS';
       component: MonitoringComponent;
       status: 'OK' | 'LOST' | 'DEGRADED' | 'LOW_FPS';
+      hint?: HandHint;
     };
 ```
 
 `ViolationEngine` API: `configure(monitoringConfig, calibrationProfile)`, `setFocusActive(boolean, t)`, `pushSignal(frame)`, `pushScreen(result)`, `pushTab(signal)`, `pushPresence(signal)`, `acknowledge(t)`, `tick(t)` → `EngineOutput[]`. Deterministic: same inputs ⇒ same outputs.
+
+The host injects the adjusted clock, event-ID factory and owner-scoped domain matcher. It calls `setFocusActive(false, effectiveTime, reason)` on break, manual/technical pause or end; a violation-driven auto-pause remains a focus interval. `setScreenEligible` starts or invalidates a live evidence generation. Dispatchers capture `screenGeneration` before asynchronous work and return that generation with the result; callbacks from an old share or before a pause cannot count after resume. A tab is compared immediately, not retained. The controller owns consent, authenticated binding, capture, transport, and explicit resume; none run inside the engine.
 
 ### Optional Android pickup input (P2; not the camera or presence input)
 
