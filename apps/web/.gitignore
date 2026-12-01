@@ -1,2 +1,5 @@
 # Compiled from app/sw.ts by build:sw.
 /public/sw.js
+
+# Supplied design reference (not part of the app build); kept locally only.
+/WEB_TEMP/
