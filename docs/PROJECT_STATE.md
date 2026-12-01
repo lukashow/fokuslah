@@ -49,8 +49,6 @@ One row per work item currently in progress or paused (written by agents via the
 | 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03                                |
 | 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01                                |
 | 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                     | M6-06                                |
-| 15  | `AGENTS-draft.md` at the repo root is superseded by `AGENTS.md`                                                                                                                                                | Human decides whether to delete it   |
-| 16  | Trunk branch is `master`; guidelines expect `main` and an initial human commit                                                                                                                                 | Human (DEVELOPER_GUIDELINES.md §2.1) |
 
 ## 4. Decisions Since Scaffold
 

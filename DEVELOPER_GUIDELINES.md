@@ -29,14 +29,14 @@ Three rules make this work:
 
 ### 2.1 Repository
 
-1. The repository currently has **no commits**. Make the initial commit yourself, and use `main` as the trunk:
+1. The repository currently has **no commits**. Make the initial commit yourself, and use `master` as the trunk:
    ```bash
-   git branch -m master main
+   git branch -m master
    git add -A && git commit -m "chore(repo): initial scaffold and documentation"
    ```
    (Delete `AGENTS-draft.md` first if you no longer need it.)
-2. Create the remote and push `main` yourself. Agents never push.
-3. Protect `main` on the remote: require PRs and green CI; use **Rebase and merge** or **Create a merge commit**, never **Squash** (squashing destroys the small-commit history the agents produce).
+2. Create the remote and push `master` yourself. Agents never push.
+3. Protect `master` on the remote: require PRs and green CI; use **Rebase and merge** or **Create a merge commit**, never **Squash** (squashing destroys the small-commit history the agents produce).
 
 ### 2.2 Tools
 
