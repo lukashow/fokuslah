@@ -43,30 +43,34 @@
     "eyebrow": "Mengapa Fokuslah!",
     "heading": "Fokus pada yang penting",
     "features": {
-      "market-analytics": {
-        "title": "Analitik Pasaran",
-        "body": "Jejaki bagaimana masa fokus anda bertukar menjadi hasil sebenar. Kenal pasti titik lemah dalam minggu anda dan lihat tabiat mana yang benar-benar kekal."
+      "real-analytics": {
+        "title": "Analitik fokus sebenar",
+        "body": "Masa Pomodoro satu angka; masa anda benar-benar bekerja ialah angka lain. Fokuslah! mengukur jurang itu, jadi laporan anda menunjukkan jam produktif sebenar — bukan sekadar masa di meja."
       },
-      "predictive-insights": {
-        "title": "Ramalan Pintar",
-        "body": "Belajar daripada isyarat tumpuan anda untuk meramalkan jam paling produktif. Halang gangguan sebelum ia mengalihkan tumpuan anda."
+      "attention-signals": {
+        "title": "Tumpuan yang kekal jujur",
+        "body": "Pemantauan tumpuan pada peranti memastikan wajah, pandangan dan tangan anda sentiasa diperhatikan — dan data kamera kekal di komputer anda. Apabila fokus melencong, pemasa tahu lebih awal daripada anda."
       },
-      "actionable-recommendations": {
-        "title": "Cadangan Boleh Tindak",
-        "body": "Terima cadangan jelas dan praktikal untuk menyusun kerja mendalam. Perubahan kecil, peningkatan bertimbun dalam masa fokus."
+      "distraction-blocking": {
+        "title": "Gangguan, disekat",
+        "body": "Laman yang mengganggu disekat semasa anda fokus dan sehingga sasaran harian tercapai — pada pelayar dan telefon anda, dengan peraturan yang sama di kedua-duanya."
       }
     },
     "preview": {
-      "title": "Hasil",
-      "metric": "$96,437",
+      "title": "Masa produktif",
+      "metric": "31.5j",
       "trend": "18.4%",
       "trendLabel": "berbanding minggu lepas",
       "trendAriaLabel": "Naik 18.4 peratus berbanding minggu lepas",
       "callout": "+20%",
-      "calloutAriaLabel": "Hasil Jumaat naik 20 peratus",
+      "calloutAriaLabel": "Masa produktif Jumaat naik 20 peratus",
       "selectedDayLabel": "Jum",
-      "chartAriaLabel": "Carta bar hasil, Isnin hingga Ahad, dengan Jumaat diserlahkan",
-      "chartSummary": "Hasil harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."
+      "days": {
+        "mon": "Isn", "tue": "Sel", "wed": "Rab", "thu": "Kha",
+        "fri": "Jum", "sat": "Sab", "sun": "Ahd"
+      },
+      "chartAriaLabel": "Carta bar jam produktif harian, Isnin hingga Ahad, dengan Jumaat diserlahkan",
+      "chartSummary": "Jam produktif harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."
     }
   },
   "landingBento": {

@@ -2,19 +2,19 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 
 const FEATURES = [
-  { id: 'market-analytics', index: '01' },
-  { id: 'predictive-insights', index: '02' },
-  { id: 'actionable-recommendations', index: '03' },
+  { id: 'real-analytics', index: '01' },
+  { id: 'attention-signals', index: '02' },
+  { id: 'distraction-blocking', index: '03' },
 ] as const;
 
 type FeatureId = (typeof FEATURES)[number]['id'];
 
-const ACTIVE_FEATURE: FeatureId = 'predictive-insights';
+const ACTIVE_FEATURE: FeatureId = 'attention-signals';
 
 /**
  * Static landing section: numbered feature list (02 active) beside a
- * glassmorphic revenue chart preview. Numbers, labels and the highlighted
- * day (Fri) are presentational only.
+ * glassmorphic weekly focus report preview. Numbers, labels and the
+ * highlighted day (Fri) are presentational only.
  */
 export function FeatureSplit() {
   const t = useTranslations('landingFeatures');
@@ -47,11 +47,11 @@ export function FeatureSplit() {
                   <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-white/15 bg-[#333438]/60 backdrop-blur-sm">
                     <Icon name="chart-bar" className="size-4.5 text-white" aria-hidden="true" />
                   </span>
-                  <h3 className="text-xl font-semibold text-white sm:text-2xl">
+                  <h3 className="text-lg font-semibold text-white">
                     {t(`features.${feature.id}.title`)}
                   </h3>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-[#B0B3B8]">
+                <p className="mt-3 text-sm ps-13 leading-relaxed text-[#B0B3B8]">
                   {t(`features.${feature.id}.body`)}
                 </p>
               </article>
@@ -68,7 +68,7 @@ export function FeatureSplit() {
                     {t(`features.${feature.id}.title`)}
                   </h3>
                 </div>
-                <p className="mt-2 ps-10 text-sm leading-relaxed text-ink/60 dark:text-white/60">
+                <p className="mt-2 ps-8 text-sm leading-relaxed text-ink/60 dark:text-white/60">
                   {t(`features.${feature.id}.body`)}
                 </p>
               </article>
@@ -82,21 +82,20 @@ export function FeatureSplit() {
 }
 
 const BARS = [
-  { day: 'Mon', height: 44 },
-  { day: 'Tue', height: 60 },
-  { day: 'Wed', height: 40 },
-  { day: 'Thu', height: 54 },
-  { day: 'Fri', height: 100 },
-  { day: 'Sat', height: 36 },
-  { day: 'Sun', height: 48 },
+  { day: 'mon', height: 44 },
+  { day: 'tue', height: 60 },
+  { day: 'wed', height: 40 },
+  { day: 'thu', height: 54 },
+  { day: 'fri', height: 100 },
+  { day: 'sat', height: 36 },
+  { day: 'sun', height: 48 },
 ] as const;
 
-const SELECTED_DAY = 'Fri';
+const SELECTED_DAY = 'fri';
 
 function FeaturePreview() {
   const t = useTranslations('landingFeatures.preview');
-  const dayLabel = (day: string) =>
-    day === SELECTED_DAY ? t('selectedDayLabel') : day;
+  const dayLabel = (day: string) => t(`days.${day}`);
 
   return (
     <div className="bg-mesh-pastel relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[20px] p-6 sm:p-10">

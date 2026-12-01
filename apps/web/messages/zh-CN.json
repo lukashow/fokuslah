@@ -43,30 +43,34 @@
     "eyebrow": "为何选择 Fokuslah！",
     "heading": "专注重要之事",
     "features": {
-      "market-analytics": {
-        "title": "市场分析",
-        "body": "追踪你的专注时间如何转化为实际产出。找出一周中的薄弱环节，看看哪些习惯真正得以坚持。"
+      "real-analytics": {
+        "title": "真实的专注分析",
+        "body": "番茄钟时长是一个数字，你真正在工作的时长是另一个。Fokuslah! 度量这之间的差距，让报告呈现真实的高效时长——而不是只在桌前坐了多久。"
       },
-      "predictive-insights": {
-        "title": "预测洞察",
-        "body": "从你的注意力信号中学习，预测最高效的时段。在干扰分散注意力之前先发制人。"
+      "attention-signals": {
+        "title": "始终诚实的注意力",
+        "body": "设备端注意力监测始终关注你的面部、视线和双手——而摄像头数据永远留在你的设备上。当注意力涣散时，计时器比你更早察觉。"
       },
-      "actionable-recommendations": {
-        "title": "可执行建议",
-        "body": "获得清晰实用的深度工作安排建议。小改变，带来专注时间的持续累积增长。"
+      "distraction-blocking": {
+        "title": "干扰，已被屏蔽",
+        "body": "专注期间以及达成每日目标之前，干扰网站一律屏蔽——浏览器和手机执行同一套规则。"
       }
     },
     "preview": {
-      "title": "收入",
-      "metric": "$96,437",
+      "title": "高效时长",
+      "metric": "31.5小时",
       "trend": "18.4%",
       "trendLabel": "对比上周",
       "trendAriaLabel": "较上周增长 18.4%",
       "callout": "+20%",
-      "calloutAriaLabel": "周五收入增长 20%",
+      "calloutAriaLabel": "周五高效时长增长 20%",
       "selectedDayLabel": "周五",
-      "chartAriaLabel": "收入柱状图，周一至周日，周五高亮",
-      "chartSummary": "一周每日收入。周五表现最强，高于周趋势 20%。"
+      "days": {
+        "mon": "周一", "tue": "周二", "wed": "周三", "thu": "周四",
+        "fri": "周五", "sat": "周六", "sun": "周日"
+      },
+      "chartAriaLabel": "每日高效时长柱状图，周一至周日，周五高亮",
+      "chartSummary": "一周每日高效时长。周五表现最强，高于周趋势 20%。"
     }
   },
   "landingBento": {

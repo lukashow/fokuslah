@@ -43,30 +43,34 @@
     "eyebrow": "Why Fokuslah!",
     "heading": "Focus on what matters",
     "features": {
-      "market-analytics": {
-        "title": "Market Analytics",
-        "body": "Track how your focus time converts into real output. Spot weak points in your week and see which habits actually stick."
+      "real-analytics": {
+        "title": "Real focus analytics",
+        "body": "Pomodoro time is one number; time you were actually working is another. Fokuslah! measures the gap, so your reports show real productive hours — not just time spent at the desk."
       },
-      "predictive-insights": {
-        "title": "Predictive Insights",
-        "body": "Learn from your attention signals to forecast productive hours. Get ahead of distractions before they pull you off task."
+      "attention-signals": {
+        "title": "Attention that stays honest",
+        "body": "On-device attention monitoring keeps your face, gaze and hands in the picture — and your camera data on your machine. When focus drifts, the timer knows before you do."
       },
-      "actionable-recommendations": {
-        "title": "Actionable Recommendations",
-        "body": "Receive clear, practical suggestions for structuring deep work. Small changes, compounding gains in focused time."
+      "distraction-blocking": {
+        "title": "Distractions, blocked",
+        "body": "Distracting sites are blocked while you focus and until your daily goal is met — on your browser and your phone, with the same rules on both."
       }
     },
     "preview": {
-      "title": "Revenue",
-      "metric": "$96,437",
+      "title": "Productive time",
+      "metric": "31.5h",
       "trend": "18.4%",
       "trendLabel": "vs last week",
       "trendAriaLabel": "Up 18.4 percent versus last week",
       "callout": "+20%",
-      "calloutAriaLabel": "Friday revenue up 20 percent",
+      "calloutAriaLabel": "Friday productive time up 20 percent",
       "selectedDayLabel": "Fri",
-      "chartAriaLabel": "Revenue bar chart, Monday through Sunday, with Friday highlighted",
-      "chartSummary": "Daily revenue for the week. Friday is the strongest day at 20% above the weekly trend."
+      "days": {
+        "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu",
+        "fri": "Fri", "sat": "Sat", "sun": "Sun"
+      },
+      "chartAriaLabel": "Daily productive hours bar chart, Monday through Sunday, with Friday highlighted",
+      "chartSummary": "Daily productive hours for the week. Friday is the strongest day at 20% above the weekly trend."
     }
   },
   "landingBento": {
