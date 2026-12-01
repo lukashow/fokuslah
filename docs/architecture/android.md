@@ -108,7 +108,7 @@ Permissions: `INTERNET`, `POST_NOTIFICATIONS`, `CAMERA` (camera companion, lockd
 ## 7. Testing
 
 - JVM: domain logic (shared JSON vectors loaded from `packages/shared/src/domain/__fixtures__/` via Gradle test resources), repositories with `MockWebServer`, ViewModels with Turbine.
-- JVM: hand engine (`monitoring/hand/`) with the prototype's ported cases and a constants check against the shared limits export (FR-AND-11).
+- JVM: hand engine (`monitoring/hand/`) with the prototype's ported cases and a constants check (FR-AND-11) against `packages/shared/src/constants/limits.generated.json`. `pnpm generate` writes that file from `limits.ts`; it is committed, never hand-edited, covered by the CI codegen drift check, and added to the Gradle test resources like the shared domain vectors.
 - AndroidTest: BlockActivity, accessibility event handling (instrumented with `UiAutomator`), Compose UI tests for the Companion Offer prompt, calibration wizard and allowlist.
 - Manual (physical devices): camera companion fps, temperature and battery over a 50-minute run (AC-AND-10).
 - Commands: `./gradlew :app:testDebugUnitTest`, `./gradlew :app:connectedDebugAndroidTest`, `./gradlew :app:lint`.

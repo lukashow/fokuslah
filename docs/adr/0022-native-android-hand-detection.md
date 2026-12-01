@@ -17,7 +17,7 @@
 
 - Camera frames, images and landmarks never leave the phone (PRV rules unchanged); the web app loads only the face model, reducing its download and CPU budget.
 - iOS users have no hand detection in Phase 1; a browser companion page remains a documented backup plan.
-- Hand engine thresholds must equal `packages/shared/src/constants/limits.ts`; a JVM test compares them with a JSON export of the shared constants (android-app FR-AND-11).
+- Hand engine thresholds must equal `packages/shared/src/constants/limits.ts`; a JVM test compares them with `packages/shared/src/constants/limits.generated.json`, produced by `pnpm generate` (android-app FR-AND-11).
 - Google Play review covers the camera foreground service in the Phase 1 release.
 - Camera availability depends on Android background-camera rules (foreground service type `camera`, Android 14 FGS types); battery and thermal impact is measured in M8-06.
 

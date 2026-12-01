@@ -13,7 +13,7 @@
 2. **Docs beat code.** The current code is an unverified scaffold. Specs in `docs/` are authoritative; code that disagrees with them is wrong (report it, don't copy it).
 3. **Stay in phase.** Implement only the work package (WP) you were given, or the first eligible incomplete one in the delivery order in `docs/ROADMAP.md`. Never build features of a later phase early.
 4. **One source of truth.** Shapes live in `@fokuslah/schemas` (Zod), enums/limits/error codes in `@fokuslah/shared`, tables in `@fokuslah/db`, business rules in `docs/business/feature-rules.md`. Never duplicate them.
-5. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
+5. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, `packages/shared/src/constants/limits.generated.json`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
 6. **Authorization on the server, scoped by owner.** Every query on user data filters by `userId` in the repository; other users' resources return 404.
 7. **Privacy is product-critical.** Camera frames never leave the device; screen frames are never stored or logged; clients make **no third-party requests** (PRV-01…09 in `docs/standards/security.md`).
 8. **Approved stack only.** Use only dependencies listed in `docs/architecture/overview.md` §8. Anything else needs approval.
