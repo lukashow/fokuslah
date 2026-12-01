@@ -24,7 +24,7 @@ export async function LandingFooter() {
   const year = 2026;
 
   return (
-    <footer className="mt-16 bg-[#F5F6F7] px-[8%] pb-8 pt-16 dark:bg-[#131418] sm:mt-24">
+    <footer className="px-[8%] pb-8 pt-24">
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>

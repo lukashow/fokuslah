@@ -22,7 +22,7 @@ export function Testimonials() {
   return (
     <section
       aria-label={t('sectionLabel')}
-      className="border-y border-black/10 bg-[radial-gradient(60%_120%_at_0%_0%,#FDE2D2_0%,#F5F6F7_65%)] text-ink dark:border-white/10 dark:bg-[radial-gradient(60%_120%_at_0%_0%,#5C3E30_0%,#090A0C_65%)] dark:text-white"
+      className="border-y border-black/10 bg-[radial-gradient(60%_120%_at_0%_0%,rgb(253_226_210/0.55)_0%,rgb(245_246_247/0)_65%)] text-ink dark:border-white/10 dark:bg-[radial-gradient(60%_120%_at_0%_0%,rgb(92_62_48/0.35)_0%,rgb(9_10_12/0)_65%)] dark:text-white"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr]">

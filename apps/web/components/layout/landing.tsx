@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation';
 export async function Landing() {
   const t = await getTranslations('landing');
   return (
-    <main id="main-content" tabIndex={-1} className="bg-aura-light focus:outline-none">
+    <main id="main-content" tabIndex={-1} className="focus:outline-none">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <section aria-labelledby="landing-title">
