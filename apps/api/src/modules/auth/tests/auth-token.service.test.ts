@@ -1,4 +1,4 @@
-import { JwtModule, JwtService } from '@nestjs/jwt';
+import { JwtService } from '@nestjs/jwt';
 import { describe, expect, it } from 'vitest';
 import { AUTH_ACCESS_TOKEN_SECONDS, type UserStatus } from '@fokuslah/shared';
 import { FakeClock } from '../../../common/clock/clock';
