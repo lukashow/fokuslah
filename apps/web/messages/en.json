@@ -106,7 +106,17 @@
     "AUTH_ALREADY_VERIFIED": "Your email is already verified.",
     "AUTH_REFRESH_INVALID": "Your session has expired. Please sign in again.",
     "AUTH_REFRESH_REUSED": "Your session was revoked for security reasons. Please sign in again.",
-    "AUTH_SESSION_NOT_FOUND": "This session no longer exists."
+    "AUTH_SESSION_NOT_FOUND": "This session no longer exists.",
+    "GENERIC": "Something went wrong. Please try again.",
+    "SESSION_ALREADY_ACTIVE": "A focus session is already active.",
+    "SESSION_NOT_FOUND": "This focus session no longer exists.",
+    "SESSION_NOT_ENDED": "This session has not ended yet.",
+    "SESSION_INVALID_TRANSITION": "That action is not allowed in the current session state.",
+    "SESSION_TASK_LIMIT": "A session can have at most five tasks.",
+    "SESSION_TASK_INVALID": "One of the selected tasks cannot be used in a session.",
+    "SESSION_EXTENSION_LIMIT": "This phase cannot be extended further.",
+    "SESSION_NOT_HOST": "Only the timer device can do that.",
+    "TASK_NOT_FOUND": "This task no longer exists."
   },
   "onboarding": {
     "title": "Set up Fokuslah!",
@@ -200,5 +210,170 @@
     "moveUp": "Move {title} up",
     "moveDown": "Move {title} down",
     "saveError": "That change could not be saved."
+  },
+  "focus": {
+    "setup": {
+      "title": "Start a focus session",
+      "body": "Pick what you are working on, set the timer and start.",
+      "loading": "Loading your tasks…",
+      "error": "Tasks could not be loaded.",
+      "retry": "Try again",
+      "defaultName": "Focus session",
+      "defaultActivity": "Focus session",
+      "name": "Session name",
+      "nameRequired": "Enter a session name.",
+      "category": "Category",
+      "categories": {
+        "STUDY": "Study",
+        "WORK": "Work",
+        "PERSONAL_PROJECT": "Personal project"
+      },
+      "intendedActivity": "Intended activity",
+      "tasks": {
+        "label": "What are you working on?",
+        "hint": "Select up to five tasks. One task gives the most accurate proctoring.",
+        "empty": "No open tasks yet. You can still focus without a task.",
+        "current": "Current task",
+        "max": "You can select up to five tasks.",
+        "count": "Tasks selected: {count}"
+      },
+      "timer": {
+        "label": "Timer",
+        "preset": "Timer preset",
+        "custom": "Custom",
+        "focusMinutes": "Focus minutes",
+        "shortBreakMinutes": "Short break minutes",
+        "longBreakMinutes": "Long break minutes",
+        "cyclesBeforeLongBreak": "Cycles before a long break",
+        "plannedCycles": "Planned cycles",
+        "summary": "Focus {focus} min · short break {shortBreak} min · {cycles} cycles",
+        "presets": {
+          "CLASSIC": "Classic — 25/5",
+          "EXTENDED": "Extended — 50/10"
+        }
+      },
+      "monitoringNote": "Attention monitoring and calibration arrive in a later milestone.",
+      "start": "Start session",
+      "starting": "Starting…",
+      "cancel": "Cancel"
+    },
+    "session": {
+      "title": "Focus session",
+      "loading": "Loading the session…",
+      "error": "This session could not be loaded.",
+      "backToSetup": "Back to setup",
+      "timerLabel": "Session timer",
+      "phase": {
+        "FOCUS": "Focus",
+        "SHORT_BREAK": "Short break",
+        "LONG_BREAK": "Long break"
+      },
+      "cycle": "Cycle {current} of {total}",
+      "remainingLabel": "Time remaining",
+      "progressLabel": "Phase progress",
+      "running": "Running",
+      "paused": "Paused",
+      "autoPaused": "Auto-paused",
+      "hostLost": "Paused — timer device lost",
+      "host": "This device is the timer.",
+      "observer": "This session is running on another device.",
+      "claimHost": "Make this device the timer",
+      "pause": "Pause",
+      "resume": "Resume",
+      "extendGroup": "Extend the focus phase",
+      "skipBreak": "Skip break",
+      "stop": "Stop session",
+      "stopTitle": "Stop this session?",
+      "stopBody": "Your progress is saved and the summary opens next.",
+      "stopConfirm": "Stop and see summary",
+      "stopCancel": "Keep focusing",
+      "tasks": {
+        "title": "Session tasks",
+        "open": "Tasks",
+        "close": "Hide tasks",
+        "loading": "Loading tasks…",
+        "selected": "Working on",
+        "empty": "No tasks are selected.",
+        "current": "Current",
+        "done": "Done",
+        "makeCurrent": "Make {title} the current task",
+        "remove": "Remove {title}",
+        "markDone": "Mark {title} done",
+        "todo": "Add tasks",
+        "add": "Add {title}",
+        "max": "Five tasks are selected.",
+        "quickAdd": {
+          "label": "Quick add a task",
+          "placeholder": "New task title",
+          "submit": "Add"
+        },
+        "prompt": "\"{done}\" is done. Continue with \"{next}\"?",
+        "promptNoNext": "\"{done}\" is done. No other selected task is open.",
+        "useNext": "Use this task",
+        "dismiss": "Not now"
+      }
+    },
+    "summary": {
+      "title": "Session summary",
+      "loading": "Loading the summary…",
+      "notEnded": "This session has not ended yet.",
+      "unknownTask": "Task",
+      "startedAt": "Started {date}",
+      "notAvailable": "Not available",
+      "metrics": {
+        "title": "Metrics",
+        "focus": "Focus time",
+        "productive": "Productive time",
+        "productivity": "Productivity",
+        "violations": "Violations",
+        "breaks": "Break time",
+        "paused": "Paused time"
+      },
+      "perTask": "Time per task",
+      "noPerTask": "No task time was recorded.",
+      "task": "Task",
+      "goals": {
+        "title": "Goal progress",
+        "none": "No active goals.",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "progress": "{percent}% of target"
+      },
+      "tasks": "Tasks",
+      "tasksCompleted": "Completed in this session",
+      "noTasksCompleted": "No tasks were completed.",
+      "tasksAdded": "Added in this session",
+      "noTasksAdded": "No tasks were added.",
+      "historyLink": "View history",
+      "newSession": "New session",
+      "status": {
+        "COMPLETED": "Completed",
+        "ABORTED": "Stopped",
+        "ACTIVE": "Active"
+      }
+    },
+    "history": {
+      "title": "Focus history",
+      "body": "Focus sessions that have ended.",
+      "loading": "Loading history…",
+      "error": "History could not be loaded.",
+      "retry": "Try again",
+      "empty": "No sessions have ended yet.",
+      "start": "Start a session",
+      "notAvailable": "Not available",
+      "productivity": "{percent}% productive",
+      "summary": "Summary",
+      "openSummary": "Open the summary for {name}",
+      "pagination": "History pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {total}",
+      "status": {
+        "COMPLETED": "Completed",
+        "ABORTED": "Stopped",
+        "ACTIVE": "Active"
+      }
+    }
   }
 }

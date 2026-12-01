@@ -106,7 +106,17 @@
     "AUTH_ALREADY_VERIFIED": "邮箱已验证。",
     "AUTH_REFRESH_INVALID": "会话已过期，请重新登录。",
     "AUTH_REFRESH_REUSED": "出于安全原因会话已被吊销，请重新登录。",
-    "AUTH_SESSION_NOT_FOUND": "该会话已不存在。"
+    "AUTH_SESSION_NOT_FOUND": "该会话已不存在。",
+    "GENERIC": "出了点问题，请重试。",
+    "SESSION_ALREADY_ACTIVE": "已有一个专注会话正在进行。",
+    "SESSION_NOT_FOUND": "该专注会话已不存在。",
+    "SESSION_NOT_ENDED": "该会话尚未结束。",
+    "SESSION_INVALID_TRANSITION": "当前会话状态不允许该操作。",
+    "SESSION_TASK_LIMIT": "一个会话最多可选择五个任务。",
+    "SESSION_TASK_INVALID": "所选任务之一无法用于会话。",
+    "SESSION_EXTENSION_LIMIT": "该阶段无法继续延长。",
+    "SESSION_NOT_HOST": "只有计时设备可以执行该操作。",
+    "TASK_NOT_FOUND": "该任务已不存在。"
   },
   "onboarding": {
     "title": "设置 Fokuslah!",
@@ -200,5 +210,170 @@
     "moveUp": "上移 {title}",
     "moveDown": "下移 {title}",
     "saveError": "无法保存该更改。"
+  },
+  "focus": {
+    "setup": {
+      "title": "开始专注会话",
+      "body": "选择要处理的任务，设置计时器并开始。",
+      "loading": "正在加载任务…",
+      "error": "无法加载任务。",
+      "retry": "重试",
+      "defaultName": "专注会话",
+      "defaultActivity": "专注会话",
+      "name": "会话名称",
+      "nameRequired": "请输入会话名称。",
+      "category": "类别",
+      "categories": {
+        "STUDY": "学习",
+        "WORK": "工作",
+        "PERSONAL_PROJECT": "个人项目"
+      },
+      "intendedActivity": "计划进行的活动",
+      "tasks": {
+        "label": "你在做什么？",
+        "hint": "最多选择五个任务。只选一个任务可以得到最准确的监督。",
+        "empty": "还没有未完成任务。你也可以不选任务直接专注。",
+        "current": "当前任务",
+        "max": "最多可以选择五个任务。",
+        "count": "已选择任务：{count}"
+      },
+      "timer": {
+        "label": "计时器",
+        "preset": "计时预设",
+        "custom": "自定义",
+        "focusMinutes": "专注分钟数",
+        "shortBreakMinutes": "短休息分钟数",
+        "longBreakMinutes": "长休息分钟数",
+        "cyclesBeforeLongBreak": "长休息前的轮数",
+        "plannedCycles": "计划轮数",
+        "summary": "专注 {focus} 分钟 · 短休息 {shortBreak} 分钟 · {cycles} 轮",
+        "presets": {
+          "CLASSIC": "经典 — 25/5",
+          "EXTENDED": "延长 — 50/10"
+        }
+      },
+      "monitoringNote": "注意力监测和校准将在后续里程碑提供。",
+      "start": "开始会话",
+      "starting": "正在开始…",
+      "cancel": "取消"
+    },
+    "session": {
+      "title": "专注会话",
+      "loading": "正在加载会话…",
+      "error": "无法加载该会话。",
+      "backToSetup": "返回设置",
+      "timerLabel": "会话计时器",
+      "phase": {
+        "FOCUS": "专注",
+        "SHORT_BREAK": "短休息",
+        "LONG_BREAK": "长休息"
+      },
+      "cycle": "第 {current} 轮，共 {total} 轮",
+      "remainingLabel": "剩余时间",
+      "progressLabel": "阶段进度",
+      "running": "进行中",
+      "paused": "已暂停",
+      "autoPaused": "自动暂停",
+      "hostLost": "已暂停 — 计时设备已断开",
+      "host": "此设备是计时设备。",
+      "observer": "该会话正在另一台设备上运行。",
+      "claimHost": "将此设备设为计时设备",
+      "pause": "暂停",
+      "resume": "继续",
+      "extendGroup": "延长专注阶段",
+      "skipBreak": "跳过休息",
+      "stop": "结束会话",
+      "stopTitle": "要结束这个会话吗？",
+      "stopBody": "当前进度会被保存，随后会打开总结。",
+      "stopConfirm": "结束并查看总结",
+      "stopCancel": "继续专注",
+      "tasks": {
+        "title": "会话任务",
+        "open": "任务",
+        "close": "隐藏任务",
+        "loading": "正在加载任务…",
+        "selected": "正在处理",
+        "empty": "尚未选择任务。",
+        "current": "当前",
+        "done": "完成",
+        "makeCurrent": "将 {title} 设为当前任务",
+        "remove": "移除 {title}",
+        "markDone": "将 {title} 标记为完成",
+        "todo": "添加任务",
+        "add": "添加 {title}",
+        "max": "已选择五个任务。",
+        "quickAdd": {
+          "label": "快速添加任务",
+          "placeholder": "新任务标题",
+          "submit": "添加"
+        },
+        "prompt": "“{done}”已完成。要继续处理“{next}”吗？",
+        "promptNoNext": "“{done}”已完成。其他已选任务都已结束。",
+        "useNext": "使用此任务",
+        "dismiss": "暂不"
+      }
+    },
+    "summary": {
+      "title": "会话总结",
+      "loading": "正在加载总结…",
+      "notEnded": "该会话尚未结束。",
+      "unknownTask": "任务",
+      "startedAt": "开始于 {date}",
+      "notAvailable": "不可用",
+      "metrics": {
+        "title": "指标",
+        "focus": "专注时间",
+        "productive": "有效时间",
+        "productivity": "效率",
+        "violations": "违规次数",
+        "breaks": "休息时间",
+        "paused": "暂停时间"
+      },
+      "perTask": "各任务时间",
+      "noPerTask": "没有记录任务时间。",
+      "task": "任务",
+      "goals": {
+        "title": "目标进度",
+        "none": "没有进行中的目标。",
+        "daily": "每日",
+        "weekly": "每周",
+        "monthly": "每月",
+        "progress": "完成目标的 {percent}%"
+      },
+      "tasks": "任务",
+      "tasksCompleted": "本次会话完成",
+      "noTasksCompleted": "没有完成任务。",
+      "tasksAdded": "本次会话新增",
+      "noTasksAdded": "没有新增任务。",
+      "historyLink": "查看历史",
+      "newSession": "新会话",
+      "status": {
+        "COMPLETED": "已完成",
+        "ABORTED": "已停止",
+        "ACTIVE": "进行中"
+      }
+    },
+    "history": {
+      "title": "专注历史",
+      "body": "已经结束的专注会话。",
+      "loading": "正在加载历史…",
+      "error": "无法加载历史记录。",
+      "retry": "重试",
+      "empty": "还没有已结束的会话。",
+      "start": "开始会话",
+      "notAvailable": "不可用",
+      "productivity": "{percent}% 有效",
+      "summary": "总结",
+      "openSummary": "打开 {name} 的总结",
+      "pagination": "历史分页",
+      "previous": "上一页",
+      "next": "下一页",
+      "page": "第 {page} 页，共 {total} 页",
+      "status": {
+        "COMPLETED": "已完成",
+        "ABORTED": "已停止",
+        "ACTIVE": "进行中"
+      }
+    }
   }
 }
