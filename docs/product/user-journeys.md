@@ -400,30 +400,33 @@ Allow users to:
 
 **Objective:** Turn a large piece of work into scheduled focus blocks that finish before the deadline.
 
+**Optional Phase 3 calendar setup:** From the calendar, select a timetable file and term. Compare the proposed fixed blocks and individual events against existing commitments; check time zones, holidays, moved classes, duplicates and skipped entries. Select which rows to save. Cancelling leaves the calendar unchanged. If the calendar changed since preview, review the affected conflicts again.
+
 ### 6.1 Submit the Large Task
 
 - Enter title, type, description, importance, optional start date and deadline.
-- Attach text assets (PDF, DOCX, Markdown, plain text).
+- Attach PDF, DOCX, Markdown, plain text or a PNG/JPEG photo of a printed brief. Scanned pages are processed on Fokuslah!’s server. Photos do not go to the planning model.
 
 ### 6.2 AI Analysis
 
-- The AI reads the description and files, detects the deadline (showing the quoted source text), and proposes a breakdown into small items with time estimates.
+- The AI reads the description and extracted text, shows evidence for a detected deadline, and proposes items and optional stages. If a scan is still processing, retry later; if it is unreadable, replace it, paste text or explicitly continue without it.
 - If no deadline is found, the system suggests one based on the estimated work and the user's available focus time.
 
 ### 6.3 Review
 
 - The user confirms or edits the deadline.
-- The user edits, reorders, removes, or adds items, then accepts.
+- The user edits, reorders, removes, or adds items and stages, then accepts. Stage dates are optional and must precede the final deadline; the AI cannot commit its own suggestions.
 
 ### 6.4 Scheduling
 
 - Items are spread across the period up to the deadline as task blocks in the calendar, within available focus time and around fixed, busy, and flexible time.
-- If the plan does not fit, the user sees warnings and suggestions before accepting.
+- Preview shows any stage that cannot finish by its target, the minutes that do not fit and ways to adjust the plan. The scheduler does not silently schedule late or move protected blocks.
 
 ### 6.5 Execution & Re-balancing
 
 - The user starts focus sessions from task blocks; the task is pre-selected.
-- Missed blocks, completed items, and calendar changes re-balance the remaining work automatically; blocks the user moved or locked stay in place.
+- The task list and session panel group the same tasks by large task and milestone. Dated stages appear in all three calendar views without taking up time.
+- Missed blocks, completed items, stage edits and calendar changes rebalance remaining work. A nearer stage target can outrank a competing project's final deadline; user, locked and other protected blocks stay in place.
 - The user receives reminders before the deadline and sees progress (items done, focus time vs estimate, on track or behind).
 
 **Expected Outcome:** The user knows exactly what to work on each day to finish the large task on time.

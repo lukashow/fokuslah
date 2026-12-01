@@ -190,12 +190,12 @@ The companion helps the user follow a focus session hosted on their desktop. It 
 Users submit a **large task** — for example "OOP Assignment 1", an exam, a project, or a work deliverable — with:
 
 - Title, type (exam, assignment, project, work, other), description, and importance.
-- Text assets such as PDF, DOCX, Markdown, or plain-text files (assignment briefs, syllabi, notes).
+- Assignment briefs, syllabi or notes as PDF, DOCX, Markdown or plain text, including scanned PDFs and explicitly uploaded PNG/JPEG photos of printed pages. Fokuslah! extracts text on its own server. Only the extracted text, not the photos or rendered pages, goes to the configured planning model with the task inputs.
 - An optional deadline and optional start date.
 
 ### 2. Deadline Detection
 
-- The AI reads the description and files to find the deadline and shows the quoted source text.
+- The AI reads the description and extracted text to find the deadline and shows the quoted source text.
 - If no deadline is found, the system suggests one: the earliest date by which the estimated work fits into the user's available focus time with a safety buffer.
 - The user always confirms or edits the deadline before anything is scheduled.
 
@@ -203,14 +203,19 @@ Users submit a **large task** — for example "OOP Assignment 1", an exam, a pro
 
 - The AI breaks the large task into small, measurable items (subtasks) with time estimates, order, and priority.
 - The user reviews, edits, reorders, deletes, or adds items before accepting. Accepted items become normal to-do items linked to the large task.
+- Users may divide the work into ordered milestones, each with an optional target before the final deadline. AI suggestions for stages, targets or membership are drafts until the user accepts them. Tasks stay grouped by large task and stage in both the to-do list and session panel.
 
 ### 4. Automatic Scheduling
 
-- Accepted items are spread across the whole period from the start date to the deadline (not crammed at the start or end), inside the user's available focus time from the calendar, avoiding fixed commitments, busy events, flexible time, and other scheduled work, with a daily load limit and a small buffer before the deadline.
+- The scheduler spreads accepted work across the available time before its deadline, respecting stage order, stage targets, daily load and the final deadline buffer. When projects compete for time during rebalance, the earliest effective deadline among their next eligible stages takes priority. Projects without milestones retain their final deadline.
 - Scheduled items appear as task blocks in the calendar; users can drag, resize, or lock them.
 - When the plan is not feasible, the user gets clear warnings and suggestions (add available time, move the deadline, reduce scope, or reduce flexible time).
 - Missed blocks and changes (new commitments, completed items, edited estimates) automatically re-balance the remaining work, never moving blocks the user locked.
-- Users are reminded before deadlines and can see progress against the plan.
+- Dated milestones appear as markers in day, week and month views; they do not reserve time. Users still receive final-deadline reminders and see progress against the plan.
+
+### 5. Timetable File Import
+
+In Phase 3 only, users may import a local `.ics` timetable. They choose a term and preview each row, its effect on free time, duplicates and conflicts before saving. A weekly class becomes a fixed block only if that preserves every date; otherwise supported occurrences become individual events, including moved or omitted classes as appropriate. Unsupported entries are flagged. This is a one-time file import, not a calendar subscription or account connection. Import, OCR and milestones ship together; the MVP calendar is unchanged.
 
 ---
 
