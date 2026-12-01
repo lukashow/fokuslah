@@ -375,5 +375,207 @@
         "ACTIVE": "Aktif"
       }
     }
+  },
+  "dashboard": {
+    "title": "Papan Pemuka",
+    "body": "Sasaran anda, sesi hari ini dan langkah seterusnya.",
+    "loading": "Memuatkan papan pemuka…",
+    "error": "Papan pemuka tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "activeSession": "Sesi fokus “{name}” sedang berjalan",
+    "analyticsLink": "Buka analitik",
+    "startFocus": "Mulakan sesi fokus",
+    "empty": "Selesaikan sesi pertama anda untuk melihat sasaran anda beraksi.",
+    "emptyCta": "Mulakan sesi pertama",
+    "goals": {
+      "title": "Kemajuan sasaran",
+      "daily": "Sasaran harian",
+      "weekly": "Sasaran mingguan",
+      "monthly": "Sasaran bulanan",
+      "noGoal": "Tiada sasaran",
+      "noGoalHint": "Tetapkan sasaran dalam tetapan untuk menjejak kemajuan.",
+      "notAvailable": "—",
+      "progress": "{productive} / {target} min",
+      "onTrack": "Mengikut jadual",
+      "behind": "Tertinggal",
+      "focusLabel": "Masa fokus"
+    },
+    "today": {
+      "title": "Sesi hari ini",
+      "empty": "Belum ada sesi hari ini.",
+      "notAvailable": "—",
+      "summary": "Ringkasan"
+    },
+    "last": {
+      "title": "Sesi terakhir",
+      "metrics": "Fokus {focusMinutes} min · produktif {productiveMinutes} min · {violations} pelanggaran",
+      "open": "Buka ringkasan"
+    }
+  },
+  "analytics": {
+    "title": "Analitik",
+    "body": "Masa produktif sebenar, trend, waktu terbaik dan corak gangguan anda.",
+    "loading": "Memuatkan analitik…",
+    "error": "Analitik tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "empty": "Selesaikan sesi pertama anda untuk melihat analitik.",
+    "emptyCta": "Mulakan sesi fokus",
+    "units": {
+      "minutes": "{minutes} min",
+      "hoursMinutes": "{hours} j {minutes} min"
+    },
+    "period": {
+      "label": "Tempoh",
+      "DAY": "Hari",
+      "WEEK": "Minggu",
+      "MONTH": "Bulan",
+      "previous": "Tempoh sebelumnya",
+      "next": "Tempoh seterusnya",
+      "range": {
+        "DAY": "Menunjukkan satu hari",
+        "WEEK": "Menunjukkan satu minggu",
+        "MONTH": "Menunjukkan satu bulan"
+      }
+    },
+    "summary": {
+      "productive": "Produktif",
+      "focus": "Fokus",
+      "productivity": "Produktiviti",
+      "completion": "Pencapaian sasaran",
+      "noGoal": "Tiada sasaran",
+      "notAvailable": "—"
+    },
+    "trend": {
+      "title": "Trend",
+      "productive": "Produktif (min)",
+      "focus": "Fokus (min)",
+      "goal": "Sasaran (min)",
+      "productivity": "Produktiviti %",
+      "date": "Tarikh",
+      "notAvailable": "—",
+      "tableCaption": "Nilai trend sebagai jadual"
+    },
+    "hours": {
+      "title": "Waktu dalam sehari",
+      "best": "Waktu terbaik",
+      "worst": "Waktu terburuk",
+      "none": "Masa fokus tidak mencukupi",
+      "tooltip": "Jam {hour}: {minutes} min fokus",
+      "tableCaption": "Masa fokus dan produktif mengikut jam",
+      "hour": "Jam",
+      "focus": "Minit fokus",
+      "productive": "Minit produktif"
+    },
+    "distractions": {
+      "title": "Gangguan",
+      "empty": "Tiada gangguan dalam tempoh ini.",
+      "bySource": "Mengikut sumber",
+      "byCategory": "Mengikut kategori",
+      "topTargets": "Sasaran teratas",
+      "count": "{count, plural, other {# kali}}",
+      "minutesSuffix": " min",
+      "intercepts": "{count} disekat",
+      "avgTimeToFirst": "Purata masa ke gangguan pertama",
+      "perFocusHour": "Pelanggaran setiap jam fokus",
+      "notAvailable": "—",
+      "seconds": "{seconds} s",
+      "sources": {
+        "en": {
+          "FACE_ABSENT": "Face not visible",
+          "HEAD_OUT_OF_RANGE": "Head out of frame",
+          "GAZE_OUT_OF_RANGE": "Gaze away",
+          "HAND_IDLE": "Hands idle",
+          "PHONE_IN_HAND": "Phone in hand",
+          "SCREEN_IRRELEVANT": "Irrelevant screen",
+          "DISTRACTING_SITE": "Distracting site",
+          "MOBILE_DISCONNECTED": "Phone disconnected",
+          "BLOCKED_SITE": "Blocked site",
+          "BLOCKED_APP": "Blocked app"
+        },
+        "ms": {
+          "FACE_ABSENT": "Wajah tidak kelihatan",
+          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
+          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
+          "HAND_IDLE": "Tangan tidak aktif",
+          "PHONE_IN_HAND": "Telefon di tangan",
+          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
+          "DISTRACTING_SITE": "Laman mengganggu",
+          "MOBILE_DISCONNECTED": "Telefon terputus",
+          "BLOCKED_SITE": "Laman disekat",
+          "BLOCKED_APP": "Apl disekat"
+        },
+        "zh-CN": {
+          "FACE_ABSENT": "未检测到人脸",
+          "HEAD_OUT_OF_RANGE": "头部离开画面",
+          "GAZE_OUT_OF_RANGE": "视线偏离",
+          "HAND_IDLE": "双手空闲",
+          "PHONE_IN_HAND": "手持手机",
+          "SCREEN_IRRELEVANT": "无关屏幕",
+          "DISTRACTING_SITE": "干扰网站",
+          "MOBILE_DISCONNECTED": "手机已断开",
+          "BLOCKED_SITE": "已拦截网站",
+          "BLOCKED_APP": "已拦截应用"
+        }
+      },
+      "categories": {
+        "en": {
+          "SOCIAL_MEDIA": "Social media",
+          "VIDEO_STREAMING": "Video streaming",
+          "GAMING": "Gaming",
+          "MESSAGING": "Messaging",
+          "NEWS": "News",
+          "SHOPPING": "Shopping",
+          "ENTERTAINMENT": "Entertainment",
+          "ADULT": "Adult content",
+          "OTHER": "Other"
+        },
+        "ms": {
+          "SOCIAL_MEDIA": "Media sosial",
+          "VIDEO_STREAMING": "Penstriman video",
+          "GAMING": "Permainan",
+          "MESSAGING": "Pemesejan",
+          "NEWS": "Berita",
+          "SHOPPING": "Beli-belah",
+          "ENTERTAINMENT": "Hiburan",
+          "ADULT": "Kandungan dewasa",
+          "OTHER": "Lain-lain"
+        },
+        "zh-CN": {
+          "SOCIAL_MEDIA": "社交媒体",
+          "VIDEO_STREAMING": "视频流媒体",
+          "GAMING": "游戏",
+          "MESSAGING": "即时通讯",
+          "NEWS": "新闻",
+          "SHOPPING": "购物",
+          "ENTERTAINMENT": "娱乐",
+          "ADULT": "成人内容",
+          "OTHER": "其他"
+        }
+      }
+    },
+    "comparison": {
+      "title": "Berbanding tempoh sebelumnya",
+      "productiveDelta": "Perubahan masa produktif",
+      "productivityDelta": "Perubahan produktiviti",
+      "points": " mata",
+      "previous": "Tempoh sebelumnya: {percent} produktiviti · {productiveMinutes} min produktif",
+      "notAvailable": "—"
+    },
+    "insights": {
+      "title": "Pandangan",
+      "empty": "Belum ada pandangan. Selesaikan beberapa sesi yang dipantau.",
+      "TOP_DISTRACTION_SOURCE": "{source} ialah sumber gangguan utama anda ({count} kali, {seconds} s).",
+      "AVG_TIME_TO_FIRST_DISTRACTION": "Gangguan pertama anda biasanya tiba selepas {seconds} s.",
+      "BEST_HOUR": "Waktu paling produktif anda ialah {hour}:00.",
+      "WORST_HOUR": "Waktu paling tidak produktif anda ialah {hour}:00.",
+      "PRODUCTIVITY_TREND_UP": "Produktiviti meningkat {deltaPoints} mata peratusan.",
+      "PRODUCTIVITY_TREND_DOWN": "Produktiviti menurun {deltaPoints} mata peratusan.",
+      "SUGGEST_SHORTER_FOCUS": "Cuba fasa fokus {suggestedFocusMinutes} minit supaya selesai sebelum gangguan bermula.",
+      "SUGGEST_PHONE_AWAY": "Jauhkan telefon semasa sesi fokus.",
+      "SUGGEST_BLOCK_SITE": "Sekat {domain} semasa sesi fokus.",
+      "SUGGEST_SCHEDULE_BEST_HOUR": "Jadualkan lebih banyak masa fokus sekitar {hour}:00.",
+      "SCHEDULE_ADHERENCE_LOW": "Anda hanya menyelesaikan {adherencePercent}% blok yang dirancang.",
+      "ESTIMATES_TOO_LOW": "Tugasan mengambil kira-kira {medianRatio}× anggaran anda; tambah lebih masa."
+    }
   }
 }
