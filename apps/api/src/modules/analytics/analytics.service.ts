@@ -471,7 +471,7 @@ export class AnalyticsService {
         productiveSeconds: task.productiveSeconds,
         estimatedMinutes: task.estimatedMinutes,
       })),
-      // The planner model (P3) owns large tasks; CR-0009 proposes deferring the
+      // The planner model (P3) owns large tasks; CR-0009 defers the
       // large-task clause of AC-ANL-08 until that model exists.
       largeTasks: [],
       topTasks: aggregates.tasks
