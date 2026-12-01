@@ -18,6 +18,8 @@ if (
 const web = target.origin;
 const api = 'http://127.0.0.1:4317';
 export default defineConfig({
+  // Flushes the disposable test Redis (DB 15) before the API server starts.
+  globalSetup: './tests/e2e/global-setup.ts',
   testDir: './tests/e2e',
   workers: 1,
   retries: process.env.CI ? 1 : 0,
