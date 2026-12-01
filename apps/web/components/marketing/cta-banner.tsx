@@ -4,20 +4,20 @@ import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 
 /**
- * Final CTA banner: warm dark-grey card (matching the bento dark cards)
- * with a subtle terracotta gradient wash, white typography, aura-dark pill
- * buttons with metallic sphere knobs, and concentric ripple rings bleeding
- * off the right edge.
+ * Final CTA banner: light card in light mode (white-to-peach gradient with
+ * a faint terracotta wash), warm dark-grey card in dark mode (matching the
+ * bento dark cards). Ink/white typography, dark pill buttons with metallic
+ * sphere knobs, and concentric ripple rings bleeding off the right edge.
  */
 export async function CtaBanner() {
   const t = await getTranslations('landingCta');
 
   return (
     <section aria-labelledby="cta-title" className="mt-16 sm:mt-24">
-      <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#2A2624_0%,#232226_55%,#2B2320_100%)] ring-1 ring-inset ring-white/10">
+      <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#FFF6ED_0%,#FFFFFF_55%,#FDE2D2_100%)] ring-1 ring-inset ring-black/5 dark:bg-[linear-gradient(135deg,#2A2624_0%,#232226_55%,#2B2320_100%)] dark:ring-white/10">
         {/* Faint terracotta wash behind the headline side */}
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.22)_0%,rgb(168_82_47/0)_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.14)_0%,rgb(168_82_47/0)_60%)] dark:bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.22)_0%,rgb(168_82_47/0)_60%)]"
           aria-hidden="true"
         />
         {/* Concentric ripple rings bleeding off the right edge */}
@@ -38,7 +38,8 @@ export async function CtaBanner() {
                 cy="210"
                 r={ring.r}
                 fill="none"
-                stroke="rgb(255 255 255)"
+                stroke="currentColor"
+                className="text-ink dark:text-white"
                 strokeOpacity={ring.opacity}
                 strokeWidth="2"
               />
@@ -60,11 +61,11 @@ export async function CtaBanner() {
           <div className="max-w-[55%]">
             <h2
               id="cta-title"
-              className="text-balance text-4xl font-extrabold tracking-tight text-white sm:text-[48px]"
+              className="text-balance text-4xl font-extrabold tracking-tight text-ink dark:text-white sm:text-[48px]"
             >
               {t('heading')}
             </h2>
-            <p className="mt-3 max-w-[440px] text-base leading-relaxed text-white/90">
+            <p className="mt-3 max-w-[440px] text-base leading-relaxed text-ink/70 dark:text-white/90">
               {t('body')}
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -78,12 +79,12 @@ export async function CtaBanner() {
   );
 }
 
-/** Black pill button with a metallic sphere knob on the right end. */
+/** Dark pill button with a metallic sphere knob on the right end. */
 function CtaButton({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-6 rounded-full bg-aura-dark py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#232226]"
+      className="inline-flex items-center gap-6 rounded-full bg-ink py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-aura-dark dark:hover:brightness-125 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#232226]"
     >
       {label}
       <span
