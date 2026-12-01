@@ -464,6 +464,64 @@ describe('M1-01 auth', () => {
       .expect(200);
   });
 
+  it('AC-AUTH-10: no response body echoes a password, hash or consumed token', async () => {
+    const leakFree = (body: unknown): void => {
+      const text = JSON.stringify(body);
+      expect(text).not.toMatch(/"(password|passwordHash)"\s*:/i);
+      expect(text).not.toMatch(/\$2[aby]\$/);
+      expect(text).not.toContain('focus1234');
+    };
+
+    const email = uniqueEmail();
+    const registered = await register(email).expect(201);
+    leakFree(registered.body);
+
+    const failed = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'wrong-focus-9' })
+      .expect(401);
+    leakFree(failed.body);
+
+    // The issuing response is the only place a raw refresh token may appear (FR-AUTH-08).
+    const issued = await http
+      .post('/api/v1/auth/login')
+      .set({ 'x-client-type': 'EXTENSION' })
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    const issuedToken = issued.body.refreshToken as string;
+    expect(issuedToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    leakFree(issued.body);
+
+    const rotated = await http
+      .post('/api/v1/auth/refresh')
+      .set({ 'x-client-type': 'EXTENSION' })
+      .send({ refreshToken: issuedToken })
+      .expect(200);
+    expect(JSON.stringify(rotated.body)).not.toContain(issuedToken);
+    leakFree(rotated.body);
+
+    // A verification response must not echo the single-use action token from the mail.
+    const actionToken = await verificationTokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token: actionToken })
+      .expect(200);
+    expect(JSON.stringify(verified.body)).not.toContain(actionToken);
+    leakFree(verified.body);
+
+    // Session metadata only: no token material or hashes (FR-AUTH-11).
+    const listed = await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', `Bearer ${verified.body.accessToken as string}`)
+      .expect(200);
+    const listText = JSON.stringify(listed.body);
+    expect(listText).not.toContain(rotated.body.refreshToken as string);
+    expect(listText).not.toMatch(/refreshToken|refreshTokenHash/);
+  });
+
   it('FR-AUTH-10/11: list sessions and revoke one; logout-all kills every session', async () => {
     const email = uniqueEmail();
     // Sessions management requires a verified account (permissions §2).
