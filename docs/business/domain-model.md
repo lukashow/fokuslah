@@ -200,17 +200,18 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 
 ### 4.1 CalibrationProfile (owned)
 
-| Attribute        | Type                    | Rules                                                                 |
-| ---------------- | ----------------------- | --------------------------------------------------------------------- |
-| name             | string                  | 1–50, unique per user.                                                |
-| deviceLabel      | string?                 | Camera label at calibration time (for change detection).              |
-| algorithmVersion | int                     | Must equal current engine version to be usable without recalibration. |
-| components       | `MonitoringComponent[]` | Which parts are calibrated.                                           |
-| headBounds       | object?                 | `{ yawMin, yawMax, pitchMin, pitchMax }` degrees.                     |
-| gazeBounds       | object?                 | Four-point calibration: normalized iris offsets for TL, TR, BL, BR.   |
-| handSamples      | object?                 | Centroid feature vectors for `IDLE`, `PHONE`, `WORKING` classes.      |
-| isDefault        | boolean                 | At most one default per user.                                         |
-| lastValidatedAt  | instant?                | Last successful benchmark.                                            |
+| Attribute        | Type                    | Rules                                                                                                                                                                                                     |
+| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| name             | string                  | 1–50, unique per user.                                                                                                                                                                                    |
+| cameraSource     | `HandSource`            | `WEBCAM` or `PHONE_CAMERA`; immutable (BR-MON-22).                                                                                                                                                        |
+| deviceLabel      | string?                 | Webcam label for `WEBCAM`; `phone:<model>` (or `phone:<platform>` when the model is unavailable) for `PHONE_CAMERA`. Used for camera-change detection of FACE/GAZE (BR-MON-16); informational for `HAND`. |
+| algorithmVersion | int                     | Must equal current engine version to be usable without recalibration.                                                                                                                                     |
+| components       | `MonitoringComponent[]` | Which parts are calibrated; exactly `[HAND]` for `PHONE_CAMERA`.                                                                                                                                          |
+| headBounds       | object?                 | `{ yawMin, yawMax, pitchMin, pitchMax }` degrees.                                                                                                                                                         |
+| gazeBounds       | object?                 | Four-point calibration: normalized iris offsets for TL, TR, BL, BR.                                                                                                                                       |
+| handSamples      | object?                 | Hand calibration (BR-MON-21): per channel (`translation`, `articulation`) `{ noise, noiseHigh, work }` in palm widths per second, plus `quality` (`GOOD`/`WEAK`) and `fps`. Required for `PHONE_CAMERA`.  |
+| isDefault        | boolean                 | At most one default per user and `cameraSource`.                                                                                                                                                          |
+| lastValidatedAt  | instant?                | Last passed FACE/GAZE benchmark (BR-MON-17); informational.                                                                                                                                               |
 
 ### 4.2 DistractionTarget (owned)
 
