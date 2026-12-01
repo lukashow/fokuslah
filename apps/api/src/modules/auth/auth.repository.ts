@@ -1,5 +1,5 @@
 import type { Database } from '@fokuslah/db';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, sql } from 'drizzle-orm';
 import { Inject, Injectable } from '@nestjs/common';
 import { type AuthClientType, type Locale, type UserStatus } from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
@@ -281,7 +281,10 @@ export class AuthRepository {
         and(
           eq(userActionTokens.userId, userId),
           eq(userActionTokens.purpose, 'EMAIL_VERIFICATION'),
-          sql`${userActionTokens.createdAt} >= ${since}`,
+          gte(userActionTokens.createdAt, since),
+          // FR-AUTH-05: only LIVE tokens count — invalidated ones must not
+          // extend the cooldown (a resend marks its predecessors consumed).
+          isNull(userActionTokens.consumedAt),
         ),
       );
     return rows.length;
