@@ -43,14 +43,12 @@ export async function auditCatalog(
     before && after
       ? { before: delta(before, after), after: delta(after, before) }
       : { before, after };
-  await tx
-    .insert(auditLogs)
-    .values({
-      userId: actor,
-      actorRole: 'ADMIN',
-      action,
-      entity: action.startsWith('ADMIN_PRESET_') ? 'Preset' : 'MediaAsset',
-      entityId,
-      details,
-    });
+  await tx.insert(auditLogs).values({
+    userId: actor,
+    actorRole: 'ADMIN',
+    action,
+    entity: action.startsWith('ADMIN_PRESET_') ? 'Preset' : 'MediaAsset',
+    entityId,
+    details,
+  });
 }
