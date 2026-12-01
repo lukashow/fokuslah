@@ -191,6 +191,279 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List session history */
+        get: operations["focusSessions_list"];
+        put?: never;
+        /** Start a focus session */
+        post: operations["focusSessions_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the active session */
+        get: operations["focusSessions_active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session detail */
+        get: operations["focusSessions_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advance the phase */
+        post: operations["focusSessions_advance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/auto-pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Auto-pause on a violation */
+        post: operations["focusSessions_autoPause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/auto-resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Auto-resume after recovery */
+        post: operations["focusSessions_autoResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/claim-host": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim the session timer */
+        post: operations["focusSessions_claimHost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/current-task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch the current session task */
+        post: operations["focusSessions_setCurrentTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/distractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upsert distraction events */
+        post: operations["focusSessions_upsertDistractions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the session */
+        post: operations["focusSessions_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extend the focus phase */
+        post: operations["focusSessions_extend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause the session */
+        post: operations["focusSessions_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume the session */
+        post: operations["focusSessions_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/skip-break": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip the break */
+        post: operations["focusSessions_skipBreak"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Session summary */
+        get: operations["focusSessions_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the session task selection */
+        put: operations["focusSessions_setTasks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -490,6 +763,105 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActiveFocusSessionDto_Output: {
+            session: {
+                /** Format: uuid */
+                calibrationProfileId: string | null;
+                /** @enum {string} */
+                category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+                currentCycle: number;
+                /** @enum {string} */
+                currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+                /** Format: uuid */
+                currentTaskId: string | null;
+                /** @enum {string|null} */
+                endReason: "USER_STOPPED" | "PLANNED_CYCLES_DONE" | "ABANDONED" | "ACCOUNT_DELETED" | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                hostConnected: boolean;
+                /** Format: uuid */
+                id: string;
+                intendedActivity: string | null;
+                isHost: boolean;
+                isMonitored: boolean;
+                liveMetrics: {
+                    breakSeconds: number;
+                    focusSeconds: number;
+                    interceptCount: number;
+                    pausedSeconds: number;
+                    perTask: {
+                        focusSeconds: number;
+                        productiveSeconds: number;
+                        /** Format: uuid */
+                        taskId: string;
+                    }[];
+                    plannedFocusSeconds: number;
+                    productiveSeconds: number;
+                    productivityPercent: number | null;
+                    recoveryCount: number;
+                    timeToFirstViolationSeconds: number | null;
+                    totalSeconds: number;
+                    violationCount: number;
+                    violationSeconds: number;
+                };
+                monitoringConfig: {
+                    alertTypes: ("SOUND" | "OVERLAY")[];
+                    autoPauseOnViolation: boolean;
+                    components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                    handIdleThresholdSeconds: number;
+                    /** @enum {string} */
+                    handSource: "WEBCAM" | "PHONE_CAMERA";
+                    screenHeartbeatSeconds: number;
+                    violationGraceSeconds: number;
+                };
+                name: string;
+                /** @enum {string|null} */
+                pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+                phaseElapsedSeconds: number;
+                phasePlannedSeconds: number;
+                /** Format: date-time */
+                phaseStartedAt: string;
+                plannedCycles: number;
+                /** @enum {string} */
+                runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
+                /** Format: date-time */
+                runStateChangedAt: string;
+                /** Format: date-time */
+                serverTime: string;
+                /** Format: date-time */
+                startedAt: string;
+                /** @enum {string} */
+                status: "ACTIVE" | "COMPLETED" | "ABORTED";
+                /** Format: uuid */
+                taskBlockId: string | null;
+                tasks: {
+                    isCurrent: boolean;
+                    /** Format: uuid */
+                    largeTaskId: string | null;
+                    removed: boolean;
+                    /** Format: uuid */
+                    taskId: string;
+                    title: string;
+                }[];
+                timerConfig: {
+                    autoStartBreaks: boolean;
+                    autoStartFocus: boolean;
+                    cyclesBeforeLongBreak: number;
+                    focusMinutes: number;
+                    longBreakMinutes: number;
+                    plannedCycles: number;
+                    /** @enum {string|null} */
+                    preset: "CLASSIC" | "EXTENDED" | null;
+                    shortBreakMinutes: number;
+                };
+            } | null;
+        };
+        AdvanceFocusSessionDto: {
+            connectionId?: string;
+            expectedCycle: number;
+            /** @enum {string} */
+            expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+        };
         AuthResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -533,9 +905,20 @@ export interface components {
             /** Format: date-time */
             lastUsedAt: string;
         }[];
+        AutoPauseFocusSessionDto: {
+            connectionId?: string;
+            /** Format: uuid */
+            distractionEventId: string;
+        };
+        AutoResumeFocusSessionDto: {
+            connectionId?: string;
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: unknown & unknown;
+        };
+        ClaimHostDto: {
+            connectionId: string;
         };
         ConsentDto: {
             /** @enum {string} */
@@ -552,6 +935,9 @@ export interface components {
             priority?: "LOW" | "MEDIUM" | "HIGH";
             title: string;
         };
+        EndFocusSessionDto: {
+            abortReasonText?: string;
+        };
         ErrorResponse: {
             error: {
                 /** @enum {string} */
@@ -559,6 +945,243 @@ export interface components {
                 details?: unknown;
                 message: string;
                 requestId: string;
+            };
+        };
+        ExtendFocusSessionDto: {
+            minutes: 5 | 10 | 15;
+        };
+        FocusSessionDetailDto_Output: {
+            distractions: {
+                /** @enum {string|null} */
+                category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+                /** @enum {string|null} */
+                endReason: "RECOVERED" | "ACKNOWLEDGED" | "SESSION_PAUSED" | "PHASE_ENDED" | "SESSION_ENDED" | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "VIOLATION" | "INTERCEPT";
+                /** @enum {string|null} */
+                platform: "WEB" | "ANDROID" | null;
+                /** @enum {string} */
+                source: "FACE_ABSENT" | "HEAD_OUT_OF_RANGE" | "GAZE_OUT_OF_RANGE" | "HAND_IDLE" | "PHONE_IN_HAND" | "SCREEN_IRRELEVANT" | "DISTRACTING_SITE" | "MOBILE_DISCONNECTED" | "BLOCKED_SITE" | "BLOCKED_APP";
+                /** Format: date-time */
+                startedAt: string;
+                target: string | null;
+            }[];
+            session: {
+                /** Format: uuid */
+                calibrationProfileId: string | null;
+                /** @enum {string} */
+                category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+                currentCycle: number;
+                /** @enum {string} */
+                currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+                /** Format: uuid */
+                currentTaskId: string | null;
+                /** @enum {string|null} */
+                endReason: "USER_STOPPED" | "PLANNED_CYCLES_DONE" | "ABANDONED" | "ACCOUNT_DELETED" | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                hostConnected: boolean;
+                /** Format: uuid */
+                id: string;
+                intendedActivity: string | null;
+                isHost: boolean;
+                isMonitored: boolean;
+                liveMetrics: {
+                    breakSeconds: number;
+                    focusSeconds: number;
+                    interceptCount: number;
+                    pausedSeconds: number;
+                    perTask: {
+                        focusSeconds: number;
+                        productiveSeconds: number;
+                        /** Format: uuid */
+                        taskId: string;
+                    }[];
+                    plannedFocusSeconds: number;
+                    productiveSeconds: number;
+                    productivityPercent: number | null;
+                    recoveryCount: number;
+                    timeToFirstViolationSeconds: number | null;
+                    totalSeconds: number;
+                    violationCount: number;
+                    violationSeconds: number;
+                };
+                monitoringConfig: {
+                    alertTypes: ("SOUND" | "OVERLAY")[];
+                    autoPauseOnViolation: boolean;
+                    components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                    handIdleThresholdSeconds: number;
+                    /** @enum {string} */
+                    handSource: "WEBCAM" | "PHONE_CAMERA";
+                    screenHeartbeatSeconds: number;
+                    violationGraceSeconds: number;
+                };
+                name: string;
+                /** @enum {string|null} */
+                pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+                phaseElapsedSeconds: number;
+                phasePlannedSeconds: number;
+                /** Format: date-time */
+                phaseStartedAt: string;
+                plannedCycles: number;
+                /** @enum {string} */
+                runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
+                /** Format: date-time */
+                runStateChangedAt: string;
+                /** Format: date-time */
+                serverTime: string;
+                /** Format: date-time */
+                startedAt: string;
+                /** @enum {string} */
+                status: "ACTIVE" | "COMPLETED" | "ABORTED";
+                /** Format: uuid */
+                taskBlockId: string | null;
+                tasks: {
+                    isCurrent: boolean;
+                    /** Format: uuid */
+                    largeTaskId: string | null;
+                    removed: boolean;
+                    /** Format: uuid */
+                    taskId: string;
+                    title: string;
+                }[];
+                timerConfig: {
+                    autoStartBreaks: boolean;
+                    autoStartFocus: boolean;
+                    cyclesBeforeLongBreak: number;
+                    focusMinutes: number;
+                    longBreakMinutes: number;
+                    plannedCycles: number;
+                    /** @enum {string|null} */
+                    preset: "CLASSIC" | "EXTENDED" | null;
+                    shortBreakMinutes: number;
+                };
+            };
+        };
+        FocusSessionListDto_Output: {
+            items: {
+                /** @enum {string} */
+                category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+                currentCycle: number;
+                /** @enum {string|null} */
+                endReason: "USER_STOPPED" | "PLANNED_CYCLES_DONE" | "ABANDONED" | "ACCOUNT_DELETED" | null;
+                /** Format: date-time */
+                endedAt: string | null;
+                focusSeconds: number;
+                /** Format: uuid */
+                id: string;
+                isMonitored: boolean;
+                name: string;
+                plannedCycles: number;
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                /** Format: date-time */
+                startedAt: string;
+                /** @enum {string} */
+                status: "ACTIVE" | "COMPLETED" | "ABORTED";
+                violationCount: number;
+            }[];
+            page: {
+                limit: number;
+                page: number;
+                total: number;
+                totalPages: number;
+            };
+        };
+        FocusSessionStateDto_Output: {
+            /** Format: uuid */
+            calibrationProfileId: string | null;
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            currentCycle: number;
+            /** @enum {string} */
+            currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+            /** Format: uuid */
+            currentTaskId: string | null;
+            /** @enum {string|null} */
+            endReason: "USER_STOPPED" | "PLANNED_CYCLES_DONE" | "ABANDONED" | "ACCOUNT_DELETED" | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            hostConnected: boolean;
+            /** Format: uuid */
+            id: string;
+            intendedActivity: string | null;
+            isHost: boolean;
+            isMonitored: boolean;
+            liveMetrics: {
+                breakSeconds: number;
+                focusSeconds: number;
+                interceptCount: number;
+                pausedSeconds: number;
+                perTask: {
+                    focusSeconds: number;
+                    productiveSeconds: number;
+                    /** Format: uuid */
+                    taskId: string;
+                }[];
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                recoveryCount: number;
+                timeToFirstViolationSeconds: number | null;
+                totalSeconds: number;
+                violationCount: number;
+                violationSeconds: number;
+            };
+            monitoringConfig: {
+                alertTypes: ("SOUND" | "OVERLAY")[];
+                autoPauseOnViolation: boolean;
+                components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                handIdleThresholdSeconds: number;
+                /** @enum {string} */
+                handSource: "WEBCAM" | "PHONE_CAMERA";
+                screenHeartbeatSeconds: number;
+                violationGraceSeconds: number;
+            };
+            name: string;
+            /** @enum {string|null} */
+            pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            phaseElapsedSeconds: number;
+            phasePlannedSeconds: number;
+            /** Format: date-time */
+            phaseStartedAt: string;
+            plannedCycles: number;
+            /** @enum {string} */
+            runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
+            /** Format: date-time */
+            runStateChangedAt: string;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "COMPLETED" | "ABORTED";
+            /** Format: uuid */
+            taskBlockId: string | null;
+            tasks: {
+                isCurrent: boolean;
+                /** Format: uuid */
+                largeTaskId: string | null;
+                removed: boolean;
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+            timerConfig: {
+                autoStartBreaks: boolean;
+                autoStartFocus: boolean;
+                cyclesBeforeLongBreak: number;
+                focusMinutes: number;
+                longBreakMinutes: number;
+                plannedCycles: number;
+                /** @enum {string|null} */
+                preset: "CLASSIC" | "EXTENDED" | null;
+                shortBreakMinutes: number;
             };
         };
         ForgotPasswordDto: {
@@ -669,10 +1292,131 @@ export interface components {
         RealtimeRoomParticipantStatus: unknown;
         RealtimeRoomState: unknown;
         RealtimeRoomTimer: unknown;
-        RealtimeSessionEnded: unknown;
-        RealtimeSessionHeartbeat: unknown;
-        RealtimeSessionHost: unknown;
-        RealtimeSessionUpdated: unknown;
+        RealtimeSessionEnded: {
+            metrics: {
+                breakSeconds: number;
+                focusSeconds: number;
+                interceptCount: number;
+                pausedSeconds: number;
+                perTask: {
+                    focusSeconds: number;
+                    productiveSeconds: number;
+                    /** Format: uuid */
+                    taskId: string;
+                }[];
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                recoveryCount: number;
+                timeToFirstViolationSeconds: number | null;
+                totalSeconds: number;
+                violationCount: number;
+                violationSeconds: number;
+            };
+            /** Format: uuid */
+            sessionId: string;
+            /** @enum {string} */
+            status: "COMPLETED" | "ABORTED";
+        };
+        RealtimeSessionHeartbeat: {
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeSessionHost: {
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeSessionUpdated: {
+            /** Format: uuid */
+            calibrationProfileId: string | null;
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            currentCycle: number;
+            /** @enum {string} */
+            currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+            /** Format: uuid */
+            currentTaskId: string | null;
+            /** @enum {string|null} */
+            endReason: "USER_STOPPED" | "PLANNED_CYCLES_DONE" | "ABANDONED" | "ACCOUNT_DELETED" | null;
+            /** Format: date-time */
+            endedAt: string | null;
+            hostConnected: boolean;
+            /** Format: uuid */
+            id: string;
+            intendedActivity: string | null;
+            isHost: boolean;
+            isMonitored: boolean;
+            liveMetrics: {
+                breakSeconds: number;
+                focusSeconds: number;
+                interceptCount: number;
+                pausedSeconds: number;
+                perTask: {
+                    focusSeconds: number;
+                    productiveSeconds: number;
+                    /** Format: uuid */
+                    taskId: string;
+                }[];
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                recoveryCount: number;
+                timeToFirstViolationSeconds: number | null;
+                totalSeconds: number;
+                violationCount: number;
+                violationSeconds: number;
+            };
+            monitoringConfig: {
+                alertTypes: ("SOUND" | "OVERLAY")[];
+                autoPauseOnViolation: boolean;
+                components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                handIdleThresholdSeconds: number;
+                /** @enum {string} */
+                handSource: "WEBCAM" | "PHONE_CAMERA";
+                screenHeartbeatSeconds: number;
+                violationGraceSeconds: number;
+            };
+            name: string;
+            /** @enum {string|null} */
+            pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            phaseElapsedSeconds: number;
+            phasePlannedSeconds: number;
+            /** Format: date-time */
+            phaseStartedAt: string;
+            plannedCycles: number;
+            /** @enum {string} */
+            runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
+            /** Format: date-time */
+            runStateChangedAt: string;
+            /** Format: date-time */
+            serverTime: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "COMPLETED" | "ABORTED";
+            /** Format: uuid */
+            taskBlockId: string | null;
+            tasks: {
+                isCurrent: boolean;
+                /** Format: uuid */
+                largeTaskId: string | null;
+                removed: boolean;
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+            timerConfig: {
+                autoStartBreaks: boolean;
+                autoStartFocus: boolean;
+                cyclesBeforeLongBreak: number;
+                focusMinutes: number;
+                longBreakMinutes: number;
+                plannedCycles: number;
+                /** @enum {string|null} */
+                preset: "CLASSIC" | "EXTENDED" | null;
+                shortBreakMinutes: number;
+            };
+        };
         RealtimeUserUpdated: {
             changed: ("profile" | "preferences" | "goals")[];
         };
@@ -697,6 +1441,122 @@ export interface components {
         ResetPasswordDto: {
             password: unknown & unknown;
             token: string;
+        };
+        SessionSummaryDto_Output: {
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            /** Format: date-time */
+            endedAt: string | null;
+            goals: {
+                daily: {
+                    onTrack: boolean;
+                    percent: number;
+                    productiveSeconds: number;
+                    targetMinutes: number;
+                } | null;
+                monthly: {
+                    onTrack: boolean;
+                    percent: number;
+                    productiveSeconds: number;
+                    targetMinutes: number;
+                } | null;
+                weekly: {
+                    onTrack: boolean;
+                    percent: number;
+                    productiveSeconds: number;
+                    targetMinutes: number;
+                } | null;
+            };
+            insights: {
+                code: string;
+                params: {
+                    [key: string]: string | number;
+                };
+                /** @enum {string} */
+                severity: "INFO" | "SUGGESTION";
+            }[];
+            metrics: {
+                breakSeconds: number;
+                focusSeconds: number;
+                interceptCount: number;
+                pausedSeconds: number;
+                perTask: {
+                    focusSeconds: number;
+                    productiveSeconds: number;
+                    /** Format: uuid */
+                    taskId: string;
+                }[];
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                recoveryCount: number;
+                timeToFirstViolationSeconds: number | null;
+                totalSeconds: number;
+                violationCount: number;
+                violationSeconds: number;
+            };
+            name: string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "COMPLETED" | "ABORTED";
+            tasksAdded: {
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+            tasksCompleted: {
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+        };
+        SetCurrentTaskDto: {
+            /** Format: uuid */
+            taskId: string;
+        };
+        SetSessionTasksDto: {
+            /** Format: uuid */
+            currentTaskId: string | null;
+            taskIds: string[];
+        };
+        StartFocusSessionDto: {
+            /** Format: uuid */
+            calibrationProfileId?: string | null;
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            connectionId?: string;
+            /** Format: uuid */
+            currentTaskId?: string | null;
+            intendedActivity?: string | null;
+            monitoringConfig: {
+                alertTypes: ("SOUND" | "OVERLAY")[];
+                autoPauseOnViolation: boolean;
+                components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
+                handIdleThresholdSeconds: number;
+                /** @enum {string} */
+                handSource: "WEBCAM" | "PHONE_CAMERA";
+                screenHeartbeatSeconds: number;
+                violationGraceSeconds: number;
+            };
+            name: string;
+            /** Format: uuid */
+            taskBlockId?: string;
+            /** @default [] */
+            taskIds: string[];
+            timerConfig: {
+                autoStartBreaks: boolean;
+                autoStartFocus: boolean;
+                cyclesBeforeLongBreak: number;
+                focusMinutes: number;
+                longBreakMinutes: number;
+                plannedCycles: number;
+                /** @enum {string|null} */
+                preset: "CLASSIC" | "EXTENDED" | null;
+                shortBreakMinutes: number;
+            };
         };
         TaskDetailDto_Output: {
             sessions: {
@@ -909,6 +1769,51 @@ export interface components {
             /** @enum {string} */
             status?: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
             title?: string;
+        };
+        UpsertDistractionEventsDto: {
+            connectionId?: string;
+            events: {
+                /** @enum {string|null} */
+                category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+                /** @enum {string|null} */
+                endReason?: "RECOVERED" | "ACKNOWLEDGED" | "SESSION_PAUSED" | "PHASE_ENDED" | "SESSION_ENDED" | null;
+                /** Format: date-time */
+                endedAt?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "VIOLATION" | "INTERCEPT";
+                /** @enum {string|null} */
+                platform?: "WEB" | "ANDROID" | null;
+                /** @enum {string} */
+                source: "FACE_ABSENT" | "HEAD_OUT_OF_RANGE" | "GAZE_OUT_OF_RANGE" | "HAND_IDLE" | "PHONE_IN_HAND" | "SCREEN_IRRELEVANT" | "DISTRACTING_SITE" | "MOBILE_DISCONNECTED" | "BLOCKED_SITE" | "BLOCKED_APP";
+                /** Format: date-time */
+                startedAt: string;
+                target?: string | null;
+            }[];
+        };
+        UpsertDistractionEventsResultDto_Output: {
+            accepted: number;
+            metrics: {
+                breakSeconds: number;
+                focusSeconds: number;
+                interceptCount: number;
+                pausedSeconds: number;
+                perTask: {
+                    focusSeconds: number;
+                    productiveSeconds: number;
+                    /** Format: uuid */
+                    taskId: string;
+                }[];
+                plannedFocusSeconds: number;
+                productiveSeconds: number;
+                productivityPercent: number | null;
+                recoveryCount: number;
+                timeToFirstViolationSeconds: number | null;
+                totalSeconds: number;
+                violationCount: number;
+                violationSeconds: number;
+            };
         };
         UserPreferencesDto_Output: {
             ambience: {
@@ -1280,6 +2185,813 @@ export interface operations {
             };
             /** @description AUTH_TOKEN_INVALID */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                from?: string;
+                to?: string;
+                category?: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+                status?: "ACTIVE" | "COMPLETED" | "ABORTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionListDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartFocusSessionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_LIMIT, SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND, TASK_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_ALREADY_ACTIVE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_active: {
+        parameters: {
+            query?: {
+                connectionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveFocusSessionDto_Output"];
+                };
+            };
+        };
+    };
+    focusSessions_detail: {
+        parameters: {
+            query?: {
+                connectionId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionDetailDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_advance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvanceFocusSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_HOST */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION, SESSION_PHASE_NOT_DUE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_autoPause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoPauseFocusSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_HOST */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_autoResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoResumeFocusSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_HOST */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_claimHost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimHostDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_setCurrentTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCurrentTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND, TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_upsertDistractions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertDistractionEventsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpsertDistractionEventsResultDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_HOST */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndFocusSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_extend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtendFocusSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_EXTENSION_LIMIT, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_skipBreak: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionSummaryDto_Output"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_ENDED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_setTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSessionTasksDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionStateDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_LIMIT, SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND, TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_INVALID_TRANSITION */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

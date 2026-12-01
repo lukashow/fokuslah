@@ -1,6 +1,494 @@
 {
   "components": {
     "schemas": {
+      "ActiveFocusSessionDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "additionalProperties": false,
+            "nullable": true,
+            "properties": {
+              "calibrationProfileId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "STUDY",
+                  "WORK",
+                  "PERSONAL_PROJECT"
+                ],
+                "type": "string"
+              },
+              "currentCycle": {
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "currentPhase": {
+                "enum": [
+                  "FOCUS",
+                  "SHORT_BREAK",
+                  "LONG_BREAK"
+                ],
+                "type": "string"
+              },
+              "currentTaskId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "endReason": {
+                "enum": [
+                  "USER_STOPPED",
+                  "PLANNED_CYCLES_DONE",
+                  "ABANDONED",
+                  "ACCOUNT_DELETED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "endedAt": {
+                "format": "date-time",
+                "nullable": true,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "hostConnected": {
+                "type": "boolean"
+              },
+              "id": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "intendedActivity": {
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "isHost": {
+                "type": "boolean"
+              },
+              "isMonitored": {
+                "type": "boolean"
+              },
+              "liveMetrics": {
+                "additionalProperties": false,
+                "properties": {
+                  "breakSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "focusSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "interceptCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "pausedSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "perTask": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "focusSeconds": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "productiveSeconds": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "taskId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "focusSeconds",
+                        "productiveSeconds"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "plannedFocusSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "productiveSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "productivityPercent": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "recoveryCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "timeToFirstViolationSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "totalSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "totalSeconds",
+                  "plannedFocusSeconds",
+                  "focusSeconds",
+                  "breakSeconds",
+                  "pausedSeconds",
+                  "violationSeconds",
+                  "productiveSeconds",
+                  "productivityPercent",
+                  "violationCount",
+                  "recoveryCount",
+                  "interceptCount",
+                  "timeToFirstViolationSeconds",
+                  "perTask"
+                ],
+                "type": "object"
+              },
+              "monitoringConfig": {
+                "additionalProperties": false,
+                "properties": {
+                  "alertTypes": {
+                    "items": {
+                      "enum": [
+                        "SOUND",
+                        "OVERLAY"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "autoPauseOnViolation": {
+                    "type": "boolean"
+                  },
+                  "components": {
+                    "items": {
+                      "enum": [
+                        "FACE",
+                        "GAZE",
+                        "HAND",
+                        "SCREEN",
+                        "MOBILE_PRESENCE"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "handIdleThresholdSeconds": {
+                    "maximum": 600,
+                    "minimum": 30,
+                    "type": "integer"
+                  },
+                  "handSource": {
+                    "enum": [
+                      "WEBCAM",
+                      "PHONE_CAMERA"
+                    ],
+                    "type": "string"
+                  },
+                  "screenHeartbeatSeconds": {
+                    "exclusiveMinimum": true,
+                    "maximum": 60,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationGraceSeconds": {
+                    "maximum": 60,
+                    "minimum": 5,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "components",
+                  "handSource",
+                  "violationGraceSeconds",
+                  "autoPauseOnViolation",
+                  "handIdleThresholdSeconds",
+                  "screenHeartbeatSeconds",
+                  "alertTypes"
+                ],
+                "type": "object"
+              },
+              "name": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "pauseReason": {
+                "enum": [
+                  "USER",
+                  "PHASE_BOUNDARY",
+                  "HOST_LOST",
+                  "EXTENSION_DISCONNECTED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "phaseElapsedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "phasePlannedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "phaseStartedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "plannedCycles": {
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "runState": {
+                "enum": [
+                  "RUNNING",
+                  "PAUSED",
+                  "AUTO_PAUSED"
+                ],
+                "type": "string"
+              },
+              "runStateChangedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "serverTime": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "startedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "ACTIVE",
+                  "COMPLETED",
+                  "ABORTED"
+                ],
+                "type": "string"
+              },
+              "taskBlockId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "tasks": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "isCurrent": {
+                      "type": "boolean"
+                    },
+                    "largeTaskId": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "title": {
+                      "maxLength": 200,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "title",
+                    "largeTaskId",
+                    "isCurrent",
+                    "removed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "timerConfig": {
+                "additionalProperties": false,
+                "properties": {
+                  "autoStartBreaks": {
+                    "type": "boolean"
+                  },
+                  "autoStartFocus": {
+                    "type": "boolean"
+                  },
+                  "cyclesBeforeLongBreak": {
+                    "maximum": 8,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "focusMinutes": {
+                    "maximum": 180,
+                    "minimum": 5,
+                    "type": "integer"
+                  },
+                  "longBreakMinutes": {
+                    "maximum": 60,
+                    "minimum": 5,
+                    "type": "integer"
+                  },
+                  "plannedCycles": {
+                    "maximum": 12,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "preset": {
+                    "enum": [
+                      "CLASSIC",
+                      "EXTENDED",
+                      null
+                    ],
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "shortBreakMinutes": {
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "preset",
+                  "focusMinutes",
+                  "shortBreakMinutes",
+                  "longBreakMinutes",
+                  "cyclesBeforeLongBreak",
+                  "plannedCycles",
+                  "autoStartBreaks",
+                  "autoStartFocus"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "category",
+              "intendedActivity",
+              "tasks",
+              "currentTaskId",
+              "taskBlockId",
+              "status",
+              "currentPhase",
+              "currentCycle",
+              "plannedCycles",
+              "runState",
+              "pauseReason",
+              "phaseStartedAt",
+              "phasePlannedSeconds",
+              "phaseElapsedSeconds",
+              "runStateChangedAt",
+              "timerConfig",
+              "monitoringConfig",
+              "isMonitored",
+              "calibrationProfileId",
+              "hostConnected",
+              "isHost",
+              "startedAt",
+              "endedAt",
+              "endReason",
+              "liveMetrics",
+              "serverTime"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "type": "object"
+      },
+      "AdvanceFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "expectedCycle": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expectedPhase": {
+            "enum": [
+              "FOCUS",
+              "SHORT_BREAK",
+              "LONG_BREAK"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedPhase",
+          "expectedCycle"
+        ],
+        "type": "object"
+      },
       "AuthResultDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -189,6 +677,36 @@
         },
         "type": "array"
       },
+      "AutoPauseFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "distractionEventId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "distractionEventId"
+        ],
+        "type": "object"
+      },
+      "AutoResumeFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ChangePasswordDto": {
         "properties": {
           "currentPassword": {
@@ -212,6 +730,20 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "ClaimHostDto": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
         ],
         "type": "object"
       },
@@ -273,6 +805,16 @@
         "required": [
           "title"
         ],
+        "type": "object"
+      },
+      "EndFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "abortReasonText": {
+            "maxLength": 280,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "ErrorResponse": {
@@ -407,6 +949,1202 @@
         },
         "required": [
           "error"
+        ],
+        "type": "object"
+      },
+      "ExtendFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  5
+                ],
+                "type": "number"
+              },
+              {
+                "enum": [
+                  10
+                ],
+                "type": "number"
+              },
+              {
+                "enum": [
+                  15
+                ],
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "type": "object"
+      },
+      "FocusSessionDetailDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "distractions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "enum": [
+                    "SOCIAL_MEDIA",
+                    "VIDEO_STREAMING",
+                    "GAMING",
+                    "MESSAGING",
+                    "NEWS",
+                    "SHOPPING",
+                    "ENTERTAINMENT",
+                    "ADULT",
+                    "OTHER",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "endReason": {
+                  "enum": [
+                    "RECOVERED",
+                    "ACKNOWLEDGED",
+                    "SESSION_PAUSED",
+                    "PHASE_ENDED",
+                    "SESSION_ENDED",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "endedAt": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "VIOLATION",
+                    "INTERCEPT"
+                  ],
+                  "type": "string"
+                },
+                "platform": {
+                  "enum": [
+                    "WEB",
+                    "ANDROID",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "FACE_ABSENT",
+                    "HEAD_OUT_OF_RANGE",
+                    "GAZE_OUT_OF_RANGE",
+                    "HAND_IDLE",
+                    "PHONE_IN_HAND",
+                    "SCREEN_IRRELEVANT",
+                    "DISTRACTING_SITE",
+                    "MOBILE_DISCONNECTED",
+                    "BLOCKED_SITE",
+                    "BLOCKED_APP"
+                  ],
+                  "type": "string"
+                },
+                "startedAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "target": {
+                  "maxLength": 255,
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "source",
+                "startedAt",
+                "endedAt",
+                "endReason",
+                "category",
+                "target",
+                "platform"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "session": {
+            "additionalProperties": false,
+            "properties": {
+              "calibrationProfileId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "STUDY",
+                  "WORK",
+                  "PERSONAL_PROJECT"
+                ],
+                "type": "string"
+              },
+              "currentCycle": {
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "currentPhase": {
+                "enum": [
+                  "FOCUS",
+                  "SHORT_BREAK",
+                  "LONG_BREAK"
+                ],
+                "type": "string"
+              },
+              "currentTaskId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "endReason": {
+                "enum": [
+                  "USER_STOPPED",
+                  "PLANNED_CYCLES_DONE",
+                  "ABANDONED",
+                  "ACCOUNT_DELETED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "endedAt": {
+                "format": "date-time",
+                "nullable": true,
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "hostConnected": {
+                "type": "boolean"
+              },
+              "id": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "intendedActivity": {
+                "maxLength": 500,
+                "nullable": true,
+                "type": "string"
+              },
+              "isHost": {
+                "type": "boolean"
+              },
+              "isMonitored": {
+                "type": "boolean"
+              },
+              "liveMetrics": {
+                "additionalProperties": false,
+                "properties": {
+                  "breakSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "focusSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "interceptCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "pausedSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "perTask": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "focusSeconds": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "productiveSeconds": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "taskId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "taskId",
+                        "focusSeconds",
+                        "productiveSeconds"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "plannedFocusSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "productiveSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "productivityPercent": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "number"
+                  },
+                  "recoveryCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "timeToFirstViolationSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "totalSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationCount": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "totalSeconds",
+                  "plannedFocusSeconds",
+                  "focusSeconds",
+                  "breakSeconds",
+                  "pausedSeconds",
+                  "violationSeconds",
+                  "productiveSeconds",
+                  "productivityPercent",
+                  "violationCount",
+                  "recoveryCount",
+                  "interceptCount",
+                  "timeToFirstViolationSeconds",
+                  "perTask"
+                ],
+                "type": "object"
+              },
+              "monitoringConfig": {
+                "additionalProperties": false,
+                "properties": {
+                  "alertTypes": {
+                    "items": {
+                      "enum": [
+                        "SOUND",
+                        "OVERLAY"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "autoPauseOnViolation": {
+                    "type": "boolean"
+                  },
+                  "components": {
+                    "items": {
+                      "enum": [
+                        "FACE",
+                        "GAZE",
+                        "HAND",
+                        "SCREEN",
+                        "MOBILE_PRESENCE"
+                      ],
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "handIdleThresholdSeconds": {
+                    "maximum": 600,
+                    "minimum": 30,
+                    "type": "integer"
+                  },
+                  "handSource": {
+                    "enum": [
+                      "WEBCAM",
+                      "PHONE_CAMERA"
+                    ],
+                    "type": "string"
+                  },
+                  "screenHeartbeatSeconds": {
+                    "exclusiveMinimum": true,
+                    "maximum": 60,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "violationGraceSeconds": {
+                    "maximum": 60,
+                    "minimum": 5,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "components",
+                  "handSource",
+                  "violationGraceSeconds",
+                  "autoPauseOnViolation",
+                  "handIdleThresholdSeconds",
+                  "screenHeartbeatSeconds",
+                  "alertTypes"
+                ],
+                "type": "object"
+              },
+              "name": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "pauseReason": {
+                "enum": [
+                  "USER",
+                  "PHASE_BOUNDARY",
+                  "HOST_LOST",
+                  "EXTENSION_DISCONNECTED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "phaseElapsedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "phasePlannedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "phaseStartedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "plannedCycles": {
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "runState": {
+                "enum": [
+                  "RUNNING",
+                  "PAUSED",
+                  "AUTO_PAUSED"
+                ],
+                "type": "string"
+              },
+              "runStateChangedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "serverTime": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "startedAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "ACTIVE",
+                  "COMPLETED",
+                  "ABORTED"
+                ],
+                "type": "string"
+              },
+              "taskBlockId": {
+                "format": "uuid",
+                "nullable": true,
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              "tasks": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "isCurrent": {
+                      "type": "boolean"
+                    },
+                    "largeTaskId": {
+                      "format": "uuid",
+                      "nullable": true,
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "title": {
+                      "maxLength": 200,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "title",
+                    "largeTaskId",
+                    "isCurrent",
+                    "removed"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "timerConfig": {
+                "additionalProperties": false,
+                "properties": {
+                  "autoStartBreaks": {
+                    "type": "boolean"
+                  },
+                  "autoStartFocus": {
+                    "type": "boolean"
+                  },
+                  "cyclesBeforeLongBreak": {
+                    "maximum": 8,
+                    "minimum": 2,
+                    "type": "integer"
+                  },
+                  "focusMinutes": {
+                    "maximum": 180,
+                    "minimum": 5,
+                    "type": "integer"
+                  },
+                  "longBreakMinutes": {
+                    "maximum": 60,
+                    "minimum": 5,
+                    "type": "integer"
+                  },
+                  "plannedCycles": {
+                    "maximum": 12,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "preset": {
+                    "enum": [
+                      "CLASSIC",
+                      "EXTENDED",
+                      null
+                    ],
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "shortBreakMinutes": {
+                    "maximum": 30,
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "preset",
+                  "focusMinutes",
+                  "shortBreakMinutes",
+                  "longBreakMinutes",
+                  "cyclesBeforeLongBreak",
+                  "plannedCycles",
+                  "autoStartBreaks",
+                  "autoStartFocus"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "category",
+              "intendedActivity",
+              "tasks",
+              "currentTaskId",
+              "taskBlockId",
+              "status",
+              "currentPhase",
+              "currentCycle",
+              "plannedCycles",
+              "runState",
+              "pauseReason",
+              "phaseStartedAt",
+              "phasePlannedSeconds",
+              "phaseElapsedSeconds",
+              "runStateChangedAt",
+              "timerConfig",
+              "monitoringConfig",
+              "isMonitored",
+              "calibrationProfileId",
+              "hostConnected",
+              "isHost",
+              "startedAt",
+              "endedAt",
+              "endReason",
+              "liveMetrics",
+              "serverTime"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "session",
+          "distractions"
+        ],
+        "type": "object"
+      },
+      "FocusSessionListDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "enum": [
+                    "STUDY",
+                    "WORK",
+                    "PERSONAL_PROJECT"
+                  ],
+                  "type": "string"
+                },
+                "currentCycle": {
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "endReason": {
+                  "enum": [
+                    "USER_STOPPED",
+                    "PLANNED_CYCLES_DONE",
+                    "ABANDONED",
+                    "ACCOUNT_DELETED",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "endedAt": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "focusSeconds": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "isMonitored": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "plannedCycles": {
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "plannedFocusSeconds": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "productiveSeconds": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "productivityPercent": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "nullable": true,
+                  "type": "number"
+                },
+                "startedAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "ACTIVE",
+                    "COMPLETED",
+                    "ABORTED"
+                  ],
+                  "type": "string"
+                },
+                "violationCount": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "status",
+                "currentCycle",
+                "plannedCycles",
+                "startedAt",
+                "endedAt",
+                "endReason",
+                "isMonitored",
+                "plannedFocusSeconds",
+                "focusSeconds",
+                "productiveSeconds",
+                "productivityPercent",
+                "violationCount"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "page": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "page": {
+                "maximum": 9007199254740991,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "total": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "totalPages": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "page",
+              "limit",
+              "total",
+              "totalPages"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object"
+      },
+      "FocusSessionStateDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "calibrationProfileId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "currentCycle": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "currentPhase": {
+            "enum": [
+              "FOCUS",
+              "SHORT_BREAK",
+              "LONG_BREAK"
+            ],
+            "type": "string"
+          },
+          "currentTaskId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "endReason": {
+            "enum": [
+              "USER_STOPPED",
+              "PLANNED_CYCLES_DONE",
+              "ABANDONED",
+              "ACCOUNT_DELETED",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "hostConnected": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "intendedActivity": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "isHost": {
+            "type": "boolean"
+          },
+          "isMonitored": {
+            "type": "boolean"
+          },
+          "liveMetrics": {
+            "additionalProperties": false,
+            "properties": {
+              "breakSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "focusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "interceptCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pausedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "perTask": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "focusSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "productiveSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "focusSeconds",
+                    "productiveSeconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "plannedFocusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productiveSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productivityPercent": {
+                "maximum": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "number"
+              },
+              "recoveryCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeToFirstViolationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "totalSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSeconds",
+              "plannedFocusSeconds",
+              "focusSeconds",
+              "breakSeconds",
+              "pausedSeconds",
+              "violationSeconds",
+              "productiveSeconds",
+              "productivityPercent",
+              "violationCount",
+              "recoveryCount",
+              "interceptCount",
+              "timeToFirstViolationSeconds",
+              "perTask"
+            ],
+            "type": "object"
+          },
+          "monitoringConfig": {
+            "additionalProperties": false,
+            "properties": {
+              "alertTypes": {
+                "items": {
+                  "enum": [
+                    "SOUND",
+                    "OVERLAY"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "autoPauseOnViolation": {
+                "type": "boolean"
+              },
+              "components": {
+                "items": {
+                  "enum": [
+                    "FACE",
+                    "GAZE",
+                    "HAND",
+                    "SCREEN",
+                    "MOBILE_PRESENCE"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "handIdleThresholdSeconds": {
+                "maximum": 600,
+                "minimum": 30,
+                "type": "integer"
+              },
+              "handSource": {
+                "enum": [
+                  "WEBCAM",
+                  "PHONE_CAMERA"
+                ],
+                "type": "string"
+              },
+              "screenHeartbeatSeconds": {
+                "exclusiveMinimum": true,
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationGraceSeconds": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "components",
+              "handSource",
+              "violationGraceSeconds",
+              "autoPauseOnViolation",
+              "handIdleThresholdSeconds",
+              "screenHeartbeatSeconds",
+              "alertTypes"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "pauseReason": {
+            "enum": [
+              "USER",
+              "PHASE_BOUNDARY",
+              "HOST_LOST",
+              "EXTENSION_DISCONNECTED",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "phaseElapsedSeconds": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phasePlannedSeconds": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phaseStartedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "plannedCycles": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "runState": {
+            "enum": [
+              "RUNNING",
+              "PAUSED",
+              "AUTO_PAUSED"
+            ],
+            "type": "string"
+          },
+          "runStateChangedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "ABORTED"
+            ],
+            "type": "string"
+          },
+          "taskBlockId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "isCurrent": {
+                  "type": "boolean"
+                },
+                "largeTaskId": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "removed": {
+                  "type": "boolean"
+                },
+                "taskId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "title",
+                "largeTaskId",
+                "isCurrent",
+                "removed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "timerConfig": {
+            "additionalProperties": false,
+            "properties": {
+              "autoStartBreaks": {
+                "type": "boolean"
+              },
+              "autoStartFocus": {
+                "type": "boolean"
+              },
+              "cyclesBeforeLongBreak": {
+                "maximum": 8,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "focusMinutes": {
+                "maximum": 180,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "longBreakMinutes": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "plannedCycles": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "preset": {
+                "enum": [
+                  "CLASSIC",
+                  "EXTENDED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "shortBreakMinutes": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "preset",
+              "focusMinutes",
+              "shortBreakMinutes",
+              "longBreakMinutes",
+              "cyclesBeforeLongBreak",
+              "plannedCycles",
+              "autoStartBreaks",
+              "autoStartFocus"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "intendedActivity",
+          "tasks",
+          "currentTaskId",
+          "taskBlockId",
+          "status",
+          "currentPhase",
+          "currentCycle",
+          "plannedCycles",
+          "runState",
+          "pauseReason",
+          "phaseStartedAt",
+          "phasePlannedSeconds",
+          "phaseElapsedSeconds",
+          "runStateChangedAt",
+          "timerConfig",
+          "monitoringConfig",
+          "isMonitored",
+          "calibrationProfileId",
+          "hostConnected",
+          "isHost",
+          "startedAt",
+          "endedAt",
+          "endReason",
+          "liveMetrics",
+          "serverTime"
         ],
         "type": "object"
       },
@@ -912,15 +2650,616 @@
         "x-fokuslah-realtime": "room:timer"
       },
       "RealtimeSessionEnded": {
+        "additionalProperties": false,
+        "properties": {
+          "metrics": {
+            "additionalProperties": false,
+            "properties": {
+              "breakSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "focusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "interceptCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pausedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "perTask": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "focusSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "productiveSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "focusSeconds",
+                    "productiveSeconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "plannedFocusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productiveSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productivityPercent": {
+                "maximum": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "number"
+              },
+              "recoveryCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeToFirstViolationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "totalSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSeconds",
+              "plannedFocusSeconds",
+              "focusSeconds",
+              "breakSeconds",
+              "pausedSeconds",
+              "violationSeconds",
+              "productiveSeconds",
+              "productivityPercent",
+              "violationCount",
+              "recoveryCount",
+              "interceptCount",
+              "timeToFirstViolationSeconds",
+              "perTask"
+            ],
+            "type": "object"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "COMPLETED",
+              "ABORTED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "metrics"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "session:ended"
       },
       "RealtimeSessionHeartbeat": {
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "session:heartbeat"
       },
       "RealtimeSessionHost": {
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "session:host"
       },
       "RealtimeSessionUpdated": {
+        "additionalProperties": false,
+        "properties": {
+          "calibrationProfileId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "currentCycle": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "currentPhase": {
+            "enum": [
+              "FOCUS",
+              "SHORT_BREAK",
+              "LONG_BREAK"
+            ],
+            "type": "string"
+          },
+          "currentTaskId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "endReason": {
+            "enum": [
+              "USER_STOPPED",
+              "PLANNED_CYCLES_DONE",
+              "ABANDONED",
+              "ACCOUNT_DELETED"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "hostConnected": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "intendedActivity": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "isHost": {
+            "type": "boolean"
+          },
+          "isMonitored": {
+            "type": "boolean"
+          },
+          "liveMetrics": {
+            "additionalProperties": false,
+            "properties": {
+              "breakSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "focusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "interceptCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pausedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "perTask": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "focusSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "productiveSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "focusSeconds",
+                    "productiveSeconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "plannedFocusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productiveSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productivityPercent": {
+                "maximum": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "number"
+              },
+              "recoveryCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeToFirstViolationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "totalSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSeconds",
+              "plannedFocusSeconds",
+              "focusSeconds",
+              "breakSeconds",
+              "pausedSeconds",
+              "violationSeconds",
+              "productiveSeconds",
+              "productivityPercent",
+              "violationCount",
+              "recoveryCount",
+              "interceptCount",
+              "timeToFirstViolationSeconds",
+              "perTask"
+            ],
+            "type": "object"
+          },
+          "monitoringConfig": {
+            "additionalProperties": false,
+            "properties": {
+              "alertTypes": {
+                "items": {
+                  "enum": [
+                    "SOUND",
+                    "OVERLAY"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "autoPauseOnViolation": {
+                "type": "boolean"
+              },
+              "components": {
+                "items": {
+                  "enum": [
+                    "FACE",
+                    "GAZE",
+                    "HAND",
+                    "SCREEN",
+                    "MOBILE_PRESENCE"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "handIdleThresholdSeconds": {
+                "maximum": 600,
+                "minimum": 30,
+                "type": "integer"
+              },
+              "handSource": {
+                "enum": [
+                  "WEBCAM",
+                  "PHONE_CAMERA"
+                ],
+                "type": "string"
+              },
+              "screenHeartbeatSeconds": {
+                "exclusiveMinimum": true,
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationGraceSeconds": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "components",
+              "handSource",
+              "violationGraceSeconds",
+              "autoPauseOnViolation",
+              "handIdleThresholdSeconds",
+              "screenHeartbeatSeconds",
+              "alertTypes"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "pauseReason": {
+            "enum": [
+              "USER",
+              "PHASE_BOUNDARY",
+              "HOST_LOST",
+              "EXTENSION_DISCONNECTED"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "phaseElapsedSeconds": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phasePlannedSeconds": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phaseStartedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "plannedCycles": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "runState": {
+            "enum": [
+              "RUNNING",
+              "PAUSED",
+              "AUTO_PAUSED"
+            ],
+            "type": "string"
+          },
+          "runStateChangedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "serverTime": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "ABORTED"
+            ],
+            "type": "string"
+          },
+          "taskBlockId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "isCurrent": {
+                  "type": "boolean"
+                },
+                "largeTaskId": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "removed": {
+                  "type": "boolean"
+                },
+                "taskId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "title",
+                "largeTaskId",
+                "isCurrent",
+                "removed"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "timerConfig": {
+            "additionalProperties": false,
+            "properties": {
+              "autoStartBreaks": {
+                "type": "boolean"
+              },
+              "autoStartFocus": {
+                "type": "boolean"
+              },
+              "cyclesBeforeLongBreak": {
+                "maximum": 8,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "focusMinutes": {
+                "maximum": 180,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "longBreakMinutes": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "plannedCycles": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "preset": {
+                "enum": [
+                  "CLASSIC",
+                  "EXTENDED"
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "shortBreakMinutes": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "preset",
+              "focusMinutes",
+              "shortBreakMinutes",
+              "longBreakMinutes",
+              "cyclesBeforeLongBreak",
+              "plannedCycles",
+              "autoStartBreaks",
+              "autoStartFocus"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "intendedActivity",
+          "tasks",
+          "currentTaskId",
+          "taskBlockId",
+          "status",
+          "currentPhase",
+          "currentCycle",
+          "plannedCycles",
+          "runState",
+          "pauseReason",
+          "phaseStartedAt",
+          "phasePlannedSeconds",
+          "phaseElapsedSeconds",
+          "runStateChangedAt",
+          "timerConfig",
+          "monitoringConfig",
+          "isMonitored",
+          "calibrationProfileId",
+          "hostConnected",
+          "isHost",
+          "startedAt",
+          "endedAt",
+          "endReason",
+          "liveMetrics",
+          "serverTime"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "session:updated"
       },
       "RealtimeUserUpdated": {
@@ -1051,6 +3390,579 @@
         "required": [
           "token",
           "password"
+        ],
+        "type": "object"
+      },
+      "SessionSummaryDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "endedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "goals": {
+            "additionalProperties": false,
+            "properties": {
+              "daily": {
+                "additionalProperties": false,
+                "nullable": true,
+                "properties": {
+                  "onTrack": {
+                    "type": "boolean"
+                  },
+                  "percent": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "productiveSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "targetMinutes": {
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "targetMinutes",
+                  "productiveSeconds",
+                  "percent",
+                  "onTrack"
+                ],
+                "type": "object"
+              },
+              "monthly": {
+                "additionalProperties": false,
+                "nullable": true,
+                "properties": {
+                  "onTrack": {
+                    "type": "boolean"
+                  },
+                  "percent": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "productiveSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "targetMinutes": {
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "targetMinutes",
+                  "productiveSeconds",
+                  "percent",
+                  "onTrack"
+                ],
+                "type": "object"
+              },
+              "weekly": {
+                "additionalProperties": false,
+                "nullable": true,
+                "properties": {
+                  "onTrack": {
+                    "type": "boolean"
+                  },
+                  "percent": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "productiveSeconds": {
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "targetMinutes": {
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "targetMinutes",
+                  "productiveSeconds",
+                  "percent",
+                  "onTrack"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "type": "object"
+          },
+          "insights": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "params": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "severity": {
+                  "enum": [
+                    "INFO",
+                    "SUGGESTION"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "params",
+                "severity"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "metrics": {
+            "additionalProperties": false,
+            "properties": {
+              "breakSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "focusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "interceptCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pausedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "perTask": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "focusSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "productiveSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "focusSeconds",
+                    "productiveSeconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "plannedFocusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productiveSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productivityPercent": {
+                "maximum": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "number"
+              },
+              "recoveryCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeToFirstViolationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "totalSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSeconds",
+              "plannedFocusSeconds",
+              "focusSeconds",
+              "breakSeconds",
+              "pausedSeconds",
+              "violationSeconds",
+              "productiveSeconds",
+              "productivityPercent",
+              "violationCount",
+              "recoveryCount",
+              "interceptCount",
+              "timeToFirstViolationSeconds",
+              "perTask"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "COMPLETED",
+              "ABORTED"
+            ],
+            "type": "string"
+          },
+          "tasksAdded": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "taskId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "title"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "tasksCompleted": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "taskId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 200,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "taskId",
+                "title"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessionId",
+          "name",
+          "category",
+          "status",
+          "startedAt",
+          "endedAt",
+          "metrics",
+          "goals",
+          "insights",
+          "tasksCompleted",
+          "tasksAdded"
+        ],
+        "type": "object"
+      },
+      "SetCurrentTaskDto": {
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      },
+      "SetSessionTasksDto": {
+        "additionalProperties": false,
+        "properties": {
+          "currentTaskId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds",
+          "currentTaskId"
+        ],
+        "type": "object"
+      },
+      "StartFocusSessionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "calibrationProfileId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "currentTaskId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "intendedActivity": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "monitoringConfig": {
+            "properties": {
+              "alertTypes": {
+                "items": {
+                  "enum": [
+                    "SOUND",
+                    "OVERLAY"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "autoPauseOnViolation": {
+                "type": "boolean"
+              },
+              "components": {
+                "items": {
+                  "enum": [
+                    "FACE",
+                    "GAZE",
+                    "HAND",
+                    "SCREEN",
+                    "MOBILE_PRESENCE"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "handIdleThresholdSeconds": {
+                "maximum": 600,
+                "minimum": 30,
+                "type": "integer"
+              },
+              "handSource": {
+                "enum": [
+                  "WEBCAM",
+                  "PHONE_CAMERA"
+                ],
+                "type": "string"
+              },
+              "screenHeartbeatSeconds": {
+                "exclusiveMinimum": true,
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationGraceSeconds": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "components",
+              "handSource",
+              "violationGraceSeconds",
+              "autoPauseOnViolation",
+              "handIdleThresholdSeconds",
+              "screenHeartbeatSeconds",
+              "alertTypes"
+            ],
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "taskBlockId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "taskIds": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timerConfig": {
+            "properties": {
+              "autoStartBreaks": {
+                "type": "boolean"
+              },
+              "autoStartFocus": {
+                "type": "boolean"
+              },
+              "cyclesBeforeLongBreak": {
+                "maximum": 8,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "focusMinutes": {
+                "maximum": 180,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "longBreakMinutes": {
+                "maximum": 60,
+                "minimum": 5,
+                "type": "integer"
+              },
+              "plannedCycles": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "preset": {
+                "enum": [
+                  "CLASSIC",
+                  "EXTENDED",
+                  null
+                ],
+                "nullable": true,
+                "type": "string"
+              },
+              "shortBreakMinutes": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "preset",
+              "focusMinutes",
+              "shortBreakMinutes",
+              "longBreakMinutes",
+              "cyclesBeforeLongBreak",
+              "plannedCycles",
+              "autoStartBreaks",
+              "autoStartFocus"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "timerConfig",
+          "monitoringConfig"
         ],
         "type": "object"
       },
@@ -1958,6 +4870,243 @@
         },
         "type": "object"
       },
+      "UpsertDistractionEventsDto": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "enum": [
+                    "SOCIAL_MEDIA",
+                    "VIDEO_STREAMING",
+                    "GAMING",
+                    "MESSAGING",
+                    "NEWS",
+                    "SHOPPING",
+                    "ENTERTAINMENT",
+                    "ADULT",
+                    "OTHER",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "endReason": {
+                  "enum": [
+                    "RECOVERED",
+                    "ACKNOWLEDGED",
+                    "SESSION_PAUSED",
+                    "PHASE_ENDED",
+                    "SESSION_ENDED",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "endedAt": {
+                  "format": "date-time",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                  "type": "string"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "VIOLATION",
+                    "INTERCEPT"
+                  ],
+                  "type": "string"
+                },
+                "platform": {
+                  "enum": [
+                    "WEB",
+                    "ANDROID",
+                    null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "FACE_ABSENT",
+                    "HEAD_OUT_OF_RANGE",
+                    "GAZE_OUT_OF_RANGE",
+                    "HAND_IDLE",
+                    "PHONE_IN_HAND",
+                    "SCREEN_IRRELEVANT",
+                    "DISTRACTING_SITE",
+                    "MOBILE_DISCONNECTED",
+                    "BLOCKED_SITE",
+                    "BLOCKED_APP"
+                  ],
+                  "type": "string"
+                },
+                "startedAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                  "type": "string"
+                },
+                "target": {
+                  "maxLength": 255,
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "source",
+                "startedAt"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "type": "object"
+      },
+      "UpsertDistractionEventsResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metrics": {
+            "additionalProperties": false,
+            "properties": {
+              "breakSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "focusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "interceptCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pausedSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "perTask": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "focusSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "productiveSeconds": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "taskId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "taskId",
+                    "focusSeconds",
+                    "productiveSeconds"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "plannedFocusSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productiveSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "productivityPercent": {
+                "maximum": 100,
+                "minimum": 0,
+                "nullable": true,
+                "type": "number"
+              },
+              "recoveryCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "timeToFirstViolationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "nullable": true,
+                "type": "integer"
+              },
+              "totalSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationCount": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "violationSeconds": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "totalSeconds",
+              "plannedFocusSeconds",
+              "focusSeconds",
+              "breakSeconds",
+              "pausedSeconds",
+              "violationSeconds",
+              "productiveSeconds",
+              "productivityPercent",
+              "violationCount",
+              "recoveryCount",
+              "interceptCount",
+              "timeToFirstViolationSeconds",
+              "perTask"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "accepted",
+          "metrics"
+        ],
+        "type": "object"
+      },
       "UserPreferencesDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -2683,6 +5832,1172 @@
         "summary": "Confirm an email verification link",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions": {
+      "get": {
+        "operationId": "focusSessions_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "STUDY",
+                "WORK",
+                "PERSONAL_PROJECT"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "COMPLETED",
+                "ABORTED"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionListDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "List session history",
+        "tags": [
+          "Focus sessions"
+        ]
+      },
+      "post": {
+        "operationId": "focusSessions_start",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_LIMIT, SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "TASK_NOT_FOUND, TASK_BLOCK_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_ALREADY_ACTIVE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED"
+          }
+        },
+        "summary": "Start a focus session",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/active": {
+      "get": {
+        "operationId": "focusSessions_active",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connectionId",
+            "required": false,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveFocusSessionDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get the active session",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}": {
+      "get": {
+        "operationId": "focusSessions_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "connectionId",
+            "required": false,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionDetailDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          }
+        },
+        "summary": "Session detail",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/advance": {
+      "post": {
+        "operationId": "focusSessions_advance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_HOST"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION, SESSION_PHASE_NOT_DUE"
+          }
+        },
+        "summary": "Advance the phase",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/auto-pause": {
+      "post": {
+        "operationId": "focusSessions_autoPause",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoPauseFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_HOST"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Auto-pause on a violation",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/auto-resume": {
+      "post": {
+        "operationId": "focusSessions_autoResume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoResumeFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_HOST"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Auto-resume after recovery",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/claim-host": {
+      "post": {
+        "operationId": "focusSessions_claimHost",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimHostDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Claim the session timer",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/current-task": {
+      "post": {
+        "operationId": "focusSessions_setCurrentTask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCurrentTaskDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND, TASK_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Switch the current session task",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/distractions": {
+      "post": {
+        "operationId": "focusSessions_upsertDistractions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertDistractionEventsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpsertDistractionEventsResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_HOST"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          }
+        },
+        "summary": "Upsert distraction events",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/end": {
+      "post": {
+        "operationId": "focusSessions_end",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "End the session",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/extend": {
+      "post": {
+        "operationId": "focusSessions_extend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtendFocusSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_EXTENSION_LIMIT, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Extend the focus phase",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/pause": {
+      "post": {
+        "operationId": "focusSessions_pause",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Pause the session",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/resume": {
+      "post": {
+        "operationId": "focusSessions_resume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED"
+          }
+        },
+        "summary": "Resume the session",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/skip-break": {
+      "post": {
+        "operationId": "focusSessions_skipBreak",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Skip the break",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/summary": {
+      "get": {
+        "operationId": "focusSessions_summary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionSummaryDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_ENDED"
+          }
+        },
+        "summary": "Session summary",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/tasks": {
+      "put": {
+        "operationId": "focusSessions_setTasks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSessionTasksDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusSessionStateDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_LIMIT, SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND, TASK_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_INVALID_TRANSITION"
+          }
+        },
+        "summary": "Replace the session task selection",
+        "tags": [
+          "Focus sessions"
         ]
       }
     },
