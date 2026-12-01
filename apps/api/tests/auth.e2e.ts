@@ -4,6 +4,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
+import { createDb, users } from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
@@ -388,6 +390,43 @@ describe('M1-01 auth', () => {
       .send({ token: freshToken })
       .expect(200);
     expect(verified.body.user).toMatchObject({ status: 'ACTIVE', emailVerified: true });
+  });
+
+  it('permissions.md §2: a pending-deletion user can sign out but not manage sessions', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const token = await verificationTokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(200);
+    const accessToken = verified.body.accessToken as string;
+
+    // No endpoint starts a deletion yet (M6-05); flip the row like UL-04 will.
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      await connection.db
+        .update(users)
+        .set({ status: 'PENDING_DELETION' })
+        .where(eq(users.email, email));
+    } finally {
+      await connection.close();
+    }
+
+    const denied = await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
+    expect(denied.body.error.code).toBe('ACCOUNT_PENDING_DELETION');
+
+    // Signing out must still work, so the user is never trapped in a session.
+    await http
+      .post('/api/v1/auth/logout-all')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(204);
   });
 
   it('AC-AUTH-03: the verification gate rejects unverified accounts (proxy: POST /focus-sessions lands in M2)', async () => {
