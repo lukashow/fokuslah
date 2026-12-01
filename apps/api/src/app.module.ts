@@ -12,6 +12,8 @@ import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
 import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
+import { AdminModule } from '@/modules/admin/admin.module';
+import { DistractionTargetsModule } from '@/modules/screen-monitoring/distraction-targets.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { AnalyticsModule } from '@/modules/analytics/analytics.module';
     TasksModule,
     FocusSessionsModule,
     AnalyticsModule,
+    AdminModule,
+    DistractionTargetsModule,
   ],
 })
 export class AppModule {}

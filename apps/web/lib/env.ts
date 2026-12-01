@@ -36,3 +36,12 @@ export function isProductionBuild(): boolean {
 export function isDevelopment(): boolean {
   return process.env.NODE_ENV === 'development';
 }
+
+/** Public UI mirror only. The API independently enforces FEATURE_ENFORCEMENT. */
+export function isAndroidEnforcementEnabled(): boolean {
+  const flag = z
+    .enum(['true', 'false', '1', '0'])
+    .optional()
+    .parse(process.env.NEXT_PUBLIC_FEATURE_ENFORCEMENT);
+  return flag === 'true' || flag === '1';
+}

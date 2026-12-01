@@ -40,12 +40,14 @@ export const APP_ROUTES = {
   SETTINGS_HYDRATION: '/settings/hydration',
   SETTINGS_AMBIENCE: '/settings/ambience',
   SETTINGS_PRIVACY: '/settings/privacy',
+  SETTINGS_DISTRACTIONS: '/settings/distractions',
+  ADMIN_PRESETS: '/admin/presets',
+  ADMIN_MEDIA: '/admin/media',
   SETTINGS_SECURITY: '/settings/security',
 
   // P2 (behind FEATURE_ENFORCEMENT)
   SETTINGS_DEVICES: '/settings/devices',
   SETTINGS_BLOCKING: '/settings/blocking',
-  SETTINGS_DISTRACTIONS: '/settings/distractions',
   DEVICES_PAIR: '/devices/pair',
 
   // P3 (behind FEATURE_AI_PLANNING)

@@ -6,6 +6,9 @@ import { WEEKDAYS } from '../enums';
  */
 
 export const SESSION_HEARTBEAT_SECONDS = 15;
+export const DISTRACTION_TARGET_MAX = 200;
+export const DISTRACTION_APP_NAME_MAX = 60;
+export const PRESET_ITEMS_MAX = 500;
 
 /** Inclusive local-period goal target bounds (domain-model §2.3). */
 export const GOAL_TARGET_MINUTE_BOUNDS = {
