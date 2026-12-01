@@ -27,7 +27,7 @@
 
 ## 1. Project Snapshot
 
-Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on _real_ productive time, website blocking (P1), Android app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
+Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on _real_ productive time, website blocking and an Android companion for hand detection and app blocking (P1), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
 
 - Current phase / milestone / WP status: [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md)
 - Delivery order: [`docs/ROADMAP.md`](docs/ROADMAP.md)
@@ -69,7 +69,7 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 | Analytics / dashboard              | `features/analytics.md`, `feature-rules.md` §2 & §6                                                                                                         |
 | Notifications                      | `features/notifications.md`, `business/notifications.md`, ADR 0016                                                                                          |
 | Pairing / devices                  | `features/device-pairing.md`, `feature-rules.md` §9                                                                                                         |
-| Enforcement (web P1, Android P2)   | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
+| Enforcement (web and Android P1)   | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
 | Social (P4)                        | `features/social.md`, `feature-rules.md` §11, ADR 0015                                                                                                      |
 | Android                            | `features/android-app.md`, `architecture/android.md`, ADR 0013                                                                                              |
 | Admin                              | `features/admin.md`                                                                                                                                         |
@@ -87,10 +87,10 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
 | Path                      | Package                                                         | Owns                                                                                                                                    |
 | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                | `@fokuslah/web`                                                 | Next.js 16 app + PWA; session host (timer, MediaPipe monitoring, screen capture); phone camera companion page                           |
+| `apps/web`                | `@fokuslah/web`                                                 | Next.js 16 app + PWA; session host (timer, MediaPipe face/gaze monitoring, screen capture)                                              |
 | `apps/api`                | `@fokuslah/api`                                                 | NestJS API: all business logic, REST, Socket.IO, BullMQ jobs, AI, file storage                                                          |
 | `apps/extension`          | `@fokuslah/extension`                                           | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P1)                                                              |
-| `apps/android`            | Gradle `:app`                                                   | Kotlin/Compose app: P2 companion, P5 full app                                                                                           |
+| `apps/android`            | Gradle `:app`                                                   | Kotlin/Compose app: P1 companion (hand camera, enforcement), P5 full app                                                                |
 | `packages/shared`         | `@fokuslah/shared`                                              | Enum tuples, limits, error codes, routes, feature flags, icon names, **pure domain functions** (`src/domain/`) — no framework imports   |
 | `packages/schemas`        | `@fokuslah/schemas`                                             | Every Zod schema (requests, responses, realtime payloads, JSON columns)                                                                 |
 | `packages/db`             | `@fokuslah/db`                                                  | Drizzle schema, migrations, seeds, `createDb()`                                                                                         |
