@@ -57,6 +57,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **ci:** Commit lint accepts the `guidelines` scope for root contributor documents (M0-08).
 - **docs:** Roadmap renumbered: calendar is milestone M5; Phase 1 ends at M6.
 - **api:** Auth verification, reset and password-changed emails now go through the notification service (catalog, templates, queue) instead of a private mailer (M1-02).
+- **api:** Task management with a 2000-task limit, ordering and reordering, completion timestamps, future-block cancellation, task detail and the session task-panel endpoint (M2-02).
+- **web:** `/tasks` list with quick-add, complete/reopen, filters and accessible reordering in English, Malay and Simplified Chinese (M2-02).
 - **shared:** Session productivity metrics (focus/violation/productive time, per-task attribution), the Pomodoro session state machine, elapsed-goal fraction and editable session defaults, validated by the mandatory V1–V9 vectors (M2-01).
 - **repo:** Automated suites now run against a disposable `redis-test` Docker container (port 6380, database 15) that the API and web harnesses flush automatically — no shared development Redis state (CR-0008).
 
