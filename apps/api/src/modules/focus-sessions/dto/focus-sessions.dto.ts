@@ -15,6 +15,9 @@ import {
   SessionConnectionQuerySchema,
   SessionSummarySchema,
   SetSessionTasksSchema,
+  createActiveFocusSessionSchema,
+  createFocusSessionDetailSchema,
+  createFocusSessionStateSchema,
   createStartFocusSessionSchema,
   UpsertDistractionEventsResultSchema,
   UpsertDistractionEventsSchema,
@@ -26,10 +29,18 @@ import { createZodDto } from 'nestjs-zod';
  * minute for browser tests only. The flag is rejected in production by the
  * environment schema, and OpenAPI generation runs without it.
  */
-const startFocusSessionSchema =
-  process.env.E2E_SHORT_TIMERS === '1'
-    ? createStartFocusSessionSchema(1)
-    : createStartFocusSessionSchema();
+const shortTimers = ['1', 'true'].includes(process.env.E2E_SHORT_TIMERS ?? '');
+const minFocusMinutes = shortTimers ? 1 : 5;
+const startFocusSessionSchema = createStartFocusSessionSchema(minFocusMinutes);
+const focusSessionStateSchema = shortTimers
+  ? createFocusSessionStateSchema(minFocusMinutes)
+  : FocusSessionStateSchema;
+const activeFocusSessionSchema = shortTimers
+  ? createActiveFocusSessionSchema(minFocusMinutes)
+  : ActiveFocusSessionSchema;
+const focusSessionDetailSchema = shortTimers
+  ? createFocusSessionDetailSchema(minFocusMinutes)
+  : FocusSessionDetailSchema;
 
 export class StartFocusSessionDto extends createZodDto(startFocusSessionSchema) {}
 export class AdvanceFocusSessionDto extends createZodDto(AdvanceFocusSessionSchema) {}
@@ -43,10 +54,10 @@ export class AutoResumeFocusSessionDto extends createZodDto(AutoResumeFocusSessi
 export class UpsertDistractionEventsDto extends createZodDto(UpsertDistractionEventsSchema) {}
 export class FocusSessionListQueryDto extends createZodDto(FocusSessionListQuerySchema) {}
 export class SessionConnectionQueryDto extends createZodDto(SessionConnectionQuerySchema) {}
-export class FocusSessionStateDto extends createZodDto(FocusSessionStateSchema) {}
-export class ActiveFocusSessionDto extends createZodDto(ActiveFocusSessionSchema) {}
+export class FocusSessionStateDto extends createZodDto(focusSessionStateSchema) {}
+export class ActiveFocusSessionDto extends createZodDto(activeFocusSessionSchema) {}
 export class FocusSessionListDto extends createZodDto(FocusSessionListSchema) {}
-export class FocusSessionDetailDto extends createZodDto(FocusSessionDetailSchema) {}
+export class FocusSessionDetailDto extends createZodDto(focusSessionDetailSchema) {}
 export class SessionSummaryDto extends createZodDto(SessionSummarySchema) {}
 export class UpsertDistractionEventsResultDto extends createZodDto(
   UpsertDistractionEventsResultSchema,

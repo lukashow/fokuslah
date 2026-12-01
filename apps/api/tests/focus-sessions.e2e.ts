@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
-import { createDb, dailyStats, distractionEvents } from '@fokuslah/db';
+import { createDb, dailyStats, distractionEvents, tasks as tasksTable } from '@fokuslah/db';
 import { and, eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
@@ -188,6 +188,23 @@ describe('M2-03 focus sessions', () => {
 
     const noCurrent = await start(user.token, { taskIds: [tasks[1]!] }, 400);
     expect(noCurrent.body.error.code).toBe('SESSION_TASK_INVALID');
+
+    const draftId = randomUUID();
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      await connection.db.insert(tasksTable).values({
+        id: draftId,
+        userId: user.id,
+        title: 'Planner draft',
+        status: 'DRAFT',
+        source: 'AI',
+        sortOrder: 1000,
+      });
+    } finally {
+      await connection.close();
+    }
+    const draft = await start(user.token, { taskIds: [draftId], currentTaskId: draftId }, 400);
+    expect(draft.body.error.code).toBe('SESSION_TASK_INVALID');
   });
 
   it('AC-SES-02: paused time is excluded and two clients agree on remaining time', async () => {

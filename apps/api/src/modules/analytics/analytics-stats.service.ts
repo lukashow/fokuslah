@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
 import { computeSessionIntervals, splitIntervalByLocalHour } from '@fokuslah/shared';
 import {
   AnalyticsRepository,
@@ -68,6 +69,12 @@ export class AnalyticsStatsService {
     localDate: string,
     now: Date,
   ): Promise<void> {
+    // FR-ANL-02: serialize recomputes for the same user and date. A late flush
+    // can race the end of another session; the transaction lock keeps the
+    // read + delete/insert sequence atomic per (user, local date).
+    await executor.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`${userId}:${localDate}`}))`,
+    );
     const preferences = await this.repository.preferences(userId);
     const timezone = preferences?.timezone ?? 'UTC';
     const sessions = await this.repository.sessionsForDate(executor, userId, localDate);
