@@ -365,6 +365,8 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `INTERCEPT_DEDUPE_SECONDS`                                                                      | 60                                                                                                 |
 | `AI_QUOTA_SCREEN_CHECK` / `AI_QUOTA_LARGE_TASK_ANALYSIS`                                        | 600 / 20                                                                                           |
 | `SESSION_MAX_TASKS`                                                                             | 5                                                                                                  |
+| `SESSION_ABORT_REASON_MAX`                                                                      | 280 (optional abort reason text)                                                                   |
+| `TASK_CLIENT_STATUSES`                                                                          | TODO, IN_PROGRESS, DONE (DRAFT is planner-only)                                                    |
 | `ANALYTICS_MAX_RANGE_DAYS`                                                                      | 366 (FR-ANL-04 maximum trend range)                                                                |
 | `ANALYTICS_INSIGHTS_MAX`                                                                        | 5                                                                                                  |
 | `ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS` / `ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS`        | 3 / 30 (FR-ANL-08 guard)                                                                           |

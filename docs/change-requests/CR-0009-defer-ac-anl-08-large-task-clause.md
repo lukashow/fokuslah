@@ -58,8 +58,8 @@
 
 ## 5. Application Log
 
-| Commit | Summary                 |
-| ------ | ----------------------- |
-| —      | Not applied (PROPOSED). |
+| Commit | Summary                                         |
+| ------ | ----------------------------------------------- |
+| —      | Not applied (PROPOSED; awaiting user approval). |
 
-`pnpm docs:check`: pending
+`pnpm docs:check`: passed (155 files, 0 errors)
