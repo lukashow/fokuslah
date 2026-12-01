@@ -160,9 +160,8 @@ Before configuring monitoring, the user chooses what the session is for:
 Before every monitored session:
 
 - Check whether the user's current calibration profile is available.
-- Determine whether the device or monitoring environment has changed.
-- Skip calibration if the existing profile is still valid.
-- Otherwise, initiate a calibration benchmark.
+- For face and eye monitoring, determine whether the camera has changed since the profile was recorded; if it has, initiate a calibration benchmark.
+- For hand monitoring, use the existing profile directly; the first seconds of monitored work check that the camera can see the hands.
 
 ### 3.2 Calibration Benchmark
 
@@ -213,13 +212,17 @@ Only perform calibration for selected monitoring components.
 
 **Objective:** Identify common working and non-working hand states.
 
-Ask the user to demonstrate:
+Ask the user to:
 
-- Hands remaining stationary.
-- Holding a mobile phone.
-- Normal working activity, such as typing or writing.
+- Hold their hands completely still.
+- Then work normally, such as typing or writing.
 
-Record the relevant hand activity patterns.
+Record the still and working motion levels. Holding a phone needs no calibration step; it is detected directly.
+
+When the phone camera watches the hands instead of the webcam:
+
+- Offer the saved phone calibration profiles (the default is preselected), recalibration of one of them, or calibration on the phone now.
+- A new phone calibration can be used for this session without saving; afterwards, offer to save it under a name for reuse.
 
 #### D. Mobile Device Calibration
 
