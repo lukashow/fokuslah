@@ -9,12 +9,14 @@ import { useAuthStore } from '@/providers/auth-provider';
 export function CatalogSettingsLinks() {
   const current = usePathname();
   const t = useTranslations('catalog');
+  const settings = useTranslations('screen.settings');
   const me = useMeQuery();
   const owner = useAuthStore((s) => s.session?.userId);
   return (
     <nav aria-label={t('links')} className="mb-4 flex flex-wrap gap-2">
       {[
         [APP_ROUTES.SETTINGS_DISTRACTIONS, t('targets.title')],
+        [APP_ROUTES.SETTINGS_MONITORING, settings('title')],
         ...(me.data?.id === owner && me.data?.role === 'ADMIN'
           ? [
               [APP_ROUTES.ADMIN_PRESETS, t('presets.title')],
