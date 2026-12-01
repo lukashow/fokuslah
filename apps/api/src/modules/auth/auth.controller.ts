@@ -1,13 +1,20 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AUTH_REFRESH_TOKEN_TTL_DAYS, type AuthClientType } from '@fokuslah/shared';
+import { API_ENV, type ApiEnv } from '../../config/env';
 import { ZodResponse } from 'nestjs-zod';
 import { Public } from '../../common/auth/public.decorator';
 import { AllowUnverified, CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { AppException } from '../../common/errors/app.exception';
 import { AuthService } from './auth.service';
+import {
+  ForgotPasswordRateLimit,
+  LoginRateLimit,
+  RefreshRateLimit,
+  RegisterRateLimit,
+} from './auth-rate-limit.decorator';
 import {
   AuthResultDto,
   AuthSessionListDto,
@@ -25,10 +32,14 @@ const dayMs = 24 * 60 * 60 * 1000;
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    @Inject(API_ENV) private readonly env: ApiEnv,
+  ) {}
 
   @Post('register')
   @Public()
+  @RegisterRateLimit()
   @ApiOperation({ summary: 'Create an account', operationId: 'auth_register' })
   @ZodResponse({ status: 201, type: AuthResultDto })
   @ApiErrors('AUTH_EMAIL_TAKEN', 'AUTH_TERMS_OUTDATED', 'VALIDATION_FAILED')
@@ -52,6 +63,7 @@ export class AuthController {
 
   @Post('login')
   @Public()
+  @LoginRateLimit()
   @ApiOperation({ summary: 'Sign in', operationId: 'auth_login' })
   @ZodResponse({ status: 200, type: AuthResultDto })
   @ApiErrors('AUTH_INVALID_CREDENTIALS')
@@ -69,6 +81,7 @@ export class AuthController {
 
   @Post('refresh')
   @Public()
+  @RefreshRateLimit()
   @ApiOperation({ summary: 'Rotate tokens', operationId: 'auth_refresh' })
   @ZodResponse({ status: 200, type: AuthResultDto })
   @ApiErrors('AUTH_REFRESH_INVALID', 'AUTH_REFRESH_REUSED')
@@ -123,6 +136,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @Public()
+  @ForgotPasswordRateLimit()
   @HttpCode(202)
   @ApiOperation({ summary: 'Request a password reset', operationId: 'auth_forgotPassword' })
   @ApiErrors('RATE_LIMITED')
@@ -181,7 +195,7 @@ export class AuthController {
     if (isWeb) {
       response.cookie(REFRESH_COOKIE, result.refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: this.env.COOKIE_SECURE,
         sameSite: 'lax',
         path: '/api/v1/auth',
         maxAge: AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs,
