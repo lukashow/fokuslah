@@ -1,4 +1,4 @@
-# ADR 0025: Self-hosted OCR and rendering for planner documents
+# ADR 0026: Self-hosted OCR and rendering for planner documents
 
 **Status: PROPOSED — runtime, language data and resource envelope pending.** [CR-0011](../change-requests/CR-0011-calendar-import-ocr-milestones.md) authorizes the server-only extraction boundary. [ADR 0011](./0011-ai-provider-abstraction.md) and [ADR 0014](./0014-local-encrypted-file-storage.md) remain in force.
 

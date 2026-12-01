@@ -1,4 +1,4 @@
-# ADR 0024: Server-side iCalendar parser for timetable files
+# ADR 0025: Server-side iCalendar parser for timetable files
 
 **Status: PROPOSED — dependency decision pending.** [CR-0011](../change-requests/CR-0011-calendar-import-ocr-milestones.md) approves file import in P3, not a parser dependency, subscription service or external data connection.
 

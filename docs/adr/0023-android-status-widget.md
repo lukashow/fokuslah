@@ -1,4 +1,4 @@
-# ADR 0022: Rendering the optional Android status widget
+# ADR 0023: Rendering the optional Android status widget
 
 **Status: PROPOSED — separate approval required.** [CR-0010](../change-requests/CR-0010-android-companion.md) approves an optional P2 surface, not a library or version. [ADR 0013](./0013-android-stack.md) remains in force.
 

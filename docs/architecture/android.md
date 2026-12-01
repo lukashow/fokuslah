@@ -8,7 +8,7 @@ Kotlin 2.x, Jetpack Compose (Material 3), MVVM with `ViewModel` + `StateFlow`, H
 
 Icons: Tabler icons as generated VectorDrawables `res/drawable/ic_tabler_<name>.xml` produced by `pnpm generate:icons` from the shared registry (`packages/ui/src/icons/registry.ts`) and the local `@iconify-json/tabler` set ([ADR 0019](../adr/0019-offline-icons-and-assets.md)). Do not hand-edit them and do not add Compose icon libraries or `material-icons-extended`.
 
-P2 local usage charts, if cleared under PRV-05, use existing Compose primitives; Vico remains P5. The optional widget renderer is undecided ([ADR 0022, proposed](../adr/0022-android-status-widget.md)); the pickup runtime/relay is also undecided ([ADR 0023, proposed](../adr/0023-android-pickup-runtime.md)). Neither proposal adds an approved dependency.
+P2 local usage charts, if cleared under PRV-05, use existing Compose primitives; Vico remains P5. The optional widget renderer is undecided ([ADR 0023, proposed](../adr/0023-android-status-widget.md)); the pickup runtime/relay is also undecided ([ADR 0024, proposed](../adr/0024-android-pickup-runtime.md)). Neither proposal adds an approved dependency.
 
 ## 2. Gradle Layout
 

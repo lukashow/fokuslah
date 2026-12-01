@@ -1,4 +1,4 @@
-# ADR 0023: Android pickup sensing and delivery to the desktop host
+# ADR 0024: Android pickup sensing and delivery to the desktop host
 
 **Status: PROPOSED — separate approval and privacy clearance required.** [CR-0010](../change-requests/CR-0010-android-companion.md) specifies a P2 distraction source; it does not authorize new collection under PRV-05 or a background-service type. This does not supersede [ADR 0010](./0010-on-device-attention-monitoring.md) or [ADR 0013](./0013-android-stack.md).
 

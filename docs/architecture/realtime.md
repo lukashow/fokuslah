@@ -84,7 +84,7 @@ P3 reuses the existing owner-room invalidations. Import preview, cancellation, s
 
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
 
-P2 candidate (not registered): `android:pickup`, paired Android → API → bound desktop host only. Do not add a public schema, capability or handler until the PRV-05 pickup review and [ADR 0023](../adr/0023-android-pickup-runtime.md) settle the contract. The P1 camera/browser channels are unchanged.
+P2 candidate (not registered): `android:pickup`, paired Android → API → bound desktop host only. Do not add a public schema, capability or handler until the PRV-05 pickup review and [ADR 0024](../adr/0024-android-pickup-runtime.md) settle the contract. The P1 camera/browser channels are unchanged.
 
 ## 6. Kotlin Models for Realtime Payloads
 

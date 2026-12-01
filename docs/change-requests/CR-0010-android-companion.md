@@ -112,7 +112,7 @@ Proposed IDs below are reservations, not new active requirements. Existing IDs s
 
 Proposal check: `pnpm docs:check` — 153 files, 492 defined IDs, 869 references, 0 errors and 0 documentation warnings. Android device, privacy and redelivery tests are proposed M8 gates, not completed checks.
 
-Applied on 2026-12-01. The rules, feature specifications, architecture, verification gates and six-WP roadmap are now authoritative. No IDs were retired. The reservations in §4 use FR-ATT-12 as corrected above. ADRs 0022 and 0023 are **proposed**, not accepted. The two PRV-05 reviews, supported-device maximum redelivery lag and physical-device evidence remain outstanding; no M8 package was started.
+Applied on 2026-12-01. The rules, feature specifications, architecture, verification gates and six-WP roadmap are now authoritative. No IDs were retired. The reservations in §4 use FR-ATT-12 as corrected above. ADRs 0023 and 0024 are **proposed**, not accepted. The two PRV-05 reviews, supported-device maximum redelivery lag and physical-device evidence remain outstanding; no M8 package was started.
 
 | Commit    | Documentation change                                       |
 | --------- | ---------------------------------------------------------- |

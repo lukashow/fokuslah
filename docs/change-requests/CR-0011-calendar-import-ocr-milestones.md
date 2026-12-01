@@ -121,7 +121,7 @@ The inspected project state lists M0 complete, current phase P1/M1, and M5, M9 a
 
 Proposal documentation check: 156 files, 516 defined IDs, 944 references; 0 errors and 0 documentation warnings. The acceptance tests above are future release gates, not tests run against an implementation.
 
-**Applied 2026-12-01.** Explicit requester approval covered documentation and the joint v3.0 roadmap. M9-04 owns timetable import; M9-01…03 and M10-01…03 deliver the OCR and milestone work. M10-04 gates all three together. All eight M9/M10 WPs remain not started. [ADR 0024](../adr/0024-timetable-import-parser.md) and [ADR 0025](../adr/0025-server-document-ocr.md) remain **PROPOSED**. No dependency, runtime, flag, migration or release changed.
+**Applied 2026-12-01.** Explicit requester approval covered documentation and the joint v3.0 roadmap. M9-04 owns timetable import; M9-01…03 and M10-01…03 deliver the OCR and milestone work. M10-04 gates all three together. All eight M9/M10 WPs remain not started. [ADR 0025](../adr/0025-timetable-import-parser.md) and [ADR 0026](../adr/0026-server-document-ocr.md) remain **PROPOSED**. No dependency, runtime, flag, migration or release changed.
 
 New rule IDs: BR-CAL-10/11 and BR-PLN-15…17. New feature and acceptance IDs: FR-CAL-10/11, FR-PLN-13…15, AC-CAL-12…15 and AC-PLN-14…18. No IDs retired or renumbered.
 
