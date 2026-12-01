@@ -1,8 +1,8 @@
 # Feature: Productivity Enforcement (Website, App & Notification Blocking)
 
-| Phase                   | Domain keys              | Depends on                                                                      | Rules                                                                                                                                 |
-| ----------------------- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| P1 browser / P2 Android | `enforcement`, `presets` | focus-sessions, users (goals), devices, screen-monitoring (distraction targets) | BR-ENF-*, BR-MON-12, [architecture/extension.md](../architecture/extension.md), [architecture/android.md](../architecture/android.md) |
+| Phase                                               | Domain keys              | Depends on                                                                      | Rules                                                                                                                                 |
+| --------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| P1 browser; P1 Android behind `FEATURE_ENFORCEMENT` | `enforcement`, `presets` | focus-sessions, users (goals), devices, screen-monitoring (distraction targets) | BR-ENF-*, BR-MON-12, [architecture/extension.md](../architecture/extension.md), [architecture/android.md](../architecture/android.md) |
 
 ## 1. Purpose
 
@@ -13,7 +13,7 @@ Actively reduce distractions by blocking distracting websites (Chrome/Firefox ex
 **In:** enforcement settings, web strategy (blocklist/allowlist), web allowlist with presets, per-target flags on distraction targets, Android app rules with presets and system-critical protection, server-computed enforcement state, extension blocking via `declarativeNetRequest`, blocked page, Android AccessibilityService blocking + block screen, NotificationListenerService suppression, temporary and emergency unlock, acknowledgments and lockdown warnings, intercept recording.
 **Out:** desktop app blocking, iOS, VPN/DNS-level blocking, blocking in incognito/private windows unless the user allows the extension there (documented in UI).
 
-**Platform boundary for §§3–10:** P1 ships browser/shared rules, registry, DNR, browser state delivery and acknowledgments, overrides/intercepts and web settings. The Android fields in shared state do not expose Android APIs, pairing, FCM, blocking, mobile presence or warnings before P2. Authorize shared routes per platform. An absent extension is not a phone lockdown failure; readiness to start SCREEN is not an acknowledgment that rules were applied. Offline rules expire normally during a technical pause.
+**Platform boundary for §§3–10:** Browser/shared rules, registry, DNR, browser state delivery and acknowledgments, overrides/intercepts and web settings ship under `FEATURE_BROWSER_ENFORCEMENT`. Android blocking, notification suppression, Android state delivery and acknowledgments, mobile presence, lockdown codes and warnings ship in P1 under the separate `FEATURE_ENFORCEMENT` (CR-0010); while it is off, the Android fields in shared state expose nothing. Android registration and FCM are core P1 (device-pairing). Authorize shared routes per platform. An absent extension is not a phone lockdown failure; readiness to start SCREEN is not an acknowledgment that rules were applied. Offline rules expire normally during a technical pause.
 
 ## 3. User Flows
 
@@ -45,7 +45,7 @@ Actively reduce distractions by blocking distracting websites (Chrome/Firefox ex
 
 ## 5. Data
 
-`EnforcementSettings`, `WebAllowlistEntry`, `AndroidAppRule`, `EnforcementOverride`, `DistractionTarget` (flags), `Preset`, `Device`, `DistractionEvent(INTERCEPT)` — [domain-model.md §7](../business/domain-model.md#7-devices--enforcement-browser-p1-android-p2).
+`EnforcementSettings`, `WebAllowlistEntry`, `AndroidAppRule`, `EnforcementOverride`, `DistractionTarget` (flags), `Preset`, `Device`, `DistractionEvent(INTERCEPT)` — [domain-model.md §7](../business/domain-model.md#7-devices--enforcement-browser-and-android-p1).
 
 ## 6. API
 
