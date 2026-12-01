@@ -1,18 +1,15 @@
 import {
-  SessionEventPayloadSchemas,
   type DistractionEventSchema,
   type FocusSessionListItemSchema,
   type FocusSessionStateSchema,
 } from '@fokuslah/schemas';
-import {
-  computeSessionMetrics,
-  type FocusSessionEventType,
-  type SessionMetrics,
-  type SessionState,
-  type SessionTimelineEvent,
-  type TimerConfig,
-} from '@fokuslah/shared';
+import { computeSessionMetrics, type SessionMetrics, type SessionState } from '@fokuslah/shared';
 import type { z } from 'zod';
+import {
+  plannedPhaseSeconds,
+  toSessionDistractions,
+  toTimeline,
+} from '../../common/session-timeline';
 import type {
   DistractionRow,
   FocusSessionEventRow,
@@ -20,24 +17,11 @@ import type {
   FocusSessionTaskRow,
 } from './focus-sessions.repository';
 
+export { plannedPhaseSeconds, toSessionDistractions, toTimeline };
+
 type FocusSessionStateInput = z.input<typeof FocusSessionStateSchema>;
 type FocusSessionListInput = z.input<typeof FocusSessionListItemSchema>;
 type DistractionEventInput = z.input<typeof DistractionEventSchema>;
-
-type PhaseSecondsKey = 'focusMinutes' | 'shortBreakMinutes' | 'longBreakMinutes';
-
-const PHASE_SECONDS: Record<'FOCUS' | 'SHORT_BREAK' | 'LONG_BREAK', PhaseSecondsKey> = {
-  FOCUS: 'focusMinutes',
-  SHORT_BREAK: 'shortBreakMinutes',
-  LONG_BREAK: 'longBreakMinutes',
-};
-
-export function plannedPhaseSeconds(
-  config: TimerConfig,
-  phase: keyof typeof PHASE_SECONDS,
-): number {
-  return config[PHASE_SECONDS[phase]] * 60;
-}
 
 /** The persisted state columns as the pure state machine expects them. */
 export function toSessionState(row: FocusSessionRow, taskIds: string[]): SessionState {
@@ -66,73 +50,6 @@ export function activeTaskIds(tasks: FocusSessionTaskRow[]): string[] {
     .filter((task) => task.removedAt === null && task.taskId !== null)
     .map((task) => task.taskId)
     .filter((id): id is string => id !== null);
-}
-
-function parsePayload<T extends FocusSessionEventType>(
-  type: T,
-  payload: unknown,
-): z.infer<(typeof SessionEventPayloadSchemas)[T]> {
-  return SessionEventPayloadSchemas[type].parse(payload) as z.infer<
-    (typeof SessionEventPayloadSchemas)[T]
-  >;
-}
-
-/**
- * BR-PRD-10: the event log is the metric source of truth. `STARTED` carries no
- * planned length, so the snapshot timer supplies it; task changes carry the
- * current task (BR-PRD-11).
- */
-export function toTimeline(
-  events: FocusSessionEventRow[],
-  config: TimerConfig,
-  startedAt: Date,
-): SessionTimelineEvent[] {
-  return events.map((event) => {
-    const at = Math.max(0, Math.floor((event.occurredAt.getTime() - startedAt.getTime()) / 1000));
-    switch (event.type) {
-      case 'STARTED': {
-        const payload = parsePayload('STARTED', event.payload);
-        return {
-          type: event.type,
-          at,
-          taskId: payload.currentTaskId,
-        };
-      }
-      case 'PHASE_STARTED': {
-        const payload = parsePayload('PHASE_STARTED', event.payload);
-        return {
-          type: event.type,
-          at,
-          phase: payload.phase,
-          plannedSeconds: plannedPhaseSeconds(config, payload.phase),
-        };
-      }
-      case 'TASKS_CHANGED': {
-        const payload = parsePayload('TASKS_CHANGED', event.payload);
-        return { type: event.type, at, taskId: payload.currentTaskId };
-      }
-      case 'CURRENT_TASK_CHANGED': {
-        const payload = parsePayload('CURRENT_TASK_CHANGED', event.payload);
-        return { type: event.type, at, taskId: payload.currentTaskId };
-      }
-      default:
-        return { type: event.type, at };
-    }
-  });
-}
-
-export function toSessionDistractions(distractions: DistractionRow[], startedAt: Date) {
-  const start = startedAt.getTime();
-  return distractions.map((event) => ({
-    kind: event.kind,
-    source: event.source,
-    startedAt: Math.max(0, Math.floor((event.startedAt.getTime() - start) / 1000)),
-    endedAt:
-      event.endedAt === null
-        ? null
-        : Math.max(0, Math.floor((event.endedAt.getTime() - start) / 1000)),
-    endReason: event.endReason,
-  }));
 }
 
 export function buildMetrics(

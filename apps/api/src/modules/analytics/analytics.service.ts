@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   computeAnalyticsInsights,
+  computeSessionMetrics,
   getElapsedPeriodFraction,
   getPeriodBounds,
   hourHighlights,
@@ -27,7 +28,7 @@ import type {
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { localDateIn } from '../users/users.rules';
-import { buildMetrics } from '../focus-sessions/focus-sessions.mapper';
+import { toSessionDistractions, toTimeline } from '../../common/session-timeline';
 import { AnalyticsRepository, type DailyStatRow, type TaskStatRow } from './analytics.repository';
 import {
   addDays,
@@ -110,7 +111,11 @@ export class AnalyticsService {
         this.repository.eventsOf(active.id),
         this.repository.distractionsOf(active.id),
       ]);
-      const metrics = buildMetrics(active, events, distractions, now);
+      const metrics = computeSessionMetrics(
+        toTimeline(events, active.timerConfig, active.startedAt),
+        toSessionDistractions(distractions, active.startedAt),
+        Math.max(0, Math.floor((now.getTime() - active.startedAt.getTime()) / 1000)),
+      );
       live = {
         sessionId: active.id,
         productiveSeconds: metrics.productiveSeconds,

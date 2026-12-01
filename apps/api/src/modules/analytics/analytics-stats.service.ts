@@ -7,7 +7,7 @@ import {
   type DailyTotals,
   type HourlyValue,
 } from './analytics.repository';
-import { toSessionDistractions, toTimeline } from '../focus-sessions/focus-sessions.mapper';
+import { toSessionDistractions, toTimeline } from '../../common/session-timeline';
 
 interface HourAccumulator extends HourlyValue {
   monitoredViolationSeconds: number;
