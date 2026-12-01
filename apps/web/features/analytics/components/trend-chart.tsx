@@ -37,11 +37,11 @@ export function TrendChart({ trend }: { trend: AnalyticsTrend }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold text-slate-900">{t('title')}</h2>
+      <h2 className="text-lg font-semibold text-ink dark:text-white">{t('title')}</h2>
       <div className="h-72 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#efeff4" />
             <XAxis dataKey="label" tick={{ fontSize: 12 }} />
             <YAxis yAxisId="minutes" tick={{ fontSize: 12 }} width={40} />
             <YAxis
@@ -57,14 +57,14 @@ export function TrendChart({ trend }: { trend: AnalyticsTrend }) {
               yAxisId="minutes"
               dataKey="focus"
               name={t('focus')}
-              fill="#cbd5e1"
+              fill="#d3d5fd"
               radius={[3, 3, 0, 0]}
             />
             <Bar
               yAxisId="minutes"
               dataKey="productive"
               name={t('productive')}
-              fill="#0f766e"
+              fill="#141414"
               radius={[3, 3, 0, 0]}
             />
             <Line
@@ -72,7 +72,7 @@ export function TrendChart({ trend }: { trend: AnalyticsTrend }) {
               type="monotone"
               dataKey="goal"
               name={t('goal')}
-              stroke="#f59e0b"
+              stroke="#c6e4f8"
               strokeDasharray="4 4"
               dot={false}
             />
@@ -81,7 +81,7 @@ export function TrendChart({ trend }: { trend: AnalyticsTrend }) {
               type="monotone"
               dataKey="productivity"
               name={t('productivity')}
-              stroke="#334155"
+              stroke="#8b5cf6"
               dot={false}
             />
           </ComposedChart>

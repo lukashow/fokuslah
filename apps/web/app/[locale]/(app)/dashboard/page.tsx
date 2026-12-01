@@ -8,9 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function DashboardPage() {
-  return (
-    <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8">
-      <DashboardView />
-    </div>
-  );
+  return <DashboardView />;
 }

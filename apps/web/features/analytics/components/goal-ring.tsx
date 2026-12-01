@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { AnalyticsOverview } from '@fokuslah/schemas';
+import { Badge } from '@/components/design';
 import { Duration, formatPercent } from './format';
 
 interface GoalRingProps {
@@ -20,15 +21,15 @@ export function GoalRing({ label, overview }: GoalRingProps) {
   const offset = circumference * (1 - Math.min(100, Math.max(0, percent)) / 100);
 
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-slate-200 p-4">
-      <svg viewBox="0 0 100 100" className="size-24 shrink-0" aria-hidden="true">
+    <div className="flex items-center gap-3 rounded-tile border border-black/5 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5">
+      <svg viewBox="0 0 100 100" className="size-20 shrink-0" aria-hidden="true">
         <circle
           cx="50"
           cy="50"
           r={radius}
           fill="none"
           strokeWidth="10"
-          className="stroke-slate-100"
+          className="stroke-black/5 dark:stroke-white/10"
         />
         <circle
           cx="50"
@@ -40,17 +41,19 @@ export function GoalRing({ label, overview }: GoalRingProps) {
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           transform="rotate(-90 50 50)"
-          className={overview.onTrack === false ? 'stroke-amber-500' : 'stroke-emerald-600'}
+          className={
+            overview.onTrack === false ? 'stroke-[#e0a800]' : 'stroke-ink dark:stroke-white'
+          }
         />
       </svg>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-sm font-medium text-slate-900">{label}</p>
-        <p className="text-2xl font-semibold tabular-nums text-slate-900">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-xs font-medium text-ink dark:text-white">{label}</p>
+        <p className="text-xl font-semibold tabular-nums text-ink dark:text-white">
           {overview.targetMinutes === null
             ? t('noGoal')
             : formatPercent(overview.completionPercentCapped, t('notAvailable'))}
         </p>
-        <p className="text-xs text-slate-600">
+        <p className="text-[11px] text-muted-foreground">
           {overview.targetMinutes === null
             ? t('noGoalHint')
             : t('progress', {
@@ -59,17 +62,11 @@ export function GoalRing({ label, overview }: GoalRingProps) {
               })}
         </p>
         {overview.onTrack === null ? null : (
-          <span
-            className={
-              overview.onTrack
-                ? 'w-fit rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700'
-                : 'w-fit rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700'
-            }
-          >
+          <Badge variant={overview.onTrack ? 'sage' : 'peach'} className="mt-1 w-fit">
             {overview.onTrack ? t('onTrack') : t('behind')}
-          </span>
+          </Badge>
         )}
-        <p className="text-xs text-slate-500">
+        <p className="text-[11px] text-muted-foreground">
           {t('focusLabel')} <Duration seconds={overview.focusSeconds} />
         </p>
       </div>

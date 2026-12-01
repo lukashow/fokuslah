@@ -8,16 +8,16 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
   const t = useTranslations('analytics.hours');
   // FR-ANL-05: the heatmap reflects monitored productivity, not raw focus time.
   const level = (percent: number | null) => {
-    if (percent === null) return 'bg-slate-100';
-    if (percent < 50) return 'bg-amber-200';
-    if (percent < 75) return 'bg-emerald-200';
-    if (percent < 90) return 'bg-emerald-400';
-    return 'bg-emerald-600';
+    if (percent === null) return 'bg-black/5 text-muted-foreground dark:bg-white/10';
+    if (percent < 50) return 'bg-peach text-ink';
+    if (percent < 75) return 'bg-sky text-ink';
+    if (percent < 90) return 'bg-sage text-ink';
+    return 'bg-ink text-white';
   };
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold text-slate-900">{t('title')}</h2>
+      <h2 className="text-lg font-semibold text-ink dark:text-white">{t('title')}</h2>
       <div className="grid grid-cols-12 gap-1" aria-hidden="true">
         {hours.buckets.map((bucket) => (
           <div
@@ -38,7 +38,7 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-4 text-xs text-slate-600">
+      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span>
           {t('best')}{' '}
           {hours.bestHour === null ? t('none') : String(hours.bestHour).padStart(2, '0')}
