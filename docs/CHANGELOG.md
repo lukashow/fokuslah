@@ -16,6 +16,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Full authentication: register, login, email verification, resend, rotating refresh with reuse detection and family revocation, forgot/reset password, logout, logout-all, session listing/revocation — with account-status gates, per-route rate limits and transactional emails (M1-01).
+- **web:** Sign-in, registration, email verification (one-shot link), pending-verification with resend cooldown, forgot-password and reset-password pages in English, Malay and Simplified Chinese, plus a silent cookie-based session refresh and an onboarding placeholder (M1-01).
+- **sdk:** Regenerated OpenAPI contract and TypeScript SDK with the eleven `/auth` operations (M1-01).
+
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
 - **sdk:** Added repeatable OpenAPI and TypeScript generation, a typed client with single-flight refresh, build-time Kotlin SDK generation, and offline Android Tabler assets with a drift check (M0-06).

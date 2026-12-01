@@ -427,9 +427,7 @@ export class AuthService {
     };
   }
 
-  private async readGraceCache(
-    key: string,
-  ): Promise<{
+  private async readGraceCache(key: string): Promise<{
     userId: string;
     tokens: IssuedTokens;
     refreshToken: string;
