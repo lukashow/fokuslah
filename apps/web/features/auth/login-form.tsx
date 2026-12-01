@@ -36,6 +36,11 @@ export function LoginForm() {
               router.push(APP_ROUTES.VERIFY_EMAIL_PENDING);
               return;
             }
+            // users.md: ACTIVE users who have not finished setup resume onboarding.
+            if (!result.user.onboarding.completed && target === APP_ROUTES.DASHBOARD) {
+              router.push(APP_ROUTES.ONBOARDING);
+              return;
+            }
             router.push(target);
           } catch {
             // The banner below renders AUTH_INVALID_CREDENTIALS.

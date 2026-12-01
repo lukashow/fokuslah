@@ -9,6 +9,7 @@ export interface AuthMutationResult {
   user: {
     id: string;
     status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'PENDING_DELETION';
+    onboarding: { completed: boolean };
   };
 }
 
