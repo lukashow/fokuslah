@@ -1,9 +1,9 @@
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
+import type { AuthClientType } from '@fokuslah/shared';
 import { PUBLIC_ROUTE } from './public.decorator';
 import { CLIENT_TYPES, type CurrentUser } from './current-user.decorator';
-import { parseClientType } from './client-type';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { AppException } from '../errors/app.exception';
 
@@ -25,19 +25,20 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const allowed = this.reflector.getAllAndOverride<readonly string[] | undefined>(CLIENT_TYPES, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    const clientTypeHeader = request.headers['x-client-type'];
-    const clientType = parseClientType(clientTypeHeader);
-    if (allowed && !allowed.includes(clientType)) {
-      throw new AppException('FORBIDDEN');
-    }
     const authorization = request.headers.authorization;
     if (!authorization?.startsWith('Bearer ')) throw new AppException('UNAUTHENTICATED');
     const user = this.tokens.verifyAccessToken(authorization.slice('Bearer '.length));
     if (!user) throw new AppException('UNAUTHENTICATED');
+
+    // Client restrictions come from the signed claim, never the request header,
+    // so a token holder cannot claim another client type (permissions.md §4).
+    const allowed = this.reflector.getAllAndOverride<readonly AuthClientType[] | undefined>(
+      CLIENT_TYPES,
+      [context.getHandler(), context.getClass()],
+    );
+    if (allowed && !allowed.includes(user.clientType)) {
+      throw new AppException('FORBIDDEN');
+    }
     request.user = user;
     return true;
   }
