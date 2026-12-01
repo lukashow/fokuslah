@@ -1,7 +1,7 @@
-import { ANALYTICS_INSIGHT_CODES } from '@fokuslah/shared';
+import { ANALYTICS_INSIGHT_CODES, ANALYTICS_INSIGHT_SEVERITIES } from '@fokuslah/shared';
 import { z } from 'zod';
 
-export const AnalyticsInsightSeveritySchema = z.enum(['INFO', 'SUGGESTION']);
+export const AnalyticsInsightSeveritySchema = z.enum(ANALYTICS_INSIGHT_SEVERITIES);
 
 /** FR-ANL-08: deterministic rules-based insight rendered from i18n keys. */
 export const AnalyticsInsightSchema = z.object({

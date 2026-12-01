@@ -73,6 +73,8 @@ export type TaskListQuery = z.infer<typeof TaskListQuerySchema>;
 
 export const TaskListSchema = paginated(TaskSchema);
 
+export type TaskList = z.infer<typeof TaskListSchema>;
+
 export const ReorderTasksSchema = z.strictObject({
   ids: z.array(z.uuid()).min(1).max(2000),
 });

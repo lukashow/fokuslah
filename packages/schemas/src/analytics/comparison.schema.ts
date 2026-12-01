@@ -15,7 +15,8 @@ export const AnalyticsComparisonSchema = z.object({
   current: ComparisonPeriodSchema,
   previous: ComparisonPeriodSchema,
   productiveSecondsDelta: z.int(),
-  productivityPointsDelta: z.number(),
+  /** Null when either period has no monitored focus time to compare. */
+  productivityPointsDelta: z.number().nullable(),
 });
 
 export type AnalyticsComparison = z.infer<typeof AnalyticsComparisonSchema>;

@@ -13,7 +13,7 @@ import {
 } from '@fokuslah/shared';
 import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
-import { TimerConfigSchema } from '../common/timer-config.schema';
+import { StoredTimerConfigSchema } from '../common/timer-config.schema';
 import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
 import { MonitoringDefaultsSchema } from '../users/preferences.schema';
 import { SessionMetricsSnapshotSchema } from './storage.schema';
@@ -49,7 +49,7 @@ export const FocusSessionStateSchema = z.object({
   phasePlannedSeconds: z.int().nonnegative(),
   phaseElapsedSeconds: z.int().nonnegative(),
   runStateChangedAt: isoDateTime(),
-  timerConfig: TimerConfigSchema,
+  timerConfig: StoredTimerConfigSchema,
   monitoringConfig: MonitoringDefaultsSchema,
   isMonitored: z.boolean(),
   calibrationProfileId: z.uuid().nullable(),
