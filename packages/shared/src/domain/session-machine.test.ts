@@ -107,6 +107,7 @@ describe('transitionSession', () => {
           timerConfig: single,
           currentPhase: 'FOCUS',
           phaseElapsedSeconds: elapsed,
+          phasePlannedSeconds: 1500,
           runState: 'PAUSED',
         }),
         0,
@@ -125,6 +126,36 @@ describe('transitionSession', () => {
     });
     expect(transitionSession(completed, { type: 'end' }, 0).state.status).toBe('COMPLETED');
     expect(transitionSession(aborted, { type: 'end' }, 0).state.status).toBe('ABORTED');
+  });
+
+  it('counts a completed focus phase while sitting in its break', () => {
+    const ratio = completionRatio(
+      initial({
+        timerConfig: { ...config, plannedCycles: 2 },
+        currentPhase: 'SHORT_BREAK',
+        currentCycle: 1,
+        phasePlannedSeconds: 300,
+        runState: 'PAUSED',
+      }),
+      0,
+    );
+    expect(ratio).toBeCloseTo(0.5);
+  });
+
+  it('includes focus extensions in the planned time', () => {
+    // 25 min focus extended by 30 min: 1500 s of 3300 s planned is 45 %, not 100 %.
+    const ratio = completionRatio(
+      initial({
+        timerConfig: { ...config, plannedCycles: 1 },
+        currentPhase: 'FOCUS',
+        phasePlannedSeconds: 1500 + 1800,
+        phaseExtensionSeconds: 1800,
+        phaseElapsedSeconds: 1500,
+        runState: 'PAUSED',
+      }),
+      0,
+    );
+    expect(ratio).toBeCloseTo(1500 / 3300);
   });
 
   it('does not count paused time in the remaining seconds', () => {

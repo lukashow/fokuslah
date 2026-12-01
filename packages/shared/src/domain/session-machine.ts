@@ -108,11 +108,15 @@ function freezeElapsed(state: SessionState, now: number): number {
 /** BR-SES-12: completion ratio decides COMPLETED vs ABORTED on a user stop. */
 export function completionRatio(state: SessionState, now: number): number {
   const focusSeconds = state.timerConfig.focusMinutes * 60;
-  const completedPhases = state.currentCycle - 1;
+  // In a break, the focus phase for this cycle is already complete (BR-SES-12).
+  const completedPhases =
+    state.currentPhase === 'FOCUS' ? state.currentCycle - 1 : state.currentCycle;
   const current =
-    state.currentPhase === 'FOCUS' ? Math.min(focusSeconds, elapsedSeconds(state, now)) : 0;
-  const planned = state.timerConfig.plannedCycles * focusSeconds;
-  return planned === 0 ? 0 : (completedPhases * focusSeconds + current) / planned;
+    state.currentPhase === 'FOCUS'
+      ? Math.min(state.phasePlannedSeconds, elapsedSeconds(state, now))
+      : 0;
+  const planned = state.timerConfig.plannedCycles * focusSeconds + state.phaseExtensionSeconds;
+  return planned === 0 ? 0 : Math.min(1, (completedPhases * focusSeconds + current) / planned);
 }
 
 function withPhase(
@@ -286,7 +290,8 @@ export function transitionSession(
           status: completed ? 'COMPLETED' : 'ABORTED',
           endReason: 'USER_STOPPED',
           runState: 'PAUSED',
-          pauseReason: null,
+          // The DB invariant pairs PAUSED with a reason; the session is over.
+          pauseReason: 'USER',
           phaseElapsedSeconds: freezeElapsed(state, now),
           runStateChangedAt: now,
         },
