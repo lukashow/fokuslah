@@ -23,9 +23,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return isDevelopment()
-      ? [{ source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` }]
-      : [];
+    // Dev and web e2e (PLAYWRIGHT_API_REWRITE=1) proxy same-origin /api calls to the
+    // API; production relies on the edge (Caddy) routing /api/* to the API container.
+    if (isDevelopment() || process.env.PLAYWRIGHT_API_REWRITE === '1') {
+      return [{ source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` }];
+    }
+    return [];
   },
   transpilePackages: [
     '@fokuslah/ui',
