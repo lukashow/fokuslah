@@ -17,7 +17,7 @@
 
 ## 1. Summary
 
-M0-01 through M0-07 are complete. M0-08 Infra & CI is implemented and verified locally; M0 remains open until a human obtains a green pull request. The localized public landing, API health checks, database and generated SDKs are available. No authentication or monitoring feature is enabled. The separate M8-01 Android launcher issue remains open.
+M0-01 through M0-08 are complete: pull request #1 passed Code quality, Tests and Build and was merged by a human as `f14a5ba`. The localized public landing, API health checks, database, generated SDKs and the CI quality gates are available. No authentication or monitoring feature is enabled; M1-01 Auth is next. The separate M8-01 Android launcher issue remains open.
 
 ## 2. Work Package Status
 
@@ -30,31 +30,32 @@ M0-01 through M0-07 are complete. M0-08 Infra & CI is implemented and verified l
 | M0-05 API skeleton    | Done        | Compiled readiness 200 on PostgreSQL/Redis/writable storage; 36 API unit and 10 real e2e tests pass.                                                                |
 | M0-06 Codegen         | Done        | Deterministic OpenAPI/TS/55 icons; 13 TS SDK tests, 3 Kotlin JVM tests, Android debug assembly. Pre-existing M8-01 lint error recorded by agreement.                |
 | M0-07 Web skeleton    | Done        | Landing in 3 locales; 16 web unit tests, 8 Chromium tests and 3 i18n checker tests passed. Anonymous landing made no third-party requests or socket connections.    |
-| M0-08 Infra & CI      | In progress | Local stack, migrations/seed, 2 DB and 10 API integration tests, 8 Chromium tests and CI quality/build checks passed. Awaiting a green hosted PR.                   |
+| M0-08 Infra & CI      | Done        | PR #1 from `docs/m0-08-close` passed quality/tests/build and merged as `f14a5ba`; local suite: 2 DB, 10 API, 8 Chromium tests, lint/types/format/build/i18n/drift.  |
 | M1-01 … M13           | Not started | M4 and M7 now share a P1 gate before M5; M8 remains P2. See [ROADMAP.md](./ROADMAP.md)                                                                              |
 
 ## 2a. Active Work
 
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
 
-| Item  | Branch                  | Last commit                                               | Done so far                                                                                                                                                                                                                                                | Next step                                                                                                                  | Blockers / questions                                                                                                                          | Updated    |
-| ----- | ----------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| M0-08 | `fix/m0-08-docs-format` | `ff0037d` format and commit-lint fixes on trunk `7b9d57e` | All implementation steps complete; local gates and independent review passed. Trunk `7b9d57e` failed Code quality on `format:check`; the table is realigned and the `guidelines` commit scope is accepted. Local format, docs and commit-lint checks pass. | Human: merge `fix/m0-08-docs-format` into `master` by hand (no PR by decision), then record the merge and mark M0-08 Done. | Pre-convention commits and `7b9d57e` (no `Refs:` trailer) still fail the commit check if that history is ever rewritten into a checked range. | 2026-12-01 |
+_No active work — M0-08 closed on 2026-12-01._
 
 ## 3. Known Issues in the Scaffold (to be fixed in M0 unless stated)
 
-| #   | Issue                                                                                                                                                                                                          | Fix in |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                          | Done   |
-| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                          | M7-03  |
-| 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06. | M8-01  |
-| 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                     | M6-06  |
+| #   | Issue                                                                                                                                                                                                                                   | Fix in                                      |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 4   | Resolved in M0-04: tracked migrations, lifecycle-owned DB connection and repeatable environment-backed seeds replace the DB scaffold.                                                                                                   | Done                                        |
+| 9   | `apps/extension`: built with `tsc`, manifest points at `.ts` files, not loadable; Firefox not handled                                                                                                                                   | M7-03                                       |
+| 10  | Android app Kotlin remains outside the Gradle source sets; the manifest still references the absent MainActivity. Android app lint reports MissingClass. Version catalog and SDK namespace are fixed in M0-06.                          | M8-01                                       |
+| 13  | Release publishing workflow remains a stub; PR quality, test and build workflows are implemented in M0-08.                                                                                                                              | M6-06                                       |
+| 17  | Commit lint still rejects pre-M0-08 history (`1e816f5`, `d043ef0`, `a76e936`, `446d813`, `1b4b289`, and `7b9d57e` without a `Refs:` trailer); ranges that include it fail. PRs are checked from `master`, so normal work is unaffected. | Human decision (no history rewrite planned) |
 
 ## 4. Decisions Since Scaffold
 
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-01 — **M0-08 Infra & CI done; M0 complete.** Pull request #1 from `docs/m0-08-close` passed Code quality, Tests and Build and a human merged it as `f14a5ba`. The format failure inherited from `7b9d57e` was fixed by realigning the Known Issues table, and commit lint now accepts the `guidelines` scope. On the merged trunk the local suite passed: lint, typecheck, format, unit (12 tasks plus 5 codegen and 3 i18n tests), docs, generation drift, 2 database, 10 API and 8 Chromium tests; two migrate/seed runs left 39 tables, 1 admin, 1 preferences row, 10 presets and 1 media asset. Next: M1-01 Auth.
 
 - 2026-12-01 — **M0-08 Infra & CI implemented; hosted PR pending.** A fresh loopback-only Compose stack initialized `fokuslah_test`, replayed its initializer, ran migrations and seeded the development DB. Redis DB 15 answered PING and Mailpit passed HTTP/SMTP checks. Two database, ten API and eight Chromium integration tests passed; root lint, types, format, unit, build, i18n and generation drift passed. An empty Linux Node 22 install exposed a transitive telemetry hook; explicitly declining it made frozen installation pass without changing the lockfile. Actionlint checked all three workflows; independent review approved. No push, release, or feature-flag changes. The next action is the hosted PR gate, not M1 implementation.
 
