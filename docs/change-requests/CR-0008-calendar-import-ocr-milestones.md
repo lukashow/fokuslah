@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                                                                            |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                        | PROPOSED — for review, not approved or applied                                                                                                                   |
+| Status                        | APPROVED — documentation application authorized on 2026-12-01                                                                                                    |
 | Requested by                  | Project requester                                                                                                                                                |
 | Date                          | 2026-12-01                                                                                                                                                       |
 | Phase                         | P3 (M9–M10): all three ship together in v3.0; P1/M5 calendar unchanged                                                                                           |
@@ -31,7 +31,7 @@
 
 ## 3. Requester decisions
 
-The requester confirmed the five choices below on 2026-12-01. This records the scope of the revised proposal; the CR remains **PROPOSED** pending separate approval to apply it.
+The requester confirmed the five choices below on 2026-12-01. The requester subsequently approved this revised CR for application to documentation and the roadmap on 2026-12-01.
 
 | Decision                    | Confirmed choice                                                                                                                                                                                                                                                                                                                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
