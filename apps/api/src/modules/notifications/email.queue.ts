@@ -5,29 +5,19 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { Queue, Worker, type Job } from 'bullmq';
+import { Queue } from 'bullmq';
 import type Redis from 'ioredis';
+import type { Worker } from 'bullmq';
 import { NOTIFICATION_EMAIL_BACKOFF_MS, NOTIFICATION_EMAIL_MAX_RETRIES } from '@fokuslah/shared';
 import { API_ENV, type ApiEnv } from '../../config/env';
-import type { QueueName } from '../../infrastructure/queue/queue-names';
 import { REDIS } from '../../infrastructure/redis/redis.module';
-import type { CriticalEmailType } from './email-templates';
 import { NotificationEmailService } from './email.service';
+import { EMAIL_JOB, EMAIL_QUEUE } from './jobs/email.constants';
+import { createEmailWorker, type EmailJob } from './jobs/email.processor';
 import { NotificationsRepository } from './notifications.repository';
 
-export const EMAIL_QUEUE: QueueName = 'email';
-export const EMAIL_JOB = 'notification-email';
-
-/**
- * Job data carries no recipient address and no rendered content: the worker
- * resolves the address from the user id. The one-time link is needed to render
- * the mail and is never retained — jobs are removed on completion and failure.
- */
-export interface EmailJob {
-  userId: string;
-  type: CriticalEmailType;
-  link?: string;
-}
+export { EMAIL_JOB, EMAIL_QUEUE } from './jobs/email.constants';
+export type { EmailJob } from './jobs/email.processor';
 
 /**
  * NR-09: emails go through a BullMQ queue with retries so a slow SMTP server
@@ -103,8 +93,9 @@ export class NotificationEmailQueue implements OnApplicationBootstrap, OnApplica
   }
 
   protected createWorker(): Worker<EmailJob> {
-    return new Worker<EmailJob>(EMAIL_QUEUE, (job: Job<EmailJob>) => this.deliver(job.data), {
-      connection: this.connection(),
+    return createEmailWorker({
+      connection: this.redis.options,
+      deliver: (job) => this.deliver(job),
     });
   }
 }
