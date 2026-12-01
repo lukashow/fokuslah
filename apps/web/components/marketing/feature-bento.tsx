@@ -25,9 +25,9 @@ export function FeatureBento() {
 
       <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-[auto_auto]">
         <DashboardCard />
-        <CollaborativeCard />
-        <EcoHomesCard />
         <InvestmentCard />
+        <EcoHomesCard />
+        <CollaborativeCard />
       </div>
     </section>
   );
@@ -41,7 +41,7 @@ function DashboardCard() {
   const t = useTranslations('landingBento.dashboard');
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)] lg:row-start-1">
+    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
       <h3 className="text-xl font-semibold text-ink dark:text-white">{t('title')}</h3>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink/60 dark:text-white/60">
         {t('body')}
@@ -232,7 +232,7 @@ function InvestmentCard() {
   const t = useTranslations('landingBento.investment');
 
   return (
-    <article className="bg-mesh-warm relative overflow-hidden rounded-[20px] p-6 sm:p-8 lg:col-span-2 lg:row-start-2">
+    <article className="bg-mesh-warm relative overflow-hidden rounded-[20px] p-6 sm:p-8 lg:col-span-2 lg:col-start-2">
       <div className="grid items-end gap-8 sm:grid-cols-2">
         <div className="relative z-10 pb-2">
           <h3 className="max-w-xs text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
@@ -341,26 +341,26 @@ function LeadAgentsWidget() {
 /* ------------------------------------------------------------------ */
 
 const PRICE_PINS = [
-  { id: 'background', price: '$920,000', style: { top: '7%', left: '10%' } },
-  { id: 'midRight', price: '$832,500', style: { top: '24%', right: '8%' } },
-  { id: 'foreground', price: '$959,000', style: { bottom: '12%', left: '6%' } },
+  { id: 'background', price: '$920,000', style: { top: '12%', left: '14%' } },
+  { id: 'midRight', price: '$832,500', style: { top: '30%', right: '10%' } },
+  { id: 'foreground', price: '$959,000', style: { bottom: '14%', left: '8%' } },
 ] as const;
 
 function EcoHomesCard() {
   const t = useTranslations('landingBento.ecoHomes');
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24] lg:row-span-2 lg:row-start-1">
-      <div className="relative z-10 px-6 pb-56 pt-8 text-center sm:px-8">
+    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24] lg:col-span-2">
+      <div className="relative z-10 px-6 pt-8 sm:px-8">
         <span className="inline-flex items-center rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-ink/60 dark:bg-white/10 dark:text-white/60">
           {t('eyebrow')}
         </span>
         <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
           {t('title')}
         </h3>
-        <p className="mt-3 text-sm leading-relaxed text-ink/60 dark:text-white/60">{t('body')}</p>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/60 dark:text-white/60">{t('body')}</p>
       </div>
-      <div className="absolute inset-x-0 bottom-0 top-[40%]">
+      <div className="relative h-56">
         <EcoCommunityArt />
         {PRICE_PINS.map((pin) => (
           <span
