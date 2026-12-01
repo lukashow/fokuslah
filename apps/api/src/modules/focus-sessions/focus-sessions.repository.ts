@@ -383,15 +383,53 @@ export class FocusSessionsRepository {
     now: Date,
   ): Promise<void> {
     for (const entry of entries) {
-      if (entry.seconds <= 0) continue;
+      // BR-SES-22: late flushes can lower the final productive time.
+      if (entry.seconds === 0) continue;
       await tx
         .update(tasks)
         .set({
-          productiveSecondsTotal: sql`${tasks.productiveSecondsTotal} + ${entry.seconds}`,
+          productiveSecondsTotal: sql`greatest(0, ${tasks.productiveSecondsTotal} + ${entry.seconds})`,
           updatedAt: now,
         })
         .where(and(eq(tasks.userId, userId), eq(tasks.id, entry.taskId)));
     }
+  }
+
+  /** FR-SES-01: the block links back to the session that started from it. */
+  async linkTaskBlock(
+    tx: SessionTx,
+    userId: string,
+    taskBlockId: string,
+    sessionId: string,
+    now: Date,
+  ): Promise<void> {
+    await tx
+      .update(taskBlocks)
+      .set({ focusSessionId: sessionId, updatedAt: now })
+      .where(and(eq(taskBlocks.userId, userId), eq(taskBlocks.id, taskBlockId)));
+  }
+
+  /** BR-SES-04: auto-pause needs an open VIOLATION event of this session. */
+  async findOpenViolation(
+    tx: SessionTx,
+    userId: string,
+    sessionId: string,
+    id: string,
+  ): Promise<{ id: string } | undefined> {
+    const [row] = await tx
+      .select({ id: distractionEvents.id })
+      .from(distractionEvents)
+      .where(
+        and(
+          eq(distractionEvents.userId, userId),
+          eq(distractionEvents.sessionId, sessionId),
+          eq(distractionEvents.id, id),
+          eq(distractionEvents.kind, 'VIOLATION'),
+          isNull(distractionEvents.endedAt),
+        ),
+      )
+      .limit(1);
+    return row;
   }
 
   /** BR-SES-22: a COMPLETED session started from a block marks that block DONE. */

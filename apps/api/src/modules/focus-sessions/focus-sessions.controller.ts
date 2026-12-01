@@ -124,8 +124,14 @@ export class FocusSessionsController {
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
     @Body() body: SetSessionTasksDto,
+    @Query('connectionId') connectionId?: string,
   ) {
-    return (await this.sessions.setTasks(user.id, params.id, body)) as unknown as StateBody;
+    return (await this.sessions.setTasks(
+      user.id,
+      params.id,
+      body,
+      connectionId,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/current-task')
@@ -146,11 +152,13 @@ export class FocusSessionsController {
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
     @Body() body: SetCurrentTaskDto,
+    @Query('connectionId') connectionId?: string,
   ) {
     return (await this.sessions.setCurrentTask(
       user.id,
       params.id,
       body.taskId,
+      connectionId,
     )) as unknown as StateBody;
   }
 
@@ -159,8 +167,12 @@ export class FocusSessionsController {
   @ApiOperation({ summary: 'Pause the session', operationId: 'focusSessions_pause' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
   @ApiErrors('SESSION_NOT_FOUND', 'SESSION_INVALID_TRANSITION')
-  async pause(@CurrentUser() user: User, @Param() params: FocusSessionIdParamDto) {
-    return (await this.sessions.pause(user.id, params.id)) as unknown as StateBody;
+  async pause(
+    @CurrentUser() user: User,
+    @Param() params: FocusSessionIdParamDto,
+    @Query('connectionId') connectionId?: string,
+  ) {
+    return (await this.sessions.pause(user.id, params.id, connectionId)) as unknown as StateBody;
   }
 
   @Post(':id/resume')
@@ -173,8 +185,12 @@ export class FocusSessionsController {
     'MONITORING_CONSENT_REQUIRED',
     'CALIBRATION_REQUIRED',
   )
-  async resume(@CurrentUser() user: User, @Param() params: FocusSessionIdParamDto) {
-    return (await this.sessions.resume(user.id, params.id)) as unknown as StateBody;
+  async resume(
+    @CurrentUser() user: User,
+    @Param() params: FocusSessionIdParamDto,
+    @Query('connectionId') connectionId?: string,
+  ) {
+    return (await this.sessions.resume(user.id, params.id, connectionId)) as unknown as StateBody;
   }
 
   @Post(':id/auto-pause')
@@ -236,8 +252,14 @@ export class FocusSessionsController {
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
     @Body() body: ExtendFocusSessionDto,
+    @Query('connectionId') connectionId?: string,
   ) {
-    return (await this.sessions.extend(user.id, params.id, body.minutes)) as unknown as StateBody;
+    return (await this.sessions.extend(
+      user.id,
+      params.id,
+      body.minutes,
+      connectionId,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/skip-break')
@@ -245,8 +267,16 @@ export class FocusSessionsController {
   @ApiOperation({ summary: 'Skip the break', operationId: 'focusSessions_skipBreak' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
   @ApiErrors('SESSION_NOT_FOUND', 'SESSION_INVALID_TRANSITION')
-  async skipBreak(@CurrentUser() user: User, @Param() params: FocusSessionIdParamDto) {
-    return (await this.sessions.skipBreak(user.id, params.id)) as unknown as StateBody;
+  async skipBreak(
+    @CurrentUser() user: User,
+    @Param() params: FocusSessionIdParamDto,
+    @Query('connectionId') connectionId?: string,
+  ) {
+    return (await this.sessions.skipBreak(
+      user.id,
+      params.id,
+      connectionId,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/advance')
@@ -277,8 +307,14 @@ export class FocusSessionsController {
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
     @Body() body: EndFocusSessionDto,
+    @Query('connectionId') connectionId?: string,
   ) {
-    return (await this.sessions.end(user.id, params.id, body)) as unknown as StateBody;
+    return (await this.sessions.end(
+      user.id,
+      params.id,
+      body,
+      connectionId,
+    )) as unknown as StateBody;
   }
 
   @Post(':id/claim-host')
