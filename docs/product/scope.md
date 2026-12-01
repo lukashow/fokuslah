@@ -76,19 +76,20 @@ Allow users to create and manage structured productivity sessions.
 
 **Objective:** Estimate whether users are actively engaged in their intended productivity activities.
 
-Use webcam-based monitoring to detect relevant user presence, attention, and physical activity signals.
+Use camera-based monitoring to detect relevant user presence, attention, and physical activity signals.
 
 **Supported Monitoring Inputs:**
 
-- Desktop or laptop webcam.
-- Connected mobile phone camera through a web browser or PWA, particularly for hand activity monitoring.
+- Desktop or laptop webcam, for face, head and eye attention.
+- An Android phone running the Fokuslah! Android app (§7), for hand activity and a phone held in the hand. When the user chooses the phone camera on the web, the signed-in app offers "Use this phone as hand detection"; hand detection runs entirely on the phone.
+- A phone camera through a web browser or PWA is a backup plan only and is not built in Phase 1.
 
 **Detection Capabilities:**
 
-- Face presence: Determine whether the user's face is visible.
-- Head position: Determine whether the user's head is within the calibrated working range.
-- Eye attention: Estimate whether the user's gaze is within the calibrated attention range.
-- Hand activity: Detect relevant hand movement associated with typing, writing, or other working activities.
+- Face presence: Determine whether the user's face is visible (webcam).
+- Head position: Determine whether the user's head is within the calibrated working range (webcam).
+- Eye attention: Estimate whether the user's gaze is within the calibrated attention range (webcam).
+- Hand activity: Detect relevant hand movement associated with typing, writing, or other working activities (Android phone camera).
 
 **Attention Violation Handling:**
 
@@ -108,8 +109,8 @@ Calibration should include:
 
 - Eye calibration using four reference points to establish the valid gaze range.
 - Head calibration to establish acceptable head movement boundaries.
-- Hand calibration in two short steps: hands still, then normal work (typing or writing).
-- Support multiple saved calibration profiles for different devices or working environments, including phone-camera hand calibration that can be named and reused across sessions.
+- Hand calibration on the Android phone in two short steps: hands still, then normal work (typing or writing).
+- Support multiple saved calibration profiles for different devices or working environments: webcam profiles for face, head and eyes, and phone-camera hand profiles that can be named and reused across sessions.
 - Allow users to select or recalibrate profiles before starting a session.
 
 ### 5. Screen Content Monitoring
@@ -163,15 +164,15 @@ A ready extension is required only for sessions selecting SCREEN. If that instal
 - Highlight recurring distraction patterns.
 - Compare actual productivity against user-defined goals.
 
----
+### 7. Android Companion App
 
-## Phase 2 — Android Productivity Enforcement
+Develop an Android companion application that is a camera for hand detection and enforces productivity restrictions on the phone. The user signs in on the phone; the app then registers itself as one of the user's devices. Sessions are still hosted by the web app.
 
-**Objective:** Extend enforcement to the Android companion.
+**Hand Detection Companion:**
 
-### 2. Android Companion App
-
-Develop an Android companion application to enforce productivity restrictions on mobile devices.
+- When the user chooses the phone camera while preparing a session on the web, the signed-in app shows "Use this phone as hand detection"; the first phone that accepts becomes the session's camera.
+- The phone computes hand activity and detects a held phone on the device; camera frames never leave the phone.
+- Hand calibration runs on the phone and can be saved as a named phone profile on the web.
 
 **Application Blocking:**
 
@@ -184,6 +185,14 @@ Develop an Android companion application to enforce productivity restrictions on
 
 - Suppress or restrict distracting notifications during productivity periods.
 - Allow essential system notifications where required.
+
+Application blocking and notification management ship in Phase 1 behind their own release flag, separate from browser blocking.
+
+---
+
+## Phase 2 — Reserved
+
+Phase 2 has no scope. Android productivity enforcement moved to Phase 1 (§7, CR-0010).
 
 ---
 
