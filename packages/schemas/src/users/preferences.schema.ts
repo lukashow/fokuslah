@@ -17,11 +17,7 @@ import {
   VIOLATION_GRACE_MIN,
 } from '@fokuslah/shared';
 import { z } from 'zod';
-import {
-  LocaleSchema,
-  ThemeSchema,
-  TimezoneSchema,
-} from '../common/primitives.schema';
+import { LocaleSchema, ThemeSchema, TimezoneSchema } from '../common/primitives.schema';
 import { isoDateTime } from '../common/iso-datetime';
 import { TimerConfigSchema } from '../common/timer-config.schema';
 
