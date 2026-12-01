@@ -108,8 +108,8 @@ Calibration should include:
 
 - Eye calibration using four reference points to establish the valid gaze range.
 - Head calibration to establish acceptable head movement boundaries.
-- Hand pose calibration for common working activities (typing and writing).
-- Support multiple saved calibration profiles for different devices or working environments.
+- Hand calibration in two short steps: hands still, then normal work (typing or writing).
+- Support multiple saved calibration profiles for different devices or working environments, including phone-camera hand calibration that can be named and reused across sessions.
 - Allow users to select or recalibrate profiles before starting a session.
 
 ### 5. Screen Content Monitoring
