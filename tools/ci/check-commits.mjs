@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const types = 'feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert';
-const scopes = 'web|api|extension|android|schemas|db|shared|contracts|sdk|ui|config|docs|ci|repo';
+const scopes =
+  'web|api|extension|android|schemas|db|shared|contracts|sdk|ui|config|docs|ci|repo|guidelines';
 const scope = `(?:${scopes})`;
 const header = new RegExp(`^(?:${types})\\(${scope}(?:,${scope})*\\)!?: ([a-z].*)$`);
 const refs = /^Refs: (?:M\d+-\d{2}|CR-\d{4}|ADR \d{4}|#[1-9]\d*)$/;
