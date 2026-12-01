@@ -215,7 +215,7 @@ Users submit a **large task** — for example "OOP Assignment 1", an exam, a pro
 
 ### 5. Timetable File Import
 
-In Phase 3 only, users may import a local `.ics` timetable. They choose a term and preview each row, its effect on free time, duplicates and conflicts before saving. A weekly class becomes a fixed block only if that preserves every date; otherwise supported occurrences become individual events, including moved or omitted classes as appropriate. Unsupported entries are flagged. This is a one-time file import, not a calendar subscription or account connection. Import, OCR and milestones ship together; the MVP calendar is unchanged.
+In Phase 3 only, users may import a local `.ics` timetable. They choose a term and preview each row, its effect on free time, duplicates and conflicts before saving. A weekly class becomes a fixed block only if that preserves every date; otherwise supported occurrences become individual events, at their actual dates, omitting cancelled occurrences. Unsupported entries are flagged. This is a one-time file import, not a calendar subscription or account connection. Import, OCR and milestones ship together; the MVP calendar is unchanged.
 
 ---
 
