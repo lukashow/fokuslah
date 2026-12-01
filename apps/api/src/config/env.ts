@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
+import { AI_QUOTA_SCREEN_CHECK, AI_SCREEN_TIMEOUT_MS } from '@fokuslah/shared';
 import { z } from 'zod';
 
 export const API_ENV = Symbol('API_ENV');
@@ -54,6 +55,22 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
+    AI_PROVIDER: z.enum(['mock', 'openai']).optional(),
+    AI_MODEL_SCREEN: z.string().trim().optional(),
+    OPENAI_API_KEY: z.string().trim().optional(),
+    AI_PROVIDER_RETENTION_VERIFIED: flag.default(false),
+    AI_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .max(AI_SCREEN_TIMEOUT_MS)
+      .default(AI_SCREEN_TIMEOUT_MS),
+    AI_QUOTA_SCREEN_CHECK: z.coerce
+      .number()
+      .int()
+      .nonnegative()
+      .max(2147483647)
+      .default(AI_QUOTA_SCREEN_CHECK),
     // Auth (architecture/auth.md §5). Always required: a shared default would
     // leave any deployment that forgot to set one with forgeable access tokens.
     JWT_ACCESS_SECRET: z
@@ -70,7 +87,27 @@ const schema = z
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
   })
   .superRefine((env, ctx) => {
+    if (env.AI_PROVIDER === 'openai') {
+      for (const field of [
+        'AI_MODEL_SCREEN',
+        'OPENAI_API_KEY',
+        'AI_PROVIDER_RETENTION_VERIFIED',
+      ] as const) {
+        if (!env[field])
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: 'required for real screen classification',
+          });
+      }
+    }
     if (env.NODE_ENV !== 'production') return;
+    if (env.AI_PROVIDER === 'mock')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AI_PROVIDER'],
+        message: 'mock forbidden in production',
+      });
     if (env.CORS_ORIGINS === undefined)
       ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'required in production' });
     if (env.E2E_SHORT_TIMERS)
@@ -108,6 +145,10 @@ export function parseEnv(input: Record<string, string | undefined>) {
   const test = env.NODE_ENV === 'test';
   return {
     ...env,
+    // Deployments not using SCREEN can boot without credentials, but cannot dispatch AI calls.
+    AI_PROVIDER:
+      env.AI_PROVIDER ??
+      (env.NODE_ENV === 'production' ? ('disabled' as const) : ('mock' as const)),
     FILE_STORAGE_DIR: resolve(workspaceRoot(), env.FILE_STORAGE_DIR),
     LOG_LEVEL: env.LOG_LEVEL ?? (env.NODE_ENV === 'development' ? 'debug' : 'info'),
     CORS_ORIGINS: env.CORS_ORIGINS ?? ['http://localhost:3000'],
