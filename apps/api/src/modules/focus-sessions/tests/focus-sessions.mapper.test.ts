@@ -75,6 +75,8 @@ describe('focus session event timeline', () => {
     const distractions = [
       {
         id: 'violation',
+        sessionId: 'session',
+        userId: '00000000-0000-4000-8000-000000000099',
         kind: 'VIOLATION' as const,
         source: 'FACE_ABSENT' as const,
         startedAt: at(800),
@@ -83,6 +85,7 @@ describe('focus session event timeline', () => {
         category: null,
         target: null,
         platform: null,
+        createdAt: at(800),
       },
     ];
 
