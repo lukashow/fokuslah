@@ -381,7 +381,7 @@
                   },
                   "focusMinutes": {
                     "maximum": 180,
-                    "minimum": 1,
+                    "minimum": 5,
                     "type": "integer"
                   },
                   "longBreakMinutes": {
@@ -2202,7 +2202,7 @@
                   },
                   "focusMinutes": {
                     "maximum": 180,
-                    "minimum": 1,
+                    "minimum": 5,
                     "type": "integer"
                   },
                   "longBreakMinutes": {
@@ -2815,7 +2815,7 @@
               },
               "focusMinutes": {
                 "maximum": 180,
-                "minimum": 1,
+                "minimum": 5,
                 "type": "integer"
               },
               "longBreakMinutes": {
@@ -3929,7 +3929,7 @@
               },
               "focusMinutes": {
                 "maximum": 180,
-                "minimum": 1,
+                "minimum": 5,
                 "type": "integer"
               },
               "longBreakMinutes": {
@@ -5595,7 +5595,6 @@
           },
           "status": {
             "enum": [
-              "DRAFT",
               "TODO",
               "IN_PROGRESS",
               "DONE"
@@ -8402,7 +8401,6 @@
             "required": false,
             "schema": {
               "enum": [
-                "DRAFT",
                 "TODO",
                 "IN_PROGRESS",
                 "DONE"

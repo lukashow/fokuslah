@@ -2034,7 +2034,7 @@ export interface components {
             /** @enum {string} */
             priority?: "LOW" | "MEDIUM" | "HIGH";
             /** @enum {string} */
-            status?: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+            status?: "TODO" | "IN_PROGRESS" | "DONE";
             title?: string;
         };
         UpsertDistractionEventsDto: {
@@ -3634,7 +3634,7 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
-                status?: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                status?: "TODO" | "IN_PROGRESS" | "DONE";
                 due?: "TODAY" | "OVERDUE" | "UPCOMING" | "NONE";
                 search?: string;
                 createdInSessionId?: string;
