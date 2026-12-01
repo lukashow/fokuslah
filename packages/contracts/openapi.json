@@ -4832,6 +4832,221 @@
         ],
         "type": "object"
       },
+      "ScreenHistoryDto_Output": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "category": {
+              "enum": [
+                "SOCIAL_MEDIA",
+                "VIDEO_STREAMING",
+                "GAMING",
+                "MESSAGING",
+                "NEWS",
+                "SHOPPING",
+                "ENTERTAINMENT",
+                "ADULT",
+                "OTHER",
+                null
+              ],
+              "nullable": true,
+              "type": "string"
+            },
+            "checkedAt": {
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+              "type": "string"
+            },
+            "confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "id": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "latencyMs": {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "model": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "reasonCode": {
+              "enum": [
+                "MATCHES_ACTIVITY",
+                "DISTRACTION_TARGET_VISIBLE",
+                "ENTERTAINMENT_CONTENT",
+                "SOCIAL_FEED",
+                "UNRELATED_DOCUMENT",
+                "BLANK_OR_LOCKED",
+                "AMBIGUOUS"
+              ],
+              "type": "string"
+            },
+            "relevance": {
+              "enum": [
+                "RELEVANT",
+                "IRRELEVANT",
+                "UNCERTAIN"
+              ],
+              "type": "string"
+            },
+            "sessionId": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "relevance",
+            "category",
+            "confidence",
+            "reasonCode",
+            "id",
+            "sessionId",
+            "checkedAt",
+            "latencyMs",
+            "provider",
+            "model"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "ScreenMultipartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "capturedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "image": {
+            "contentEncoding": "binary",
+            "contentMediaType": "image/jpeg",
+            "format": "binary",
+            "maxLength": 409600,
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "capturedAt",
+          "image"
+        ],
+        "type": "object"
+      },
+      "ScreenResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "SOCIAL_MEDIA",
+              "VIDEO_STREAMING",
+              "GAMING",
+              "MESSAGING",
+              "NEWS",
+              "SHOPPING",
+              "ENTERTAINMENT",
+              "ADULT",
+              "OTHER",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "checkedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "quota": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "used": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "used",
+              "limit"
+            ],
+            "type": "object"
+          },
+          "relevance": {
+            "enum": [
+              "RELEVANT",
+              "IRRELEVANT",
+              "UNCERTAIN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "relevance",
+          "category",
+          "confidence",
+          "id",
+          "checkedAt",
+          "quota"
+        ],
+        "type": "object"
+      },
+      "ScreenStatusDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "resetsAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "usedToday": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "usedToday",
+          "limit",
+          "resetsAt"
+        ],
+        "type": "object"
+      },
       "SessionSummaryDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -9396,6 +9611,59 @@
         ]
       }
     },
+    "/api/v1/focus-sessions/{id}/screen-checks": {
+      "get": {
+        "operationId": "screenChecks_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenHistoryDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          }
+        },
+        "summary": "List screen verdict metadata for your session",
+        "tags": [
+          "Screen monitoring"
+        ]
+      }
+    },
     "/api/v1/focus-sessions/{id}/skip-break": {
       "post": {
         "operationId": "focusSessions_skipBreak",
@@ -9829,6 +10097,149 @@
         "summary": "List active presets",
         "tags": [
           "Presets"
+        ]
+      }
+    },
+    "/api/v1/screen-checks": {
+      "post": {
+        "operationId": "screenChecks_create",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "connectionId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenMultipartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenResultDto_Output"
+                }
+              }
+            },
+            "description": "",
+            "headers": {
+              "X-Screen-Evidence-Revision": {
+                "description": "Opaque evidence generation: only matching revisions can confirm a violation.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SCREEN_IMAGE_INVALID, VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_HOST, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_IN_FOCUS, SESSION_INVALID_TRANSITION"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "MONITORING_CONSENT_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_QUOTA_EXCEEDED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Classify a fresh eligible host screen check",
+        "tags": [
+          "Screen monitoring"
+        ]
+      }
+    },
+    "/api/v1/screen-monitoring/status": {
+      "get": {
+        "operationId": "screenMonitoring_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenStatusDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get your screen check quota for today",
+        "tags": [
+          "Screen monitoring"
         ]
       }
     },
