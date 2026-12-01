@@ -68,9 +68,28 @@ test('tasks: quick-add, complete and reorder persist after reload', async ({ pag
   await quickAdd.fill('Beta task');
   await page.getByRole('button', { name: 'Add' }).click();
   await expect(page.getByText('Beta task')).toBeVisible();
+  for (const title of ['100% literal', '100x wildcard']) {
+    await quickAdd.fill(title);
+    await page.getByRole('button', { name: 'Add' }).click();
+    await expect(page.getByText(title)).toBeVisible();
+  }
 
-  // Move Beta above Alpha and confirm the order survives a reload.
-  await page.getByRole('button', { name: 'Move Beta task up' }).click();
+  // FR-TLS-03: search treats % literally.
+  await page.getByLabel('Search tasks').fill('100%');
+  await expect(page.getByText('100% literal')).toBeVisible();
+  await expect(page.getByText('100x wildcard')).toBeHidden();
+  await page.getByLabel('Search tasks').fill('');
+
+  // FR-TLS-04: the detail panel shows the task and its linked data.
+  await page.getByRole('button', { name: 'Open task details for Beta task' }).click();
+  await expect(page.getByRole('heading', { name: 'Task details' })).toBeVisible();
+  await expect(page.getByText('Productive time')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  // Drag Beta above Alpha and confirm the order survives a reload.
+  const betaRow = page.locator('ul li', { hasText: 'Beta task' });
+  const alphaRow = page.locator('ul li', { hasText: 'Alpha task' });
+  await betaRow.dragTo(alphaRow);
   await page.reload();
   const titles = page.locator('ul li button.flex-1');
   await expect(titles.first()).toHaveText('Beta task');
@@ -78,4 +97,5 @@ test('tasks: quick-add, complete and reorder persist after reload', async ({ pag
   await page.getByLabel('Mark Beta task complete').click();
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('Beta task')).toBeVisible();
+  await expect(page.getByText('Alpha task')).toBeHidden();
 });

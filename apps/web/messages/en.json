@@ -502,7 +502,8 @@
       "hour": "Hour",
       "focus": "Focus minutes",
       "productive": "Productive minutes",
-      "productivity": "Productivity %"
+      "productivity": "Productivity %",
+      "tooltipNoData": "Hour {hour}: not enough monitored focus"
     },
     "distractions": {
       "title": "Distractions",

@@ -1,6 +1,7 @@
 /**
  * FR-SES-11: a minimal recovery record in `sessionStorage`. Only the owning tab
  * has it, so observers never silently take over the host role on page load.
+ * Open violations join this record with the monitoring work package.
  */
 const HOST_SESSION_KEY = 'fokuslah:focus-session-host';
 

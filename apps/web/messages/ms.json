@@ -502,7 +502,8 @@
       "hour": "Jam",
       "focus": "Minit fokus",
       "productive": "Minit produktif",
-      "productivity": "Produktiviti %"
+      "productivity": "Produktiviti %",
+      "tooltipNoData": "Jam {hour}: fokus terpantau tidak mencukupi"
     },
     "distractions": {
       "title": "Gangguan",

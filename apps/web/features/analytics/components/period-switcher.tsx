@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import type { AnalyticsViewPeriod } from '../periods';
 
@@ -22,6 +22,7 @@ export function PeriodSwitcher({
   onShift,
 }: PeriodSwitcherProps) {
   const t = useTranslations('analytics.period');
+  const locale = useLocale();
   const views: AnalyticsViewPeriod[] = ['DAY', 'WEEK', 'MONTH'];
 
   return (
@@ -49,7 +50,7 @@ export function PeriodSwitcher({
           <Icon name="chevron-left" className="size-4" />
         </button>
         <span className="min-w-40 text-center text-sm font-medium text-slate-900">
-          {new Intl.DateTimeFormat(undefined, {
+          {new Intl.DateTimeFormat(locale, {
             dateStyle: 'medium',
             timeZone: 'UTC',
           }).format(new Date(`${anchor}T12:00:00Z`))}

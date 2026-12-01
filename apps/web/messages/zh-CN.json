@@ -502,7 +502,8 @@
       "hour": "小时",
       "focus": "专注分钟",
       "productive": "高效分钟",
-      "productivity": "高效占比 %"
+      "productivity": "高效占比 %",
+      "tooltipNoData": "{hour} 点：受监控的专注时间不足"
     },
     "distractions": {
       "title": "分心记录",

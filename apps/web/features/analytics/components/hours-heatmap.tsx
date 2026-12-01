@@ -23,11 +23,15 @@ export function HoursHeatmap({ hours }: { hours: AnalyticsHours }) {
           <div
             key={bucket.hour}
             className={`flex h-12 flex-col items-center justify-center rounded text-[10px] ${level(bucket.productivityPercent)}`}
-            title={t('tooltip', {
-              hour: bucket.hour,
-              minutes: Math.round(bucket.focusSeconds / 60),
-              percent: bucket.productivityPercent ?? t('none'),
-            })}
+            title={
+              bucket.productivityPercent === null
+                ? t('tooltipNoData', { hour: bucket.hour })
+                : t('tooltip', {
+                    hour: bucket.hour,
+                    minutes: Math.round(bucket.focusSeconds / 60),
+                    percent: bucket.productivityPercent,
+                  })
+            }
           >
             <span className="font-medium">{String(bucket.hour).padStart(2, '0')}</span>
             <span>{Math.round(bucket.focusSeconds / 60)}</span>

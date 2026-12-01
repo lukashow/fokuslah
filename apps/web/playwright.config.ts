@@ -39,6 +39,8 @@ export default defineConfig({
         // (focus-sessions §11) and is rejected when NODE_ENV is production.
         NODE_ENV: 'test',
         E2E_SHORT_TIMERS: '1',
+        // Keep production hashing cost while NODE_ENV is test for the short-timer flag.
+        BCRYPT_COST: '12',
         PORT: '4317',
         LOG_LEVEL: 'silent',
         WORKERS_ENABLED: 'false',

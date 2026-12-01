@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { APP_ROUTES } from '@fokuslah/shared';
+import { APP_ROUTES, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
@@ -264,7 +264,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           <button
             type="button"
             className="w-fit rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
-            disabled={!connectionId || claim.isPending}
+            disabled={!connectionId || claim.isPending || !online}
             onClick={() => {
               if (!connectionId) return;
               claim.mutate(
@@ -321,7 +321,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             type="button"
             data-testid="session-stop"
             className="inline-flex items-center gap-2 rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
-            disabled={end.isPending}
+            disabled={end.isPending || !online}
             onClick={() => setConfirmingStop(true)}
           >
             <Icon name="player-stop" className="size-4" />
@@ -370,7 +370,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 <textarea
                   className="rounded-md border px-3 py-2 text-sm"
                   rows={2}
-                  maxLength={500}
+                  maxLength={SESSION_ABORT_REASON_MAX}
                   placeholder={t('abortReason.placeholder')}
                   value={abortReason}
                   onChange={(event) => setAbortReason(event.target.value)}
@@ -389,7 +389,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 type="button"
                 data-testid="session-stop-confirm"
                 className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                disabled={end.isPending}
+                disabled={end.isPending || !online}
                 onClick={() =>
                   end.mutate(
                     {
