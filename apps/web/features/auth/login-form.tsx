@@ -1,8 +1,8 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { AuthForm } from './auth-form';
 import { authErrorCode, useLoginMutation } from './hooks';
 

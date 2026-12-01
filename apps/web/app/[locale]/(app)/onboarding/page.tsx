@@ -9,12 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function OnboardingPage() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-5 py-8 sm:px-8"
-    >
+    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-5 py-8 sm:px-8">
       <OnboardingWizard />
-    </main>
+    </div>
   );
 }

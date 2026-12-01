@@ -1,10 +1,10 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { useLogoutMutation } from './hooks';
 
-/** Signs the user out; the M1-01 placeholder page pairs it with the continue link. */
+/** Signs the user out and returns to the localized login page. */
 export function LogoutButton() {
   const t = useTranslations('auth');
   const router = useRouter();

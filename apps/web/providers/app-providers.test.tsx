@@ -3,6 +3,7 @@ import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAuthStore } from '../stores/auth';
+import { getThemeStore } from '../stores/theme';
 import { AppProviders } from './app-providers';
 import { ThemeProvider } from './theme-provider';
 
@@ -21,6 +22,7 @@ function QueryProbe() {
 beforeEach(() => {
   vi.clearAllMocks();
   getAuthStore().getState().clearSession();
+  getThemeStore().getState().setTheme('SYSTEM');
   mocks.create.mockReturnValue(mocks.socket);
   vi.stubGlobal(
     'matchMedia',

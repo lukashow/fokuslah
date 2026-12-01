@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Theme } from '@fokuslah/shared';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { getThemeStore } from '@/stores/theme';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from './hooks';
 
 const THEMES: Theme[] = ['LIGHT', 'DARK', 'SYSTEM'];
@@ -18,6 +19,12 @@ export function PreferencesForm() {
   const preferences = usePreferencesQuery();
   const update = useUpdatePreferencesMutation();
   const [timezone, setTimezone] = useState<string | null>(null);
+  const themeStore = getThemeStore();
+
+  // The preference document owns the theme; the provider (and every tab) follows it.
+  useEffect(() => {
+    if (preferences.data) themeStore.getState().setTheme(preferences.data.theme);
+  }, [preferences.data, themeStore]);
 
   if (preferences.isLoading) return <p className="text-sm text-slate-600">{t('loading')}</p>;
   if (preferences.isError || !preferences.data) {
@@ -27,8 +34,9 @@ export function PreferencesForm() {
   const timezoneValue = timezone ?? current.timezone;
 
   const applyTheme = (theme: Theme) => {
-    document.documentElement.classList.toggle('dark', theme === 'DARK');
-    update.mutate({ theme });
+    const previous = current.theme;
+    themeStore.getState().setTheme(theme);
+    update.mutate({ theme }, { onError: () => themeStore.getState().setTheme(previous) });
   };
 
   return (

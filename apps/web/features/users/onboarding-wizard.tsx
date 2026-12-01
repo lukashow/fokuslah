@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES, USER_CATEGORIES, type OnboardingStep } from '@fokuslah/shared';
 import { useRouter } from '@/i18n/navigation';
+import { LogoutButton } from '@/features/auth/logout-button';
 import { useMeQuery, useOnboardingStepMutation } from './hooks';
 
 const STEPS: OnboardingStep[] = ['CATEGORY', 'GOALS', 'WEEK', 'PERMISSIONS', 'FIRST_SESSION'];
@@ -47,10 +48,13 @@ export function OnboardingWizard() {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div>
+      <div className="flex items-center justify-between">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
           {t('progress', { current: current + 1, total: STEPS.length })}
         </p>
+        <LogoutButton />
+      </div>
+      <div>
         <h1 className="text-2xl font-semibold text-slate-900">{t('title')}</h1>
         <p className="text-sm text-slate-600">{t(`step.${currentStep}.body`)}</p>
       </div>
