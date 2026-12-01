@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   AUTH_ACCESS_TOKEN_SECONDS,
+  AUTH_TOKEN_BYTES,
   type AuthClientType,
   type UserStatus,
   type UserRole,
@@ -18,7 +19,7 @@ export interface IssuedTokens {
 
 /** URL-safe opaque token (raw form only ever exists in memory or the issuing response). */
 export function generateToken(): string {
-  return randomBytes(32).toString('base64url');
+  return randomBytes(AUTH_TOKEN_BYTES).toString('base64url');
 }
 
 /** SHA-256 hex digest for storage (refresh tokens, action tokens). */
