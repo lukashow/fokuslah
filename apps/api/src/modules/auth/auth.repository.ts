@@ -1,5 +1,5 @@
 import type { Database } from '@fokuslah/db';
-import { and, eq, gte, isNull, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
 import { Inject, Injectable } from '@nestjs/common';
 import { type AuthClientType, type Locale, type UserStatus } from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
@@ -204,6 +204,24 @@ export class AuthRepository {
       .update(authSessions)
       .set({ revokedAt: new Date(), revokedReason: reason, updatedAt: new Date() })
       .where(and(eq(authSessions.userId, userId), isNull(authSessions.revokedAt)));
+  }
+
+  /** FR-USR-09: a password change keeps the current session and revokes the rest. */
+  async revokeOtherUserSessions(
+    userId: string,
+    keepSessionId: string,
+    reason: string,
+  ): Promise<void> {
+    await this.db
+      .update(authSessions)
+      .set({ revokedAt: new Date(), revokedReason: reason, updatedAt: new Date() })
+      .where(
+        and(
+          eq(authSessions.userId, userId),
+          isNull(authSessions.revokedAt),
+          ne(authSessions.id, keepSessionId),
+        ),
+      );
   }
 
   async listActiveSessions(userId: string): Promise<AuthSessionRow[]> {
