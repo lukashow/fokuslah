@@ -41,7 +41,7 @@ export function useTasksQuery(options: TaskQueryOptions | TaskListQuery['status'
       const { data, error } = await api.GET('/tasks', {
         params: {
           query: {
-            limit: query.limit ?? 20,
+            limit: query.limit ?? 100,
             page: query.page ?? 1,
             ...(query.status ? { status: query.status } : {}),
             ...(query.due ? { due: query.due } : {}),
