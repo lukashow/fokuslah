@@ -48,7 +48,7 @@ export class ScreenChecksController {
   })
   @ApiQuery({ name: 'connectionId', required: true, type: String })
   @ApiConsumes('multipart/form-data')
-  @ApiBody({ type: ScreenMultipartDto })
+  @ApiBody({ type: ScreenMultipartDto, encoding: { image: { contentType: 'image/jpeg' } } })
   @ApiErrors(
     'SESSION_NOT_FOUND',
     'SESSION_NOT_HOST',

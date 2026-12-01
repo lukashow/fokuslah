@@ -18,6 +18,18 @@ export function createApiDocument(app: INestApplication) {
     .build();
   const document = cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
   const schemas = ((document.components ??= {}).schemas ??= {});
+  // Zod emits JSON Schema's content* keywords on z.file() even for OpenAPI 3.0.
+  // Binary parts in 3.0 use string/binary and per-part request-body encoding instead.
+  if (document.openapi.startsWith('3.0.')) {
+    for (const schema of Object.values(schemas)) {
+      if (!('properties' in schema)) continue;
+      for (const part of Object.values(schema.properties ?? {})) {
+        if (!('format' in part) || part.format !== 'binary' || part.type !== 'string') continue;
+        if ('contentEncoding' in part) delete part.contentEncoding;
+        if ('contentMediaType' in part) delete part.contentMediaType;
+      }
+    }
+  }
   for (const [event, payload] of Object.entries({
     ...serverToClientEvents,
     ...clientToServerEvents,
