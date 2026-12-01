@@ -2,7 +2,7 @@
 
 | Field                         | Value                              |
 | ----------------------------- | ---------------------------------- |
-| Status                        | APPROVED                           |
+| Status                        | APPLIED                            |
 | Requested by                  | Agent review of M1-02 (2026-12-01) |
 | Date                          | 2026-12-01                         |
 | Phase                         | P1                                 |
@@ -19,7 +19,7 @@
 
 - For notifications with an `IN_APP` channel, NR-02 stays absolute: the partial unique index on `(user_id, dedupe_key)` makes duplication impossible for the life of the row.
 - For deliveries with **no persisted row** — `EMAIL`-only critical types and push-only types such as `TASK_BLOCK_STARTING` — "already created" has to live somewhere. M1-02 uses a Redis claim with a 24 h TTL (`NOTIFICATION_DEDUPE_TTL_HOURS`); after the TTL a re-fired trigger could deliver again.
-- Every catalog dedupe key is event-scoped (`GOAL_ACHIEVED:{period}:{periodStart}`, `SESSION_HOST_LOST:{sessionId}`, `TASK_BLOCK_STARTING:{taskBlockId}`, …), so 24 h exceeds the lifetime of every trigger that exists today. The window is a safety net, not a behavioural change for current callers.
+- Every catalog dedupe key is event-scoped (`GOAL_ACHIEVED:{period}:{periodStart}`, `SESSION_HOST_LOST:{sessionId}`, `BLOCK_START:{taskBlockId}`, …), so 24 h exceeds the lifetime of every trigger that exists today. The window is a safety net, not a behavioural change for current callers.
 
 ## 3. Decisions
 
@@ -54,8 +54,8 @@
 
 ## 5. Application Log
 
-| Commit | Summary         |
-| ------ | --------------- |
-| —      | Not applied yet |
+| Commit    | Summary                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `0a12f31` | `docs(docs): state the dedupe window for row-less notifications` (NR-02, feature-rules §13) |
 
-`pnpm docs:check`: pass (draft)
+`pnpm docs:check`: pass (153 files, 492 IDs, 869 references; 0 errors, 0 warnings)

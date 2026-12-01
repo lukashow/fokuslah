@@ -30,7 +30,7 @@ Applied by a global guard **before** ownership checks.
 
 Endpoints opt out of the verification gate with `@AllowUnverified()` and out of the deletion gate with `@AllowPendingDeletion()`. Default is **deny**.
 
-`GET /auth/sessions` and `DELETE /auth/sessions/:id` are session administration, not sign-in or recovery: they require `ACTIVE` and are the endpoint pair that exercises the verification gate end to end. Signing out is never gated — a blocked logout would leave the client holding a live refresh cookie.
+Public auth routes (`register`, `login`, `refresh`, `verify-email`, `forgot-password`, `reset-password`) carry no status gate; they are listed above for completeness. `GET /auth/sessions` and `DELETE /auth/sessions/:id` are session administration, not sign-in or recovery: they require `ACTIVE` and are the endpoint pair that exercises the verification gate end to end. Signing out is never gated — a blocked logout would leave the client holding a live refresh cookie.
 
 ## 3. Ownership Rule (applies to every owned entity)
 

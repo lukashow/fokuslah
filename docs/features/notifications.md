@@ -73,4 +73,4 @@ Extension: no push; shows unread count badge on the toolbar icon (`browser.actio
 
 ## 11. Test Requirements
 
-Unit: channel resolution, DND/throttle decisions (pure functions with injected clock). API e2e: AC-NTF-01…06 (web-push sender mocked; Mailpit API for email). Template snapshot tests for every type × locale.
+Unit: channel resolution, DND/throttle decisions (pure functions with injected clock). API e2e: AC-NTF-01…06 (web-push sender mocked; Mailpit API for email). Template snapshot tests for every type × locale. NR-02 claim for row-less deliveries: unit-tested with the injected clock, plus e2e for a push-only delivery with `IN_APP` disabled.
