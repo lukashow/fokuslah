@@ -28,6 +28,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
+
 - **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
 - **db:** `daily_stats` and `hourly_stats` now record monitored focus time, and are recomputed idempotently from real focus intervals when a session ends or receives late distractions (M2-05).
 - **web:** Dashboard with daily/weekly/monthly goal rings, on-track badges, active-session banner, today's sessions and last-session summary, plus an analytics page with a day/week/month switcher, trend chart, 24-hour heatmap, distraction breakdown, comparison and insights in English, Malay and Simplified Chinese (M2-05).
