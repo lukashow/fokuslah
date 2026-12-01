@@ -113,7 +113,7 @@ export function SessionTaskPanel({
         data-testid="task-panel-toggle"
         aria-expanded={open}
         aria-controls="session-task-panel"
-        className="flex w-full items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-900"
+        className="flex w-full items-center justify-between rounded-tile border border-black/10 dark:border-white/10 px-3 py-2 text-sm font-medium text-ink dark:text-white"
         onClick={() => setOpen((value) => !value)}
       >
         <span className="inline-flex items-center gap-2">
@@ -126,15 +126,20 @@ export function SessionTaskPanel({
       {open ? (
         <div
           id="session-task-panel"
-          className="mt-3 flex flex-col gap-4 rounded-md border border-slate-200 p-3"
+          className="mt-3 flex flex-col gap-4 rounded-tile border border-black/10 dark:border-white/10 p-3"
         >
           <section aria-labelledby="session-task-selected">
-            <h2 id="session-task-selected" className="text-sm font-semibold text-slate-900">
+            <h2
+              id="session-task-selected"
+              className="text-sm font-semibold text-ink dark:text-white"
+            >
               {t('selected')}
             </h2>
-            {panel.isLoading ? <p className="text-xs text-slate-600">{t('loading')}</p> : null}
+            {panel.isLoading ? (
+              <p className="text-xs text-muted-foreground">{t('loading')}</p>
+            ) : null}
             {selected.length === 0 && panel.isSuccess ? (
-              <p className="text-xs text-slate-600">{t('empty')}</p>
+              <p className="text-xs text-muted-foreground">{t('empty')}</p>
             ) : null}
             <ul className="mt-2 flex flex-col gap-2">
               {selected.map((task) => {
@@ -142,13 +147,13 @@ export function SessionTaskPanel({
                 return (
                   <li
                     key={task.id}
-                    className={`flex flex-wrap items-center gap-2 rounded-md px-2 py-1 ${current ? 'bg-slate-100' : ''}`}
+                    className={`flex flex-wrap items-center gap-2 rounded-control px-2 py-1 ${current ? 'bg-black/5 dark:bg-white/10' : ''}`}
                   >
                     <button
                       type="button"
                       aria-current={current ? 'true' : undefined}
                       aria-label={t('makeCurrent', { title: task.title })}
-                      className="min-w-0 flex-1 text-left text-sm text-slate-900"
+                      className="min-w-0 flex-1 text-left text-sm text-ink dark:text-white"
                       disabled={busy || current}
                       onClick={() =>
                         setCurrent.mutate({ id: sessionId, taskId: task.id, connectionId })
@@ -156,13 +161,13 @@ export function SessionTaskPanel({
                     >
                       {task.title}
                       {current ? (
-                        <span className="ml-2 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] uppercase text-white">
+                        <span className="ml-2 rounded bg-ink px-1.5 py-0.5 text-[10px] uppercase text-white">
                           {t('current')}
                         </span>
                       ) : null}
                     </button>
                     {current ? (
-                      <label className="flex items-center gap-1 text-xs text-slate-600">
+                      <label className="flex items-center gap-1 text-xs text-muted-foreground">
                         <input
                           type="checkbox"
                           aria-label={t('markDone', { title: task.title })}
@@ -176,7 +181,7 @@ export function SessionTaskPanel({
                     <button
                       type="button"
                       aria-label={t('remove', { title: task.title })}
-                      className="rounded p-1 text-slate-500 disabled:opacity-40"
+                      className="rounded p-1 text-muted-foreground disabled:opacity-40"
                       disabled={busy || !connectionId}
                       onClick={() => remove(task.id)}
                     >
@@ -190,7 +195,7 @@ export function SessionTaskPanel({
 
           {ids.length < SESSION_MAX_TASKS ? (
             <section aria-labelledby="session-task-todo">
-              <h2 id="session-task-todo" className="text-sm font-semibold text-slate-900">
+              <h2 id="session-task-todo" className="text-sm font-semibold text-ink dark:text-white">
                 {t('todo')}
               </h2>
               {panel.data ? (
@@ -203,7 +208,7 @@ export function SessionTaskPanel({
               ) : null}
             </section>
           ) : (
-            <p className="text-xs text-slate-600">{t('max')}</p>
+            <p className="text-xs text-muted-foreground">{t('max')}</p>
           )}
 
           <form
@@ -220,7 +225,7 @@ export function SessionTaskPanel({
             </label>
             <input
               id="session-quick-add"
-              className="flex-1 rounded-md border px-2 py-1 text-sm"
+              className="flex-1 rounded-control border border-black/10 dark:border-white/15 px-2 py-1 text-sm"
               placeholder={t('quickAdd.placeholder')}
               value={quickTitle}
               onChange={(event) => setQuickTitle(event.target.value)}
@@ -228,7 +233,7 @@ export function SessionTaskPanel({
             />
             <button
               type="submit"
-              className="rounded-md border px-2 py-1 text-xs font-medium disabled:opacity-50"
+              className="rounded-control border border-black/10 dark:border-white/15 px-2 py-1 text-xs font-medium disabled:opacity-50"
               disabled={quickAdd.isPending || quickTitle.trim().length === 0}
             >
               {t('quickAdd.submit')}
@@ -236,7 +241,7 @@ export function SessionTaskPanel({
           </form>
 
           {error ? (
-            <p role="alert" className="text-xs text-red-700">
+            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
               {tError.has(sessionErrorCode(error))
                 ? tError(sessionErrorCode(error))
                 : tError('GENERIC')}
@@ -249,9 +254,9 @@ export function SessionTaskPanel({
         <div
           role="alertdialog"
           aria-labelledby="next-task-prompt"
-          className="mt-3 flex flex-col gap-2 rounded-md border border-amber-300 bg-amber-50 p-3"
+          className="mt-3 flex flex-col gap-2 rounded-control border border-black/10 dark:border-white/15 border-amber-300 bg-amber-50 p-3"
         >
-          <p id="next-task-prompt" className="text-sm text-slate-900">
+          <p id="next-task-prompt" className="text-sm text-ink dark:text-white">
             {prompt.next
               ? t('prompt', { done: prompt.doneTitle, next: prompt.next.title })
               : t('promptNoNext', { done: prompt.doneTitle })}
@@ -260,7 +265,7 @@ export function SessionTaskPanel({
             {prompt.next ? (
               <button
                 type="button"
-                className="rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white"
+                className="rounded-control bg-ink px-3 py-1 text-xs font-medium text-white"
                 disabled={setTasks.isPending}
                 onClick={useNext}
               >
@@ -269,7 +274,7 @@ export function SessionTaskPanel({
             ) : null}
             <button
               type="button"
-              className="rounded-md border px-3 py-1 text-xs font-medium"
+              className="rounded-control border border-black/10 dark:border-white/15 px-3 py-1 text-xs font-medium"
               onClick={() => setPrompt(null)}
             >
               {t('dismiss')}
@@ -298,12 +303,16 @@ function TaskAddList({
     <ul className="mt-2 flex flex-col gap-1">
       {rows.map((task) => (
         <li key={task.id} className="flex items-center gap-2">
-          <span className="flex-1 truncate text-sm text-slate-700">{task.title}</span>
-          {task.dueDate ? <span className="text-xs text-slate-500">{task.dueDate}</span> : null}
+          <span className="flex-1 truncate text-sm text-ink/80 dark:text-white/80">
+            {task.title}
+          </span>
+          {task.dueDate ? (
+            <span className="text-xs text-muted-foreground">{task.dueDate}</span>
+          ) : null}
           <button
             type="button"
             aria-label={addLabel(task.title)}
-            className="rounded border p-1 text-slate-600 disabled:opacity-40"
+            className="rounded border p-1 text-muted-foreground disabled:opacity-40"
             disabled={busy}
             onClick={() => onAdd(task)}
           >

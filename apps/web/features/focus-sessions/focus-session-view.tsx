@@ -166,15 +166,15 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   }, [session, router, sessionId]);
 
   if (detail.isLoading) {
-    return <p className="text-sm text-slate-600">{t('loading')}</p>;
+    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
   }
   if (detail.isError || !session) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t('error')}
         </p>
-        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.FOCUS}>
+        <Link className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.FOCUS}>
           {t('backToSetup')}
         </Link>
       </div>
@@ -213,18 +213,20 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <section aria-label={t('timerLabel')} className="flex flex-1 flex-col gap-5">
         <header className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {t(`phase.${session.currentPhase}`)}
           </p>
-          <h1 className="text-2xl font-semibold text-slate-900">{session.name}</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+            {session.name}
+          </h1>
+          <p className="text-sm text-muted-foreground">
             {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
           </p>
-          <p className="text-xs text-slate-500">{t('shortcuts')}</p>
+          <p className="text-xs text-muted-foreground">{t('shortcuts')}</p>
         </header>
 
         {!online ? (
-          <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p role="status" className="rounded-tile bg-peach px-3 py-2 text-sm text-ink">
             {t('offline')}
           </p>
         ) : null}
@@ -233,29 +235,29 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           role="timer"
           aria-label={t('remainingLabel')}
           data-testid="session-remaining"
-          className="rounded-xl border border-slate-200 px-5 py-8 text-center"
+          className="rounded-card border border-black/10 bg-white/90 p-6 dark:border-white/10 dark:bg-[#1d1e24]/90 px-5 py-8 text-center"
         >
-          <p className="font-mono text-6xl font-semibold tabular-nums text-slate-900">
+          <p className="text-7xl font-normal tracking-tight tabular-nums text-ink dark:text-white">
             {formatClock(readout.remainingSeconds)}
           </p>
-          <p className="mt-2 text-sm text-slate-600">{statusLabel}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{statusLabel}</p>
           <div
             role="progressbar"
             aria-label={t('progressLabel')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(readout.progress * 100)}
-            className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200"
+            className="mt-4 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
           >
             <div
-              className="h-full rounded-full bg-slate-900"
+              className="h-full rounded-full bg-ink"
               style={{ width: `${Math.round(readout.progress * 100)}%` }}
             />
           </div>
         </div>
 
         <p
-          className={`rounded-md px-3 py-2 text-sm ${session.isHost ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-900'}`}
+          className={`rounded-tile px-3 py-2 text-sm ${session.isHost ? 'bg-black/5 dark:bg-white/10 text-ink/80 dark:text-white/80' : 'bg-amber-50 text-amber-900'}`}
           data-testid="session-host-banner"
         >
           {session.isHost ? t('host') : t('observer')}
@@ -263,7 +265,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         {!session.isHost ? (
           <button
             type="button"
-            className="w-fit rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className="w-fit rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
             disabled={!connectionId || claim.isPending || !online}
             onClick={() => {
               if (!connectionId) return;
@@ -281,7 +283,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           <button
             type="button"
             data-testid="session-pause-resume"
-            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-control bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-50"
             disabled={busy}
             onClick={onPauseResume}
           >
@@ -295,7 +297,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 <button
                   key={minutes}
                   type="button"
-                  className="rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                  className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm font-medium disabled:opacity-50"
                   disabled={busy}
                   onClick={() => extend.mutate({ id: sessionId, minutes, connectionId })}
                 >
@@ -308,7 +310,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           {inBreak ? (
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
               disabled={busy}
               onClick={() => skipBreak.mutate({ id: sessionId, connectionId })}
             >
@@ -320,7 +322,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           <button
             type="button"
             data-testid="session-stop"
-            className="inline-flex items-center gap-2 rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 border-red-300 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 disabled:opacity-50"
             disabled={end.isPending || !online}
             onClick={() => setConfirmingStop(true)}
           >
@@ -330,14 +332,14 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         </div>
 
         {mutationError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {tError.has(sessionErrorCode(mutationError))
               ? tError(sessionErrorCode(mutationError))
               : tError('GENERIC')}
           </p>
         ) : null}
         {end.isError ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {tError.has(sessionErrorCode(end.error))
               ? tError(sessionErrorCode(end.error))
               : tError('GENERIC')}
@@ -356,19 +358,19 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="stop-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
         >
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-5">
-            <h2 id="stop-session-title" className="text-lg font-semibold text-slate-900">
+          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5">
+            <h2 id="stop-session-title" className="text-lg font-semibold text-ink dark:text-white">
               {t('stopTitle')}
             </h2>
-            <p className="text-sm text-slate-600">{t('stopBody')}</p>
+            <p className="text-sm text-muted-foreground">{t('stopBody')}</p>
             {session.liveMetrics.plannedFocusSeconds > 0 &&
             session.liveMetrics.focusSeconds / session.liveMetrics.plannedFocusSeconds < 0.5 ? (
-              <label className="flex flex-col gap-1 text-sm text-slate-700">
+              <label className="flex flex-col gap-1 text-sm text-ink/80 dark:text-white/80">
                 {t('abortReason.label')}
                 <textarea
-                  className="rounded-md border px-3 py-2 text-sm"
+                  className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
                   rows={2}
                   maxLength={SESSION_ABORT_REASON_MAX}
                   placeholder={t('abortReason.placeholder')}
@@ -380,7 +382,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                className="rounded-md border px-4 py-2 text-sm font-medium"
+                className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
                 onClick={() => setConfirmingStop(false)}
               >
                 {t('stopCancel')}
@@ -388,7 +390,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               <button
                 type="button"
                 data-testid="session-stop-confirm"
-                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                className="rounded-control bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                 disabled={end.isPending || !online}
                 onClick={() =>
                   end.mutate(

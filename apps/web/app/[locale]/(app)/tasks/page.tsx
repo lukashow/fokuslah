@@ -8,9 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function TasksPage() {
-  return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-      <TaskList />
-    </div>
-  );
+  return <TaskList />;
 }

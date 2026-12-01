@@ -151,17 +151,17 @@ export function FocusSetupForm() {
   });
 
   if (tasks.isLoading) {
-    return <p className="text-sm text-slate-600">{t('loading')}</p>;
+    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
   }
   if (tasks.isError) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t('error')}
         </p>
         <button
           type="button"
-          className="rounded-md border px-4 py-2 text-sm font-medium"
+          className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
           onClick={() => void tasks.refetch()}
         >
           {t('retry')}
@@ -173,19 +173,27 @@ export function FocusSetupForm() {
   const errorCode = start.isError ? sessionErrorCode(start.error) : null;
 
   return (
-    <form className="flex max-w-2xl flex-col gap-6" onSubmit={submit} noValidate>
+    <form
+      className="flex w-full max-w-2xl flex-col gap-6 rounded-card border border-white/80 bg-white/90 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 sm:p-6"
+      onSubmit={submit}
+      noValidate
+    >
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('title')}</h1>
-        <p className="text-sm text-slate-600">{t('body')}</p>
+        <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+          {t('title')}
+        </h1>
+        <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
       </header>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-semibold text-slate-900">{t('tasks.label')}</legend>
-        <p className="text-xs text-slate-600">{t('tasks.hint')}</p>
+        <legend className="text-sm font-semibold text-ink dark:text-white">
+          {t('tasks.label')}
+        </legend>
+        <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
         {openTasks.length === 0 ? (
-          <p className="text-sm text-slate-600">{t('tasks.empty')}</p>
+          <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
         ) : (
-          <ul className="flex flex-col divide-y rounded-md border border-slate-200">
+          <ul className="flex flex-col divide-y rounded-tile border border-black/10 dark:border-white/10">
             {openTasks.map((task) => {
               const checked = taskIds.includes(task.id);
               return (
@@ -197,11 +205,14 @@ export function FocusSetupForm() {
                     disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
                     onChange={(event) => toggleTask(task.id, event.target.checked)}
                   />
-                  <label htmlFor={`task-${task.id}`} className="flex-1 text-sm text-slate-900">
+                  <label
+                    htmlFor={`task-${task.id}`}
+                    className="flex-1 text-sm text-ink dark:text-white"
+                  >
                     {task.title}
                   </label>
                   {checked ? (
-                    <label className="flex items-center gap-1 text-xs text-slate-600">
+                    <label className="flex items-center gap-1 text-xs text-muted-foreground">
                       <input
                         type="radio"
                         name="current-task"
@@ -216,26 +227,32 @@ export function FocusSetupForm() {
             })}
           </ul>
         )}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           {taskIds.length >= SESSION_MAX_TASKS
             ? t('tasks.max')
             : t('tasks.count', { count: taskIds.length })}
         </p>
       </fieldset>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
         {t('name')}
-        <input className="rounded-md border px-3 py-2" {...register('name')} />
+        <input
+          className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+          {...register('name')}
+        />
         {formState.errors.name ? (
-          <span role="alert" className="text-xs text-red-700">
+          <span role="alert" className="text-xs text-red-600 dark:text-red-400">
             {t('nameRequired')}
           </span>
         ) : null}
       </label>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
         {t('category')}
-        <select className="rounded-md border px-3 py-2" {...register('category')}>
+        <select
+          className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+          {...register('category')}
+        >
           {SESSION_CATEGORIES.map((category) => (
             <option key={category} value={category}>
               {t(`categories.${category}`)}
@@ -244,20 +261,22 @@ export function FocusSetupForm() {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+      <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
         {t('intendedActivity')}
         <textarea
-          className="min-h-20 rounded-md border px-3 py-2"
+          className="min-h-20 rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
           {...register('intendedActivity')}
         />
       </label>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-sm font-semibold text-slate-900">{t('timer.label')}</legend>
-        <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-slate-700">
+        <legend className="text-sm font-semibold text-ink dark:text-white">
+          {t('timer.label')}
+        </legend>
+        <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
           {t('timer.preset')}
           <select
-            className="rounded-md border px-3 py-2"
+            className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
             value={preset}
             onChange={(event) => pickPreset(event.target.value as TimerPreset | 'CUSTOM')}
           >
@@ -304,7 +323,7 @@ export function FocusSetupForm() {
             />
           </div>
         ) : (
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted-foreground">
             {t('timer.summary', {
               focus: timerConfig.focusMinutes,
               shortBreak: timerConfig.shortBreakMinutes,
@@ -314,12 +333,12 @@ export function FocusSetupForm() {
         )}
       </fieldset>
 
-      <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+      <p className="rounded-tile bg-black/5 dark:bg-white/5 px-3 py-2 text-xs text-muted-foreground">
         {t('monitoringNote')}
       </p>
 
       {errorCode ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
         </p>
       ) : null}
@@ -327,14 +346,14 @@ export function FocusSetupForm() {
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           disabled={start.isPending}
         >
           {start.isPending ? t('starting') : t('start')}
         </button>
         <button
           type="button"
-          className="rounded-md border px-4 py-2 text-sm font-medium"
+          className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
           onClick={() => router.push(APP_ROUTES.DASHBOARD)}
         >
           {t('cancel')}
@@ -356,13 +375,13 @@ function NumberField({
   registration: UseFormRegisterReturn;
 }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
+    <label className="flex flex-col gap-1 text-xs font-medium text-ink/80 dark:text-white/80">
       {label}
       <input
         type="number"
         min={min}
         max={max}
-        className="rounded-md border px-3 py-2 text-sm"
+        className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
         {...registration}
       />
     </label>

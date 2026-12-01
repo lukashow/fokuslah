@@ -16,21 +16,23 @@ export function FocusHistoryView() {
   const pagination = history.data?.page;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-slate-900">{t('title')}</h1>
-        <p className="text-sm text-slate-600">{t('body')}</p>
+        <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+          {t('title')}
+        </h1>
+        <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
       </header>
 
-      {history.isLoading ? <p className="text-sm text-slate-600">{t('loading')}</p> : null}
+      {history.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
       {history.isError ? (
         <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {t('error')}
           </p>
           <button
             type="button"
-            className="rounded-md border px-4 py-2 text-sm font-medium"
+            className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
             onClick={() => void history.refetch()}
           >
             {t('retry')}
@@ -39,9 +41,9 @@ export function FocusHistoryView() {
       ) : null}
       {history.isSuccess && ended.length === 0 ? (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-sm text-slate-600">{t('empty')}</p>
+          <p className="text-sm text-muted-foreground">{t('empty')}</p>
           <Link
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white"
             href={APP_ROUTES.FOCUS}
           >
             {t('start')}
@@ -50,28 +52,28 @@ export function FocusHistoryView() {
       ) : null}
 
       {ended.length > 0 ? (
-        <ul className="flex flex-col divide-y rounded-md border border-slate-200">
+        <ul className="flex flex-col divide-y divide-black/5 overflow-hidden rounded-card border border-black/10 bg-white/90 dark:divide-white/10 dark:border-white/10 dark:bg-[#1d1e24]/90">
           {ended.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
+            <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-slate-900">{item.name}</p>
-                <p className="text-xs text-slate-500">
+                <p className="truncate text-sm font-medium text-ink dark:text-white">{item.name}</p>
+                <p className="text-xs text-muted-foreground">
                   {format.dateTime(new Date(item.startedAt), {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}
                 </p>
               </div>
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+              <span className="rounded bg-black/5 dark:bg-white/10 px-2 py-0.5 text-xs text-ink/80 dark:text-white/80">
                 {t(`status.${item.status}`)}
               </span>
-              <span className="text-xs tabular-nums text-slate-700">
+              <span className="text-xs tabular-nums text-ink/80 dark:text-white/80">
                 {item.productivityPercent === null
                   ? t('notAvailable')
                   : t('productivity', { percent: Math.round(item.productivityPercent) })}
               </span>
               <Link
-                className="inline-flex items-center gap-1 text-sm text-slate-900 underline"
+                className="inline-flex items-center gap-1 text-sm text-ink dark:text-white underline"
                 href={APP_ROUTES.FOCUS_SESSION_SUMMARY(item.id)}
                 aria-label={t('openSummary', { name: item.name })}
               >
@@ -87,18 +89,18 @@ export function FocusHistoryView() {
         <nav aria-label={t('pagination')} className="flex items-center justify-between">
           <button
             type="button"
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+            className="rounded-control border border-black/10 dark:border-white/15 px-3 py-1 text-sm disabled:opacity-40"
             disabled={page <= 1}
             onClick={() => setPage((value) => Math.max(1, value - 1))}
           >
             {t('previous')}
           </button>
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-muted-foreground">
             {t('page', { page: pagination.page, total: pagination.totalPages })}
           </span>
           <button
             type="button"
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+            className="rounded-control border border-black/10 dark:border-white/15 px-3 py-1 text-sm disabled:opacity-40"
             disabled={page >= pagination.totalPages}
             onClick={() => setPage((value) => value + 1)}
           >
