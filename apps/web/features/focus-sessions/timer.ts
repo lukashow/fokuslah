@@ -14,7 +14,7 @@ export interface TimerReadout {
 
 type TimerState = Pick<
   FocusSessionState,
-  'runState' | 'phasePlannedSeconds' | 'phaseElapsedSeconds' | 'serverTime'
+  'runState' | 'phasePlannedSeconds' | 'phaseElapsedSeconds' | 'runStateChangedAt'
 >;
 
 export function clockOffsetMs(serverTime: string, clientNowMs: number): number {
@@ -30,9 +30,11 @@ export function serverNowMs(offsetMs: number, clientNowMs: number): number {
 
 export function readTimer(state: TimerState | undefined, nowMs: number): TimerReadout {
   if (!state) return { elapsedSeconds: 0, remainingSeconds: 0, progress: 0 };
-  const serverStamp = Date.parse(state.serverTime);
-  const running = state.runState === 'RUNNING' && !Number.isNaN(serverStamp);
-  const extra = running ? Math.max(0, nowMs - serverStamp) / 1000 : 0;
+  const changedAt = Date.parse(state.runStateChangedAt);
+  const running = state.runState === 'RUNNING' && !Number.isNaN(changedAt);
+  // `phaseElapsedSeconds` is the frozen elapsed time at `runStateChangedAt`.
+  // While running, the time since that transition is added on the server clock.
+  const extra = running ? Math.max(0, nowMs - changedAt) / 1000 : 0;
   const elapsed = state.phaseElapsedSeconds + extra;
   const remaining = Math.max(0, state.phasePlannedSeconds - elapsed);
   return {

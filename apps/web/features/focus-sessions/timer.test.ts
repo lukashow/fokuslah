@@ -5,6 +5,7 @@ const base = {
   runState: 'RUNNING' as const,
   phasePlannedSeconds: 1500,
   phaseElapsedSeconds: 100,
+  runStateChangedAt: '2026-12-01T10:00:00.000Z',
   serverTime: '2026-12-01T10:00:00.000Z',
 };
 
@@ -22,6 +23,22 @@ describe('focus session timer', () => {
     expect(readout.elapsedSeconds).toBe(130);
     expect(readout.remainingSeconds).toBe(1370);
     expect(readout.progress).toBeCloseTo(130 / 1500);
+  });
+
+  it('counts from the last transition even when the server snapshot is stale', () => {
+    // A read between commands keeps the persisted elapsed seconds; the running
+    // time since `runStateChangedAt` is what moves the display.
+    const readout = readTimer(
+      {
+        runState: 'RUNNING',
+        phasePlannedSeconds: 1500,
+        phaseElapsedSeconds: 0,
+        runStateChangedAt: '2026-12-01T09:50:00.000Z',
+      },
+      Date.parse('2026-12-01T10:00:00.000Z'),
+    );
+    expect(readout.elapsedSeconds).toBe(600);
+    expect(readout.remainingSeconds).toBe(900);
   });
 
   it('freezes the remaining time while paused', () => {

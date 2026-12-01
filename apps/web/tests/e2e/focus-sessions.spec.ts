@@ -79,6 +79,10 @@ test('M2-04: start, reload, task completion prompt, pause/resume, stop and histo
   const sessionId = sessionUrl.split('/').at(-1) ?? '';
   await expect(page.getByTestId('session-remaining')).toBeVisible();
   await expect(page.getByText('Cycle 1 of 4')).toBeVisible();
+  // The display advances from the server snapshot; a local frozen counter would not.
+  const remaining = page.getByTestId('session-remaining');
+  const firstReading = await remaining.textContent();
+  await expect.poll(async () => remaining.textContent(), { timeout: 5_000 }).not.toBe(firstReading);
 
   // AC-SES-12: reloading the host tab resumes hosting without creating a new session.
   await page.reload();
