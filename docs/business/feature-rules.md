@@ -356,6 +356,7 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `SCREEN_IRRELEVANT_CONSECUTIVE`                                                                 | 2                                                                                                  |
 | `SCREEN_MAX_EDGE_PX` / `SCREEN_JPEG_QUALITY` / `SCREEN_MAX_BYTES`                               | 1024 / 0.6 / 409600                                                                                |
 | `CALIBRATION_STALE_DAYS`                                                                        | 14                                                                                                 |
+| `TASK_ACTIVE_MAX`                                                                               | 2000 (maximum non-done tasks per user, FR-TLS-05)                                                  |
 | `PAIRING_CODE_TTL_SECONDS` / `PAIRING_CODE_LENGTH`                                              | 120 / 8                                                                                            |
 | `TEMP_UNLOCK_MAX_MINUTES`                                                                       | 15                                                                                                 |
 | `EMERGENCY_UNLOCK_MINUTES` / `EMERGENCY_UNLOCK_DAILY_MAX`                                       | 5 / 3                                                                                              |

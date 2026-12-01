@@ -81,6 +81,9 @@ export const DEFAULT_AVAILABILITY = {
 } as const;
 
 export const CALENDAR_MAX_RANGE_DAYS = 62;
+/** FR-TLS-05: maximum non-done tasks per user. */
+export const TASK_ACTIVE_MAX = 2000;
+
 export const TASK_BLOCK_MIN_MINUTES = 15;
 export const TASK_BLOCK_MAX_MINUTES = 240;
 export const AUTO_BLOCK_MIN_MINUTES = 25;
