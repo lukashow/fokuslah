@@ -1,6 +1,7 @@
 'use client';
 import { useId } from 'react';
 import { InputField } from '@/components/forms/input-field';
+import { PillButton } from '@/components/design';
 
 interface AuthFormProps {
   labels: { email?: string; displayName?: string; password?: string };
@@ -12,9 +13,9 @@ interface AuthFormProps {
 }
 
 /**
- * Minimal shared form scaffold: labels + inputs + a submit button. Validation
- * messages and error branching stay in the callers so each page maps its own
- * error codes. Inputs use native constraint hints plus noValidate.
+ * Minimal shared form scaffold: labels + underline inputs + a pill submit
+ * button. Validation messages and error branching stay in the callers so each
+ * page maps its own error codes.
  */
 export function AuthForm({ labels, submit, submitting, onSubmit, busy, children }: AuthFormProps) {
   const ids = { email: useId(), displayName: useId(), password: useId() };
@@ -22,7 +23,7 @@ export function AuthForm({ labels, submit, submitting, onSubmit, busy, children 
 
   return (
     <form
-      className="flex w-full max-w-sm flex-col gap-4"
+      className="flex w-full flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const values: Record<string, string> = {};
@@ -47,13 +48,9 @@ export function AuthForm({ labels, submit, submitting, onSubmit, busy, children 
         />
       ))}
       {children}
-      <button
-        type="submit"
-        disabled={busy}
-        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
+      <PillButton type="submit" size="lg" disabled={busy} className="w-fit px-6">
         {busy ? submitting : submit}
-      </button>
+      </PillButton>
     </form>
   );
 }

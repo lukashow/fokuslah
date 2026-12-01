@@ -18,9 +18,20 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-4">
-        <p className="text-sm text-slate-700">{t('forgot.sent')}</p>
-        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.LOGIN}>
+      <div className="flex w-full flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground">
+            {t('forgot.eyebrow')}
+          </p>
+          <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+            {t('forgot.title')}
+          </h1>
+        </header>
+        <p className="text-sm text-muted-foreground">{t('forgot.sent')}</p>
+        <Link
+          className="text-sm font-medium text-ink underline dark:text-white"
+          href={APP_ROUTES.LOGIN}
+        >
           {t('forgot.backToLogin')}
         </Link>
       </div>
@@ -28,7 +39,19 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('forgot.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('forgot.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('forgot.body')}
+        </p>
+      </header>
+
       <AuthForm
         labels={{ email: t('forgot.email') }}
         submit={t('forgot.submit')}
@@ -48,6 +71,12 @@ export function ForgotPasswordForm() {
           {tError(authErrorCode(forgot.error, 'RATE_LIMITED'))}
         </p>
       ) : null}
+      <Link
+        className="text-xs text-muted-foreground underline hover:text-ink"
+        href={APP_ROUTES.LOGIN}
+      >
+        {t('forgot.backToLogin')}
+      </Link>
     </div>
   );
 }

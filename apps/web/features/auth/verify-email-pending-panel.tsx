@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
+import { PillButton } from '@/components/design';
 import { authErrorCode, useResendVerificationMutation } from './hooks';
 
 /** FR-AUTH-05: resend is limited to 1 per 60 s and 5 per day per user. */
@@ -25,13 +26,23 @@ export function VerifyEmailPendingPanel() {
   }, [cooldown]);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-xl font-semibold text-slate-900">{t('pending.title')}</h1>
-      <p className="text-sm text-slate-700">{t('pending.instructions')}</p>
-      <button
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('pending.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('pending.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('pending.instructions')}
+        </p>
+      </header>
+      <PillButton
         type="button"
+        size="lg"
         disabled={resend.isPending || cooldown > 0}
-        className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="w-fit"
         onClick={() => {
           resend.mutate(undefined, {
             onSuccess: () => setCooldown(COOLDOWN_SECONDS),
@@ -44,13 +55,16 @@ export function VerifyEmailPendingPanel() {
           : resend.isPending
             ? t('pending.resending')
             : t('pending.resend')}
-      </button>
+      </PillButton>
       {resend.error ? (
         <p role="alert" className="text-sm text-red-600">
           {tError(authErrorCode(resend.error, 'RATE_LIMITED'))}
         </p>
       ) : null}
-      <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.LOGIN}>
+      <Link
+        className="text-xs text-muted-foreground underline hover:text-ink"
+        href={APP_ROUTES.LOGIN}
+      >
         {t('pending.backToLogin')}
       </Link>
     </div>

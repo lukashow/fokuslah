@@ -20,7 +20,19 @@ export function LoginForm() {
     next && next.startsWith('/') && !next.startsWith('//') ? next : APP_ROUTES.DASHBOARD;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('login.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('login.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('login.body')}
+        </p>
+      </header>
+
       <AuthForm
         labels={{ email: t('login.email'), password: t('login.password') }}
         submit={t('login.submit')}
@@ -46,20 +58,31 @@ export function LoginForm() {
             // The banner below renders AUTH_INVALID_CREDENTIALS.
           }
         }}
-      />
+      >
+        <div className="flex justify-end">
+          <Link
+            className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+            href={APP_ROUTES.FORGOT_PASSWORD}
+          >
+            {t('login.forgotPassword')}
+          </Link>
+        </div>
+      </AuthForm>
+
       {login.error ? (
         <p role="alert" className="text-sm text-red-600">
           {tError(authErrorCode(login.error, 'AUTH_INVALID_CREDENTIALS'))}
         </p>
       ) : null}
-      <p className="text-sm text-slate-600">
-        <Link className="text-slate-900 underline" href={APP_ROUTES.FORGOT_PASSWORD}>
-          {t('login.forgotPassword')}
-        </Link>
-      </p>
-      <p className="text-sm text-slate-600">
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="grid size-4 place-items-center rounded-full border border-current text-[10px]"
+        >
+          i
+        </span>
         {t('login.noAccount')}{' '}
-        <Link className="text-slate-900 underline" href={APP_ROUTES.REGISTER}>
+        <Link className="font-medium text-ink underline dark:text-white" href={APP_ROUTES.REGISTER}>
           {t('login.registerLink')}
         </Link>
       </p>

@@ -20,11 +20,17 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex w-full flex-col gap-6">
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('reset.title')}
+        </h1>
         <p role="alert" className="text-sm text-red-600">
           {t('reset.missingToken')}
         </p>
-        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.FORGOT_PASSWORD}>
+        <Link
+          className="text-sm font-medium text-ink underline dark:text-white"
+          href={APP_ROUTES.FORGOT_PASSWORD}
+        >
           {t('reset.requestNew')}
         </Link>
       </div>
@@ -32,7 +38,19 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('reset.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('reset.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('reset.body')}
+        </p>
+      </header>
+
       <AuthForm
         labels={{ password: t('reset.newPassword') }}
         submit={t('reset.submit')}

@@ -18,7 +18,19 @@ export function RegisterForm() {
   const register = useRegisterMutation();
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('register.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('register.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('register.body')}
+        </p>
+      </header>
+
       <AuthForm
         labels={{
           email: t('register.email'),
@@ -43,19 +55,26 @@ export function RegisterForm() {
           }
         }}
       >
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" name="acceptTerms" required />
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <input type="checkbox" name="acceptTerms" required className="accent-ink" />
           {t('register.acceptTerms')}
         </label>
       </AuthForm>
+
       {register.error ? (
         <p role="alert" className="text-sm text-red-600">
           {tError(authErrorCode(register.error, 'VALIDATION_FAILED'))}
         </p>
       ) : null}
-      <p className="text-sm text-slate-600">
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="grid size-4 place-items-center rounded-full border border-current text-[10px]"
+        >
+          i
+        </span>
         {t('register.hasAccount')}{' '}
-        <Link className="text-slate-900 underline" href={APP_ROUTES.LOGIN}>
+        <Link className="font-medium text-ink underline dark:text-white" href={APP_ROUTES.LOGIN}>
           {t('register.loginLink')}
         </Link>
       </p>

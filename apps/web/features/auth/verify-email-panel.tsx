@@ -34,11 +34,17 @@ export function VerifyEmailPanel() {
 
   if (!token) {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex w-full flex-col gap-6">
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('verifyEmail.title')}
+        </h1>
         <p role="alert" className="text-sm text-red-600">
           {t('verifyEmail.missingToken')}
         </p>
-        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.LOGIN}>
+        <Link
+          className="text-sm font-medium text-ink underline dark:text-white"
+          href={APP_ROUTES.LOGIN}
+        >
           {t('verifyEmail.backToLogin')}
         </Link>
       </div>
@@ -47,15 +53,29 @@ export function VerifyEmailPanel() {
 
   if (verify.isSuccess) {
     return (
-      <div className="flex w-full max-w-sm flex-col gap-4">
-        <p className="text-sm text-slate-700">{t('verifyEmail.success')}</p>
+      <div className="flex w-full flex-col gap-6">
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('verifyEmail.title')}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t('verifyEmail.success')}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <p className="text-sm text-slate-700">{t('verifyEmail.working')}</p>
+    <div className="flex w-full flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide text-muted-foreground">
+          {t('verifyEmail.eyebrow')}
+        </p>
+        <h1 className="text-4xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[42px]">
+          {t('verifyEmail.title')}
+        </h1>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          {t('verifyEmail.body')}
+        </p>
+      </header>
+      <p className="text-sm text-muted-foreground">{t('verifyEmail.working')}</p>
       {verify.error ? (
         <p role="alert" className="text-sm text-red-600">
           {tError(authErrorCode(verify.error, 'AUTH_TOKEN_INVALID'))}
