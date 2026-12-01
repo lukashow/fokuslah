@@ -22,17 +22,17 @@ export function Testimonials() {
   return (
     <section
       aria-label={t('sectionLabel')}
-      className="mt-16 border-y border-black/10 bg-[#F5F6F7] text-ink dark:border-white/10 dark:bg-[#090A0C] dark:text-white sm:mt-24"
+      className="border-y border-black/10 bg-[radial-gradient(60%_120%_at_0%_0%,#FDE2D2_0%,#F5F6F7_65%)] text-ink dark:border-white/10 dark:bg-[radial-gradient(60%_120%_at_0%_0%,#5C3E30_0%,#090A0C_65%)] dark:text-white"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr]">
           {/* Left: active testimonial stage */}
-          <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden bg-[radial-gradient(120%_100%_at_0%_0%,#D3D5FD_0%,rgb(245_246_247/0)_60%)] p-6 py-10 dark:bg-[radial-gradient(120%_100%_at_0%_0%,#384B5E_0%,rgb(9_10_12/0)_60%)] sm:p-10 lg:min-h-[480px]">
+          <div className="relative flex min-h-[420px] flex-col justify-between py-10 lg:min-h-[480px]">
             <div className="flex items-center">
-              <span className="grid size-12 place-items-center rounded-full bg-lavender text-sm font-bold text-ink ring-4 ring-[#F5F6F7] dark:ring-[#090A0C]">
+              <span className="grid size-12 place-items-center rounded-full bg-lavender text-sm font-bold text-ink ring-4 ring-[#F5F6F7]/50 dark:ring-[#090A0C]/50">
                 {t(`items.${index}.initials`)}
               </span>
-              <span className="-ml-2.5 grid size-12 place-items-center rounded-full bg-white ring-4 ring-[#F5F6F7] dark:ring-[#090A0C]">
+              <span className="-ml-2.5 grid size-12 place-items-center rounded-full bg-white ring-4 ring-[#F5F6F7]/50 dark:ring-[#090A0C]/50">
                 <Icon name="target-arrow" className="size-5 text-[#3B82F6]" aria-hidden="true" />
               </span>
             </div>
