@@ -31,7 +31,7 @@ export function serverNowMs(offsetMs: number, clientNowMs: number): number {
 export function readTimer(state: TimerState | undefined, nowMs: number): TimerReadout {
   if (!state) return { elapsedSeconds: 0, remainingSeconds: 0, progress: 0 };
   const changedAt = Date.parse(state.runStateChangedAt);
-  const running = state.runState === 'RUNNING' && !Number.isNaN(changedAt);
+  const running = state.runState !== 'PAUSED' && !Number.isNaN(changedAt);
   // `phaseElapsedSeconds` is the frozen elapsed time at `runStateChangedAt`.
   // While running, the time since that transition is added on the server clock.
   const extra = running ? Math.max(0, nowMs - changedAt) / 1000 : 0;
