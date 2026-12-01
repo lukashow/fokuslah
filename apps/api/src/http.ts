@@ -14,7 +14,11 @@ export function configureHttp(app: INestApplication): void {
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix(API_PREFIX);
   app.use(helmet());
-  app.enableCors({ origin: env.CORS_ORIGINS, credentials: true, exposedHeaders: ['X-Request-Id'] });
+  app.enableCors({
+    origin: env.CORS_ORIGINS,
+    credentials: true,
+    exposedHeaders: ['X-Request-Id', 'X-Screen-Evidence-Revision'],
+  });
   app.use(cookieParser());
   app.use(setRequestId);
   app.useWebSocketAdapter(new ConfiguredIoAdapter(app, env.CORS_ORIGINS ?? []));
