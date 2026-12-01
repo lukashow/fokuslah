@@ -119,7 +119,7 @@ describe('M1-01 auth', () => {
     expect(await verificationTokenFromMail(email)).toBeTruthy();
   });
 
-  it('AC-AUTH-01: duplicate email is rejected without leaking account state', async () => {
+  it('AC-AUTH-02: duplicate email is rejected without leaking account state', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);
     // Different case must match the normalized (lowercased) address (FR-AUTH-02).
@@ -135,7 +135,7 @@ describe('M1-01 auth', () => {
     expect(conflict.body.error.code).toBe('AUTH_EMAIL_TAKEN');
   });
 
-  it('FR-AUTH-08: an unknown x-client-type header is rejected instead of cast', async () => {
+  it('FR-AUTH-08: unknown x-client-type headers are rejected with 400 VALIDATION_FAILED', async () => {
     clientIp = '192.0.2.251';
     const response = await http
       .post('/api/v1/auth/register')
@@ -151,7 +151,7 @@ describe('M1-01 auth', () => {
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
   });
 
-  it('AC-AUTH-02: login returns a fresh session; wrong password is a uniform 401', async () => {
+  it('AC-AUTH-05: login returns a fresh session; wrong password is a uniform 401', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);
     const ok = await http
@@ -246,7 +246,7 @@ describe('M1-01 auth', () => {
     expect(response.body.error.code).toBe('AUTH_TERMS_OUTDATED');
   });
 
-  it('AC-AUTH-04: refresh rotates the token and reusing the old one revokes the family', async () => {
+  it('AC-AUTH-06: refresh rotates the token and reusing the old one revokes the family', async () => {
     const email = uniqueEmail();
     const registerResponse = await register(email).expect(201);
     const fkrt = cookieOf(registerResponse);
@@ -279,7 +279,7 @@ describe('M1-01 auth', () => {
     expect(family.body.error.code).toBe('AUTH_REFRESH_INVALID');
   });
 
-  it('AC-AUTH-04: concurrent refresh within the 10 s grace returns the same pair', async () => {
+  it('AC-AUTH-06: concurrent refresh within the 10 s grace returns the same pair', async () => {
     const email = uniqueEmail();
     const registerResponse = await register(email).expect(201);
     const fkrt = cookieOf(registerResponse);
@@ -299,7 +299,7 @@ describe('M1-01 auth', () => {
     expect(a.body.accessToken).toBe(b.body.accessToken);
   });
 
-  it('AC-AUTH-04: a rotation race outside the grace window never returns 5xx', async () => {
+  it('AC-AUTH-06: a rotation race outside the grace window never returns 5xx', async () => {
     const email = uniqueEmail();
     const registerResponse = await register(email).expect(201);
     const fkrt = cookieOf(registerResponse);
@@ -338,7 +338,7 @@ describe('M1-01 auth', () => {
     ).toBe(true);
   });
 
-  it('AC-AUTH-05: verify-email activates the account via the mailed link', async () => {
+  it('AC-AUTH-04: verify-email activates the account via the mailed link', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);
     const token = await verificationTokenFromMail(email);
@@ -353,7 +353,7 @@ describe('M1-01 auth', () => {
     await http.post('/api/v1/auth/verify-email').set(web).send({ token }).expect(410);
   });
 
-  it('AC-AUTH-05: resend-verification enforces the cooldown and invalidates the old token', async () => {
+  it('FR-AUTH-05: resend-verification enforces the cooldown and invalidates the old token', async () => {
     const email = uniqueEmail();
     const registerResponse = await register(email).expect(201);
     const { accessToken } = registerResponse.body as { accessToken: string };
@@ -390,7 +390,7 @@ describe('M1-01 auth', () => {
     expect(verified.body.user).toMatchObject({ status: 'ACTIVE', emailVerified: true });
   });
 
-  it('AC-AUTH-06: unverified accounts are gated from protected routes', async () => {
+  it('AC-AUTH-03: the verification gate rejects unverified accounts (proxy: POST /focus-sessions lands in M2)', async () => {
     const email = uniqueEmail();
     const registerResponse = await register(email).expect(201);
     const { accessToken } = registerResponse.body as { accessToken: string };
@@ -403,7 +403,7 @@ describe('M1-01 auth', () => {
     expect(response.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
   });
 
-  it('FR-AUTH-10: an unverified user can still sign out', async () => {
+  it('permissions.md §2 / FR-AUTH-10: an unverified user can still sign out', async () => {
     const registered = await register().expect(201);
     const { accessToken } = registered.body as { accessToken: string };
     await http
@@ -413,7 +413,7 @@ describe('M1-01 auth', () => {
       .expect(204);
   });
 
-  it('AC-AUTH-06: expired/invalid bearer tokens are unauthenticated', async () => {
+  it('Security: expired or forged bearer tokens are unauthenticated', async () => {
     const response = await http
       .get('/api/v1/auth/sessions')
       .set(web)
@@ -464,7 +464,7 @@ describe('M1-01 auth', () => {
       .expect(200);
   });
 
-  it('AC-AUTH-10: list sessions and revoke one; logout-all kills every session', async () => {
+  it('FR-AUTH-10/11: list sessions and revoke one; logout-all kills every session', async () => {
     const email = uniqueEmail();
     // Sessions management requires a verified account (permissions §2).
     // register (1 session), verify-email link (1), two logins (2) = 4 total.
@@ -548,7 +548,7 @@ describe('M1-01 auth', () => {
       .expect(401);
   });
 
-  it('AC-AUTH-11: a verified user reaches a protected route and logout ends the session', async () => {
+  it('FR-AUTH-07/10: a verified user reaches a protected route and logout ends the session', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);
     const token = await verificationTokenFromMail(email);
