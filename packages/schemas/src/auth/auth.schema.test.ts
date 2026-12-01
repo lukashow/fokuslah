@@ -1,5 +1,6 @@
 import { TERMS_VERSION } from '@fokuslah/shared';
 import { describe, expect, it } from 'vitest';
+import { AuthClientTypeHeaderSchema } from './client-type.schema';
 import { LoginSchema } from './login.schema';
 import { RegisterSchema } from './register.schema';
 
@@ -34,5 +35,15 @@ describe('LoginSchema', () => {
       email: 'user@example.com',
       password: 'x',
     });
+  });
+});
+
+describe('AuthClientTypeHeaderSchema', () => {
+  it('accepts the catalogued client types and rejects anything else', () => {
+    expect(AuthClientTypeHeaderSchema.parse('EXTENSION')).toBe('EXTENSION');
+    expect(AuthClientTypeHeaderSchema.parse('CAMERA_COMPANION')).toBe('CAMERA_COMPANION');
+    for (const header of ['web', 'IOS', '']) {
+      expect(AuthClientTypeHeaderSchema.safeParse(header).success).toBe(false);
+    }
   });
 });
