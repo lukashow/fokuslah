@@ -1,13 +1,13 @@
 # CR-0007: Expand the Phase 2 Android companion
 
-| Field                         | Value                                                                                                                                              |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                        | APPROVED — requester authorized documentation updates on 2026-12-01                                                                                |
-| Requested by                  | Project requester                                                                                                                                  |
-| Date                          | 2026-12-01                                                                                                                                         |
-| Phase                         | P2 · M8 · v2.0.0 only                                                                                                                              |
-| Type                          | CHANGE_BEHAVIOR · REMOVAL · NEW_FEATURE · TECH_DECISION                                                                                            |
-| Breaking for implemented code | No change in this proposal. P2 implementation needs a forward database migration, additive contracts and compatibility tests for existing clients. |
+| Field                         | Value                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                        | APPLIED — approved and applied to Phase 2 documentation on 2026-12-01                                                                             |
+| Requested by                  | Project requester                                                                                                                                 |
+| Date                          | 2026-12-01                                                                                                                                        |
+| Phase                         | P2 · M8 · v2.0.0 only                                                                                                                             |
+| Type                          | CHANGE_BEHAVIOR · REMOVAL · NEW_FEATURE · TECH_DECISION                                                                                           |
+| Breaking for implemented code | No implementation changed. P2 implementation needs a forward database migration, additive contracts and compatibility tests for existing clients. |
 
 ## 1. Request (verbatim)
 
@@ -111,3 +111,27 @@ Proposed IDs below are reservations, not new active requirements. Existing IDs s
 2026-12-01: Requester approved documentation propagation only. ID correction on application: FR-ATT-10 and FR-ATT-11 already exist; use FR-ATT-12 for pickup without changing either existing requirement. Not an Android implementation, privacy exception or SDK approval.
 
 Proposal check: `pnpm docs:check` — 153 files, 492 defined IDs, 869 references, 0 errors and 0 documentation warnings. Android device, privacy and redelivery tests are proposed M8 gates, not completed checks.
+
+Applied on 2026-12-01. The rules, feature specifications, architecture, verification gates and six-WP roadmap are now authoritative. No IDs were retired. The reservations in §4 use FR-ATT-12 as corrected above. ADRs 0022 and 0023 are **proposed**, not accepted. The two PRV-05 reviews, supported-device maximum redelivery lag and physical-device evidence remain outstanding; no M8 package was started.
+
+| Commit    | Documentation change                                       |
+| --------- | ---------------------------------------------------------- |
+| `2c98bdd` | record approval of cr-0007                                 |
+| `5cd6b87` | expand phase two companion scope and setup                 |
+| `2b03c85` | define companion profile and pickup terms                  |
+| `dce0ebc` | specify android holding and pickup accounting rules        |
+| `7e86e15` | scope android profiles and pickup authority to their owner |
+| `fde60e5` | clarify pickup only monitored sessions                     |
+| `c011893` | define android policy screens and notification holding     |
+| `2ce8a56` | bind pickup evidence to the desktop host and count it once |
+| `2213153` | propose the android widget renderer decision               |
+| `e119753` | propose the gated android pickup runtime decision          |
+| `104a846` | document android runtime boundaries and pending choices    |
+| `5f468bb` | specify the gated pickup evidence path                     |
+| `28e7864` | plan compatible android profile and source migrations      |
+| `31a6246` | gate android delivery on privacy and supported devices     |
+| `da8b228` | split the android milestone into six work packages         |
+| `d507efb` | track the unstarted android packages and evidence gates    |
+| `3f059af` | record planned phase two companion changes                 |
+
+Application check: `pnpm docs:check` — 155 files, 516 defined IDs, 944 references, 0 errors and 0 documentation warnings. Independent consistency review verified the pickup-only session definition, explicit binding at setup, conditional auto-pause, P1 isolation and release gates. No runtime tests were run for this documentation change.
