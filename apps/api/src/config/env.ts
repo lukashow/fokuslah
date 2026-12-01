@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
 
@@ -128,7 +129,7 @@ export function loadEnv(): ApiEnv {
       WORKERS_ENABLED: 'false',
       DATABASE_URL: 'postgres://127.0.0.1:1/offline',
       REDIS_URL: 'redis://127.0.0.1:1/0',
-      JWT_ACCESS_SECRET: 'openapi-generation-only-secret-000',
+      JWT_ACCESS_SECRET: randomBytes(32).toString('hex'),
     });
   }
   // Shell settings (including isolated e2e URLs) take precedence over local dev defaults.
