@@ -69,6 +69,8 @@ ui ──── (no internal deps)            config ── (no internal deps; a
 
 Rules: packages never import apps; `db` never imports `schemas` (DB enums come from `shared`); `ui` never imports `sdk`/`schemas`; cycles are forbidden (enforced by ESLint `import/no-cycle` and Turborepo graph).
 
+The Android and web profile editors use their generated SDKs against the same P2 enforcement contract. The Android widget/tile are local observers. Usage aggregates are not SDK or telemetry payloads; the proposed pickup relay has its own approval gate.
+
 ## 4. Source of Truth Chain
 
 ```text
@@ -96,6 +98,8 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 ### 5.2 Enforcement sync (browser P1, Android P2)
 
 Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android P2) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
+
+In P2, the resolved profile supplies independent app-access and notification policy. The Android listener requests OS snoozes only while authorized; the widget/tile read status. Local usage suggestions and pickup sensing require separate PRV-05 reviews. If approved for pickup, only derived transitions from one paired Android installation reach the bound desktop host: it alone correlates camera episodes, confirms violations and requests automatic timer commands. No change to the P1 flows.
 
 ### 5.3 Large task planning (P3)
 
@@ -174,6 +178,8 @@ Only the packages below may be added (plus their `@types/*`). Anything else requ
 | `apps/android` | see [android.md §1](./android.md#1-stack) | JUnit, Turbine, MockWebServer, AndroidX Test, Compose UI test, UiAutomator |
 
 Removed from the scaffold: `passport`, `passport-jwt`, `@nestjs/passport` (JWT verified with `@nestjs/jwt` in `JwtAuthGuard`), `dotenv` (env loaded by Nest config / Node `--env-file`), `swagger-ui-express` is kept only as a transitive of `@nestjs/swagger`. **`lucide-react` is not allowed**: after adding a shadcn component, replace its Lucide icons with Tabler Iconify classes.
+
+**Not approved additions:** [ADR 0022 (proposed)](../adr/0022-android-status-widget.md) compares platform widgets with Jetpack Glance; [ADR 0023 (proposed)](../adr/0023-android-pickup-runtime.md) evaluates a session-limited sensor runtime and bound signal path. Neither admits a new dependency, grants permission or relaxes PRV-05.
 
 ## 9. Detailed Architecture Documents
 
