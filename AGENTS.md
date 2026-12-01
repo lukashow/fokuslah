@@ -61,7 +61,7 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth / accounts                    | `features/auth.md`, `features/users.md`, `business/user-lifecycle.md`, `business/permissions.md`, `architecture/auth.md`, ADR 0006, `standards/security.md` |
 | Focus sessions                     | `features/focus-sessions.md`, `feature-rules.md` §2–3, `domain-model.md` §3, `architecture/realtime.md`                                                     |
-| Attention monitoring               | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADR 0010, security PRV-*                                           |
+| Attention monitoring               | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADRs 0010/0022, `architecture/android.md`, security PRV-*          |
 | Screen monitoring / AI             | `features/screen-monitoring.md`, `feature-rules.md` §5 & §10, `architecture/ai.md`, ADR 0011                                                                |
 | Tasks, habits, hydration, ambience | `features/productivity-tools.md`, `feature-rules.md` §7                                                                                                     |
 | Calendar                           | `features/calendar.md`, `feature-rules.md` §7a, `domain-model.md` §5                                                                                        |
@@ -71,7 +71,7 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 | Pairing / devices                  | `features/device-pairing.md`, `feature-rules.md` §9                                                                                                         |
 | Enforcement (web and Android P1)   | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
 | Social (P4)                        | `features/social.md`, `feature-rules.md` §11, ADR 0015                                                                                                      |
-| Android                            | `features/android-app.md`, `architecture/android.md`, ADR 0013                                                                                              |
+| Android                            | `features/android-app.md`, `architecture/android.md`, ADRs 0013/0022                                                                                        |
 | Admin                              | `features/admin.md`                                                                                                                                         |
 | API / OpenAPI change               | `architecture/api.md`, `standards/openapi.md`, `standards/backend.md`, ADRs 0002/0007/0008                                                                  |
 | Database change                    | `architecture/database.md`, `standards/database.md`, ADR 0003                                                                                               |
