@@ -36,3 +36,10 @@ export const UpdateMeSchema = z.object({
 });
 
 export type UpdateMeInput = z.infer<typeof UpdateMeSchema>;
+
+/** `user:updated` realtime payload (features/users.md §7). */
+export const UserUpdatedSchema = z.object({
+  changed: z.array(z.enum(['profile', 'preferences', 'goals'])).min(1),
+});
+
+export type UserUpdated = z.infer<typeof UserUpdatedSchema>;
