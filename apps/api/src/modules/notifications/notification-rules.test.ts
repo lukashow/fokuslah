@@ -24,7 +24,10 @@ describe('resolveChannels', () => {
       ...settings,
       types: { ...settings.types, GOAL_ACHIEVED: { IN_APP: true, WEB_PUSH: false } },
     };
-    expect(resolveChannels('GOAL_ACHIEVED', goalOff as typeof settings)).toEqual(['IN_APP']);
+    expect(resolveChannels('GOAL_ACHIEVED', goalOff as typeof settings)).toEqual([
+      'IN_APP',
+      'ANDROID_PUSH',
+    ]);
     expect(resolveChannels('GOAL_ACHIEVED', settings)).toEqual([
       'IN_APP',
       'WEB_PUSH',
@@ -32,8 +35,18 @@ describe('resolveChannels', () => {
     ]);
   });
 
-  it('does not deliver a normal type whose toggles are absent', () => {
-    expect(resolveChannels('GOAL_ACHIEVED', { ...settings, types: {} })).toEqual([]);
+  it('restores the stored defaults for missing toggles (business/notifications.md §4)', () => {
+    expect(resolveChannels('GOAL_ACHIEVED', { ...settings, types: {} })).toEqual([
+      'IN_APP',
+      'WEB_PUSH',
+      'ANDROID_PUSH',
+    ]);
+    expect(
+      resolveChannels('GOAL_ACHIEVED', {
+        ...settings,
+        types: { GOAL_ACHIEVED: { WEB_PUSH: false } },
+      }),
+    ).toEqual(['IN_APP', 'ANDROID_PUSH']);
   });
 });
 

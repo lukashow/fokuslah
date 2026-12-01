@@ -3,13 +3,26 @@ import {
   type NotificationChannel,
   type NotificationType,
 } from '@fokuslah/shared';
-import type { NotificationParams, UserPreferences } from '@fokuslah/schemas';
+import {
+  DEFAULT_PREFERENCES,
+  type NotificationParams,
+  type UserPreferences,
+} from '@fokuslah/schemas';
 
 type NotificationSettings = UserPreferences['notificationSettings'];
+type ChannelToggles = Partial<Record<NotificationChannel, boolean>>;
+
+/** §4 defaults only list normal types; critical types ignore toggles entirely. */
+function defaultToggles(type: NotificationType): ChannelToggles {
+  const types = DEFAULT_PREFERENCES.notificationSettings.types as Record<string, ChannelToggles>;
+  return types[type] ?? {};
+}
 
 /**
  * NR-05: critical types cannot be disabled and keep every catalog channel;
- * normal types deliver only the channels the user left enabled (§4 defaults).
+ * normal types deliver only the channels the user left enabled. Missing keys —
+ * a partially written settings object (business/notifications.md §4) — fall
+ * back to the stored defaults instead of silently disabling the type.
  */
 export function resolveChannels(
   type: NotificationType,
@@ -17,8 +30,8 @@ export function resolveChannels(
 ): NotificationChannel[] {
   const definition = NOTIFICATION_TYPE_DEFINITIONS[type];
   if (definition.critical) return [...definition.defaultChannels];
-  const toggles = settings.types[type];
-  return definition.defaultChannels.filter((channel) => toggles?.[channel] === true);
+  const toggles = { ...defaultToggles(type), ...settings.types[type] };
+  return definition.defaultChannels.filter((channel) => toggles[channel] === true);
 }
 
 /**
