@@ -16,6 +16,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **docs:** The Phase 3 calendar will preview a local timetable file, highlight conflicts and save selected classes without duplicating them on reimport (CR-0008).
+- **docs:** The Phase 3 planner will accept scanned PDFs and printed PNG/JPEG briefs using server-side OCR; only extracted text reaches the configured planning LLM (CR-0008).
+- **docs:** Phase 3 projects can have ordered milestones with user-reviewed targets, non-busy calendar markers and grouped task/session lists. Rebalance prioritizes the earliest eligible deadline across projects (CR-0008).
+
 - **docs:** Phase 2 specifies optional, on-device app suggestions and usage charts with manual setup on denial; live usage processing requires its own PRV-05 review (CR-0007).
 - **docs:** Phase 2 specifies one host-accounted phone pickup per confirmed episode, including when the camera also sees it; live detection requires separate privacy and runtime clearance (CR-0007).
 - **docs:** Phase 2 specifies shared Android/Web app profiles with category mappings and a default fallback (CR-0007).
