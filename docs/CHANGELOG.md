@@ -27,6 +27,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **sdk:** Ten `/users/me` operations and the typed `user:updated` realtime payload (M1-03).
 
 - **docs:** Phone-camera hand calibration can be saved under a name and reused in later sessions (CR-0009).
+- **docs:** The Android app becomes the camera for hand detection: when the web asks for the phone camera, the signed-in app offers "Use this phone as hand detection" and the first phone to accept is used; hand detection runs entirely on the phone (CR-0010).
+- **docs:** The Android app registers itself after sign-in; no pairing QR is needed (CR-0010).
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
 - **sdk:** Added repeatable OpenAPI and TypeScript generation, a typed client with single-flight refresh, build-time Kotlin SDK generation, and offline Android Tabler assets with a drift check (M0-06).
@@ -45,6 +47,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **docs:** The Android companion (M8) moves into Phase 1 beside M3 and ships with `v1.0.0`; Android blocking stays behind its own flag; Phase 2 is now empty (CR-0010).
+- **docs:** The webcam monitors face and gaze only; hand activity and a held phone come only from the Android camera companion (CR-0010).
 - **docs:** Hand monitoring now follows the tested prototype: whole-hand and finger motion against a two-step calibration, a phone counts only when held, missing hands show a hint instead of a violation, and calibrations no longer expire — short check windows at the start of monitoring, after breaks and after a phone reconnects confirm hand detection instead; a phone without a usable calibration reports itself as uncalibrated, and each phone camera gets its own private realtime channel (CR-0009).
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
@@ -64,6 +68,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Removed
 
+- **docs:** The browser phone camera companion page is no longer built; it remains a documented backup plan (CR-0010).
 - **docs:** Feature specs `projects.md`, `teams.md`, and `ai.md` (replaced by `planner.md` and `calendar.md`).
 
 ### Fixed
