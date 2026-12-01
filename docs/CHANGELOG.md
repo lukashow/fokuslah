@@ -28,6 +28,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web, api:** Manage personal distraction targets and copy active presets at `/settings/distractions`. Administrators can maintain presets and media metadata at `/admin/presets` and `/admin/media`; each successful write has an audit entry. All three screens support English, Malay and Simplified Chinese (M4-02).
+- **shared:** Normalize website targets offline with a pinned Public Suffix List, including IDNs and separate tenants on private hosting domains ([ADR 0027](./adr/0027-offline-registrable-domains.md)).
 - **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
 - **db:** `daily_stats` and `hourly_stats` now record monitored focus time, and are recomputed idempotently from real focus intervals when a session ends or receives late distractions (M2-05).
 - **web:** Dashboard with daily/weekly/monthly goal rings, on-track badges, active-session banner, today's sessions and last-session summary, plus an analytics page with a day/week/month switcher, trend chart, 24-hour heatmap, distraction breakdown, comparison and insights in English, Malay and Simplified Chinese (M2-05).
