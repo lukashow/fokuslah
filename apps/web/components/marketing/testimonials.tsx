@@ -55,9 +55,9 @@ export function Testimonials() {
           </div>
 
           {/* Right: counter & navigation rail */}
-          <div className="flex flex-col justify-between border-t border-black/10 dark:border-t dark:border-white/10 lg:border-l lg:border-t-0 lg:dark:border-l">
-            <p className="px-6 py-6 font-mono text-xs uppercase tracking-widest text-ink/60 dark:text-[#9CA3AF] sm:px-8">
-              {index + 1} {t('counterOf')} {TOTAL} //
+          <div className="flex flex-col justify-between border-black/10 dark:border-white/10 lg:border-l lg:dark:border-l">
+            <p className="px-6 py-6 font-ink text-xs uppercase tracking-widest text-ink/60 dark:text-[#9CA3AF] sm:px-8">
+              {index + 1} {t('counterOf')} {TOTAL}
             </p>
             <div className="mt-auto">
               <button

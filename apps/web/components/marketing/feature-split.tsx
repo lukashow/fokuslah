@@ -114,7 +114,7 @@ function FeaturePreview() {
           </span>
         </div>
 
-        <p className="mt-4 text-4xl font-bold tracking-tight text-[#1A1D21] dark:text-white sm:text-[2.75rem]">
+        <p className="mt-4 text-4xl font-normal tracking-tight text-[#1A1D21] dark:text-white sm:text-[2.75rem]">
           {t('metric')}
         </p>
         <div className="mt-2.5 flex items-center gap-2.5">
@@ -161,28 +161,6 @@ function FeaturePreview() {
                         : undefined
                     }
                   />
-                  {selected && (
-                    <g>
-                      <rect
-                        x={x + 13 - 21}
-                        y={y - 24}
-                        width={42}
-                        height={17}
-                        rx={8.5}
-                        fill="#1E2A44"
-                      />
-                      <text
-                        x={x + 13}
-                        y={y - 12}
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize="9.5"
-                        fontWeight="600"
-                      >
-                        {t('callout')}
-                      </text>
-                    </g>
-                  )}
                 </g>
               );
             })}

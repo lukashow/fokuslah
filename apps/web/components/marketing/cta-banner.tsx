@@ -13,7 +13,7 @@ export async function CtaBanner() {
   const t = await getTranslations('landingCta');
 
   return (
-    <section aria-labelledby="cta-title" className="mt-16 sm:mt-24">
+    <section aria-labelledby="cta-title" className="mt-16 sm:my-24">
       <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#FFF6ED_0%,#FFFFFF_55%,#FDE2D2_100%)] ring-1 ring-inset ring-black/5 dark:bg-[linear-gradient(135deg,#2A2624_0%,#232226_55%,#2B2320_100%)] dark:ring-white/10">
         {/* Faint terracotta wash behind the headline side */}
         <div
@@ -57,11 +57,11 @@ export async function CtaBanner() {
           </svg>
         </div>
 
-        <div className="relative p-10 pt-16 pb-16 sm:p-20">
+        <div className="relative p-10 pt-16 pb-16 sm:p-20 shadow-2xl">
           <div className="max-w-[55%]">
             <h2
               id="cta-title"
-              className="text-balance text-4xl font-extrabold tracking-tight text-ink dark:text-white sm:text-[48px]"
+              className="text-balance text-4xl font-semibold tracking-tight text-ink dark:text-white sm:text-[48px]"
             >
               {t('heading')}
             </h2>

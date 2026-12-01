@@ -41,7 +41,7 @@ function DashboardCard() {
   const t = useTranslations('landingBento.dashboard');
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
+    <article className="relative overflow-hidden rounded-[20px] border bottom-0 border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
       <h3 className="text-xl font-semibold text-ink dark:text-white">{t('title')}</h3>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink/60 dark:text-white/60">
         {t('body')}
@@ -56,10 +56,10 @@ function DashboardPreview() {
   const t = useTranslations('landingBento.dashboard');
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 sm:bottom=0 overflow-hidden translate-y-30"
       aria-hidden="true"
     >
-      <div className="flex items-end justify-center gap-3 px-6 pt-2 translate-y-6">
+      <div className="flex items-end justify-center gap-3 px-6">
         {/* Left: peeking bar chart */}
         <div className="w-24 shrink-0 rounded-t-[10px] border border-black/5 bg-mist p-2.5 pb-1 dark:border-white/10 dark:bg-white/5">
           <svg viewBox="0 0 40 34" className="w-full">
