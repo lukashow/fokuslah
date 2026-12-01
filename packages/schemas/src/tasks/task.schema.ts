@@ -1,0 +1,107 @@
+import { TASK_PRIORITIES, TASK_STATUSES } from '@fokuslah/shared';
+import { z } from 'zod';
+import { isoDateTime } from '../common/iso-datetime';
+import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
+
+const LocalDate = z.iso.date();
+
+export const TaskSchema = z.object({
+  id: z.uuid(),
+  title: z.string().min(1).max(200),
+  notes: z.string().max(5000).nullable(),
+  status: z.enum(TASK_STATUSES),
+  priority: z.enum(TASK_PRIORITIES),
+  dueDate: LocalDate.nullable(),
+  estimatedMinutes: z.int().positive().max(1440).nullable(),
+  sortOrder: z.int(),
+  productiveSecondsTotal: z.int().nonnegative(),
+  completedAt: isoDateTime().nullable(),
+  createdInSessionId: z.uuid().nullable(),
+  createdAt: isoDateTime(),
+});
+
+export type Task = z.infer<typeof TaskSchema>;
+
+/** `POST /tasks` (FR-TLS-01); `createdInSessionId` is set by the session panel. */
+export const CreateTaskSchema = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+  notes: z.string().max(5000).nullable().optional(),
+  priority: z.enum(TASK_PRIORITIES).optional(),
+  dueDate: LocalDate.nullable().optional(),
+  estimatedMinutes: z.int().positive().max(1440).nullable().optional(),
+  createdInSessionId: z.uuid().optional(),
+});
+
+export type CreateTaskInput = z.infer<typeof CreateTaskSchema>;
+
+/** `PATCH /tasks/:id`; `DRAFT → TODO` is reserved for the P3 acceptance flow. */
+export const UpdateTaskSchema = z
+  .strictObject({
+    title: z.string().trim().min(1).max(200).optional(),
+    notes: z.string().max(5000).nullable().optional(),
+    priority: z.enum(TASK_PRIORITIES).optional(),
+    dueDate: LocalDate.nullable().optional(),
+    estimatedMinutes: z.int().positive().max(1440).nullable().optional(),
+    status: z.enum(TASK_STATUSES).optional(),
+  })
+  .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
+
+export type UpdateTaskInput = z.infer<typeof UpdateTaskSchema>;
+
+export const TASK_DUE_FILTERS = ['TODAY', 'OVERDUE', 'UPCOMING', 'NONE'] as const;
+
+export const TaskListQuerySchema = PaginationQuerySchema.extend({
+  status: z.enum(TASK_STATUSES).optional(),
+  due: z.enum(TASK_DUE_FILTERS).optional(),
+  search: z.string().trim().max(200).optional(),
+  createdInSessionId: z.uuid().optional(),
+});
+
+export type TaskListQuery = z.infer<typeof TaskListQuerySchema>;
+
+export const TaskListSchema = paginated(TaskSchema);
+
+export const ReorderTasksSchema = z.strictObject({
+  ids: z.array(z.uuid()).min(1).max(2000),
+});
+
+/** `GET /tasks/panel?sessionId=` (FR-TLS-05a). */
+export const TaskSummarySchema = z.object({
+  id: z.uuid(),
+  title: z.string().max(200),
+  status: z.enum(TASK_STATUSES),
+  priority: z.enum(TASK_PRIORITIES),
+  dueDate: LocalDate.nullable(),
+  current: z.boolean().optional(),
+});
+
+export const SessionTaskPanelSchema = z.object({
+  selected: z.array(TaskSummarySchema),
+  dueTodayOrOverdue: z.array(TaskSummarySchema),
+  undated: z.array(TaskSummarySchema),
+});
+
+export type SessionTaskPanel = z.infer<typeof SessionTaskPanelSchema>;
+
+/** `GET /tasks/:id` (FR-TLS-04). */
+export const TaskDetailSchema = z.object({
+  task: TaskSchema,
+  sessions: z.array(
+    z.object({
+      sessionId: z.uuid(),
+      startedAt: isoDateTime(),
+      focusSeconds: z.int().nonnegative(),
+      productiveSeconds: z.int().nonnegative(),
+    }),
+  ),
+  taskBlocks: z.array(
+    z.object({
+      id: z.uuid(),
+      startsAt: isoDateTime(),
+      endsAt: isoDateTime(),
+      status: z.string(),
+    }),
+  ),
+});
+
+export type TaskDetail = z.infer<typeof TaskDetailSchema>;
