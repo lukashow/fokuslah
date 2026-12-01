@@ -1,11 +1,356 @@
-import { describe, expect, it } from 'vitest';
-import { useApiFixture } from './fixtures/app';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test as NestTest } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { AppModule } from '../src/app.module';
+import { Clock, FakeClock } from '../src/common/clock/clock';
+import { configureHttp } from '../src/http';
+import { AUTH_REFRESH_REUSE_GRACE_SECONDS } from '@fokuslah/shared';
+import { MailpitClient } from './fixtures/mailpit';
 
-describe('M0-05 retires the mock auth scaffold', () => {
-  const fixture = useApiFixture();
-  it.each(['login', 'register'])('does not issue fake credentials from %s', async (operation) => {
-    const response = await fixture().http.post(`/api/v1/auth/${operation}`).send({}).expect(404);
-    expect(response.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
-    expect(response.body).not.toHaveProperty('accessToken');
+/**
+ * M1-01 auth e2e: exercises the real module graph against the migrated test
+ * database, Redis 15 and Mailpit. One fixture is shared by all tests to keep
+ * runtime sane; unique emails isolate users per test.
+ */
+describe('M1-01 auth', () => {
+  let app: NestExpressApplication;
+  let clock: FakeClock;
+  let http: ReturnType<typeof request>;
+  let mailpit: MailpitClient;
+  const web = { 'x-client-type': 'WEB' };
+
+  const uniqueEmail = () => `m1-01-${randomUUID()}@example.test`;
+
+  const cookieOf = (response: request.Response): string | undefined =>
+    (response.headers['set-cookie'] as unknown as string[])
+      .find((cookie) => cookie.startsWith('fk_rt='))
+      ?.split(';')[0];
+
+
+  beforeAll(async () => {
+    clock = new FakeClock(new Date('2026-01-01T00:00:00Z'));
+    const module = await NestTest.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Clock)
+      .useValue(clock)
+      .compile();
+    app = module.createNestApplication<NestExpressApplication>({ logger: false });
+    configureHttp(app);
+    await app.init();
+    http = request(app.getHttpServer());
+    mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  const register = (email = uniqueEmail(), password = 'focus1234') =>
+    http
+      .post('/api/v1/auth/register')
+      .set(web)
+      .send({
+        email,
+        displayName: 'E2E User',
+        password,
+        acceptTerms: true,
+        termsVersion: '2026-11-01',
+      });
+
+  const extractToken = (raw: string, path: string): string => {
+    // Mailpit serves quoted-printable: join soft breaks, then decode =3D.
+    const decoded = raw.replace(/=\r?\n/g, '').replace(/=3D/gi, '=');
+    const match = decoded.match(new RegExp(`${path}\\?token=([A-Za-z0-9_-]+)`));
+    if (!match) throw new Error(`No token found in email at ${path}`);
+    return match[1]!;
+  };
+
+  const verificationTokenFromMail = async (email: string): Promise<string> => {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const ids = await mailpit.messageIds(email);
+      if (ids.length > 0) {
+        const raw = await mailpit.readRaw(ids[0]!);
+        return extractToken(raw, '/en/verify-email');
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error('Verification email never arrived');
+  };
+
+  it('AC-AUTH-01: register returns tokens, sets the web cookie and sends verification mail', async () => {
+    const email = uniqueEmail();
+    const response = await register(email).expect(201);
+    expect(response.body).toMatchObject({
+      accessToken: expect.any(String),
+      user: { email, status: 'PENDING_VERIFICATION', emailVerified: false },
+    });
+    expect(response.body).not.toHaveProperty('refreshToken'); // web: cookie only (FR-AUTH-08)
+    const cookies = response.headers['set-cookie'] as unknown as string[];
+    expect(cookies.some((cookie) => cookie.startsWith('fk_rt='))).toBe(true);
+    expect(cookies.some((cookie) => cookie.startsWith('fk_auth=1; Path=/'))).toBe(true);
+    expect(await verificationTokenFromMail(email)).toBeTruthy();
+  });
+
+  it('AC-AUTH-01: duplicate email is rejected without leaking account state', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const response = await register(email).expect(409);
+    expect(response.body.error.code).toBe('AUTH_EMAIL_TAKEN');
+  });
+
+  it('AC-AUTH-02: login returns a fresh session; wrong password is a uniform 401', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const ok = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    expect(ok.body.user.email).toBe(email);
+
+    const bad = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'wrong-password' })
+      .expect(401);
+    expect(bad.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+
+    const unknown = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: uniqueEmail(), password: 'whatever123' })
+      .expect(401);
+    // Identical error for unknown email and wrong password (FR-AUTH-06).
+    expect(unknown.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+  });
+
+  it('AC-AUTH-04: refresh rotates the token and reusing the old one revokes the family', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const fkrt = cookieOf(registerResponse);
+    expect(fkrt).toBeDefined();
+
+    const first = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', fkrt as string)
+      .expect(200);
+    const newCookie = cookieOf(first);
+    if (!fkrt) throw new Error('fk_rt cookie missing');
+
+    // Outside the 10 s concurrency grace, reusing the ORIGINAL rotated token
+    // must be detected (the grace key expires by then).
+    clock.advance(AUTH_REFRESH_REUSE_GRACE_SECONDS * 1000 + 1000);
+    const reuse = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', fkrt as string)
+      .expect(401);
+    expect(reuse.body.error.code).toBe('AUTH_REFRESH_REUSED');
+
+    // The whole family is revoked: the new token no longer works either.
+    const family = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', newCookie as string)
+      .expect(401);
+    expect(family.body.error.code).toBe('AUTH_REFRESH_INVALID');
+  });
+
+  it('AC-AUTH-04: concurrent refresh within the 10 s grace returns the same pair', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const fkrt = cookieOf(registerResponse);
+    if (!fkrt) throw new Error('fk_rt cookie missing');
+
+    const [a, b] = await Promise.all([
+      http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string),
+      http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 200]);
+    expect(a.body.accessToken).toBe(b.body.accessToken);
+  });
+
+  it('AC-AUTH-05: verify-email activates the account via the mailed link', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const token = await verificationTokenFromMail(email);
+    const response = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(200);
+    expect(response.body.user).toMatchObject({ status: 'ACTIVE', emailVerified: true });
+
+    // Single use: the same token cannot verify again (FR-AUTH-04).
+    await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(410);
+  });
+
+  it('AC-AUTH-06: unverified accounts are gated from protected routes', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const { accessToken } = registerResponse.body as { accessToken: string };
+
+    const response = await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(403);
+    expect(response.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
+  });
+
+  it('AC-AUTH-06: expired/invalid bearer tokens are unauthenticated', async () => {
+    const response = await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', 'Bearer not-a-jwt')
+      .expect(401);
+    expect(response.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('AC-AUTH-07/08: forgot-password returns 202 silently; reset-password works and revokes sessions', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const fkrt = cookieOf(registerResponse);
+    if (!fkrt) throw new Error('fk_rt cookie missing');
+
+    // Forgot-password for a known and an unknown address both 202 (FR-AUTH-09).
+    await http.post('/api/v1/auth/forgot-password').send({ email }).expect(202);
+    await http.post('/api/v1/auth/forgot-password').send({ email: uniqueEmail() }).expect(202);
+
+    const resetToken = await (async () => {
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const ids = await mailpit.messageIds(email);
+        const reset = ids.find(async (id) => (await mailpit.readRaw(id)).includes('/reset-password'));
+        if (reset) return extractToken(await mailpit.readRaw(reset), '/en/reset-password');
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      throw new Error('Reset email never arrived');
+    })();
+
+    await http
+      .post('/api/v1/auth/reset-password')
+      .send({ token: resetToken, password: 'new-focus-123' })
+      .expect(204);
+
+    // Old sessions are revoked (FR-AUTH-09).
+    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string).expect(401);
+
+    // Login with the new password works.
+    await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'new-focus-123' })
+      .expect(200);
+  });
+
+  it('AC-AUTH-10: list sessions and revoke one; logout-all kills every session', async () => {
+    const email = uniqueEmail();
+    // Sessions management requires a verified account (permissions §2).
+    // register (1 session), verify-email link (1), two logins (2) = 4 total.
+    await register(email).expect(201);
+    const token = await verificationTokenFromMail(email);
+    await http.post('/api/v1/auth/verify-email').set(web).send({ token }).expect(200);
+
+    const loginResponse = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    const accessToken = loginResponse.body.accessToken as string;
+    const loginCookie = cookieOf(loginResponse);
+    if (!loginCookie) throw new Error('fk_rt cookie missing');
+
+    // A second login creates another session.
+    const second = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+
+    const listResponse = await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    const sessions = listResponse.body as Array<{ id: string; current: boolean }>;
+    expect(sessions.length).toBe(4);
+    expect(sessions.filter((session) => session.current).length).toBe(1);
+
+    // Revoke the session from the second login; it must stop refreshing.
+    const other = sessions.find((session) => !session.current)!;
+    await http
+      .delete(`/api/v1/auth/sessions/${other.id}`)
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(204);
+
+    const secondCookie = cookieOf(second);
+    if (!secondCookie) throw new Error('fk_rt cookie missing');
+    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', secondCookie as string).expect(401);
+
+    // Revoking another user's session is a 404, never a success (permissions §3).
+    // The stranger must be ACTIVE to pass the status gate and hit ownership.
+    const strangerEmail = uniqueEmail();
+    await register(strangerEmail).expect(201);
+    const strangerToken = await verificationTokenFromMail(strangerEmail);
+    await http.post('/api/v1/auth/verify-email').set(web).send({ token: strangerToken }).expect(200);
+    const strangerLogin = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: strangerEmail, password: 'focus1234' })
+      .expect(200);
+    await http
+      .delete(`/api/v1/auth/sessions/${sessions.find((session) => session.current)!.id}`)
+      .set(web)
+      .set('Authorization', `Bearer ${strangerLogin.body.accessToken}`)
+      .expect(404);
+
+    // Logout-all: every session of the user dies.
+    const logoutAllResponse = await http
+      .post('/api/v1/auth/logout-all')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(204);
+    expect(logoutAllResponse.body).toEqual({});
+    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', loginCookie as string).expect(401);
+  });
+
+  it('AC-AUTH-11: a verified user reaches a protected route and logout ends the session', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const token = await verificationTokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(200);
+    const { accessToken } = verified.body as { accessToken: string };
+
+    // Unverified sessions are gated, so re-login after verification to be ACTIVE.
+    const relogin = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    const freshToken = relogin.body.accessToken as string;
+
+    await http
+      .get('/api/v1/auth/sessions')
+      .set(web)
+      .set('Authorization', `Bearer ${freshToken}`)
+      .expect(200);
+
+    await http
+      .post('/api/v1/auth/logout')
+      .set(web)
+      .set('Authorization', `Bearer ${freshToken}`)
+      .expect(204);
+    void accessToken;
   });
 });

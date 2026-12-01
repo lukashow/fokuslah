@@ -5,7 +5,6 @@ import {
   type AuthClientType,
   type Locale,
   type UserStatus,
-  AUTH_RESEND_COOLDOWN_SECONDS,
 } from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
@@ -58,6 +57,16 @@ export class AuthRepository {
     return user;
   }
 
+  /** Status snapshot for the AccountStatusGuard cache. */
+  async findUserStatus(id: string): Promise<string | undefined> {
+    const [row] = await this.db
+      .select({ status: users.status })
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    return row?.status;
+  }
+
   /** UL-01: user + preferences in one transaction. Returns the created user. */
   async createUser(data: CreateUserData): Promise<UserRow> {
     return this.db.transaction(async (tx) => {
@@ -104,16 +113,13 @@ export class AuthRepository {
     return session;
   }
 
-  /** Locks the session row for the refresh transaction (architecture/auth.md §2.2). */
-  async findSessionByRefreshHashForUpdate(
-    tokenHash: string,
-    tx: Parameters<Parameters<Database['transaction']>[0]>[0],
-  ): Promise<AuthSessionRow | undefined> {
-    const [session] = await tx
+  /** Looks up the session row for a refresh token (no lock; rotation re-checks). */
+  async findSessionByRefreshHash(tokenHash: string): Promise<AuthSessionRow | undefined> {
+    const [session] = await this.db
       .select()
       .from(authSessions)
       .where(eq(authSessions.refreshTokenHash, tokenHash))
-      .for('update');
+      .limit(1);
     return session;
   }
 
@@ -126,18 +132,37 @@ export class AuthRepository {
     return row !== undefined;
   }
 
-  async rotateRefreshToken(
-    tx: Parameters<Parameters<Database['transaction']>[0]>[0],
+  async findFamilyByRotation(tokenHash: string): Promise<string | undefined> {
+    const [row] = await this.db
+      .select({ familyId: authSessions.familyId })
+      .from(authSessionRotations)
+      .innerJoin(authSessions, eq(authSessionRotations.authSessionId, authSessions.id))
+      .where(eq(authSessionRotations.tokenHash, tokenHash))
+      .limit(1);
+    return row?.familyId;
+  }
+
+  /** Moves the old hash to history and stores the new one atomically (§2.2). */
+  async rotateSession(
     sessionId: string,
     oldTokenHash: string,
     newTokenHash: string,
     expiresAt: Date,
   ): Promise<void> {
-    await tx.insert(authSessionRotations).values({ authSessionId: sessionId, tokenHash: oldTokenHash });
-    await tx
-      .update(authSessions)
-      .set({ refreshTokenHash: newTokenHash, expiresAt, lastUsedAt: new Date(), updatedAt: new Date() })
-      .where(eq(authSessions.id, sessionId));
+    await this.db.transaction(async (tx) => {
+      await tx
+        .insert(authSessionRotations)
+        .values({ authSessionId: sessionId, tokenHash: oldTokenHash });
+      await tx
+        .update(authSessions)
+        .set({
+          refreshTokenHash: newTokenHash,
+          expiresAt,
+          lastUsedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(and(eq(authSessions.id, sessionId), eq(authSessions.refreshTokenHash, oldTokenHash)));
+    });
   }
 
   async revokeSessionsByFamily(familyId: string, reason: string): Promise<void> {
@@ -258,6 +283,33 @@ export class AuthRepository {
       .where(eq(users.id, userId));
   }
 
+  /** Locale for email rendering; defaults when preferences are missing. */
+  async userLocale(userId: string): Promise<Locale> {
+    const [row] = await this.db
+      .select({ locale: userPreferences.locale })
+      .from(userPreferences)
+      .where(eq(userPreferences.userId, userId))
+      .limit(1);
+    return row?.locale ?? 'en';
+  }
+
+  /** Preferences summary for MeSchema (locale, theme, timezone). */
+  async findPreferences(
+    userId: string,
+  ): Promise<{ locale: Locale; theme: 'LIGHT' | 'DARK' | 'SYSTEM'; timezone: string }> {
+    const [row] = await this.db
+      .select({ locale: userPreferences.locale, theme: userPreferences.theme, timezone: userPreferences.timezone })
+      .from(userPreferences)
+      .where(eq(userPreferences.userId, userId))
+      .limit(1);
+    return row ?? { locale: 'en', theme: 'SYSTEM', timezone: 'Asia/Kuala_Lumpur' };
+  }
+
+  /** The resend cooldown and daily limit share this count (FR-AUTH-05). */
+  async countVerificationTokensSince(userId: string, since: Date): Promise<number> {
+    return this.recentVerificationTokens(userId, since);
+  }
+
   async insertAudit(row: AuditRow): Promise<void> {
     await this.db.insert(auditLogs).values({
       userId: row.userId,
@@ -267,15 +319,5 @@ export class AuthRepository {
       entityId: row.entityId,
       ipHash: row.ipHash,
     });
-  }
-
-  /** The resend daily limit window (FR-AUTH-05 part 2). */
-  async countVerificationTokensSince(userId: string, since: Date): Promise<number> {
-    return this.recentVerificationTokens(userId, since);
-  }
-
-  /** Cooldown helper used by the service; kept here for a single SQL shape. */
-  resendCooldownSeconds(): number {
-    return AUTH_RESEND_COOLDOWN_SECONDS;
   }
 }
