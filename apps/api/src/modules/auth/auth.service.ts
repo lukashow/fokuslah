@@ -186,7 +186,27 @@ export class AuthService {
     const newRefresh = generateToken();
     const newHash = hashToken(newRefresh);
     const expiresAt = new Date(this.clock.now().getTime() + AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs);
-    await this.repository.rotateSession(session.id, tokenHash, newHash, expiresAt);
+    const claimed = await this.repository.rotateSession(session.id, tokenHash, newHash, expiresAt);
+
+    if (!claimed) {
+      // A concurrent twin won the race between our lookup and the update.
+      // Within the grace window the cached pair is returned instead of
+      // triggering reuse detection (§2.2 step 6).
+      const concurrent = await this.readGraceCache(cacheKey);
+      if (concurrent) {
+        const concurrentUser = await this.repository.findUserById(concurrent.userId);
+        if (concurrentUser)
+          return this.buildResult(
+            concurrentUser,
+            await this.repository.findPreferences(concurrentUser.id),
+            concurrent.tokens,
+            concurrent.refreshToken,
+            new Date(concurrent.expiresAt),
+          );
+      }
+      // Outside the grace window: this is reuse of the already-rotated token.
+      throw new AppException('AUTH_REFRESH_REUSED');
+    }
 
     const tokens = this.tokens.signAccessToken({
       id: user.id,

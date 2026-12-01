@@ -260,6 +260,45 @@ describe('M1-01 auth', () => {
     expect(a.body.accessToken).toBe(b.body.accessToken);
   });
 
+  it('AC-AUTH-04: a rotation race outside the grace window never returns 5xx', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const fkrt = cookieOf(registerResponse);
+    if (!fkrt) throw new Error('fk_rt cookie missing');
+
+    // First refresh rotates; the grace key then expires.
+    await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', fkrt as string)
+      .expect(200);
+    clock.advance(AUTH_REFRESH_REUSE_GRACE_SECONDS * 1000 + 1000);
+
+    // Two twins race with the already-rotated token: the loser must fall
+    // through to 401 (reuse/invalid), never a 500 from the rotation unique
+    // index (review finding 2: update-first rotation).
+    const results = await Promise.all([
+      http
+        .post('/api/v1/auth/refresh')
+        .set(web)
+        .set('Cookie', fkrt as string),
+      http
+        .post('/api/v1/auth/refresh')
+        .set(web)
+        .set('Cookie', fkrt as string),
+      http
+        .post('/api/v1/auth/refresh')
+        .set(web)
+        .set('Cookie', fkrt as string),
+    ]);
+    const statuses = results.map((res) => res.status);
+    expect(statuses.every((status) => status === 401)).toBe(true);
+    const codes = results.map((res) => (res.body as { error?: { code?: string } }).error?.code);
+    expect(
+      codes.every((code) => code === 'AUTH_REFRESH_REUSED' || code === 'AUTH_REFRESH_INVALID'),
+    ).toBe(true);
+  });
+
   it('AC-AUTH-05: verify-email activates the account via the mailed link', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);

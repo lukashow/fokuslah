@@ -145,18 +145,21 @@ export class AuthRepository {
     return row?.familyId;
   }
 
-  /** Moves the old hash to history and stores the new one atomically (§2.2). */
+  /**
+   * Rotates the session refresh hash (§2.2 step 5). Update-first: the
+   * conditional update on the old hash is the atomic claim, so a concurrent
+   * twin rotating the same token updates 0 rows and falls back to the grace
+   * cache / reuse path instead of crashing on the rotation-unique index.
+   * Returns false when the row was already rotated (concurrent winner).
+   */
   async rotateSession(
     sessionId: string,
     oldTokenHash: string,
     newTokenHash: string,
     expiresAt: Date,
-  ): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx
-        .insert(authSessionRotations)
-        .values({ authSessionId: sessionId, tokenHash: oldTokenHash });
-      await tx
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const updated = await tx
         .update(authSessions)
         .set({
           refreshTokenHash: newTokenHash,
@@ -165,8 +168,19 @@ export class AuthRepository {
           updatedAt: new Date(),
         })
         .where(
-          and(eq(authSessions.id, sessionId), eq(authSessions.refreshTokenHash, oldTokenHash)),
-        );
+          and(
+            eq(authSessions.id, sessionId),
+            eq(authSessions.refreshTokenHash, oldTokenHash),
+            isNull(authSessions.revokedAt),
+          ),
+        )
+        .returning({ id: authSessions.id });
+      if (updated.length === 0) return false;
+      // Only the winner records the old hash in the rotation history.
+      await tx
+        .insert(authSessionRotations)
+        .values({ authSessionId: sessionId, tokenHash: oldTokenHash });
+      return true;
     });
   }
 
