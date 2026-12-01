@@ -101,7 +101,7 @@ describe('NotificationEmailQueue', () => {
   it('never lets a delivery failure escape the caller', async () => {
     const send = vi.fn().mockRejectedValue(new Error('smtp down'));
     const { queue } = build(false, { send });
-    await expect(queue.enqueue(job)).resolves.toBeUndefined();
+    await expect(queue.enqueue(job)).resolves.toBe(false);
   });
 
   it('drops a job whose user no longer has a recipient', async () => {

@@ -44,12 +44,10 @@ export class NotificationEmailQueue implements OnApplicationBootstrap, OnApplica
     this.worker = this.createWorker();
   }
 
-  async enqueue(job: EmailJob): Promise<void> {
+  /** True when the mail was dispatched (queued) or sent inline. */
+  async enqueue(job: EmailJob): Promise<boolean> {
     try {
-      if (!this.queue) {
-        await this.deliver(job);
-        return;
-      }
+      if (!this.queue) return await this.deliver(job);
       await this.queue.add(EMAIL_JOB, job, {
         attempts: NOTIFICATION_EMAIL_MAX_RETRIES + 1,
         backoff: { type: 'exponential', delay: NOTIFICATION_EMAIL_BACKOFF_MS },
@@ -57,18 +55,20 @@ export class NotificationEmailQueue implements OnApplicationBootstrap, OnApplica
         removeOnComplete: true,
         removeOnFail: true,
       });
+      return true;
     } catch (error) {
       // NR-09: a delivery failure is logged, never surfaced to the caller.
       this.logger.error(`Notification email could not be queued: ${String(error)}`);
+      return false;
     }
   }
 
   /** Resolves recipient and locale at send time; nothing was stored in the job. */
-  async deliver(job: EmailJob): Promise<void> {
+  async deliver(job: EmailJob): Promise<boolean> {
     const recipient = await this.repository.findRecipient(job.userId);
     if (!recipient) {
       this.logger.warn(`Notification email dropped: no recipient for user ${job.userId}`);
-      return;
+      return false;
     }
     await this.email.send({
       to: recipient.email,
@@ -76,6 +76,7 @@ export class NotificationEmailQueue implements OnApplicationBootstrap, OnApplica
       type: job.type,
       link: job.link,
     });
+    return true;
   }
 
   async onApplicationShutdown(): Promise<void> {

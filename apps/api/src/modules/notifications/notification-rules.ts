@@ -13,9 +13,11 @@ type NotificationSettings = UserPreferences['notificationSettings'];
 type ChannelToggles = Partial<Record<NotificationChannel, boolean>>;
 
 /** §4 defaults only list normal types; critical types ignore toggles entirely. */
+const DEFAULT_TOGGLES: Partial<Record<NotificationType, ChannelToggles>> = DEFAULT_PREFERENCES
+  .notificationSettings.types as Partial<Record<NotificationType, ChannelToggles>>;
+
 function defaultToggles(type: NotificationType): ChannelToggles {
-  const types = DEFAULT_PREFERENCES.notificationSettings.types as Record<string, ChannelToggles>;
-  return types[type] ?? {};
+  return DEFAULT_TOGGLES[type] ?? {};
 }
 
 /**

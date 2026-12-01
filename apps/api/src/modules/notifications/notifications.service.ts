@@ -78,7 +78,9 @@ export class NotificationsService {
     const settings = recipient.notificationSettings ?? DEFAULT_PREFERENCES.notificationSettings;
     const channels = resolveChannels(input.type, settings);
     const now = this.clock.now();
-    const dedupeKey = input.dedupeKey ?? dedupeKeyFor(input.type, params);
+    // An explicit null disables dedupe; undefined falls back to the catalog template.
+    const dedupeKey =
+      input.dedupeKey !== undefined ? input.dedupeKey : dedupeKeyFor(input.type, params);
     if (definition.dedupeKey !== null && dedupeKey === null && input.dedupeKey === undefined) {
       // A caller that dropped a catalog param would otherwise silently allow duplicates.
       this.logger.error(`Notification ${input.type} is missing params for its dedupe key`);
@@ -201,7 +203,11 @@ export class NotificationsService {
         return;
       }
       const recipient = await this.repository.findRecipient(userId);
-      if (!recipient) return;
+      if (!recipient) {
+        // Keep the popped remainder so a later flush can still deliver it.
+        for (const pending of items.slice(index)) await this.delivery.defer(userId, pending);
+        return;
+      }
       const payload = this.pushPayload(item.type, recipient.locale, item.params);
       if (!payload) continue;
       const channels = resolveChannels(
@@ -302,12 +308,11 @@ export class NotificationsService {
       this.logger.warn(`No deep link for ${type}; skipping email`);
       return false;
     }
-    await this.emailQueue.enqueue({
+    return this.emailQueue.enqueue({
       userId,
       type,
       link: `${this.env.WEB_APP_URL}/${locale}${deepLink}`,
     });
-    return true;
   }
 
   private serialize(row: NotificationRow): Notification {

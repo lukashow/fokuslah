@@ -49,6 +49,7 @@ function build(
     throttled?: boolean;
     cachedUnread?: string | null;
     repoUnread?: number;
+    dbDedupe?: boolean;
     notificationSettings?: typeof DEFAULT_PREFERENCES.notificationSettings;
   } = {},
 ) {
@@ -57,7 +58,7 @@ function build(
       ...recipient,
       notificationSettings: options.notificationSettings ?? recipient.notificationSettings,
     }),
-    create: vi.fn().mockResolvedValue(options.dedupeHit ? undefined : row()),
+    create: vi.fn().mockResolvedValue(options.dedupeHit || options.dbDedupe ? undefined : row()),
     unreadCount: vi.fn().mockResolvedValue(options.repoUnread ?? 0),
     markRead: vi.fn().mockResolvedValue(true),
     markAllRead: vi.fn().mockResolvedValue(1),
@@ -153,6 +154,42 @@ describe('NotificationsService.notify', () => {
       params: { period: 'DAILY', periodStart: '2026-12-01' },
     });
     expect(duplicate.push.send).not.toHaveBeenCalled();
+  });
+
+  it('stops when the database unique index wins a race the claim missed (NR-02)', async () => {
+    const { service, emailQueue, push, realtime } = build({ dbDedupe: true });
+
+    const result = await service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+
+    expect(result.created).toBe(false);
+    expect(emailQueue.enqueue).not.toHaveBeenCalled();
+    expect(push.send).not.toHaveBeenCalled();
+    expect(realtime.toUser).not.toHaveBeenCalled();
+  });
+
+  it('isolates a failed push channel and records only the delivered ones', async () => {
+    const { service, repository, push } = build();
+    (push.send as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      (_userId: string, channel: string) =>
+        channel === 'WEB_PUSH' ? Promise.reject(new Error('push service 410')) : Promise.resolve(),
+    );
+
+    await expect(
+      service.notify({
+        userId: 'user-1',
+        type: 'GOAL_ACHIEVED',
+        params: { period: 'DAILY', periodStart: '2026-12-01' },
+      }),
+    ).resolves.toEqual({ created: true });
+    expect(push.send).toHaveBeenCalledTimes(2);
+    expect(repository.setDeliveredChannels).toHaveBeenCalledWith('user-1', row().id, [
+      'IN_APP',
+      'ANDROID_PUSH',
+    ]);
   });
 
   it('delivers in-app immediately and defers push during a focus interval (NR-03)', async () => {
