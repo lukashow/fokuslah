@@ -251,6 +251,116 @@ describe('M2-02 tasks', () => {
     void undated;
   });
 
+  it('FR-TLS-02: reordering a filtered list keeps the other tasks and their order', async () => {
+    const user = await activeUser();
+    const ids: Record<string, string> = {};
+    for (const title of ['A', 'B', 'C', 'D']) {
+      ids[title] = (await createTask(user.token, `Filtered ${title}`)).body.id as string;
+    }
+    await http
+      .patch(`/api/v1/tasks/${ids.B}`)
+      .set(web)
+      .set(auth(user.token))
+      .send({ status: 'DONE' })
+      .expect(200);
+
+    const open = await http.get('/api/v1/tasks').set(web).set(auth(user.token)).expect(200);
+    expect(open.body.items.map((task: { title: string }) => task.title)).toEqual([
+      'Filtered A',
+      'Filtered C',
+      'Filtered D',
+    ]);
+
+    await http
+      .post('/api/v1/tasks/reorder')
+      .set(web)
+      .set(auth(user.token))
+      .send({ ids: [ids.D, ids.A, ids.C] })
+      .expect(204);
+    await http
+      .patch(`/api/v1/tasks/${ids.B}`)
+      .set(web)
+      .set(auth(user.token))
+      .send({ status: 'TODO' })
+      .expect(200);
+
+    const all = await http.get('/api/v1/tasks').set(web).set(auth(user.token)).expect(200);
+    expect(all.body.items.map((task: { title: string }) => task.title)).toEqual([
+      'Filtered D',
+      'Filtered A',
+      'Filtered C',
+      'Filtered B',
+    ]);
+    const orders = all.body.items.map((task: { sortOrder: number }) => task.sortOrder);
+    expect(new Set(orders).size).toBe(orders.length);
+  });
+
+  it('FR-TLS-03: search treats % and _ literally', async () => {
+    const user = await activeUser();
+    for (const title of ['100% done', '100x done', 'under_score', 'underXscore']) {
+      await createTask(user.token, title);
+    }
+    const percent = await http
+      .get('/api/v1/tasks')
+      .query({ search: '100%' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(percent.body.items.map((task: { title: string }) => task.title)).toEqual(['100% done']);
+    const underscore = await http
+      .get('/api/v1/tasks')
+      .query({ search: 'under_' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(underscore.body.items.map((task: { title: string }) => task.title)).toEqual([
+      'under_score',
+    ]);
+  });
+
+  it('paginates past the first page of 20 tasks', async () => {
+    const user = await activeUser();
+    for (let index = 0; index < 25; index += 1) {
+      await createTask(user.token, `Paged ${String(index).padStart(2, '0')}`);
+    }
+    const first = await http
+      .get('/api/v1/tasks')
+      .query({ page: 1, limit: 20 })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    const second = await http
+      .get('/api/v1/tasks')
+      .query({ page: 2, limit: 20 })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(first.body.items).toHaveLength(20);
+    expect(first.body.page).toMatchObject({ page: 1, limit: 20, total: 25, totalPages: 2 });
+    expect(second.body.items).toHaveLength(5);
+    expect(second.body.page.page).toBe(2);
+    expect(second.body.items[0].title).toBe('Paged 20');
+  });
+
+  it("returns 404 for another user's task, session panel and reorder ids", async () => {
+    const owner = await activeUser();
+    const stranger = await activeUser();
+    const task = await createTask(owner.token, 'Owner only');
+
+    await http.get(`/api/v1/tasks/${task.body.id}`).set(web).set(auth(stranger.token)).expect(404);
+    await http
+      .get(`/api/v1/tasks/panel?sessionId=${randomUUID()}`)
+      .set(web)
+      .set(auth(stranger.token))
+      .expect(404);
+    await http
+      .post('/api/v1/tasks/reorder')
+      .set(web)
+      .set(auth(stranger.token))
+      .send({ ids: [task.body.id] })
+      .expect(404);
+  });
+
   it('rejects another user and an unauthenticated caller', async () => {
     const owner = await activeUser();
     const stranger = await activeUser();

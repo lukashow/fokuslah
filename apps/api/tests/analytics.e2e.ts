@@ -151,26 +151,31 @@ describe('M2-05 analytics', () => {
     await app?.close();
   });
 
-  it('AC-ANL-01: daily stats equal the sum of two ended sessions', async () => {
+  it('AC-ANL-01: daily stats equal the metrics of sessions on two local dates', async () => {
     const user = await activeUser();
     const first = await runSession(user.token, {
       start: new Date('2026-12-01T02:00:00.000Z'),
       minutes: 25,
     });
     const second = await runSession(user.token, {
-      start: new Date('2026-12-01T03:00:00.000Z'),
+      start: new Date('2026-12-02T03:00:00.000Z'),
       minutes: 15,
     });
 
     const connection = createDb(process.env.DATABASE_URL as string);
     try {
-      const [row] = await connection.db
+      const rows = await connection.db
         .select()
         .from(dailyStats)
-        .where(and(eq(dailyStats.userId, user.id), eq(dailyStats.localDate, '2026-12-01')));
-      expect(row?.focusSeconds).toBe(first.focusSeconds + second.focusSeconds);
-      expect(row?.productiveSeconds).toBe(first.productiveSeconds + second.productiveSeconds);
-      expect(row?.sessionsCompleted).toBe(2);
+        .where(eq(dailyStats.userId, user.id))
+        .orderBy(asc(dailyStats.localDate));
+      expect(rows.map((row) => row.localDate)).toEqual(['2026-12-01', '2026-12-02']);
+      expect(rows[0]?.focusSeconds).toBe(first.focusSeconds);
+      expect(rows[0]?.productiveSeconds).toBe(first.productiveSeconds);
+      expect(rows[0]?.sessionsCompleted).toBe(1);
+      expect(rows[1]?.focusSeconds).toBe(second.focusSeconds);
+      expect(rows[1]?.productiveSeconds).toBe(second.productiveSeconds);
+      expect(rows[1]?.sessionsCompleted).toBe(1);
     } finally {
       await connection.close();
     }
@@ -229,6 +234,15 @@ describe('M2-05 analytics', () => {
       '2026-11-30',
       '2026-12-01',
     ]);
+
+    const weekly = await http
+      .get('/api/v1/analytics/trends')
+      .query({ from: '2026-11-26', to: '2026-12-01', granularity: 'WEEK' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    // The week containing `from` starts on 2026-11-23; its point is clipped to 11-26.
+    expect(weekly.body.points[0].date).toBe('2026-11-26');
   });
 
   it('AC-ANL-04: 2026-11-30T16:30Z is attributed to 2026-12-01 in Asia/Kuala_Lumpur', async () => {
@@ -252,6 +266,93 @@ describe('M2-05 analytics', () => {
     } finally {
       await connection.close();
     }
+  });
+
+  it('FR-ANL-02/05: a session crossing local midnight keeps all its hourly minutes', async () => {
+    const user = await activeUser();
+    // 23:30 Asia/Kuala_Lumpur on 2026-12-01 → 00:30 on 2026-12-02.
+    const session = await runSession(user.token, {
+      start: new Date('2026-12-01T15:30:00.000Z'),
+      minutes: 60,
+    });
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      const [daily] = await connection.db
+        .select()
+        .from(dailyStats)
+        .where(and(eq(dailyStats.userId, user.id), eq(dailyStats.localDate, '2026-12-01')));
+      const hours = await connection.db
+        .select()
+        .from(hourlyStats)
+        .where(and(eq(hourlyStats.userId, user.id), eq(hourlyStats.localDate, '2026-12-01')))
+        .orderBy(asc(hourlyStats.hour));
+      expect(daily?.focusSeconds).toBe(session.focusSeconds);
+      expect(hours.reduce((sum, row) => sum + row.focusSeconds, 0)).toBe(daily?.focusSeconds);
+      expect(hours.map((row) => row.hour)).toEqual([0, 23]);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  it('AC-ANL-07: a past DAILY overview uses the fully elapsed window', async () => {
+    const user = await activeUser();
+    await setGoals(user.token, { daily: 60 });
+    await runSession(user.token, {
+      start: new Date('2026-11-30T02:00:00.000Z'),
+      minutes: 10,
+    });
+    // Controlled clock is 2026-12-01; the requested day is fully over.
+    clock.setNow(new Date('2026-12-01T02:00:00.000Z'));
+    const past = await http
+      .get('/api/v1/analytics/overview')
+      .query({ date: '2026-11-30', period: 'DAILY' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(past.body.onTrack).toBe(false);
+    expect(past.body.completionPercent).toBeCloseTo(16.7, 1);
+
+    const future = await http
+      .get('/api/v1/analytics/overview')
+      .query({ date: '2026-12-05', period: 'DAILY' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(future.body.completionPercent).toBe(0);
+  });
+
+  it('FR-ANL-03: the live session contributes to the displayed goal progress', async () => {
+    const user = await activeUser();
+    await setGoals(user.token, { daily: 60 });
+    clock.setNow(new Date('2026-12-01T02:00:00.000Z'));
+    const created = await http
+      .post('/api/v1/focus-sessions')
+      .set(web)
+      .set(auth(user.token))
+      .send({
+        name: 'Live session',
+        category: 'STUDY',
+        timerConfig: timer(25),
+        monitoringConfig: monitoring,
+        connectionId: 'host-1',
+      })
+      .expect(201);
+    clock.advance(10 * 60_000);
+    const overview = await http
+      .get('/api/v1/analytics/overview')
+      .query({ date: '2026-12-01', period: 'DAILY' })
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(overview.body.live.productiveSeconds).toBe(600);
+    expect(overview.body.productiveSeconds).toBe(0);
+    expect(overview.body.completionPercent).toBeCloseTo(16.7, 1);
+    await http
+      .post(`/api/v1/focus-sessions/${created.body.id}/end`)
+      .set(web)
+      .set(auth(user.token))
+      .send({})
+      .expect(200);
   });
 
   it('AC-ANL-05: insights are [] with fewer than three monitored sessions', async () => {

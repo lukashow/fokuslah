@@ -472,6 +472,179 @@ describe('M2-03 focus sessions', () => {
     ]);
   });
 
+  it('AC-SES-10: vectors V1–V8 match the shared expected values through the API', async () => {
+    const user = await activeUser();
+    const sessionTimer = timer({ focusMinutes: 25 });
+    const postViolation = (
+      id: string,
+      body: Record<string, unknown>,
+      sessionId: string,
+    ): ReturnType<typeof command> =>
+      command(user.token, sessionId, 'distractions', {
+        connectionId: 'host-1',
+        events: [{ id, kind: 'VIOLATION', source: 'FACE_ABSENT', ...body }],
+      });
+    const openAt = (id: string, sessionId: string, startedAt = clock.now().toISOString()) =>
+      postViolation(id, { startedAt }, sessionId);
+    const closeAt = (id: string, sessionId: string, startedAt: string) =>
+      postViolation(
+        id,
+        { startedAt, endedAt: clock.now().toISOString(), endReason: 'RECOVERED' },
+        sessionId,
+      );
+
+    const assertMetrics = (
+      body: { liveMetrics: Record<string, unknown> },
+      expected: {
+        focusSeconds: number;
+        violationSeconds: number;
+        productiveSeconds: number;
+        productivityPercent: number | null;
+      },
+    ) => {
+      expect(body.liveMetrics.focusSeconds).toBe(expected.focusSeconds);
+      expect(body.liveMetrics.violationSeconds).toBe(expected.violationSeconds);
+      expect(body.liveMetrics.productiveSeconds).toBe(expected.productiveSeconds);
+      expect(body.liveMetrics.productivityPercent).toBe(expected.productivityPercent);
+    };
+
+    // V1: focus runs 0–1500, no violations.
+    const v1 = await start(user.token, { timerConfig: sessionTimer });
+    clock.advance(1_500_000);
+    assertMetrics((await advance(user.token, v1.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1500,
+      violationSeconds: 0,
+      productiveSeconds: 1500,
+      productivityPercent: 100,
+    });
+
+    // V2: violation 600–720 without auto-pause.
+    const v2 = await start(user.token, { timerConfig: sessionTimer });
+    const v2Id = randomUUID();
+    clock.advance(600_000);
+    const v2Start = clock.now().toISOString();
+    await openAt(v2Id, v2.body.id, v2Start);
+    clock.advance(120_000);
+    await closeAt(v2Id, v2.body.id, v2Start);
+    clock.advance(780_000);
+    assertMetrics((await advance(user.token, v2.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1500,
+      violationSeconds: 120,
+      productiveSeconds: 1380,
+      productivityPercent: 92,
+    });
+
+    // V3: auto-pause 610–720 freezes the countdown but stays focus time.
+    const v3 = await start(user.token, { timerConfig: sessionTimer });
+    const v3Id = randomUUID();
+    clock.advance(600_000);
+    const v3Start = clock.now().toISOString();
+    await openAt(v3Id, v3.body.id, v3Start);
+    clock.advance(10_000);
+    await command(user.token, v3.body.id, 'auto-pause', {
+      connectionId: 'host-1',
+      distractionEventId: v3Id,
+    });
+    clock.advance(110_000);
+    await closeAt(v3Id, v3.body.id, v3Start);
+    await command(user.token, v3.body.id, 'auto-resume', { connectionId: 'host-1' });
+    clock.advance(890_000);
+    assertMetrics((await advance(user.token, v3.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1610,
+      violationSeconds: 120,
+      productiveSeconds: 1490,
+      productivityPercent: 92.5,
+    });
+
+    // V4: manual pause 300–600; 1500 s of focus over 1800 s.
+    const v4 = await start(user.token, { timerConfig: sessionTimer });
+    clock.advance(300_000);
+    await command(user.token, v4.body.id, 'pause');
+    clock.advance(300_000);
+    await command(user.token, v4.body.id, 'resume');
+    clock.advance(1_200_000);
+    assertMetrics((await advance(user.token, v4.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1500,
+      violationSeconds: 0,
+      productiveSeconds: 1500,
+      productivityPercent: 100,
+    });
+
+    // V5: overlapping sources count their union once.
+    const v5 = await start(user.token, { timerConfig: sessionTimer });
+    const faceId = randomUUID();
+    const phoneId = randomUUID();
+    clock.advance(100_000);
+    const faceStart = clock.now().toISOString();
+    await openAt(faceId, v5.body.id, faceStart);
+    clock.advance(30_000);
+    const phoneStart = clock.now().toISOString();
+    await command(user.token, v5.body.id, 'distractions', {
+      connectionId: 'host-1',
+      events: [{ id: phoneId, kind: 'VIOLATION', source: 'PHONE_IN_HAND', startedAt: phoneStart }],
+    });
+    clock.advance(30_000);
+    await closeAt(faceId, v5.body.id, faceStart);
+    clock.advance(30_000);
+    await closeAt(phoneId, v5.body.id, phoneStart);
+    clock.advance(1_310_000);
+    assertMetrics((await advance(user.token, v5.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1500,
+      violationSeconds: 90,
+      productiveSeconds: 1410,
+      productivityPercent: 94,
+    });
+
+    // V6: a violation during the following break never counts.
+    const v6 = await start(user.token, {
+      timerConfig: timer({ focusMinutes: 25, plannedCycles: 2 }),
+    });
+    clock.advance(1_500_000);
+    await advance(user.token, v6.body.id, 'FOCUS', 1);
+    clock.advance(50_000);
+    const breakStart = clock.now().toISOString();
+    const v6Id = randomUUID();
+    await openAt(v6Id, v6.body.id, breakStart);
+    clock.advance(50_000);
+    await closeAt(v6Id, v6.body.id, breakStart);
+    const v6Ended = await command(user.token, v6.body.id, 'end');
+    assertMetrics(v6Ended.body, {
+      focusSeconds: 1500,
+      violationSeconds: 0,
+      productiveSeconds: 1500,
+      productivityPercent: 100,
+    });
+
+    // V7: a manual pause closes the violation, so only 250–300 counts.
+    const v7 = await start(user.token, { timerConfig: sessionTimer });
+    const v7Id = randomUUID();
+    clock.advance(250_000);
+    const v7Start = clock.now().toISOString();
+    await openAt(v7Id, v7.body.id, v7Start);
+    clock.advance(50_000);
+    await command(user.token, v7.body.id, 'pause');
+    clock.advance(200_000);
+    await command(user.token, v7.body.id, 'resume');
+    clock.advance(1_200_000);
+    assertMetrics((await advance(user.token, v7.body.id, 'FOCUS', 1)).body, {
+      focusSeconds: 1500,
+      violationSeconds: 50,
+      productiveSeconds: 1450,
+      productivityPercent: 96.7,
+    });
+
+    // V8: ending at 0 s focus.
+    const v8 = await start(user.token, { timerConfig: sessionTimer });
+    const v8Ended = await command(user.token, v8.body.id, 'end');
+    expect(v8Ended.body.status).toBe('ABORTED');
+    assertMetrics(v8Ended.body, {
+      focusSeconds: 0,
+      violationSeconds: 0,
+      productiveSeconds: 0,
+      productivityPercent: null,
+    });
+  });
+
   it('AC-SES-11: ending updates daily_stats and goal progress', async () => {
     const user = await activeUser();
     await http
