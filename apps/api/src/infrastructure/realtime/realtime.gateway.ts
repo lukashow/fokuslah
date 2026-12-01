@@ -97,7 +97,7 @@ export class RealtimeGateway
         return;
       }
       void this.dispatch('session:host', () =>
-        handler.host(userId, socket.id, parsed.data.sessionId),
+        handler.registerHost(userId, socket.id, parsed.data.sessionId),
       );
     });
 

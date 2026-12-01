@@ -5,7 +5,7 @@
  */
 export interface RealtimeSessionHandler {
   /** `session:host`: register this socket as the host of the active session. */
-  host(userId: string, connectionId: string, sessionId: string): Promise<void>;
+  registerHost(userId: string, connectionId: string, sessionId: string): Promise<void>;
   /** `session:heartbeat`: refresh host liveness (BR-SES-13). */
   heartbeat(userId: string, connectionId: string, sessionId: string): Promise<void>;
 }
