@@ -78,14 +78,17 @@
     "heading": "Everything your focus practice needs",
     "dashboard": {
       "title": "Unified dashboard",
-      "body": "Track all your sessions, streaks, and growth metrics in one intuitive interface.",
+      "body": "Sessions, streaks, goals and habit metrics in one place — so your weekly review takes minutes, not spreadsheets.",
       "preview": {
-        "trends": "Market Trends"
+        "trends": "Focus trends",
+        "trendCallout": "+31h",
+        "monthStart": "Jan",
+        "monthEnd": "Mar"
       }
     },
     "collaborative": {
-      "title": "Collaborative",
-      "body": "Sub-agents work together seamlessly to handle complex scenarios, achieving superior results.",
+      "title": "Study rooms",
+      "body": "Join a shared room and focus alongside others who are working on their own tasks. Seeing other people focus is the cheapest accountability there is.",
       "people": {
         "robert": { "name": "Robert Wilson", "initials": "RW" },
         "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
@@ -94,22 +97,22 @@
     },
     "investment": {
       "title": "From single tasks to a focus streak",
-      "body": "Start with one small task and build from there. Consistent sessions compound into deep, satisfying work.",
+      "body": "Start with one small task. Sessions, streaks and completed Pomodoros compound week over week into a practice that holds — even on the days motivation doesn't.",
       "cta": "Start focusing",
       "agents": {
-        "title": "Lead Performing Agents",
+        "title": "This week's streak leaders",
         "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
         "bruce": { "name": "Bruce Walker", "initials": "BW" },
-        "closed": "Closed",
-        "projected": "Projected",
-        "closedCount": "12",
-        "projectedCount": "16"
+        "closed": "Done",
+        "projected": "Remaining",
+        "closedCount": "19",
+        "projectedCount": "28"
       }
     },
     "ecoHomes": {
-      "eyebrow": "Sustainable",
-      "title": "Smart habits. Smarter results.",
-      "body": "Data-driven insights to help you secure the best focus blocks for deep work. High demand. High returns."
+      "eyebrow": "Habits",
+      "title": "Small habits. Streaks that stick.",
+      "body": "Track the habits around your focus — water, sleep, revision — and let streak analytics show which routines actually hold up. No streak shaming: skip a day, keep the pattern."
     }
   },
   "landingFooter": {

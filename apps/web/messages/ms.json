@@ -78,14 +78,17 @@
     "heading": "Semua yang amalan fokus anda perlukan",
     "dashboard": {
       "title": "Papan pemuka bersepadu",
-      "body": "Jejaki semua sesi, rentak dan metrik pertumbuhan anda dalam satu antara muka yang intuitif.",
+      "body": "Sesi, rentak, sasaran dan metrik tabiat dalam satu tempat — ulasan mingguan anda selesai dalam beberapa minit, tanpa hamparan helaian.",
       "preview": {
-        "trends": "Trend Pasaran"
+        "trends": "Trend fokus",
+        "trendCallout": "+31j",
+        "monthStart": "Jan",
+        "monthEnd": "Mac"
       }
     },
     "collaborative": {
-      "title": "Kolaboratif",
-      "body": "Sub-ejen bekerjasama dengan lancar untuk mengendalikan senario kompleks dan mencapai hasil cemerlang.",
+      "title": "Bilik belajar",
+      "body": "Sertai bilik kongsi dan fokus bersama orang lain yang sedang menyiapkan tugas masing-masing. Melihat orang lain fokus ialah akauntabiliti paling murah yang ada.",
       "people": {
         "robert": { "name": "Robert Wilson", "initials": "RW" },
         "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
@@ -94,22 +97,22 @@
     },
     "investment": {
       "title": "Daripada satu tugas kepada rentak fokus",
-      "body": "Mulakan dengan satu tugas kecil dan binakan dari situ. Sesi yang konsisten bertimbun menjadi kerja mendalam yang memuaskan.",
+      "body": "Mulakan dengan satu tugas kecil. Sesi, rentak dan Pomodoro yang selesai bertimbun minggu demi minggu menjadi amalan yang kekal — walaupun pada hari motivasi tidak datang.",
       "cta": "Mula fokus",
       "agents": {
-        "title": "Ejen Berprestasi Terbaik",
+        "title": "Pemimpin rentak minggu ini",
         "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
         "bruce": { "name": "Bruce Walker", "initials": "BW" },
         "closed": "Selesai",
-        "projected": "Unjuran",
-        "closedCount": "12",
-        "projectedCount": "16"
+        "projected": "Berbaki",
+        "closedCount": "19",
+        "projectedCount": "28"
       }
     },
     "ecoHomes": {
-      "eyebrow": "Mampan",
-      "title": "Tabiat pintar. Hasil lebih pintar.",
-      "body": "Insight berasaskan data untuk membantu anda mendapatkan blok fokus terbaik untuk kerja mendalam. Permintaan tinggi. Pulangan tinggi."
+      "eyebrow": "Tabiat",
+      "title": "Tabiat kecil. Rentak yang kekal.",
+      "body": "Jejaki tabiat sekitar fokus anda — air, tidur, ulang kaji — dan biar analitik rentak menunjukkan rutin mana yang benar-benar bertahan. Tiada tekanan: langkau sehari, kekalkan coraknya."
     }
   },
   "landingFooter": {

@@ -74,7 +74,7 @@ function DashboardPreview() {
             ))}
           </svg>
         </div>
-        {/* Center: Market Trends chart */}
+        {/* Center: weekly trend chart */}
         <div className="w-40 shrink-0 rounded-t-[10px] border border-black/5 bg-white p-3 dark:border-white/10 dark:bg-[#1E1F24]">
           <p className="text-[10px] font-semibold text-ink/70 dark:text-white/70">
             {t('preview.trends')}
@@ -103,13 +103,13 @@ function DashboardPreview() {
             <line x1="64" y1="6" x2="64" y2="54" stroke="#9CA3AF" strokeWidth="1" strokeDasharray="3 3" />
             <rect x="48" y="2" width="32" height="13" rx="6.5" fill="#111827" />
             <text x="64" y="11.5" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="600">
-              $300k
+              {t('preview.trendCallout')}
             </text>
             <text x="16" y="54.5" textAnchor="middle" fill="#9CA3AF" fontSize="7">
-              Jan
+              {t('preview.monthStart')}
             </text>
             <text x="106" y="54.5" textAnchor="middle" fill="#9CA3AF" fontSize="7">
-              Mar
+              {t('preview.monthEnd')}
             </text>
           </svg>
         </div>
@@ -135,7 +135,7 @@ function DashboardPreview() {
 }
 
 /* ------------------------------------------------------------------ */
-/* B. Top-center: Collaborative (1x1, dark)                           */
+/* B. Bottom-right: Study rooms (1x1, dark)                           */
 /* ------------------------------------------------------------------ */
 
 const GLOBE_PEOPLE = [
@@ -204,20 +204,20 @@ function WireframeGlobe() {
 }
 
 /* ------------------------------------------------------------------ */
-/* C. Bottom-left wide: rental empire (2x1, warm mesh)                */
+/* C. Top-right wide: focus streak (2x1, warm mesh)                   */
 /* ------------------------------------------------------------------ */
 
-const AGENTS = [
+const STREAK_LEADERS = [
   {
     id: 'emily',
-    revenue: '$421,376',
-    closedTicks: 19,
+    hours: '68h',
+    completedTicks: 19,
     barColor: '#10B981',
   },
   {
     id: 'bruce',
-    revenue: '$242,491',
-    closedTicks: 13,
+    hours: '41h',
+    completedTicks: 13,
     barColor: '#3B82F6',
   },
 ] as const;
@@ -277,26 +277,26 @@ function LeadAgentsWidget() {
         </span>
       </div>
       <div className="mt-4 space-y-4">
-        {AGENTS.map((agent, index) => (
-          <div key={agent.id} className={index > 0 ? 'opacity-70' : undefined}>
+        {STREAK_LEADERS.map((leader, index) => (
+          <div key={leader.id} className={index > 0 ? 'opacity-70' : undefined}>
             <div className="flex items-center gap-3">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sage text-[10px] font-bold text-ink">
-                {t(`agents.${agent.id}.initials`)}
+                {t(`agents.${leader.id}.initials`)}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5">
                     <span className="text-sm font-semibold text-ink dark:text-white">
-                      {t(`agents.${agent.id}.name`)}
+                      {t(`agents.${leader.id}.name`)}
                     </span>
-                    {hasBadge(agent.id) ? (
+                    {hasBadge(leader.id) ? (
                       <span className="rounded-full bg-peach px-1.5 py-0.5 text-[9px] font-bold text-ink">
-                        {t(`agents.${agent.id}.badge`)}
+                        {t(`agents.${leader.id}.badge`)}
                       </span>
                     ) : null}
                   </span>
                   <span className="text-sm font-semibold tabular-nums text-ink dark:text-white">
-                    {agent.revenue}
+                    {leader.hours}
                   </span>
                 </div>
                 {/* Segmented tick progress bar */}
@@ -306,7 +306,7 @@ function LeadAgentsWidget() {
                       key={i}
                       className="h-1.5 flex-1 rounded-full bg-black/10 dark:bg-white/15"
                       style={
-                        i < agent.closedTicks ? { backgroundColor: agent.barColor } : undefined
+                        i < leader.completedTicks ? { backgroundColor: leader.barColor } : undefined
                       }
                     />
                   ))}
@@ -337,13 +337,13 @@ function LeadAgentsWidget() {
 }
 
 /* ------------------------------------------------------------------ */
-/* D. Right tall: Smart homes (1x2, illustration)                     */
+/* D. Bottom-left wide: habit tracker (2x1, illustration)             */
 /* ------------------------------------------------------------------ */
 
-const PRICE_PINS = [
-  { id: 'background', price: '$920,000', style: { top: '12%', left: '14%' } },
-  { id: 'midRight', price: '$832,500', style: { top: '30%', right: '10%' } },
-  { id: 'foreground', price: '$959,000', style: { bottom: '14%', left: '8%' } },
+const HABIT_PINS = [
+  { id: 'background', value: '21d', style: { top: '12%', left: '14%' } },
+  { id: 'midRight', value: '14d', style: { top: '30%', right: '10%' } },
+  { id: 'foreground', value: '30d', style: { bottom: '14%', left: '8%' } },
 ] as const;
 
 function EcoHomesCard() {
@@ -362,16 +362,16 @@ function EcoHomesCard() {
       </div>
       <div className="relative h-56">
         <EcoCommunityArt />
-        {PRICE_PINS.map((pin) => (
+        {HABIT_PINS.map((pin) => (
           <span
             key={pin.id}
             className="absolute inline-flex items-center gap-1.5 rounded-full border border-white bg-white/80 py-1 pl-1.5 pr-3 shadow-[0_8px_20px_rgb(0_0_0/0.15)] backdrop-blur-[12px]"
             style={pin.style}
           >
             <span className="grid size-5 place-items-center rounded-full bg-sage">
-              <Icon name="home" className="size-3 text-ink" aria-hidden="true" />
+              <Icon name="circle-check" className="size-3 text-ink" aria-hidden="true" />
             </span>
-            <span className="text-xs font-semibold tabular-nums text-ink">{pin.price}</span>
+            <span className="text-xs font-semibold tabular-nums text-ink">{pin.value}</span>
           </span>
         ))}
         <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(255_255_255/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />

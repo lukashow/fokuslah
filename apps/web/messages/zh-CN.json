@@ -78,14 +78,17 @@
     "heading": "专注练习所需的一切",
     "dashboard": {
       "title": "统一仪表盘",
-      "body": "在一个直观的界面中追踪你的所有专注时段、连续记录和成长指标。",
+      "body": "专注时段、连续记录、目标和习惯指标尽在一处——每周回顾几分钟就能完成，无需电子表格。",
       "preview": {
-        "trends": "市场趋势"
+        "trends": "专注趋势",
+        "trendCallout": "+31小时",
+        "monthStart": "1月",
+        "monthEnd": "3月"
       }
     },
     "collaborative": {
-      "title": "协作",
-      "body": "子智能体无缝协作，处理复杂场景，取得更出色的成果。",
+      "title": "自习室",
+      "body": "加入共享自习室，和正在各自任务上专注的人一起学习。看到别人在专注，就是成本最低的自律监督。",
       "people": {
         "robert": { "name": "Robert Wilson", "initials": "RW" },
         "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
@@ -94,22 +97,22 @@
     },
     "investment": {
       "title": "从一个任务到专注连续记录",
-      "body": "从一个小任务开始，逐步积累。持续的专注时段会汇聚成深入而令人满足的工作。",
+      "body": "从一个小任务开始。专注时段、连续记录和完成的番茄钟周复一周地累积，形成即使在动力缺席的日子也依然稳固的习惯。",
       "cta": "开始专注",
       "agents": {
-        "title": "表现领先的代理",
+        "title": "本周连续记录榜",
         "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
         "bruce": { "name": "Bruce Walker", "initials": "BW" },
         "closed": "已完成",
-        "projected": "预计",
-        "closedCount": "12",
-        "projectedCount": "16"
+        "projected": "剩余",
+        "closedCount": "19",
+        "projectedCount": "28"
       }
     },
     "ecoHomes": {
-      "eyebrow": "可持续",
-      "title": "聪明习惯。更聪明的成果。",
-      "body": "以数据驱动的洞察，帮你锁定最适合深度工作的专注时段。高需求。高回报。"
+      "eyebrow": "习惯",
+      "title": "小习惯。能坚持的连续记录。",
+      "body": "追踪专注周边的习惯——喝水、睡眠、复习——让连续记录分析告诉你哪些例行安排真的站得住脚。没有记录羞辱：跳过一天，保留规律。"
     }
   },
   "landingFooter": {
