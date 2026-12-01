@@ -8,6 +8,7 @@ import { HealthModule } from '@/modules/health/health.module';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { UsersModule } from '@/modules/users/users.module';
+import { TasksModule } from '@/modules/tasks/tasks.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { UsersModule } from '@/modules/users/users.module';
     AuthModule,
     NotificationsModule,
     UsersModule,
+    TasksModule,
   ],
 })
 export class AppModule {}
