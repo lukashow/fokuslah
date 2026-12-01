@@ -14,6 +14,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Fixed
+
+- **shared/api:** Focus metrics plan the remaining Pomodoro cycles and every focus extension (BR-PRD-07); auto-paused time still counts as focus while the countdown freezes (§3.1/V3); a removed current task stops attribution.
+- **api:** Analytics hourly buckets keep minutes that spill past local midnight, goal progress shows the live session, past/future daily goal windows use the requested date, unmonitored hours cannot win best/worst, recomputation upserts safely under concurrency, and weekly trend points stay inside the requested range.
+- **api:** `session:updated` now carries a per-recipient `isHost`, task search treats `%`/`_` literally, and reordering a filtered task list no longer collides with hidden tasks.
+- **web:** The timer device advances the phase at zero and recovers hosting from `sessionStorage` after a reload without observers taking over; completing a task removes it from the session selection; the active page gains keyboard shortcuts, an offline banner and an optional abort reason.
+- **web:** Tasks gain status/due filters, debounced search, pagination, a detail panel and drag reordering; analytics ranges honour the profile timezone and week start, goal rings include live time, the heatmap colours by productivity and loading states use skeletons.
+
 ### Added
 
 - **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
