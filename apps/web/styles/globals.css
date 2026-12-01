@@ -100,6 +100,23 @@
       linear-gradient(180deg, #191a1f 0%, #131418 100%);
   }
 
+  /* Warm peach-to-lavender mesh for the wide bento card (feature-bento). */
+  .bg-mesh-warm {
+    background:
+      radial-gradient(70% 80% at 8% 20%, rgb(253 226 210 / 90%) 0%, rgb(253 226 210 / 0%) 60%),
+      radial-gradient(70% 80% at 45% 50%, rgb(255 244 230 / 90%) 0%, rgb(255 244 230 / 0%) 55%),
+      radial-gradient(80% 90% at 95% 80%, rgb(211 213 253 / 80%) 0%, rgb(211 213 253 / 0%) 60%),
+      linear-gradient(105deg, #fdf1e7 0%, #f6f1fa 100%);
+  }
+
+  .dark .bg-mesh-warm {
+    background:
+      radial-gradient(70% 80% at 8% 20%, rgb(92 62 48 / 40%) 0%, rgb(92 62 48 / 0%) 60%),
+      radial-gradient(70% 80% at 45% 50%, rgb(64 50 46 / 50%) 0%, rgb(64 50 46 / 0%) 55%),
+      radial-gradient(80% 90% at 95% 80%, rgb(58 58 96 / 45%) 0%, rgb(58 58 96 / 0%) 60%),
+      linear-gradient(105deg, #191713 0%, #15161c 100%);
+  }
+
   /* Subtle scrollbars (globals.css in the reference). */
   .design-scrollbar::-webkit-scrollbar {
     width: 6px;
