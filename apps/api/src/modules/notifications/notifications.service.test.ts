@@ -1,0 +1,190 @@
+import type Redis from 'ioredis';
+import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
+import { FakeClock } from '../../common/clock/clock';
+import { parseEnv } from '../../config/env';
+import type { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
+import type { NotificationEmailQueue } from './email.queue';
+import type { NotificationDeliveryStore } from './notification-delivery.store';
+import type { NotificationFocusState } from './focus-state';
+import type { PushSender } from './push-sender';
+import type { NotificationsRepository, NotificationRow } from './notifications.repository';
+import { NotificationsService } from './notifications.service';
+
+const NOW = new Date('2026-12-01T08:00:00.000Z');
+const env = parseEnv({
+  DATABASE_URL: 'postgresql://localhost/db',
+  REDIS_URL: 'redis://localhost:6379',
+  JWT_ACCESS_SECRET: 's'.repeat(32),
+  NODE_ENV: 'test',
+  WEB_APP_URL: 'https://app.example.test',
+});
+
+const recipient = {
+  email: 'student@example.test',
+  locale: 'en' as const,
+  notificationSettings: DEFAULT_PREFERENCES.notificationSettings,
+};
+
+const row = (overrides: Partial<NotificationRow> = {}): NotificationRow =>
+  ({
+    id: '7f4f2f6e-2b2a-4c58-9f3d-3a1f2c5d6e7f',
+    userId: 'user-1',
+    type: 'GOAL_ACHIEVED',
+    titleKey: 'notifications.goalAchieved.title',
+    bodyKey: 'notifications.goalAchieved.body',
+    params: { period: 'DAILY' },
+    readAt: null,
+    deliveredChannels: ['IN_APP'],
+    dedupeKey: null,
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  }) as NotificationRow;
+
+function build(
+  options: {
+    dedupeHit?: boolean;
+    inFocus?: boolean;
+    throttled?: boolean;
+    cachedUnread?: string | null;
+    repoUnread?: number;
+  } = {},
+) {
+  const repository = {
+    findRecipient: vi.fn().mockResolvedValue(recipient),
+    create: vi.fn().mockResolvedValue(options.dedupeHit ? undefined : row()),
+    unreadCount: vi.fn().mockResolvedValue(options.repoUnread ?? 0),
+    markRead: vi.fn().mockResolvedValue(true),
+    markAllRead: vi.fn().mockResolvedValue(1),
+    list: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+  };
+  const emailQueue = { enqueue: vi.fn().mockResolvedValue(undefined) };
+  const delivery = {
+    isPushThrottled: vi.fn().mockResolvedValue(options.throttled ?? false),
+    recordPushDelivery: vi.fn().mockResolvedValue(undefined),
+    defer: vi.fn().mockResolvedValue(undefined),
+    takeDeferred: vi.fn().mockResolvedValue([]),
+  };
+  const push = { send: vi.fn().mockResolvedValue(undefined) };
+  const focus = { isInFocusInterval: vi.fn().mockResolvedValue(options.inFocus ?? false) };
+  const realtime = { toUser: vi.fn() };
+  const redis = {
+    get: vi.fn().mockResolvedValue(options.cachedUnread ?? null),
+    set: vi.fn().mockResolvedValue('OK'),
+    del: vi.fn().mockResolvedValue(1),
+  };
+  const service = new NotificationsService(
+    repository as unknown as NotificationsRepository,
+    emailQueue as unknown as NotificationEmailQueue,
+    delivery as unknown as NotificationDeliveryStore,
+    push as unknown as PushSender,
+    focus as unknown as NotificationFocusState,
+    realtime as unknown as RealtimeEmitter,
+    new FakeClock(NOW),
+    env,
+    redis as unknown as Redis,
+  );
+  return { service, repository, emailQueue, delivery, push, focus, realtime, redis };
+}
+
+describe('NotificationsService.notify', () => {
+  it('sends a critical email with the localized link and stores no in-app record', async () => {
+    const { service, repository, emailQueue, realtime } = build();
+
+    await expect(
+      service.notify({ userId: 'user-1', type: 'EMAIL_VERIFICATION', params: { token: 'abc' } }),
+    ).resolves.toEqual({ created: false });
+
+    expect(repository.create).not.toHaveBeenCalled();
+    expect(realtime.toUser).not.toHaveBeenCalled();
+    expect(emailQueue.enqueue).toHaveBeenCalledWith({
+      to: 'student@example.test',
+      locale: 'en',
+      type: 'EMAIL_VERIFICATION',
+      link: 'https://app.example.test/en/verify-email?token=abc',
+    });
+  });
+
+  it('stops at a dedupe hit before delivering any channel (NR-02)', async () => {
+    const { service, repository, emailQueue, push, realtime } = build({ dedupeHit: true });
+
+    const result = await service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+
+    expect(result.created).toBe(false);
+    expect(repository.create).toHaveBeenCalledTimes(1);
+    expect(emailQueue.enqueue).not.toHaveBeenCalled();
+    expect(push.send).not.toHaveBeenCalled();
+    expect(realtime.toUser).not.toHaveBeenCalled();
+  });
+
+  it('delivers in-app immediately and defers push during a focus interval (NR-03)', async () => {
+    const { service, repository, delivery, push, realtime } = build({ inFocus: true });
+
+    await service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dedupeKey: 'GOAL_ACHIEVED:DAILY:2026-12-01',
+        deliveredChannels: ['IN_APP', 'WEB_PUSH', 'ANDROID_PUSH'],
+      }),
+    );
+    expect(realtime.toUser).toHaveBeenCalledWith(
+      'user-1',
+      'notification:created',
+      expect.objectContaining({ createdAt: '2026-12-01T08:00:00.000Z' }),
+    );
+    expect(delivery.defer).toHaveBeenCalledWith('user-1', {
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+      createdAt: NOW.getTime(),
+    });
+    expect(push.send).not.toHaveBeenCalled();
+  });
+
+  it('skips push once the throttle budget is exhausted but keeps the in-app record (AC-NTF-03)', async () => {
+    const { service, repository, delivery, push } = build({ throttled: true });
+
+    await service.notify({
+      userId: 'user-1',
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+
+    expect(repository.create).toHaveBeenCalled();
+    expect(delivery.isPushThrottled).toHaveBeenCalled();
+    expect(push.send).not.toHaveBeenCalled();
+    expect(delivery.recordPushDelivery).not.toHaveBeenCalled();
+  });
+
+  it('lets a critical type bypass DND and the throttle', async () => {
+    const { service, delivery, push } = build({ inFocus: true, throttled: true });
+
+    await service.notify({
+      userId: 'user-1',
+      type: 'SESSION_HOST_LOST',
+      params: { sessionId: 'session-1' },
+    });
+
+    expect(delivery.defer).not.toHaveBeenCalled();
+    expect(push.send).toHaveBeenCalledTimes(2);
+    expect(delivery.recordPushDelivery).not.toHaveBeenCalled();
+  });
+
+  it('returns the cached unread count and refreshes it when missing (FR-NTF-06)', async () => {
+    expect(await build({ cachedUnread: '7' }).service.unreadCount('user-1')).toBe(7);
+
+    const { service, repository, redis } = build({ repoUnread: 3 });
+    expect(await service.unreadCount('user-1')).toBe(3);
+    expect(repository.unreadCount).toHaveBeenCalledWith('user-1');
+    expect(redis.set).toHaveBeenCalledWith('fokuslah:notif:unread:user-1', 3, 'EX', 60);
+  });
+});
