@@ -90,5 +90,6 @@ The documented approach (3 features + nearest-centroid over `IDLE`/`PHONE`/`WORK
 - CR-0009 (proposed together with this record; it also folds in a later review of this record against the prototype code).
 - M3-01 spike: hidden-tab frame pump **and** whether an esbuild-built classic worker (TypeScript source) loads `vision_bundle.js` via `importScripts` in Chrome, Edge and Firefox.
 - M3-04: measure companion fps and side-view separation on at least one Android and one iOS phone before committing the companion's default camera placement.
+  - 2026-12-01 (CR-0010): these phone measurements moved to M8-06 and are taken with the native Android app on at least two Android phones; no iOS phone.
 - Model budget check once FaceLandmarker is added (§3.5).
 - Prototype backlog worth keeping for later (not in CR-0009): temporal correlation / 1–6 Hz band-pass to catch Chinese handwriting; treating a hand lost mid-frame as a dropout rather than absence; head-pose fusion (already covered by FACE/GAZE and BR-MON-11 suppression).
