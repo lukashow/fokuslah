@@ -95,6 +95,10 @@ Keep the existing Android gate (`FEATURE_ENFORCEMENT`) separate from P1 browser 
 
 Before the human v2.0.0 release, attach the [M8 test evidence](../standards/testing.md#phase-2-android-companion-evidence), including physical stock/OEM results. Publish a tested maximum notification-redelivery lag and its support envelope, or hold that slice. Document separate PRV-05 clearance for usage and pickup or keep the respective slice unavailable; require a separate approved technical decision for the widget renderer and pickup design before shipping them. Verify store disclosures in en/ms/zh-CN, accessibility, zero-surface operation, account change and no P1 regression. A CR, ADR proposal or emulator run never enables a flag, tags a release or publishes the app.
 
+### P3 planner and calendar release gate
+
+Do not expose timetable import, OCR or milestones separately before v3.0.0. At M10-04 verify the single human-controlled `FEATURE_AI_PLANNING` gate covers their UI and protected routes, while the MVP calendar still works with the flag off. Before rollout, obtain separate parser and OCR decisions, supported recurrence/language and resource envelopes, quality evidence from licensed fixtures, and a repeatable offline build of approved binaries/data. Exercise timeout/cancellation under representative VPS load, encrypted-file deletion and no content in logs, backups outside the encrypted object/DB regime, or unexpected network calls. No cloud OCR credentials, client download origin or new flag is introduced here.
+
 ## 6. Operations
 
 - Backups: nightly cron on the VPS: `pg_dump` (custom format) + tar of `fokuslah_data` volume → encrypted off-site copy; keep 14 daily, 8 weekly. Restore procedure documented and tested quarterly.
