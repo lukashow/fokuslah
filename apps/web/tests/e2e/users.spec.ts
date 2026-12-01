@@ -82,6 +82,17 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
   await expect(page.getByText('Your setup is complete.')).toBeVisible();
 });
 
+test('M1-03: signing out ends the session and logging in resumes onboarding', async ({ page }) => {
+  const email = await registerAndVerify(page);
+  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+
+  await page.getByRole('button', { name: /sign ?out/i }).click();
+  await expect(page).toHaveURL(/\/en\/login/);
+
+  await login(page, email);
+  await expect(page).toHaveURL(/\/en\/onboarding/);
+});
+
 test('M1-03: the language preference changes the route and survives a reload', async ({ page }) => {
   const email = await registerAndVerify(page);
   await login(page, email);
