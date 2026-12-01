@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { APP_ROUTES, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
+import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
@@ -42,6 +43,13 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const advancedFor = useRef<string | null>(null);
 
   const session = detail.data?.session;
+  const screenRequired = session?.monitoringConfig.components.includes('SCREEN') === true;
+  const screenGuard = useRef<(() => boolean) | null>(null);
+  const registerResume = useCallback((read: (() => boolean) | null) => {
+    screenGuard.current = read;
+  }, []);
+  const canRestart = () =>
+    !screenRequired || Boolean(online && connected && screenGuard.current?.());
   const serverTime = session?.serverTime;
 
   // The offset is measured once per server snapshot; recomputing it against every
@@ -128,20 +136,31 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       if (event.code === 'Space') {
         event.preventDefault();
         if (session.runState === 'RUNNING') pause.mutate({ id: sessionId, connectionId });
-        else resume.mutate({ id: sessionId, connectionId });
+        else if (canRestart()) resume.mutate({ id: sessionId, connectionId });
         return;
       }
       const key = event.key.toLowerCase();
       if (key === 'e' && session.currentPhase === 'FOCUS') {
         extend.mutate({ id: sessionId, minutes: 5, connectionId });
       }
-      if (key === 's' && session.currentPhase !== 'FOCUS') {
+      if (key === 's' && session.currentPhase !== 'FOCUS' && canRestart()) {
         skipBreak.mutate({ id: sessionId, connectionId });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [session, sessionId, connectionId, pause, resume, extend, skipBreak]);
+  }, [
+    session,
+    sessionId,
+    connectionId,
+    pause,
+    resume,
+    extend,
+    skipBreak,
+    online,
+    connected,
+    screenRequired,
+  ]);
 
   // `session:ended` navigates the host (and observers) to the summary.
   useEffect(() => {
@@ -198,7 +217,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
 
   const onPauseResume = () => {
     if (running) pause.mutate({ id: sessionId, connectionId });
-    else resume.mutate({ id: sessionId, connectionId });
+    else if (canRestart()) resume.mutate({ id: sessionId, connectionId });
   };
 
   const statusLabel = (() => {
@@ -279,12 +298,20 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           </button>
         ) : null}
 
+        {screenRequired && session.isHost && (
+          <LiveScreen
+            session={session}
+            connection={connected && online ? connectionId : undefined}
+            offset={offset}
+            registerResume={registerResume}
+          />
+        )}
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             data-testid="session-pause-resume"
             className="inline-flex items-center gap-2 rounded-control bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-50"
-            disabled={busy}
+            disabled={busy || (!running && !canRestart())}
             onClick={onPauseResume}
           >
             <Icon name={running ? 'player-pause' : 'player-play'} className="size-4" />
@@ -311,8 +338,10 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             <button
               type="button"
               className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
-              disabled={busy}
-              onClick={() => skipBreak.mutate({ id: sessionId, connectionId })}
+              disabled={busy || !canRestart()}
+              onClick={() => {
+                if (canRestart()) skipBreak.mutate({ id: sessionId, connectionId });
+              }}
             >
               <Icon name="player-skip-forward" className="size-4" />
               {t('skipBreak')}

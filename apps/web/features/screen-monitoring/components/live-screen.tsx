@@ -1,0 +1,107 @@
+'use client';
+import { useLayoutEffect } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import type { FocusSessionState } from '@fokuslah/schemas';
+import { Badge, Surface, PillButton } from '@/components/design';
+import { useScreenPreferences } from '../api/screen-checks';
+import { useShareControl } from '../use-share-control';
+import { useScreenRuntime } from '../use-screen-runtime';
+import { ScreenViolationDialog } from './screen-violation-dialog';
+export function LiveScreen({
+  session,
+  connection,
+  offset,
+  registerResume,
+}: {
+  session: FocusSessionState;
+  connection: string | undefined;
+  offset: number;
+  registerResume: (read: (() => boolean) | null) => void;
+}) {
+  const t = useTranslations('screen'),
+    category = useTranslations('catalog.category'),
+    format = useFormatter(),
+    prefs = useScreenPreferences();
+  const consent =
+    prefs.isPending || prefs.isFetching
+      ? undefined
+      : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
+  const c = useShareControl(session.id, connection, consent);
+  const { status, quota, violation, error, acknowledge } = useScreenRuntime(
+    session,
+    c,
+    c.stoppedByConsent ? false : consent,
+    offset,
+    prefs.data?.notificationSettings,
+  );
+  useLayoutEffect(() => {
+    registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());
+    return () => registerResume(null);
+  }, [registerResume, c.share, c.owner, c.binding, c.lease, c.ready, session.id]);
+  const activeTask =
+    session.tasks.find((x) => x.isCurrent && !x.removed)?.title ??
+    session.intendedActivity ??
+    session.name;
+  const disconnected = session.pauseReason === 'EXTENSION_DISCONNECTED';
+  return (
+    <Surface className="grid justify-items-start gap-3" aria-labelledby="screen-live-title">
+      <Badge variant={status?.status === 'ACTIVE' ? 'sage' : 'peach'}>{t('eyebrow')}</Badge>
+      <h2 className="text-xl font-semibold" id="screen-live-title">
+        {t('live.title')}
+      </h2>
+      {disconnected && <p role="status">{t('live.disconnect')}</p>}
+      {!consent || c.stoppedByConsent ? (
+        <p>{t(prefs.isPending ? 'loading' : 'live.noConsent')}</p>
+      ) : c.binding.readiness !== 'READY' ? (
+        <>
+          <p role="status">{t('binding.' + c.binding.readiness)}</p>
+          <PillButton variant="outline" size="sm" onClick={c.retry}>
+            {t('retry')}
+          </PillButton>
+        </>
+      ) : !c.share ? (
+        <>
+          <p>{t('live.stopped')}</p>
+          <PillButton size="sm" disabled={c.picking} onClick={() => void c.pick()}>
+            {t('resumeShare')}
+          </PillButton>
+        </>
+      ) : (
+        <>
+          <p role="status">{t('live.' + (status?.status ?? 'SUSPENDED'))}</p>
+          {c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
+          {status?.mode === 'HEARTBEAT_ONLY' && (
+            <p className="text-sm text-muted-foreground">{t('live.fallback')}</p>
+          )}
+        </>
+      )}
+      {status?.lastCheck && (
+        <p>
+          {t('live.last', {
+            at: format.dateTime(new Date(status.lastCheck.checkedAt), { timeStyle: 'short' }),
+            result: t('verdict.' + status.lastCheck.relevance),
+          })}
+        </p>
+      )}
+      {quota && (
+        <p className="text-sm text-muted-foreground">
+          {t('live.used', { used: quota.usedToday, limit: quota.limit })}
+        </p>
+      )}
+      {violation && session.monitoringConfig.alertTypes.includes('OVERLAY') && (
+        <ScreenViolationDialog
+          since={violation.since}
+          offset={offset}
+          acknowledge={acknowledge}
+          message={t('live.violation', { task: activeTask })}
+          category={
+            violation.category
+              ? t('live.category', { category: category(violation.category) })
+              : undefined
+          }
+        />
+      )}
+      {(error || c.failure) && <p role="alert">{t(c.failure ? 'pickerError' : 'error')}</p>}
+    </Surface>
+  );
+}
