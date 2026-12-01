@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                                                                            |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                        | APPROVED — documentation application authorized on 2026-12-01                                                                                                    |
+| Status                        | APPLIED — approved and applied to Phase 3 documentation on 2026-12-01                                                                                            |
 | Requested by                  | Project requester                                                                                                                                                |
 | Date                          | 2026-12-01                                                                                                                                                       |
 | Phase                         | P3 (M9–M10): all three ship together in v3.0; P1/M5 calendar unchanged                                                                                           |
@@ -117,6 +117,36 @@ The inspected project state lists M0 complete, current phase P1/M1, and M5, M9 a
 
 ## 5. Application log
 
-2026-12-01: Recorded all five requester decisions and aligned the proposed joint P3 release. Not applied. The CR and its index entry are the only intended repository changes. No specification, roadmap, ADR, schema, dependency, runtime or feature flag changes at proposal time.
+2026-12-01: Recorded all five requester decisions and aligned the proposed joint P3 release. At proposal time only this file and its index changed. The application below records the subsequent authorization and documentation changes.
 
 Proposal documentation check: 156 files, 516 defined IDs, 944 references; 0 errors and 0 documentation warnings. The acceptance tests above are future release gates, not tests run against an implementation.
+
+**Applied 2026-12-01.** Explicit requester approval covered documentation and the joint v3.0 roadmap. M9-04 owns timetable import; M9-01…03 and M10-01…03 deliver the OCR and milestone work. M10-04 gates all three together. All eight M9/M10 WPs remain not started. [ADR 0024](../adr/0024-timetable-import-parser.md) and [ADR 0025](../adr/0025-server-document-ocr.md) remain **PROPOSED**. No dependency, runtime, flag, migration or release changed.
+
+New rule IDs: BR-CAL-10/11 and BR-PLN-15…17. New feature and acceptance IDs: FR-CAL-10/11, FR-PLN-13…15, AC-CAL-12…15 and AC-PLN-14…18. No IDs retired or renumbered.
+
+| Commit    | Application step                                          |
+| --------- | --------------------------------------------------------- |
+| `cc31994` | record approval of cr-0008                                |
+| `8e6c23b` | extend phase three product scope and journeys             |
+| `4ab4930` | define timetable import and milestone terms               |
+| `466e89b` | set timetable import and milestone scheduling rules       |
+| `7fa8949` | model owned import identities and project stages          |
+| `d4375c4` | specify phase three timetable preview and commit          |
+| `2e46439` | specify document ocr and milestone review and scheduling  |
+| `c8bd7d8` | group existing tasks by stage in lists and sessions       |
+| `f67f65f` | clarify cancelled timetable occurrences                   |
+| `3600f03` | count retained stage work once during rebalance           |
+| `1c2ab2a` | specify explicit input exclusions and saved stage review  |
+| `683ef8f` | propose a bounded timetable parser decision               |
+| `07353db` | propose a self hosted document ocr decision               |
+| `36c2cf2` | keep planner ocr local and preserve encrypted storage     |
+| `2ae5cfc` | record the pending phase three technology decisions       |
+| `9e2b16e` | scope import identities and milestone data by owner       |
+| `3db0ab6` | document planner requests and scoped calendar updates     |
+| `ae52250` | gate phase three delivery on privacy and scheduling tests |
+| `306ac51` | add timetable import to the joint phase three roadmap     |
+| `5d2d56d` | track unstarted phase three work and decision gates       |
+| `f0ff8fb` | record planned calendar and planner capabilities          |
+
+Application check: `pnpm docs:check` — 158 files, 535 defined IDs, 976 references, 0 errors and 0 documentation warnings. Formatting and whitespace checks passed. The product scope and roadmap before Phase 3 match the pre-application baseline. Independent review confirmed explicit document exclusions, owner-saved stage choices and single accounting of retained work. No runtime acceptance tests were run for this docs-only change.
