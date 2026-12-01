@@ -117,8 +117,8 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(204)
-  // permissions.md §2 allows every auth endpoint for unverified and
-  // pending-deletion accounts; signing out must never be gated (FR-AUTH-10).
+  // permissions.md §2: signing out is never gated (FR-AUTH-10); session
+  // administration (GET/DELETE /auth/sessions) still requires ACTIVE.
   @AllowUnverified()
   @AllowPendingDeletion()
   @ApiOperation({ summary: 'Sign out this session', operationId: 'auth_logout' })

@@ -88,7 +88,9 @@ export class NotificationsService {
     const claimKey = dedupeKey === null ? null : dedupeClaimKey(input.userId, dedupeKey);
 
     // NR-02 applies to every channel: push-only types and users who disabled
-    // IN_APP still get one delivery per dedupe key. The row stays the durable record.
+    // IN_APP still get one delivery per dedupe key per claim window
+    // (NOTIFICATION_DEDUPE_TTL_HOURS); IN_APP rows are additionally durable
+    // through the partial unique index.
     if (claimKey && !(await this.claimDedupe(claimKey))) return { created: false };
 
     let created = false;
