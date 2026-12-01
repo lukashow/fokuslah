@@ -82,23 +82,24 @@ All metrics are defined precisely in [`feature-rules.md` §2](./feature-rules.md
 
 ## 4a. Calendar & Time Planning (Phase 1)
 
-| Term                | Identifier           | Definition                                                                                                                            |
-| ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Availability Window | `AvailabilityWindow` | Recurring weekly time window when the user can focus (optionally preferred).                                                          |
-| Fixed Block         | `FixedBlock`         | Recurring weekly unavailable time (lecture, sleep, work, meal, commute, other), optionally within a date range.                       |
-| Flexible Block      | `FlexibleBlock`      | Template for personal time with a fixed duration and weekly frequency but no fixed slot (e.g. entertainment 2 h × 3/week).            |
-| Flexible Placement  | `FlexiblePlacement`  | One occurrence of a flexible block placed in a specific week, placed by the user (`USER`, locked) or automatically (`AUTO`, movable). |
-| Task Block          | `TaskBlock`          | Calendar time reserved to work on one task. Created by the user (P1) or by the scheduler (P3).                                        |
-| Locked Block        | `isLocked`           | A task block or placement the scheduler must not move (user-created or user-edited).                                                  |
-| Busy Time           | —                    | Union of fixed block occurrences, busy events, flexible placements, and planned task blocks.                                          |
-| Free Focus Time     | —                    | Availability window occurrences minus busy time minus the past. The only time the scheduler may use.                                  |
-| Scheduler           | —                    | Deterministic algorithm that places flexible blocks (P1) and task blocks (P3) into free time. Not AI.                                 |
-| Habit               | `Habit`              | A recurring behavior the user tracks with check-ins.                                                                                  |
-| Check-in            | `HabitCheckIn`       | Mark that a habit was done on a local date.                                                                                           |
-| Habit Streak        | —                    | Consecutive scheduled periods in which a habit's target was met.                                                                      |
-| Hydration Reminder  | —                    | Client-side periodic reminder to drink water.                                                                                         |
-| Ambience            | —                    | Background music and visual background shown during sessions.                                                                         |
-| Media Asset         | `MediaAsset`         | Catalog entry for built-in music, background image, background video, or a YouTube background.                                        |
+| Term                  | Identifier               | Definition                                                                                                                                                             |
+| --------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Availability Window   | `AvailabilityWindow`     | Recurring weekly time window when the user can focus (optionally preferred).                                                                                           |
+| Fixed Block           | `FixedBlock`             | Recurring weekly unavailable time (lecture, sleep, work, meal, commute, other), optionally within a date range.                                                        |
+| Timetable Import (P3) | `CalendarImportIdentity` | A one-time, user-confirmed file import into fixed blocks/events. The identity prevents duplicate writes; it is not an external subscription or a stored calendar file. |
+| Flexible Block        | `FlexibleBlock`          | Template for personal time with a fixed duration and weekly frequency but no fixed slot (e.g. entertainment 2 h × 3/week).                                             |
+| Flexible Placement    | `FlexiblePlacement`      | One occurrence of a flexible block placed in a specific week, placed by the user (`USER`, locked) or automatically (`AUTO`, movable).                                  |
+| Task Block            | `TaskBlock`              | Calendar time reserved to work on one task. Created by the user (P1) or by the scheduler (P3).                                                                         |
+| Locked Block          | `isLocked`               | A task block or placement the scheduler must not move (user-created or user-edited).                                                                                   |
+| Busy Time             | —                        | Union of fixed block occurrences, busy events, flexible placements, and planned task blocks.                                                                           |
+| Free Focus Time       | —                        | Availability window occurrences minus busy time minus the past. The only time the scheduler may use.                                                                   |
+| Scheduler             | —                        | Deterministic algorithm that places flexible blocks (P1) and task blocks (P3) into free time. Not AI.                                                                  |
+| Habit                 | `Habit`                  | A recurring behavior the user tracks with check-ins.                                                                                                                   |
+| Check-in              | `HabitCheckIn`           | Mark that a habit was done on a local date.                                                                                                                            |
+| Habit Streak          | —                        | Consecutive scheduled periods in which a habit's target was met.                                                                                                       |
+| Hydration Reminder    | —                        | Client-side periodic reminder to drink water.                                                                                                                          |
+| Ambience              | —                        | Background music and visual background shown during sessions.                                                                                                          |
+| Media Asset           | `MediaAsset`             | Catalog entry for built-in music, background image, background video, or a YouTube background.                                                                         |
 
 ## 5. Devices & Enforcement (browser P1, Android P2)
 
@@ -122,18 +123,21 @@ All metrics are defined precisely in [`feature-rules.md` §2](./feature-rules.md
 
 ## 6. AI Planner (Phase 3)
 
-| Term                | Identifier                      | Definition                                                                                                                                                                               |
-| ------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Large Task          | `LargeTask`                     | A large piece of work the user submits for planning (e.g. "OOP Assignment 1"). Types: `EXAM`, `ASSIGNMENT`, `PROJECT`, `WORK`, `OTHER`. Its items are normal `Task`s with `largeTaskId`. |
-| Large Task Document | `LargeTaskDocument`             | Uploaded text asset (PDF, DOCX, MD, TXT), stored encrypted on disk.                                                                                                                      |
-| Analysis            | `AiJobType.LARGE_TASK_ANALYSIS` | AI job that detects the deadline and proposes the breakdown into draft items.                                                                                                            |
-| Deadline Source     | `DeadlineSource`                | `USER` (entered), `EXTRACTED` (found by AI with evidence quote), `SUGGESTED` (computed from capacity).                                                                                   |
-| Deadline Evidence   | `deadlineEvidence`              | Short quote (≤ 300 chars) from the description/document that states the deadline.                                                                                                        |
-| Breakdown           | —                               | The ordered list of items (subtasks) with estimates for a large task.                                                                                                                    |
-| Work Window         | —                               | From the large task's start date to its deadline minus the buffer; the period the scheduler spreads items across.                                                                        |
-| Rebalance           | —                               | Recomputing all unlocked future auto task blocks after misses or changes.                                                                                                                |
-| AI Job              | `AiJob`                         | Asynchronous AI operation with status `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`.                                                                                                        |
-| AI Quota            | —                               | Per-user daily limit for AI operations (screen checks, large task analyses).                                                                                                             |
+| Term                                | Identifier                      | Definition                                                                                                                                                                                                       |
+| ----------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Large Task                          | `LargeTask`                     | A large piece of work the user submits for planning (e.g. "OOP Assignment 1"). Types: `EXAM`, `ASSIGNMENT`, `PROJECT`, `WORK`, `OTHER`. Its items are normal `Task`s with `largeTaskId`.                         |
+| Large Task Document                 | `LargeTaskDocument`             | A user-uploaded brief (PDF, DOCX, Markdown, TXT or printed PNG/JPEG). Originals and normalized extracted text are stored separately, encrypted.                                                                  |
+| Milestone (stage)                   | `LargeTaskMilestone`            | An ordered group of tasks within one large task. A confirmed optional target date is displayed as a non-busy marker, not another task, calendar event or final deadline.                                         |
+| Effective Deadline                  | —                               | Date used to prioritize a project’s next eligible stage in rebalance: the earliest applicable confirmed stage target or the parent final deadline. A separate buffered work-window end bounds actual allocation. |
+| Optical Character Recognition (OCR) | —                               | Server-side extraction of printed text from an uploaded photo or a PDF page without usable native text; distinct from AI analysis or live monitoring.                                                            |
+| Analysis                            | `AiJobType.LARGE_TASK_ANALYSIS` | AI job that detects the deadline and proposes the breakdown into draft items.                                                                                                                                    |
+| Deadline Source                     | `DeadlineSource`                | `USER` (entered), `EXTRACTED` (found by AI with evidence quote), `SUGGESTED` (computed from capacity).                                                                                                           |
+| Deadline Evidence                   | `deadlineEvidence`              | Short quote (≤ 300 chars) from the description/document that states the deadline.                                                                                                                                |
+| Breakdown                           | —                               | The ordered list of items (subtasks) with estimates for a large task; may include stage suggestions for the user to review.                                                                                      |
+| Work Window                         | —                               | From the large task's start date to its deadline minus the buffer; the period the scheduler spreads items across.                                                                                                |
+| Rebalance                           | —                               | Recomputing all unlocked future auto task blocks after misses or changes.                                                                                                                                        |
+| AI Job                              | `AiJob`                         | Asynchronous AI operation with status `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`.                                                                                                                                |
+| AI Quota                            | —                               | Per-user daily limit for AI operations (screen checks, large task analyses).                                                                                                                                     |
 
 ## 7. Social (Phase 4)
 
