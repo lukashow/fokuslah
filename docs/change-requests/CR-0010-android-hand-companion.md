@@ -131,6 +131,7 @@ Applied on 2026-12-01 on branch `docs/cr-0010-android-hand-companion`.
 | `39dae46` | docs(docs): record cr-0010 in project state                                                        |
 | `f1d9665` | docs(docs): log the android hand companion in the changelog                                        |
 | `cfdddef` | docs(guidelines): reflect the phase one android companion in agent and developer guides            |
+| `0af5462` | docs(docs): forbid hand data in webcam calibration profiles (consistency sweep fix)                |
 
 **Deviations from §4.1, recorded during apply:**
 
