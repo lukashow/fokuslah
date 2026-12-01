@@ -15,13 +15,23 @@ import {
   SessionConnectionQuerySchema,
   SessionSummarySchema,
   SetSessionTasksSchema,
-  StartFocusSessionSchema,
+  createStartFocusSessionSchema,
   UpsertDistractionEventsResultSchema,
   UpsertDistractionEventsSchema,
 } from '@fokuslah/schemas';
 import { createZodDto } from 'nestjs-zod';
 
-export class StartFocusSessionDto extends createZodDto(StartFocusSessionSchema) {}
+/**
+ * focus-sessions §11: `E2E_SHORT_TIMERS=1` lowers the focus minimum to one
+ * minute for browser tests only. The flag is rejected in production by the
+ * environment schema, and OpenAPI generation runs without it.
+ */
+const startFocusSessionSchema =
+  process.env.E2E_SHORT_TIMERS === '1'
+    ? createStartFocusSessionSchema(1)
+    : createStartFocusSessionSchema();
+
+export class StartFocusSessionDto extends createZodDto(startFocusSessionSchema) {}
 export class AdvanceFocusSessionDto extends createZodDto(AdvanceFocusSessionSchema) {}
 export class ExtendFocusSessionDto extends createZodDto(ExtendFocusSessionSchema) {}
 export class EndFocusSessionDto extends createZodDto(EndFocusSessionSchema) {}

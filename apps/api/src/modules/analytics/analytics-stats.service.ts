@@ -101,26 +101,10 @@ export class AnalyticsStatsService {
       );
 
       for (const interval of intervals.focus) {
-        this.addInterval(
-          hours,
-          timezone,
-          localDate,
-          session,
-          interval.start,
-          interval.end,
-          'focus',
-        );
+        this.addInterval(hours, timezone, session, interval.start, interval.end, 'focus');
       }
       for (const interval of intervals.violations) {
-        this.addInterval(
-          hours,
-          timezone,
-          localDate,
-          session,
-          interval.start,
-          interval.end,
-          'violation',
-        );
+        this.addInterval(hours, timezone, session, interval.start, interval.end, 'violation');
       }
     }
 
@@ -159,7 +143,6 @@ export class AnalyticsStatsService {
   private addInterval(
     hours: HourAccumulator[],
     timezone: string,
-    localDate: string,
     session: FocusSessionRow,
     startSeconds: number,
     endSeconds: number,
@@ -169,7 +152,9 @@ export class AnalyticsStatsService {
     const from = new Date(session.startedAt.getTime() + startSeconds * 1000);
     const to = new Date(session.startedAt.getTime() + endSeconds * 1000);
     for (const slice of splitIntervalByLocalHour(from, to, timezone)) {
-      if (slice.localDate !== localDate) continue;
+      // A session belongs to the local date it started on (AC-ANL-04). Minutes a
+      // session spills into the next local date stay on that session's date at
+      // their local hour, so hourly sums always equal the daily totals.
       const bucket = hours[slice.hour];
       if (!bucket) continue;
       if (kind === 'focus') {

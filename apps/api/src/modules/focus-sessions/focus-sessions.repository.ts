@@ -438,7 +438,7 @@ export class FocusSessionsRepository {
       );
   }
 
-  /** FR-ANL-02: DailyStat is recomputed idempotently from ended sessions of one date. */
+  /** FR-SES-10: paginated history filtered by local date, category and status. */
   async listHistory(
     userId: string,
     query: FocusSessionListQuery,

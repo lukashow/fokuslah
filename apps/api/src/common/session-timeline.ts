@@ -79,6 +79,10 @@ export function toTimeline(
           plannedSeconds: plannedPhaseSeconds(config, payload.phase),
         };
       }
+      case 'PHASE_EXTENDED': {
+        const payload = parsePayload('PHASE_EXTENDED', event.payload);
+        return { type: event.type, at, plannedSeconds: payload.minutes * 60 };
+      }
       case 'TASKS_CHANGED': {
         const payload = parsePayload('TASKS_CHANGED', event.payload);
         return { type: event.type, at, taskId: payload.currentTaskId };

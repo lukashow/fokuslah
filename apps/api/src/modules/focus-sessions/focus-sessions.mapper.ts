@@ -64,6 +64,7 @@ export function buildMetrics(
     toTimeline(events, row.timerConfig, row.startedAt),
     toSessionDistractions(distractions, row.startedAt),
     seconds,
+    row.timerConfig.plannedCycles * row.timerConfig.focusMinutes * 60,
   );
 }
 

@@ -13,6 +13,8 @@ import type {
   UpsertDistractionEventsInput,
 } from '@fokuslah/schemas';
 import {
+  SESSION_ABORT_RATIO,
+  SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
   SESSION_MAX_TASKS,
   SessionTransitionError,
@@ -145,7 +147,7 @@ export class FocusSessionsService {
         return created;
       });
       const state = await this.stateOf(row, connectionId);
-      this.emitUpdated(userId, state);
+      this.emitUpdated(userId, state, row.hostConnectionId);
       return state;
     } catch (error) {
       if (isUniqueViolation(error, 'focus_sessions_active_user_uq')) {
@@ -467,7 +469,7 @@ export class FocusSessionsService {
     });
     if (result.ended) {
       const row = await this.repository.findById(userId, id);
-      if (row) this.emitUpdated(userId, await this.stateOf(row));
+      if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
       // A late flush can change productive time after the session end.
       await this.users.evaluateGoalAchievements(userId);
     }
@@ -509,7 +511,7 @@ export class FocusSessionsService {
     });
     if (!changed) return;
     const row = await this.repository.findById(userId, id);
-    if (row) this.emitUpdated(userId, await this.stateOf(row));
+    if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
     await this.notifications.notify({
       userId,
       type: 'SESSION_HOST_LOST',
@@ -535,7 +537,7 @@ export class FocusSessionsService {
     });
     if (!finished) return;
     this.emitEnded(userId, finished.row, finished.metrics);
-    this.emitUpdated(userId, await this.stateOf(finished.row));
+    this.emitUpdated(userId, await this.stateOf(finished.row), finished.row.hostConnectionId);
     await this.users.evaluateGoalAchievements(userId);
     await this.notifications.notify({
       userId,
@@ -577,7 +579,11 @@ export class FocusSessionsService {
       return { row, changed: true };
     });
     if (result?.changed) {
-      this.emitUpdated(userId, await this.stateOf(result.row, connectionId));
+      this.emitUpdated(
+        userId,
+        await this.stateOf(result.row, connectionId),
+        result.row.hostConnectionId,
+      );
     }
   }
 
@@ -767,8 +773,9 @@ export class FocusSessionsService {
       case 'PHASE_STARTED':
         return { phase: state.currentPhase, cycle: state.currentCycle };
       case 'PHASE_EXTENDED':
-        return extras.minutes === 5 || extras.minutes === 10 || extras.minutes === 15
-          ? { minutes: extras.minutes }
+        return extras.minutes !== undefined &&
+          (SESSION_EXTEND_OPTIONS_MINUTES as readonly number[]).includes(extras.minutes)
+          ? { minutes: extras.minutes as 5 | 10 | 15 }
           : undefined;
       case 'TASKS_CHANGED':
         return { taskIds: state.taskIds, currentTaskId: state.currentTaskId };
@@ -817,7 +824,7 @@ export class FocusSessionsService {
           state.endReason === 'PLANNED_CYCLES_DONE'
             ? state.status
             : metrics.plannedFocusSeconds > 0 &&
-                metrics.focusSeconds / metrics.plannedFocusSeconds >= 0.5
+                metrics.focusSeconds / metrics.plannedFocusSeconds >= SESSION_ABORT_RATIO
               ? 'COMPLETED'
               : 'ABORTED',
         runState: state.runState,
@@ -902,16 +909,26 @@ export class FocusSessionsService {
       this.emitEnded(userId, result.row, result.metrics ?? state.liveMetrics);
       await this.users.evaluateGoalAchievements(userId);
     }
-    this.emitUpdated(userId, state);
+    this.emitUpdated(userId, state, result.row.hostConnectionId);
     return state;
   }
 
-  private emitUpdated(userId: string, state: FocusSessionStateInput): void {
-    // `isHost` is per-connection, so the broadcast tells everyone else `false`.
-    this.realtime.toUser(userId, 'session:updated', {
-      ...state,
-      isHost: false,
-    } as unknown as FocusSessionState);
+  private emitUpdated(
+    userId: string,
+    state: FocusSessionStateInput,
+    hostConnectionId: string | null,
+  ): void {
+    // FR-SES-05/FR-SES-11: `isHost` is relative to the receiving connection, so
+    // each socket gets its own payload instead of a blanket `false`.
+    this.realtime.toUserConnections(
+      userId,
+      'session:updated',
+      (connectionId) =>
+        ({
+          ...state,
+          isHost: connectionId === hostConnectionId,
+        }) as unknown as FocusSessionState,
+    );
   }
 
   private emitEnded(userId: string, row: FocusSessionRow, metrics: SessionMetrics): void {

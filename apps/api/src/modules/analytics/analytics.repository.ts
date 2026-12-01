@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { GoalPeriod, Weekday } from '@fokuslah/shared';
-import { and, asc, eq, gte, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, lte, ne, notInArray, sql } from 'drizzle-orm';
 import {
   dailyStats,
   distractionEvents,
@@ -252,7 +252,11 @@ export class AnalyticsRepository {
     return rows.filter((row): row is TaskStatRow & { taskId: string } => row.taskId !== null);
   }
 
-  /** FR-ANL-02: delete + insert in the caller's transaction. */
+  /**
+   * FR-ANL-02: idempotent upsert in the caller's transaction. Upserting instead
+   * of delete + insert also makes two concurrent recomputes for the same date
+   * safe: the second waits for the first and then overwrites it.
+   */
   async replaceStats(
     executor: AnalyticsExecutor,
     userId: string,
@@ -262,18 +266,42 @@ export class AnalyticsRepository {
     now: Date,
   ): Promise<void> {
     await executor
-      .delete(dailyStats)
-      .where(and(eq(dailyStats.userId, userId), eq(dailyStats.localDate, localDate)));
-    await executor
-      .delete(hourlyStats)
-      .where(and(eq(hourlyStats.userId, userId), eq(hourlyStats.localDate, localDate)));
-    await executor.insert(dailyStats).values({ userId, localDate, ...daily, updatedAt: now });
+      .insert(dailyStats)
+      .values({ userId, localDate, ...daily, updatedAt: now })
+      .onConflictDoUpdate({
+        target: [dailyStats.userId, dailyStats.localDate],
+        set: { ...daily, updatedAt: now },
+      });
     const buckets = hourly.filter((bucket) => bucket.focusSeconds > 0);
-    if (buckets.length > 0) {
+    for (const bucket of buckets) {
       await executor
         .insert(hourlyStats)
-        .values(buckets.map((bucket) => ({ userId, localDate, ...bucket, updatedAt: now })));
+        .values({ userId, localDate, ...bucket, updatedAt: now })
+        .onConflictDoUpdate({
+          target: [hourlyStats.userId, hourlyStats.localDate, hourlyStats.hour],
+          set: {
+            focusSeconds: bucket.focusSeconds,
+            productiveSeconds: bucket.productiveSeconds,
+            violationSeconds: bucket.violationSeconds,
+            monitoredFocusSeconds: bucket.monitoredFocusSeconds,
+            monitoredProductiveSeconds: bucket.monitoredProductiveSeconds,
+            updatedAt: now,
+          },
+        });
     }
+    // Remove buckets that no longer have focus time after the upserts, so a
+    // concurrent recompute cannot collide with a delete of an uncommitted insert.
+    const stale = and(
+      eq(hourlyStats.userId, userId),
+      eq(hourlyStats.localDate, localDate),
+      buckets.length > 0
+        ? notInArray(
+            hourlyStats.hour,
+            buckets.map((bucket) => bucket.hour),
+          )
+        : undefined,
+    );
+    if (stale) await executor.delete(hourlyStats).where(stale);
   }
 
   /** Ended monitored sessions for the insight guard window (FR-ANL-08). */

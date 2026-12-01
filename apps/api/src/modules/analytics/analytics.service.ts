@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS,
   computeAnalyticsInsights,
   computeSessionMetrics,
   getElapsedPeriodFraction,
@@ -115,6 +116,7 @@ export class AnalyticsService {
         toTimeline(events, active.timerConfig, active.startedAt),
         toSessionDistractions(distractions, active.startedAt),
         Math.max(0, Math.floor((now.getTime() - active.startedAt.getTime()) / 1000)),
+        active.timerConfig.plannedCycles * active.timerConfig.focusMinutes * 60,
       );
       live = {
         sessionId: active.id,
@@ -123,12 +125,13 @@ export class AnalyticsService {
       };
     }
 
+    const fraction = getElapsedPeriodFraction(period, bounds, now, preferences.timezone);
+    // BR-GOAL-01: the active session contributes to the displayed progress too.
+    const effectiveProductive = totals.productiveSeconds + (live?.productiveSeconds ?? 0);
     const completionPercent =
       targetSeconds === null || targetSeconds === 0
         ? null
-        : Math.round((totals.productiveSeconds / targetSeconds) * 1000) / 10;
-    const fraction = getElapsedPeriodFraction(period, bounds, now, preferences.timezone);
-    const effectiveProductive = totals.productiveSeconds + (live?.productiveSeconds ?? 0);
+        : Math.round((effectiveProductive / targetSeconds) * 1000) / 10;
 
     return {
       period,
@@ -178,7 +181,8 @@ export class AnalyticsService {
         );
         const totals = sumDaily(weekRows);
         points.push({
-          date: weekStart,
+          // FR-ANL-04: keep every point inside the requested from..to range.
+          date: weekStart < query.from ? query.from : weekStart,
           productiveSeconds: totals.productiveSeconds,
           focusSeconds: totals.focusSeconds,
           productivityPercent: productivityPercent(
@@ -369,8 +373,11 @@ export class AnalyticsService {
         productivityPercent: previousPercent,
       },
       productiveSecondsDelta: current.productiveSeconds - previous.productiveSeconds,
+      // Without monitored focus on both sides a percentage-point delta is undefined.
       productivityPointsDelta:
-        Math.round(((currentPercent ?? 0) - (previousPercent ?? 0)) * 10) / 10,
+        currentPercent === null || previousPercent === null
+          ? null
+          : Math.round((currentPercent - previousPercent) * 10) / 10,
     };
   }
 
@@ -396,7 +403,7 @@ export class AnalyticsService {
     const today = localDateIn(preferences.timezone, this.clock.now());
     const monitoredSessionsLast30Days = await this.repository.countMonitoredSessions(
       userId,
-      addDays(today, -29),
+      addDays(today, -(ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS - 1)),
       today,
     );
 
@@ -437,11 +444,9 @@ export class AnalyticsService {
         violations: distractions.totalViolations,
       },
       comparison:
-        currentPercent === null && previousPercent === null
+        currentPercent === null || previousPercent === null
           ? null
-          : {
-              productivityDeltaPoints: (currentPercent ?? 0) - (previousPercent ?? 0),
-            },
+          : { productivityDeltaPoints: currentPercent - previousPercent },
       avgFocusPhaseSeconds,
       estimateAccuracy:
         taskStats.estimateAccuracy.medianRatio === null
@@ -466,7 +471,8 @@ export class AnalyticsService {
         productiveSeconds: task.productiveSeconds,
         estimatedMinutes: task.estimatedMinutes,
       })),
-      // The planner model (P3) owns large tasks; grouping is empty until then.
+      // The planner model (P3) owns large tasks; CR-0009 defers the large-task
+      // clause of AC-ANL-08 until that model exists.
       largeTasks: [],
       topTasks: aggregates.tasks
         .slice()

@@ -38,6 +38,26 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server?.to(`user:${userId}`).emit(event, ...args);
   }
 
+  /**
+   * Emit a payload that depends on the receiving socket (e.g. `session:updated`
+   * with a per-connection `isHost`). Falls back to no delivery when the gateway
+   * is not active.
+   */
+  toUserConnections<K extends ServerToClientEventName>(
+    userId: string,
+    event: K,
+    build: (connectionId: string) => Parameters<ServerToClientEvents[K]>[0],
+  ): void {
+    const server = this.server;
+    if (!server) return;
+    void server
+      .in(`user:${userId}`)
+      .fetchSockets()
+      .then((sockets) => {
+        for (const socket of sockets) socket.emit(event, build(socket.id));
+      });
+  }
+
   /** realtime.md §2: revoking an auth session ends its sockets immediately. */
   disconnectSession(authSessionId: string): void {
     this.server?.in(`auth:${authSessionId}`).disconnectSockets(true);

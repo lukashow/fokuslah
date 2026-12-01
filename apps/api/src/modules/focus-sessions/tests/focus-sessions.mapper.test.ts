@@ -101,6 +101,19 @@ describe('focus session event timeline', () => {
     ]);
   });
 
+  it('BR-PRD-07: plans the remaining cycles and every focus extension', () => {
+    const events = [
+      event('STARTED', 0, { taskIds: [], currentTaskId: null }),
+      event('PHASE_STARTED', 0, { phase: 'FOCUS', cycle: 1 }),
+      event('PHASE_EXTENDED', 600, { minutes: 15 }),
+      event('ENDED', 900, { endReason: 'USER_STOPPED' }),
+    ];
+    const metrics = buildMetrics(row, events, [], at(900));
+    // 4 planned cycles × 25 min + a 15-minute extension, even though only 15 min ran.
+    expect(metrics.focusSeconds).toBe(900);
+    expect(metrics.plannedFocusSeconds).toBe(4 * 1500 + 900);
+  });
+
   it('serializes live metrics as whole seconds between event timestamps', () => {
     // Regression: requests milliseconds after `start` produced fractional metric
     // seconds and the response schema rejected the state with a 500.

@@ -154,7 +154,11 @@ export class TasksRepository {
       default:
         break;
     }
-    if (query.search) filters.push(ilike(tasks.title, `%${query.search}%`));
+    if (query.search) {
+      // FR-TLS-03: a literal search never treats % or _ as wildcards.
+      const escaped = query.search.replace(/[\\%_]/g, (character) => `\\${character}`);
+      filters.push(ilike(tasks.title, `%${escaped}%`));
+    }
     if (query.createdInSessionId)
       filters.push(eq(tasks.createdInSessionId, query.createdInSessionId));
     const where = and(...filters);
@@ -169,17 +173,31 @@ export class TasksRepository {
     return { items, total: totals?.total ?? 0 };
   }
 
+  /**
+   * FR-TLS-02: the request is an ordered subset of the user's visible list.
+   * Rebuild the *whole* order so tasks outside a filtered view keep their
+   * relative position and never collide with the reordered ones.
+   */
   async reorder(userId: string, ids: string[]): Promise<boolean> {
     return this.db.transaction(async (tx) => {
       const rows = await tx
         .select({ id: tasks.id })
         .from(tasks)
-        .where(and(eq(tasks.userId, userId), inArray(tasks.id, ids)));
-      if (rows.length !== ids.length) return false;
-      for (const [index, id] of ids.entries()) {
+        .where(eq(tasks.userId, userId))
+        .orderBy(asc(tasks.sortOrder), asc(tasks.createdAt));
+      const existing = new Set(rows.map((row) => row.id));
+      if (ids.length > existing.size || ids.some((id) => !existing.has(id))) return false;
+
+      const requested = new Set(ids);
+      const firstIndex = rows.findIndex((row) => requested.has(row.id));
+      const order = rows.map((row) => row.id).filter((id) => !requested.has(id));
+      order.splice(firstIndex < 0 ? order.length : firstIndex, 0, ...ids);
+
+      const now = new Date();
+      for (const [index, id] of order.entries()) {
         await tx
           .update(tasks)
-          .set({ sortOrder: (index + 1) * 1000, updatedAt: new Date() })
+          .set({ sortOrder: (index + 1) * 1000, updatedAt: now })
           .where(and(eq(tasks.userId, userId), eq(tasks.id, id)));
       }
       return true;
