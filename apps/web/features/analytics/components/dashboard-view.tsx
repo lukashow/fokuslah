@@ -4,11 +4,12 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { useActiveFocusSessionQuery, useFocusSessionHistoryQuery } from '@/features/focus-sessions/hooks';
-import { usePreferencesQuery } from '@/features/users';
 import {
-  useAnalyticsOverviewQuery,
-} from '../hooks';
+  useActiveFocusSessionQuery,
+  useFocusSessionHistoryQuery,
+} from '@/features/focus-sessions/hooks';
+import { usePreferencesQuery } from '@/features/users';
+import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
 

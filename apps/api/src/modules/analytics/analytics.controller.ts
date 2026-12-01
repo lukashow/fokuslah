@@ -57,7 +57,10 @@ export class AnalyticsController {
   }
 
   @Get('comparison')
-  @ApiOperation({ summary: 'Compare with the previous period', operationId: 'analytics_comparison' })
+  @ApiOperation({
+    summary: 'Compare with the previous period',
+    operationId: 'analytics_comparison',
+  })
   @ZodResponse({ status: 200, type: AnalyticsComparisonDto })
   @ApiErrors('VALIDATION_FAILED')
   comparison(@CurrentUser() user: User, @Query() query: AnalyticsComparisonQueryDto) {

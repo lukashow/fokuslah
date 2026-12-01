@@ -28,11 +28,7 @@ import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { localDateIn } from '../users/users.rules';
 import { buildMetrics } from '../focus-sessions/focus-sessions.mapper';
-import {
-  AnalyticsRepository,
-  type DailyStatRow,
-  type TaskStatRow,
-} from './analytics.repository';
+import { AnalyticsRepository, type DailyStatRow, type TaskStatRow } from './analytics.repository';
 import {
   addDays,
   eachDate,
@@ -142,10 +138,8 @@ export class AnalyticsService {
       monitoredShare: monitoredShare(totals.monitoredFocusSeconds, totals.focusSeconds),
       targetMinutes: target,
       completionPercent,
-      completionPercentCapped:
-        completionPercent === null ? null : Math.min(100, completionPercent),
-      onTrack:
-        targetSeconds === null ? null : effectiveProductive >= targetSeconds * fraction,
+      completionPercentCapped: completionPercent === null ? null : Math.min(100, completionPercent),
+      onTrack: targetSeconds === null ? null : effectiveProductive >= targetSeconds * fraction,
       live,
     };
   }
@@ -158,9 +152,9 @@ export class AnalyticsService {
       this.repository.goals(userId),
     ]);
     const byDate = new Map(rows.map((row) => [row.localDate, row]));
-    const granularityGoal = goals.find(
-      (goal) => goal.period === (query.granularity === 'DAY' ? 'DAILY' : 'WEEKLY'),
-    )?.targetMinutes ?? null;
+    const granularityGoal =
+      goals.find((goal) => goal.period === (query.granularity === 'DAY' ? 'DAILY' : 'WEEKLY'))
+        ?.targetMinutes ?? null;
     const points = [];
     if (query.granularity === 'DAY') {
       for (const date of eachDate(query.from, query.to)) {
@@ -329,10 +323,7 @@ export class AnalyticsService {
     };
   }
 
-  async comparison(
-    userId: string,
-    query: AnalyticsComparisonQuery,
-  ): Promise<AnalyticsComparison> {
+  async comparison(userId: string, query: AnalyticsComparisonQuery): Promise<AnalyticsComparison> {
     const preferences = await this.requirePreferences(userId);
     const now = this.clock.now();
     const date = query.date ?? localDateIn(preferences.timezone, now);
@@ -509,9 +500,7 @@ export class AnalyticsService {
     const ratios = tasks
       .filter(
         (task) =>
-          task.status === 'DONE' &&
-          task.estimatedMinutes !== null &&
-          task.estimatedMinutes > 0,
+          task.status === 'DONE' && task.estimatedMinutes !== null && task.estimatedMinutes > 0,
       )
       .map((task) => task.productiveSeconds / 60 / (task.estimatedMinutes ?? 1));
     return {
@@ -547,11 +536,7 @@ export class AnalyticsService {
   }
 }
 
-function point(
-  date: string,
-  row: DailyStatRow | undefined,
-  goalMinutes: number | null,
-) {
+function point(date: string, row: DailyStatRow | undefined, goalMinutes: number | null) {
   return {
     date,
     productiveSeconds: row?.productiveSeconds ?? 0,

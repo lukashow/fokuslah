@@ -39,9 +39,24 @@ const baseInput = (overrides: Partial<AnalyticsInsightInput> = {}): AnalyticsIns
 describe('FR-ANL-05 hour highlights', () => {
   it('ignores buckets with less than 60 minutes of focus', () => {
     const hours = [
-      bucket({ hour: 8, focusSeconds: 3599, monitoredFocusSeconds: 3599, monitoredProductiveSeconds: 100 }),
-      bucket({ hour: 9, focusSeconds: 3600, monitoredFocusSeconds: 3600, monitoredProductiveSeconds: 3600 }),
-      bucket({ hour: 10, focusSeconds: 4200, monitoredFocusSeconds: 4200, monitoredProductiveSeconds: 2100 }),
+      bucket({
+        hour: 8,
+        focusSeconds: 3599,
+        monitoredFocusSeconds: 3599,
+        monitoredProductiveSeconds: 100,
+      }),
+      bucket({
+        hour: 9,
+        focusSeconds: 3600,
+        monitoredFocusSeconds: 3600,
+        monitoredProductiveSeconds: 3600,
+      }),
+      bucket({
+        hour: 10,
+        focusSeconds: 4200,
+        monitoredFocusSeconds: 4200,
+        monitoredProductiveSeconds: 2100,
+      }),
     ];
     expect(hourHighlights(hours)).toEqual({ bestHour: 9, worstHour: 10 });
   });
@@ -94,9 +109,7 @@ describe('AC-ANL-02 local hour splitting', () => {
 
 describe('AC-ANL-05 / FR-ANL-08 insight rules', () => {
   it('returns [] with fewer than three monitored sessions in 30 days', () => {
-    expect(
-      computeAnalyticsInsights(baseInput({ monitoredSessionsLast30Days: 2 })),
-    ).toEqual([]);
+    expect(computeAnalyticsInsights(baseInput({ monitoredSessionsLast30Days: 2 }))).toEqual([]);
   });
 
   it('orders trend before top source before suggestions and caps at five', () => {

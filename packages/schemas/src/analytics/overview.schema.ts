@@ -13,12 +13,12 @@ export const AnalyticsRangeQuerySchema = AnalyticsRangeFields.refine(
 );
 export type AnalyticsRangeQuery = z.infer<typeof AnalyticsRangeQuerySchema>;
 
-export const AnalyticsTrendsQuerySchema = AnalyticsRangeFields
-  .extend({ granularity: z.enum(ANALYTICS_GRANULARITIES) })
-  .refine((query) => query.from <= query.to, {
-    message: '`from` must not be after `to`',
-    path: ['from'],
-  });
+export const AnalyticsTrendsQuerySchema = AnalyticsRangeFields.extend({
+  granularity: z.enum(ANALYTICS_GRANULARITIES),
+}).refine((query) => query.from <= query.to, {
+  message: '`from` must not be after `to`',
+  path: ['from'],
+});
 export type AnalyticsTrendsQuery = z.infer<typeof AnalyticsTrendsQuerySchema>;
 
 export const AnalyticsOverviewQuerySchema = z.object({

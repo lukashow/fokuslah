@@ -1,16 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { GoalPeriod, Weekday } from '@fokuslah/shared';
-import {
-  and,
-  asc,
-  eq,
-  gte,
-  inArray,
-  isNotNull,
-  lte,
-  ne,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm';
 import {
   dailyStats,
   distractionEvents,
@@ -259,9 +249,7 @@ export class AnalyticsRepository {
           isNotNull(focusSessionTasks.taskId),
         ),
       );
-    return rows.filter(
-      (row): row is TaskStatRow & { taskId: string } => row.taskId !== null,
-    );
+    return rows.filter((row): row is TaskStatRow & { taskId: string } => row.taskId !== null);
   }
 
   /** FR-ANL-02: delete + insert in the caller's transaction. */

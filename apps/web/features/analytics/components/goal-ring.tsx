@@ -20,7 +20,14 @@ export function GoalRing({ label, overview }: GoalRingProps) {
   return (
     <div className="flex items-center gap-4 rounded-lg border border-slate-200 p-4">
       <svg viewBox="0 0 100 100" className="size-24 shrink-0" aria-hidden="true">
-        <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="10" className="stroke-slate-100" />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          strokeWidth="10"
+          className="stroke-slate-100"
+        />
         <circle
           cx="50"
           cy="50"

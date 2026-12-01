@@ -48,7 +48,10 @@ export interface AnalyticsInsightInput {
 }
 
 /** BR-PRD-05: one-decimal percentage, `null` when there is no focus time. */
-export function productivityPercent(productiveSeconds: number, focusSeconds: number): number | null {
+export function productivityPercent(
+  productiveSeconds: number,
+  focusSeconds: number,
+): number | null {
   if (focusSeconds <= 0) return null;
   return Math.round((productiveSeconds / focusSeconds) * 1000) / 10;
 }

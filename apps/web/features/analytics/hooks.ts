@@ -87,11 +87,7 @@ export function useAnalyticsDistractionsQuery(from: string, to: string, enabled 
   });
 }
 
-export function useAnalyticsComparisonQuery(
-  period: GoalPeriod,
-  date?: string,
-  enabled = true,
-) {
+export function useAnalyticsComparisonQuery(period: GoalPeriod, date?: string, enabled = true) {
   const token = useToken();
   return useQuery({
     enabled: Boolean(token) && enabled,

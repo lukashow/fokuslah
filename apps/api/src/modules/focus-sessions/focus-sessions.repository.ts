@@ -1,18 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { FocusSessionListQuery, SessionEventPayload } from '@fokuslah/schemas';
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gte,
-  inArray,
-  isNotNull,
-  isNull,
-  lte,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import {
   calibrationProfiles,
   dailyStats,

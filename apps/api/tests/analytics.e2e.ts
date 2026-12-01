@@ -417,9 +417,7 @@ describe('M2-05 analytics', () => {
       .set(web)
       .set(auth(user.token))
       .expect(200);
-    expect(response.body.bySource).toEqual([
-      { source: 'FACE_ABSENT', count: 1, seconds: 60 },
-    ]);
+    expect(response.body.bySource).toEqual([{ source: 'FACE_ABSENT', count: 1, seconds: 60 }]);
     expect(response.body.topTargets[0]).toEqual({
       target: 'instagram.com',
       count: 1,

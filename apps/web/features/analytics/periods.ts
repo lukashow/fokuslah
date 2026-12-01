@@ -1,10 +1,4 @@
-import {
-  endOfMonth,
-  endOfWeek,
-  format,
-  startOfMonth,
-  startOfWeek,
-} from 'date-fns';
+import { endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from 'date-fns';
 
 export type AnalyticsViewPeriod = 'DAY' | 'WEEK' | 'MONTH';
 
