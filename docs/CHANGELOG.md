@@ -44,6 +44,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **docs:** Rewrote business rules, feature specifications (Phases 1–5), architecture, and engineering standards to match the product scope; added ADRs 0007–0018.
 - **docs:** Product vision, scope, user journeys, and success metrics now describe an individual-focused product with motivation through social features.
 - **docs:** Commit-convention scopes now use workspace names.
+- **ci:** Commit lint accepts the `guidelines` scope for root contributor documents (M0-08).
 - **docs:** Roadmap renumbered: calendar is milestone M5; Phase 1 ends at M6.
 
 ### Removed

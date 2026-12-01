@@ -2,7 +2,7 @@
 
 - **Format:** `<type>(<scope>): <subject>`
 - **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-- **Scopes:** workspace names — `web`, `api`, `extension`, `android`, `schemas`, `db`, `shared`, `contracts`, `sdk`, `ui`, `config`, `docs`, `ci`, `repo` (root tooling, scripts, tools, Docker). Use comma-separated scopes when needed (e.g. `api,web`).
+- **Scopes:** workspace names — `web`, `api`, `extension`, `android`, `schemas`, `db`, `shared`, `contracts`, `sdk`, `ui`, `config`, `docs`, `ci`, `repo` (root tooling, scripts, tools, Docker) — plus `guidelines` for root contributor guidelines. Use comma-separated scopes when needed (e.g. `api,web`).
 - **Subject:** Use imperative mood, lowercase, concise, and under 72 characters. Do not end with a period.
 - **Breaking changes:** Append `!` after the scope (e.g. `feat(api)!: remove legacy endpoint`).
 - **Body:** Separate from the subject with a blank line. Explain why and how the change addresses the issue without repeating the subject.

@@ -17,6 +17,13 @@ test('accepts conventional subjects, composite scopes, breaking changes, and wor
   }
 });
 
+test('accepts the guidelines scope used for root contributor documents', () => {
+  assert.equal(
+    messageError('docs(guidelines): update trunk branch references\n\nRefs: M0-08'),
+    null,
+  );
+});
+
 test('rejects malformed subjects and misplaced or missing trailers', () => {
   for (const msg of [
     'fix(ops): wrong scope\n\nRefs: M0-08',

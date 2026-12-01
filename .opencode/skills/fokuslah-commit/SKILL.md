@@ -19,7 +19,7 @@ Rules: AGENTS.md §9 and `docs/standards/commit-conventions.md`. Never push, tag
      Do not commit if any fails (a test proven failing before a fix is not committed on its own — commit test + fix together).
 5. **Stage exact paths:** `git add <path> <path>` (no interactive `-p`, no `git add .` unless the whole diff is the unit).
 6. **Message:**
-   - Subject: `<type>(<scope>): <imperative lowercase subject>` ≤ 72 chars, no period. Types: `feat fix docs style refactor perf test build ci chore revert`. Scopes: `web api extension android schemas db shared contracts sdk ui config docs ci repo` (comma-separate when inseparable).
+   - Subject: `<type>(<scope>): <imperative lowercase subject>` ≤ 72 chars, no period. Types: `feat fix docs style refactor perf test build ci chore revert`. Scopes: `web api extension android schemas db shared contracts sdk ui config docs ci repo guidelines` (comma-separate when inseparable).
    - Body (optional for trivial commits): why, not what; bullet points for multiple points.
    - Trailer: `Refs: <WP id | CR-NNNN | issue #>`.
    - Command: `git commit -m "<subject>" -m "<body>" -m "Refs: M2-03"` (omit the body `-m` if none).

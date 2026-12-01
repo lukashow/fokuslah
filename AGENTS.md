@@ -258,7 +258,7 @@ Check docs, ADRs, and code first. Then ask one concise message: what is ambiguou
 
 ## 9. Git & Commits
 
-Follow [`docs/standards/commit-conventions.md`](docs/standards/commit-conventions.md) (`<type>(<scope>): <subject>`, scopes = workspace names).
+Follow [`docs/standards/commit-conventions.md`](docs/standards/commit-conventions.md) (`<type>(<scope>): <subject>`, scopes = workspace names and `guidelines`).
 
 ### 9.1 Commit granularity — very small commits (mandatory)
 
