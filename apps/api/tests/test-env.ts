@@ -13,5 +13,6 @@ Object.assign(process.env, {
   WORKERS_ENABLED: 'false',
   OPENAPI_GENERATE: '0',
   CORS_ORIGINS: 'http://localhost:3000',
+  JWT_ACCESS_SECRET: 'e2e-only-access-secret-0000000000000000',
   LOG_LEVEL: 'silent',
 });

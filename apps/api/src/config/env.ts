@@ -53,12 +53,11 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
-    // Auth (architecture/auth.md §5). Production requires an explicit secret;
-    // local dev/test get a fixed non-production value so the API boots offline.
+    // Auth (architecture/auth.md §5). Always required: a shared default would
+    // leave any deployment that forgot to set one with forgeable access tokens.
     JWT_ACCESS_SECRET: z
       .string()
-      .refine((value) => Buffer.byteLength(value, 'utf8') >= 32, 'Expected at least 32 bytes')
-      .default('dev-only-access-secret-0000000000000000'),
+      .refine((value) => Buffer.byteLength(value, 'utf8') >= 32, 'Expected at least 32 bytes'),
     JWT_ACCESS_TTL: duration.default('15m'),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     COOKIE_SECURE: flag.default(false),
@@ -79,17 +78,11 @@ const schema = z
         path: ['E2E_SHORT_TIMERS'],
         message: 'forbidden in production',
       });
-    if (!env.JWT_ACCESS_SECRET)
-      ctx.addIssue({
-        code: 'custom',
-        path: ['JWT_ACCESS_SECRET'],
-        message: 'required in production',
-      });
     if (env.JWT_ACCESS_SECRET === 'dev-only-access-secret-0000000000000000')
       ctx.addIssue({
         code: 'custom',
         path: ['JWT_ACCESS_SECRET'],
-        message: 'the development default is not allowed in production',
+        message: 'the former development default is not allowed in production',
       });
     if (!env.SMTP_URL || !env.MAIL_FROM)
       ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required in production' });
@@ -135,6 +128,7 @@ export function loadEnv(): ApiEnv {
       WORKERS_ENABLED: 'false',
       DATABASE_URL: 'postgres://127.0.0.1:1/offline',
       REDIS_URL: 'redis://127.0.0.1:1/0',
+      JWT_ACCESS_SECRET: 'openapi-generation-only-secret-000',
     });
   }
   // Shell settings (including isolated e2e URLs) take precedence over local dev defaults.

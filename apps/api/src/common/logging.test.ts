@@ -18,6 +18,7 @@ it('logs only permitted metadata even on an error; suppresses probe traffic at i
   const env = parseEnv({
     DATABASE_URL: 'postgresql://localhost/test',
     REDIS_URL: 'redis://localhost',
+    JWT_ACCESS_SECRET: 'p'.repeat(32),
     LOG_LEVEL: 'info',
   });
   const middleware = pinoHttp(logOptions(env), { write: (line: string) => records.push(line) });

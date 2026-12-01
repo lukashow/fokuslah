@@ -6,6 +6,7 @@ const env = (extra: Record<string, string> = {}) =>
   parseEnv({
     DATABASE_URL: 'postgresql://localhost/db',
     REDIS_URL: 'redis://localhost:6379',
+    JWT_ACCESS_SECRET: 'm'.repeat(32),
     ...extra,
   });
 
