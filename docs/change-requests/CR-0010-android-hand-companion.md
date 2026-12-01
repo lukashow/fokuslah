@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                        | PROPOSED                                                                                                                                                                                                                                                                                              |
+| Status                        | APPROVED                                                                                                                                                                                                                                                                                              |
 | Requested by                  | Requester (chat)                                                                                                                                                                                                                                                                                      |
 | Date                          | 2026-12-01                                                                                                                                                                                                                                                                                            |
 | Phase                         | P1 (M3, M8); P2 becomes empty                                                                                                                                                                                                                                                                         |
@@ -24,6 +24,8 @@ Follow-up answers in the same conversation (verbatim):
 > Yes, draft it
 
 "CR-0004" in the requester's words is the hand activity CR now numbered [CR-0009](./CR-0009-hand-activity-monitoring.md). "That branch" is the unmerged `codex/cr-0007-android-companion` branch, whose features are **not** part of this CR.
+
+Approved by the requester on 2026-12-01 as proposed ("Approve and apply"); approval includes the dependencies in decision 12.
 
 ## 2. Interpretation
 
