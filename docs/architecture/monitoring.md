@@ -67,6 +67,12 @@ type EngineOutput =
 
 `ViolationEngine` API: `configure(monitoringConfig, calibrationProfile)`, `setFocusActive(boolean, t)`, `pushSignal(frame)`, `pushScreen(result)`, `pushTab(signal)`, `pushPresence(signal)`, `acknowledge(t)`, `tick(t)` → `EngineOutput[]`. Deterministic: same inputs ⇒ same outputs.
 
+### Optional Android pickup input (P2; not the camera or presence input)
+
+After independent privacy and runtime approval, the host may accept fresh, bound eligible-onset/clear transitions, not sensor frames or foreground packages. The host engine alone applies BR-MON-18/19: run one pickup grace clock from onset, emit a normal open/close violation under one stable ID, and retain the start time at onset on confirmation. A presence change is not a pickup. Ignore insufficient, stale or replayed evidence; loss cannot extend a penalty. Discard pending onset on breaks and pauses. On a violation-induced auto-pause observe recovery only; auto-resume only after all open violations close. Stop the affected input on revocation, unpair, manual/technical pause or session end.
+
+Coalesce the same camera/phone episode in either arrival order. Confirmed bound pickup takes precedence over overlapping PHONE_IN_HAND, retaining camera-only coverage and genuinely separate episodes. Promotion must not change the original onset, insert a second logical ID or issue a second initial alert/auto-pause. Metrics use the union of observed intervals; no Android-side grace timer or violation write. The transport, freshness cutoff and promotion contract require [ADR 0023](../adr/0023-android-pickup-runtime.md); existing P1 HAND and P2 disconnection rules remain distinct.
+
 ### Screen worker (separate from camera feature extraction)
 
 Use only the consented screen stream. The host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. If local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. See [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md) before selecting a runtime.

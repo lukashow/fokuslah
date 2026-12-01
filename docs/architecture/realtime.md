@@ -60,6 +60,8 @@ Keep `extension:active-tab` domain-only. Use a transient, authenticated, owner/h
 
 For browser tab signals validate the authenticated device, owner, host binding, SCREEN selection, consent and active focus interval. On last-socket loss the authoritative session pause is published through the existing session state path (BR-SCR-11).
 
+**P2 pickup (gated design).** Validate the Android auth session, nonrevoked installation, selected device/owner, explicit opt-in, desktop host/session binding, allowed phase, sequence and freshness. Relay only eligible onset/clear with the minimum timing/freshness information directly to that host. No user/session-room fan-out, camera token, FCM, package identity, raw sensor readings, payload logs or persistent/offline queue. During violation auto-pause only recovery is accepted. Drop duplicate, stale, out-of-order and old-binding input; after reconnect require fresh evidence. The relay is not a violation or a timer command.
+
 ## 5. Event Catalog
 
 | Event                                                                                                                    | Dir                                                       | Phase                   | Spec                 |
@@ -79,6 +81,8 @@ For browser tab signals validate the authenticated device, owner, host binding, 
 | `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                                                       | P4                      | social               |
 
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
+
+P2 candidate (not registered): `android:pickup`, paired Android → API → bound desktop host only. Do not add a public schema, capability or handler until the PRV-05 pickup review and [ADR 0023](../adr/0023-android-pickup-runtime.md) settle the contract. The P1 camera/browser channels are unchanged.
 
 ## 6. Kotlin Models for Realtime Payloads
 
