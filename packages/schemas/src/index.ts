@@ -3,7 +3,7 @@ export * from './auth/audit-details.schema';
 export * from './notifications/notification.schema';
 export * from './tasks';
 export * from './notifications/params.schema';
-export * from './focus-sessions/storage.schema';
+export * from './focus-sessions';
 export * from './common';
 export * from './health/health.schema';
 export * from './users';
