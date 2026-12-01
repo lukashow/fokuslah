@@ -88,7 +88,7 @@ export function toTimeline(
   startedAt: Date,
 ): SessionTimelineEvent[] {
   return events.map((event) => {
-    const at = Math.max(0, (event.occurredAt.getTime() - startedAt.getTime()) / 1000);
+    const at = Math.max(0, Math.floor((event.occurredAt.getTime() - startedAt.getTime()) / 1000));
     switch (event.type) {
       case 'STARTED': {
         const payload = parsePayload('STARTED', event.payload);
@@ -126,8 +126,11 @@ export function toSessionDistractions(distractions: DistractionRow[], startedAt:
   return distractions.map((event) => ({
     kind: event.kind,
     source: event.source,
-    startedAt: Math.max(0, (event.startedAt.getTime() - start) / 1000),
-    endedAt: event.endedAt === null ? null : Math.max(0, (event.endedAt.getTime() - start) / 1000),
+    startedAt: Math.max(0, Math.floor((event.startedAt.getTime() - start) / 1000)),
+    endedAt:
+      event.endedAt === null
+        ? null
+        : Math.max(0, Math.floor((event.endedAt.getTime() - start) / 1000)),
     endReason: event.endReason,
   }));
 }
@@ -139,7 +142,7 @@ export function buildMetrics(
   now: Date,
 ): SessionMetrics {
   const end = row.endedAt ?? now;
-  const seconds = Math.max(0, (end.getTime() - row.startedAt.getTime()) / 1000);
+  const seconds = Math.max(0, Math.floor((end.getTime() - row.startedAt.getTime()) / 1000));
   return computeSessionMetrics(
     toTimeline(events, row.timerConfig, row.startedAt),
     toSessionDistractions(distractions, row.startedAt),

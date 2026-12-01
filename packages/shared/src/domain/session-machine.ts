@@ -102,7 +102,7 @@ function elapsedSeconds(state: SessionState, now: number): number {
 }
 
 function freezeElapsed(state: SessionState, now: number): number {
-  return Math.min(state.phasePlannedSeconds, elapsedSeconds(state, now));
+  return Math.floor(Math.min(state.phasePlannedSeconds, Math.max(0, elapsedSeconds(state, now))));
 }
 
 /** BR-SES-12: completion ratio decides COMPLETED vs ABORTED on a user stop. */

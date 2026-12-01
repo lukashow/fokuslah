@@ -1,39 +1,94 @@
 'use client';
-import { type ReactNode, useEffect } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WebSocketClient } from '../lib/realtime';
+import { focusSessionKeys } from '../features/focus-sessions/keys';
 import { getAuthStore } from '../stores/auth';
 import { useAuthStore } from './auth-provider';
+
+interface RealtimeContextValue {
+  /** The single authenticated socket; `null` on anonymous pages or before it loads. */
+  socket: WebSocketClient | null;
+  connected: boolean;
+  /** The socket id the API uses to resolve `isHost` for focus-session commands. */
+  connectionId: string | undefined;
+}
+
+const RealtimeContext = createContext<RealtimeContextValue>({
+  socket: null,
+  connected: false,
+  connectionId: undefined,
+});
+
+/** Feature components read the shared connection instead of opening a second one. */
+export function useRealtimeSocket(): RealtimeContextValue {
+  return useContext(RealtimeContext);
+}
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const token = useAuthStore(({ session }) => session?.accessToken);
   const queries = useQueryClient();
+  const [socket, setSocket] = useState<WebSocketClient | null>(null);
+  const [connected, setConnected] = useState(false);
 
   useEffect(() => {
+    setSocket(null);
+    setConnected(false);
     if (!token) return;
     let active = true;
-    let socket: WebSocketClient | undefined;
+    let created: WebSocketClient | undefined;
     // Anonymous landing pages do not even load the transport. A late import after logout
-    // must not connect with stale credentials. Feature WPs add typed event handlers.
+    // must not connect with stale credentials.
     void import('../lib/realtime').then(({ createRealtimeSocket }) => {
       if (!active || getAuthStore().getState().session?.accessToken !== token) return;
-      socket = createRealtimeSocket(token);
-      socket.on('connect', refetch);
-      // users.md §7: refresh profile/preferences/goals in every open tab. Realtime
-      // events are change notifications; the REST query stays the source of truth.
-      socket.on('user:updated', refetch);
-      socket.connect();
+      const client = createRealtimeSocket(token);
+      created = client;
+      const onConnect = () => {
+        setConnected(true);
+        // Realtime events are change notifications: a reconnect always re-fetches.
+        void queries.invalidateQueries();
+      };
+      const onDisconnect = () => setConnected(false);
+      // users.md §7: refresh profile/preferences/goals in every open tab.
+      const onUserUpdated = () => {
+        void queries.invalidateQueries();
+      };
+      // focus-sessions FR-SES-04: the REST query remains the source of truth.
+      const onSessionUpdated = () => {
+        void queries.invalidateQueries({ queryKey: focusSessionKeys.all });
+        void queries.invalidateQueries({ queryKey: ['tasks'] });
+      };
+      const onSessionEnded = () => {
+        void queries.invalidateQueries({ queryKey: focusSessionKeys.all });
+        void queries.invalidateQueries({ queryKey: ['tasks'] });
+      };
+      client.on('connect', onConnect);
+      client.on('disconnect', onDisconnect);
+      client.on('user:updated', onUserUpdated);
+      client.on('session:updated', onSessionUpdated);
+      client.on('session:ended', onSessionEnded);
+      setSocket(client);
+      client.connect();
     });
-    function refetch() {
-      void queries.invalidateQueries();
-    }
     return () => {
       active = false;
-      socket?.off('connect', refetch);
-      socket?.off('user:updated', refetch);
-      socket?.disconnect();
+      if (created) {
+        created.off('connect');
+        created.off('disconnect');
+        created.off('user:updated');
+        created.off('session:updated');
+        created.off('session:ended');
+        created.disconnect();
+      }
+      setSocket(null);
+      setConnected(false);
     };
   }, [token, queries]);
 
-  return children;
+  const value = useMemo<RealtimeContextValue>(
+    () => ({ socket, connected, connectionId: connected ? socket?.id : undefined }),
+    [socket, connected],
+  );
+
+  return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
 }

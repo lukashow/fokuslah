@@ -25,6 +25,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **api:** Profile, preferences, productivity goals with achievements, onboarding progression, monitoring consents and password change; realtime sockets now authenticate and `user:updated` keeps clients in sync (M1-03).
 - **web:** Onboarding wizard, preference settings with instant theme and language changes, and cross-tab refresh through `user:updated` in English, Malay and Simplified Chinese (M1-03).
 - **sdk:** Ten `/users/me` operations and the typed `user:updated` realtime payload (M1-03).
+- **web:** Focus session flow: a setup form with the open-task picker, current task and editable BR-SES-19 defaults plus preset/custom timers; a server-timed active page with phase/cycle, pause/resume, +5/+10/+15, skip break, stop confirmation, host/observer banner and hosting resumed after a reload; a live task panel with add/remove (max 5), current-task switching, completion with the next-task prompt and quick add; a session summary with metrics, per-task time and goal progress; and focus history — all in English, Malay and Simplified Chinese (M2-04).
+- **web:** The authenticated realtime socket is now shared with feature components; `session:updated`/`session:ended` invalidate focus-session and task-panel queries, and the active page navigates to the summary when the session ends (M2-04).
 
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
@@ -72,6 +74,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Fixed
 
 - **api:** Unknown `X-Client-Type` headers answer `400 VALIDATION_FAILED` instead of being cast, concurrent duplicate registrations answer `409 AUTH_EMAIL_TAKEN` instead of `500`, `@ClientTypes` restrictions read the signed token claim instead of the header, and unverified or pending-deletion accounts can still sign out (M1-01).
+- **api:** Live session metrics and paused phase time are whole seconds, so starting or pausing a focus session milliseconds after a phase start no longer fails with `500 INTERNAL_ERROR` (M2-04).
 - **sdk:** The generated contract and TypeScript types accept a well-formed `termsVersion` string instead of pinning the current version (M1-01).
 
 ### Security

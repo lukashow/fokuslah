@@ -1,0 +1,310 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Icon } from '@fokuslah/ui';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { Link, useRouter } from '@/i18n/navigation';
+import { useRealtimeSocket } from '@/providers/realtime-provider';
+import { SessionTaskPanel } from './session-task-panel';
+import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
+import {
+  sessionErrorCode,
+  useClaimHostMutation,
+  useEndFocusSessionMutation,
+  useExtendFocusSessionMutation,
+  useFocusSessionQuery,
+  usePauseFocusSessionMutation,
+  useResumeFocusSessionMutation,
+  useSkipBreakMutation,
+} from './hooks';
+
+export function FocusSessionView({ sessionId }: { sessionId: string }) {
+  const t = useTranslations('focus.session');
+  const tError = useTranslations('errors');
+  const router = useRouter();
+  const { socket, connected, connectionId } = useRealtimeSocket();
+  const detail = useFocusSessionQuery(sessionId, connectionId);
+  const pause = usePauseFocusSessionMutation();
+  const resume = useResumeFocusSessionMutation();
+  const extend = useExtendFocusSessionMutation();
+  const skipBreak = useSkipBreakMutation();
+  const end = useEndFocusSessionMutation();
+  const claim = useClaimHostMutation();
+  const [confirmingStop, setConfirmingStop] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [offset, setOffset] = useState(0);
+
+  const session = detail.data?.session;
+  const serverTime = session?.serverTime;
+
+  // The offset is measured once per server snapshot; recomputing it against every
+  // tick would cancel the tick itself.
+  useEffect(() => {
+    if (!serverTime) return;
+    setOffset(clockOffsetMs(serverTime, Date.now()));
+  }, [serverTime]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // AC-SES-12: registering the socket after mount (including after a reload)
+  // resumes hosting without creating another session. Re-register on reconnect.
+  useEffect(() => {
+    if (!socket || !connected) return;
+    const register = () => socket.emit('session:host', { sessionId });
+    register();
+    socket.on('connect', register);
+    return () => {
+      socket.off('connect', register);
+    };
+  }, [socket, connected, sessionId]);
+
+  // BR-SES-13: the host refreshes liveness while it owns the timer.
+  useEffect(() => {
+    if (!socket || !connected || !session?.isHost || session.status !== 'ACTIVE') return;
+    const beat = () => socket.emit('session:heartbeat', { sessionId });
+    beat();
+    const timer = window.setInterval(beat, 15_000);
+    return () => window.clearInterval(timer);
+  }, [socket, connected, session?.isHost, session?.status, sessionId]);
+
+  // `session:ended` navigates the host (and observers) to the summary.
+  useEffect(() => {
+    if (!socket) return;
+    const onEnded = (payload: { sessionId: string }) => {
+      if (payload.sessionId === sessionId) {
+        router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
+      }
+    };
+    socket.on('session:ended', onEnded);
+    return () => {
+      socket.off('session:ended', onEnded);
+    };
+  }, [socket, sessionId, router]);
+
+  useEffect(() => {
+    if (session && session.status !== 'ACTIVE') {
+      router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
+    }
+  }, [session, router, sessionId]);
+
+  if (detail.isLoading) {
+    return <p className="text-sm text-slate-600">{t('loading')}</p>;
+  }
+  if (detail.isError || !session) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-red-700">
+          {t('error')}
+        </p>
+        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.FOCUS}>
+          {t('backToSetup')}
+        </Link>
+      </div>
+    );
+  }
+
+  const readout = readTimer(session, serverNowMs(offset, now));
+  const running = session.runState === 'RUNNING';
+  const inFocus = session.currentPhase === 'FOCUS';
+  const inBreak = !inFocus;
+  const extensions = [5, 10, 15] as const;
+  const busy = pause.isPending || resume.isPending || extend.isPending || skipBreak.isPending;
+  const mutationError = [
+    pause.error,
+    resume.error,
+    extend.error,
+    skipBreak.error,
+    claim.error,
+  ].find(Boolean);
+
+  const onPauseResume = () => {
+    if (running) pause.mutate({ id: sessionId, connectionId });
+    else resume.mutate({ id: sessionId, connectionId });
+  };
+
+  const statusLabel = (() => {
+    if (session.runState === 'AUTO_PAUSED') return t('autoPaused');
+    if (session.runState === 'PAUSED') {
+      return session.pauseReason === 'HOST_LOST' ? t('hostLost') : t('paused');
+    }
+    return t('running');
+  })();
+
+  return (
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <section aria-label={t('timerLabel')} className="flex flex-1 flex-col gap-5">
+        <header className="flex flex-col gap-1">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            {t(`phase.${session.currentPhase}`)}
+          </p>
+          <h1 className="text-2xl font-semibold text-slate-900">{session.name}</h1>
+          <p className="text-sm text-slate-600">
+            {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
+          </p>
+        </header>
+
+        <div
+          role="timer"
+          aria-label={t('remainingLabel')}
+          data-testid="session-remaining"
+          className="rounded-xl border border-slate-200 px-5 py-8 text-center"
+        >
+          <p className="font-mono text-6xl font-semibold tabular-nums text-slate-900">
+            {formatClock(readout.remainingSeconds)}
+          </p>
+          <p className="mt-2 text-sm text-slate-600">{statusLabel}</p>
+          <div
+            role="progressbar"
+            aria-label={t('progressLabel')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(readout.progress * 100)}
+            className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200"
+          >
+            <div
+              className="h-full rounded-full bg-slate-900"
+              style={{ width: `${Math.round(readout.progress * 100)}%` }}
+            />
+          </div>
+        </div>
+
+        <p
+          className={`rounded-md px-3 py-2 text-sm ${session.isHost ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-900'}`}
+          data-testid="session-host-banner"
+        >
+          {session.isHost ? t('host') : t('observer')}
+        </p>
+        {!session.isHost ? (
+          <button
+            type="button"
+            className="w-fit rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
+            disabled={!connectionId || claim.isPending}
+            onClick={() => {
+              if (connectionId) claim.mutate({ id: sessionId, connectionId });
+            }}
+          >
+            {t('claimHost')}
+          </button>
+        ) : null}
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="session-pause-resume"
+            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            disabled={busy}
+            onClick={onPauseResume}
+          >
+            <Icon name={running ? 'player-pause' : 'player-play'} className="size-4" />
+            {running ? t('pause') : t('resume')}
+          </button>
+
+          {inFocus ? (
+            <div role="group" aria-label={t('extendGroup')} className="flex gap-1">
+              {extensions.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className="rounded-md border px-3 py-2 text-sm font-medium disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => extend.mutate({ id: sessionId, minutes, connectionId })}
+                >
+                  +{minutes}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {inBreak ? (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
+              disabled={busy}
+              onClick={() => skipBreak.mutate({ id: sessionId, connectionId })}
+            >
+              <Icon name="player-skip-forward" className="size-4" />
+              {t('skipBreak')}
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            data-testid="session-stop"
+            className="inline-flex items-center gap-2 rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
+            disabled={end.isPending}
+            onClick={() => setConfirmingStop(true)}
+          >
+            <Icon name="player-stop" className="size-4" />
+            {t('stop')}
+          </button>
+        </div>
+
+        {mutationError ? (
+          <p role="alert" className="text-sm text-red-700">
+            {tError.has(sessionErrorCode(mutationError))
+              ? tError(sessionErrorCode(mutationError))
+              : tError('GENERIC')}
+          </p>
+        ) : null}
+        {end.isError ? (
+          <p role="alert" className="text-sm text-red-700">
+            {tError.has(sessionErrorCode(end.error))
+              ? tError(sessionErrorCode(end.error))
+              : tError('GENERIC')}
+          </p>
+        ) : null}
+      </section>
+
+      <SessionTaskPanel
+        sessionId={sessionId}
+        connectionId={connectionId}
+        currentTaskId={session.currentTaskId}
+      />
+
+      {confirmingStop ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="stop-session-title"
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4"
+        >
+          <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-5">
+            <h2 id="stop-session-title" className="text-lg font-semibold text-slate-900">
+              {t('stopTitle')}
+            </h2>
+            <p className="text-sm text-slate-600">{t('stopBody')}</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                className="rounded-md border px-4 py-2 text-sm font-medium"
+                onClick={() => setConfirmingStop(false)}
+              >
+                {t('stopCancel')}
+              </button>
+              <button
+                type="button"
+                data-testid="session-stop-confirm"
+                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                disabled={end.isPending}
+                onClick={() =>
+                  end.mutate(
+                    { id: sessionId, connectionId },
+                    {
+                      onSuccess: () => router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId)),
+                    },
+                  )
+                }
+              >
+                {t('stopConfirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

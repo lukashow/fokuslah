@@ -1,0 +1,376 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import type { UseFormRegisterReturn } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { z } from 'zod';
+import { useTranslations } from 'next-intl';
+import {
+  APP_ROUTES,
+  SESSION_CATEGORIES,
+  SESSION_MAX_TASKS,
+  SESSION_TIMER_BOUNDS,
+  TIMER_PRESETS,
+  buildSessionDefaults,
+  type TimerPreset,
+} from '@fokuslah/shared';
+import {
+  DEFAULT_PREFERENCES,
+  StartFocusSessionSchema,
+  type StartFocusSessionInput,
+  type TimerConfig,
+} from '@fokuslah/schemas';
+import { useRouter } from '@/i18n/navigation';
+import { useTasksQuery } from '@/features/tasks';
+import { useRealtimeSocket } from '@/providers/realtime-provider';
+import { sessionErrorCode, useStartFocusSessionMutation } from './hooks';
+
+const PRESET_CONFIG: Record<
+  TimerPreset,
+  Pick<
+    TimerConfig,
+    'focusMinutes' | 'shortBreakMinutes' | 'longBreakMinutes' | 'cyclesBeforeLongBreak'
+  >
+> = {
+  CLASSIC: {
+    focusMinutes: 25,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 15,
+    cyclesBeforeLongBreak: 4,
+  },
+  EXTENDED: {
+    focusMinutes: 50,
+    shortBreakMinutes: 10,
+    longBreakMinutes: 30,
+    cyclesBeforeLongBreak: 2,
+  },
+};
+
+type SetupValues = z.input<typeof StartFocusSessionSchema>;
+
+export function FocusSetupForm() {
+  const t = useTranslations('focus.setup');
+  const tError = useTranslations('errors');
+  const router = useRouter();
+  const tasks = useTasksQuery('TODO');
+  const start = useStartFocusSessionMutation();
+  const { connectionId } = useRealtimeSocket();
+  const { register, handleSubmit, watch, setValue, formState } = useForm<
+    SetupValues,
+    unknown,
+    StartFocusSessionInput
+  >({
+    resolver: zodResolver(StartFocusSessionSchema),
+    defaultValues: {
+      name: '',
+      category: 'WORK',
+      intendedActivity: '',
+      timerConfig: { ...DEFAULT_PREFERENCES.focusDefaults },
+      monitoringConfig: { ...DEFAULT_PREFERENCES.monitoringDefaults, components: [] },
+      taskIds: [],
+      currentTaskId: null,
+    },
+  });
+  const initialized = useRef(false);
+
+  const taskIds = watch('taskIds') ?? [];
+  const currentTaskId = watch('currentTaskId');
+  const timerConfig = watch('timerConfig');
+  const preset = timerConfig.preset ?? 'CUSTOM';
+
+  const openTasks = tasks.data?.items ?? [];
+
+  const applyDefaults = (currentId: string | null, ids: string[]) => {
+    const ordered = currentId ? [currentId, ...ids.filter((id) => id !== currentId)] : ids;
+    const chosen = ordered
+      .map((id) => openTasks.find((task) => task.id === id))
+      .filter((task): task is NonNullable<typeof task> => Boolean(task))
+      .map((task) => ({ id: task.id, title: task.title }));
+    const defaults = buildSessionDefaults(chosen, []);
+    if (!formState.dirtyFields.name) setValue('name', defaults.name);
+    if (!formState.dirtyFields.intendedActivity) {
+      setValue('intendedActivity', defaults.intendedActivity);
+    }
+    if (!formState.dirtyFields.category) setValue('category', defaults.category);
+  };
+
+  // Recommend the first open task once, and fill BR-SES-19 defaults without
+  // overriding anything the user already edited.
+  useEffect(() => {
+    if (initialized.current || !tasks.isSuccess) return;
+    initialized.current = true;
+    const first = openTasks[0];
+    if (first) {
+      setValue('taskIds', [first.id], { shouldValidate: true });
+      setValue('currentTaskId', first.id);
+      applyDefaults(first.id, [first.id]);
+    } else {
+      if (!formState.dirtyFields.name) setValue('name', t('defaultName'));
+      if (!formState.dirtyFields.intendedActivity) {
+        setValue('intendedActivity', t('defaultActivity'));
+      }
+    }
+  }, [tasks.isSuccess, openTasks.length]);
+
+  const toggleTask = (taskId: string, checked: boolean) => {
+    const next = checked
+      ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
+      : taskIds.filter((id) => id !== taskId);
+    const nextCurrent =
+      currentTaskId && next.includes(currentTaskId) ? currentTaskId : (next[0] ?? null);
+    setValue('taskIds', next, { shouldValidate: true });
+    setValue('currentTaskId', nextCurrent);
+    applyDefaults(nextCurrent, next);
+  };
+
+  const chooseCurrent = (taskId: string) => {
+    setValue('currentTaskId', taskId);
+    applyDefaults(taskId, taskIds);
+  };
+
+  const pickPreset = (value: TimerPreset | 'CUSTOM') => {
+    if (value === 'CUSTOM') {
+      setValue('timerConfig', { ...timerConfig, preset: null });
+      return;
+    }
+    setValue('timerConfig', {
+      ...timerConfig,
+      ...PRESET_CONFIG[value],
+      preset: value,
+    });
+  };
+
+  const submit = handleSubmit((values) => {
+    const intended = values.intendedActivity?.trim();
+    const input: StartFocusSessionInput = {
+      ...values,
+      name: values.name.trim(),
+      intendedActivity: intended ? intended : null,
+      monitoringConfig: { ...DEFAULT_PREFERENCES.monitoringDefaults, components: [] },
+      currentTaskId: values.taskIds.length > 0 ? (values.currentTaskId ?? null) : null,
+      ...(connectionId ? { connectionId } : {}),
+    };
+    start.mutate(input, {
+      onSuccess: (session) => router.push(APP_ROUTES.FOCUS_SESSION(session.id)),
+    });
+  });
+
+  if (tasks.isLoading) {
+    return <p className="text-sm text-slate-600">{t('loading')}</p>;
+  }
+  if (tasks.isError) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-red-700">
+          {t('error')}
+        </p>
+        <button
+          type="button"
+          className="rounded-md border px-4 py-2 text-sm font-medium"
+          onClick={() => void tasks.refetch()}
+        >
+          {t('retry')}
+        </button>
+      </div>
+    );
+  }
+
+  const errorCode = start.isError ? sessionErrorCode(start.error) : null;
+
+  return (
+    <form className="flex max-w-2xl flex-col gap-6" onSubmit={submit} noValidate>
+      <header>
+        <h1 className="text-2xl font-semibold text-slate-900">{t('title')}</h1>
+        <p className="text-sm text-slate-600">{t('body')}</p>
+      </header>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-semibold text-slate-900">{t('tasks.label')}</legend>
+        <p className="text-xs text-slate-600">{t('tasks.hint')}</p>
+        {openTasks.length === 0 ? (
+          <p className="text-sm text-slate-600">{t('tasks.empty')}</p>
+        ) : (
+          <ul className="flex flex-col divide-y rounded-md border border-slate-200">
+            {openTasks.map((task) => {
+              const checked = taskIds.includes(task.id);
+              return (
+                <li key={task.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
+                  <input
+                    id={`task-${task.id}`}
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
+                    onChange={(event) => toggleTask(task.id, event.target.checked)}
+                  />
+                  <label htmlFor={`task-${task.id}`} className="flex-1 text-sm text-slate-900">
+                    {task.title}
+                  </label>
+                  {checked ? (
+                    <label className="flex items-center gap-1 text-xs text-slate-600">
+                      <input
+                        type="radio"
+                        name="current-task"
+                        checked={currentTaskId === task.id}
+                        onChange={() => chooseCurrent(task.id)}
+                      />
+                      {t('tasks.current')}
+                    </label>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="text-xs text-slate-500">
+          {taskIds.length >= SESSION_MAX_TASKS
+            ? t('tasks.max')
+            : t('tasks.count', { count: taskIds.length })}
+        </p>
+      </fieldset>
+
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+        {t('name')}
+        <input className="rounded-md border px-3 py-2" {...register('name')} />
+        {formState.errors.name ? (
+          <span role="alert" className="text-xs text-red-700">
+            {t('nameRequired')}
+          </span>
+        ) : null}
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+        {t('category')}
+        <select className="rounded-md border px-3 py-2" {...register('category')}>
+          {SESSION_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {t(`categories.${category}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+        {t('intendedActivity')}
+        <textarea
+          className="min-h-20 rounded-md border px-3 py-2"
+          {...register('intendedActivity')}
+        />
+      </label>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-sm font-semibold text-slate-900">{t('timer.label')}</legend>
+        <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-slate-700">
+          {t('timer.preset')}
+          <select
+            className="rounded-md border px-3 py-2"
+            value={preset}
+            onChange={(event) => pickPreset(event.target.value as TimerPreset | 'CUSTOM')}
+          >
+            {TIMER_PRESETS.map((value) => (
+              <option key={value} value={value}>
+                {t(`timer.presets.${value}`)}
+              </option>
+            ))}
+            <option value="CUSTOM">{t('timer.custom')}</option>
+          </select>
+        </label>
+
+        {preset === 'CUSTOM' ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <NumberField
+              label={t('timer.focusMinutes')}
+              min={SESSION_TIMER_BOUNDS.focusMinutes.min}
+              max={SESSION_TIMER_BOUNDS.focusMinutes.max}
+              registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
+            />
+            <NumberField
+              label={t('timer.shortBreakMinutes')}
+              min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
+              max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
+              registration={register('timerConfig.shortBreakMinutes', { valueAsNumber: true })}
+            />
+            <NumberField
+              label={t('timer.longBreakMinutes')}
+              min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
+              max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
+              registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
+            />
+            <NumberField
+              label={t('timer.cyclesBeforeLongBreak')}
+              min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
+              max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
+              registration={register('timerConfig.cyclesBeforeLongBreak', { valueAsNumber: true })}
+            />
+            <NumberField
+              label={t('timer.plannedCycles')}
+              min={SESSION_TIMER_BOUNDS.plannedCycles.min}
+              max={SESSION_TIMER_BOUNDS.plannedCycles.max}
+              registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
+            />
+          </div>
+        ) : (
+          <p className="text-xs text-slate-600">
+            {t('timer.summary', {
+              focus: timerConfig.focusMinutes,
+              shortBreak: timerConfig.shortBreakMinutes,
+              cycles: timerConfig.plannedCycles,
+            })}
+          </p>
+        )}
+      </fieldset>
+
+      <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        {t('monitoringNote')}
+      </p>
+
+      {errorCode ? (
+        <p role="alert" className="text-sm text-red-700">
+          {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="submit"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          disabled={start.isPending}
+        >
+          {start.isPending ? t('starting') : t('start')}
+        </button>
+        <button
+          type="button"
+          className="rounded-md border px-4 py-2 text-sm font-medium"
+          onClick={() => router.push(APP_ROUTES.DASHBOARD)}
+        >
+          {t('cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function NumberField({
+  label,
+  min,
+  max,
+  registration,
+}: {
+  label: string;
+  min: number;
+  max: number;
+  registration: UseFormRegisterReturn;
+}) {
+  return (
+    <label className="flex flex-col gap-1 text-xs font-medium text-slate-700">
+      {label}
+      <input
+        type="number"
+        min={min}
+        max={max}
+        className="rounded-md border px-3 py-2 text-sm"
+        {...registration}
+      />
+    </label>
+  );
+}

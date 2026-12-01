@@ -106,7 +106,17 @@
     "AUTH_ALREADY_VERIFIED": "Emel anda sudah disahkan.",
     "AUTH_REFRESH_INVALID": "Sesi anda telah tamat. Sila log masuk semula.",
     "AUTH_REFRESH_REUSED": "Sesi anda dibatalkan atas sebab keselamatan. Sila log masuk semula.",
-    "AUTH_SESSION_NOT_FOUND": "Sesi ini tidak lagi wujud."
+    "AUTH_SESSION_NOT_FOUND": "Sesi ini tidak lagi wujud.",
+    "GENERIC": "Sesuatu tidak kena. Sila cuba lagi.",
+    "SESSION_ALREADY_ACTIVE": "Sesi fokus sudah aktif.",
+    "SESSION_NOT_FOUND": "Sesi fokus ini tidak lagi wujud.",
+    "SESSION_NOT_ENDED": "Sesi ini belum tamat.",
+    "SESSION_INVALID_TRANSITION": "Tindakan itu tidak dibenarkan dalam keadaan sesi semasa.",
+    "SESSION_TASK_LIMIT": "Satu sesi boleh mempunyai paling banyak lima tugasan.",
+    "SESSION_TASK_INVALID": "Salah satu tugasan yang dipilih tidak boleh digunakan dalam sesi.",
+    "SESSION_EXTENSION_LIMIT": "Fasa ini tidak boleh dipanjangkan lagi.",
+    "SESSION_NOT_HOST": "Hanya peranti pemasa boleh melakukan itu.",
+    "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud."
   },
   "onboarding": {
     "title": "Sediakan Fokuslah!",
@@ -200,5 +210,170 @@
     "moveUp": "Alih {title} ke atas",
     "moveDown": "Alih {title} ke bawah",
     "saveError": "Perubahan itu tidak dapat disimpan."
+  },
+  "focus": {
+    "setup": {
+      "title": "Mulakan sesi fokus",
+      "body": "Pilih apa yang anda kerjakan, tetapkan pemasa dan mulakan.",
+      "loading": "Memuatkan tugasan anda…",
+      "error": "Tugasan tidak dapat dimuatkan.",
+      "retry": "Cuba lagi",
+      "defaultName": "Sesi fokus",
+      "defaultActivity": "Sesi fokus",
+      "name": "Nama sesi",
+      "nameRequired": "Masukkan nama sesi.",
+      "category": "Kategori",
+      "categories": {
+        "STUDY": "Belajar",
+        "WORK": "Kerja",
+        "PERSONAL_PROJECT": "Projek peribadi"
+      },
+      "intendedActivity": "Aktiviti yang dimaksudkan",
+      "tasks": {
+        "label": "Apakah yang anda kerjakan?",
+        "hint": "Pilih sehingga lima tugasan. Satu tugasan memberi pemantauan paling tepat.",
+        "empty": "Belum ada tugasan terbuka. Anda masih boleh fokus tanpa tugasan.",
+        "current": "Tugasan semasa",
+        "max": "Anda boleh memilih sehingga lima tugasan.",
+        "count": "Tugasan dipilih: {count}"
+      },
+      "timer": {
+        "label": "Pemasa",
+        "preset": "Pratetap pemasa",
+        "custom": "Tersuai",
+        "focusMinutes": "Minit fokus",
+        "shortBreakMinutes": "Minit rehat pendek",
+        "longBreakMinutes": "Minit rehat panjang",
+        "cyclesBeforeLongBreak": "Kitaran sebelum rehat panjang",
+        "plannedCycles": "Kitaran dirancang",
+        "summary": "Fokus {focus} min · rehat pendek {shortBreak} min · {cycles} kitaran",
+        "presets": {
+          "CLASSIC": "Klasik — 25/5",
+          "EXTENDED": "Dipanjangkan — 50/10"
+        }
+      },
+      "monitoringNote": "Pemantauan tumpuan dan penkalibrasian akan datang dalam pencapaian seterusnya.",
+      "start": "Mulakan sesi",
+      "starting": "Memulakan…",
+      "cancel": "Batal"
+    },
+    "session": {
+      "title": "Sesi fokus",
+      "loading": "Memuatkan sesi…",
+      "error": "Sesi ini tidak dapat dimuatkan.",
+      "backToSetup": "Kembali ke persediaan",
+      "timerLabel": "Pemasa sesi",
+      "phase": {
+        "FOCUS": "Fokus",
+        "SHORT_BREAK": "Rehat pendek",
+        "LONG_BREAK": "Rehat panjang"
+      },
+      "cycle": "Kitaran {current} daripada {total}",
+      "remainingLabel": "Masa berbaki",
+      "progressLabel": "Kemajuan fasa",
+      "running": "Berjalan",
+      "paused": "Dijeda",
+      "autoPaused": "Dijeda automatik",
+      "hostLost": "Dijeda — peranti pemasa hilang",
+      "host": "Peranti ini ialah pemasa.",
+      "observer": "Sesi ini berjalan pada peranti lain.",
+      "claimHost": "Jadikan peranti ini pemasa",
+      "pause": "Jeda",
+      "resume": "Sambung",
+      "extendGroup": "Panjangkan fasa fokus",
+      "skipBreak": "Langkau rehat",
+      "stop": "Hentikan sesi",
+      "stopTitle": "Hentikan sesi ini?",
+      "stopBody": "Kemajuan anda disimpan dan ringkasan akan dibuka.",
+      "stopConfirm": "Hentikan dan lihat ringkasan",
+      "stopCancel": "Terus fokus",
+      "tasks": {
+        "title": "Tugasan sesi",
+        "open": "Tugasan",
+        "close": "Sembunyikan tugasan",
+        "loading": "Memuatkan tugasan…",
+        "selected": "Sedang dikerjakan",
+        "empty": "Tiada tugasan dipilih.",
+        "current": "Semasa",
+        "done": "Selesai",
+        "makeCurrent": "Jadikan {title} tugasan semasa",
+        "remove": "Buang {title}",
+        "markDone": "Tandakan {title} selesai",
+        "todo": "Tambah tugasan",
+        "add": "Tambah {title}",
+        "max": "Lima tugasan telah dipilih.",
+        "quickAdd": {
+          "label": "Tambah tugasan pantas",
+          "placeholder": "Tajuk tugasan baharu",
+          "submit": "Tambah"
+        },
+        "prompt": "\"{done}\" selesai. Teruskan dengan \"{next}\"?",
+        "promptNoNext": "\"{done}\" selesai. Tiada tugasan lain yang dipilih masih terbuka.",
+        "useNext": "Guna tugasan ini",
+        "dismiss": "Bukan sekarang"
+      }
+    },
+    "summary": {
+      "title": "Ringkasan sesi",
+      "loading": "Memuatkan ringkasan…",
+      "notEnded": "Sesi ini belum tamat.",
+      "unknownTask": "Tugasan",
+      "startedAt": "Dimulakan {date}",
+      "notAvailable": "Tidak tersedia",
+      "metrics": {
+        "title": "Metrik",
+        "focus": "Masa fokus",
+        "productive": "Masa produktif",
+        "productivity": "Produktiviti",
+        "violations": "Pelanggaran",
+        "breaks": "Masa rehat",
+        "paused": "Masa dijeda"
+      },
+      "perTask": "Masa mengikut tugasan",
+      "noPerTask": "Tiada masa tugasan direkodkan.",
+      "task": "Tugasan",
+      "goals": {
+        "title": "Kemajuan matlamat",
+        "none": "Tiada matlamat aktif.",
+        "daily": "Harian",
+        "weekly": "Mingguan",
+        "monthly": "Bulanan",
+        "progress": "{percent}% daripada sasaran"
+      },
+      "tasks": "Tugasan",
+      "tasksCompleted": "Selesai dalam sesi ini",
+      "noTasksCompleted": "Tiada tugasan diselesaikan.",
+      "tasksAdded": "Ditambah dalam sesi ini",
+      "noTasksAdded": "Tiada tugasan ditambah.",
+      "historyLink": "Lihat sejarah",
+      "newSession": "Sesi baharu",
+      "status": {
+        "COMPLETED": "Selesai",
+        "ABORTED": "Dihentikan",
+        "ACTIVE": "Aktif"
+      }
+    },
+    "history": {
+      "title": "Sejarah fokus",
+      "body": "Sesi fokus yang telah tamat.",
+      "loading": "Memuatkan sejarah…",
+      "error": "Sejarah tidak dapat dimuatkan.",
+      "retry": "Cuba lagi",
+      "empty": "Belum ada sesi yang tamat.",
+      "start": "Mulakan sesi",
+      "notAvailable": "Tidak tersedia",
+      "productivity": "{percent}% produktif",
+      "summary": "Ringkasan",
+      "openSummary": "Buka ringkasan {name}",
+      "pagination": "Halaman sejarah",
+      "previous": "Sebelum",
+      "next": "Seterusnya",
+      "page": "Halaman {page} daripada {total}",
+      "status": {
+        "COMPLETED": "Selesai",
+        "ABORTED": "Dihentikan",
+        "ACTIVE": "Aktif"
+      }
+    }
   }
 }
