@@ -22,13 +22,16 @@ export function FeatureSplit() {
   return (
     <section
       aria-labelledby="features-title"
-      className="mt-16 rounded-[20px] border border-white/80 bg-white/90 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md sm:mt-24 sm:p-8"
+      className="mt-16 rounded-[20px] border border-white/80 bg-white/90 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)] sm:mt-24 sm:p-8"
     >
-      <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground">
-        <span className="h-px w-8 bg-ink" aria-hidden="true" />
+      <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-ink/60 dark:text-white/60">
+        <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
         {t('eyebrow')}
       </p>
-      <h2 id="features-title" className="text-balance text-3xl font-medium tracking-tight sm:text-4xl">
+      <h2
+        id="features-title"
+        className="text-balance text-3xl font-medium tracking-tight text-ink dark:text-white sm:text-4xl"
+      >
         {t('heading')}
       </h2>
 
@@ -56,16 +59,16 @@ export function FeatureSplit() {
               <article key={feature.id} className="px-6 py-5 sm:px-2 sm:py-4">
                 <div className="flex items-baseline gap-4">
                   <span
-                    className="text-sm font-semibold tabular-nums text-black/30 dark:text-white/30"
+                    className="text-sm font-semibold tabular-nums text-ink/30 dark:text-white/30"
                     aria-hidden="true"
                   >
                     {feature.index}
                   </span>
-                  <h3 className="text-lg font-semibold text-[#26272B] dark:text-[#E8E9EB]">
+                  <h3 className="text-lg font-semibold text-ink dark:text-white">
                     {t(`features.${feature.id}.title`)}
                   </h3>
                 </div>
-                <p className="mt-2 ps-10 text-sm leading-relaxed text-[#8A8D93] dark:text-[#9DA0A6]">
+                <p className="mt-2 ps-10 text-sm leading-relaxed text-ink/60 dark:text-white/60">
                   {t(`features.${feature.id}.body`)}
                 </p>
               </article>
@@ -97,11 +100,11 @@ function FeaturePreview() {
 
   return (
     <div className="bg-mesh-pastel relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[20px] p-6 sm:p-10">
-      <div className="w-full max-w-md rounded-[20px] border border-white bg-white/75 p-6 shadow-[0_20px_50px_rgb(31_41_55/0.12)] backdrop-blur-[20px] sm:p-7">
+      <div className="w-full max-w-md rounded-[20px] border border-white bg-white/75 p-6 shadow-[0_20px_50px_rgb(31_41_55/0.12)] backdrop-blur-[20px] dark:border-white/15 dark:bg-[#1E1F24]/70 dark:shadow-[0_20px_50px_rgb(0_0_0/0.4)] sm:p-7">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-medium text-[#1E2125]">{t('title')}</h3>
+          <h3 className="text-base font-medium text-[#1E2125] dark:text-[#E8E9EB]">{t('title')}</h3>
           <span
-            className="grid size-8 place-items-center rounded-full border border-white bg-white/80 text-[#6B7280] shadow-sm"
+            className="grid size-8 place-items-center rounded-full border border-white bg-white/80 text-[#6B7280] shadow-sm dark:border-white/15 dark:bg-white/10 dark:text-[#9DA0A6]"
             aria-hidden="true"
           >
             <svg viewBox="0 0 16 16" className="size-4 fill-current" aria-hidden="true">
@@ -112,15 +115,15 @@ function FeaturePreview() {
           </span>
         </div>
 
-        <p className="mt-4 text-4xl font-bold tracking-tight text-[#1A1D21] sm:text-[2.75rem]">
+        <p className="mt-4 text-4xl font-bold tracking-tight text-[#1A1D21] dark:text-white sm:text-[2.75rem]">
           {t('metric')}
         </p>
         <div className="mt-2.5 flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7ED] px-2.5 py-1 text-xs font-semibold text-[#067647]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7ED] px-2.5 py-1 text-xs font-semibold text-[#067647] dark:bg-[#0E2A20] dark:text-[#4ADE80]">
             <Icon name="chart-line" className="size-3.5" aria-hidden="true" />
             {t('trend')}
           </span>
-          <span className="text-xs text-[#9CA3AF]">{t('trendLabel')}</span>
+          <span className="text-xs text-[#9CA3AF] dark:text-[#9DA0A6]">{t('trendLabel')}</span>
         </div>
 
         <figure className="mt-7">
@@ -149,9 +152,7 @@ function FeaturePreview() {
                     rx={selected ? 6 : 6}
                     ry={selected ? 6 : 6}
                     className={
-                      selected
-                        ? 'fill-none'
-                        : 'fill-[#C7D2FE] dark:fill-[#A5B4FC]/70'
+                      selected ? 'fill-none' : 'fill-[#C7D2FE] dark:fill-[#4A5578]'
                     }
                     style={
                       selected
@@ -214,14 +215,14 @@ function FeaturePreview() {
                 bar.day === SELECTED_DAY ? (
                   <span
                     key={bar.day}
-                    className="inline-flex w-9 justify-center rounded-full bg-white py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm"
+                    className="inline-flex w-9 justify-center rounded-full bg-white py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm dark:bg-white/90 dark:text-white"
                   >
                     {dayLabel(bar.day)}
                   </span>
                 ) : (
                   <span
                     key={bar.day}
-                    className="inline-flex w-9 justify-center text-[10px] text-[#9CA3AF]"
+                    className="inline-flex w-9 justify-center text-[10px] text-[#9CA3AF] dark:text-[#9DA0A6]"
                   >
                     {dayLabel(bar.day)}
                   </span>
