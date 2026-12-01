@@ -13,6 +13,7 @@ import type {
   UpsertDistractionEventsInput,
 } from '@fokuslah/schemas';
 import {
+  SESSION_HOST_LOST_SECONDS,
   SESSION_MAX_TASKS,
   SessionTransitionError,
   transitionSession,
@@ -73,16 +74,21 @@ export class FocusSessionsService {
     if (active) throw new AppException('SESSION_ALREADY_ACTIVE', { sessionId: active.id });
 
     const taskIds = [...input.taskIds];
-    const currentTaskId = input.currentTaskId ?? null;
-    await this.validateSelection(userId, taskIds, currentTaskId);
+    let currentTaskId = input.currentTaskId ?? null;
     await this.validateMonitoring(userId, input);
 
     let taskBlockId: string | null = null;
     if (input.taskBlockId) {
       const block = await this.repository.taskBlockById(userId, input.taskBlockId);
       if (!block) throw new AppException('TASK_BLOCK_NOT_FOUND');
+      // FR-SES-01: only a planned block whose task is selected can start a session.
+      if (block.status !== 'PLANNED') throw new AppException('TASK_BLOCK_INVALID_STATUS');
+      if (!taskIds.includes(block.taskId)) throw new AppException('SESSION_TASK_INVALID');
       taskBlockId = block.id;
+      // BR-SES-18: the block's task is the default current task.
+      currentTaskId = block.taskId;
     }
+    await this.validateSelection(userId, taskIds, currentTaskId);
 
     const selectedTasks = await this.repository.availableTasks(userId, taskIds);
     const connectionId = input.connectionId ?? randomUUID();
@@ -117,6 +123,9 @@ export class FocusSessionsService {
           endReason: null,
           localDate,
         });
+        if (taskBlockId) {
+          await this.repository.linkTaskBlock(tx, userId, taskBlockId, created.id, now);
+        }
         await this.repository.addSessionTasks(
           tx,
           created.id,
@@ -303,7 +312,10 @@ export class FocusSessionsService {
       }
       await this.repository.closeOpenViolations(tx, row.id, now, 'PHASE_ENDED');
       const updated = await this.persistState(tx, userId, row, next, now);
-      await this.appendEvents(tx, row.id, ['PHASE_STARTED'], next, now, {});
+      // BR-SES-11: a boundary pause starts later on resume, so record PAUSED now.
+      const events: FocusSessionEventType[] =
+        next.runState === 'PAUSED' ? ['PAUSED'] : ['PHASE_STARTED'];
+      await this.appendEvents(tx, row.id, events, next, now, {});
       return { row: updated };
     });
   }
@@ -349,8 +361,9 @@ export class FocusSessionsService {
     userId: string,
     id: string,
     input: SetSessionTasksInput,
+    connectionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.execute(userId, id, undefined, async (tx, row) => {
+    return this.execute(userId, id, connectionId, async (tx, row) => {
       await this.validateSelection(userId, input.taskIds, input.currentTaskId);
       const selected = await this.repository.findTasksByIds(tx, userId, input.taskIds);
       const now = this.clock.now();
@@ -420,7 +433,7 @@ export class FocusSessionsService {
     input: UpsertDistractionEventsInput,
   ): Promise<{ accepted: number; metrics: SessionMetrics }> {
     const result = await this.locked(userId, id, async (tx, row) => {
-      this.requireHost(row, input.connectionId);
+      if (!row.endedAt) this.requireHost(row, input.connectionId);
       const now = this.clock.now();
       if (row.endedAt && now.getTime() - row.endedAt.getTime() > LATE_FLUSH_MS) {
         // FR-SES-07: the late-flush window closed; keep the persisted metrics.
@@ -533,20 +546,55 @@ export class FocusSessionsService {
   // Realtime host binding (FR-SES-05, BR-SES-13)
   // ---------------------------------------------------------------------------
 
-  /** `session:host`: the socket of the owner becomes the single host connection. */
+  /**
+   * `session:host`: registers the owner's socket as host. A live host is never
+   * silently replaced (FR-SES-05/BR-SES-10); reload recovery works because the
+   * previous socket's disconnect clears the binding (see `releaseHost`).
+   */
   async registerHost(userId: string, connectionId: string, sessionId: string): Promise<void> {
-    const row = await this.repository.transaction(async (tx) => {
+    const result = await this.repository.transaction(async (tx) => {
       const current = await this.repository.lockSession(tx, userId, sessionId);
       if (!current || current.status !== 'ACTIVE') return undefined;
-      return this.repository.updateSession(
+      const now = this.clock.now();
+      const heartbeat = current.lastHeartbeatAt?.getTime() ?? 0;
+      const liveHost =
+        current.hostConnectionId !== null &&
+        current.hostConnectionId !== connectionId &&
+        now.getTime() - heartbeat < SESSION_HOST_LOST_SECONDS * 1000;
+      if (liveHost) return { row: current, changed: false };
+      const row = await this.repository.updateSession(
         tx,
         userId,
         current.id,
-        { hostConnectionId: connectionId, lastHeartbeatAt: this.clock.now() },
+        { hostConnectionId: connectionId, lastHeartbeatAt: now },
+        now,
+      );
+      if (current.hostConnectionId !== connectionId) {
+        await this.repository.insertEvent(tx, current.id, 'HOST_CHANGED', now, {});
+      }
+      return { row, changed: true };
+    });
+    if (result?.changed) {
+      this.emitUpdated(userId, await this.stateOf(result.row, connectionId));
+    }
+  }
+
+  /** Clears the host binding when its socket disconnects, enabling reload takeover. */
+  async releaseHost(userId: string, connectionId: string): Promise<void> {
+    await this.repository.transaction(async (tx) => {
+      const rows = await this.repository.activeSessions();
+      const row = rows.find(
+        (session) => session.userId === userId && session.hostConnectionId === connectionId,
+      );
+      if (!row) return;
+      await this.repository.updateSession(
+        tx,
+        userId,
+        row.id,
+        { hostConnectionId: null },
         this.clock.now(),
       );
     });
-    if (row) this.emitUpdated(userId, await this.stateOf(row, connectionId));
   }
 
   /** `session:heartbeat`: only the registered host refreshes liveness. */
@@ -582,6 +630,15 @@ export class FocusSessionsService {
   ): Promise<FocusSessionStateInput> {
     return this.execute(userId, id, connectionId, async (tx, row) => {
       if (options.hostOnly) this.requireHost(row, connectionId);
+      if (command.type === 'auto-pause') {
+        const violation = await this.repository.findOpenViolation(
+          tx,
+          userId,
+          row.id,
+          command.violationId,
+        );
+        if (!violation) throw new AppException('SESSION_INVALID_TRANSITION');
+      }
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const { next } = this.transition(row, tasks, command, now);
@@ -752,7 +809,17 @@ export class FocusSessionsService {
       userId,
       row.id,
       {
-        status: state.status,
+        // BR-SES-12: the completion ratio uses real focus time, so the persisted
+        // status follows the computed metrics (extensions and breaks included).
+        status:
+          state.endReason === 'PLANNED_CYCLES_DONE'
+            ? state.status
+            : metrics.plannedFocusSeconds > 0 &&
+                metrics.focusSeconds / metrics.plannedFocusSeconds >= 0.5
+              ? 'COMPLETED'
+              : 'ABORTED',
+        runState: state.runState,
+        pauseReason: state.pauseReason,
         endedAt: now,
         endReason: state.endReason,
         abortReasonText: abortReasonText ?? null,

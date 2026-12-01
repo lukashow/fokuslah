@@ -96,7 +96,6 @@ export function toTimeline(
           type: event.type,
           at,
           taskId: payload.currentTaskId,
-          plannedSeconds: config.focusMinutes * 60,
         };
       }
       case 'PHASE_STARTED': {

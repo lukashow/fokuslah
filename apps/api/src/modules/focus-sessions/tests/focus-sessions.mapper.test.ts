@@ -53,7 +53,7 @@ describe('focus session event timeline', () => {
 
     const timeline = toTimeline(events, timerConfig, start);
     expect(timeline).toMatchObject([
-      { type: 'STARTED', at: 0, plannedSeconds: 1500 },
+      { type: 'STARTED', at: 0 },
       { type: 'PHASE_STARTED', at: 0, phase: 'FOCUS', plannedSeconds: 1500 },
       { type: 'CURRENT_TASK_CHANGED', at: 900, taskId: '00000000-0000-4000-8000-00000000000b' },
       { type: 'ENDED', at: 1500 },
