@@ -51,7 +51,7 @@
       "invalidItems": "Check the items for this preset type.",
       "kinds": "Preset types",
       "empty": "No presets of this type yet. Create one to get started.",
-      "summary": "{items} items · Order {order}"
+      "summary": "{items, plural, one {# item} other {# items}} · Order {order}"
     },
     "media": {
       "title": "Media library",
