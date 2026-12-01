@@ -1,6 +1,6 @@
-# On-Device Monitoring Engine (Web)
+# On-Device Monitoring Engine (Web and Android Companion)
 
-> **Authority:** How attention monitoring runs in the browser. Rules: BR-MON-_, BR-SCR-_ in [feature-rules.md](../business/feature-rules.md). Decision: [ADR 0010](../adr/0010-on-device-attention-monitoring.md). Feature: [features/attention-monitoring.md](../features/attention-monitoring.md).
+> **Authority:** How attention monitoring runs in the browser. Rules: BR-MON-_, BR-SCR-_ in [feature-rules.md](../business/feature-rules.md). Decisions: [ADR 0010](../adr/0010-on-device-attention-monitoring.md), [ADR 0022](../adr/0022-native-android-hand-detection.md) (hand detection on the Android camera companion). Feature: [features/attention-monitoring.md](../features/attention-monitoring.md).
 
 ## 1. Layered Design
 
@@ -16,17 +16,18 @@
  │  └─────┬──────────────────────────────▲────────────────────────────────┘ │
  │        │ VideoFrame / ImageBitmap     │ SignalFrame                     │
  │  ┌─────▼──────────────────────────────┴───────┐   ┌──────────────────┐  │
- │  │ monitoring.worker.ts (Dedicated Worker)    │   │ engine/ (pure TS)│  │
- │  │  MediaPipe FaceLandmarker, HandLandmarker, │   │ ViolationEngine, │  │
- │  │  ObjectDetector → feature extraction →     │   │ calibration math,│  │
- │  │  SignalFrame (numbers only)                │   │ hand classifier  │  │
+ │  │ monitoring.worker.ts (classic Worker)      │   │ engine/ (pure TS)│  │
+ │  │  MediaPipe FaceLandmarker (face, head,     │   │ ViolationEngine, │  │
+ │  │  gaze) → feature extraction →              │   │ calibration math,│  │
+ │  │  SignalFrame (numbers only)                │   │ companion HAND   │  │
  │  └────────────────────────────────────────────┘   └──────────────────┘  │
  └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 - `engine/` has **no** dependency on MediaPipe, DOM, React, or network; it is fully unit-testable with scripted inputs.
-- The worker is the only code importing `@mediapipe/tasks-vision`.
-- The same `engine/` types are used by the phone companion page (which runs a reduced worker: HandLandmarker + ObjectDetector) and by the screen monitor (screen results enter the engine as `ScreenResult` inputs).
+- The worker is the only code importing `@mediapipe/tasks-vision`. It is a **classic** worker that loads MediaPipe's IIFE `vision_bundle.js` with `importScripts` (a module worker fails with `ModuleFactory not set`); wasm URLs are absolute (a relative path is rewritten by the dev server and returns HTTP 500). Writing it in TypeScript and bundling it to one IIFE with esbuild is verified in M3-01, including the production CSP ([SPIKE-0002](../spikes/SPIKE-0002-hand-activity-demo.md) §3.4).
+- The hand activity state (BR-MON-20), including its dwell gate, is computed only on the Android camera companion by the pure Kotlin engine `monitoring/hand/` ([architecture/android.md](./android.md) §5a). The web receives the state in `companion:signal`; per-channel readings and glitch counts stay on the phone.
+- The screen monitor feeds the same engine (screen results enter it as `ScreenResult` inputs).
 
 ## 2. Core Types (`engine/types.ts`)
 
@@ -40,8 +41,11 @@ type SignalFrame = {
     pitchDeg?: number;
     gaze?: { x: number; y: number };
   };
-  hands: null | { state: 'IDLE' | 'WORKING' | 'PHONE' | 'NO_HANDS' };
-  phoneDetected: null | boolean; // null = detector not running
+  hands: null | {
+    state: 'WORKING' | 'IDLE' | 'NO_HANDS' | 'PHONE' | 'UNCALIBRATED'; // from companion:signal, computed on the Android companion (BR-MON-20)
+    check: 'PENDING' | 'PASS' | 'NO_HANDS' | 'NOISY'; // hand session check, evaluated on the Android companion (BR-MON-23)
+  };
+  phoneDetected: null | boolean; // raw detector result, display/debug only; null = detector not running
   fps: number;
 };
 type ScreenResult = {
@@ -51,7 +55,7 @@ type ScreenResult = {
   category?: string;
 };
 type TabSignal = { t: number; domain: string }; // P1 browser, host-bound
-type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // P2
+type PresenceSignal = { t: number; androidPresent: boolean; lockdownAcked: boolean }; // Android, behind FEATURE_ENFORCEMENT
 type EngineOutput =
   | { type: 'VIOLATION_STARTED'; event: DistractionEventDraft }
   | { type: 'VIOLATION_ENDED'; id: string; endedAt: number; endReason: ViolationEndReason }
@@ -77,24 +81,26 @@ Coalesce the same camera/phone episode in either arrival order. Confirmed bound 
 
 Use only the consented screen stream. The host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. If local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. See [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md) before selecting a runtime.
 
-## 3. Feature Extraction (worker)
+## 3. Feature Extraction (web worker: face; Android companion: hands and phone)
 
-| Signal        | Method                                                                                                                                                                                                                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Face presence | FaceLandmarker returns ≥ 1 face with detection confidence ≥ 0.5                                                                                                                                                                                 |
-| Head pose     | `outputFacialTransformationMatrixes: true` → decompose rotation matrix to yaw/pitch (degrees)                                                                                                                                                   |
-| Gaze          | Iris center (landmarks 468/473) relative to eye corner landmarks (33/133, 362/263) and lids (159/145, 386/374) → normalized (x, y) ∈ [0,1] per eye, averaged                                                                                    |
-| Hand state    | HandLandmarker (≤ 2 hands) → features: fingertip velocity energy over a 3 s window, hand height in frame, finger curl → nearest-centroid against calibrated `handSamples` (`IDLE`, `PHONE`, `WORKING`); fallback thresholds when not calibrated |
-| Phone         | ObjectDetector (EfficientDet-Lite0, COCO) label `cell phone` score ≥ 0.5, run at 2 fps                                                                                                                                                          |
+| Signal                         | Method                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Face presence                  | FaceLandmarker returns ≥ 1 face with detection confidence ≥ 0.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Head pose                      | `outputFacialTransformationMatrixes: true` → decompose rotation matrix to yaw/pitch (degrees)                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Gaze                           | Iris center (landmarks 468/473) relative to eye corner landmarks (33/133, 362/263) and lids (159/145, 386/374) → normalized (x, y) ∈ [0,1] per eye, averaged                                                                                                                                                                                                                                                                                                                                                                                |
+| Hand state (Android companion) | HandLandmarker (`HAND_NUM_HANDS`, `VIDEO` mode, `HAND_MIN_DETECTION_CONFIDENCE` / `HAND_MIN_PRESENCE_CONFIDENCE` / `HAND_MIN_TRACKING_CONFIDENCE`) → One Euro filter → proximity tracking → per hand, similarity transform on palm landmarks 0, 1, 5, 9, 13, 17 → **hand travel** and **finger motion** in palm widths per second → thresholds from `handSamples`, hysteresis and dwell → `WORKING` / `IDLE` / `NO_HANDS` (BR-MON-20). No usable calibration → `UNCALIBRATED` instead of `WORKING`/`IDLE`; there are no fallback thresholds |
+| Phone (Android companion)      | ObjectDetector (EfficientDet-Lite0 **int8**, COCO, **CPU delegate**), score floor `PHONE_SCORE_PREFILTER`; `cell phone` filtered in code (not `categoryAllowlist`); held + confirmed per BR-MON-10 → `PHONE`; every `PHONE_DETECT_INTERVAL_MS` only while a hand is visible (FR-ATT-13)                                                                                                                                                                                                                                                     |
 
-Models (`.task` / `.tflite`) are stored in `apps/web/public/models/` with a `models/manifest.json` (name, version, sha256). The WASM runtime files are copied from `@mediapipe/tasks-vision/wasm` into `public/models/wasm/` at build time. Bumping a model or feature extraction that changes calibration semantics requires incrementing `MONITORING_ENGINE_VERSION` in `@fokuslah/shared` (forces recalibration, BR-MON-15).
+Web models (`.task`; only the Face Landmarker) are stored in `apps/web/public/models/` with a `models/manifest.json` (name, version, sha256). The WASM runtime files are copied from `@mediapipe/tasks-vision/wasm` into `public/models/wasm/` at build time. The Hand Landmarker and the int8 Object Detector are bundled in the Android APK (`assets/models/`). Bumping a model or feature extraction that changes calibration semantics — on the web or in the Android hand engine — requires incrementing `MONITORING_ENGINE_VERSION` in `@fokuslah/shared` (forces recalibration, BR-MON-15).
 
 ## 4. Calibration Math
 
 - **Head bounds:** for each of the 4 extreme positions record median yaw/pitch over the 2 s hold; bounds = min/max; stored with the forward-facing baseline.
 - **Gaze bounds:** median gaze (x, y) for TL, TR, BL, BR over 2 rounds; bounds polygon = quadrilateral; "in range" = point inside the quadrilateral expanded by 10% of span (BR-MON-09).
-- **Hand samples:** per class, mean feature vector over the recording window (+ variance); classifier = nearest centroid with Mahalanobis-diagonal distance.
-- **Benchmark:** run the engine for 15 s with `focusActive = true` but outputs suppressed; pass/fail per BR-MON-17.
+- **Hand samples:** two phases (still, working) per BR-MON-21; per channel (`translation`, `articulation`) store `noise` (p90 still), `noiseHigh` (p99 still) and `work` (p50 working), plus `quality` and `fps`. Thresholds are derived at runtime (BR-MON-20), so changing `HAND_THRESHOLD_FACTOR` needs no recalibration. Calibrate with typing or fast writing: slow handwriting overlaps the still phase and fails the gate.
+- **Hand session check:** no benchmark for `HAND`. The Android companion evaluates each check window as BR-MON-23 (a) anchors it: the `NO_HANDS` share, and per channel the `HAND_SESSION_CHECK_NOISE_PERCENTILE` of its readings against `HAND_SESSION_CHECK_MAX_NOISE_RATIO × noiseHigh`. It reports the result as `handCheck` in `companion:signal` (engine: `hands.check`); the engine suspends `HAND_IDLE` while the result is `NO_HANDS` or `NOISY`. Readings never leave the device. The companion starts a window only when it reconnects, loads a new calibration, or receives `companion:check-reset` from the host, which sends it at session start or binding, after each break or pause, and when a host-side HAND suspension ends.
+- **Companion calibration:** the companion loads `handSamples` from `companion:hand-profile` or an on-phone calibration and reports new results with `companion:calibration`; the host's `MonitoringController` tracks per companion whether a usable calibration is loaded (BR-MON-15, BR-MON-22).
+- **Benchmark (FACE/GAZE):** run the engine for `CALIBRATION_BENCHMARK_SECONDS` with `focusActive = true` but outputs suppressed; pass/fail per BR-MON-17.
 
 ## 5. Running While the Tab Is Hidden (required)
 
@@ -110,18 +116,21 @@ Milestone M3 (WP M3-01) starts with a **technical spike** validating (1)–(3) o
 
 ## 6. Performance Budget
 
-| Item                      | Budget                                                                      |
-| ------------------------- | --------------------------------------------------------------------------- |
-| Processing rate (visible) | 10 fps target, adaptive down to 5 fps if frame processing > 80 ms           |
-| CPU                       | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE+GAZE+HAND |
-| Model download            | ≤ 15 MB total, cached by the service worker                                 |
-| Memory                    | ≤ 300 MB additional                                                         |
+| Item                      | Budget                                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Processing rate (visible) | 10 fps target, adaptive down to 5 fps if frame processing > 80 ms                                                                                                    |
+| CPU                       | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE+GAZE                                                                                               |
+| Model download            | ≤ 15 MB total, cached by the service worker                                                                                                                          |
+| Memory                    | ≤ 300 MB additional                                                                                                                                                  |
+| Phone detection           | Android companion only, at most every `PHONE_DETECT_INTERVAL_MS`; ≈ 258 ms per call was measured on a laptop CPU in the prototype; phone timing is measured in M8-06 |
 
-Delegate: try `GPU`, fall back to `CPU` on initialization failure; record which in the status.
+Delegate: try `GPU`, fall back to `CPU` on initialization failure; record which in the status. Exception: the int8 ObjectDetector on the Android companion always uses `CPU`.
+
+Model budget (web): FaceLandmarker ≈ 3.7 MB (not measured), within the 15 MB budget. The Android APK bundles HandLandmarker float16 ≈ 7.5 MB and ObjectDetector int8 ≈ 4.6 MB (CR-0013); their on-device cost is measured in M8-06.
 
 ## 7. Privacy Guarantees (verified by tests)
 
-- No camera-derived data except `DistractionEvent`s and calibration numbers leaves the browser.
+- No camera-derived data leaves the capturing device except: `DistractionEvent`s, calibration numbers (`handSamples`, bounds), and from the camera companion its hand state and check result, `phoneDetected`, `fps` and device label (FR-ATT-09, FR-ATT-15).
 - Screen frames leave only via `POST /screen-checks`.
 - No frame or landmark is written to IndexedDB, localStorage, Cache Storage, or logs.
 - MediaStreams are stopped (`track.stop()`) when the session ends, the user disables monitoring, or the page unloads.

@@ -36,12 +36,13 @@ User ─1:1─ UserPreferences
  │ ├─1:N─ Notification
  │ ├─1:N─ PushSubscription
  │ ├─1:N─ PairingCode
- │ ├─1:N─ Device                                  (web P1 / Android P2)
- │ ├─1:1─ EnforcementSettings                     (web P1 / Android P2)
- │ ├─1:N─ WebAllowlistEntry (web P1)
+ │ ├─1:N─ CompanionOffer
+ │ ├─1:N─ Device                                  (web + Android P1)
+ │ ├─1:1─ EnforcementSettings                     (web + Android P1)
+ │ ├─1:N─ WebAllowlistEntry                       (web P1)
  │ ├─1:N─ AndroidAppProfile ─┬─1:N─ AndroidAppRule (P2)
  │                           └─1:N─ AndroidAppProfileCategory (P2)
- │ ├─1:N─ EnforcementOverride (web P1 / Android P2)
+ │ ├─1:N─ EnforcementOverride                     (web + Android P1)
  │ ├─1:N─ LargeTask ─1:N─ LargeTaskDocument ─1:1─ StoredObject  (P3)
  │ ├─1:N─ AiJob, AiUsage                          (P1 usage, P3 jobs)
  │ ├─1:N─ RoomParticipant ──N:1── StudyRoom       (P4)
@@ -109,7 +110,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 
 ### 2.5 AuthSession (owned)
 
-`clientType` (`WEB`, `EXTENSION`, `ANDROID`, `CAMERA_COMPANION`), `deviceLabel`, `familyId`, `refreshTokenHash` (SHA-256), `expiresAt`, `lastUsedAt`, `revokedAt?`, `revokedReason?`, `ipHash?`, `userAgent?`, `focusSessionId?` (camera companion scope only). See [`architecture/auth.md`](../architecture/auth.md).
+`clientType` (`WEB`, `EXTENSION`, `ANDROID`, `CAMERA_COMPANION`), `deviceLabel`, `familyId`, `refreshTokenHash` (SHA-256), `expiresAt`, `lastUsedAt`, `revokedAt?`, `revokedReason?`, `ipHash?`, `userAgent?`, `focusSessionId?` (camera companion scope only), `deviceId?` (camera companion only: the Android `Device` whose accepted Companion Offer created it, §4.4). See [`architecture/auth.md`](../architecture/auth.md).
 
 ### 2.6 UserActionToken (owned)
 
@@ -135,9 +136,9 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | category             | `SessionCategory`   | Required.                                                                                                                                                                                                                                                                                                                                              |
 | intendedActivity     | string?             | ≤ 500 chars. Pre-filled from selected tasks (BR-SES-19). Required (non-empty) if `SCREEN` enabled.                                                                                                                                                                                                                                                     |
 | timerConfig          | `TimerConfig`       | Snapshot at start: `focusMinutes`, `shortBreakMinutes`, `longBreakMinutes`, `cyclesBeforeLongBreak`, `plannedCycles`, `autoStartBreaks`, `autoStartFocus`. Immutable after start.                                                                                                                                                                      |
-| monitoringConfig     | object              | Snapshot: `components[]`, `handSource` (`WEBCAM`/`PHONE_CAMERA`), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenHeartbeatSeconds`, `alertTypes[]`. Immutable after start.                                                                                                                                        |
-| isMonitored          | boolean             | Derived from components at start; for P2 include an explicitly enabled, privacy-cleared pickup binding, even without HAND. Pairing and Usage Access alone never mark a session as monitored.                                                                                                                                                           |
-| calibrationProfileId | uuid?               | Required if FACE/GAZE/HAND(webcam) enabled.                                                                                                                                                                                                                                                                                                            |
+| monitoringConfig     | object              | Snapshot: `components[]`, `handSource` (`PHONE_CAMERA` when `HAND` is enabled; `WEBCAM` is rejected, BR-MON-15), `violationGraceSeconds`, `autoPauseOnViolation`, `handIdleThresholdSeconds`, `screenHeartbeatSeconds`, `alertTypes[]`. Immutable after start.                                                                                         |
+| isMonitored          | boolean             | Derived from components at start. For P2, include an explicitly enabled, privacy-cleared pickup binding even without HAND; pairing and Usage Access alone never mark a session as monitored.                                                                                                                                                           |
+| calibrationProfileId | uuid?               | Required if FACE or GAZE is enabled (a `WEBCAM` profile).                                                                                                                                                                                                                                                                                              |
 | currentTaskId        | uuid?               | One of the session's selected tasks (see `FocusSessionTask`); required when ≥ 1 task is selected.                                                                                                                                                                                                                                                      |
 | taskBlockId          | uuid?               | The calendar task block the session was started from.                                                                                                                                                                                                                                                                                                  |
 | roomId               | uuid?               | P4.                                                                                                                                                                                                                                                                                                                                                    |
@@ -157,7 +158,7 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | abortReasonText      | string?             | ≤ 280 chars, optional user-provided.                                                                                                                                                                                                                                                                                                                   |
 | metrics              | `SessionMetrics`?   | Written at end (and recomputable): `totalSeconds`, `plannedFocusSeconds`, `focusSeconds`, `breakSeconds`, `pausedSeconds`, `violationSeconds`, `productiveSeconds`, `productivityPercent`, `violationCount`, `recoveryCount`, `interceptCount`, `timeToFirstViolationSeconds`, `perTask[]` (`{ taskId, focusSeconds, productiveSeconds }`, BR-PRD-11). |
 | localDate            | localDate           | Local date of `startedAt` in user timezone at start. Attribution date for goals/stats.                                                                                                                                                                                                                                                                 |
-| hadOverride          | boolean             | True if an emergency unlock happened during the session (web P1 / Android P2).                                                                                                                                                                                                                                                                         |
+| hadOverride          | boolean             | True if an emergency unlock happened during the session (web + Android P1).                                                                                                                                                                                                                                                                            |
 
 Invariants: at most one `ACTIVE` session per user (DB partial unique index); `timerConfig` and `monitoringConfig` immutable; metrics only written by the server.
 
@@ -204,17 +205,18 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 
 ### 4.1 CalibrationProfile (owned)
 
-| Attribute        | Type                    | Rules                                                                 |
-| ---------------- | ----------------------- | --------------------------------------------------------------------- |
-| name             | string                  | 1–50, unique per user.                                                |
-| deviceLabel      | string?                 | Camera label at calibration time (for change detection).              |
-| algorithmVersion | int                     | Must equal current engine version to be usable without recalibration. |
-| components       | `MonitoringComponent[]` | Which parts are calibrated.                                           |
-| headBounds       | object?                 | `{ yawMin, yawMax, pitchMin, pitchMax }` degrees.                     |
-| gazeBounds       | object?                 | Four-point calibration: normalized iris offsets for TL, TR, BL, BR.   |
-| handSamples      | object?                 | Centroid feature vectors for `IDLE`, `PHONE`, `WORKING` classes.      |
-| isDefault        | boolean                 | At most one default per user.                                         |
-| lastValidatedAt  | instant?                | Last successful benchmark.                                            |
+| Attribute        | Type                    | Rules                                                                                                                                                                                                                       |
+| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| name             | string                  | 1–50, unique per user.                                                                                                                                                                                                      |
+| cameraSource     | `HandSource`            | `WEBCAM` or `PHONE_CAMERA`; immutable (BR-MON-22).                                                                                                                                                                          |
+| deviceLabel      | string?                 | Webcam label for `WEBCAM`; `android:<model>` for `PHONE_CAMERA`. Used for camera-change detection of FACE/GAZE (BR-MON-16); informational for `HAND`.                                                                       |
+| algorithmVersion | int                     | Must equal current engine version to be usable without recalibration.                                                                                                                                                       |
+| components       | `MonitoringComponent[]` | Which parts are calibrated: a non-empty subset of `[FACE, GAZE]` for `WEBCAM`; exactly `[HAND]` for `PHONE_CAMERA`.                                                                                                         |
+| headBounds       | object?                 | `{ yawMin, yawMax, pitchMin, pitchMax }` degrees.                                                                                                                                                                           |
+| gazeBounds       | object?                 | Four-point calibration: normalized iris offsets for TL, TR, BL, BR.                                                                                                                                                         |
+| handSamples      | object?                 | Hand calibration (BR-MON-21): per channel (`translation`, `articulation`) `{ noise, noiseHigh, work }` in palm widths per second, plus `quality` (`GOOD`/`WEAK`) and `fps`. Required for `PHONE_CAMERA`; null for `WEBCAM`. |
+| isDefault        | boolean                 | At most one default per user and `cameraSource`.                                                                                                                                                                            |
+| lastValidatedAt  | instant?                | Last passed FACE/GAZE benchmark (BR-MON-17); informational.                                                                                                                                                                 |
 
 ### 4.2 DistractionTarget (owned)
 
@@ -222,7 +224,19 @@ Unique per (userId, localDate, hour 0–23): `focusSeconds`, `productiveSeconds`
 
 ### 4.3 PairingCode (owned)
 
-`purpose` (`CAMERA_COMPANION`, `ANDROID_PAIRING`, `ANDROID_LOCKDOWN`), `codeHash`, `focusSessionId?` (required for `ANDROID_LOCKDOWN`; for `CAMERA_COMPANION` set to the active session if one exists, otherwise null and bound at next session start), `expiresAt` (created + 120 s), `consumedAt?`, `consumedByDeviceId?`.
+`purpose` (`ANDROID_LOCKDOWN` is the only purpose issued; `CAMERA_COMPANION` is kept for the browser backup plan and `ANDROID_PAIRING` is unused since CR-0013), `codeHash`, `focusSessionId?` (required for `ANDROID_LOCKDOWN`), `expiresAt` (created + 120 s), `consumedAt?`, `consumedByDeviceId?`.
+
+### 4.4 CompanionOffer (owned)
+
+A request to make one of the user's Android devices the camera companion (feature-rules §9).
+
+| Attribute          | Type     | Rules                                                                                                 |
+| ------------------ | -------- | ----------------------------------------------------------------------------------------------------- |
+| focusSessionId     | uuid?    | Null when offered from `/focus/prepare` before the session exists; the active session for a re-offer. |
+| expiresAt          | instant  | Created + `COMPANION_OFFER_TTL_SECONDS`.                                                              |
+| acceptedByDeviceId | uuid?    | The Android `Device` that accepted first; set once.                                                   |
+| acceptedAt         | instant? | Set with `acceptedByDeviceId`.                                                                        |
+| closedReason       | enum?    | `ACCEPTED`, `CANCELLED`, `EXPIRED`, `SUPERSEDED`; null while open. At most one open offer per user.   |
 
 ---
 
@@ -315,7 +329,7 @@ Planned task blocks of the same user must not overlap each other.
 
 ---
 
-## 7. Devices & Enforcement (browser P1, Android P2)
+## 7. Devices & Enforcement (browser and Android P1)
 
 ### 7.1 Device (owned)
 

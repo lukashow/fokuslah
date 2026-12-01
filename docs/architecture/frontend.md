@@ -17,11 +17,9 @@ apps/web/
 │   │   ├── (auth)/login|register|verify-email|forgot-password|reset-password/
 │   │   ├── (app)/layout.tsx           # authenticated shell (sidebar, header, AuthGate client component)
 │   │   ├── (app)/dashboard|focus|history|tasks|calendar|habits|analytics|notifications|settings/…
-│   │   ├── (app)/devices/pair         # P2
 │   │   ├── (app)/planner              # P3 (large tasks)
 │   │   ├── (app)/rooms|leaderboards|achievements   # P4
-│   │   ├── (admin)/admin/…            # admin only
-│   │   └── companion/camera/page.tsx  # phone camera companion (no app shell)
+│   │   └── (admin)/admin/…            # admin only
 │   ├── manifest.ts                    # PWA manifest (replaces public/manifest.json)
 │   ├── sw.ts → built to public/sw.js  # service worker (push, offline fallback)
 │   └── not-found.tsx, global-error.tsx
@@ -35,7 +33,7 @@ apps/web/
 ├── lib/                               # api-client.ts (SDK instance), realtime.ts, query-client.ts, env.ts, utils.ts (cn)
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
 ├── styles/globals.css                 # imports @fokuslah/ui theme + tailwind
-├── public/{models,media,icons}/       # MediaPipe models, built-in media, PWA icons
+├── public/{models,media,icons}/       # MediaPipe models + wasm + vision_bundle.js (copied at build), built-in media, PWA icons
 └── tests/{e2e,manual}/                # Playwright specs, manual QA checklists
 ```
 
@@ -47,7 +45,6 @@ The scaffold `hooks/use-focus-timer.ts` (local countdown store) is replaced by `
 | ------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | Marketing, auth pages     | Server Components (static where possible)                                         | none / public                                                              |
 | Authenticated app `(app)` | Server Component layouts/shells; **data fetched client-side** with TanStack Query | Access token exists only in browser memory, so RSC never fetches user data |
-| Companion page            | Client Component                                                                  | companion token                                                            |
 
 `'use client'` only at the leaf components that need state, effects, browser APIs, or TanStack Query. Pages under `(app)` are thin: a server `page.tsx` renders a feature's client container component.
 
@@ -113,6 +110,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 
 - `app/manifest.ts` (name, icons 192/512/maskable, `display: standalone`, theme colors).
 - Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, and `/models/*` (MediaPipe) with cache-first. **Never caches `/api/*` responses.**
+- Monitoring worker: `features/attention-monitoring/worker/*.ts` bundled by esbuild into one classic IIFE script under `public/` (`pnpm --filter @fokuslah/web build:workers`, run before `next build` and `next dev`); the same step copies `@mediapipe/tasks-vision/wasm/*` and `vision_bundle.js` into `public/models/` (architecture/monitoring.md §1; verified in M3-01).
 - Update flow: new SW waits; the app shows "Update available — reload" toast; never `skipWaiting` during an active session.
 
 ## 12. Security Headers

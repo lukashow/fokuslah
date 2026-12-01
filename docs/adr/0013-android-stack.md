@@ -12,6 +12,7 @@ Kotlin with Jetpack Compose (Material 3), MVVM (ViewModel + StateFlow), Hilt for
 
 - Scaffold Kotlin files are moved into the `app` module source sets.
 - Firebase project configuration (`google-services.json`) is required for FCM and kept out of the repository.
+- From Phase 1 the app also uses CameraX and MediaPipe Tasks Vision for Android as the hand-detection camera companion ([ADR 0022](./0022-native-android-hand-detection.md)).
 
 ## Alternatives Considered
 

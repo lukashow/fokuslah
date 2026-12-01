@@ -19,3 +19,5 @@ Browser registration, host-bound readiness and extension release testing become 
 Keeping signals in P2 leaves the approved v1 experience incomplete. Shipping signals alone omits browser blocking and registry acceptance. Neither alternative satisfies the approved product scope.
 
 > [CR-0003](../change-requests/CR-0003-adaptive-screen-monitoring.md) preserves the timing and domain-only active-tab event. Its separately consented exception is for one live screen-check prompt, not for that event. The worker dependency is a [separate proposed decision](./0021-local-screen-change-worker.md).
+
+> [CR-0013](../change-requests/CR-0013-android-hand-companion.md) moved Android enforcement into Phase 1 behind `FEATURE_ENFORCEMENT`; the browser timing decision above is unchanged.

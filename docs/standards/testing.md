@@ -43,15 +43,15 @@
 
 ## 5. What to Test
 
-| Layer                               | MUST test                                                                                                                                                                           |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@fokuslah/shared` domain functions | Every BR rule they implement, including vectors V1–V8 (BR-PRD), boundary values, timezone edge cases (DST zones e.g. `Europe/Berlin`, `America/New_York`, plus `Asia/Kuala_Lumpur`) |
-| `@fokuslah/schemas`                 | Non-trivial refinements (password policy, domain normalization, YouTube parsing)                                                                                                    |
-| API services                        | Business rules, error codes, side-effect events emitted                                                                                                                             |
-| API e2e per endpoint                | Success; validation failure (400); unauthenticated (401); another user's resource (404); each domain error code listed in the spec; status-gate behavior where relevant             |
-| Web                                 | Engines (violation, screen), stores with logic, hooks with logic; Playwright for each feature's primary flow + accessibility scan on key pages                                      |
-| Extension                           | DNR rule builder, message validation; e2e blocking flow                                                                                                                             |
-| Android                             | Allowed-set logic, metrics port vectors, repositories, ViewModels; instrumented: block screen + pairing                                                                             |
+| Layer                               | MUST test                                                                                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@fokuslah/shared` domain functions | Every BR rule they implement, including vectors V1–V8 (BR-PRD), boundary values, timezone edge cases (DST zones e.g. `Europe/Berlin`, `America/New_York`, plus `Asia/Kuala_Lumpur`)                      |
+| `@fokuslah/schemas`                 | Non-trivial refinements (password policy, domain normalization, YouTube parsing)                                                                                                                         |
+| API services                        | Business rules, error codes, side-effect events emitted                                                                                                                                                  |
+| API e2e per endpoint                | Success; validation failure (400); unauthenticated (401); another user's resource (404); each domain error code listed in the spec; status-gate behavior where relevant                                  |
+| Web                                 | Engines (violation, screen), stores with logic, hooks with logic; Playwright for each feature's primary flow + accessibility scan on key pages                                                           |
+| Extension                           | DNR rule builder, message validation; e2e blocking flow                                                                                                                                                  |
+| Android                             | Hand engine (ported prototype cases + shared-constants check), allowed-set logic, metrics port vectors, repositories, ViewModels; instrumented: Companion Offer prompt, calibration wizard, block screen |
 
 Mandatory cross-cutting tests:
 
@@ -62,6 +62,8 @@ Mandatory cross-cutting tests:
 Test names reference rule or AC IDs when they verify one: `it('AC-SES-07 ends as ABORTED below 50% completion', …)`.
 
 At the P1 M4/M7 joint gate, test web capture with a synthetic display and mock AI, Chromium extension lifecycle/blocking, and Firefox permission denial/recovery. Cover FR-SCR-10/11, false-to-true browser readiness, duplicate last-socket loss, stale results and no Android exposure. Use a fake clock, synthetic display, mock worker/provider and secret canaries to exercise AC-SCR-12…15 and AC-ENF-11. Test visible/hidden operation, deadline collisions, denied/revoked permission, rapid navigation, private-window uncertainty, disconnect during pending confirmation, and stale results. Verify no sampling or upload on suppressed pages, no unauthorized context at any sink, no third-party worker requests even on cold start/missing files, and DNR/Android isolation. Disable screenshots, video and frame-bearing traces for capture tests. Shared enforcement calculation vectors include Android rules; they do not release the Android client.
+
+At the P1 M3 + M8 joint gate, run the Android hand engine JVM suite (AC-AND-08), the Companion Offer flow against a real API with one web and two Android test clients (AC-DEV-08/09, AC-AND-09), and the manual physical-device companion checklist (fps, temperature, battery over 50 minutes, AC-AND-10) on at least two Android phones; record the results in SPIKE-0002.
 
 ### Phase 2 Android companion evidence
 

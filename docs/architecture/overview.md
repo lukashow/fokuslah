@@ -10,13 +10,13 @@
   ┌──────────────┐    │  ┌──────────────────────┐   ┌──────────────────┐   ┌────────────────┐ │
   │ AI provider  │    │  │ Web app / PWA        │   │ Browser extension│   │ Android app    │ │
   │ (via AI SDK) │    │  │ Next.js (host:       │   │ WXT (Chrome,     │   │ Kotlin/Compose │ │
-  └──────▲───────┘    │  │ timer, MediaPipe,    │   │ Firefox) web     │   │ app blocking,  │ │
-         │            │  │ screen capture)      │   │ blocking, tab    │   │ notif. suppr., │ │
+  └──────▲───────┘    │  │ timer, MediaPipe,    │   │ Firefox) web     │   │ hand camera,   │ │
+         │            │  │ screen capture)      │   │ blocking, tab    │   │ app/notif lock │ │
          │            │  └─────────┬────────────┘   │ signals          │   │ (P5) full app  │ │
          │            │            │  ┌───────────┐ └────────┬─────────┘   └───────┬────────┘ │
          │            │            │  │ Phone     │          │                     │          │
          │            │            │  │ companion │          │                     │          │
-         │            │            │  │ page (web)│          │                     │          │
+         │            │            │  │ (backup)  │          │                     │          │
          │            └────────────┼──┴─────┬─────┴──────────┼─────────────────────┼──────────┘
          │                         │ HTTPS REST + Socket.IO  │                     │   ▲ FCM
          │                ┌────────▼─────────────────────────▼─────────────────────▼─┐ │
@@ -39,10 +39,10 @@
 
 | Component             | Location                  | Responsibility                                                                                                                                                        | Must not                                                                           |
 | --------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Web app               | `apps/web`                | UI for all features; **session host** (timer display, MediaPipe monitoring, screen capture, violation engine); phone camera companion page; PWA + service worker      | Hold business rules other than the shared pure functions; persist monitoring media |
+| Web app               | `apps/web`                | UI for all features; **session host** (timer display, MediaPipe monitoring, screen capture, violation engine); PWA + service worker                                   | Hold business rules other than the shared pure functions; persist monitoring media |
 | API                   | `apps/api`                | All business logic and authorization; REST + Socket.IO gateway; background jobs (BullMQ workers in the same process); AI orchestration; file storage                  | Trust client-computed metrics or state                                             |
 | Extension             | `apps/extension`          | Website blocking (DNR), active-tab domain signals, popup status                                                                                                       | Hold business rules beyond applying `EnforcementState`                             |
-| Android               | `apps/android`            | P2: app/notification enforcement, pairing; P5: full client                                                                                                            | Duplicate API DTOs by hand                                                         |
+| Android               | `apps/android`            | P1: camera companion for hand detection (ADR 0022), registration, app/notification enforcement (behind `FEATURE_ENFORCEMENT`); P5: full client                        | Duplicate API DTOs by hand                                                         |
 | `@fokuslah/shared`    | `packages/shared`         | Constants, `as const` enums, error codes, limits, **pure domain functions** (productivity, session machine, enforcement state, streaks, time/period math), validators | Import from any other workspace package or any framework                           |
 | `@fokuslah/schemas`   | `packages/schemas`        | Zod schemas for every API request/response, realtime payload, and JSON column                                                                                         | Contain business logic beyond validation                                           |
 | `@fokuslah/db`        | `packages/db`             | Drizzle schema, migrations, seeds, DB client factory                                                                                                                  | Import from apps or `schemas`                                                      |
@@ -89,15 +89,15 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 
 ### 5.1 Monitored focus session (P1)
 
-1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + camera companion link.
+1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + Companion Offer accepted on the user's Android phone (hand detection).
 2. Countdown ends → `POST /focus-sessions` → API transaction (state + events) → `session:updated` to `user:{id}`.
-3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe in a worker, screen checks on significant local change, eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), phone companion streams `companion:signal`.
+3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe face/gaze in a worker, screen checks on significant local change, eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), the Android camera companion streams `companion:signal`.
 4. Violation engine (pure TS) confirms violations → `POST /focus-sessions/:id/distractions` (+ `auto-pause`).
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
-### 5.2 Enforcement sync (browser P1, Android P2)
+### 5.2 Enforcement sync (browser and Android P1)
 
-Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android P2) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
+Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → `computeEnforcementState` (shared) → store version in Redis → `enforcement:state` via Socket.IO (browser P1) + FCM data message (Android, behind `FEATURE_ENFORCEMENT`) → extension updates DNR rules / Android service updates allowed set → `enforcement:ack` → host status.
 
 In P2, the resolved profile supplies independent app-access and notification policy. The Android listener requests OS snoozes only while authorized; the widget/tile read status. Local usage suggestions and pickup sensing require separate PRV-05 reviews. If approved for pickup, only derived transitions from one paired Android installation reach the bound desktop host: it alone correlates camera episodes, confirms violations and requests automatic timer commands. No change to the P1 flows.
 
@@ -125,7 +125,7 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | Backend                    | NestJS on Express platform                                                                                                                              | ADR 0005                                                                              |
 | Auth                       | JWT access + rotating hashed refresh tokens, email/password only                                                                                        | ADR 0006                                                                              |
 | Realtime & jobs            | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009                                                                              |
-| Attention monitoring       | MediaPipe Tasks Vision on-device                                                                                                                        | ADR 0010                                                                              |
+| Attention monitoring       | MediaPipe Tasks Vision on-device (web: face/gaze; Android camera companion: hands and phone)                                                            | ADR 0010, ADR 0022                                                                    |
 | AI                         | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
 | Local screen-change worker | Product behavior approved; runtime and model selection pending                                                                                          | [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md)                      |
 | P3 timetable parser        | File-only import approved; parser selection pending                                                                                                     | [ADR 0025 (proposed)](../adr/0025-timetable-import-parser.md)                         |
@@ -178,7 +178,7 @@ Only the packages below may be added (plus their `@types/*`). Anything else requ
 | `packages/ui`             | `react`/`react-dom` (peer), Radix primitives pulled by shadcn, `class-variance-authority`, `clsx`, `tailwind-merge` | `tailwindcss`, `@iconify/tailwind4`, `@iconify-json/tabler`                                                                                                                                                                                                                 |
 
 **Not allowed (client-side network or duplicate icon systems):** `@iconify/react`, `@iconify/iconify`, `iconify-icon`, `lucide-react`, `@tabler/icons-react`, `@tabler/icons-webfont`, `react-icons`, `next/font/google`, any CDN `<script>`/`<link>`. See [ADR 0019](../adr/0019-offline-icons-and-assets.md).
-| `apps/api` | `@nestjs/{common,core,platform-express,swagger,jwt,websockets,platform-socket.io,throttler,event-emitter,bullmq}`, `nestjs-zod`, `zod`, `bullmq`, `ioredis`, `socket.io`, `@socket.io/redis-adapter`, `@nest-lab/throttler-storage-redis`, `nestjs-pino`, `pino`, `pino-http`, `helmet`, `cookie-parser`, `bcrypt`, `nodemailer`, `web-push`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `file-type`, `date-fns`, `@date-fns/tz`, `reflect-metadata`, `rxjs`; P2+: `firebase-admin`; P3+: `unpdf`, `mammoth`; P4+: `livekit-server-sdk` | `@nestjs/cli`, `@nestjs/testing`, `vitest`, `unplugin-swc`, `@swc/core`, `supertest`, `pino-pretty` |
+| `apps/api` | `@nestjs/{common,core,platform-express,swagger,jwt,websockets,platform-socket.io,throttler,event-emitter,bullmq}`, `nestjs-zod`, `zod`, `bullmq`, `ioredis`, `socket.io`, `@socket.io/redis-adapter`, `@nest-lab/throttler-storage-redis`, `nestjs-pino`, `pino`, `pino-http`, `helmet`, `cookie-parser`, `bcrypt`, `nodemailer`, `web-push`, `ai`, `@ai-sdk/google`, `@ai-sdk/openai`, `file-type`, `date-fns`, `@date-fns/tz`, `reflect-metadata`, `rxjs`; `firebase-admin` (FCM, P1 since CR-0013); P3+: `unpdf`, `mammoth`; P4+: `livekit-server-sdk` | `@nestjs/cli`, `@nestjs/testing`, `vitest`, `unplugin-swc`, `@swc/core`, `supertest`, `pino-pretty` |
 | `apps/web` | `next`, `react`, `react-dom`, `@tanstack/react-query`, `zustand`, `react-hook-form`, `@hookform/resolvers`, `next-intl`, `recharts`, `date-fns`, `@date-fns/tz`, `socket.io-client`, `@mediapipe/tasks-vision`, `qrcode`, `@dnd-kit/core`, `@dnd-kit/sortable`, `@fontsource-variable/inter`, `@fontsource-variable/plus-jakarta-sans`; P4+: `livekit-client` (optionally `@livekit/components-react`) | `tailwindcss`, `@tailwindcss/postcss`, `@iconify/tailwind4`, `@iconify-json/tabler`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@playwright/test`, `@axe-core/playwright`, `esbuild`, `eslint-plugin-i18next`, `@tanstack/react-query-devtools` |
 | `apps/extension` | `wxt`, `@wxt-dev/module-react`, `react`, `react-dom`, `socket.io-client`, `zod` | `tailwindcss`, `@tailwindcss/vite`, `vitest`, `@playwright/test` |
 | `apps/android` | see [android.md §1](./android.md#1-stack) | JUnit, Turbine, MockWebServer, AndroidX Test, Compose UI test, UiAutomator |

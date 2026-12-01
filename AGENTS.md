@@ -13,7 +13,7 @@
 2. **Docs beat code.** The current code is an unverified scaffold. Specs in `docs/` are authoritative; code that disagrees with them is wrong (report it, don't copy it).
 3. **Stay in phase.** Implement only the work package (WP) you were given, or the first eligible incomplete one in the delivery order in `docs/ROADMAP.md`. Never build features of a later phase early.
 4. **One source of truth.** Shapes live in `@fokuslah/schemas` (Zod), enums/limits/error codes in `@fokuslah/shared`, tables in `@fokuslah/db`, business rules in `docs/business/feature-rules.md`. Never duplicate them.
-5. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
+5. **Generated means generated.** Never hand-edit `packages/contracts/openapi.json`, `packages/sdk/typescript/src/generated/**`, `packages/shared/src/constants/limits.generated.json`, Kotlin SDK sources, or `ic_tabler_*.xml`. Change the source, run the generator.
 6. **Authorization on the server, scoped by owner.** Every query on user data filters by `userId` in the repository; other users' resources return 404.
 7. **Privacy is product-critical.** Camera frames never leave the device; screen frames are never stored or logged; clients make **no third-party requests** (PRV-01…09 in `docs/standards/security.md`).
 8. **Approved stack only.** Use only dependencies listed in `docs/architecture/overview.md` §8. Anything else needs approval.
@@ -27,7 +27,7 @@
 
 ## 1. Project Snapshot
 
-Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on _real_ productive time, website blocking (P1), Android app blocking (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
+Fokuslah! is a focus accountability platform for **individual** students and professionals: Pomodoro focus sessions tied to tasks, on-device attention monitoring, AI screen-relevance checks, a calendar for planning focus time, analytics on _real_ productive time, website blocking and an Android companion for hand detection and app blocking (P1), Android app profiles, pickup and status-widget extras (P2), an AI planner for large tasks (P3), and motivating social features — rooms, leaderboards, achievements (P4). There are **no teams or workspaces**.
 
 - Current phase / milestone / WP status: [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md)
 - Delivery order: [`docs/ROADMAP.md`](docs/ROADMAP.md)
@@ -57,29 +57,29 @@ If two sources at the **same** level conflict, or a higher one is silent on some
 
 Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
-| Task area                          | Read                                                                                                                                                        |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth / accounts                    | `features/auth.md`, `features/users.md`, `business/user-lifecycle.md`, `business/permissions.md`, `architecture/auth.md`, ADR 0006, `standards/security.md` |
-| Focus sessions                     | `features/focus-sessions.md`, `feature-rules.md` §2–3, `domain-model.md` §3, `architecture/realtime.md`                                                     |
-| Attention monitoring               | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADR 0010, security PRV-*                                           |
-| Screen monitoring / AI             | `features/screen-monitoring.md`, `feature-rules.md` §5 & §10, `architecture/ai.md`, ADR 0011                                                                |
-| Tasks, habits, hydration, ambience | `features/productivity-tools.md`, `feature-rules.md` §7                                                                                                     |
-| Calendar                           | `features/calendar.md`, `feature-rules.md` §7a, `domain-model.md` §5                                                                                        |
-| Planner (large tasks)              | `features/planner.md`, `feature-rules.md` §7b & §10, `architecture/ai.md`, `architecture/storage.md`                                                        |
-| Analytics / dashboard              | `features/analytics.md`, `feature-rules.md` §2 & §6                                                                                                         |
-| Notifications                      | `features/notifications.md`, `business/notifications.md`, ADR 0016                                                                                          |
-| Pairing / devices                  | `features/device-pairing.md`, `feature-rules.md` §9                                                                                                         |
-| Enforcement (web P1, Android P2)   | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
-| Social (P4)                        | `features/social.md`, `feature-rules.md` §11, ADR 0015                                                                                                      |
-| Android                            | `features/android-app.md`, `architecture/android.md`, ADR 0013                                                                                              |
-| Admin                              | `features/admin.md`                                                                                                                                         |
-| API / OpenAPI change               | `architecture/api.md`, `standards/openapi.md`, `standards/backend.md`, ADRs 0002/0007/0008                                                                  |
-| Database change                    | `architecture/database.md`, `standards/database.md`, ADR 0003                                                                                               |
-| Web UI                             | `architecture/frontend.md`, `standards/frontend.md`, ADRs 0018/0019                                                                                         |
-| Infra / CI / deploy                | `architecture/deployment.md`, `architecture/observability.md`, ADR 0017                                                                                     |
-| Any test work                      | `standards/testing.md`                                                                                                                                      |
-| Documentation / requirement change | `standards/documentation.md`, `change-requests/README.md`, `features/README.md` (spec template)                                                             |
-| Investigation / spike              | `spikes/README.md`, the WP that asked for it                                                                                                                |
+| Task area                                     | Read                                                                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth / accounts                               | `features/auth.md`, `features/users.md`, `business/user-lifecycle.md`, `business/permissions.md`, `architecture/auth.md`, ADR 0006, `standards/security.md` |
+| Focus sessions                                | `features/focus-sessions.md`, `feature-rules.md` §2–3, `domain-model.md` §3, `architecture/realtime.md`                                                     |
+| Attention monitoring                          | `features/attention-monitoring.md`, `feature-rules.md` §4, `architecture/monitoring.md`, ADRs 0010/0022, `architecture/android.md`, security PRV-*          |
+| Screen monitoring / AI                        | `features/screen-monitoring.md`, `feature-rules.md` §5 & §10, `architecture/ai.md`, ADR 0011                                                                |
+| Tasks, habits, hydration, ambience            | `features/productivity-tools.md`, `feature-rules.md` §7                                                                                                     |
+| Calendar                                      | `features/calendar.md`, `feature-rules.md` §7a, `domain-model.md` §5                                                                                        |
+| Planner (large tasks)                         | `features/planner.md`, `feature-rules.md` §7b & §10, `architecture/ai.md`, `architecture/storage.md`                                                        |
+| Analytics / dashboard                         | `features/analytics.md`, `feature-rules.md` §2 & §6                                                                                                         |
+| Notifications                                 | `features/notifications.md`, `business/notifications.md`, ADR 0016                                                                                          |
+| Pairing / devices                             | `features/device-pairing.md`, `feature-rules.md` §9                                                                                                         |
+| Enforcement (web and Android P1; P2 profiles) | `features/enforcement.md`, `feature-rules.md` §8, `architecture/extension.md`, `architecture/android.md`                                                    |
+| Social (P4)                                   | `features/social.md`, `feature-rules.md` §11, ADR 0015                                                                                                      |
+| Android                                       | `features/android-app.md`, `architecture/android.md`, ADRs 0013/0022                                                                                        |
+| Admin                                         | `features/admin.md`                                                                                                                                         |
+| API / OpenAPI change                          | `architecture/api.md`, `standards/openapi.md`, `standards/backend.md`, ADRs 0002/0007/0008                                                                  |
+| Database change                               | `architecture/database.md`, `standards/database.md`, ADR 0003                                                                                               |
+| Web UI                                        | `architecture/frontend.md`, `standards/frontend.md`, ADRs 0018/0019                                                                                         |
+| Infra / CI / deploy                           | `architecture/deployment.md`, `architecture/observability.md`, ADR 0017                                                                                     |
+| Any test work                                 | `standards/testing.md`                                                                                                                                      |
+| Documentation / requirement change            | `standards/documentation.md`, `change-requests/README.md`, `features/README.md` (spec template)                                                             |
+| Investigation / spike                         | `spikes/README.md`, the WP that asked for it                                                                                                                |
 
 ---
 
@@ -87,10 +87,10 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
 | Path                      | Package                                                         | Owns                                                                                                                                    |
 | ------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                | `@fokuslah/web`                                                 | Next.js 16 app + PWA; session host (timer, MediaPipe monitoring, screen capture); phone camera companion page                           |
+| `apps/web`                | `@fokuslah/web`                                                 | Next.js 16 app + PWA; session host (timer, MediaPipe face/gaze monitoring, screen capture)                                              |
 | `apps/api`                | `@fokuslah/api`                                                 | NestJS API: all business logic, REST, Socket.IO, BullMQ jobs, AI, file storage                                                          |
 | `apps/extension`          | `@fokuslah/extension`                                           | WXT browser extension (Chrome/Firefox): website blocking, tab signals (P1)                                                              |
-| `apps/android`            | Gradle `:app`                                                   | Kotlin/Compose app: P2 companion, P5 full app                                                                                           |
+| `apps/android`            | Gradle `:app`                                                   | Kotlin/Compose app: P1 companion (hand camera, enforcement) + P2 extras, P5 full app                                                    |
 | `packages/shared`         | `@fokuslah/shared`                                              | Enum tuples, limits, error codes, routes, feature flags, icon names, **pure domain functions** (`src/domain/`) — no framework imports   |
 | `packages/schemas`        | `@fokuslah/schemas`                                             | Every Zod schema (requests, responses, realtime payloads, JSON columns)                                                                 |
 | `packages/db`             | `@fokuslah/db`                                                  | Drizzle schema, migrations, seeds, `createDb()`                                                                                         |

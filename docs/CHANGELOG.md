@@ -47,6 +47,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Focus session flow: a setup form with the open-task picker, current task and editable BR-SES-19 defaults plus preset/custom timers; a server-timed active page with phase/cycle, pause/resume, +5/+10/+15, skip break, stop confirmation, host/observer banner and hosting resumed after a reload; a live task panel with add/remove (max 5), current-task switching, completion with the next-task prompt and quick add; a session summary with metrics, per-task time and goal progress; and focus history — all in English, Malay and Simplified Chinese (M2-04).
 - **web:** The authenticated realtime socket is now shared with feature components; `session:updated`/`session:ended` invalidate focus-session and task-panel queries, and the active page navigates to the summary when the session ends (M2-04).
 
+- **docs:** Phone-camera hand calibration can be saved under a name and reused in later sessions (CR-0012).
+- **docs:** The Android app becomes the camera for hand detection: when the web asks for the phone camera, the signed-in app offers "Use this phone as hand detection" and the first phone to accept is used; hand detection runs entirely on the phone (CR-0013).
+- **docs:** The Android app registers itself after sign-in; no pairing QR is needed (CR-0013).
 - **repo:** Local setup now starts PostgreSQL with a separate test database, Redis and Mailpit on loopback. Pull requests check code quality, generated-file drift, commit messages, builds, database/API integration and the public web flow in Chromium (M0-08).
 - **web:** Added English, Malay, and Simplified Chinese landing pages with keyboard-accessible language navigation, nonce-based CSP, local install icons and a minimal service worker. The public landing does not start an authentication or realtime connection (M0-07).
 - **sdk:** Added repeatable OpenAPI and TypeScript generation, a typed client with single-flight refresh, build-time Kotlin SDK generation, and offline Android Tabler assets with a drift check (M0-06).
@@ -66,7 +69,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Changed
 
 - **docs:** Planned Android focus lock now snoozes original notifications instead of cancelling and summarizing them. Per-app sound/notification exceptions are independent of app access; shipment requires a tested, disclosed maximum redelivery lag (CR-0010).
-
+- **docs:** The Android companion (M8) moves into Phase 1 beside M3 and ships with `v1.0.0`; Android blocking stays behind its own flag. The optional P2 Android extras (app profiles, pickup, status widget) ship in a later Phase 2 milestone (CR-0013, CR-0014).
+- **docs:** The webcam monitors face and gaze only; hand activity and a held phone come only from the Android camera companion (CR-0013).
+- **docs:** Hand monitoring now follows the tested prototype: whole-hand and finger motion against a two-step calibration, a phone counts only when held, missing hands show a hint instead of a violation, and calibrations no longer expire — short check windows at the start of monitoring, after breaks and after a phone reconnects confirm hand detection instead; a phone without a usable calibration reports itself as uncalibrated, and each phone camera gets its own private realtime channel (CR-0012).
+- **docs:** The Android companion keeps its Phase 1 camera and enforcement scope and regains the Phase 2 app-profile, pickup and status-widget extras as milestone M14 (CR-0014).
 - **web:** Upgraded to Next.js 16, React 19.3, Tailwind CSS 4 (CSS-first theme) and Zod 4 with `@hookform/resolvers` v7 (M0-02).
 - **repo:** Removed the scaffold project/team modules, tables, schemas, contracts, routes and hand-written SDK client; the product is individual-user only (M0-03).
 - **docs:** Planned SCREEN checks now respond to visual changes, with a heartbeat and independent fresh confirmation instead of fixed polling (CR-0003).
@@ -90,6 +96,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Removed
 
+- **docs:** The browser phone camera companion page is no longer built; it remains a documented backup plan (CR-0013).
 - **docs:** Feature specs `projects.md`, `teams.md`, and `ai.md` (replaced by `planner.md` and `calendar.md`).
 
 ### Fixed

@@ -1,8 +1,8 @@
 # Feature: Admin Management
 
-| Phase                                                                                      | Domain keys                                             | Depends on | Rules                                        |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | -------------------------------------------- |
-| P1 (media, distraction and web allowlist presets), P2 (Android presets), P4 (achievements) | `presets`, `ambience`, `achievements` (admin endpoints) | auth       | [permissions.md](../business/permissions.md) |
+| Phase                                                                                                                    | Domain keys                                             | Depends on | Rules                                        |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------- | -------------------------------------------- |
+| P1 (media, distraction and web allowlist presets), P1 (Android presets, behind `FEATURE_ENFORCEMENT`), P4 (achievements) | `presets`, `ambience`, `achievements` (admin endpoints) | auth       | [permissions.md](../business/permissions.md) |
 
 ## 1. Purpose
 

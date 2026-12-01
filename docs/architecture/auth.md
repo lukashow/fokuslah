@@ -55,7 +55,7 @@
 | Web              | Memory only (Zustand `auth` store, not persisted) | httpOnly cookie `fk_rt`, `Secure` (except localhost), `SameSite=Lax`, `Path=/api/v1/auth`, max-age = TTL | Plus non-secret hint cookie `fk_auth=1` (`Path=/`, not httpOnly) used only by `proxy.ts` for redirect UX. On load: `POST /auth/refresh`. |
 | Extension        | `browser.storage.session`                         | `browser.storage.local` (never exposed to content scripts; no content scripts hold tokens)               | Header `X-Client-Type: EXTENSION`                                                                                                        |
 | Android          | Memory + encrypted DataStore                      | Encrypted DataStore (Tink AEAD, Keystore key)                                                            | Header `X-Client-Type: ANDROID`                                                                                                          |
-| Camera companion | `sessionStorage` on the phone page                | none                                                                                                     | Re-claim a new code when expired                                                                                                         |
+| Camera companion | Android app memory only (not persisted)           | none                                                                                                     | Host makes a new Companion Offer                                                                                                         |
 
 The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in dev, Caddy in prod), so the cookie needs no cross-site settings. Socket.IO in dev connects directly to `NEXT_PUBLIC_REALTIME_URL` using the bearer token (no cookie needed).
 
@@ -65,15 +65,15 @@ The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in de
 
 ## 4. Guards & Decorators (API)
 
-| Decorator / Guard                               | Purpose                                                                                                                                                                               |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JwtAuthGuard` (global)                         | Verifies access token; attaches `CurrentUser { id, role, status, authSessionId, clientType, focusSessionId? }`                                                                        |
-| `@Public()`                                     | Skips `JwtAuthGuard`                                                                                                                                                                  |
-| `AccountStatusGuard` (global)                   | Applies status gates from permissions.md §2                                                                                                                                           |
-| `@AllowUnverified()`, `@AllowPendingDeletion()` | Opt-in exceptions to status gates                                                                                                                                                     |
-| `@Roles('ADMIN')` + `RolesGuard`                | Admin endpoints                                                                                                                                                                       |
-| `@ClientTypes('ANDROID')`                       | Restricts endpoints to client types (e.g. Android pairing claim) read from the signed `ctp` claim, not the request header; companions are denied everywhere unless explicitly allowed |
-| `@CurrentUser()`                                | Param decorator returning `CurrentUser`                                                                                                                                               |
+| Decorator / Guard                               | Purpose                                                                                                                                                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JwtAuthGuard` (global)                         | Verifies access token; attaches `CurrentUser { id, role, status, authSessionId, clientType, focusSessionId? }`                                                                                              |
+| `@Public()`                                     | Skips `JwtAuthGuard`                                                                                                                                                                                        |
+| `AccountStatusGuard` (global)                   | Applies status gates from permissions.md §2                                                                                                                                                                 |
+| `@AllowUnverified()`, `@AllowPendingDeletion()` | Opt-in exceptions to status gates                                                                                                                                                                           |
+| `@Roles('ADMIN')` + `RolesGuard`                | Admin endpoints                                                                                                                                                                                             |
+| `@ClientTypes('ANDROID')`                       | Restricts endpoints to client types (e.g. Companion Offer accept, lockdown code claim) read from the signed `ctp` claim, not the request header; companions are denied everywhere unless explicitly allowed |
+| `@CurrentUser()`                                | Param decorator returning `CurrentUser`                                                                                                                                                                     |
 
 ## 5. Secrets & Environment
 

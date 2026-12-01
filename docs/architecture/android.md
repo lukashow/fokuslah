@@ -1,10 +1,10 @@
 # Android Architecture
 
-> **Authority:** Structure of `apps/android` and the Kotlin SDK integration. Decision: [ADR 0013](../adr/0013-android-stack.md). Features: [android-app.md](../features/android-app.md), [enforcement.md](../features/enforcement.md).
+> **Authority:** Structure of `apps/android` and the Kotlin SDK integration. Decisions: [ADR 0013](../adr/0013-android-stack.md), [ADR 0022](../adr/0022-native-android-hand-detection.md). Features: [android-app.md](../features/android-app.md), [enforcement.md](../features/enforcement.md).
 
 ## 1. Stack
 
-Kotlin 2.x, Jetpack Compose (Material 3), MVVM with `ViewModel` + `StateFlow`, Hilt (DI), Coroutines/Flow, generated Kotlin SDK (Retrofit 2 + OkHttp + kotlinx.serialization), Room (P5 cache, P2 intercept queue), DataStore (preferences + encrypted tokens via Tink AEAD), WorkManager (periodic sync, hydration in P5), Firebase Cloud Messaging, Socket.IO Java client, CameraX + ML Kit Barcode Scanning (QR), Media3 ExoPlayer (P5 music), Vico (P5 charts), MediaPipe Tasks Vision Android (P5 optional monitoring), LiveKit Android SDK (P5 rooms). All versions in `gradle/libs.versions.toml`.
+Kotlin 2.x, Jetpack Compose (Material 3), MVVM with `ViewModel` + `StateFlow`, Hilt (DI), Coroutines/Flow, generated Kotlin SDK (Retrofit 2 + OkHttp + kotlinx.serialization), Room (P5 cache, P1 intercept queue), DataStore (preferences + encrypted tokens via Tink AEAD), WorkManager (periodic sync, hydration in P5), Firebase Cloud Messaging, Socket.IO Java client, CameraX (P1 camera companion; lockdown QR) + ML Kit Barcode Scanning (lockdown QR), MediaPipe Tasks Vision Android (P1 hand and phone detection; P5 face/gaze), Media3 ExoPlayer (P5 music), Vico (P5 charts), LiveKit Android SDK (P5 rooms). All versions in `gradle/libs.versions.toml`.
 
 Icons: Tabler icons as generated VectorDrawables `res/drawable/ic_tabler_<name>.xml` produced by `pnpm generate:icons` from the shared registry (`packages/ui/src/icons/registry.ts`) and the local `@iconify-json/tabler` set ([ADR 0019](../adr/0019-offline-icons-and-assets.md)). Do not hand-edit them and do not add Compose icon libraries or `material-icons-extended`.
 
@@ -37,17 +37,21 @@ apps/android/
         │   │   │   ├── model/                   # app models (mapped from SDK models when needed)
         │   │   │   ├── enforcement/             # allowed-set resolution (port of shared logic)
         │   │   │   ├── productivity/            # P5 metrics port
+        │   │   │   ├── monitoring/hand/         # pure Kotlin hand engine (BR-MON-10, 20, 21, 23), JVM-tested
         │   │   │   └── usecase/
         │   │   ├── service/
         │   │   │   ├── FokuslahAccessibilityService.kt
         │   │   │   ├── FokuslahNotificationListener.kt
-        │   │   │   ├── FokuslahMessagingService.kt     # FCM
+        │   │   │   ├── FokuslahMessagingService.kt     # FCM (enforcement sync, Companion Offers)
+        │   │   │   ├── CameraCompanionService.kt       # P1 foreground service, type camera
         │   │   │   └── FocusTimerService.kt            # P5 foreground service
+        │   │   ├── camera/                      # CameraX ImageAnalysis + MediaPipe Hand Landmarker / Object Detector
         │   │   └── ui/
         │   │       ├── theme/
         │   │       ├── navigation/
-        │   │       ├── auth/, pairing/, permissions/, allowlist/, status/, block/, settings/   # P2
+        │   │       ├── auth/, companion/, lockdown/, permissions/, allowlist/, status/, block/, settings/   # P1 companion
         │   │       └── <domainkey>/ …                                                         # P5
+        │   ├── assets/models/ (bundled MediaPipe hand landmarker and int8 object detector)
         │   └── res/ (values, values-ms, values-zh-rCN, xml/accessibility_service_config.xml)
         ├── test/java/…            # JVM unit tests
         └── androidTest/java/…     # instrumented tests (AndroidTest)
@@ -69,7 +73,7 @@ The P2 profile editor belongs to the enforcement repository/UI. The widget and t
 - Tokens: DataStore + Tink AEAD with Android Keystore master key.
 - Base URLs from `BuildConfig` (`API_URL`, `REALTIME_URL`, `WEB_APP_URL`) per build type (`debug` → `http://10.0.2.2:4000`).
 
-## 5. Enforcement Runtime (P2)
+## 5. Enforcement Runtime (P1, behind `FEATURE_ENFORCEMENT`)
 
 ```text
 FCM data msg / socket enforcement:state / WorkManager 15-min sync
@@ -93,9 +97,25 @@ Usage Access and pickup each need **separate documented PRV-05 clearance** befor
 
 An installed widget observes goal, active deadline and lock state, not a periodic timer job. The optional `TileService` requests a status refresh when tapped; neither surface controls locks, sends heartbeats or arms sensors. When absent, signed out, missing a goal, offline or expired, clear personal state or show unavailable/last-known state as appropriate.
 
+## 5a. Camera Companion Runtime (P1)
+
+```text
+companion:offer (socket) / FCM data message
+        └─▶ CompanionOfferSheet or heads-up notification ("Use this phone as hand detection")
+              └─▶ POST /companion-offers/:id/accept → companion token
+                    └─▶ CameraCompanionService (foreground, type camera)
+                          ├─ CameraX ImageAnalysis → MediaPipe Hand Landmarker / Object Detector (camera/)
+                          ├─ monitoring/hand/ → hand state, calibration, session check
+                          └─ companion socket (companion token) → companion:signal, companion:calibration
+                                                              ← companion:hand-profile, companion:check-reset, companion:bound
+```
+
+- The companion socket is separate from the device's own authenticated socket; it ends when the user taps Stop, the bound session ends or the token is revoked (FR-AND-12).
+- Nothing from the camera pipeline is persisted or logged; only state messages and calibration numbers leave the process.
+
 ## 6. Manifest Essentials
 
-Permissions: `INTERNET`, `POST_NOTIFICATIONS`, `CAMERA` (QR, P5 monitoring), `FOREGROUND_SERVICE` + type-specific (P5), `RECEIVE_BOOT_COMPLETED` (resync after reboot), `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (explained, optional). Services: accessibility (`BIND_ACCESSIBILITY_SERVICE`, config limited to `typeWindowStateChanged`), notification listener (`BIND_NOTIFICATION_LISTENER_SERVICE`), FCM. Deep links: `fokuslah://pair`, `fokuslah://lockdown`, and verified `https://<WEB_APP_HOST>/…/companion` is **not** handled by the app.
+Permissions: `INTERNET`, `POST_NOTIFICATIONS`, `CAMERA` (camera companion, lockdown QR), `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_CAMERA` (camera companion) and other types (P5), `RECEIVE_BOOT_COMPLETED` (resync after reboot), `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (explained, optional). Services: accessibility (`BIND_ACCESSIBILITY_SERVICE`, config limited to `typeWindowStateChanged`), notification listener (`BIND_NOTIFICATION_LISTENER_SERVICE`), FCM. Deep links: `fokuslah://lockdown`; verified `https://<WEB_APP_HOST>/…/companion` is **not** handled by the app.
 
 The optional usage grant is separate special access, not a prerequisite to pairing, app blocking, pickup or status. Do not add a P2 sensor foreground-service type or request background-start privileges from this document. Validate any visible session-limited design under the proposed runtime ADR; no compulsory battery exemption or new external origin.
 
@@ -104,5 +124,7 @@ The optional usage grant is separate special access, not a prerequisite to pairi
 The [testing standard](../standards/testing.md) separates emulator contract tests from physical stock/OEM and privacy release evidence.
 
 - JVM: domain logic (shared JSON vectors loaded from `packages/shared/src/domain/__fixtures__/` via Gradle test resources), repositories with `MockWebServer`, ViewModels with Turbine.
-- AndroidTest: BlockActivity, accessibility event handling (instrumented with `UiAutomator`), Compose UI tests for pairing and allowlist.
+- JVM: hand engine (`monitoring/hand/`) with the prototype's ported cases and a constants check (FR-AND-11) against `packages/shared/src/constants/limits.generated.json`. `pnpm generate` writes that file from `limits.ts`; it is committed, never hand-edited, covered by the CI codegen drift check, and added to the Gradle test resources like the shared domain vectors.
+- AndroidTest: BlockActivity, accessibility event handling (instrumented with `UiAutomator`), Compose UI tests for the Companion Offer prompt, calibration wizard and allowlist.
+- Manual (physical devices): camera companion fps, temperature and battery over a 50-minute run (AC-AND-10).
 - Commands: `./gradlew :app:testDebugUnitTest`, `./gradlew :app:connectedDebugAndroidTest`, `./gradlew :app:lint`.

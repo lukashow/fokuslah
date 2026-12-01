@@ -1,8 +1,8 @@
 # Feature: Notifications
 
-| Phase                                  | Domain keys     | Depends on  | Rules                                                                                                           |
-| -------------------------------------- | --------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| P1 (in-app, Web Push, email), P2 (FCM) | `notifications` | auth, users | [business/notifications.md](../business/notifications.md) (NR-*), [ADR 0016](../adr/0016-push-notifications.md) |
+| Phase                             | Domain keys     | Depends on  | Rules                                                                                                           |
+| --------------------------------- | --------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| P1 (in-app, Web Push, email, FCM) | `notifications` | auth, users | [business/notifications.md](../business/notifications.md) (NR-*), [ADR 0016](../adr/0016-push-notifications.md) |
 
 ## 1. Purpose
 
@@ -10,7 +10,7 @@ Deliver product notifications through in-app center, Web Push (PWA), Android pus
 
 ## 2. Scope
 
-**In:** `NotificationService.notify()` API for other modules, in-app notification center, unread badge, mark read, Web Push subscription management, FCM token registration (P2), email sending (templates in 3 locales), DND deferral, throttling, preferences.
+**In:** `NotificationService.notify()` API for other modules, in-app notification center, unread badge, mark read, Web Push subscription management, FCM token registration (Android, P1), email sending (templates in 3 locales), DND deferral, throttling, preferences.
 **Out:** marketing email, SMS, notification digests.
 
 ## 3. Flows
@@ -21,15 +21,15 @@ Deliver product notifications through in-app center, Web Push (PWA), Android pus
 
 ## 4. Functional Requirements
 
-| ID        | Requirement                                                                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| FR-NTF-01 | `notify()` is the only way to create notifications; modules never write the table or call push/email directly.                                                                                                                       |
-| FR-NTF-02 | Notification types, criticality, default channels and dedupe keys exactly as in business/notifications.md §2; defined once in `packages/shared/src/constants/notification-types.ts` with `titleKey`, `bodyKey`, `deepLink` template. |
-| FR-NTF-03 | Web Push: VAPID keys from env; subscription via service worker `pushManager.subscribe`; server sends with the `web-push` library; TTL 1 h for normal, 24 h for critical; payload `{ title, body, deepLink, tag }` per NR-06.         |
-| FR-NTF-04 | Android (P2): device's `fcmToken` registered via `PATCH /devices/:id`; user-visible pushes via FCM notification messages; enforcement sync uses data-only high-priority messages (`type: ENFORCEMENT_SYNC`, no user content).        |
-| FR-NTF-05 | Email: Nodemailer over SMTP (`SMTP_URL`), sender `MAIL_FROM`; templates in `apps/api/src/modules/notifications/email-templates/{type}.{locale}.ts` returning `{ subject, html, text }`; links use `WEB_APP_URL`. Dev uses Mailpit.   |
-| FR-NTF-06 | In-app list: newest first, paginated; `unreadCount` endpoint cached per user in Redis, invalidated on change.                                                                                                                        |
-| FR-NTF-07 | When DND defers items, at the end of the focus interval they are delivered in creation order, still subject to throttling. Deferred items older than 12 h are dropped from push (still in-app).                                      |
+| ID        | Requirement                                                                                                                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-NTF-01 | `notify()` is the only way to create notifications; modules never write the table or call push/email directly.                                                                                                                                                                                           |
+| FR-NTF-02 | Notification types, criticality, default channels and dedupe keys exactly as in business/notifications.md §2; defined once in `packages/shared/src/constants/notification-types.ts` with `titleKey`, `bodyKey`, `deepLink` template.                                                                     |
+| FR-NTF-03 | Web Push: VAPID keys from env; subscription via service worker `pushManager.subscribe`; server sends with the `web-push` library; TTL 1 h for normal, 24 h for critical; payload `{ title, body, deepLink, tag }` per NR-06.                                                                             |
+| FR-NTF-04 | Android (P1): device's `fcmToken` registered via `PATCH /devices/:id`; user-visible pushes via FCM notification messages; enforcement sync and Companion Offers use data-only high-priority messages (`type: ENFORCEMENT_SYNC`; `type: COMPANION_OFFER` with `{ offerId, expiresAt }`; no user content). |
+| FR-NTF-05 | Email: Nodemailer over SMTP (`SMTP_URL`), sender `MAIL_FROM`; templates in `apps/api/src/modules/notifications/email-templates/{type}.{locale}.ts` returning `{ subject, html, text }`; links use `WEB_APP_URL`. Dev uses Mailpit.                                                                       |
+| FR-NTF-06 | In-app list: newest first, paginated; `unreadCount` endpoint cached per user in Redis, invalidated on change.                                                                                                                                                                                            |
+| FR-NTF-07 | When DND defers items, at the end of the focus interval they are delivered in creation order, still subject to throttling. Deferred items older than 12 h are dropped from push (still in-app).                                                                                                          |
 
 ## 5. Data
 

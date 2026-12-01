@@ -76,19 +76,20 @@ Allow users to create and manage structured productivity sessions.
 
 **Objective:** Estimate whether users are actively engaged in their intended productivity activities.
 
-Use webcam-based monitoring to detect relevant user presence, attention, and physical activity signals.
+Use camera-based monitoring to detect relevant user presence, attention, and physical activity signals.
 
 **Supported Monitoring Inputs:**
 
-- Desktop or laptop webcam.
-- Connected mobile phone camera through a web browser or PWA, particularly for hand activity monitoring.
+- Desktop or laptop webcam, for face, head and eye attention.
+- An Android phone running the Fokuslah! Android app (§7), for hand activity and a phone held in the hand. When the user chooses the phone camera on the web, the signed-in app offers "Use this phone as hand detection"; hand detection runs entirely on the phone.
+- A phone camera through a web browser or PWA is a backup plan only and is not built in Phase 1.
 
 **Detection Capabilities:**
 
-- Face presence: Determine whether the user's face is visible.
-- Head position: Determine whether the user's head is within the calibrated working range.
-- Eye attention: Estimate whether the user's gaze is within the calibrated attention range.
-- Hand activity: Detect relevant hand movement associated with typing, writing, or other working activities.
+- Face presence: Determine whether the user's face is visible (webcam).
+- Head position: Determine whether the user's head is within the calibrated working range (webcam).
+- Eye attention: Estimate whether the user's gaze is within the calibrated attention range (webcam).
+- Hand activity: Detect relevant hand movement associated with typing, writing, or other working activities (Android phone camera).
 
 **Attention Violation Handling:**
 
@@ -108,8 +109,8 @@ Calibration should include:
 
 - Eye calibration using four reference points to establish the valid gaze range.
 - Head calibration to establish acceptable head movement boundaries.
-- Hand pose calibration for common working activities (typing and writing).
-- Support multiple saved calibration profiles for different devices or working environments.
+- Hand calibration on the Android phone in two short steps: hands still, then normal work (typing or writing).
+- Support multiple saved calibration profiles for different devices or working environments: webcam profiles for face, head and eyes, and phone-camera hand profiles that can be named and reused across sessions.
 - Allow users to select or recalibrate profiles before starting a session.
 
 ### 5. Screen Content Monitoring
@@ -163,21 +164,36 @@ A ready extension is required only for sessions selecting SCREEN. If that instal
 - Highlight recurring distraction patterns.
 - Compare actual productivity against user-defined goals.
 
----
+### 7. Android Companion App
 
-## Phase 2 — Android Productivity Enforcement
+Develop an Android companion application that is a camera for hand detection and enforces productivity restrictions on the phone. The user signs in on the phone; the app then registers itself as one of the user's devices. Sessions are still hosted by the web app.
 
-**Objective:** Extend enforcement to the Android companion.
+**Hand Detection Companion:**
 
-### 2. Android Companion App
-
-The companion helps the user follow a focus session hosted on their desktop. It does not start a session when they turn the phone over.
+- When the user chooses the phone camera while preparing a session on the web, the signed-in app shows "Use this phone as hand detection"; the first phone that accepts becomes the session's camera.
+- The phone computes hand activity and detects a held phone on the device; camera frames never leave the phone.
+- Hand calibration runs on the phone and can be saved as a named phone profile on the web.
 
 - **App access:** Create profiles from presets or from scratch on Android or Web. Link them to Study, Work or Personal Project, or use the default. Focus and daily-goal app access remain separate; system-critical apps are always accessible.
 - **Notifications:** During focus lock, hold eligible notifications for automatic Android redelivery rather than cancel them. Users choose “Allow notifications & sound” independently of whether an app may open. System-critical apps, calls and alarms pass through. No post-session count or summary. Ship only with a tested, disclosed maximum redelivery lag.
 - **Optional local insights:** With separate Usage Access, use recent app usage to suggest apps during setup and show simple totals on the phone. Without access, the user chooses apps manually; no usage history is sent to Fokuslah!. This is not native platform analytics.
 - **Optional pickup detection:** A confirmed pickup on the bound phone during desktop focus can count as a real distraction without a camera. A break, pause or allowed app does not start a pickup violation. Local usage processing and pickup detection each need a documented review against unchanged PRV-05; defer any slice that does not pass.
 - **Optional surfaces:** Users may add a home-screen widget for goal progress, timer and lock status, and a Quick Settings tile to refresh status. Omitting or removing both changes nothing about pairing, enforcement or the session.
+
+Application blocking and notification management ship in Phase 1 behind their own release flag, separate from browser blocking.
+
+---
+
+## Phase 2 — Android P2 Extras
+
+The camera companion, app blocking and notification management ship in Phase 1 (§7). Phase 2 adds the optional, privacy-gated Android extras on top of that companion:
+
+- **App profiles:** shared Android/Web profiles with category mappings and a default fallback, so session categories can select a policy.
+- **Local usage insights:** with separate Usage Access, suggest apps during setup and show simple totals on the phone; nothing is sent to Fokuslah!.
+- **Pickup detection:** a confirmed pickup on the bound phone can count as a real distraction without a camera, after its own PRV-05 review.
+- **Optional surfaces:** a home-screen widget for goal, timer and lock state, plus a Quick Settings tile that refreshes status.
+
+These ship in M14 after Phase 1 (CR-0014).
 
 ---
 

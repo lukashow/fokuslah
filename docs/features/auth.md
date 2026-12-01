@@ -81,7 +81,7 @@ All forms use `react-hook-form` + `zodResolver` with the shared schemas. Errors 
 ## 9. Platform Notes
 
 - **Extension:** popup login form (email/password) using the same endpoints with `X-Client-Type: EXTENSION`; tokens stored per [architecture/extension.md](../architecture/extension.md). No registration in the extension (links to web).
-- **Android (P2):** login screen only; registration opens the web app. **P5:** full register/verify/reset flows natively (verification link opens web; app polls `GET /users/me`).
+- **Android companion (P1):** login screen only; registration opens the web app. **P5:** full register/verify/reset flows natively (verification link opens web; app polls `GET /users/me`).
 - **Camera companion:** never uses login; see device-pairing.
 
 ## 10. Acceptance Criteria
