@@ -9,6 +9,7 @@ import { AuthModule } from '@/modules/auth/auth.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
+import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { TasksModule } from '@/modules/tasks/tasks.module';
     NotificationsModule,
     UsersModule,
     TasksModule,
+    FocusSessionsModule,
   ],
 })
 export class AppModule {}

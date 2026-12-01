@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { DatabaseModule } from '../../infrastructure/database/database.module';
+import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
+import { REALTIME_SESSION_HANDLER } from '../../infrastructure/realtime/realtime-session.handler';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { UsersModule } from '../users/users.module';
+import { Clock } from '../../common/clock/clock';
+import { FocusSessionsController } from './focus-sessions.controller';
+import { FocusSessionsRepository } from './focus-sessions.repository';
+import { FocusSessionsService } from './focus-sessions.service';
+import { SessionWatchdogService } from './session-watchdog.service';
+
+@Module({
+  imports: [DatabaseModule, RealtimeModule, NotificationsModule, UsersModule],
+  controllers: [FocusSessionsController],
+  providers: [
+    FocusSessionsRepository,
+    FocusSessionsService,
+    SessionWatchdogService,
+    Clock,
+    { provide: REALTIME_SESSION_HANDLER, useExisting: FocusSessionsService },
+  ],
+})
+export class FocusSessionsModule {}
