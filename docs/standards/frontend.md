@@ -34,7 +34,7 @@ Rules: `packages/ui` MUST NOT import from apps, `@fokuslah/sdk`, or `@fokuslah/s
 
 - Server state: TanStack Query only. Global client state: Zustand stores listed in architecture/frontend.md §6. Local UI state: `useState`/`useReducer`.
 - Adding a new global store requires it to be listed in architecture/frontend.md.
-- Never store tokens in `localStorage`/`sessionStorage` (exception: companion token in `sessionStorage`, see auth.md).
+- Never store tokens in `localStorage`/`sessionStorage` (no exceptions in P1; the browser companion backup plan would keep its token in `sessionStorage`, see architecture/auth.md).
 
 ## 5. Forms
 
@@ -52,7 +52,7 @@ Every data-driven view MUST implement: loading (skeleton), empty (with call to a
 - Colors only via theme tokens (`bg-primary`, `text-muted-foreground`, `bg-focus`), never raw hex in components.
 - Icons: only `<Icon name="…" />` from `@fokuslah/ui`. To add an icon, add one entry `name: 'icon-[tabler--<tabler-name>]'` to `packages/ui/src/icons/registry.ts` (find names at icon-sets.iconify.design/tabler, browsing is fine; the app never fetches from it). Icon-only buttons need `aria-label`. If the Android app uses the icon, run `pnpm generate:icons`.
 - Never import `@iconify/react`, `iconify-icon`, `lucide-react`, `@tabler/icons-react`, `react-icons`, or `next/font/google`, and never reference CDN URLs (ESLint enforced). After adding a shadcn component, replace its Lucide icons with `<Icon />`.
-- Responsive: mobile-first; the companion page and dashboard MUST work at 360 px width.
+- Responsive: mobile-first; the dashboard MUST work at 360 px width.
 
 ## 8. Accessibility (WCAG 2.1 AA)
 
