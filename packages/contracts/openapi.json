@@ -1034,6 +1034,7 @@
         "type": "object"
       },
       "UpdateMeDto": {
+        "additionalProperties": false,
         "properties": {
           "displayName": {
             "maxLength": 50,
@@ -1054,8 +1055,10 @@
         "type": "object"
       },
       "UpdatePreferencesDto": {
+        "additionalProperties": false,
         "properties": {
           "ambience": {
+            "additionalProperties": false,
             "properties": {
               "backgroundAssetId": {
                 "format": "uuid",
@@ -1086,6 +1089,7 @@
             "type": "boolean"
           },
           "focusDefaults": {
+            "additionalProperties": false,
             "properties": {
               "autoStartBreaks": {
                 "type": "boolean"
@@ -1131,6 +1135,7 @@
             "type": "object"
           },
           "hydration": {
+            "additionalProperties": false,
             "properties": {
               "activeFrom": {
                 "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
@@ -1154,9 +1159,6 @@
             },
             "type": "object"
           },
-          "leaderboardOptIn": {
-            "type": "boolean"
-          },
           "locale": {
             "enum": [
               "en",
@@ -1166,6 +1168,7 @@
             "type": "string"
           },
           "monitoringDefaults": {
+            "additionalProperties": false,
             "properties": {
               "alertTypes": {
                 "items": {
@@ -1220,6 +1223,7 @@
             "type": "object"
           },
           "notificationSettings": {
+            "additionalProperties": false,
             "properties": {
               "soundId": {
                 "minLength": 1,
@@ -1243,6 +1247,7 @@
             "type": "object"
           },
           "planning": {
+            "additionalProperties": false,
             "properties": {
               "maxDailyPlannedMinutes": {
                 "maximum": 720,
@@ -1262,15 +1267,6 @@
             },
             "type": "object"
           },
-          "publicDisplayName": {
-            "maxLength": 24,
-            "minLength": 3,
-            "nullable": true,
-            "type": "string"
-          },
-          "shareFocusStatusInRooms": {
-            "type": "boolean"
-          },
           "theme": {
             "enum": [
               "LIGHT",
@@ -1286,11 +1282,6 @@
           "weekStartsOn": {
             "enum": [
               "MONDAY",
-              "TUESDAY",
-              "WEDNESDAY",
-              "THURSDAY",
-              "FRIDAY",
-              "SATURDAY",
               "SUNDAY"
             ],
             "type": "string"
@@ -1598,11 +1589,6 @@
           "weekStartsOn": {
             "enum": [
               "MONDAY",
-              "TUESDAY",
-              "WEDNESDAY",
-              "THURSDAY",
-              "FRIDAY",
-              "SATURDAY",
               "SUNDAY"
             ],
             "type": "string"

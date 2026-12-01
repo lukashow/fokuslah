@@ -654,7 +654,6 @@ export interface components {
                 intervalMinutes?: number;
                 onlyDuringSessions?: boolean;
             };
-            leaderboardOptIn?: boolean;
             /** @enum {string} */
             locale?: "en" | "ms" | "zh-CN";
             monitoringDefaults?: {
@@ -681,13 +680,11 @@ export interface components {
                 minGapMinutes?: number;
                 preferredBlockMinutes?: number;
             };
-            publicDisplayName?: string | null;
-            shareFocusStatusInRooms?: boolean;
             /** @enum {string} */
             theme?: "LIGHT" | "DARK" | "SYSTEM";
             timezone?: string;
             /** @enum {string} */
-            weekStartsOn?: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            weekStartsOn?: "MONDAY" | "SUNDAY";
         };
         UserPreferencesDto_Output: {
             ambience: {
@@ -756,7 +753,7 @@ export interface components {
             theme: "LIGHT" | "DARK" | "SYSTEM";
             timezone: string;
             /** @enum {string} */
-            weekStartsOn: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            weekStartsOn: "MONDAY" | "SUNDAY";
         };
         VerifyEmailDto: {
             token: string;
