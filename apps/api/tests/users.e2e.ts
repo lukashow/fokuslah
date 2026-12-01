@@ -1,10 +1,280 @@
-import { describe, expect, it } from 'vitest';
-import { useApiFixture } from './fixtures/app';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
+import { Test as NestTest } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { createDb, dailyStats, enforcementSettings, goalAchievements } from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
+import { AppModule } from '../src/app.module';
+import { Clock, FakeClock } from '../src/common/clock/clock';
+import { configureHttp } from '../src/http';
+import { MailpitClient } from './fixtures/mailpit';
 
-describe('M0-05 retires the mock user scaffold', () => {
-  const fixture = useApiFixture();
-  it('does not expose a placeholder profile before the accounts WP', async () => {
-    const response = await fixture().http.get('/api/v1/users/me').expect(404);
-    expect(response.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
+/** M1-03: profile, preferences, goals, onboarding and goals→notification flow. */
+describe('M1-03 users', () => {
+  let app: NestExpressApplication;
+  let clock: FakeClock;
+  let http: ReturnType<typeof request>;
+  let mailpit: MailpitClient;
+  let clientIp = '203.0.113.1';
+  const web = { 'x-client-type': 'WEB' };
+
+  const uniqueEmail = () => `m1-03-${randomUUID()}@example.test`;
+
+  const register = (email = uniqueEmail()) => {
+    clientIp = `203.0.113.${(registerIpCounter = (registerIpCounter % 200) + 1)}`;
+    return http.post('/api/v1/auth/register').set(web).send({
+      email,
+      displayName: 'M1-03 User',
+      password: 'focus1234',
+      acceptTerms: true,
+      termsVersion: '2026-11-01',
+      timezone: 'Asia/Kuala_Lumpur',
+    });
+  };
+  let registerIpCounter = 0;
+
+  const tokenFromMail = async (email: string): Promise<string> => {
+    await expect
+      .poll(async () => (await mailpit.messageIds(email)).length, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const ids = await mailpit.messageIds(email);
+    const raw = await mailpit.readRaw(ids[0]!);
+    const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+    const match = decoded.match(/verify-email\?token=([A-Za-z0-9_-]+)/);
+    if (!match?.[1]) throw new Error(`No verification token for ${email}`);
+    return match[1];
+  };
+
+  const activeUser = async (): Promise<{ id: string; email: string; accessToken: string }> => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const token = await tokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token })
+      .expect(200);
+    return {
+      id: verified.body.user.id as string,
+      email,
+      accessToken: verified.body.accessToken as string,
+    };
+  };
+
+  const auth = (accessToken: string) => ({ Authorization: `Bearer ${accessToken}` });
+
+  beforeAll(async () => {
+    clock = new FakeClock(new Date('2026-12-01T08:00:00.000Z'));
+    const module = await NestTest.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Clock)
+      .useValue(clock)
+      .compile();
+    app = module.createNestApplication<NestExpressApplication>({ logger: false });
+    configureHttp(app);
+    app.use((req: Request, _res: Response, next: NextFunction) => {
+      Object.defineProperty(req, 'ip', { get: () => clientIp });
+      next();
+    });
+    await app.init();
+    http = request(app.getHttpServer());
+    mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('AC-USR-01: patching the theme changes only the theme', async () => {
+    const user = await activeUser();
+    const before = await http
+      .get('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+
+    const patched = await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ theme: 'DARK' })
+      .expect(200);
+
+    expect(patched.body.theme).toBe('DARK');
+    expect(patched.body.timezone).toBe(before.body.timezone);
+    expect(patched.body.locale).toBe(before.body.locale);
+    expect(patched.body.notificationSettings).toEqual(before.body.notificationSettings);
+  });
+
+  it('AC-USR-02: an invalid IANA timezone is a validation error', async () => {
+    const user = await activeUser();
+    const response = await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ timezone: 'Mars/Base' })
+      .expect(400);
+    expect(response.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  it('AC-USR-05: onboarding resumes at the first incomplete step', async () => {
+    const user = await activeUser();
+    const me = () => http.get('/api/v1/users/me').set(web).set(auth(user.accessToken)).expect(200);
+
+    await expect(me()).resolves.toMatchObject({
+      body: { userCategory: null, onboarding: { completed: false, nextStep: 'CATEGORY' } },
+    });
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'CATEGORY', data: { category: 'STUDENT' } })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { userCategory: 'STUDENT', onboarding: { nextStep: 'GOALS' } },
+    });
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'GOALS', data: { goals: { daily: 120, weekly: 600, monthly: 2400 } } })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { completed: false, nextStep: 'FIRST_SESSION' } },
+    });
+
+    // Re-login: the derivation survives because it is computed from stored state.
+    const login = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: user.email, password: 'focus1234' })
+      .expect(200);
+    const resumed = await http
+      .get('/api/v1/users/me')
+      .set(web)
+      .set(auth(login.body.accessToken as string))
+      .expect(200);
+    expect(resumed.body.onboarding).toEqual({ completed: false, nextStep: 'FIRST_SESSION' });
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'FIRST_SESSION' })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { completed: true, nextStep: null } },
+    });
+  });
+
+  it('AC-USR-03: a target below today progress creates one achievement and one notification', async () => {
+    const user = await activeUser();
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      // BR-GOAL-01 progress lives in daily_stats; 90 productive minutes today.
+      await connection.db.insert(dailyStats).values({
+        userId: user.id,
+        localDate: '2026-12-01',
+        focusSeconds: 5400,
+        productiveSeconds: 5400,
+        violationSeconds: 0,
+      });
+    } finally {
+      await connection.close();
+    }
+
+    const setGoals = () =>
+      http
+        .put('/api/v1/users/me/goals')
+        .set(web)
+        .set(auth(user.accessToken))
+        .send({ daily: 60, weekly: null, monthly: null })
+        .expect(200);
+
+    await setGoals();
+    // Repeating the same target must not create a second achievement or notification.
+    await setGoals();
+
+    const notifications = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    const achieved = (notifications.body.items as { type: string }[]).filter(
+      (item) => item.type === 'GOAL_ACHIEVED',
+    );
+    expect(achieved).toHaveLength(1);
+
+    const check = createDb(process.env.DATABASE_URL as string);
+    try {
+      const achievements = await check.db
+        .select()
+        .from(goalAchievements)
+        .where(eq(goalAchievements.userId, user.id));
+      expect(achievements).toEqual([
+        expect.objectContaining({ period: 'DAILY', periodStart: '2026-12-01', targetMinutes: 60 }),
+      ]);
+    } finally {
+      await check.close();
+    }
+  });
+
+  it('AC-USR-04: deleting the daily goal disables daily accountability', async () => {
+    const user = await activeUser();
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      await connection.db
+        .insert(enforcementSettings)
+        .values({ userId: user.id, dailyAccountabilityEnabled: true });
+    } finally {
+      await connection.close();
+    }
+
+    await http
+      .put('/api/v1/users/me/goals')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ daily: null, weekly: 600, monthly: null })
+      .expect(200);
+
+    const check = createDb(process.env.DATABASE_URL as string);
+    try {
+      const [settings] = await check.db
+        .select()
+        .from(enforcementSettings)
+        .where(eq(enforcementSettings.userId, user.id));
+      expect(settings?.dailyAccountabilityEnabled).toBe(false);
+    } finally {
+      await check.close();
+    }
+  });
+
+  it('lets an unverified account read its profile and change presentation only', async () => {
+    const email = uniqueEmail();
+    const registered = await register(email).expect(201);
+    const token = registered.body.accessToken as string;
+
+    await http.get('/api/v1/users/me').set(web).set(auth(token)).expect(200);
+
+    await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(token))
+      .send({ theme: 'LIGHT' })
+      .expect(200);
+
+    const denied = await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(token))
+      .send({ leaderboardOptIn: true })
+      .expect(403);
+    expect(denied.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
+
+    // Goals and onboarding still require ACTIVE.
+    await http.get('/api/v1/users/me/goals').set(web).set(auth(token)).expect(403);
   });
 });
