@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
+
 ### Fixed
 
 - **shared/api:** Focus metrics plan the remaining Pomodoro cycles and every focus extension (BR-PRD-07); auto-paused time still counts as focus while the countdown freezes (§3.1/V3); a removed current task stops attribution.
