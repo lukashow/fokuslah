@@ -100,4 +100,32 @@ describe('focus session event timeline', () => {
       { taskId: '00000000-0000-4000-8000-00000000000b', focusSeconds: 600, productiveSeconds: 500 },
     ]);
   });
+
+  it('serializes live metrics as whole seconds between event timestamps', () => {
+    // Regression: requests milliseconds after `start` produced fractional metric
+    // seconds and the response schema rejected the state with a 500.
+    const events = [
+      event('STARTED', 0, { taskIds: [], currentTaskId: null }),
+      event('PHASE_STARTED', 0, { phase: 'FOCUS', cycle: 1 }),
+    ];
+    const metrics = buildMetrics(
+      { ...row, endedAt: null } as FocusSessionRow,
+      events,
+      [],
+      new Date(start.getTime() + 34),
+    );
+
+    expect(metrics.totalSeconds).toBe(0);
+    expect(metrics.focusSeconds).toBe(0);
+    for (const value of [
+      metrics.totalSeconds,
+      metrics.focusSeconds,
+      metrics.productiveSeconds,
+      metrics.breakSeconds,
+      metrics.pausedSeconds,
+      metrics.violationSeconds,
+    ]) {
+      expect(Number.isInteger(value)).toBe(true);
+    }
+  });
 });
