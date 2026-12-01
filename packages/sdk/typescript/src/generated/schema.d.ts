@@ -328,8 +328,7 @@ export interface components {
             /** @enum {string} */
             locale?: "en" | "ms" | "zh-CN";
             password: unknown & unknown;
-            /** @enum {string} */
-            termsVersion: "2026-11-01";
+            termsVersion: string;
             timezone?: string;
         };
         ResetPasswordDto: {
