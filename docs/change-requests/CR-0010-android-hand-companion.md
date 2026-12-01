@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                                                                                                                                                                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                        | APPROVED                                                                                                                                                                                                                                                                                              |
+| Status                        | APPLIED                                                                                                                                                                                                                                                                                               |
 | Requested by                  | Requester (chat)                                                                                                                                                                                                                                                                                      |
 | Date                          | 2026-12-01                                                                                                                                                                                                                                                                                            |
 | Phase                         | P1 (M3, M8); P2 becomes empty                                                                                                                                                                                                                                                                         |
@@ -102,8 +102,41 @@ Approved by the requester on 2026-12-01 as proposed ("Approve and apply"); appro
 
 ## 5. Application Log
 
-| Commit | Summary |
-| ------ | ------- |
-| —      | —       |
+Applied on 2026-12-01 on branch `docs/cr-0010-android-hand-companion`.
 
-`pnpm docs:check`: passed (0 errors, 0 warnings) when proposed
+| Commit    | Summary                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `2666fa7` | docs(docs): propose cr-0010 android hand-detection companion                                       |
+| `7d0502a` | docs(docs): approve cr-0010                                                                        |
+| `9e81b01` | docs(docs): move phone hand detection and android enforcement to phase one in scope                |
+| `75cfbf8` | docs(docs): use the android app for hand detection in user journeys                                |
+| `6cba10d` | docs(docs): define the android camera companion and companion offer in the glossary                |
+| `8f8f9a3` | docs(docs): add companion offers and android hand profiles to the domain model                     |
+| `f4c2d24` | docs(docs): move hand rules to the android companion and add the companion offer rule              |
+| `9c31111` | docs(docs): let android devices accept companion offers in permissions                             |
+| `c747098` | docs(docs): deliver companion offers by fcm data message in notifications                          |
+| `d927248` | docs(docs): replace camera pairing codes with companion offers in device pairing                   |
+| `20c1400` | docs(docs): specify the android hand-detection companion in the android app spec                   |
+| `477cad4` | docs(docs): limit web monitoring to face and gaze and move hand detection to the android companion |
+| `d2721ed` | docs(docs): use the android companion for the phone branch of session preparation                  |
+| `2ef2953` | docs(docs): move android enforcement into phase one in the feature map                             |
+| `eb20d38` | docs(docs): drop stale phase two android labels after cr-0010                                      |
+| `335ce16` | docs(docs): add adr 0022 native android hand detection                                             |
+| `2f2cbda` | docs(docs): add the camera companion runtime to the android architecture                           |
+| `b27dac6` | docs(docs): split monitoring between the web face worker and the android hand engine               |
+| `90f89dd` | docs(docs): add companion offer events to the realtime catalog                                     |
+| `f228b13` | docs(docs): make the android camera companion a phase one component in the architecture            |
+| `fe8a964` | docs(docs): add android companion tests and drop companion page standards                          |
+| `2ed157c` | docs(docs): move m8 into phase one beside m3 and reshape the companion work packages               |
+| `39dae46` | docs(docs): record cr-0010 in project state                                                        |
+| `f1d9665` | docs(docs): log the android hand companion in the changelog                                        |
+| `cfdddef` | docs(guidelines): reflect the phase one android companion in agent and developer guides            |
+
+**Deviations from §4.1, recorded during apply:**
+
+- Row 9 (`notifications.md`): the offer is not a catalog notification type. It travels as an FCM data message (channel note) and the app raises the prompt itself, listed with the local-only signals.
+- Row 8: BR-PAIR-05 now names `403 PAIRING_ACCOUNT_MISMATCH` (it moved from the former BR-PAIR-04 text); BR-DATA-02 also deletes closed `companion_offers` after one day.
+- Additional propagation edits for stale "Android P2" or companion-page wording: `product/success-metrics.md`, `business/user-lifecycle.md`, `features/{admin,auth,notifications,users}.md`, `architecture/auth.md`, `standards/{frontend,security}.md`, `AGENTS.md`, `DEVELOPER_GUIDELINES.md`. No behavior beyond this CR.
+- `PROJECT_STATE.md` known issue 22 added for the code impact (fix in M3-04).
+
+`pnpm docs:check`: passed (0 errors, 0 warnings) after every apply commit.

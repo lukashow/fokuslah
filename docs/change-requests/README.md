@@ -34,4 +34,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0007](./CR-0007-notification-dedupe-window.md)          | Bound NR-02 dedupe for notifications without an in-app record                       | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0008](./CR-0008-dedicated-test-redis.md)                | Disposable Dockerized Redis for automated suites                                    | APPLIED  | P1                         | 2026-12-01 |
 | [CR-0009](./CR-0009-hand-activity-monitoring.md)            | Hand activity monitoring from the prototype, with reusable phone-camera calibration | APPLIED  | P1 (M3)                    | 2026-12-01 |
-| [CR-0010](./CR-0010-android-hand-companion.md)              | Android app as the hand-detection companion, with M8 delivered in Phase 1           | APPROVED | P1 (M3, M8); P2 emptied    | 2026-12-01 |
+| [CR-0010](./CR-0010-android-hand-companion.md)              | Android app as the hand-detection companion, with M8 delivered in Phase 1           | APPLIED  | P1 (M3, M8); P2 emptied    | 2026-12-01 |
