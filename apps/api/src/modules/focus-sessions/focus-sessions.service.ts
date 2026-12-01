@@ -453,6 +453,8 @@ export class FocusSessionsService {
     if (result.ended) {
       const row = await this.repository.findById(userId, id);
       if (row) this.emitUpdated(userId, await this.stateOf(row));
+      // A late flush can change productive time after the session end.
+      await this.users.evaluateGoalAchievements(userId);
     }
     return { accepted: result.accepted, metrics: result.metrics };
   }
