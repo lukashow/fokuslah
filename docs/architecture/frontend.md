@@ -35,7 +35,7 @@ apps/web/
 ├── lib/                               # api-client.ts (SDK instance), realtime.ts, query-client.ts, env.ts, utils.ts (cn)
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
 ├── styles/globals.css                 # imports @fokuslah/ui theme + tailwind
-├── public/{models,media,icons}/       # MediaPipe models, built-in media, PWA icons
+├── public/{models,media,icons}/       # MediaPipe models + wasm + vision_bundle.js (copied at build), built-in media, PWA icons
 └── tests/{e2e,manual}/                # Playwright specs, manual QA checklists
 ```
 
@@ -113,6 +113,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 
 - `app/manifest.ts` (name, icons 192/512/maskable, `display: standalone`, theme colors).
 - Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, and `/models/*` (MediaPipe) with cache-first. **Never caches `/api/*` responses.**
+- Monitoring worker: `features/attention-monitoring/worker/*.ts` bundled by esbuild into one classic IIFE script under `public/` (`pnpm --filter @fokuslah/web build:workers`, run before `next build` and `next dev`); the same step copies `@mediapipe/tasks-vision/wasm/*` and `vision_bundle.js` into `public/models/` (architecture/monitoring.md §1; verified in M3-01).
 - Update flow: new SW waits; the app shows "Update available — reload" toast; never `skipWaiting` during an active session.
 
 ## 12. Security Headers
