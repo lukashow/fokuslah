@@ -1,3 +1,9 @@
+import {
+  ADVANCE_TOLERANCE_SECONDS,
+  SESSION_ABORT_RATIO,
+  SESSION_EXTEND_OPTIONS_MINUTES,
+  SESSION_MAX_EXTENSION_MINUTES,
+} from '../constants/limits';
 import type {
   FocusSessionEventType,
   PauseReason,
@@ -62,7 +68,7 @@ export const SESSION_PHASE_LIMITS = {
   LONG_BREAK: 60,
 } as const;
 
-export const SESSION_MAX_EXTENSION_SECONDS = 60 * 60;
+export const SESSION_MAX_EXTENSION_SECONDS = SESSION_MAX_EXTENSION_MINUTES * 60;
 
 export class SessionTransitionError extends Error {
   constructor(
@@ -91,13 +97,14 @@ function phaseSeconds(config: TimerConfig, phase: SessionPhase): number {
 
 /** §3.1: remaining seconds of the current phase, identical on every client. */
 export function getPhaseRemainingSeconds(state: SessionState, now: number): number {
-  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
+  // Auto-paused time is focus time (BR-PRD-02), so only manual pauses freeze it.
+  const running = state.runState !== 'PAUSED' ? (now - state.runStateChangedAt) / 1000 : 0;
   const elapsed = state.phaseElapsedSeconds + running;
   return Math.max(0, state.phasePlannedSeconds - elapsed);
 }
 
 function elapsedSeconds(state: SessionState, now: number): number {
-  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
+  const running = state.runState !== 'PAUSED' ? (now - state.runStateChangedAt) / 1000 : 0;
   return state.phaseElapsedSeconds + running;
 }
 
@@ -203,20 +210,32 @@ export function transitionSession(
       }
       // Auto-pause keeps counting focus time (BR-PRD-02): no elapsed freeze.
       return {
-        state: { ...state, runState: 'AUTO_PAUSED', runStateChangedAt: now },
+        state: {
+          ...state,
+          runState: 'AUTO_PAUSED',
+          // Carry the elapsed time forward; auto-paused time still counts.
+          phaseElapsedSeconds: elapsedSeconds(state, now),
+          runStateChangedAt: now,
+        },
         events: ['AUTO_PAUSED'],
       };
     }
     case 'auto-resume': {
       if (!active || state.runState !== 'AUTO_PAUSED') fail('SESSION_INVALID_TRANSITION');
       return {
-        state: { ...state, runState: 'RUNNING', runStateChangedAt: now },
+        state: {
+          ...state,
+          runState: 'RUNNING',
+          phaseElapsedSeconds: elapsedSeconds(state, now),
+          runStateChangedAt: now,
+        },
         events: ['AUTO_RESUMED'],
       };
     }
     case 'extend': {
       if (!active || state.currentPhase !== 'FOCUS') fail('SESSION_INVALID_TRANSITION');
-      if (![5, 10, 15].includes(command.minutes)) fail('SESSION_INVALID_TRANSITION');
+      if (!SESSION_EXTEND_OPTIONS_MINUTES.includes(command.minutes))
+        fail('SESSION_INVALID_TRANSITION');
       const seconds = command.minutes * 60;
       if (state.phaseExtensionSeconds + seconds > SESSION_MAX_EXTENSION_SECONDS) {
         fail('SESSION_EXTENSION_LIMIT');
@@ -243,7 +262,8 @@ export function transitionSession(
     }
     case 'advance': {
       if (!active) fail('SESSION_INVALID_TRANSITION');
-      if (getPhaseRemainingSeconds(state, now) > 3) fail('SESSION_PHASE_NOT_DUE');
+      if (getPhaseRemainingSeconds(state, now) > ADVANCE_TOLERANCE_SECONDS)
+        fail('SESSION_PHASE_NOT_DUE');
       if (state.currentPhase === 'FOCUS') {
         if (state.currentCycle >= state.timerConfig.plannedCycles) {
           return {
@@ -283,7 +303,7 @@ export function transitionSession(
     }
     case 'end': {
       if (!active) fail('SESSION_INVALID_TRANSITION');
-      const completed = completionRatio(state, now) >= 0.5;
+      const completed = completionRatio(state, now) >= SESSION_ABORT_RATIO;
       return {
         state: {
           ...state,

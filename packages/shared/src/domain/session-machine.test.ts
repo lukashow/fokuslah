@@ -167,6 +167,16 @@ describe('transitionSession', () => {
     expect(ratio).toBeCloseTo(1500 / 3300);
   });
 
+  it('keeps counting auto-paused time in the remaining seconds (BR-PRD-02)', () => {
+    const running = transitionSession(initial(), { type: 'start' }, 0).state;
+    const autoPaused = transitionSession(
+      running,
+      { type: 'auto-pause', violationId: 'v' },
+      610_000,
+    ).state;
+    expect(getPhaseRemainingSeconds(autoPaused, 700_000)).toBe(1500 - 700);
+  });
+
   it('does not count paused time in the remaining seconds', () => {
     const running = transitionSession(initial(), { type: 'start' }, 0).state;
     expect(getPhaseRemainingSeconds(running, 60_000)).toBe(1440);

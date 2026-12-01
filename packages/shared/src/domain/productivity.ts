@@ -193,7 +193,8 @@ export function computeSessionIntervals(
       case 'TASKS_CHANGED':
       case 'CURRENT_TASK_CHANGED':
         closeFocus(at);
-        currentTask = event.taskId ?? currentTask;
+        // An explicit null means the removed task stops accruing time (BR-PRD-11).
+        currentTask = event.taskId === undefined ? currentTask : event.taskId;
         if (phase === 'FOCUS' && runState !== 'PAUSED') focusOpenAt = at;
         break;
       case 'ENDED':

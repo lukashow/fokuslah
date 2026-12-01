@@ -35,6 +35,20 @@ describe('computeSessionMetrics test vectors (BR-PRD §2.1)', () => {
     expect(focus).toBe(metrics.focusSeconds);
   });
 
+  it('stops attributing time after the current task is cleared (BR-PRD-11)', () => {
+    const metrics = computeSessionMetrics(
+      [
+        { type: 'STARTED', at: 0, taskId: 'a' },
+        { type: 'CURRENT_TASK_CHANGED', at: 600, taskId: null },
+        { type: 'ENDED', at: 900 },
+      ],
+      [],
+      900,
+    );
+    expect(metrics.perTask).toEqual([{ taskId: 'a', focusSeconds: 600, productiveSeconds: 600 }]);
+    expect(metrics.focusSeconds).toBe(900);
+  });
+
   it('unions overlapping violations and ignores intercepts', () => {
     const metrics = computeSessionMetrics(
       [
