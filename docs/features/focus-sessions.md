@@ -11,12 +11,12 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 ## 2. Scope
 
 **In:** session setup, presets and custom timers, task selection (0–5 tasks, one current), starting from a calendar task block, start/pause/resume/extend/skip-break/advance/end, switching tasks during a session, session task panel, session host and heartbeats, multi-device observation, distraction-event ingestion, metrics including per-task attribution, session history and detail, session summary page.
-**Out (other specs):** detection logic (attention-monitoring), screen classification (screen-monitoring), analytics aggregation (analytics), calendar blocks (calendar), enforcement (web P1 / Android P2), rooms (P4, `roomId`).
+**Out (other specs):** detection logic (attention-monitoring), screen classification (screen-monitoring), analytics aggregation (analytics), calendar blocks (calendar), enforcement (web and Android), rooms (P4, `roomId`).
 
 ## 3. User Flows
 
 1. **Setup** (`/focus`, optionally `?taskBlockId=` or `?taskId=`): **What are you working on?** — task picker (search to-do list, large-task items grouped, "+ new task"); one task recommended; adding a second shows the hint "One task gives the most accurate proctoring"; pick the current task. Then name, category, intended activity (all pre-filled per BR-SES-19, editable), timer preset/custom, monitoring components (pre-filled from preferences), calibration profile selection → "Continue". A session without tasks is allowed ("Just focus").
-2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → check bound extension readiness before the screen-share picker (FR-SCR-10); if phone camera → choose a saved phone calibration profile, recalibrate one, or calibrate on the phone, then companion QR (BR-MON-22); then confirmation screen listing configuration → "I'm ready" → 10 s countdown → `POST /focus-sessions`.
+2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → check bound extension readiness before the screen-share picker (FR-SCR-10); if `HAND` → the phone camera (`handSource = PHONE_CAMERA`; the webcam is never a hand source, BR-MON-15): choose a saved phone calibration profile, recalibrate one, or calibrate on the phone, then a Companion Offer accepted on the user's Android phone (BR-PAIR-06, BR-MON-22); then confirmation screen listing configuration → "I'm ready" → 10 s countdown → `POST /focus-sessions`.
 3. **Active** (`/focus/session/[id]`): large timer, phase label, cycle `n / planned`, controls (pause/resume, +5/+10/+15, skip break, stop), monitoring status chips, live productivity, ambience controls, and the **session task panel** (collapsible side panel; bottom sheet on mobile):
    - **Working on:** selected tasks, current one highlighted; click another to make it current (`set-current-task`); "Add/remove tasks" (`set-tasks`, max 5); per-task live focus time; checkbox to mark done (BR-SES-21 prompt for the next task).
    - **Up next** (P3): next items of the same large task with "Focus on this".
@@ -116,7 +116,7 @@ A SCREEN start or restart without a ready authenticated installation bound to th
 ## 9. Platform Notes
 
 - **Extension (P1):** popup shows current phase and remaining time from `session:updated`; pause/resume/stop buttons call the same endpoints.
-- **Android companion (P2):** notification-shade status only. **P5:** full host (foreground service timer); see android-app.md.
+- **Android companion (P1):** notification-shade status only, plus the camera companion screen while it is the session's hand camera (android-app.md FR-AND-12). **P5:** full host (foreground service timer); see android-app.md.
 
 ## 10. Acceptance Criteria
 
