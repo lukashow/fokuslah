@@ -30,7 +30,7 @@ import {
   AuthTokenService,
   type IssuedTokens,
 } from './auth-token.service';
-import { AuthMailer } from './auth-mailer.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AuthRepository, type UserRow } from './auth.repository';
 
 export interface ClientContext {
@@ -51,7 +51,7 @@ export class AuthService {
   constructor(
     private readonly repository: AuthRepository,
     private readonly tokens: AuthTokenService,
-    private readonly mailer: AuthMailer,
+    private readonly notifications: NotificationsService,
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(REDIS) private readonly redis: Redis,
@@ -317,12 +317,12 @@ export class AuthService {
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + AUTH_RESET_TOKEN_MINUTES * 60 * 1000),
     });
-    const locale = await this.userLocale(user.id);
-    await this.mailer.send({
+    // FR-NTF-01: auth never sends mail directly; the notification service owns
+    // locale resolution, templates and the email queue.
+    await this.notifications.notify({
+      userId: user.id,
       type: 'PASSWORD_RESET',
-      to: user.email,
-      locale,
-      link: `${this.env.WEB_APP_URL}/${locale}/reset-password?token=${token}`,
+      params: { token },
     });
   }
 
@@ -347,11 +347,7 @@ export class AuthService {
     });
     const user = await this.repository.findUserById(actionToken.userId);
     if (user) {
-      await this.mailer.send({
-        type: 'PASSWORD_CHANGED',
-        to: user.email,
-        locale: await this.userLocale(user.id),
-      });
+      await this.notifications.notify({ userId: user.id, type: 'PASSWORD_CHANGED' });
     }
   }
 
@@ -382,17 +378,11 @@ export class AuthService {
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + AUTH_VERIFY_TOKEN_TTL_HOURS * 60 * 60 * 1000),
     });
-    const locale = await this.userLocale(user.id);
-    await this.mailer.send({
+    await this.notifications.notify({
+      userId: user.id,
       type: 'EMAIL_VERIFICATION',
-      to: user.email,
-      locale,
-      link: `${this.env.WEB_APP_URL}/${locale}/verify-email?token=${token}`,
+      params: { token },
     });
-  }
-
-  private async userLocale(userId: string): Promise<Locale> {
-    return this.repository.userLocale(userId);
   }
 
   private async startSession(

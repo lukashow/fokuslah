@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parseEnv } from '../../../config/env';
 import { AppException } from '../../../common/errors/app.exception';
 import type { Clock } from '../../../common/clock/clock';
-import type { AuthMailer } from '../auth-mailer.service';
+import type { NotificationsService } from '../../notifications/notifications.service';
 import type { AuthRepository, UserRow } from '../auth.repository';
 import type { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
@@ -19,7 +19,7 @@ function serviceWith(repository: Partial<AuthRepository>): AuthService {
   return new AuthService(
     repository as AuthRepository,
     {} as AuthTokenService,
-    {} as AuthMailer,
+    {} as NotificationsService,
     { now: () => new Date('2026-01-01T00:00:00Z') } as Clock,
     env,
     {} as Redis,

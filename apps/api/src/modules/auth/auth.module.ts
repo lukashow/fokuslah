@@ -5,14 +5,14 @@ import { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
 import { AuthTokenService } from './auth-token.service';
 import { JwtService } from '@nestjs/jwt';
-import { AuthMailer } from './auth-mailer.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { AuthController } from './auth.controller';
 import { Clock } from '../../common/clock/clock';
 
 @Module({
-  imports: [DatabaseModule, RedisModule],
+  imports: [DatabaseModule, RedisModule, NotificationsModule],
   controllers: [AuthController],
-  providers: [AuthRepository, AuthService, AuthTokenService, AuthMailer, Clock, JwtService],
+  providers: [AuthRepository, AuthService, AuthTokenService, Clock, JwtService],
   exports: [AuthService, AuthTokenService, AuthRepository],
 })
 export class AuthModule {}
