@@ -19,6 +19,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       if (!active || getAuthStore().getState().session?.accessToken !== token) return;
       socket = createRealtimeSocket(token);
       socket.on('connect', refetch);
+      // users.md §7: refresh profile/preferences/goals in every open tab. Realtime
+      // events are change notifications; the REST query stays the source of truth.
+      socket.on('user:updated', refetch);
       socket.connect();
     });
     function refetch() {
@@ -27,6 +30,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       socket?.off('connect', refetch);
+      socket?.off('user:updated', refetch);
       socket?.disconnect();
     };
   }, [token, queries]);

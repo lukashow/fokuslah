@@ -2,6 +2,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useStore } from 'zustand';
+import { api } from '../lib/api-client';
 import { getAuthStore, type AuthStore } from '../stores/auth';
 
 const AuthContext = createContext<AuthStore | null>(null);
@@ -17,6 +18,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }),
     [queries, store],
   );
+  // The access token lives in memory only; a reload restores it once from the httpOnly
+  // refresh cookie so authenticated pages do not flash an empty state.
+  useEffect(() => {
+    if (store.getState().session) return;
+    let active = true;
+    type RefreshResult = {
+      data?: { accessToken: string; accessTokenExpiresAt: string; user: { id: string } };
+    };
+    const refresh = api.POST('/auth/refresh', {}) as unknown as Promise<RefreshResult>;
+    void refresh.then(({ data }) => {
+      if (!active || !data || getAuthStore().getState().session) return;
+      store.getState().setSession({
+        accessToken: data.accessToken,
+        accessTokenExpiresAt: data.accessTokenExpiresAt,
+        userId: data.user.id,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [store]);
   return <AuthContext.Provider value={store}>{children}</AuthContext.Provider>;
 }
 
