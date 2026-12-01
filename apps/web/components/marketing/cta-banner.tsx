@@ -4,16 +4,22 @@ import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 
 /**
- * Final CTA banner: deep terracotta card (the warm CTA counterpart of the
- * peach token) with white typography, black pill buttons with metallic
- * sphere knobs, and concentric ripple rings bleeding off the right edge.
+ * Final CTA banner: warm dark-grey card (matching the bento dark cards)
+ * with a subtle terracotta gradient wash, white typography, aura-dark pill
+ * buttons with metallic sphere knobs, and concentric ripple rings bleeding
+ * off the right edge.
  */
 export async function CtaBanner() {
   const t = await getTranslations('landingCta');
 
   return (
     <section aria-labelledby="cta-title" className="mt-16 sm:mt-24">
-      <div className="relative overflow-hidden rounded-[24px] bg-[#A8522F]">
+      <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#2A2624_0%,#232226_55%,#2B2320_100%)] ring-1 ring-inset ring-white/10">
+        {/* Faint terracotta wash behind the headline side */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.22)_0%,rgb(168_82_47/0)_60%)]"
+          aria-hidden="true"
+        />
         {/* Concentric ripple rings bleeding off the right edge */}
         <div
           className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2"
@@ -25,7 +31,6 @@ export async function CtaBanner() {
               { r: 170, opacity: 0.25 },
               { r: 130, opacity: 0.4 },
               { r: 90, opacity: 0.6 },
-              { r: 50, opacity: 0.95 },
             ].map((ring) => (
               <circle
                 key={ring.r}
@@ -38,6 +43,16 @@ export async function CtaBanner() {
                 strokeWidth="2"
               />
             ))}
+            {/* Innermost ring carries the terracotta accent */}
+            <circle
+              cx="260"
+              cy="210"
+              r="50"
+              fill="none"
+              stroke="rgb(168 82 47)"
+              strokeOpacity="0.9"
+              strokeWidth="2"
+            />
           </svg>
         </div>
 
@@ -68,7 +83,7 @@ function CtaButton({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-6 rounded-full bg-black py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#A8522F]"
+      className="inline-flex items-center gap-6 rounded-full bg-aura-dark py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#232226]"
     >
       {label}
       <span
