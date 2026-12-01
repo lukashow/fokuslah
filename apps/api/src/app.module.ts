@@ -5,8 +5,17 @@ import { QueueModule } from '@/infrastructure/queue/queue.module';
 import { RealtimeModule } from '@/infrastructure/realtime/realtime.module';
 import { RedisModule } from '@/infrastructure/redis/redis.module';
 import { HealthModule } from '@/modules/health/health.module';
+import { AuthModule } from '@/modules/auth/auth.module';
 
 @Module({
-  imports: [BoundaryModule, DatabaseModule, RedisModule, QueueModule, RealtimeModule, HealthModule],
+  imports: [
+    BoundaryModule,
+    DatabaseModule,
+    RedisModule,
+    QueueModule,
+    RealtimeModule,
+    HealthModule,
+    AuthModule,
+  ],
 })
 export class AppModule {}

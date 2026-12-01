@@ -11,10 +11,12 @@ import { ApiConfigModule } from './config/env.module';
 import { API_ENV, type ApiEnv } from './config/env';
 import { REDIS, RedisModule } from './infrastructure/redis/redis.module';
 import { AppExceptionFilter } from './common/errors/app-exception.filter';
-import { DefaultDenyGuard } from './common/auth/default-deny.guard';
+import { JwtAuthGuard } from './common/auth/jwt-auth.guard';
+import { AccountStatusGuard } from './common/auth/account-status.guard';
 import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
+import { AuthModule } from './modules/auth/auth.module';
 
 type ClientRequest = Request & { user?: { id: string } };
 const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
@@ -25,6 +27,8 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
 @Module({
   imports: [
     ApiConfigModule,
+    AuthModule,
+    RedisModule,
     LoggerModule.forRootAsync({
       imports: [ApiConfigModule],
       inject: [API_ENV],
@@ -60,7 +64,8 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
   providers: [
     Clock,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_GUARD, useClass: DefaultDenyGuard },
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: AccountStatusGuard },
     { provide: APP_PIPE, useClass: RequestValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     { provide: APP_FILTER, useClass: AppExceptionFilter },
