@@ -39,6 +39,36 @@
       "start": "Decide what a good stopping point looks like."
     }
   },
+  "landingFeatures": {
+    "eyebrow": "Why Fokuslah!",
+    "heading": "Focus on what matters",
+    "features": {
+      "market-analytics": {
+        "title": "Market Analytics",
+        "body": "Track how your focus time converts into real output. Spot weak points in your week and see which habits actually stick."
+      },
+      "predictive-insights": {
+        "title": "Predictive Insights",
+        "body": "Learn from your attention signals to forecast productive hours. Get ahead of distractions before they pull you off task."
+      },
+      "actionable-recommendations": {
+        "title": "Actionable Recommendations",
+        "body": "Receive clear, practical suggestions for structuring deep work. Small changes, compounding gains in focused time."
+      }
+    },
+    "preview": {
+      "title": "Revenue",
+      "metric": "$96,437",
+      "trend": "18.4%",
+      "trendLabel": "vs last week",
+      "trendAriaLabel": "Up 18.4 percent versus last week",
+      "callout": "+20%",
+      "calloutAriaLabel": "Friday revenue up 20 percent",
+      "selectedDayLabel": "Fri",
+      "chartAriaLabel": "Revenue bar chart, Monday through Sunday, with Friday highlighted",
+      "chartSummary": "Daily revenue for the week. Friday is the strongest day at 20% above the weekly trend."
+    }
+  },
   "auth": {
     "footer": "Local attention & deep work suite",
     "login": {

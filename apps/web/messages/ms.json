@@ -39,6 +39,36 @@
       "start": "Tentukan bila anda akan berhenti."
     }
   },
+  "landingFeatures": {
+    "eyebrow": "Mengapa Fokuslah!",
+    "heading": "Fokus pada yang penting",
+    "features": {
+      "market-analytics": {
+        "title": "Analitik Pasaran",
+        "body": "Jejaki bagaimana masa fokus anda bertukar menjadi hasil sebenar. Kenal pasti titik lemah dalam minggu anda dan lihat tabiat mana yang benar-benar kekal."
+      },
+      "predictive-insights": {
+        "title": "Ramalan Pintar",
+        "body": "Belajar daripada isyarat tumpuan anda untuk meramalkan jam paling produktif. Halang gangguan sebelum ia mengalihkan tumpuan anda."
+      },
+      "actionable-recommendations": {
+        "title": "Cadangan Boleh Tindak",
+        "body": "Terima cadangan jelas dan praktikal untuk menyusun kerja mendalam. Perubahan kecil, peningkatan bertimbun dalam masa fokus."
+      }
+    },
+    "preview": {
+      "title": "Hasil",
+      "metric": "$96,437",
+      "trend": "18.4%",
+      "trendLabel": "berbanding minggu lepas",
+      "trendAriaLabel": "Naik 18.4 peratus berbanding minggu lepas",
+      "callout": "+20%",
+      "calloutAriaLabel": "Hasil Jumaat naik 20 peratus",
+      "selectedDayLabel": "Jum",
+      "chartAriaLabel": "Carta bar hasil, Isnin hingga Ahad, dengan Jumaat diserlahkan",
+      "chartSummary": "Hasil harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."
+    }
+  },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {

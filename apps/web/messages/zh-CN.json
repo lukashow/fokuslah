@@ -39,6 +39,36 @@
       "start": "想好做到哪一步就可以停下来。"
     }
   },
+  "landingFeatures": {
+    "eyebrow": "为何选择 Fokuslah！",
+    "heading": "专注重要之事",
+    "features": {
+      "market-analytics": {
+        "title": "市场分析",
+        "body": "追踪你的专注时间如何转化为实际产出。找出一周中的薄弱环节，看看哪些习惯真正得以坚持。"
+      },
+      "predictive-insights": {
+        "title": "预测洞察",
+        "body": "从你的注意力信号中学习，预测最高效的时段。在干扰分散注意力之前先发制人。"
+      },
+      "actionable-recommendations": {
+        "title": "可执行建议",
+        "body": "获得清晰实用的深度工作安排建议。小改变，带来专注时间的持续累积增长。"
+      }
+    },
+    "preview": {
+      "title": "收入",
+      "metric": "$96,437",
+      "trend": "18.4%",
+      "trendLabel": "对比上周",
+      "trendAriaLabel": "较上周增长 18.4%",
+      "callout": "+20%",
+      "calloutAriaLabel": "周五收入增长 20%",
+      "selectedDayLabel": "周五",
+      "chartAriaLabel": "收入柱状图，周一至周日，周五高亮",
+      "chartSummary": "一周每日收入。周五表现最强，高于周趋势 20%。"
+    }
+  },
   "auth": {
     "footer": "本地注意力与深度工作套件",
     "login": {

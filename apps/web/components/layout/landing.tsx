@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { pillButtonClasses } from '@/components/design';
+import { FeatureSplit } from '@/components/marketing/feature-split';
 import { Link } from '@/i18n/navigation';
 
 export async function Landing() {
@@ -17,7 +18,7 @@ export async function Landing() {
             </p>
             <h1
               id="landing-title"
-              className="max-w-xl text-balance text-5xl font-normal leading-[1.05] tracking-tight text-ink sm:text-7xl"
+              className="max-w-xl text-balance text-5xl font-normal leading-[1.05] tracking-tight text- sm:text-7xl"
             >
               {t('heading')}
             </h1>
@@ -58,6 +59,7 @@ export async function Landing() {
             </ol>
           </section>
         </div>
+        <FeatureSplit />
       </div>
     </main>
   );
