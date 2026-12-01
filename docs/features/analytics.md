@@ -87,18 +87,18 @@ Recharts components in `apps/web/features/analytics/components/` (`TrendChart`, 
 
 ## 10. Acceptance Criteria
 
-| ID        | Criterion                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| AC-ANL-01 | After ending sessions on two local dates, `daily_stats` totals equal the sum of their metrics.                                     |
-| AC-ANL-02 | A session from 09:40 to 10:20 local (focus running throughout) adds 20 min to hour 9 and 20 min to hour 10.                        |
-| AC-ANL-03 | Trends for a 7-day range with sessions on 2 days return 7 points with zeros elsewhere.                                             |
-| AC-ANL-04 | For a user in `Asia/Kuala_Lumpur`, a session started 2026-11-30T16:30Z is attributed to 2026-12-01.                                |
-| AC-ANL-05 | Insights return `[]` with fewer than 3 monitored sessions.                                                                         |
-| AC-ANL-06 | `from > to` returns 400; a 400-day range returns 400 `ANALYTICS_RANGE_TOO_LARGE`.                                                  |
-| AC-ANL-07 | Overview `onTrack` follows BR-GOAL-03 for a controlled clock.                                                                      |
-| AC-ANL-08 | After sessions attributing 30 and 20 productive minutes to task T, `GET /analytics/tasks` reports 50 for T and for its large task. |
-| AC-ANL-09 | With 4 passed blocks of which 3 are `DONE` and 1 `CANCELLED`, adherence is 100%; with 1 `MISSED` instead, 75%.                     |
+| ID        | Criterion                                                                                                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-ANL-01 | After ending sessions on two local dates, `daily_stats` totals equal the sum of their metrics.                                                                                                       |
+| AC-ANL-02 | A session from 09:40 to 10:20 local (focus running throughout) adds 20 min to hour 9 and 20 min to hour 10.                                                                                          |
+| AC-ANL-03 | Trends for a 7-day range with sessions on 2 days return 7 points with zeros elsewhere.                                                                                                               |
+| AC-ANL-04 | For a user in `Asia/Kuala_Lumpur`, a session started 2026-11-30T16:30Z is attributed to 2026-12-01.                                                                                                  |
+| AC-ANL-05 | Insights return `[]` with fewer than 3 monitored sessions.                                                                                                                                           |
+| AC-ANL-06 | `from > to` returns 400; a 400-day range returns 400 `ANALYTICS_RANGE_TOO_LARGE`.                                                                                                                    |
+| AC-ANL-07 | Overview `onTrack` follows BR-GOAL-03 for a controlled clock.                                                                                                                                        |
+| AC-ANL-08 | After sessions attributing 30 and 20 productive minutes to task T, `GET /analytics/tasks` reports 50 for T. The same total is reported for its large task once the planner model exists (P3, M9-02). |
+| AC-ANL-09 | With 4 passed blocks of which 3 are `DONE` and 1 `CANCELLED`, adherence is 100%; with 1 `MISSED` instead, 75%.                                                                                       |
 
 ## 11. Test Requirements
 
-Unit: stat recomputation (hour splitting, timezone attribution), insight rules. API e2e: AC-ANL-01…07 with fixed clock and seeded sessions. Playwright: dashboard renders goal rings after a completed short session.
+Unit: stat recomputation (hour splitting, timezone attribution), insight rules. API e2e: AC-ANL-01…08 with fixed clock and seeded sessions; the AC-ANL-08 large-task assertion is added with the planner (M9-02). Playwright: dashboard renders goal rings after a completed short session.

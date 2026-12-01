@@ -58,8 +58,8 @@
 
 ## 5. Application Log
 
-| Commit | Summary                                         |
-| ------ | ----------------------------------------------- |
-| —      | Not applied (PROPOSED; awaiting user approval). |
+| Commit  | Summary                                            |
+| ------- | -------------------------------------------------- |
+| applied | Analytics §10/§11 and ROADMAP M2-05/M9-02 updated. |
 
 `pnpm docs:check`: passed (155 files, 0 errors)

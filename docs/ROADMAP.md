@@ -42,13 +42,13 @@
 
 ### M2 — Tasks, Focus Sessions & Analytics
 
-| WP                                                                                               | Spec                                                                                                                             | Done when                                                             |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| M2-01 Shared domain logic                                                                        | BR-SES, BR-PRD (incl. BR-PRD-11), BR-GOAL, period math, `buildSessionDefaults` in `packages/shared/src/domain` + vectors fixture | Vectors V1–V9 and session-machine tests pass; coverage thresholds met |
-| M2-02 Tasks                                                                                      | [features/productivity-tools.md](./features/productivity-tools.md) §A (incl. `/tasks/panel`)                                     | AC-TLS-01…03 pass                                                     |
-| M2-03 Focus sessions API + realtime + watchdog (incl. session tasks)                             | [features/focus-sessions.md](./features/focus-sessions.md) (`taskBlockId` validation lands in M5)                                | AC-SES-01…14, 16 pass                                                 |
-| M2-04 Focus sessions web (setup with task picker, active page with task panel, summary, history) | same                                                                                                                             | AC-SES-12, 17 + Playwright session flow pass                          |
-| M2-05 Analytics & dashboard                                                                      | [features/analytics.md](./features/analytics.md) (schedule adherence and "Today's plan" land in M5)                              | AC-ANL-01…08 pass                                                     |
+| WP                                                                                               | Spec                                                                                                                             | Done when                                                                |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| M2-01 Shared domain logic                                                                        | BR-SES, BR-PRD (incl. BR-PRD-11), BR-GOAL, period math, `buildSessionDefaults` in `packages/shared/src/domain` + vectors fixture | Vectors V1–V9 and session-machine tests pass; coverage thresholds met    |
+| M2-02 Tasks                                                                                      | [features/productivity-tools.md](./features/productivity-tools.md) §A (incl. `/tasks/panel`)                                     | AC-TLS-01…03 pass                                                        |
+| M2-03 Focus sessions API + realtime + watchdog (incl. session tasks)                             | [features/focus-sessions.md](./features/focus-sessions.md) (`taskBlockId` validation lands in M5)                                | AC-SES-01…14, 16 pass                                                    |
+| M2-04 Focus sessions web (setup with task picker, active page with task panel, summary, history) | same                                                                                                                             | AC-SES-12, 17 + Playwright session flow pass                             |
+| M2-05 Analytics & dashboard                                                                      | [features/analytics.md](./features/analytics.md) (schedule adherence and "Today's plan" land in M5)                              | AC-ANL-01…08 pass (AC-ANL-08 per-task clause; large-task total in M9-02) |
 
 ### M3 — Attention Monitoring
 
@@ -120,11 +120,11 @@
 
 ### M9 — Large Tasks & Analysis
 
-| WP                                                                            | Spec                                                 | Done when                  |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------- | -------------------------- |
-| M9-01 Storage service                                                         | [architecture/storage.md](./architecture/storage.md) | AC-PLN-02 pass             |
-| M9-02 Large tasks + documents + extraction                                    | [features/planner.md](./features/planner.md)         | AC-PLN-01 pass             |
-| M9-03 Analysis job (deadline + breakdown) + review UI + deadline confirmation | planner §3.2, BR-PLN-01…03                           | AC-PLN-03, 04, 11, 12 pass |
+| WP                                                                            | Spec                                                 | Done when                                  |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| M9-01 Storage service                                                         | [architecture/storage.md](./architecture/storage.md) | AC-PLN-02 pass                             |
+| M9-02 Large tasks + documents + extraction                                    | [features/planner.md](./features/planner.md)         | AC-PLN-01 pass; AC-ANL-08 large-task total |
+| M9-03 Analysis job (deadline + breakdown) + review UI + deadline confirmation | planner §3.2, BR-PLN-01…03                           | AC-PLN-03, 04, 11, 12 pass                 |
 
 ### M10 — Scheduling & Release 3.0
 
