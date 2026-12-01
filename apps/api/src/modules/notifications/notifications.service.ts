@@ -25,11 +25,7 @@ import { CRITICAL_EMAIL_TYPES, type CriticalEmailType } from './email-templates'
 import { NotificationEmailQueue } from './email.queue';
 import { NotificationDeliveryStore } from './notification-delivery.store';
 import { dedupeKeyFor, deepLinkFor, resolveChannels } from './notification-rules';
-import {
-  NotificationsRepository,
-  type NotificationRow,
-  type Recipient,
-} from './notifications.repository';
+import { NotificationsRepository, type NotificationRow } from './notifications.repository';
 import { NOTIFICATION_FOCUS_STATE, type NotificationFocusState } from './focus-state';
 import { PUSH_SENDER, type PushChannel, type PushPayload, type PushSender } from './push-sender';
 import { PUSH_TEXTS } from './push-text';
@@ -91,6 +87,7 @@ export class NotificationsService {
 
     let created = false;
     let row: NotificationRow | undefined;
+    const delivered: NotificationChannel[] = [];
     if (channels.includes('IN_APP')) {
       try {
         row = await this.repository.create({
@@ -99,7 +96,8 @@ export class NotificationsService {
           titleKey: definition.titleKey,
           bodyKey: definition.bodyKey,
           params,
-          deliveredChannels: channels,
+          // What is already true at creation time; the dispatch below adds the rest.
+          deliveredChannels: ['IN_APP'],
           dedupeKey,
           createdAt: now,
         });
@@ -109,24 +107,36 @@ export class NotificationsService {
       }
       if (!row) return { created: false }; // An earlier identical row wins (NR-02).
       created = true;
+      delivered.push('IN_APP');
       await this.invalidateUnread(input.userId);
       this.realtime.toUser(input.userId, 'notification:created', this.serialize(row));
     }
 
-    if (channels.includes('EMAIL')) {
-      await this.sendEmail(input.type, recipient, params);
+    if (
+      channels.includes('EMAIL') &&
+      (await this.sendEmail(input.userId, input.type, recipient.locale, params))
+    ) {
+      delivered.push('EMAIL');
     }
 
     const pushChannels = channels.filter(isPushChannel);
     if (pushChannels.length > 0) {
-      await this.dispatchPush(
-        input.userId,
-        input.type,
-        recipient.locale,
-        params,
-        pushChannels,
-        now,
+      delivered.push(
+        ...(await this.dispatchPush(
+          input.userId,
+          input.type,
+          recipient.locale,
+          params,
+          pushChannels,
+          now,
+          row?.id,
+        )),
       );
+    }
+
+    // domain-model §6.1: deliveredChannels states what actually went out.
+    if (row && delivered.length > 1) {
+      await this.repository.setDeliveredChannels(input.userId, row.id, delivered);
     }
 
     return { created };
@@ -194,8 +204,24 @@ export class NotificationsService {
         item.type,
         recipient.notificationSettings ?? DEFAULT_PREFERENCES.notificationSettings,
       ).filter(isPushChannel);
-      for (const channel of channels) await this.push.send(userId, channel, payload);
+      const delivered: PushChannel[] = [];
+      for (const channel of channels) {
+        try {
+          await this.push.send(userId, channel, payload);
+          delivered.push(channel);
+        } catch (error) {
+          this.logger.error(`Push delivery failed (${channel}): ${String(error)}`);
+        }
+      }
+      if (delivered.length === 0) continue;
       await this.delivery.recordPushDelivery(userId, now);
+      if (item.notificationId) {
+        const row = await this.repository.findById(userId, item.notificationId);
+        if (row) {
+          const merged = [...new Set([...row.deliveredChannels, ...delivered])];
+          await this.repository.setDeliveredChannels(userId, item.notificationId, merged);
+        }
+      }
     }
   }
 
@@ -206,20 +232,38 @@ export class NotificationsService {
     params: NotificationParams,
     channels: PushChannel[],
     now: Date,
-  ): Promise<void> {
+    notificationId?: string,
+  ): Promise<PushChannel[]> {
     const definition = NOTIFICATION_TYPE_DEFINITIONS[type];
     const at = now.getTime();
     if (!definition.critical && (await this.focus.isInFocusInterval(userId))) {
-      await this.delivery.defer(userId, { type, params, createdAt: at }); // NR-03
-      return;
+      await this.delivery.defer(userId, {
+        type,
+        params,
+        createdAt: at,
+        ...(notificationId ? { notificationId } : {}),
+      }); // NR-03
+      return [];
     }
     if (!definition.critical && (await this.delivery.isPushThrottled(userId, at))) {
-      return; // NR-04: the in-app record already exists.
+      return []; // NR-04: the in-app record already exists.
     }
     const payload = this.pushPayload(type, locale, params);
-    if (!payload) return;
-    for (const channel of channels) await this.push.send(userId, channel, payload);
-    if (!definition.critical) await this.delivery.recordPushDelivery(userId, at);
+    if (!payload) return [];
+    const delivered: PushChannel[] = [];
+    for (const channel of channels) {
+      try {
+        await this.push.send(userId, channel, payload);
+        delivered.push(channel);
+      } catch (error) {
+        // NR-09 applies to push too: a failed transport never breaks the caller.
+        this.logger.error(`Push delivery failed (${channel}): ${String(error)}`);
+      }
+    }
+    if (!definition.critical && delivered.length > 0) {
+      await this.delivery.recordPushDelivery(userId, at);
+    }
+    return delivered;
   }
 
   private pushPayload(
@@ -239,26 +283,27 @@ export class NotificationsService {
   }
 
   private async sendEmail(
+    userId: string,
     type: NotificationType,
-    recipient: Recipient,
+    locale: Locale,
     params: NotificationParams,
-  ): Promise<void> {
+  ): Promise<boolean> {
     if (!isCriticalEmailType(type)) {
       // DATA_EXPORT_READY (M6-05) and other later-phase email types add a template then.
       this.logger.warn(`No email template for ${type}; skipping email`);
-      return;
+      return false;
     }
     const deepLink = deepLinkFor(type, params);
     if (!deepLink) {
       this.logger.warn(`No deep link for ${type}; skipping email`);
-      return;
+      return false;
     }
     await this.emailQueue.enqueue({
-      to: recipient.email,
-      locale: recipient.locale,
+      userId,
       type,
-      link: `${this.env.WEB_APP_URL}/${recipient.locale}${deepLink}`,
+      link: `${this.env.WEB_APP_URL}/${locale}${deepLink}`,
     });
+    return true;
   }
 
   private serialize(row: NotificationRow): Notification {

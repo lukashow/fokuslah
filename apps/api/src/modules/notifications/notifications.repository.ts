@@ -110,6 +110,27 @@ export class NotificationsRepository {
     return rows.length > 0;
   }
 
+  async findById(userId: string, id: string): Promise<NotificationRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.id, id)))
+      .limit(1);
+    return row;
+  }
+
+  /** Records what was actually delivered, keeping the first delivery order. */
+  async setDeliveredChannels(
+    userId: string,
+    id: string,
+    channels: NotificationChannel[],
+  ): Promise<void> {
+    await this.db
+      .update(notifications)
+      .set({ deliveredChannels: channels })
+      .where(and(eq(notifications.userId, userId), eq(notifications.id, id)));
+  }
+
   async markAllRead(userId: string, readAt: Date): Promise<number> {
     const rows = await this.db
       .update(notifications)

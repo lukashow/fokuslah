@@ -62,6 +62,8 @@ function build(
     markRead: vi.fn().mockResolvedValue(true),
     markAllRead: vi.fn().mockResolvedValue(1),
     list: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+    setDeliveredChannels: vi.fn().mockResolvedValue(undefined),
+    findById: vi.fn().mockResolvedValue(undefined),
   };
   const emailQueue = { enqueue: vi.fn().mockResolvedValue(undefined) };
   const delivery = {
@@ -104,8 +106,7 @@ describe('NotificationsService.notify', () => {
     expect(repository.create).not.toHaveBeenCalled();
     expect(realtime.toUser).not.toHaveBeenCalled();
     expect(emailQueue.enqueue).toHaveBeenCalledWith({
-      to: 'student@example.test',
-      locale: 'en',
+      userId: 'user-1',
       type: 'EMAIL_VERIFICATION',
       link: 'https://app.example.test/en/verify-email?token=abc',
     });
@@ -166,7 +167,7 @@ describe('NotificationsService.notify', () => {
     expect(repository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         dedupeKey: 'GOAL_ACHIEVED:DAILY:2026-12-01',
-        deliveredChannels: ['IN_APP', 'WEB_PUSH', 'ANDROID_PUSH'],
+        deliveredChannels: ['IN_APP'],
       }),
     );
     expect(realtime.toUser).toHaveBeenCalledWith(
@@ -178,6 +179,7 @@ describe('NotificationsService.notify', () => {
       type: 'GOAL_ACHIEVED',
       params: { period: 'DAILY', periodStart: '2026-12-01' },
       createdAt: NOW.getTime(),
+      notificationId: '7f4f2f6e-2b2a-4c58-9f3d-3a1f2c5d6e7f',
     });
     expect(push.send).not.toHaveBeenCalled();
   });

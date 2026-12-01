@@ -41,6 +41,8 @@ function build(locale: 'en' | 'ms' | 'zh-CN' = 'en') {
       createdAt: new Date('2026-12-01T08:00:00.000Z'),
       updatedAt: new Date('2026-12-01T08:00:00.000Z'),
     }),
+    setDeliveredChannels: vi.fn().mockResolvedValue(undefined),
+    findById: vi.fn().mockResolvedValue(undefined),
   };
   const emailQueue = { enqueue: vi.fn().mockResolvedValue(undefined) };
   const delivery = {
@@ -108,8 +110,7 @@ describe('notification payload privacy (NR-06, AC-NTF-07)', () => {
     });
 
     expect(emailQueue.enqueue).toHaveBeenCalledWith({
-      to: 'student@example.test',
-      locale: 'ms',
+      userId: 'user-1',
       type: 'PASSWORD_RESET',
       link: 'https://app.example.test/ms/reset-password?token=reset-token-abc',
     });

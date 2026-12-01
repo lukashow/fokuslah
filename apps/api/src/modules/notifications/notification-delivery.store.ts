@@ -13,6 +13,8 @@ export interface DeferredPush {
   type: NotificationType;
   params: NotificationParams;
   createdAt: number;
+  /** In-app row to update when the deferred push finally goes out. */
+  notificationId?: string;
   /** Internal sorted-set member discriminator; never read by delivery logic. */
   seq?: number;
 }
