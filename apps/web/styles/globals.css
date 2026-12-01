@@ -5,12 +5,33 @@
 
 @source '../../../packages/ui/src';
 
+/*
+ * Design language migrated from the supplied reference UI (`WEB_TEMP`).
+ * The palette, radii and atmosphere utilities are the single source for the
+ * web app chrome and feature surfaces. Never hard-code the hex values below
+ * in components — use the generated tokens (`bg-lavender`, `rounded-card`, …).
+ */
 @theme inline {
   --font-sans:
-    'Inter Variable', system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+    'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
   --font-heading:
     'Plus Jakarta Sans Variable', system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC',
     sans-serif;
+
+  /* Palette from the supplied UI (tokens.css). */
+  --color-ink: #141414;
+  --color-lavender: #d3d5fd;
+  --color-sky: #c6e4f8;
+  --color-sage: #d1f2c4;
+  --color-peach: #fde2d2;
+  --color-mist: #f8f8f9;
+
+  /* Card + control geometry. */
+  --radius-card: 28px;
+  --radius-panel: 32px;
+  --radius-tile: 22px;
+  --radius-control: 9999px;
 }
 
 @layer base {
@@ -19,7 +40,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
   h1,
@@ -27,5 +48,66 @@
   h3,
   h4 {
     @apply font-heading;
+  }
+
+  /* Keep native controls on the design palette. */
+  ::selection {
+    background-color: var(--color-lavender);
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  /* Atmosphere backgrounds from the reference UI (themes.css). */
+  .bg-aura-light {
+    background: linear-gradient(135deg, #ebe3df 0%, #dce5eb 100%);
+  }
+
+  .bg-aura-dark {
+    background: linear-gradient(125deg, #16161a 0%, #121316 50%, #171923 100%);
+  }
+
+  .bg-aurora-wave {
+    background: linear-gradient(135deg, #ececfe 0%, #f7f8fa 50%, #e3f4fd 100%);
+  }
+
+  .bg-minimal-mist {
+    background-color: #f6f7f9;
+  }
+
+  /* Subtle scrollbars (globals.css in the reference). */
+  .design-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .design-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .design-scrollbar::-webkit-scrollbar-thumb {
+    background: rgb(156 163 175 / 35%);
+    border-radius: var(--radius-control);
+  }
+  .design-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgb(156 163 175 / 60%);
+  }
+
+  .animate-float {
+    animation: float-slow 8s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float {
+      animation: none;
+    }
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.02);
   }
 }
