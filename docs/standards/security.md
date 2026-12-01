@@ -19,7 +19,7 @@
 ## 3. Input Handling
 
 - Validate every external input with Zod at the boundary: HTTP (DTOs), sockets (event schemas), runtime messages (extension), job payloads, AI outputs, env vars, JSON columns.
-- Normalize domains/URLs with the shared validators; never pass user URLs to server-side fetches (no SSRF surface: the API never fetches user-provided URLs).
+- Normalize domains/URLs with the shared validators and the offline suffix list ([ADR 0027](../adr/0027-offline-registrable-domains.md)); never pass user URLs to server-side fetches (no SSRF surface: the API never fetches user-provided URLs).
 - File uploads: memory storage, size limits per route, content sniffing, allowlisted MIME types, never executed or served inline.
 - No dynamic code evaluation (`eval`, `new Function`), no `dangerouslySetInnerHTML` (except sanitized-at-build static content, requires review note).
 
