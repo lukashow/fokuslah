@@ -43,17 +43,16 @@ describe('M1-02 notifications', () => {
   let registerIpCounter = 0;
 
   const tokenFromMail = async (email: string): Promise<string> => {
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      const ids = await mailpit.messageIds(email);
-      if (ids.length > 0) {
-        const raw = await mailpit.readRaw(ids[0]!);
-        const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
-        const match = decoded.match(/verify-email\?token=([A-Za-z0-9_-]+)/);
-        if (match?.[1]) return match[1];
-      }
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-    throw new Error(`No verification token for ${email}`);
+    // Poll with expect.poll instead of sleeping (testing.md §4).
+    await expect
+      .poll(async () => (await mailpit.messageIds(email)).length, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const ids = await mailpit.messageIds(email);
+    const raw = await mailpit.readRaw(ids[0]!);
+    const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+    const match = decoded.match(/verify-email\?token=([A-Za-z0-9_-]+)/);
+    if (!match?.[1]) throw new Error(`No verification token for ${email}`);
+    return match[1];
   };
 
   const activeUser = async (): Promise<{ id: string; email: string; accessToken: string }> => {
@@ -203,6 +202,25 @@ describe('M1-02 notifications', () => {
       .set(auth(user.accessToken))
       .expect(200);
     expect(after.body.items).toEqual([]);
+    const unreadAfter = await http
+      .get('/api/v1/notifications/unread-count')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(unreadAfter.body).toEqual({ count: 0 }); // mark-all invalidates the cache
+  });
+
+  it('rejects anonymous requests and invalid query parameters', async () => {
+    await http.get('/api/v1/notifications').set(web).expect(401);
+    const user = await activeUser();
+    for (const query of ['unreadOnly=yes', 'limit=0', 'page=0']) {
+      const response = await http
+        .get(`/api/v1/notifications?${query}`)
+        .set(web)
+        .set(auth(user.accessToken))
+        .expect(400);
+      expect(response.body.error.code).toBe('VALIDATION_FAILED');
+    }
   });
 
   it('NR-02: dedupes a push-only delivery when IN_APP is disabled', async () => {
