@@ -6,7 +6,10 @@ import { isApiError } from '@fokuslah/sdk';
 export interface AuthMutationResult {
   accessToken: string;
   accessTokenExpiresAt: string;
-  user: { id: string };
+  user: {
+    id: string;
+    status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'PENDING_DELETION';
+  };
 }
 
 /** Stores the returned session; the refresh token stays in the httpOnly cookie. */
