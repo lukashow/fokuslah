@@ -27,7 +27,10 @@ export const StartFocusSessionSchema = z
     (input) =>
       !input.monitoringConfig.components.includes('SCREEN') ||
       Boolean(input.intendedActivity?.trim()),
-    { message: '`intendedActivity` is required when SCREEN monitoring is selected', path: ['intendedActivity'] },
+    {
+      message: '`intendedActivity` is required when SCREEN monitoring is selected',
+      path: ['intendedActivity'],
+    },
   );
 
 export type StartFocusSessionInput = z.infer<typeof StartFocusSessionSchema>;

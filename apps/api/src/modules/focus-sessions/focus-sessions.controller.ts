@@ -107,7 +107,10 @@ export class FocusSessionsController {
 
   @Put(':id/tasks')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Replace the session task selection', operationId: 'focusSessions_setTasks' })
+  @ApiOperation({
+    summary: 'Replace the session task selection',
+    operationId: 'focusSessions_setTasks',
+  })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
   @ApiErrors(
     'SESSION_NOT_FOUND',
@@ -132,7 +135,13 @@ export class FocusSessionsController {
     operationId: 'focusSessions_setCurrentTask',
   })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
-  @ApiErrors('SESSION_NOT_FOUND', 'SESSION_INVALID_TRANSITION', 'SESSION_TASK_INVALID', 'TASK_NOT_FOUND', 'VALIDATION_FAILED')
+  @ApiErrors(
+    'SESSION_NOT_FOUND',
+    'SESSION_INVALID_TRANSITION',
+    'SESSION_TASK_INVALID',
+    'TASK_NOT_FOUND',
+    'VALIDATION_FAILED',
+  )
   async setCurrentTask(
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
@@ -228,11 +237,7 @@ export class FocusSessionsController {
     @Param() params: FocusSessionIdParamDto,
     @Body() body: ExtendFocusSessionDto,
   ) {
-    return (await this.sessions.extend(
-      user.id,
-      params.id,
-      body.minutes,
-    )) as unknown as StateBody;
+    return (await this.sessions.extend(user.id, params.id, body.minutes)) as unknown as StateBody;
   }
 
   @Post(':id/skip-break')

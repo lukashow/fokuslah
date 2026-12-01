@@ -32,7 +32,10 @@ const PHASE_SECONDS: Record<'FOCUS' | 'SHORT_BREAK' | 'LONG_BREAK', PhaseSeconds
   LONG_BREAK: 'longBreakMinutes',
 };
 
-export function plannedPhaseSeconds(config: TimerConfig, phase: keyof typeof PHASE_SECONDS): number {
+export function plannedPhaseSeconds(
+  config: TimerConfig,
+  phase: keyof typeof PHASE_SECONDS,
+): number {
   return config[PHASE_SECONDS[phase]] * 60;
 }
 

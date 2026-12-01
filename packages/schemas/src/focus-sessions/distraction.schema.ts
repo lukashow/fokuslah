@@ -38,7 +38,11 @@ export const UpsertDistractionEventSchema = z
       return;
     }
     if (event.endedAt && Date.parse(event.endedAt) < Date.parse(event.startedAt)) {
-      ctx.addIssue({ code: 'custom', path: ['endedAt'], message: '`endedAt` precedes `startedAt`' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endedAt'],
+        message: '`endedAt` precedes `startedAt`',
+      });
     }
   });
 

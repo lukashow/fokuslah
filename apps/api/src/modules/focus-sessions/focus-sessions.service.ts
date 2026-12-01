@@ -145,10 +145,7 @@ export class FocusSessionsService {
     }
   }
 
-  async active(
-    userId: string,
-    connectionId?: string,
-  ): Promise<FocusSessionStateInput | null> {
+  async active(userId: string, connectionId?: string): Promise<FocusSessionStateInput | null> {
     const row = await this.repository.findActive(userId);
     if (!row) return null;
     return this.stateOf(row, connectionId);
@@ -945,7 +942,10 @@ export class FocusSessionsService {
       throw new AppException('CALIBRATION_REQUIRED');
     }
     if (input.calibrationProfileId) {
-      const owned = await this.repository.ownsCalibrationProfile(userId, input.calibrationProfileId);
+      const owned = await this.repository.ownsCalibrationProfile(
+        userId,
+        input.calibrationProfileId,
+      );
       if (!owned) throw new AppException('CALIBRATION_REQUIRED');
     }
   }

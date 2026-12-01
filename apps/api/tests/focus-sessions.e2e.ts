@@ -88,11 +88,7 @@ describe('M2-03 focus sessions', () => {
   const createTask = (token: string, title: string) =>
     http.post('/api/v1/tasks').set(web).set(auth(token)).send({ title }).expect(201);
 
-  const start = (
-    token: string,
-    overrides: Record<string, unknown> = {},
-    expected = 201,
-  ) => {
+  const start = (token: string, overrides: Record<string, unknown> = {}, expected = 201) => {
     return http
       .post('/api/v1/focus-sessions')
       .set(web)
@@ -129,11 +125,17 @@ describe('M2-03 focus sessions', () => {
     expectedCycle: number,
     expected = 200,
   ) =>
-    command(token, id, 'advance', {
-      expectedPhase,
-      expectedCycle,
-      connectionId: 'host-1',
-    }, expected);
+    command(
+      token,
+      id,
+      'advance',
+      {
+        expectedPhase,
+        expectedCycle,
+        connectionId: 'host-1',
+      },
+      expected,
+    );
 
   beforeAll(async () => {
     clock = new FakeClock(new Date('2026-12-01T08:00:00.000Z'));
@@ -171,11 +173,7 @@ describe('M2-03 focus sessions', () => {
     for (let index = 0; index < 6; index += 1) {
       tasks.push((await createTask(user.token, `Task ${index}`)).body.id as string);
     }
-    const tooMany = await start(
-      user.token,
-      { taskIds: tasks, currentTaskId: tasks[0] },
-      400,
-    );
+    const tooMany = await start(user.token, { taskIds: tasks, currentTaskId: tasks[0] }, 400);
     expect(tooMany.body.error.code).toBe('SESSION_TASK_LIMIT');
 
     const done = tasks[0]!;
@@ -299,13 +297,7 @@ describe('M2-03 focus sessions', () => {
       const extended = await command(user.token, created.body.id, 'extend', { minutes: 15 });
       expect(extended.body.phasePlannedSeconds).toBe(300 + (index + 1) * 900);
     }
-    const limited = await command(
-      user.token,
-      created.body.id,
-      'extend',
-      { minutes: 15 },
-      400,
-    );
+    const limited = await command(user.token, created.body.id, 'extend', { minutes: 15 }, 400);
     expect(limited.body.error.code).toBe('SESSION_EXTENSION_LIMIT');
     await command(user.token, created.body.id, 'end');
   });

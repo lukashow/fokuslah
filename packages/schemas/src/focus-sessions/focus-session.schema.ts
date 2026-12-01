@@ -86,11 +86,10 @@ export const FocusSessionListQuerySchema = PaginationQuerySchema.extend({
   to: z.iso.date().optional(),
   category: z.enum(SESSION_CATEGORIES).optional(),
   status: z.enum(SESSION_STATUSES).optional(),
-})
-  .refine((query) => !query.from || !query.to || query.from <= query.to, {
-    message: '`from` must not be after `to`',
-    path: ['from'],
-  });
+}).refine((query) => !query.from || !query.to || query.from <= query.to, {
+  message: '`from` must not be after `to`',
+  path: ['from'],
+});
 
 export type FocusSessionListQuery = z.infer<typeof FocusSessionListQuerySchema>;
 

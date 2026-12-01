@@ -160,7 +160,11 @@ export class UsersService {
   async goalProgress(
     userId: string,
     localDate: string,
-  ): Promise<{ daily: GoalProgress | null; weekly: GoalProgress | null; monthly: GoalProgress | null }> {
+  ): Promise<{
+    daily: GoalProgress | null;
+    weekly: GoalProgress | null;
+    monthly: GoalProgress | null;
+  }> {
     const result: {
       daily: GoalProgress | null;
       weekly: GoalProgress | null;
@@ -188,7 +192,8 @@ export class UsersService {
       result[goalKey(period)] = {
         targetMinutes: target,
         productiveSeconds,
-        percent: targetSeconds === 0 ? 0 : Math.round((productiveSeconds / targetSeconds) * 1000) / 10,
+        percent:
+          targetSeconds === 0 ? 0 : Math.round((productiveSeconds / targetSeconds) * 1000) / 10,
         onTrack: targetSeconds === 0 || productiveSeconds >= targetSeconds * fraction,
       };
     }

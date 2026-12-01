@@ -115,11 +115,7 @@ describe('SessionWatchdogService.run', () => {
     await service.run(now);
 
     expect(sessions.applyHostLost).not.toHaveBeenCalled();
-    expect(sessions.applyAbandoned).toHaveBeenCalledWith(
-      paused.userId,
-      paused.id,
-      now,
-    );
+    expect(sessions.applyAbandoned).toHaveBeenCalledWith(paused.userId, paused.id, now);
   });
 
   it('BR-SES-16: ends an active session at 12 h wall clock even with heartbeats', async () => {

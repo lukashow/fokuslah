@@ -69,14 +69,12 @@ describe('StartFocusSessionSchema', () => {
 
   it('rejects timer values outside BR-SES-17 bounds', () => {
     expect(
-      StartFocusSessionSchema.safeParse(
-        start({ timerConfig: { ...timer, focusMinutes: 1 } }),
-      ).success,
+      StartFocusSessionSchema.safeParse(start({ timerConfig: { ...timer, focusMinutes: 1 } }))
+        .success,
     ).toBe(false);
     expect(
-      StartFocusSessionSchema.safeParse(
-        start({ timerConfig: { ...timer, plannedCycles: 13 } }),
-      ).success,
+      StartFocusSessionSchema.safeParse(start({ timerConfig: { ...timer, plannedCycles: 13 } }))
+        .success,
     ).toBe(false);
   });
 });

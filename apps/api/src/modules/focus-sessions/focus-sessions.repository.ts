@@ -141,10 +141,7 @@ export class FocusSessionsRepository {
     await tx.insert(focusSessionEvents).values({ sessionId, type, occurredAt, payload });
   }
 
-  async listSessionTasks(
-    executor: Executor,
-    sessionId: string,
-  ): Promise<FocusSessionTaskRow[]> {
+  async listSessionTasks(executor: Executor, sessionId: string): Promise<FocusSessionTaskRow[]> {
     return executor
       .select()
       .from(focusSessionTasks)
@@ -173,11 +170,7 @@ export class FocusSessionsRepository {
       .orderBy(asc(distractionEvents.startedAt));
   }
 
-  async findTasksByIds(
-    executor: Executor,
-    userId: string,
-    ids: string[],
-  ): Promise<TaskRow[]> {
+  async findTasksByIds(executor: Executor, userId: string, ids: string[]): Promise<TaskRow[]> {
     if (ids.length === 0) return [];
     return executor
       .select()
@@ -481,10 +474,7 @@ export class FocusSessionsRepository {
       .orderBy(desc(focusSessions.startedAt))
       .limit(query.limit)
       .offset((query.page - 1) * query.limit);
-    const [totals] = await this.db
-      .select({ total: count() })
-      .from(focusSessions)
-      .where(where);
+    const [totals] = await this.db.select({ total: count() }).from(focusSessions).where(where);
     return { rows, total: totals?.total ?? 0 };
   }
 
