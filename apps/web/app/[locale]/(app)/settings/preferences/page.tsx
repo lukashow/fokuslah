@@ -8,9 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PreferencesPage() {
-  return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-      <PreferencesForm />
-    </div>
-  );
+  return <PreferencesForm />;
 }
