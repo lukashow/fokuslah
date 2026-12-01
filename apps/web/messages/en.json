@@ -209,7 +209,38 @@
     "complete": "Mark {title} complete",
     "moveUp": "Move {title} up",
     "moveDown": "Move {title} down",
-    "saveError": "That change could not be saved."
+    "saveError": "That change could not be saved.",
+    "due": {
+      "label": "Due date filter",
+      "any": "Any date",
+      "TODAY": "Due today",
+      "OVERDUE": "Overdue",
+      "UPCOMING": "Upcoming",
+      "NONE": "No date"
+    },
+    "search": {
+      "label": "Search tasks",
+      "placeholder": "Search by title"
+    },
+    "drag": "Drag to reorder",
+    "openDetail": "Open task details for {title}",
+    "pagination": {
+      "label": "Task pages",
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Page {page} of {total}"
+    },
+    "detail": {
+      "title": "Task details",
+      "close": "Close",
+      "productive": "Productive time",
+      "estimate": "Estimate",
+      "noEstimate": "No estimate",
+      "sessions": "Focus sessions",
+      "noSessions": "No linked sessions yet.",
+      "blocks": "Planned blocks",
+      "noBlocks": "No planned blocks."
+    }
   },
   "focus": {
     "setup": {
@@ -311,6 +342,12 @@
         "promptNoNext": "\"{done}\" is done. No other selected task is open.",
         "useNext": "Use this task",
         "dismiss": "Not now"
+      },
+      "shortcuts": "Space pause/resume · E extend 5 min · S skip break",
+      "offline": "You are offline. Commands are disabled; the timer keeps showing the last server state.",
+      "abortReason": {
+        "label": "Reason (optional)",
+        "placeholder": "Why are you stopping early?"
       }
     },
     "summary": {
@@ -460,11 +497,12 @@
       "best": "Best hour",
       "worst": "Worst hour",
       "none": "Not enough focus time",
-      "tooltip": "Hour {hour}: {minutes} min focus",
+      "tooltip": "Hour {hour}: {minutes} min focus · {percent}% productive",
       "tableCaption": "Focus and productive time by hour",
       "hour": "Hour",
       "focus": "Focus minutes",
-      "productive": "Productive minutes"
+      "productive": "Productive minutes",
+      "productivity": "Productivity %"
     },
     "distractions": {
       "title": "Distractions",

@@ -72,7 +72,7 @@ test('tasks: quick-add, complete and reorder persist after reload', async ({ pag
   // Move Beta above Alpha and confirm the order survives a reload.
   await page.getByRole('button', { name: 'Move Beta task up' }).click();
   await page.reload();
-  const titles = page.locator('ul li span.flex-1');
+  const titles = page.locator('ul li button.flex-1');
   await expect(titles.first()).toHaveText('Beta task');
 
   await page.getByLabel('Mark Beta task complete').click();

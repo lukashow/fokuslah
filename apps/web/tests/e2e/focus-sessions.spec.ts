@@ -130,3 +130,30 @@ test('M2-04: start, reload, task completion prompt, pause/resume, stop and histo
   await expect(page.getByText(sessionName)).toBeVisible();
   await expect(page.getByRole('link', { name: /Open the summary for/ }).first()).toBeVisible();
 });
+
+test('M2-04: the host advances a one-minute focus phase without user input', async ({ page }) => {
+  test.setTimeout(120_000);
+  await registerAndVerify(page);
+  await page.goto('/en/focus');
+  await expect(page.getByRole('heading', { name: 'Start a focus session' })).toBeVisible();
+
+  await page.getByLabel('Timer preset').selectOption('CUSTOM');
+  await page.getByLabel('Focus minutes').fill('1');
+  await page.getByLabel('Short break minutes').fill('1');
+  await page.getByLabel('Planned cycles').fill('1');
+
+  const [startResponse] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes('/focus-sessions') && response.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: 'Start session' }).click(),
+  ]);
+  expect(startResponse.status()).toBe(201);
+  await expect(page.getByTestId('session-remaining')).toHaveText(/[01]:\d{2}/);
+  // §4.4/BR-SES-08: the host calls advance at zero; the server ends the final cycle.
+  await expect(page).toHaveURL(/\/en\/focus\/session\/[0-9a-f-]+\/summary$/, {
+    timeout: 90_000,
+  });
+  await expect(page.getByRole('heading', { name: 'Metrics' })).toBeVisible();
+});

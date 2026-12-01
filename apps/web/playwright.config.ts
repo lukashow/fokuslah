@@ -35,7 +35,10 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
       env: {
-        NODE_ENV: 'production',
+        // Test build: `E2E_SHORT_TIMERS` lowers the focus minimum to one minute
+        // (focus-sessions §11) and is rejected when NODE_ENV is production.
+        NODE_ENV: 'test',
+        E2E_SHORT_TIMERS: '1',
         PORT: '4317',
         LOG_LEVEL: 'silent',
         WORKERS_ENABLED: 'false',

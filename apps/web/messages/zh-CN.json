@@ -209,7 +209,38 @@
     "complete": "将 {title} 标记为完成",
     "moveUp": "上移 {title}",
     "moveDown": "下移 {title}",
-    "saveError": "无法保存该更改。"
+    "saveError": "无法保存该更改。",
+    "due": {
+      "label": "截止日期筛选",
+      "any": "任意日期",
+      "TODAY": "今天到期",
+      "OVERDUE": "已逾期",
+      "UPCOMING": "即将到期",
+      "NONE": "无日期"
+    },
+    "search": {
+      "label": "搜索任务",
+      "placeholder": "按标题搜索"
+    },
+    "drag": "拖动以重新排序",
+    "openDetail": "打开 {title} 的任务详情",
+    "pagination": {
+      "label": "任务分页",
+      "previous": "上一页",
+      "next": "下一页",
+      "status": "第 {page} / {total} 页"
+    },
+    "detail": {
+      "title": "任务详情",
+      "close": "关闭",
+      "productive": "有效时间",
+      "estimate": "预估",
+      "noEstimate": "未预估",
+      "sessions": "专注会话",
+      "noSessions": "还没有关联的会话。",
+      "blocks": "计划时段",
+      "noBlocks": "没有计划时段。"
+    }
   },
   "focus": {
     "setup": {
@@ -311,6 +342,12 @@
         "promptNoNext": "“{done}”已完成。其他已选任务都已结束。",
         "useNext": "使用此任务",
         "dismiss": "暂不"
+      },
+      "shortcuts": "空格 暂停/继续 · E 延长 5 分钟 · S 跳过休息",
+      "offline": "你已离线。操作已禁用；计时器继续显示最后一次服务器状态。",
+      "abortReason": {
+        "label": "原因（可选）",
+        "placeholder": "为什么提前结束？"
       }
     },
     "summary": {
@@ -460,11 +497,12 @@
       "best": "最佳时段",
       "worst": "最差时段",
       "none": "专注时间不足",
-      "tooltip": "{hour} 点：专注 {minutes} 分钟",
+      "tooltip": "{hour} 点：专注 {minutes} 分钟 · 高效 {percent}%",
       "tableCaption": "按小时统计的专注和高效时间",
       "hour": "小时",
       "focus": "专注分钟",
-      "productive": "高效分钟"
+      "productive": "高效分钟",
+      "productivity": "高效占比 %"
     },
     "distractions": {
       "title": "分心记录",

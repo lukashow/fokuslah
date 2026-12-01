@@ -209,7 +209,38 @@
     "complete": "Tandakan {title} selesai",
     "moveUp": "Alih {title} ke atas",
     "moveDown": "Alih {title} ke bawah",
-    "saveError": "Perubahan itu tidak dapat disimpan."
+    "saveError": "Perubahan itu tidak dapat disimpan.",
+    "due": {
+      "label": "Penapis tarikh akhir",
+      "any": "Mana-mana tarikh",
+      "TODAY": "Akhir hari ini",
+      "OVERDUE": "Tertunggak",
+      "UPCOMING": "Akan datang",
+      "NONE": "Tiada tarikh"
+    },
+    "search": {
+      "label": "Cari tugasan",
+      "placeholder": "Cari mengikut tajuk"
+    },
+    "drag": "Seret untuk menyusun semula",
+    "openDetail": "Buka butiran tugasan untuk {title}",
+    "pagination": {
+      "label": "Halaman tugasan",
+      "previous": "Sebelumnya",
+      "next": "Seterusnya",
+      "status": "Halaman {page} daripada {total}"
+    },
+    "detail": {
+      "title": "Butiran tugasan",
+      "close": "Tutup",
+      "productive": "Masa produktif",
+      "estimate": "Anggaran",
+      "noEstimate": "Tiada anggaran",
+      "sessions": "Sesi fokus",
+      "noSessions": "Belum ada sesi dipautkan.",
+      "blocks": "Blok terancang",
+      "noBlocks": "Tiada blok terancang."
+    }
   },
   "focus": {
     "setup": {
@@ -311,6 +342,12 @@
         "promptNoNext": "\"{done}\" selesai. Tiada tugasan lain yang dipilih masih terbuka.",
         "useNext": "Guna tugasan ini",
         "dismiss": "Bukan sekarang"
+      },
+      "shortcuts": "Space jeda/sambung · E panjangkan 5 min · S langkau rehat",
+      "offline": "Anda di luar talian. Arahan dimatikan; pemasa kekal memaparkan keadaan pelayan terakhir.",
+      "abortReason": {
+        "label": "Sebab (pilihan)",
+        "placeholder": "Mengapa anda berhenti awal?"
       }
     },
     "summary": {
@@ -460,11 +497,12 @@
       "best": "Waktu terbaik",
       "worst": "Waktu terburuk",
       "none": "Masa fokus tidak mencukupi",
-      "tooltip": "Jam {hour}: {minutes} min fokus",
+      "tooltip": "Jam {hour}: {minutes} min fokus · {percent}% produktif",
       "tableCaption": "Masa fokus dan produktif mengikut jam",
       "hour": "Jam",
       "focus": "Minit fokus",
-      "productive": "Minit produktif"
+      "productive": "Minit produktif",
+      "productivity": "Produktiviti %"
     },
     "distractions": {
       "title": "Gangguan",
