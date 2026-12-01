@@ -55,6 +55,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **docs:** Feature specs `projects.md`, `teams.md`, and `ai.md` (replaced by `planner.md` and `calendar.md`).
 
+### Fixed
+
+- **api:** Unknown `X-Client-Type` headers answer `400 VALIDATION_FAILED` instead of being cast, concurrent duplicate registrations answer `409 AUTH_EMAIL_TAKEN` instead of `500`, `@ClientTypes` restrictions read the signed token claim instead of the header, and unverified or pending-deletion accounts can still sign out (M1-01).
+- **sdk:** The generated contract and TypeScript types accept a well-formed `termsVersion` string instead of pinning the current version (M1-01).
+
+### Security
+
+- **api:** `JWT_ACCESS_SECRET` is now required in every environment (single line, at least 32 bytes); the built-in development default is rejected, so a deployment can no longer start with a publicly known signing key (M1-01).
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
