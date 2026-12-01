@@ -11,7 +11,7 @@ export const api = createApiClient({
   headers: { 'X-Client-Type': 'WEB' },
   getAccessToken: () => getAuthStore().getState().session?.accessToken ?? null,
   refresh: async () => {
-    const { data, error } = await api.auth.refresh.post(undefined);
+    const { data, error } = await api.POST('/auth/refresh', {});
     if (error) return null;
     getAuthStore().getState().setSession({
       accessToken: data.accessToken,
