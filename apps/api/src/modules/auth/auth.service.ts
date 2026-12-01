@@ -22,7 +22,13 @@ import type { z } from 'zod';
 
 /** The pre-serialization shape: isoDateTime fields are still Dates. */
 type AuthResultBody = z.input<typeof AuthResultSchema>;
-import { generateToken, hashIp, hashToken, AuthTokenService, type IssuedTokens } from './auth-token.service';
+import {
+  generateToken,
+  hashIp,
+  hashToken,
+  AuthTokenService,
+  type IssuedTokens,
+} from './auth-token.service';
 import { AuthMailer } from './auth-mailer.service';
 import { AuthRepository, type UserRow } from './auth.repository';
 
@@ -173,9 +179,7 @@ export class AuthService {
 
     const newRefresh = generateToken();
     const newHash = hashToken(newRefresh);
-    const expiresAt = new Date(
-      this.clock.now().getTime() + AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs,
-    );
+    const expiresAt = new Date(this.clock.now().getTime() + AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs);
     await this.repository.rotateSession(session.id, tokenHash, newHash, expiresAt);
 
     const tokens = this.tokens.signAccessToken({
@@ -217,7 +221,10 @@ export class AuthService {
   }
 
   // FR-AUTH-04: verify email (single-use, 24 h)
-  async verifyEmail(token: string, client: ClientContext): Promise<AuthResultBody & SessionCookies> {
+  async verifyEmail(
+    token: string,
+    client: ClientContext,
+  ): Promise<AuthResultBody & SessionCookies> {
     const tokenHash = hashToken(token);
     const actionToken = await this.repository.findActionToken(tokenHash, 'EMAIL_VERIFICATION');
     if (!actionToken || actionToken.consumedAt || actionToken.expiresAt <= this.clock.now()) {
@@ -422,7 +429,12 @@ export class AuthService {
 
   private async readGraceCache(
     key: string,
-  ): Promise<{ userId: string; tokens: IssuedTokens; refreshToken: string; expiresAt: string } | null> {
+  ): Promise<{
+    userId: string;
+    tokens: IssuedTokens;
+    refreshToken: string;
+    expiresAt: string;
+  } | null> {
     const raw = await this.redis.get(key);
     if (!raw) return null;
     try {

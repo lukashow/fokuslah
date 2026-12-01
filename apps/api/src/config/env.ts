@@ -57,10 +57,7 @@ const schema = z
     // local dev/test get a fixed non-production value so the API boots offline.
     JWT_ACCESS_SECRET: z
       .string()
-      .refine(
-        (value) => Buffer.byteLength(value, 'utf8') >= 32,
-        'Expected at least 32 bytes',
-      )
+      .refine((value) => Buffer.byteLength(value, 'utf8') >= 32, 'Expected at least 32 bytes')
       .default('dev-only-access-secret-0000000000000000'),
     JWT_ACCESS_TTL: duration.default('15m'),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
@@ -83,7 +80,11 @@ const schema = z
         message: 'forbidden in production',
       });
     if (!env.JWT_ACCESS_SECRET)
-      ctx.addIssue({ code: 'custom', path: ['JWT_ACCESS_SECRET'], message: 'required in production' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_ACCESS_SECRET'],
+        message: 'required in production',
+      });
     if (env.JWT_ACCESS_SECRET === 'dev-only-access-secret-0000000000000000')
       ctx.addIssue({
         code: 'custom',
@@ -93,7 +94,11 @@ const schema = z
     if (!env.SMTP_URL || !env.MAIL_FROM)
       ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required in production' });
     if (env.COOKIE_SECURE !== true)
-      ctx.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'must be true in production' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['COOKIE_SECURE'],
+        message: 'must be true in production',
+      });
     if (env.BCRYPT_COST !== undefined && env.BCRYPT_COST < 12)
       ctx.addIssue({ code: 'custom', path: ['BCRYPT_COST'], message: 'below 12 is test-only' });
   });

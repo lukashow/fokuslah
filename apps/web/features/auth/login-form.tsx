@@ -16,7 +16,8 @@ export function LoginForm() {
 
   // Only same-origin relative `next` targets are honoured (user flows §2).
   const next = params.get('next');
-  const target = next && next.startsWith('/') && !next.startsWith('//') ? next : APP_ROUTES.DASHBOARD;
+  const target =
+    next && next.startsWith('/') && !next.startsWith('//') ? next : APP_ROUTES.DASHBOARD;
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">

@@ -20,7 +20,11 @@ export function RegisterForm() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
       <AuthForm
-        labels={{ email: t('register.email'), displayName: t('register.displayName'), password: t('register.password') }}
+        labels={{
+          email: t('register.email'),
+          displayName: t('register.displayName'),
+          password: t('register.password'),
+        }}
         submit={t('register.submit')}
         submitting={t('register.submitting')}
         busy={register.isPending}

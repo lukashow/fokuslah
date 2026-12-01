@@ -1,14 +1,17 @@
 import type { Database } from '@fokuslah/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  type AuthClientType,
-  type Locale,
-  type UserStatus,
-} from '@fokuslah/shared';
+import { type AuthClientType, type Locale, type UserStatus } from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
-import { auditLogs, authSessionRotations, authSessions, userActionTokens, userPreferences, users } from '@fokuslah/db';
+import {
+  auditLogs,
+  authSessionRotations,
+  authSessions,
+  userActionTokens,
+  userPreferences,
+  users,
+} from '@fokuslah/db';
 
 export interface CreateUserData {
   email: string;
@@ -161,7 +164,9 @@ export class AuthRepository {
           lastUsedAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(and(eq(authSessions.id, sessionId), eq(authSessions.refreshTokenHash, oldTokenHash)));
+        .where(
+          and(eq(authSessions.id, sessionId), eq(authSessions.refreshTokenHash, oldTokenHash)),
+        );
     });
   }
 
@@ -196,7 +201,10 @@ export class AuthRepository {
   }
 
   /** Ownership filter is part of the query itself (permissions.md §3). */
-  async findSessionByIdForUser(userId: string, sessionId: string): Promise<AuthSessionRow | undefined> {
+  async findSessionByIdForUser(
+    userId: string,
+    sessionId: string,
+  ): Promise<AuthSessionRow | undefined> {
     const [session] = await this.db
       .select()
       .from(authSessions)
@@ -234,7 +242,10 @@ export class AuthRepository {
   }
 
   /** FR-AUTH-05: resending invalidates previous verification tokens. */
-  async invalidateActionTokens(userId: string, purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET'): Promise<void> {
+  async invalidateActionTokens(
+    userId: string,
+    purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET',
+  ): Promise<void> {
     await this.db
       .update(userActionTokens)
       .set({ consumedAt: new Date(), updatedAt: new Date() })
@@ -270,10 +281,7 @@ export class AuthRepository {
   }
 
   async updateUserPassword(userId: string, passwordHash: string, now: Date): Promise<void> {
-    await this.db
-      .update(users)
-      .set({ passwordHash, updatedAt: now })
-      .where(eq(users.id, userId));
+    await this.db.update(users).set({ passwordHash, updatedAt: now }).where(eq(users.id, userId));
   }
 
   async updateLastActiveAt(userId: string, now: Date): Promise<void> {
@@ -298,7 +306,11 @@ export class AuthRepository {
     userId: string,
   ): Promise<{ locale: Locale; theme: 'LIGHT' | 'DARK' | 'SYSTEM'; timezone: string }> {
     const [row] = await this.db
-      .select({ locale: userPreferences.locale, theme: userPreferences.theme, timezone: userPreferences.timezone })
+      .select({
+        locale: userPreferences.locale,
+        theme: userPreferences.theme,
+        timezone: userPreferences.timezone,
+      })
       .from(userPreferences)
       .where(eq(userPreferences.userId, userId))
       .limit(1);

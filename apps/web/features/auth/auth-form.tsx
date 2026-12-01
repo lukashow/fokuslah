@@ -16,14 +16,7 @@ interface AuthFormProps {
  * messages and error branching stay in the callers so each page maps its own
  * error codes. Inputs use native constraint hints plus noValidate.
  */
-export function AuthForm({
-  labels,
-  submit,
-  submitting,
-  onSubmit,
-  busy,
-  children,
-}: AuthFormProps) {
+export function AuthForm({ labels, submit, submitting, onSubmit, busy, children }: AuthFormProps) {
   const ids = { email: useId(), displayName: useId(), password: useId() };
   const fields = Object.keys(labels) as Array<'email' | 'displayName' | 'password'>;
 

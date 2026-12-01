@@ -21,7 +21,8 @@ const hour = 60 * minute;
 const digest = (value: string): string => createHash('sha256').update(value).digest('hex');
 
 /** Throttler hands us `Record<string, unknown>`; treat it as the express request. */
-type AnyRequest = Record<string, unknown> & Partial<Request> & { body?: { email?: unknown; refreshToken?: unknown } };
+type AnyRequest = Record<string, unknown> &
+  Partial<Request> & { body?: { email?: unknown; refreshToken?: unknown } };
 
 const emailOf = (req: AnyRequest): string =>
   typeof req.body?.email === 'string' ? req.body.email.toLowerCase() : '';
@@ -38,7 +39,8 @@ export const LoginRateLimit = (): MethodDecorator & ClassDecorator =>
       name: 'login-ip-email',
       limit: AUTH_LOGIN_IP_EMAIL_PER_MINUTE,
       ttl: minute,
-      getTracker: (req: Record<string, unknown>) => digest(`${ipOf(req as AnyRequest)}:${emailOf(req as AnyRequest)}`),
+      getTracker: (req: Record<string, unknown>) =>
+        digest(`${ipOf(req as AnyRequest)}:${emailOf(req as AnyRequest)}`),
       generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
         digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
     } as ThrottlerOptions,

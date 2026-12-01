@@ -28,7 +28,6 @@ describe('M1-01 auth', () => {
       .find((cookie) => cookie.startsWith('fk_rt='))
       ?.split(';')[0];
 
-
   beforeAll(async () => {
     clock = new FakeClock(new Date('2026-01-01T00:00:00Z'));
     const module = await NestTest.createTestingModule({ imports: [AppModule] })
@@ -47,16 +46,13 @@ describe('M1-01 auth', () => {
   });
 
   const register = (email = uniqueEmail(), password = 'focus1234') =>
-    http
-      .post('/api/v1/auth/register')
-      .set(web)
-      .send({
-        email,
-        displayName: 'E2E User',
-        password,
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-      });
+    http.post('/api/v1/auth/register').set(web).send({
+      email,
+      displayName: 'E2E User',
+      password,
+      acceptTerms: true,
+      termsVersion: '2026-11-01',
+    });
 
   const extractToken = (raw: string, path: string): string => {
     // Mailpit serves quoted-printable: join soft breaks, then decode =3D.
@@ -165,8 +161,14 @@ describe('M1-01 auth', () => {
     if (!fkrt) throw new Error('fk_rt cookie missing');
 
     const [a, b] = await Promise.all([
-      http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string),
-      http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string),
+      http
+        .post('/api/v1/auth/refresh')
+        .set(web)
+        .set('Cookie', fkrt as string),
+      http
+        .post('/api/v1/auth/refresh')
+        .set(web)
+        .set('Cookie', fkrt as string),
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 200]);
     expect(a.body.accessToken).toBe(b.body.accessToken);
@@ -184,11 +186,7 @@ describe('M1-01 auth', () => {
     expect(response.body.user).toMatchObject({ status: 'ACTIVE', emailVerified: true });
 
     // Single use: the same token cannot verify again (FR-AUTH-04).
-    await http
-      .post('/api/v1/auth/verify-email')
-      .set(web)
-      .send({ token })
-      .expect(410);
+    await http.post('/api/v1/auth/verify-email').set(web).send({ token }).expect(410);
   });
 
   it('AC-AUTH-06: unverified accounts are gated from protected routes', async () => {
@@ -226,7 +224,9 @@ describe('M1-01 auth', () => {
     const resetToken = await (async () => {
       for (let attempt = 0; attempt < 20; attempt++) {
         const ids = await mailpit.messageIds(email);
-        const reset = ids.find(async (id) => (await mailpit.readRaw(id)).includes('/reset-password'));
+        const reset = ids.find(async (id) =>
+          (await mailpit.readRaw(id)).includes('/reset-password'),
+        );
         if (reset) return extractToken(await mailpit.readRaw(reset), '/en/reset-password');
         await new Promise((resolve) => setTimeout(resolve, 250));
       }
@@ -239,7 +239,11 @@ describe('M1-01 auth', () => {
       .expect(204);
 
     // Old sessions are revoked (FR-AUTH-09).
-    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', fkrt as string).expect(401);
+    await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', fkrt as string)
+      .expect(401);
 
     // Login with the new password works.
     await http
@@ -292,14 +296,22 @@ describe('M1-01 auth', () => {
 
     const secondCookie = cookieOf(second);
     if (!secondCookie) throw new Error('fk_rt cookie missing');
-    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', secondCookie as string).expect(401);
+    await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', secondCookie as string)
+      .expect(401);
 
     // Revoking another user's session is a 404, never a success (permissions §3).
     // The stranger must be ACTIVE to pass the status gate and hit ownership.
     const strangerEmail = uniqueEmail();
     await register(strangerEmail).expect(201);
     const strangerToken = await verificationTokenFromMail(strangerEmail);
-    await http.post('/api/v1/auth/verify-email').set(web).send({ token: strangerToken }).expect(200);
+    await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token: strangerToken })
+      .expect(200);
     const strangerLogin = await http
       .post('/api/v1/auth/login')
       .set(web)
@@ -318,7 +330,11 @@ describe('M1-01 auth', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(204);
     expect(logoutAllResponse.body).toEqual({});
-    await http.post('/api/v1/auth/refresh').set(web).set('Cookie', loginCookie as string).expect(401);
+    await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', loginCookie as string)
+      .expect(401);
   });
 
   it('AC-AUTH-11: a verified user reaches a protected route and logout ends the session', async () => {

@@ -3,12 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AUTH_ACCESS_TOKEN_SECONDS, type UserStatus } from '@fokuslah/shared';
 import { FakeClock } from '../../../common/clock/clock';
 import { parseEnv } from '../../../config/env';
-import {
-  AuthTokenService,
-  generateToken,
-  hashIp,
-  hashToken,
-} from '../auth-token.service';
+import { AuthTokenService, generateToken, hashIp, hashToken } from '../auth-token.service';
 
 const service = () => {
   const clock = new FakeClock(new Date('2026-01-01T00:00:00Z'));

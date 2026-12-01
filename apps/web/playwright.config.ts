@@ -53,7 +53,8 @@ export default defineConfig({
         // origin, so the browser still accepts the Secure cookie over plain HTTP.
         COOKIE_SECURE: 'true',
         JWT_ACCESS_SECRET:
-          process.env.PLAYWRIGHT_JWT_ACCESS_SECRET ?? 'e2e-jwt-secret-e2e-jwt-secret-e2e-jwt-secret',
+          process.env.PLAYWRIGHT_JWT_ACCESS_SECRET ??
+          'e2e-jwt-secret-e2e-jwt-secret-e2e-jwt-secret',
       },
     },
     {

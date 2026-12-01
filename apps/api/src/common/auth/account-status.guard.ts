@@ -3,7 +3,11 @@ import { Reflector } from '@nestjs/core';
 import type Redis from 'ioredis';
 import type { Request } from 'express';
 import { REDIS } from '../../infrastructure/redis/redis.module';
-import { ALLOW_PENDING_DELETION, ALLOW_UNVERIFIED, type CurrentUser } from './current-user.decorator';
+import {
+  ALLOW_PENDING_DELETION,
+  ALLOW_UNVERIFIED,
+  type CurrentUser,
+} from './current-user.decorator';
 import { AuthRepository } from '../../modules/auth/auth.repository';
 import { AppException } from '../errors/app.exception';
 

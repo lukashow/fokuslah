@@ -1,11 +1,26 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AUTH_REFRESH_TOKEN_TTL_DAYS, type AuthClientType } from '@fokuslah/shared';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { ZodResponse } from 'nestjs-zod';
 import { Public } from '../../common/auth/public.decorator';
-import { AllowUnverified, CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
+import {
+  AllowUnverified,
+  CurrentUser,
+  type CurrentUser as User,
+} from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { AppException } from '../../common/errors/app.exception';
 import { AuthService } from './auth.service';
@@ -128,7 +143,10 @@ export class AuthController {
   @Post('resend-verification')
   @AllowUnverified()
   @HttpCode(202)
-  @ApiOperation({ summary: 'Resend the verification email', operationId: 'auth_resendVerification' })
+  @ApiOperation({
+    summary: 'Resend the verification email',
+    operationId: 'auth_resendVerification',
+  })
   @ApiErrors('AUTH_ALREADY_VERIFIED', 'RATE_LIMITED')
   async resendVerification(@CurrentUser() user: User): Promise<void> {
     await this.auth.resendVerification(user.id);
@@ -174,11 +192,13 @@ export class AuthController {
     void request;
   }
 
-  private client(request: Request): { clientType: AuthClientType; ip?: string; userAgent?: string } {
+  private client(request: Request): {
+    clientType: AuthClientType;
+    ip?: string;
+    userAgent?: string;
+  } {
     const header = request.headers['x-client-type'];
-    const clientType = (
-      typeof header === 'string' ? header : 'WEB'
-    ) as AuthClientType;
+    const clientType = (typeof header === 'string' ? header : 'WEB') as AuthClientType;
     const ip = request.ip;
     const userAgent =
       typeof request.headers['user-agent'] === 'string' ? request.headers['user-agent'] : undefined;
