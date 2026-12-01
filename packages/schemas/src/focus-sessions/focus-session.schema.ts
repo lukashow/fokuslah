@@ -13,7 +13,7 @@ import {
 } from '@fokuslah/shared';
 import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
-import { StoredTimerConfigSchema } from '../common/timer-config.schema';
+import { createTimerConfigSchema } from '../common/timer-config.schema';
 import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
 import { MonitoringDefaultsSchema } from '../users/preferences.schema';
 import { SessionMetricsSnapshotSchema } from './storage.schema';
@@ -31,45 +31,51 @@ export const FocusSessionTaskSchema = z.object({
  * focus-sessions §5: response of every command, `GET /focus-sessions/active`,
  * `GET /focus-sessions/:id` and the `session:updated` event.
  */
-export const FocusSessionStateSchema = z.object({
-  id: z.uuid(),
-  name: z.string().min(1).max(100),
-  category: z.enum(SESSION_CATEGORIES),
-  intendedActivity: z.string().max(500).nullable(),
-  tasks: z.array(FocusSessionTaskSchema),
-  currentTaskId: z.uuid().nullable(),
-  taskBlockId: z.uuid().nullable(),
-  status: z.enum(SESSION_STATUSES),
-  currentPhase: z.enum(SESSION_PHASES),
-  currentCycle: z.int().positive(),
-  plannedCycles: z.int().positive(),
-  runState: z.enum(RUN_STATES),
-  pauseReason: z.enum(PAUSE_REASONS).nullable(),
-  phaseStartedAt: isoDateTime(),
-  phasePlannedSeconds: z.int().nonnegative(),
-  phaseElapsedSeconds: z.int().nonnegative(),
-  runStateChangedAt: isoDateTime(),
-  timerConfig: StoredTimerConfigSchema,
-  monitoringConfig: MonitoringDefaultsSchema,
-  isMonitored: z.boolean(),
-  calibrationProfileId: z.uuid().nullable(),
-  hostConnected: z.boolean(),
-  isHost: z.boolean(),
-  startedAt: isoDateTime(),
-  endedAt: isoDateTime().nullable(),
-  endReason: z.enum(SESSION_END_REASONS).nullable(),
-  liveMetrics: SessionMetricsSnapshotSchema,
-  serverTime: isoDateTime(),
-});
+export function createFocusSessionStateSchema(minFocusMinutes: number = 5) {
+  return z.object({
+    id: z.uuid(),
+    name: z.string().min(1).max(100),
+    category: z.enum(SESSION_CATEGORIES),
+    intendedActivity: z.string().max(500).nullable(),
+    tasks: z.array(FocusSessionTaskSchema),
+    currentTaskId: z.uuid().nullable(),
+    taskBlockId: z.uuid().nullable(),
+    status: z.enum(SESSION_STATUSES),
+    currentPhase: z.enum(SESSION_PHASES),
+    currentCycle: z.int().positive(),
+    plannedCycles: z.int().positive(),
+    runState: z.enum(RUN_STATES),
+    pauseReason: z.enum(PAUSE_REASONS).nullable(),
+    phaseStartedAt: isoDateTime(),
+    phasePlannedSeconds: z.int().nonnegative(),
+    phaseElapsedSeconds: z.int().nonnegative(),
+    runStateChangedAt: isoDateTime(),
+    timerConfig: createTimerConfigSchema(minFocusMinutes),
+    monitoringConfig: MonitoringDefaultsSchema,
+    isMonitored: z.boolean(),
+    calibrationProfileId: z.uuid().nullable(),
+    hostConnected: z.boolean(),
+    isHost: z.boolean(),
+    startedAt: isoDateTime(),
+    endedAt: isoDateTime().nullable(),
+    endReason: z.enum(SESSION_END_REASONS).nullable(),
+    liveMetrics: SessionMetricsSnapshotSchema,
+    serverTime: isoDateTime(),
+  });
+}
+
+export const FocusSessionStateSchema = createFocusSessionStateSchema();
 
 export type FocusSessionState = z.infer<typeof FocusSessionStateSchema>;
 /** Request/response input shape; instants are `Date` before serialization. */
 export type FocusSessionStateInput = z.input<typeof FocusSessionStateSchema>;
 
 /** `GET /focus-sessions/active` (FR-SES-02). */
-export const ActiveFocusSessionSchema = z.object({
-  session: FocusSessionStateSchema.nullable(),
-});
+export function createActiveFocusSessionSchema(minFocusMinutes: number = 5) {
+  return z.object({ session: createFocusSessionStateSchema(minFocusMinutes).nullable() });
+}
+
+export const ActiveFocusSessionSchema = createActiveFocusSessionSchema();
 
 export type ActiveFocusSession = z.infer<typeof ActiveFocusSessionSchema>;
 
@@ -137,10 +143,14 @@ export const DistractionEventSchema = z.object({
 export type DistractionEvent = z.infer<typeof DistractionEventSchema>;
 
 /** `GET /focus-sessions/:id` (focus-sessions §6). */
-export const FocusSessionDetailSchema = z.object({
-  session: FocusSessionStateSchema,
-  distractions: z.array(DistractionEventSchema),
-});
+export function createFocusSessionDetailSchema(minFocusMinutes: number = 5) {
+  return z.object({
+    session: createFocusSessionStateSchema(minFocusMinutes),
+    distractions: z.array(DistractionEventSchema),
+  });
+}
+
+export const FocusSessionDetailSchema = createFocusSessionDetailSchema();
 
 export type FocusSessionDetail = z.infer<typeof FocusSessionDetailSchema>;
 

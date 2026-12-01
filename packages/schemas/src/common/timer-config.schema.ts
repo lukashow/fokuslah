@@ -27,11 +27,4 @@ export function createTimerConfigSchema(minFocusMinutes: number = B.focusMinutes
 
 export const TimerConfigSchema = createTimerConfigSchema();
 
-/**
- * Response-only variant that also accepts configurations persisted by the
- * `E2E_SHORT_TIMERS` test build (one-minute focus). Request validation keeps
- * the BR-SES-17 minimum through `TimerConfigSchema`.
- */
-export const StoredTimerConfigSchema = createTimerConfigSchema(1);
-
 export type TimerConfig = z.infer<typeof TimerConfigSchema>;

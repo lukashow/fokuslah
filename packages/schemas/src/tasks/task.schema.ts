@@ -1,4 +1,4 @@
-import { TASK_PRIORITIES, TASK_STATUSES } from '@fokuslah/shared';
+import { TASK_CLIENT_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from '@fokuslah/shared';
 import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
 import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
@@ -43,12 +43,7 @@ export const UpdateTaskSchema = z
     dueDate: LocalDate.nullable().optional(),
     estimatedMinutes: z.int().min(5).max(600).nullable().optional(),
     // DRAFT is reserved for P3 large-task acceptance (BR-TLS-03).
-    status: z
-      .enum(TASK_STATUSES)
-      .refine((status) => status !== 'DRAFT', {
-        message: 'DRAFT tasks are created by the planner only',
-      })
-      .optional(),
+    status: z.enum(TASK_CLIENT_STATUSES).optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
 
@@ -58,12 +53,7 @@ export const TASK_DUE_FILTERS = ['TODAY', 'OVERDUE', 'UPCOMING', 'NONE'] as cons
 
 export const TaskListQuerySchema = PaginationQuerySchema.extend({
   // DRAFT is reserved for P3 large-task acceptance (BR-TLS-03).
-  status: z
-    .enum(TASK_STATUSES)
-    .refine((status) => status !== 'DRAFT', {
-      message: 'DRAFT tasks are created by the planner only',
-    })
-    .optional(),
+  status: z.enum(TASK_CLIENT_STATUSES).optional(),
   due: z.enum(TASK_DUE_FILTERS).optional(),
   search: z.string().trim().max(200).optional(),
   createdInSessionId: z.uuid().optional(),

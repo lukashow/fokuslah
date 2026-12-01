@@ -63,6 +63,7 @@ export const AI_QUOTA_SCREEN_CHECK = 600;
 export const AI_QUOTA_LARGE_TASK_ANALYSIS = 20;
 
 export const SESSION_MAX_TASKS = 5;
+export const SESSION_ABORT_REASON_MAX = 280;
 
 /** Timer configuration limits from BR-SES-17 (validation bounds, not §13 tunables). */
 export const SESSION_TIMER_BOUNDS = {

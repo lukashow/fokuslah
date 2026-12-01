@@ -215,7 +215,7 @@ export function transitionSession(
           runState: 'AUTO_PAUSED',
           // Freeze the countdown at the transition (§3.1) while the focus interval
           // keeps accruing auto-paused time (BR-PRD-02).
-          phaseElapsedSeconds: elapsedSeconds(state, now),
+          phaseElapsedSeconds: freezeElapsed(state, now),
           runStateChangedAt: now,
         },
         events: ['AUTO_PAUSED'],
@@ -227,7 +227,7 @@ export function transitionSession(
         state: {
           ...state,
           runState: 'RUNNING',
-          phaseElapsedSeconds: elapsedSeconds(state, now),
+          phaseElapsedSeconds: freezeElapsed(state, now),
           runStateChangedAt: now,
         },
         events: ['AUTO_RESUMED'],

@@ -1,4 +1,4 @@
-import { SESSION_PHASES } from '@fokuslah/shared';
+import { SESSION_ABORT_REASON_MAX, SESSION_PHASES } from '@fokuslah/shared';
 import { z } from 'zod';
 
 /**
@@ -24,7 +24,7 @@ export const ExtendFocusSessionSchema = z.strictObject({
 export type ExtendFocusSessionInput = z.infer<typeof ExtendFocusSessionSchema>;
 
 export const EndFocusSessionSchema = z.strictObject({
-  abortReasonText: z.string().trim().max(280).optional(),
+  abortReasonText: z.string().trim().max(SESSION_ABORT_REASON_MAX).optional(),
 });
 
 export type EndFocusSessionInput = z.infer<typeof EndFocusSessionSchema>;

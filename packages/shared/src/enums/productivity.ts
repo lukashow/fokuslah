@@ -1,6 +1,10 @@
 export const TASK_STATUSES = ['DRAFT', 'TODO', 'IN_PROGRESS', 'DONE'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+/** Client-writable statuses; DRAFT belongs to the P3 planner acceptance flow only. */
+export const TASK_CLIENT_STATUSES = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
+export type TaskClientStatus = (typeof TASK_CLIENT_STATUSES)[number];
+
 export const TASK_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
