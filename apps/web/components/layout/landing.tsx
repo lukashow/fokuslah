@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { pillButtonClasses } from '@/components/design';
+import { Link } from '@/i18n/navigation';
 
 export async function Landing() {
   const t = await getTranslations('landing');
@@ -22,13 +24,13 @@ export async function Landing() {
             <p className="mt-6 max-w-lg text-pretty text-lg leading-relaxed text-ink/70">
               {t('description')}
             </p>
-            <a
-              href="#focus-note"
+            <Link
+              href={APP_ROUTES.LOGIN}
               className={pillButtonClasses({ variant: 'primary', size: 'lg', className: 'mt-8' })}
             >
               {t('action')}
               <Icon name="arrow-right" className="size-4" />
-            </a>
+            </Link>
           </section>
           <section
             id="focus-note"

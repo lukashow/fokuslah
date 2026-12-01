@@ -1,7 +1,8 @@
-import { LOCALES, type Locale } from '@fokuslah/shared';
+import type { Locale } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { LocaleMenu } from './locale-menu';
 
 export async function LocaleHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations('shell');
@@ -23,24 +24,7 @@ export async function LocaleHeader({ locale }: { locale: Locale }) {
           </span>
           {t('brand')}
         </Link>
-        <nav
-          aria-label={t('languages')}
-          className="flex flex-wrap gap-1 rounded-control border border-black/10 bg-white/75 p-1 text-sm dark:border-white/10 dark:bg-white/5"
-        >
-          {LOCALES.map((language) => (
-            <Link
-              key={language}
-              href={`/${language}`}
-              hrefLang={language}
-              lang={language}
-              prefetch={false}
-              aria-current={language === locale ? 'page' : undefined}
-              className="rounded-control px-3 py-2 text-muted-foreground hover:text-ink focus-visible:outline-2 aria-[current=page]:bg-ink aria-[current=page]:font-semibold aria-[current=page]:text-white dark:hover:text-white"
-            >
-              {t(`names.${language}`)}
-            </Link>
-          ))}
-        </nav>
+        <LocaleMenu />
       </div>
     </header>
   );

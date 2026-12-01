@@ -60,6 +60,7 @@ export const ICONS = {
   users: 'icon-[tabler--users]',
   'volume-off': 'icon-[tabler--volume-off]',
   volume: 'icon-[tabler--volume]',
+  world: 'icon-[tabler--world]',
   x: 'icon-[tabler--x]',
 } as const;
 

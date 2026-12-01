@@ -31,6 +31,8 @@ test('public root negotiates a locale and language links navigate without a sess
   await expect(page).toHaveURL(/\/en\/?$/);
   await page.keyboard.press('Tab');
   await expect(page.locator('a[href="#main-content"]')).toBeFocused();
+  // The language switcher is a dropdown; open it before choosing a locale.
+  await page.getByRole('button', { name: /language/i }).click();
   await page.locator('a[hreflang="ms"]').click();
   await expect(page.getByRole('heading', { name: landings[1].heading })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ms');
