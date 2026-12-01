@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BoundaryModule } from './http.module';
+import { AiModule } from '@/infrastructure/ai/ai.module';
 import { DatabaseModule } from '@/infrastructure/database/database.module';
 import { QueueModule } from '@/infrastructure/queue/queue.module';
 import { RealtimeModule } from '@/infrastructure/realtime/realtime.module';
@@ -17,6 +18,7 @@ import { AnalyticsModule } from '@/modules/analytics/analytics.module';
     BoundaryModule,
     DatabaseModule,
     RedisModule,
+    AiModule,
     QueueModule,
     RealtimeModule,
     HealthModule,

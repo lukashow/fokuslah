@@ -28,6 +28,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Added the M4-01 screen-classification infrastructure: a deterministic mock, a server-configured OpenAI adapter, structured verdicts and a default 600 successful checks per owner's local day. Failures do not consume quota. This does not enable screen capture or add a screen-check endpoint.
 - **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
 
 - **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
