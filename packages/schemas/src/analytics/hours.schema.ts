@@ -6,6 +6,7 @@ export const AnalyticsHourBucketSchema = z.object({
   productiveSeconds: z.int().nonnegative(),
   productivityPercent: z.number().min(0).max(100).nullable(),
   monitoredFocusSeconds: z.int().nonnegative(),
+  monitoredProductiveSeconds: z.int().nonnegative(),
 });
 
 export type AnalyticsHourBucket = z.infer<typeof AnalyticsHourBucketSchema>;
