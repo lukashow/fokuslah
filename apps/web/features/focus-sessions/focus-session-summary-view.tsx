@@ -1,0 +1,212 @@
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
+import { APP_ROUTES } from '@fokuslah/shared';
+import type { GoalProgress } from '@fokuslah/schemas';
+import { Link } from '@/i18n/navigation';
+import { formatClock } from './timer';
+import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
+
+export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
+  const t = useTranslations('focus.summary');
+  const tError = useTranslations('errors');
+  const format = useFormatter();
+  const summary = useFocusSessionSummaryQuery(sessionId);
+  const detail = useFocusSessionQuery(sessionId);
+
+  if (summary.isLoading) {
+    return <p className="text-sm text-slate-600">{t('loading')}</p>;
+  }
+  if (summary.isError || !summary.data) {
+    const code = summary.isError ? sessionErrorCode(summary.error) : 'GENERIC';
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-red-700">
+          {code === 'SESSION_NOT_ENDED'
+            ? t('notEnded')
+            : tError.has(code)
+              ? tError(code)
+              : tError('GENERIC')}
+        </p>
+        <Link className="text-sm text-slate-900 underline" href={APP_ROUTES.HISTORY}>
+          {t('historyLink')}
+        </Link>
+      </div>
+    );
+  }
+
+  const data = summary.data;
+  const tasks = detail.data?.session.tasks ?? [];
+  const titleFor = (taskId: string) =>
+    tasks.find((task) => task.taskId === taskId)?.title ?? t('unknownTask');
+  const metrics = data.metrics;
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-1">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          {t(`status.${data.status}`)}
+        </p>
+        <h1 className="text-2xl font-semibold text-slate-900">{data.name}</h1>
+        <p className="text-sm text-slate-600">
+          {t('startedAt', {
+            date: format.dateTime(new Date(data.startedAt), {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+          })}
+        </p>
+      </header>
+
+      <section aria-labelledby="summary-metrics" className="flex flex-col gap-3">
+        <h2 id="summary-metrics" className="text-lg font-semibold text-slate-900">
+          {t('metrics.title')}
+        </h2>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Metric label={t('metrics.focus')} value={formatClock(metrics.focusSeconds)} />
+          <Metric label={t('metrics.productive')} value={formatClock(metrics.productiveSeconds)} />
+          <Metric
+            label={t('metrics.productivity')}
+            value={
+              metrics.productivityPercent === null
+                ? t('notAvailable')
+                : `${Math.round(metrics.productivityPercent)}%`
+            }
+          />
+          <Metric label={t('metrics.violations')} value={String(metrics.violationCount)} />
+          <Metric label={t('metrics.breaks')} value={formatClock(metrics.breakSeconds)} />
+          <Metric label={t('metrics.paused')} value={formatClock(metrics.pausedSeconds)} />
+        </dl>
+      </section>
+
+      <section aria-labelledby="summary-per-task" className="flex flex-col gap-2">
+        <h2 id="summary-per-task" className="text-lg font-semibold text-slate-900">
+          {t('perTask')}
+        </h2>
+        {metrics.perTask.length === 0 ? (
+          <p className="text-sm text-slate-600">{t('noPerTask')}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b text-xs uppercase text-slate-500">
+                  <th scope="col" className="py-2 pr-3">
+                    {t('task')}
+                  </th>
+                  <th scope="col" className="py-2 pr-3">
+                    {t('metrics.focus')}
+                  </th>
+                  <th scope="col" className="py-2">
+                    {t('metrics.productive')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {metrics.perTask.map((task) => (
+                  <tr key={task.taskId} className="border-b border-slate-100">
+                    <td className="py-2 pr-3 text-slate-900">{titleFor(task.taskId)}</td>
+                    <td className="py-2 pr-3 tabular-nums">{formatClock(task.focusSeconds)}</td>
+                    <td className="py-2 tabular-nums">{formatClock(task.productiveSeconds)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="summary-goals" className="flex flex-col gap-2">
+        <h2 id="summary-goals" className="text-lg font-semibold text-slate-900">
+          {t('goals.title')}
+        </h2>
+        {data.goals.daily === null && data.goals.weekly === null && data.goals.monthly === null ? (
+          <p className="text-sm text-slate-600">{t('goals.none')}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {(['daily', 'weekly', 'monthly'] as const).map((period) =>
+              data.goals[period] ? (
+                <li key={period} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-medium text-slate-900">{t(`goals.${period}`)}</span>
+                  <GoalBar
+                    goal={data.goals[period]}
+                    label={t('goals.progress', {
+                      percent: Math.round(data.goals[period]?.percent ?? 0),
+                    })}
+                  />
+                </li>
+              ) : null,
+            )}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="summary-tasks" className="flex flex-col gap-2">
+        <h2 id="summary-tasks" className="text-lg font-semibold text-slate-900">
+          {t('tasks')}
+        </h2>
+        <TaskList
+          title={t('tasksCompleted')}
+          empty={t('noTasksCompleted')}
+          tasks={data.tasksCompleted.map((task) => task.title)}
+        />
+        <TaskList
+          title={t('tasksAdded')}
+          empty={t('noTasksAdded')}
+          tasks={data.tasksAdded.map((task) => task.title)}
+        />
+      </section>
+
+      <div className="flex flex-wrap gap-3">
+        <Link className="rounded-md border px-4 py-2 text-sm font-medium" href={APP_ROUTES.HISTORY}>
+          {t('historyLink')}
+        </Link>
+        <Link
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+          href={APP_ROUTES.FOCUS}
+        >
+          {t('newSession')}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md border border-slate-200 px-3 py-2">
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+    </div>
+  );
+}
+
+function GoalBar({ goal, label }: { goal: GoalProgress; label: string }) {
+  return (
+    <div className="flex flex-1 items-center gap-2">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200">
+        <div
+          className="h-full rounded-full bg-slate-900"
+          style={{ width: `${Math.min(100, Math.round(goal.percent))}%` }}
+        />
+      </div>
+      <span className="text-xs tabular-nums text-slate-600">{label}</span>
+    </div>
+  );
+}
+
+function TaskList({ title, empty, tasks }: { title: string; empty: string; tasks: string[] }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-sm font-medium text-slate-900">{title}</h3>
+      {tasks.length === 0 ? (
+        <p className="text-xs text-slate-600">{empty}</p>
+      ) : (
+        <ul className="list-inside list-disc text-sm text-slate-700">
+          {tasks.map((task) => (
+            <li key={task}>{task}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
