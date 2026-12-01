@@ -1,15 +1,15 @@
 import type Redis from 'ioredis';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
-import { FakeClock } from '../../common/clock/clock';
-import { parseEnv } from '../../config/env';
-import type { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
-import type { NotificationEmailQueue } from './email.queue';
-import type { NotificationDeliveryStore } from './notification-delivery.store';
-import type { NotificationFocusState } from './focus-state';
-import type { PushSender } from './push-sender';
-import type { NotificationsRepository, NotificationRow } from './notifications.repository';
-import { NotificationsService } from './notifications.service';
+import { FakeClock } from '../../../common/clock/clock';
+import { parseEnv } from '../../../config/env';
+import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
+import type { NotificationEmailQueue } from '../email.queue';
+import type { NotificationDeliveryStore } from '../notification-delivery.store';
+import type { NotificationFocusState } from '../focus-state';
+import type { PushSender } from '../push-sender';
+import type { NotificationsRepository, NotificationRow } from '../notifications.repository';
+import { NotificationsService } from '../notifications.service';
 
 const NOW = new Date('2026-12-01T08:00:00.000Z');
 const env = parseEnv({

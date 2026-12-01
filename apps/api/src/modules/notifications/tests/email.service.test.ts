@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parseEnv } from '../../config/env';
-import { NotificationEmailService } from './email.service';
+import { parseEnv } from '../../../config/env';
+import { NotificationEmailService } from '../email.service';
 
 const envWith = (smtp: boolean) =>
   parseEnv({

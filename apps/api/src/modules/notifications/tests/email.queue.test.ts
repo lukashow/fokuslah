@@ -1,10 +1,10 @@
 import type Redis from 'ioredis';
 import type { Queue, Worker } from 'bullmq';
 import { describe, expect, it, vi } from 'vitest';
-import { parseEnv } from '../../config/env';
-import { EMAIL_JOB, NotificationEmailQueue, type EmailJob } from './email.queue';
-import type { NotificationEmailService } from './email.service';
-import type { NotificationsRepository } from './notifications.repository';
+import { parseEnv } from '../../../config/env';
+import { EMAIL_JOB, NotificationEmailQueue, type EmailJob } from '../email.queue';
+import type { NotificationEmailService } from '../email.service';
+import type { NotificationsRepository } from '../notifications.repository';
 
 const job: EmailJob = {
   userId: 'user-1',

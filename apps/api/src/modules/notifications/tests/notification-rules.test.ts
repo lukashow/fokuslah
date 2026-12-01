@@ -1,6 +1,6 @@
 import { DEFAULT_PREFERENCES, type UserPreferences } from '@fokuslah/schemas';
 import { describe, expect, it } from 'vitest';
-import { dedupeKeyFor, deepLinkFor, interpolate, resolveChannels } from './notification-rules';
+import { dedupeKeyFor, deepLinkFor, interpolate, resolveChannels } from '../notification-rules';
 
 const settings =
   DEFAULT_PREFERENCES.notificationSettings as UserPreferences['notificationSettings'];

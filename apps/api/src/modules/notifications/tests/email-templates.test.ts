@@ -1,6 +1,6 @@
 import { LOCALES } from '@fokuslah/shared';
 import { describe, expect, it } from 'vitest';
-import { CRITICAL_EMAIL_TYPES, EMAIL_TEMPLATES } from './index';
+import { CRITICAL_EMAIL_TYPES, EMAIL_TEMPLATES } from '../email-templates';
 
 const link = 'https://app.example.test/en/settings/security';
 

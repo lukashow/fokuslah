@@ -2,16 +2,16 @@ import type Redis from 'ioredis';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import { LOCALES } from '@fokuslah/shared';
-import { FakeClock } from '../../common/clock/clock';
-import { parseEnv } from '../../config/env';
-import type { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
-import type { NotificationEmailQueue } from './email.queue';
-import type { NotificationDeliveryStore } from './notification-delivery.store';
-import type { NotificationFocusState } from './focus-state';
-import type { PushPayload, PushSender } from './push-sender';
-import type { NotificationsRepository } from './notifications.repository';
-import { NotificationsService } from './notifications.service';
-import { PUSH_TEXTS } from './push-text';
+import { FakeClock } from '../../../common/clock/clock';
+import { parseEnv } from '../../../config/env';
+import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
+import type { NotificationEmailQueue } from '../email.queue';
+import type { NotificationDeliveryStore } from '../notification-delivery.store';
+import type { NotificationFocusState } from '../focus-state';
+import type { PushPayload, PushSender } from '../push-sender';
+import type { NotificationsRepository } from '../notifications.repository';
+import { NotificationsService } from '../notifications.service';
+import { PUSH_TEXTS } from '../push-text';
 
 const env = parseEnv({
   DATABASE_URL: 'postgresql://localhost/db',

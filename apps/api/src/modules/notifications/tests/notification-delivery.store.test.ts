@@ -4,7 +4,7 @@ import {
   NotificationDeliveryStore,
   countWithinWindow,
   isExpiredDeferral,
-} from './notification-delivery.store';
+} from '../notification-delivery.store';
 
 const HOUR = 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 11, 1, 12, 0, 0);
