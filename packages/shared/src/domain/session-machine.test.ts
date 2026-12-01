@@ -45,6 +45,15 @@ describe('transitionSession', () => {
     expect(events).toEqual(['STARTED', 'PHASE_STARTED']);
   });
 
+  it('freezes whole elapsed seconds when a pause lands mid-second', () => {
+    let state = transitionSession(initial(), { type: 'start' }, 0).state;
+    state = transitionSession(state, { type: 'pause' }, 431).state;
+    expect(state.phaseElapsedSeconds).toBe(0);
+    state = transitionSession(state, { type: 'resume' }, 431).state;
+    state = transitionSession(state, { type: 'pause' }, 1_431).state;
+    expect(state.phaseElapsedSeconds).toBe(1);
+  });
+
   it('rejects advance before the phase is due (AC-SES-03)', () => {
     const running = transitionSession(initial(), { type: 'start' }, 0).state;
     expect(() => transitionSession(running, { type: 'advance' }, 1000)).toThrow(
