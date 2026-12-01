@@ -119,6 +119,11 @@ export const LEADERBOARD_TOP_N = 100;
 
 export const NOTIFICATION_THROTTLE_MAX = 3;
 export const NOTIFICATION_THROTTLE_WINDOW_HOURS = 4;
+/** Deferred pushes older than this are dropped; the in-app record stays (FR-NTF-07). */
+export const NOTIFICATION_DEFERRAL_MAX_HOURS = 12;
+/** Email jobs: retries after the first attempt and the exponential backoff base (NR-09). */
+export const NOTIFICATION_EMAIL_MAX_RETRIES = 5;
+export const NOTIFICATION_EMAIL_BACKOFF_MS = 1000;
 
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
