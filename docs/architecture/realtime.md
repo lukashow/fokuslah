@@ -17,15 +17,17 @@
 
 - Handshake: `io(url, { auth: { token: accessToken, clientType } })`. The gateway verifies the JWT (same secret/claims as HTTP), applies account-status gates, and rejects with `connect_error` `{ code: 'UNAUTHENTICATED' }` on failure.
 - On access-token expiry the server does **not** disconnect; clients reconnect with a fresh token after refresh. The server disconnects all sockets of an auth session immediately when it is revoked (logout, logout-all, device removal, password reset).
-- Camera companion sockets use the companion token; they can only join `session:{boundSessionId}` as a producer.
+- Camera companion sockets use the companion token. On connect each joins its own room `companion:{authSessionId}`; once bound it also joins `session:{boundSessionId}`, where it only emits `companion:signal`; the server relays each `companion:signal` to the session host socket only, never to other companions or back to the sender.
+- Hand calibration exchange (BR-MON-22, FR-ATT-15), before and after binding: `companion:hand-profile` from a web socket of the same user (after binding: only from the session host socket) is delivered only to `companion:{authSessionId}` of the addressed `companionId` (the companion's `AuthSession` id, also sent in `companion:status`), as is `companion:bound`; `companion:calibration` from a companion goes only to its user's **web** sockets before binding and only to the session host after binding — never to other companions. Payloads carry calibration numbers, `algorithmVersion` and a device label only.
 
 ## 3. Rooms
 
-| Room                  | Members                                                 | Joined                                          |
-| --------------------- | ------------------------------------------------------- | ----------------------------------------------- |
-| `user:{userId}`       | Every authenticated socket of the user (not companions) | Automatically on connect                        |
-| `session:{sessionId}` | Host socket + companion socket(s)                       | Host on `session:host`; companion on bind       |
-| `room:{roomId}` (P4)  | Sockets of current study-room participants              | On join API success (server-side `socketsJoin`) |
+| Room                        | Members                                                                                               | Joined                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `user:{userId}`             | Every authenticated socket of the user (not companions)                                               | Automatically on connect                        |
+| `session:{sessionId}`       | Host socket + bound companion socket(s) (companions emit only; their signals are relayed to the host) | Host on `session:host`; companion on bind       |
+| `companion:{authSessionId}` | One camera companion socket                                                                           | Automatically on connect (companion token)      |
+| `room:{roomId}` (P4)        | Sockets of current study-room participants                                                            | On join API success (server-side `socketsJoin`) |
 
 Clients never choose rooms directly except via validated events (`session:host`).
 
@@ -54,7 +56,7 @@ export type ClientToServerEvents = {/* same pattern, with optional ack callback 
 - The server validates every inbound payload with its schema; invalid payloads are dropped and logged at `warn` with the event name only.
 - Server emits go through `RealtimeEmitter` (typed): `emitter.toUser(userId, 'session:updated', payload)`; never call `server.to(...).emit` directly in feature modules.
 - Realtime events are **notifications of change**, not a source of truth. Clients that miss events (reconnect) must re-fetch state via REST (`GET /focus-sessions/active`, `GET /enforcement/state`, …). On `connect`, clients always re-fetch.
-- Inbound rate limits: `session:heartbeat` ≤ 1/5 s, `companion:signal` ≤ 2/s, `extension:active-tab` ≤ 2/s, `enforcement:ack` ≤ 5/s per socket; excess dropped.
+- Inbound rate limits: `session:heartbeat` ≤ 1/5 s, `companion:signal` ≤ 2/s (sent on change + heartbeat, FR-ATT-09; the limit only drops flapping), `companion:calibration` and `companion:hand-profile` ≤ 1 per `COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS` per direction — these two are **not dropped**: the server keeps the latest pending message and delivers it when the interval ends (last write wins), `extension:active-tab` ≤ 2/s, `enforcement:ack` ≤ 5/s per socket; excess dropped.
 
 Keep `extension:active-tab` domain-only. Use a transient, authenticated, owner/host/installation-bound eligibility signal without site identity on exclusion. Any on-demand context exchange is correlated to one eligible live request and tab/share generation, never a room event, offline queue, durable stream or replay. Discard on timeout/revoke/navigation; settle concrete wire schemas before implementation.
 
@@ -62,21 +64,23 @@ For browser tab signals validate the authenticated device, owner, host binding, 
 
 ## 5. Event Catalog
 
-| Event                                                                                                                    | Dir                                                       | Phase                   | Spec                 |
-| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ----------------------- | -------------------- |
-| `session:host`, `session:heartbeat`                                                                                      | C→S                                                       | P1                      | focus-sessions       |
-| `session:updated`, `session:ended`                                                                                       | S→C                                                       | P1                      | focus-sessions       |
-| `companion:signal`                                                                                                       | C→S (companion) → host                                    | P1                      | attention-monitoring |
-| `companion:status`, `companion:bound`                                                                                    | S→C                                                       | P1                      | device-pairing       |
-| `user:updated`                                                                                                           | S→C                                                       | P1                      | users                |
-| `notification:created`                                                                                                   | S→C                                                       | P1                      | notifications        |
-| `pairing:claimed`, `device:presence`                                                                                     | S→C                                                       | P1/P2                   | device-pairing       |
-| `extension:active-tab`                                                                                                   | C→S → bound host only (never fan out to the session room) | P1                      | screen-monitoring    |
-| `enforcement:state`, `enforcement:device-status`                                                                         | S→C                                                       | P1 browser / P2 Android | enforcement          |
-| `enforcement:ack`                                                                                                        | C→S                                                       | P1 browser / P2 Android | enforcement          |
-| `calendar:updated`                                                                                                       | S→C                                                       | P1                      | calendar             |
-| `ai-job:updated`, `large-task:updated`                                                                                   | S→C                                                       | P3                      | planner              |
-| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                                                       | P4                      | social               |
+| Event                                                                                                                    | Dir                                                                   | Phase                   | Spec                 |
+| ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ----------------------- | -------------------- |
+| `session:host`, `session:heartbeat`                                                                                      | C→S                                                                   | P1                      | focus-sessions       |
+| `session:updated`, `session:ended`                                                                                       | S→C                                                                   | P1                      | focus-sessions       |
+| `companion:signal`                                                                                                       | C→S (companion) → host                                                | P1                      | attention-monitoring |
+| `companion:calibration`                                                                                                  | C→S (companion) → user's web sockets (unbound) / session host (bound) | P1                      | attention-monitoring |
+| `companion:hand-profile`                                                                                                 | C→S (host) → companion                                                | P1                      | attention-monitoring |
+| `companion:status`, `companion:bound`                                                                                    | S→C                                                                   | P1                      | device-pairing       |
+| `user:updated`                                                                                                           | S→C                                                                   | P1                      | users                |
+| `notification:created`                                                                                                   | S→C                                                                   | P1                      | notifications        |
+| `pairing:claimed`, `device:presence`                                                                                     | S→C                                                                   | P1/P2                   | device-pairing       |
+| `extension:active-tab`                                                                                                   | C→S → bound host only (never fan out to the session room)             | P1                      | screen-monitoring    |
+| `enforcement:state`, `enforcement:device-status`                                                                         | S→C                                                                   | P1 browser / P2 Android | enforcement          |
+| `enforcement:ack`                                                                                                        | C→S                                                                   | P1 browser / P2 Android | enforcement          |
+| `calendar:updated`                                                                                                       | S→C                                                                   | P1                      | calendar             |
+| `ai-job:updated`, `large-task:updated`                                                                                   | S→C                                                                   | P3                      | planner              |
+| `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                                                                   | P4                      | social               |
 
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
 
