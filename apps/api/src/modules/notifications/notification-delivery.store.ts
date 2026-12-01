@@ -13,6 +13,8 @@ export interface DeferredPush {
   type: NotificationType;
   params: NotificationParams;
   createdAt: number;
+  /** Internal sorted-set member discriminator; never read by delivery logic. */
+  seq?: number;
 }
 
 /** NR-04: number of normal push deliveries still inside the rolling window. */
@@ -33,12 +35,16 @@ export function isExpiredDeferral(
   return now - createdAt > maxHours * 60 * 60 * 1000;
 }
 
+const SEQ_KEY = 'fokuslah:notif:seq';
+const PUSH_TTL_SECONDS = NOTIFICATION_THROTTLE_WINDOW_HOURS * 60 * 60;
+const DEFER_TTL_SECONDS = NOTIFICATION_DEFERRAL_MAX_HOURS * 60 * 60;
 const pushKey = (userId: string) => `fokuslah:notif:push:${userId}`;
 const deferKey = (userId: string) => `fokuslah:notif:defer:${userId}`;
 
 /**
  * Redis state for NR-04 throttling and NR-03/FR-NTF-07 deferral. Push delivery
  * itself arrives with Web Push (M6-04); this store decides when it may happen.
+ * Keys carry a TTL so an inactive or deleted user leaves nothing behind.
  */
 @Injectable()
 export class NotificationDeliveryStore {
@@ -46,34 +52,51 @@ export class NotificationDeliveryStore {
 
   /** True when the user already received NOTIFICATION_THROTTLE_MAX normal pushes. */
   async isPushThrottled(userId: string, now: number): Promise<boolean> {
-    const windowMs = NOTIFICATION_THROTTLE_WINDOW_HOURS * 60 * 60 * 1000;
+    const windowMs = PUSH_TTL_SECONDS * 1000;
     await this.redis.zremrangebyscore(pushKey(userId), '-inf', now - windowMs);
     const delivered = await this.redis.zcard(pushKey(userId));
     return delivered >= NOTIFICATION_THROTTLE_MAX;
   }
 
   async recordPushDelivery(userId: string, now: number): Promise<void> {
-    await this.redis.zadd(pushKey(userId), now, `${now}:${Math.random().toString(36).slice(2)}`);
+    const key = pushKey(userId);
+    await this.redis.zadd(key, now, `${now}:${await this.nextSeq()}`);
+    await this.redis.expire(key, PUSH_TTL_SECONDS);
   }
 
   async defer(userId: string, item: DeferredPush): Promise<void> {
-    await this.redis.zadd(deferKey(userId), item.createdAt, JSON.stringify(item));
+    const key = deferKey(userId);
+    const member = JSON.stringify({ ...item, seq: await this.nextSeq() });
+    await this.redis.zadd(key, item.createdAt, member);
+    await this.redis.expire(key, DEFER_TTL_SECONDS);
   }
 
-  /** Creation order, expired entries dropped and every entry removed (FR-NTF-07). */
+  /**
+   * Creation order, expired entries dropped, each entry removed exactly once.
+   * ZPOPMIN is atomic, so a crash or a second flushing instance cannot replay a push.
+   */
   async takeDeferred(userId: string, now: number): Promise<DeferredPush[]> {
-    const key = deferKey(userId);
-    const raw = await this.redis.zrange(key, 0, -1);
-    await this.redis.del(key);
     const items: DeferredPush[] = [];
-    for (const value of raw) {
-      try {
-        const item = JSON.parse(value) as DeferredPush;
-        if (!isExpiredDeferral(item.createdAt, now)) items.push(item);
-      } catch {
-        // Ignore unreadable entries rather than blocking the flush.
+    for (;;) {
+      const popped = await this.redis.zpopmin(deferKey(userId), 100);
+      if (popped.length === 0) break;
+      // ioredis returns [member, score, member, score, …].
+      for (let index = 0; index < popped.length; index += 2) {
+        const member = popped[index];
+        if (typeof member !== 'string') continue;
+        try {
+          const item = JSON.parse(member) as DeferredPush;
+          if (!isExpiredDeferral(item.createdAt, now)) items.push(item);
+        } catch {
+          // Ignore unreadable members rather than blocking the flush.
+        }
       }
     }
     return items;
+  }
+
+  /** Deterministic member discriminator: no Math.random in delivery state. */
+  private async nextSeq(): Promise<number> {
+    return this.redis.incr(SEQ_KEY);
   }
 }
