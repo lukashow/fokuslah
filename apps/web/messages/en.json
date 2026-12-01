@@ -22,5 +22,86 @@
       "space": "Set aside anything you won’t need.",
       "start": "Decide what a good stopping point looks like."
     }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "registerLink": "Create one"
+    },
+    "register": {
+      "title": "Create your account",
+      "email": "Email",
+      "displayName": "Display name",
+      "password": "Password (8+ characters, a letter and a digit)",
+      "acceptTerms": "I accept the Terms of Service",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "missingToken": "This link is missing its token.",
+      "backToLogin": "Back to sign in",
+      "success": "Your email is verified.",
+      "working": "Verifying your email…",
+      "continue": "Continue"
+    },
+    "pending": {
+      "title": "Check your inbox",
+      "instructions": "We sent a verification link to your email address.",
+      "resend": "Resend verification email",
+      "resending": "Sending…",
+      "cooldown": "Resend available in {seconds}s",
+      "backToLogin": "Back to sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "email": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sent": "If an account exists, we sent a reset link.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "submit": "Set new password",
+      "submitting": "Saving…",
+      "missingToken": "This link is missing its token.",
+      "requestNew": "Request a new link"
+    },
+    "onboardingPlaceholder": {
+      "title": "Welcome to Fokuslah!",
+      "body": "Onboarding starts here. The full setup wizard arrives with the next milestone.",
+      "continue": "Continue to the dashboard"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "The submitted values are invalid.",
+    "UNAUTHENTICATED": "Please sign in again.",
+    "FORBIDDEN": "You are not allowed to do that.",
+    "NOT_FOUND": "Not found.",
+    "CONFLICT": "The request conflicts with the current state.",
+    "GONE": "This link is no longer valid.",
+    "PAYLOAD_TOO_LARGE": "The request is too large.",
+    "UNPROCESSABLE": "The request could not be processed.",
+    "RATE_LIMITED": "Too many requests. Please wait and try again.",
+    "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "AUTH_EMAIL_TAKEN": "An account with this email already exists.",
+    "AUTH_TERMS_OUTDATED": "The terms have been updated. Please review them and retry.",
+    "AUTH_INVALID_CREDENTIALS": "Incorrect email or password.",
+    "AUTH_EMAIL_NOT_VERIFIED": "Verify your email to continue.",
+    "AUTH_TOKEN_INVALID": "This link is invalid or has expired.",
+    "AUTH_ALREADY_VERIFIED": "Your email is already verified.",
+    "AUTH_REFRESH_INVALID": "Your session has expired. Please sign in again.",
+    "AUTH_REFRESH_REUSED": "Your session was revoked for security reasons. Please sign in again.",
+    "AUTH_SESSION_NOT_FOUND": "This session no longer exists."
   }
 }

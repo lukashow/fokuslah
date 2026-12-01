@@ -22,5 +22,86 @@
       "space": "Ketepikan apa yang tidak diperlukan.",
       "start": "Tentukan bila anda akan berhenti."
     }
+  },
+  "auth": {
+    "login": {
+      "title": "Log masuk",
+      "email": "Emel",
+      "password": "Kata laluan",
+      "submit": "Log masuk",
+      "submitting": "Sedang log masuk…",
+      "forgotPassword": "Lupa kata laluan?",
+      "noAccount": "Belum ada akaun?",
+      "registerLink": "Daftar akaun"
+    },
+    "register": {
+      "title": "Cipta akaun anda",
+      "email": "Emel",
+      "displayName": "Nama paparan",
+      "password": "Kata laluan (8+ aksara, satu huruf dan satu nombor)",
+      "acceptTerms": "Saya terima Terma Perkhidmatan",
+      "submit": "Cipta akaun",
+      "submitting": "Sedang mencipta akaun…",
+      "hasAccount": "Sudah ada akaun?",
+      "loginLink": "Log masuk"
+    },
+    "verifyEmail": {
+      "title": "Sahkan emel anda",
+      "missingToken": "Pautan ini tiada token.",
+      "backToLogin": "Kembali log masuk",
+      "success": "Emel anda disahkan.",
+      "working": "Sedang mengesahkan emel anda…",
+      "continue": "Teruskan"
+    },
+    "pending": {
+      "title": "Semak kotak masuk anda",
+      "instructions": "Kami menghantar pautan pengesahan ke alamat emel anda.",
+      "resend": "Hantar semula emel pengesahan",
+      "resending": "Sedang menghantar…",
+      "cooldown": "Boleh hantar semula dalam {seconds}s",
+      "backToLogin": "Kembali log masuk"
+    },
+    "forgot": {
+      "title": "Set semula kata laluan",
+      "email": "Emel",
+      "submit": "Hantar pautan set semula",
+      "submitting": "Sedang menghantar…",
+      "sent": "Jika akaun wujud, kami menghantar pautan set semula.",
+      "backToLogin": "Kembali log masuk"
+    },
+    "reset": {
+      "title": "Pilih kata laluan baharu",
+      "newPassword": "Kata laluan baharu",
+      "submit": "Simpan kata laluan",
+      "submitting": "Sedang menyimpan…",
+      "missingToken": "Pautan ini tiada token.",
+      "requestNew": "Minta pautan baharu"
+    },
+    "onboardingPlaceholder": {
+      "title": "Selamat datang ke Fokuslah!",
+      "body": "Persediaan bermula di sini. Wizard penuh akan tiba bersama pencapaian seterusnya.",
+      "continue": "Teruskan ke papan pemuka"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Nilai yang dihantar tidak sah.",
+    "UNAUTHENTICATED": "Sila log masuk semula.",
+    "FORBIDDEN": "Anda tidak dibenarkan melakukan tindakan ini.",
+    "NOT_FOUND": "Tidak ditemui.",
+    "CONFLICT": "Permintaan berkonflik dengan keadaan semasa.",
+    "GONE": "Pautan ini tidak lagi sah.",
+    "PAYLOAD_TOO_LARGE": "Permintaan terlalu besar.",
+    "UNPROCESSABLE": "Permintaan tidak dapat diproses.",
+    "RATE_LIMITED": "Terlalu banyak permintaan. Sila tunggu dan cuba lagi.",
+    "INTERNAL_ERROR": "Sesuatu tidak kena. Sila cuba lagi.",
+    "AUTH_EMAIL_TAKEN": "Akaun dengan emel ini sudah wujud.",
+    "AUTH_TERMS_OUTDATED": "Terma telah dikemas kini. Sila semak dan cuba semula.",
+    "AUTH_INVALID_CREDENTIALS": "Emel atau kata laluan salah.",
+    "AUTH_EMAIL_NOT_VERIFIED": "Sahkan emel anda untuk meneruskan.",
+    "AUTH_TOKEN_INVALID": "Pautan ini tidak sah atau telah tamat tempoh.",
+    "AUTH_ALREADY_VERIFIED": "Emel anda sudah disahkan.",
+    "AUTH_REFRESH_INVALID": "Sesi anda telah tamat. Sila log masuk semula.",
+    "AUTH_REFRESH_REUSED": "Sesi anda dibatalkan atas sebab keselamatan. Sila log masuk semula.",
+    "AUTH_SESSION_NOT_FOUND": "Sesi ini tidak lagi wujud."
   }
 }

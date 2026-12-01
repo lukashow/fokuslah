@@ -22,5 +22,86 @@
       "space": "把暂时用不到的东西放到一旁。",
       "start": "想好做到哪一步就可以停下来。"
     }
+  },
+  "auth": {
+    "login": {
+      "title": "登录",
+      "email": "邮箱",
+      "password": "密码",
+      "submit": "登录",
+      "submitting": "正在登录…",
+      "forgotPassword": "忘记密码？",
+      "noAccount": "还没有账号？",
+      "registerLink": "注册一个"
+    },
+    "register": {
+      "title": "创建账号",
+      "email": "邮箱",
+      "displayName": "显示名称",
+      "password": "密码（8 位以上，含字母和数字）",
+      "acceptTerms": "我接受服务条款",
+      "submit": "创建账号",
+      "submitting": "正在创建账号…",
+      "hasAccount": "已有账号？",
+      "loginLink": "登录"
+    },
+    "verifyEmail": {
+      "title": "验证邮箱",
+      "missingToken": "链接缺少令牌。",
+      "backToLogin": "返回登录",
+      "success": "邮箱已验证。",
+      "working": "正在验证邮箱…",
+      "continue": "继续"
+    },
+    "pending": {
+      "title": "请查收邮件",
+      "instructions": "我们已向你的邮箱发送验证链接。",
+      "resend": "重新发送验证邮件",
+      "resending": "正在发送…",
+      "cooldown": "{seconds} 秒后可重新发送",
+      "backToLogin": "返回登录"
+    },
+    "forgot": {
+      "title": "重置密码",
+      "email": "邮箱",
+      "submit": "发送重置链接",
+      "submitting": "正在发送…",
+      "sent": "如果该账号存在，我们已发送重置链接。",
+      "backToLogin": "返回登录"
+    },
+    "reset": {
+      "title": "设置新密码",
+      "newPassword": "新密码",
+      "submit": "保存新密码",
+      "submitting": "正在保存…",
+      "missingToken": "链接缺少令牌。",
+      "requestNew": "申请新链接"
+    },
+    "onboardingPlaceholder": {
+      "title": "欢迎来到 Fokuslah！",
+      "body": "新手引导从这里开始，完整的设置向导将在下一个里程碑推出。",
+      "continue": "前往仪表盘"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "提交的值无效。",
+    "UNAUTHENTICATED": "请重新登录。",
+    "FORBIDDEN": "你不被允许执行此操作。",
+    "NOT_FOUND": "未找到。",
+    "CONFLICT": "请求与当前状态冲突。",
+    "GONE": "此链接已失效。",
+    "PAYLOAD_TOO_LARGE": "请求过大。",
+    "UNPROCESSABLE": "无法处理该请求。",
+    "RATE_LIMITED": "请求过于频繁，请稍后再试。",
+    "INTERNAL_ERROR": "出了点问题，请重试。",
+    "AUTH_EMAIL_TAKEN": "该邮箱已注册。",
+    "AUTH_TERMS_OUTDATED": "条款已更新，请查看后重试。",
+    "AUTH_INVALID_CREDENTIALS": "邮箱或密码错误。",
+    "AUTH_EMAIL_NOT_VERIFIED": "请先验证邮箱。",
+    "AUTH_TOKEN_INVALID": "链接无效或已过期。",
+    "AUTH_ALREADY_VERIFIED": "邮箱已验证。",
+    "AUTH_REFRESH_INVALID": "会话已过期，请重新登录。",
+    "AUTH_REFRESH_REUSED": "出于安全原因会话已被吊销，请重新登录。",
+    "AUTH_SESSION_NOT_FOUND": "该会话已不存在。"
   }
 }
