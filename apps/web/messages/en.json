@@ -124,30 +124,29 @@
     "taglineAriaLabel": "Fokuslah! tagline: from first session to lasting focus habits.",
     "columns": {
       "products": {
-        "title": "Products",
+        "title": "Features",
         "links": {
           "focusSessions": "Focus sessions",
           "analytics": "Analytics",
           "calendar": "Calendar",
-          "tasks": "Tasks",
-          "blocking": "Site blocking"
+          "tasks": "Tasks & habits",
+          "blocking": "Distraction blocking"
         }
       },
       "customers": {
-        "title": "Customers",
+        "title": "Learn",
         "links": {
           "successStories": "Success stories",
           "guide": "Getting started guide",
-          "reports": "Focus reports",
-          "webinars": "Webinars"
+          "pomodoro": "Pomodoro primer",
+          "deepWork": "Deep-work reading"
         }
       },
       "company": {
         "title": "Company",
         "links": {
           "about": "About us",
-          "partnerships": "Partnership program",
-          "compliance": "Legal compliance",
+          "privacy": "Privacy approach",
           "careers": "Careers",
           "contact": "Contact us"
         }
@@ -172,35 +171,35 @@
     "items": {
       "0": {
         "initials": "DF",
-        "quote": "Fokuslah! replaced three tools in my stack. The focus timer, the attention signals and the weekly review finally live in one place — and my team's deep work hours doubled in a quarter.",
+        "quote": "I used to run a timer, a blocker and a spreadsheet to guess how much I actually worked. Fokuslah! measures it instead of guessing — my weekly report is the first one I trust.",
         "name": "Dan Farrelly",
         "role": "CTO at {company}",
         "company": "Framer"
       },
       "1": {
         "initials": "AM",
-        "quote": "The on-device monitoring sold me. Nothing about my screen leaves my laptop, yet I still get an honest report of where my attention actually went each afternoon.",
+        "quote": "The on-device monitoring is what convinced me. Nothing from my camera leaves my laptop, yet the session summary still tells me exactly when my attention dropped — and to what.",
         "name": "Alicia Moreno",
         "role": "Staff Engineer at {company}",
         "company": "Linear"
       },
       "2": {
         "initials": "JK",
-        "quote": "I planned my entire thesis around the calendar blocks. Two focused sessions a day, every day, for five months. The streak analytics kept me honest the whole way.",
+        "quote": "I planned my whole thesis on the calendar: two focus blocks a day, five months straight. Starting sessions straight from the task blocks removed every excuse to skip one.",
         "name": "Jonas Keller",
         "role": "PhD candidate at {company}",
         "company": "TU Munich"
       },
       "3": {
         "initials": "PR",
-        "quote": "Site blocking that actually sticks. The extension and my phone agree on the rules, so the two-minute scroll habit just… stopped. That alone was worth it.",
+        "quote": "Site blocking that actually holds. My browser and my phone follow the same rules, so the two-minute scroll habit just… stopped. That alone was worth it.",
         "name": "Priya Raman",
         "role": "Product Designer at {company}",
         "company": "Notion"
       },
       "4": {
         "initials": "TS",
-        "quote": "The pickup and hand-detection warnings feel like a coach who only speaks when it matters. Fewer interruptions, better timing — my morning deep work block is sacred now.",
+        "quote": "The hand-detection warnings feel like a coach who only speaks when it matters. Fewer interruptions, better timing — my morning deep-work block is sacred now.",
         "name": "Tomás Silva",
         "role": "Freelance Developer at {company}",
         "company": "Independent"
@@ -208,8 +207,8 @@
     }
   },
   "landingCta": {
-    "heading": "Let’s get in touch.",
-    "body": "Your focus time should serve you, not the other way around. We’re happy to help you get started.",
+    "heading": "Your first focused hour is one task away.",
+    "body": "Pick one task, start a session, and let the timer, your calendar and an honest report do the rest. Free to start — your camera never leaves your device.",
     "primary": "Create an account",
     "secondary": "Sign in"
   },

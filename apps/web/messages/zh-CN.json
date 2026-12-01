@@ -124,30 +124,29 @@
     "taglineAriaLabel": "Fokuslah! 标语：从第一次专注时段到长久的专注习惯。",
     "columns": {
       "products": {
-        "title": "产品",
+        "title": "功能",
         "links": {
           "focusSessions": "专注时段",
           "analytics": "数据分析",
           "calendar": "日历",
-          "tasks": "任务",
-          "blocking": "网站屏蔽"
+          "tasks": "任务与习惯",
+          "blocking": "干扰屏蔽"
         }
       },
       "customers": {
-        "title": "客户",
+        "title": "学习",
         "links": {
           "successStories": "成功故事",
           "guide": "入门指南",
-          "reports": "专注报告",
-          "webinars": "线上研讨会"
+          "pomodoro": "番茄工作法入门",
+          "deepWork": "深度工作阅读"
         }
       },
       "company": {
         "title": "公司",
         "links": {
           "about": "关于我们",
-          "partnerships": "合作伙伴计划",
-          "compliance": "法律合规",
+          "privacy": "隐私理念",
           "careers": "加入我们",
           "contact": "联系我们"
         }
@@ -172,35 +171,35 @@
     "items": {
       "0": {
         "initials": "DF",
-        "quote": "Fokuslah! 取代了我工具箱里的三个工具。专注计时器、注意力信号和每周回顾终于集中在一处——一个季度后，团队的深度工作时长翻了一倍。",
+        "quote": "过去我要同时开着计时器、屏蔽器和一张电子表格，来猜自己到底工作了多久。Fokuslah! 直接测量而不是猜测——这是我第一份真正信得过的周报。",
         "name": "Dan Farrelly",
         "role": "{company} 的 CTO",
         "company": "Framer"
       },
       "1": {
         "initials": "AM",
-        "quote": "设备端监测打动了我。屏幕上的任何内容都不会离开我的笔记本，但我仍能收到一份诚实的报告，告诉我每天下午的注意力到底去了哪里。",
+        "quote": "让我下定决心的是设备端监测。摄像头的数据从不离开我的笔记本，但会话总结依然精确告诉我注意力何时下滑——以及因为什么。",
         "name": "Alicia Moreno",
         "role": "{company} 的高级工程师",
         "company": "Linear"
       },
       "2": {
         "initials": "JK",
-        "quote": "我围绕日历区块规划了整篇论文。每天两个专注时段，坚持了五个月。连续记录分析让我全程保持诚实。",
+        "quote": "我整个论文都在日历上规划：每天两个专注区块，连续五个月。直接从任务区块开始会话，让我再也没有借口跳过一次。",
         "name": "Jonas Keller",
         "role": "{company} 的博士生",
         "company": "慕尼黑工业大学"
       },
       "3": {
         "initials": "PR",
-        "quote": "真正管得住的网站屏蔽。扩展和手机遵守同一套规则，两分钟刷屏的习惯就这么……停了。仅此一点就值了。",
+        "quote": "真正管得住的网站屏蔽。浏览器和手机执行同一套规则，两分钟刷屏的习惯就这么……停了。仅此一点就值了。",
         "name": "Priya Raman",
         "role": "{company} 的产品设计师",
         "company": "Notion"
       },
       "4": {
         "initials": "TS",
-        "quote": "拿起手机和手部检测的提醒，就像一位只在关键时刻开口的教练。干扰更少、时机更准——我早上的深度工作时段如今神圣不可侵犯。",
+        "quote": "手部检测的提醒，就像一位只在关键时刻开口的教练。干扰更少、时机更准——我早上的深度工作时段如今神圣不可侵犯。",
         "name": "Tomás Silva",
         "role": "{company} 的独立开发者",
         "company": "独立工作"
@@ -208,8 +207,8 @@
     }
   },
   "landingCta": {
-    "heading": "与我们联系。",
-    "body": "你的专注时间应该为你服务，而不是反过来。我们很乐意帮你迈出第一步。",
+    "heading": "你的第一个专注小时，只差一个任务。",
+    "body": "选一个任务，开始一次专注，剩下的交给计时器、日历和一份诚实的报告。免费开始——你的摄像头数据永不离开设备。",
     "primary": "创建账户",
     "secondary": "登录"
   },

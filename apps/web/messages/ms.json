@@ -124,30 +124,29 @@
     "taglineAriaLabel": "Slogan Fokuslah!: daripada sesi pertama kepada tabiat fokus kekal.",
     "columns": {
       "products": {
-        "title": "Produk",
+        "title": "Ciri",
         "links": {
           "focusSessions": "Sesi fokus",
           "analytics": "Analitik",
           "calendar": "Kalendar",
-          "tasks": "Tugas",
-          "blocking": "Sekatan laman"
+          "tasks": "Tugas & tabiat",
+          "blocking": "Sekatan gangguan"
         }
       },
       "customers": {
-        "title": "Pelanggan",
+        "title": "Belajar",
         "links": {
           "successStories": "Kisah kejayaan",
           "guide": "Panduan permulaan",
-          "reports": "Laporan fokus",
-          "webinars": "Webinar"
+          "pomodoro": "Pengenalan Pomodoro",
+          "deepWork": "Bacaan kerja mendalam"
         }
       },
       "company": {
         "title": "Syarikat",
         "links": {
           "about": "Tentang kami",
-          "partnerships": "Program perkongsian",
-          "compliance": "Pematuhan undang-undang",
+          "privacy": "Pendekatan privasi",
           "careers": "Kerjaya",
           "contact": "Hubungi kami"
         }
@@ -172,35 +171,35 @@
     "items": {
       "0": {
         "initials": "DF",
-        "quote": "Fokuslah! menggantikan tiga alat dalam set kerja saya. Pemasa fokus, isyarat tumpuan dan ulasan mingguan akhirnya berada di satu tempat — jam kerja mendalam pasukan saya berganda dalam satu suku tahun.",
+        "quote": "Dulu saya guna pemasa, penyekat laman dan hamparan helaian untuk meneka berapa lama saya benar-benar bekerja. Fokuslah! mengukurnya, bukan meneka — laporan mingguan saya yang pertama yang saya percayai.",
         "name": "Dan Farrelly",
         "role": "CTO di {company}",
         "company": "Framer"
       },
       "1": {
         "initials": "AM",
-        "quote": "Pemantauan pada peranti yang meyakinkan saya. Tiada apa-apa tentang skrin saya meninggalkan komputer riba saya, namun saya masih menerima laporan jujur ke mana tumpuan saya sebenarnya pergi setiap petang.",
+        "quote": "Pemantauan pada peranti yang meyakinkan saya. Tiada apa-apa daripada kamera saya meninggalkan komputer riba saya, namun ringkasan sesi tetap memberitahu tepat bila tumpuan saya jatuh — dan disebabkan apa.",
         "name": "Alicia Moreno",
         "role": "Jurutera Kanan di {company}",
         "company": "Linear"
       },
       "2": {
         "initials": "JK",
-        "quote": "Saya merancang keseluruhan tesis saya mengikut blok kalendar. Dua sesi fokus sehari, setiap hari, selama lima bulan. Analitik rentak menjadikan saya jujur sepanjang perjalanan.",
+        "quote": "Saya merancang keseluruhan tesis saya pada kalendar: dua blok fokus sehari, lima bulan berturut-turut. Memulakan sesi terus daripada blok tugas menghapuskan semua alasan untuk melangkau.",
         "name": "Jonas Keller",
         "role": "Calon PhD di {company}",
         "company": "TU Munich"
       },
       "3": {
         "initials": "PR",
-        "quote": "Sekatan laman yang benar-benar melekat. Ekstensi dan telefon saya bersetuju dengan peraturan yang sama, jadi tabiat tatal dua minit itu… berhenti. Itu sahaja sudah berbaloi.",
+        "quote": "Sekatan laman yang benar-benar melekat. Pelayar dan telefon saya mengikut peraturan yang sama, jadi tabiat tatal dua minit itu… berhenti. Itu sahaja sudah berbaloi.",
         "name": "Priya Raman",
         "role": "Pereka Produk di {company}",
         "company": "Notion"
       },
       "4": {
         "initials": "TS",
-        "quote": "Amaran angkat telefon dan deteksi tangan terasa seperti jurulatih yang hanya bersuara ketika penting. Lebih kurang gangguan, pemasaan lebih baik — blok kerja mendalam pagi saya kini suci.",
+        "quote": "Amaran deteksi tangan terasa seperti jurulatih yang hanya bersuara ketika penting. Lebih kurang gangguan, pemasaan lebih baik — blok kerja mendalam pagi saya kini suci.",
         "name": "Tomás Silva",
         "role": "Pembangun Bebas di {company}",
         "company": "Bebas"
@@ -208,8 +207,8 @@
     }
   },
   "landingCta": {
-    "heading": "Mari berhubung.",
-    "body": "Masa fokus anda sepatutnya berkhidmat untuk anda, bukan sebaliknya. Kami sedia membantu anda bermula.",
+    "heading": "Jam fokus pertama anda hanya satu tugas lagi.",
+    "body": "Pilih satu tugas, mulakan sesi, dan biar pemasa, kalendar dan laporan jujur yang melakukan yang lain. Percuma untuk bermula — kamera anda tidak pernah meninggalkan peranti anda.",
     "primary": "Buat akaun",
     "secondary": "Log masuk"
   },
