@@ -28,6 +28,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web, api:** SCREEN sessions gain a consent dialog, sharing and quota status, and a verdict-only timeline in English, Malay and Simplified Chinese. Eligible hosts can send bounded, memory-only JPEG checks to the configured server provider. The host uses a heartbeat and one fresh confirmation; two qualifying results feed the existing violation engine. SCREEN stays unavailable without a trusted browser binding (M7). No production SigLIP runtime or model assets are included (M4-03; ADR 0021 is proposed).
+
 - **web, api:** Manage personal distraction targets and copy active presets at `/settings/distractions`. Administrators can maintain presets and media metadata at `/admin/presets` and `/admin/media`; each successful write has an audit entry. All three screens support English, Malay and Simplified Chinese (M4-02).
 - **shared:** Normalize website targets offline with a pinned Public Suffix List, including IDNs and separate tenants on private hosting domains ([ADR 0027](./adr/0027-offline-registrable-domains.md)).
 - **api:** Added the M4-01 screen-classification infrastructure: a deterministic mock, a server-configured OpenAI adapter, structured verdicts and a default 600 successful checks per owner's local day. Failures do not consume quota. This does not enable screen capture or add a screen-check endpoint.
