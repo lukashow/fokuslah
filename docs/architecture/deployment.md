@@ -88,7 +88,7 @@ Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 | `build.yml`   | PR, push                     | `pnpm build`; extension zips; Android `./gradlew :app:assembleDebug :app:testDebugUnitTest` (JDK 17)                                                                                                                    |
 | `release.yml` | tag `v*`                     | build & push Docker images to GHCR, extension zips and Android release AAB as artifacts (signing via repository secrets). Deployment itself is manual via `deploy/README.md`.                                           |
 
-Before v1, CI builds both extension packages and runs Chromium blocking and joint SCREEN lifecycle tests. Require Firefox install/permission/revoke/reconnect QA and store readiness before human release. Gate shared operations by platform: browser enabled + Android disabled must not allow Android device registration, FCM, rules or lockdown. Disabled surfaces stay hidden and protected operations return `404 FEATURE_DISABLED`. No flag is enabled by a documentation change.
+Before v1, CI builds both extension packages and runs Chromium blocking and joint SCREEN lifecycle tests. Require Firefox install/permission/revoke/reconnect QA and store readiness before human release. Gate shared operations by platform: browser enabled + Android enforcement disabled must not allow Android enforcement rules, state delivery, mobile presence or lockdown; Android registration, FCM and Companion Offers are core P1 (CR-0010). Disabled surfaces stay hidden and protected operations return `404 FEATURE_DISABLED`. No flag is enabled by a documentation change.
 
 ## 6. Operations
 
