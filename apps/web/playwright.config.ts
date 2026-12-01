@@ -68,6 +68,7 @@ export default defineConfig({
         // Without the production edge (Caddy), Next itself proxies /api/* to the API.
         PLAYWRIGHT_API_REWRITE: '1',
         API_INTERNAL_URL: api,
+        NEXT_PUBLIC_REALTIME_URL: api,
       },
     },
   ],

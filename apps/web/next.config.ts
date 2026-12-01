@@ -23,10 +23,13 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    // Dev and web e2e (PLAYWRIGHT_API_REWRITE=1) proxy same-origin /api calls to the
-    // API; production relies on the edge (Caddy) routing /api/* to the API container.
+    // Development and the e2e web server proxy same-origin API and Socket.IO calls
+    // (realtime.md §1); production relies on the edge (Caddy) routing both paths.
     if (isDevelopment() || process.env.PLAYWRIGHT_API_REWRITE === '1') {
-      return [{ source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` }];
+      return [
+        { source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` },
+        { source: '/socket.io/:path*', destination: `${getInternalApiOrigin()}/socket.io/:path*` },
+      ];
     }
     return [];
   },
