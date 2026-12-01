@@ -20,9 +20,7 @@ describe('RegisterSchema', () => {
     expect(RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' })).toEqual(
       expect.objectContaining({ termsVersion: '2020-01-01' }),
     );
-    expect(() =>
-      RegisterSchema.parse({ ...validRegistration, termsVersion: '' }),
-    ).toThrow();
+    expect(() => RegisterSchema.parse({ ...validRegistration, termsVersion: '' })).toThrow();
   });
 
   it('requires accepting the terms', () => {

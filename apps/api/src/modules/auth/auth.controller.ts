@@ -68,6 +68,7 @@ export class AuthController {
         email: body.email,
         displayName: body.displayName,
         password: body.password,
+        termsVersion: body.termsVersion,
         timezone: body.timezone ?? 'Asia/Kuala_Lumpur',
         locale: body.locale,
       },

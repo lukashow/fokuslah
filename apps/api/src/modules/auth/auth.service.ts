@@ -62,11 +62,17 @@ export class AuthService {
       email: string;
       displayName: string;
       password: string;
+      termsVersion: string;
       timezone: string;
       locale?: Locale;
     },
     client: ClientContext,
   ): Promise<AuthResultBody & SessionCookies> {
+    // A well-formed but stale version is a domain error so clients can branch
+    // to the updated-terms flow (error catalog: AUTH_TERMS_OUTDATED).
+    if (input.termsVersion !== TERMS_VERSION) {
+      throw new AppException('AUTH_TERMS_OUTDATED');
+    }
     const existing = await this.repository.findUserByEmail(input.email);
     if (existing) throw new AppException('AUTH_EMAIL_TAKEN');
     const passwordHash = await hash(input.password, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
