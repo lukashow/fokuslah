@@ -81,12 +81,20 @@ describe('M1-01 auth', () => {
     for (let attempt = 0; attempt < 20; attempt++) {
       const ids = await mailpit.messageIds(email);
       if (ids.length > 0) {
-        const raw = await mailpit.readRaw(ids[0]!);
+        const raw = await mailpit.readRaw(ids[ids.length - 1]!);
         return extractToken(raw, '/en/verify-email');
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
     throw new Error('Verification email never arrived');
+  };
+
+  /** The first (oldest) verification token mailed to an address. */
+  const firstVerificationTokenFromMail = async (email: string): Promise<string> => {
+    const ids = await mailpit.messageIds(email);
+    if (ids.length === 0) throw new Error('Verification email never arrived');
+    const raw = await mailpit.readRaw(ids[0]!);
+    return extractToken(raw, '/en/verify-email');
   };
 
   it('AC-AUTH-01: register returns tokens, sets the web cookie and sends verification mail', async () => {
@@ -312,6 +320,39 @@ describe('M1-01 auth', () => {
 
     // Single use: the same token cannot verify again (FR-AUTH-04).
     await http.post('/api/v1/auth/verify-email').set(web).send({ token }).expect(410);
+  });
+
+  it('AC-AUTH-05: resend-verification enforces the cooldown and invalidates the old token', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const { accessToken } = registerResponse.body as { accessToken: string };
+    const firstToken = await firstVerificationTokenFromMail(email);
+
+    // A resend is accepted (FR-AUTH-05) while the account is pending.
+    await http
+      .post('/api/v1/auth/resend-verification')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(202);
+
+    // Within the 60 s cooldown a second resend is rate limited.
+    const early = await http
+      .post('/api/v1/auth/resend-verification')
+      .set(web)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(429);
+    expect(early.body.error.code).toBe('RATE_LIMITED');
+
+    // The first token was invalidated by the resend: only the newest
+    // mailed link can verify (FR-AUTH-05 part 2).
+    await http.post('/api/v1/auth/verify-email').set(web).send({ token: firstToken }).expect(410);
+    const freshToken = await verificationTokenFromMail(email);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token: freshToken })
+      .expect(200);
+    expect(verified.body.user).toMatchObject({ status: 'ACTIVE', emailVerified: true });
   });
 
   it('AC-AUTH-06: unverified accounts are gated from protected routes', async () => {
