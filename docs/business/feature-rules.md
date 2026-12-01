@@ -365,6 +365,16 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `INTERCEPT_DEDUPE_SECONDS`                                                                      | 60                                                                                                 |
 | `AI_QUOTA_SCREEN_CHECK` / `AI_QUOTA_LARGE_TASK_ANALYSIS`                                        | 600 / 20                                                                                           |
 | `SESSION_MAX_TASKS`                                                                             | 5                                                                                                  |
+| `ANALYTICS_MAX_RANGE_DAYS`                                                                      | 366 (FR-ANL-04 maximum trend range)                                                                |
+| `ANALYTICS_INSIGHTS_MAX`                                                                        | 5                                                                                                  |
+| `ANALYTICS_INSIGHTS_MIN_MONITORED_SESSIONS` / `ANALYTICS_INSIGHTS_MONITORED_WINDOW_DAYS`        | 3 / 30 (FR-ANL-08 guard)                                                                           |
+| `ANALYTICS_BEST_HOUR_MIN_FOCUS_SECONDS`                                                         | 3600 (FR-ANL-05 eligibility, monitored focus)                                                      |
+| `ANALYTICS_TREND_MIN_DELTA_POINTS`                                                              | 5 (FR-ANL-08 trend insight)                                                                        |
+| `ANALYTICS_SESSIONS_WITH_VIOLATIONS_MIN`                                                        | 3 (average time-to-first-distraction insight)                                                      |
+| `ANALYTICS_SHORTER_FOCUS_MAX_RATIO` / `_MIN_MINUTES` / `_STEP_MINUTES`                          | 0.5 / 15 / 5 (FR-ANL-08 shorter-focus suggestion)                                                  |
+| `ANALYTICS_REPEATED_TARGET_MIN_COUNT` / `ANALYTICS_BEST_HOUR_MAX_SHARE`                         | 3 / 0.3 (FR-ANL-08 suggestions)                                                                    |
+| `ANALYTICS_ESTIMATE_SAMPLE_MIN` / `ANALYTICS_ESTIMATE_MEDIAN_RATIO_MAX`                         | 5 / 1.3 (FR-ANL-08 estimates insight)                                                              |
+| `TIMER_PRESET_CONFIG`                                                                           | CLASSIC 25/5/15 every 4; EXTENDED 50/10/30 every 2 (BR-SES-17)                                     |
 | `DEFAULT_AVAILABILITY`                                                                          | every day 08:00–22:00                                                                              |
 | `CALENDAR_MAX_RANGE_DAYS`                                                                       | 62                                                                                                 |
 | `TASK_BLOCK_MIN/MAX_MINUTES` / `AUTO_BLOCK_MIN_MINUTES`                                         | 15 / 240 / 25                                                                                      |
