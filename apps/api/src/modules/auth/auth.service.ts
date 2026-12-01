@@ -138,6 +138,20 @@ export class AuthService {
 
     const rotated = await this.repository.findRotationByTokenHash(tokenHash);
     if (rotated) {
+      // A concurrent twin may have rotated the token a moment ago: within the grace
+      // window the cached pair is returned instead of triggering reuse detection.
+      const concurrent = await this.readGraceCache(cacheKey);
+      if (concurrent) {
+        const user = await this.repository.findUserById(concurrent.userId);
+        if (user)
+          return this.buildResult(
+            user,
+            await this.repository.findPreferences(user.id),
+            concurrent.tokens,
+            concurrent.refreshToken,
+            new Date(concurrent.expiresAt),
+          );
+      }
       // Reuse of a rotated token revokes the whole family (FR-AUTH-07).
       const familyId = await this.repository.findFamilyByRotation(tokenHash);
       if (familyId) await this.repository.revokeSessionsByFamily(familyId, 'REUSE_DETECTED');
@@ -225,7 +239,8 @@ export class AuthService {
     });
     const fresh = await this.repository.findUserById(user.id);
     if (!fresh) throw new AppException('AUTH_TOKEN_INVALID');
-    return this.startSession(fresh, client, user.id);
+    // The verification link may be clicked in a fresh browser: a new session.
+    return this.startSession(fresh, client);
   }
 
   // FR-AUTH-05: resend verification
@@ -412,11 +427,17 @@ export class AuthService {
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw) as {
+        issuedAt: number;
         userId: string;
         tokens: { accessToken: string; accessTokenExpiresAt: string };
         refreshToken: string;
         expiresAt: string;
       };
+      // TTL is a backstop; the injected clock decides expiry (tests advance it).
+      if (this.clock.now().getTime() - parsed.issuedAt >= AUTH_REFRESH_REUSE_GRACE_SECONDS * 1000) {
+        await this.redis.del(key);
+        return null;
+      }
       return {
         userId: parsed.userId,
         tokens: {
@@ -432,7 +453,8 @@ export class AuthService {
   }
 
   private async writeGraceCache(key: string, value: unknown): Promise<void> {
-    await this.redis.set(key, JSON.stringify(value), 'EX', AUTH_REFRESH_REUSE_GRACE_SECONDS);
+    const entry = { ...(value as object), issuedAt: this.clock.now().getTime() };
+    await this.redis.set(key, JSON.stringify(entry), 'EX', AUTH_REFRESH_REUSE_GRACE_SECONDS);
   }
 
   private async findFamilyOfRotatedToken(tokenHash: string): Promise<string | undefined> {
