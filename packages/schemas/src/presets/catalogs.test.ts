@@ -20,6 +20,19 @@ const media = {
   license: 'Licensed',
 };
 describe('catalog input contracts', () => {
+  it('accepts exactly the PostgreSQL integer range for catalog sort order', () => {
+    for (const [sortOrder, valid] of [
+      [-2_147_483_649, false],
+      [-2_147_483_648, true],
+      [2_147_483_647, true],
+      [2_147_483_648, false],
+    ] as const) {
+      expect(CreatePresetSchema.safeParse({ ...preset, sortOrder }).success).toBe(valid);
+      expect(CreateMediaAssetSchema.safeParse({ ...media, sortOrder }).success).toBe(valid);
+      expect(UpdatePresetSchema.safeParse({ sortOrder }).success).toBe(valid);
+      expect(UpdateMediaAssetSchema.safeParse({ sortOrder }).success).toBe(valid);
+    }
+  });
   it('accepts domains and validates all preset items by kind, including the 500-item limit', () => {
     expect(CreatePresetSchema.safeParse(preset).success).toBe(true);
     for (const bad of [

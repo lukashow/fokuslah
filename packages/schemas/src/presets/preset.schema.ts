@@ -21,7 +21,7 @@ export const PresetSchema = z.object({
   category,
   items: z.array(z.string()),
   isActive: z.boolean(),
-  sortOrder: z.int(),
+  sortOrder: z.int32(),
   createdAt: isoDateTime(),
   updatedAt: isoDateTime(),
 });
@@ -32,7 +32,7 @@ const mutable = {
   category: category.optional(),
   items,
   isActive: z.boolean().optional(),
-  sortOrder: z.int().optional(),
+  sortOrder: z.int32().optional(),
 };
 export const CreatePresetSchema = z
   .strictObject({ kind, key, ...mutable })

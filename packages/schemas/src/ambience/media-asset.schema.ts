@@ -16,7 +16,7 @@ export const MediaAssetSchema = z.object({
   license,
   attribution,
   isActive: z.boolean(),
-  sortOrder: z.int(),
+  sortOrder: z.int32(),
   createdAt: isoDateTime(),
   updatedAt: isoDateTime(),
 });
@@ -25,7 +25,7 @@ const metadata = {
   title,
   license,
   attribution: attribution.optional(),
-  sortOrder: z.int().optional(),
+  sortOrder: z.int32().optional(),
   isActive: z.boolean().optional(),
 };
 export const CreateMediaAssetSchema = z
