@@ -225,6 +225,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List notifications */
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark every notification read */
+        post: operations["notifications_readAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread notification count */
+        get: operations["notifications_unreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one notification read */
+        post: operations["notifications_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -292,6 +360,30 @@ export interface components {
             email: string;
             password: string;
         };
+        NotificationListDto_Output: {
+            items: {
+                bodyKey: string;
+                /** Format: date-time */
+                createdAt: string;
+                deliveredChannels: ("IN_APP" | "WEB_PUSH" | "ANDROID_PUSH" | "EMAIL" | "LOCAL")[];
+                /** Format: uuid */
+                id: string;
+                params: {
+                    [key: string]: string | number;
+                };
+                /** Format: date-time */
+                readAt: string | null;
+                titleKey: string;
+                /** @enum {string} */
+                type: "EMAIL_VERIFICATION" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "ACCOUNT_DELETION_SCHEDULED" | "ACCOUNT_DELETION_CANCELLED" | "GOAL_ACHIEVED" | "SESSION_HOST_LOST" | "SESSION_ABANDONED" | "AI_QUOTA_EXCEEDED" | "DATA_EXPORT_READY" | "DEVICE_PAIRED" | "LOCKDOWN_FAILED" | "TASK_BLOCK_STARTING" | "LARGE_TASK_ANALYZED" | "LARGE_TASK_ANALYSIS_FAILED" | "SCHEDULE_UPDATED" | "DEADLINE_APPROACHING" | "ACHIEVEMENT_UNLOCKED" | "STREAK_AT_RISK" | "STREAK_FREEZE_USED" | "ROOM_HOST_TRANSFERRED";
+            }[];
+            page: {
+                limit: number;
+                page: number;
+                total: number;
+                totalPages: number;
+            };
+        };
         RealtimeAiJobUpdated: unknown;
         RealtimeCalendarUpdated: unknown;
         RealtimeCompanionBound: unknown;
@@ -303,7 +395,22 @@ export interface components {
         RealtimeEnforcementState: unknown;
         RealtimeExtensionActiveTab: unknown;
         RealtimeLargeTaskUpdated: unknown;
-        RealtimeNotificationCreated: unknown;
+        RealtimeNotificationCreated: {
+            bodyKey: string;
+            /** Format: date-time */
+            createdAt: string;
+            deliveredChannels: ("IN_APP" | "WEB_PUSH" | "ANDROID_PUSH" | "EMAIL" | "LOCAL")[];
+            /** Format: uuid */
+            id: string;
+            params: {
+                [key: string]: string | number;
+            };
+            /** Format: date-time */
+            readAt: string | null;
+            titleKey: string;
+            /** @enum {string} */
+            type: "EMAIL_VERIFICATION" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "ACCOUNT_DELETION_SCHEDULED" | "ACCOUNT_DELETION_CANCELLED" | "GOAL_ACHIEVED" | "SESSION_HOST_LOST" | "SESSION_ABANDONED" | "AI_QUOTA_EXCEEDED" | "DATA_EXPORT_READY" | "DEVICE_PAIRED" | "LOCKDOWN_FAILED" | "TASK_BLOCK_STARTING" | "LARGE_TASK_ANALYZED" | "LARGE_TASK_ANALYSIS_FAILED" | "SCHEDULE_UPDATED" | "DEADLINE_APPROACHING" | "ACHIEVEMENT_UNLOCKED" | "STREAK_AT_RISK" | "STREAK_FREEZE_USED" | "ROOM_HOST_TRANSFERRED";
+        };
         RealtimePairingClaimed: unknown;
         RealtimeRoomClosed: unknown;
         RealtimeRoomParticipantJoined: unknown;
@@ -334,6 +441,9 @@ export interface components {
         ResetPasswordDto: {
             password: unknown & unknown;
             token: string;
+        };
+        UnreadCountDto_Output: {
+            count: number;
         };
         VerifyEmailDto: {
             token: string;
@@ -683,6 +793,87 @@ export interface operations {
             };
             /** @description INTERNAL_ERROR */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    notifications_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                unreadOnly?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListDto_Output"];
+                };
+            };
+        };
+    };
+    notifications_readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    notifications_unreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCountDto_Output"];
+                };
+            };
+        };
+    };
+    notifications_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description NOTIFICATION_NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
