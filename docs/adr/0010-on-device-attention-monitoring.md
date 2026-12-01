@@ -13,6 +13,7 @@ Run MediaPipe Tasks Vision (`@mediapipe/tasks-vision`: Face Landmarker with iris
 - Camera images never leave the device; no inference cost on the server.
 - Performance depends on the user's device; a performance budget and a hidden-tab processing strategy are required (architecture/monitoring.md).
 - Android Phase 5 uses MediaPipe Tasks Vision for Android with the same rules.
+- The worker is a classic worker that loads MediaPipe with `importScripts` (a module worker cannot load its wasm glue); details in [architecture/monitoring.md](../architecture/monitoring.md) §1 (CR-0009).
 
 ## Alternatives Considered
 
