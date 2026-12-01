@@ -157,6 +157,55 @@
       "brand-facebook": "Facebook"
     }
   },
+  "landingTestimonials": {
+    "sectionLabel": "Testimonials",
+    "counterOf": "OF",
+    "previous": "Previous",
+    "next": "Next",
+    "items": {
+      "0": {
+        "initials": "DF",
+        "quote": "Fokuslah! replaced three tools in my stack. The focus timer, the attention signals and the weekly review finally live in one place — and my team's deep work hours doubled in a quarter.",
+        "name": "Dan Farrelly",
+        "role": "CTO at {company}",
+        "company": "Framer"
+      },
+      "1": {
+        "initials": "AM",
+        "quote": "The on-device monitoring sold me. Nothing about my screen leaves my laptop, yet I still get an honest report of where my attention actually went each afternoon.",
+        "name": "Alicia Moreno",
+        "role": "Staff Engineer at {company}",
+        "company": "Linear"
+      },
+      "2": {
+        "initials": "JK",
+        "quote": "I planned my entire thesis around the calendar blocks. Two focused sessions a day, every day, for five months. The streak analytics kept me honest the whole way.",
+        "name": "Jonas Keller",
+        "role": "PhD candidate at {company}",
+        "company": "TU Munich"
+      },
+      "3": {
+        "initials": "PR",
+        "quote": "Site blocking that actually sticks. The extension and my phone agree on the rules, so the two-minute scroll habit just… stopped. That alone was worth it.",
+        "name": "Priya Raman",
+        "role": "Product Designer at {company}",
+        "company": "Notion"
+      },
+      "4": {
+        "initials": "TS",
+        "quote": "The pickup and hand-detection warnings feel like a coach who only speaks when it matters. Fewer interruptions, better timing — my morning deep work block is sacred now.",
+        "name": "Tomás Silva",
+        "role": "Freelance Developer at {company}",
+        "company": "Independent"
+      }
+    }
+  },
+  "landingCta": {
+    "heading": "Let’s get in touch.",
+    "body": "Your focus time should serve you, not the other way around. We’re happy to help you get started.",
+    "primary": "Create an account",
+    "secondary": "Sign in"
+  },
   "auth": {
     "footer": "Local attention & deep work suite",
     "login": {

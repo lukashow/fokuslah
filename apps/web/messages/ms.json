@@ -157,6 +157,55 @@
       "brand-facebook": "Facebook"
     }
   },
+  "landingTestimonials": {
+    "sectionLabel": "Testimoni",
+    "counterOf": "DARI",
+    "previous": "Sebelum",
+    "next": "Seterusnya",
+    "items": {
+      "0": {
+        "initials": "DF",
+        "quote": "Fokuslah! menggantikan tiga alat dalam set kerja saya. Pemasa fokus, isyarat tumpuan dan ulasan mingguan akhirnya berada di satu tempat — jam kerja mendalam pasukan saya berganda dalam satu suku tahun.",
+        "name": "Dan Farrelly",
+        "role": "CTO di {company}",
+        "company": "Framer"
+      },
+      "1": {
+        "initials": "AM",
+        "quote": "Pemantauan pada peranti yang meyakinkan saya. Tiada apa-apa tentang skrin saya meninggalkan komputer riba saya, namun saya masih menerima laporan jujur ke mana tumpuan saya sebenarnya pergi setiap petang.",
+        "name": "Alicia Moreno",
+        "role": "Jurutera Kanan di {company}",
+        "company": "Linear"
+      },
+      "2": {
+        "initials": "JK",
+        "quote": "Saya merancang keseluruhan tesis saya mengikut blok kalendar. Dua sesi fokus sehari, setiap hari, selama lima bulan. Analitik rentak menjadikan saya jujur sepanjang perjalanan.",
+        "name": "Jonas Keller",
+        "role": "Calon PhD di {company}",
+        "company": "TU Munich"
+      },
+      "3": {
+        "initials": "PR",
+        "quote": "Sekatan laman yang benar-benar melekat. Ekstensi dan telefon saya bersetuju dengan peraturan yang sama, jadi tabiat tatal dua minit itu… berhenti. Itu sahaja sudah berbaloi.",
+        "name": "Priya Raman",
+        "role": "Pereka Produk di {company}",
+        "company": "Notion"
+      },
+      "4": {
+        "initials": "TS",
+        "quote": "Amaran angkat telefon dan deteksi tangan terasa seperti jurulatih yang hanya bersuara ketika penting. Lebih kurang gangguan, pemasaan lebih baik — blok kerja mendalam pagi saya kini suci.",
+        "name": "Tomás Silva",
+        "role": "Pembangun Bebas di {company}",
+        "company": "Bebas"
+      }
+    }
+  },
+  "landingCta": {
+    "heading": "Mari berhubung.",
+    "body": "Masa fokus anda sepatutnya berkhidmat untuk anda, bukan sebaliknya. Kami sedia membantu anda bermula.",
+    "primary": "Buat akaun",
+    "secondary": "Log masuk"
+  },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {
