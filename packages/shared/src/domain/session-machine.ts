@@ -9,7 +9,6 @@ import type {
 } from '../enums';
 
 export interface TimerConfig {
-  /** null = custom timer configuration. */
   preset: TimerPreset | null;
   focusMinutes: number;
   shortBreakMinutes: number;
@@ -32,6 +31,10 @@ export interface SessionState {
   runStateChangedAt: number;
   timerConfig: TimerConfig;
   endReason: SessionEndReason | null;
+  taskIds: string[];
+  currentTaskId: string | null;
+  /** Total extension applied to the current focus phase (BR-SES-06). */
+  phaseExtensionSeconds: number;
 }
 
 export type SessionCommand =
@@ -53,19 +56,275 @@ export interface SessionTransition {
   events: FocusSessionEventType[];
 }
 
-/**
- * BR-SES-02…12: the pure focus-session state machine. Implemented in M2.
- * `now` is epoch milliseconds.
- */
-export function transitionSession(
-  _state: SessionState,
-  _command: SessionCommand,
-  _now: number,
-): SessionTransition {
-  throw new Error('transitionSession is implemented in M2');
+export const SESSION_PHASE_LIMITS = {
+  FOCUS: 180,
+  SHORT_BREAK: 30,
+  LONG_BREAK: 60,
+} as const;
+
+export const SESSION_MAX_EXTENSION_SECONDS = 60 * 60;
+
+export class SessionTransitionError extends Error {
+  constructor(
+    readonly code:
+      | 'SESSION_INVALID_TRANSITION'
+      | 'SESSION_PHASE_NOT_DUE'
+      | 'SESSION_EXTENSION_LIMIT'
+      | 'SESSION_TASK_LIMIT'
+      | 'SESSION_TASK_INVALID',
+  ) {
+    super(code);
+    this.name = 'SessionTransitionError';
+  }
+}
+
+function phaseSeconds(config: TimerConfig, phase: SessionPhase): number {
+  switch (phase) {
+    case 'FOCUS':
+      return config.focusMinutes * 60;
+    case 'SHORT_BREAK':
+      return config.shortBreakMinutes * 60;
+    case 'LONG_BREAK':
+      return config.longBreakMinutes * 60;
+  }
 }
 
 /** §3.1: remaining seconds of the current phase, identical on every client. */
-export function getPhaseRemainingSeconds(_state: SessionState, _now: number): number {
-  throw new Error('getPhaseRemainingSeconds is implemented in M2');
+export function getPhaseRemainingSeconds(state: SessionState, now: number): number {
+  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
+  const elapsed = state.phaseElapsedSeconds + running;
+  return Math.max(0, state.phasePlannedSeconds - elapsed);
+}
+
+function elapsedSeconds(state: SessionState, now: number): number {
+  const running = state.runState === 'RUNNING' ? (now - state.runStateChangedAt) / 1000 : 0;
+  return state.phaseElapsedSeconds + running;
+}
+
+function freezeElapsed(state: SessionState, now: number): number {
+  return Math.min(state.phasePlannedSeconds, elapsedSeconds(state, now));
+}
+
+/** BR-SES-12: completion ratio decides COMPLETED vs ABORTED on a user stop. */
+export function completionRatio(state: SessionState, now: number): number {
+  const focusSeconds = state.timerConfig.focusMinutes * 60;
+  const completedPhases = state.currentCycle - 1;
+  const current =
+    state.currentPhase === 'FOCUS' ? Math.min(focusSeconds, elapsedSeconds(state, now)) : 0;
+  const planned = state.timerConfig.plannedCycles * focusSeconds;
+  return planned === 0 ? 0 : (completedPhases * focusSeconds + current) / planned;
+}
+
+function withPhase(
+  state: SessionState,
+  phase: SessionPhase,
+  now: number,
+  runState: RunState,
+  pauseReason: PauseReason | null,
+): SessionState {
+  return {
+    ...state,
+    currentPhase: phase,
+    currentCycle: phase === 'FOCUS' ? state.currentCycle : state.currentCycle,
+    runState,
+    pauseReason,
+    phaseStartedAt: now,
+    phasePlannedSeconds: phaseSeconds(state.timerConfig, phase),
+    phaseElapsedSeconds: 0,
+    runStateChangedAt: now,
+    phaseExtensionSeconds: 0,
+  };
+}
+
+/**
+ * BR-SES-02…12: the pure focus-session state machine.
+ * `now` is epoch milliseconds. Illegal commands throw `SessionTransitionError`.
+ */
+export function transitionSession(
+  state: SessionState,
+  command: SessionCommand,
+  now: number,
+): SessionTransition {
+  const active = state.status === 'ACTIVE';
+  const fail = (code: SessionTransitionError['code']): never => {
+    throw new SessionTransitionError(code);
+  };
+
+  switch (command.type) {
+    case 'start': {
+      if (state.status !== 'ACTIVE' || state.runState !== 'PAUSED')
+        fail('SESSION_INVALID_TRANSITION');
+      return {
+        state: withPhase(
+          { ...state, status: 'ACTIVE', currentCycle: 1, endReason: null },
+          'FOCUS',
+          now,
+          'RUNNING',
+          null,
+        ),
+        events: ['STARTED', 'PHASE_STARTED'],
+      };
+    }
+    case 'pause': {
+      if (!active || state.runState === 'PAUSED') fail('SESSION_INVALID_TRANSITION');
+      return {
+        state: {
+          ...state,
+          runState: 'PAUSED',
+          pauseReason: 'USER',
+          phaseElapsedSeconds: freezeElapsed(state, now),
+          runStateChangedAt: now,
+        },
+        events: ['PAUSED'],
+      };
+    }
+    case 'resume': {
+      if (!active || state.runState !== 'PAUSED') fail('SESSION_INVALID_TRANSITION');
+      const boundary = state.pauseReason === 'PHASE_BOUNDARY';
+      return {
+        state: {
+          ...state,
+          runState: 'RUNNING',
+          pauseReason: null,
+          phaseStartedAt: boundary ? now : state.phaseStartedAt,
+          phaseElapsedSeconds: boundary ? 0 : state.phaseElapsedSeconds,
+          runStateChangedAt: now,
+        },
+        events: boundary ? ['RESUMED', 'PHASE_STARTED'] : ['RESUMED'],
+      };
+    }
+    case 'auto-pause': {
+      if (!active || state.currentPhase !== 'FOCUS' || state.runState !== 'RUNNING') {
+        fail('SESSION_INVALID_TRANSITION');
+      }
+      // Auto-pause keeps counting focus time (BR-PRD-02): no elapsed freeze.
+      return {
+        state: { ...state, runState: 'AUTO_PAUSED', runStateChangedAt: now },
+        events: ['AUTO_PAUSED'],
+      };
+    }
+    case 'auto-resume': {
+      if (!active || state.runState !== 'AUTO_PAUSED') fail('SESSION_INVALID_TRANSITION');
+      return {
+        state: { ...state, runState: 'RUNNING', runStateChangedAt: now },
+        events: ['AUTO_RESUMED'],
+      };
+    }
+    case 'extend': {
+      if (!active || state.currentPhase !== 'FOCUS') fail('SESSION_INVALID_TRANSITION');
+      if (![5, 10, 15].includes(command.minutes)) fail('SESSION_INVALID_TRANSITION');
+      const seconds = command.minutes * 60;
+      if (state.phaseExtensionSeconds + seconds > SESSION_MAX_EXTENSION_SECONDS) {
+        fail('SESSION_EXTENSION_LIMIT');
+      }
+      return {
+        state: {
+          ...state,
+          phasePlannedSeconds: state.phasePlannedSeconds + seconds,
+          phaseExtensionSeconds: state.phaseExtensionSeconds + seconds,
+        },
+        events: ['PHASE_EXTENDED'],
+      };
+    }
+    case 'skip-break': {
+      if (!active || state.currentPhase === 'FOCUS') fail('SESSION_INVALID_TRANSITION');
+      const next = withPhase(
+        { ...state, currentCycle: state.currentCycle + 1 },
+        'FOCUS',
+        now,
+        'RUNNING',
+        null,
+      );
+      return { state: next, events: ['BREAK_SKIPPED', 'PHASE_STARTED'] };
+    }
+    case 'advance': {
+      if (!active) fail('SESSION_INVALID_TRANSITION');
+      if (getPhaseRemainingSeconds(state, now) > 3) fail('SESSION_PHASE_NOT_DUE');
+      if (state.currentPhase === 'FOCUS') {
+        if (state.currentCycle >= state.timerConfig.plannedCycles) {
+          return {
+            state: {
+              ...state,
+              status: 'COMPLETED',
+              endReason: 'PLANNED_CYCLES_DONE',
+              runState: 'PAUSED',
+              pauseReason: 'PHASE_BOUNDARY',
+              phaseElapsedSeconds: freezeElapsed(state, now),
+              runStateChangedAt: now,
+            },
+            events: ['ENDED'],
+          };
+        }
+        const long =
+          state.currentCycle % state.timerConfig.cyclesBeforeLongBreak === 0
+            ? 'LONG_BREAK'
+            : 'SHORT_BREAK';
+        const run: RunState = state.timerConfig.autoStartBreaks ? 'RUNNING' : 'PAUSED';
+        return {
+          state: withPhase(state, long, now, run, run === 'PAUSED' ? 'PHASE_BOUNDARY' : null),
+          events: ['PHASE_STARTED'],
+        };
+      }
+      const focus: RunState = state.timerConfig.autoStartFocus ? 'RUNNING' : 'PAUSED';
+      return {
+        state: withPhase(
+          { ...state, currentCycle: state.currentCycle + 1 },
+          'FOCUS',
+          now,
+          focus,
+          focus === 'PAUSED' ? 'PHASE_BOUNDARY' : null,
+        ),
+        events: ['PHASE_STARTED'],
+      };
+    }
+    case 'end': {
+      if (!active) fail('SESSION_INVALID_TRANSITION');
+      const completed = completionRatio(state, now) >= 0.5;
+      return {
+        state: {
+          ...state,
+          status: completed ? 'COMPLETED' : 'ABORTED',
+          endReason: 'USER_STOPPED',
+          runState: 'PAUSED',
+          pauseReason: null,
+          phaseElapsedSeconds: freezeElapsed(state, now),
+          runStateChangedAt: now,
+        },
+        events: ['ENDED'],
+      };
+    }
+    case 'claim-host':
+      if (!active) fail('SESSION_INVALID_TRANSITION');
+      return { state, events: ['HOST_CHANGED'] };
+    case 'set-tasks': {
+      if (!active) fail('SESSION_INVALID_TRANSITION');
+      if (command.taskIds.length > 5) fail('SESSION_TASK_LIMIT');
+      if (
+        command.taskIds.length > 0 &&
+        (!command.currentTaskId || !command.taskIds.includes(command.currentTaskId))
+      ) {
+        fail('SESSION_TASK_INVALID');
+      }
+      if (command.taskIds.length === 0 && command.currentTaskId !== null)
+        fail('SESSION_TASK_INVALID');
+      const events: FocusSessionEventType[] = ['TASKS_CHANGED'];
+      if (command.currentTaskId !== state.currentTaskId) events.push('CURRENT_TASK_CHANGED');
+      return {
+        state: {
+          ...state,
+          taskIds: [...command.taskIds],
+          currentTaskId: command.currentTaskId,
+        },
+        events,
+      };
+    }
+    case 'set-current-task': {
+      if (!active) fail('SESSION_INVALID_TRANSITION');
+      if (!state.taskIds.includes(command.taskId)) fail('SESSION_TASK_INVALID');
+      return {
+        state: { ...state, currentTaskId: command.taskId },
+        events: ['CURRENT_TASK_CHANGED'],
+      };
+    }
+  }
 }

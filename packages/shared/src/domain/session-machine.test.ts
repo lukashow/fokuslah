@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SessionTransitionError,
+  completionRatio,
+  getPhaseRemainingSeconds,
+  transitionSession,
+  type SessionState,
+  type TimerConfig,
+} from './session-machine';
+
+const config: TimerConfig = {
+  preset: 'CLASSIC',
+  focusMinutes: 25,
+  shortBreakMinutes: 5,
+  longBreakMinutes: 15,
+  cyclesBeforeLongBreak: 4,
+  plannedCycles: 4,
+  autoStartBreaks: true,
+  autoStartFocus: false,
+};
+
+const initial = (overrides: Partial<SessionState> = {}): SessionState => ({
+  status: 'ACTIVE',
+  currentPhase: 'FOCUS',
+  currentCycle: 1,
+  runState: 'PAUSED',
+  pauseReason: 'PHASE_BOUNDARY',
+  phaseStartedAt: 0,
+  phasePlannedSeconds: 0,
+  phaseElapsedSeconds: 0,
+  runStateChangedAt: 0,
+  timerConfig: config,
+  endReason: null,
+  taskIds: [],
+  currentTaskId: null,
+  phaseExtensionSeconds: 0,
+  ...overrides,
+});
+
+describe('transitionSession', () => {
+  it('starts a focus phase running at cycle 1', () => {
+    const { state, events } = transitionSession(initial(), { type: 'start' }, 1_000);
+    expect(state).toMatchObject({ currentPhase: 'FOCUS', currentCycle: 1, runState: 'RUNNING' });
+    expect(state.phasePlannedSeconds).toBe(1500);
+    expect(events).toEqual(['STARTED', 'PHASE_STARTED']);
+  });
+
+  it('rejects advance before the phase is due (AC-SES-03)', () => {
+    const running = transitionSession(initial(), { type: 'start' }, 0).state;
+    expect(() => transitionSession(running, { type: 'advance' }, 1000)).toThrow(
+      SessionTransitionError,
+    );
+    expect(() => transitionSession(running, { type: 'advance' }, 1000)).toThrow(
+      expect.objectContaining({ code: 'SESSION_PHASE_NOT_DUE' }),
+    );
+  });
+
+  it('runs FOCUS → SHORT_BREAK → FOCUS → COMPLETED with two cycles (AC-SES-04)', () => {
+    let state = transitionSession(
+      initial({ timerConfig: { ...config, plannedCycles: 2, cyclesBeforeLongBreak: 2 } }),
+      { type: 'start' },
+      0,
+    ).state;
+    state = transitionSession(state, { type: 'advance' }, 1500 * 1000).state;
+    expect(state).toMatchObject({
+      currentPhase: 'SHORT_BREAK',
+      currentCycle: 1,
+      runState: 'RUNNING',
+    });
+    state = transitionSession(state, { type: 'advance' }, 1800 * 1000).state;
+    expect(state).toMatchObject({ currentPhase: 'FOCUS', currentCycle: 2, runState: 'PAUSED' });
+    state = transitionSession(state, { type: 'resume' }, 1801 * 1000).state;
+    state = transitionSession(state, { type: 'advance' }, (1801 + 1500) * 1000).state;
+    expect(state).toMatchObject({ status: 'COMPLETED', endReason: 'PLANNED_CYCLES_DONE' });
+  });
+
+  it('pauses at a phase boundary when autoStartBreaks is false (AC-SES-05)', () => {
+    let state = transitionSession(
+      initial({ timerConfig: { ...config, autoStartBreaks: false } }),
+      { type: 'start' },
+      0,
+    ).state;
+    state = transitionSession(state, { type: 'advance' }, 1500 * 1000).state;
+    expect(state).toMatchObject({
+      currentPhase: 'SHORT_BREAK',
+      runState: 'PAUSED',
+      pauseReason: 'PHASE_BOUNDARY',
+    });
+  });
+
+  it('caps focus extensions at 60 minutes (AC-SES-06)', () => {
+    let state = transitionSession(initial(), { type: 'start' }, 0).state;
+    for (let index = 0; index < 4; index += 1) {
+      state = transitionSession(state, { type: 'extend', minutes: 15 }, index * 1000).state;
+    }
+    expect(state.phasePlannedSeconds).toBe(1500 + 3600);
+    expect(() => transitionSession(state, { type: 'extend', minutes: 15 }, 5000)).toThrow(
+      expect.objectContaining({ code: 'SESSION_EXTENSION_LIMIT' }),
+    );
+  });
+
+  it('ends COMPLETED at 60% and ABORTED at 40% of planned focus (AC-SES-07)', () => {
+    const single = { ...config, plannedCycles: 1 };
+    const at = (elapsed: number) =>
+      completionRatio(
+        initial({
+          timerConfig: single,
+          currentPhase: 'FOCUS',
+          phaseElapsedSeconds: elapsed,
+          runState: 'PAUSED',
+        }),
+        0,
+      );
+    expect(at(600)).toBeCloseTo(0.4);
+    expect(at(900)).toBeCloseTo(0.6);
+    const completed = initial({
+      timerConfig: single,
+      phaseElapsedSeconds: 900,
+      phasePlannedSeconds: 1500,
+    });
+    const aborted = initial({
+      timerConfig: single,
+      phaseElapsedSeconds: 600,
+      phasePlannedSeconds: 1500,
+    });
+    expect(transitionSession(completed, { type: 'end' }, 0).state.status).toBe('COMPLETED');
+    expect(transitionSession(aborted, { type: 'end' }, 0).state.status).toBe('ABORTED');
+  });
+
+  it('does not count paused time in the remaining seconds', () => {
+    const running = transitionSession(initial(), { type: 'start' }, 0).state;
+    expect(getPhaseRemainingSeconds(running, 60_000)).toBe(1440);
+    const paused = transitionSession(running, { type: 'pause' }, 60_000).state;
+    expect(getPhaseRemainingSeconds(paused, 600_000)).toBe(1440);
+  });
+
+  it('validates session task limits and the current task', () => {
+    const state = transitionSession(initial(), { type: 'start' }, 0).state;
+    expect(() =>
+      transitionSession(
+        state,
+        { type: 'set-tasks', taskIds: ['1', '2', '3', '4', '5', '6'], currentTaskId: '1' },
+        0,
+      ),
+    ).toThrow(expect.objectContaining({ code: 'SESSION_TASK_LIMIT' }));
+    expect(() =>
+      transitionSession(state, { type: 'set-tasks', taskIds: ['1'], currentTaskId: null }, 0),
+    ).toThrow(expect.objectContaining({ code: 'SESSION_TASK_INVALID' }));
+  });
+});
