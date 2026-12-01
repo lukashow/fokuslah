@@ -80,6 +80,8 @@ For browser tab signals validate the authenticated device, owner, host binding, 
 | `ai-job:updated`, `large-task:updated`                                                                                   | S→C                                                       | P3                      | planner              |
 | `room:state`, `room:timer`, `room:participant-joined`, `room:participant-left`, `room:participant-status`, `room:closed` | S→C                                                       | P4                      | social               |
 
+P3 reuses the existing owner-room invalidations. Import preview, cancellation, stale commit and duplicate-only retry emit nothing. After a nonempty commit send one `calendar:updated` for the affected range, not one event per occurrence. Stage/date/membership changes use `large-task:updated` and invalidate affected displayed marker/block ranges as applicable; actual rebalancing emits the existing calendar notification. OCR/analysis status uses `ai-job:updated` with IDs/status only. No new broadcast, new event type, raw timetable, source document, OCR text or prompt payload.
+
 Adding an event: (1) schema in `packages/schemas/src/realtime/`, (2) register in `events.ts`, (3) add a row here and in the feature spec, (4) regenerate OpenAPI (for Kotlin models), (5) tests for server validation.
 
 P2 candidate (not registered): `android:pickup`, paired Android → API → bound desktop host only. Do not add a public schema, capability or handler until the PRV-05 pickup review and [ADR 0023](../adr/0023-android-pickup-runtime.md) settle the contract. The P1 camera/browser channels are unchanged.
