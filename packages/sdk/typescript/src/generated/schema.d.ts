@@ -2578,7 +2578,9 @@ export interface operations {
     };
     focusSessions_setCurrentTask: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2682,7 +2684,9 @@ export interface operations {
     };
     focusSessions_end: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2734,7 +2738,9 @@ export interface operations {
     };
     focusSessions_extend: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2786,7 +2792,9 @@ export interface operations {
     };
     focusSessions_pause: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2825,7 +2833,9 @@ export interface operations {
     };
     focusSessions_resume: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2873,7 +2883,9 @@ export interface operations {
     };
     focusSessions_skipBreak: {
         parameters: {
-            query?: never;
+            query?: {
+                connectionId?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2951,7 +2963,9 @@ export interface operations {
     };
     focusSessions_setTasks: {
         parameters: {
-            query?: never;
+            query: {
+                connectionId: string;
+            };
             header?: never;
             path: {
                 id: string;
