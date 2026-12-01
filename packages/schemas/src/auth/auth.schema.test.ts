@@ -16,9 +16,12 @@ describe('RegisterSchema', () => {
     expect(RegisterSchema.parse(validRegistration).email).toBe('student@example.com');
   });
 
-  it('rejects an outdated terms version', () => {
+  it('accepts any well-formed terms version so the service can flag outdated ones', () => {
+    expect(RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' })).toEqual(
+      expect.objectContaining({ termsVersion: '2020-01-01' }),
+    );
     expect(() =>
-      RegisterSchema.parse({ ...validRegistration, termsVersion: '2020-01-01' }),
+      RegisterSchema.parse({ ...validRegistration, termsVersion: '' }),
     ).toThrow();
   });
 
