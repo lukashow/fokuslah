@@ -170,7 +170,11 @@ export class AnalyticsService {
       for (const weekStart of eachWeekStart(query.from, query.to, preferences.weekStartsOn)) {
         const bounds = getPeriodBounds('WEEKLY', weekStart, preferences.weekStartsOn);
         const weekRows = rows.filter(
-          (row) => row.localDate >= bounds.startDate && row.localDate <= bounds.endDate,
+          (row) =>
+            row.localDate >= bounds.startDate &&
+            row.localDate <= bounds.endDate &&
+            row.localDate >= query.from &&
+            row.localDate <= query.to,
         );
         const totals = sumDaily(weekRows);
         points.push({
