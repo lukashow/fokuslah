@@ -1,24 +1,28 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
-import { AUTH_REFRESH_REUSE_GRACE_SECONDS } from '@fokuslah/shared';
+import { AUTH_REFRESH_REUSE_GRACE_SECONDS, AUTH_REGISTER_IP_PER_HOUR } from '@fokuslah/shared';
 import { MailpitClient } from './fixtures/mailpit';
 
 /**
  * M1-01 auth e2e: exercises the real module graph against the migrated test
  * database, Redis 15 and Mailpit. One fixture is shared by all tests to keep
- * runtime sane; unique emails isolate users per test.
+ * runtime sane; unique emails isolate users per test. A mutable client-IP
+ * override lets rate-limit tests claim fresh IP budgets without touching the
+ * real socket address (req.ip) other tests share.
  */
 describe('M1-01 auth', () => {
   let app: NestExpressApplication;
   let clock: FakeClock;
   let http: ReturnType<typeof request>;
   let mailpit: MailpitClient;
+  let clientIp = '192.0.2.1';
   const web = { 'x-client-type': 'WEB' };
 
   const uniqueEmail = () => `m1-01-${randomUUID()}@example.test`;
@@ -36,6 +40,12 @@ describe('M1-01 auth', () => {
       .compile();
     app = module.createNestApplication<NestExpressApplication>({ logger: false });
     configureHttp(app);
+    // The per-route auth throttlers key by req.ip; tests claim isolated IPs.
+    // req.ip is a getter, so redefine it (the test server owns the request).
+    app.use((req: Request, _res: Response, next: NextFunction) => {
+      Object.defineProperty(req, 'ip', { get: () => clientIp });
+      next();
+    });
     await app.init();
     http = request(app.getHttpServer());
     mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
@@ -45,14 +55,19 @@ describe('M1-01 auth', () => {
     await app?.close();
   });
 
-  const register = (email = uniqueEmail(), password = 'focus1234') =>
-    http.post('/api/v1/auth/register').set(web).send({
+  const register = (email = uniqueEmail(), password = 'focus1234') => {
+    // The register route allows AUTH_REGISTER_IP_PER_HOUR per IP; every helper
+    // call claims a fresh client IP so routine tests never hit the limit.
+    clientIp = `192.0.2.${(registerIpCounter = (registerIpCounter % 250) + 1)}`;
+    return http.post('/api/v1/auth/register').set(web).send({
       email,
       displayName: 'E2E User',
       password,
       acceptTerms: true,
       termsVersion: '2026-11-01',
     });
+  };
+  let registerIpCounter = 0;
 
   const extractToken = (raw: string, path: string): string => {
     // Mailpit serves quoted-printable: join soft breaks, then decode =3D.
@@ -76,6 +91,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-01: register returns tokens, sets the web cookie and sends verification mail', async () => {
     const email = uniqueEmail();
+
     const response = await register(email).expect(201);
     expect(response.body).toMatchObject({
       accessToken: expect.any(String),
@@ -91,7 +107,8 @@ describe('M1-01 auth', () => {
   it('AC-AUTH-01: duplicate email is rejected without leaking account state', async () => {
     const email = uniqueEmail();
     await register(email).expect(201);
-    const response = await register(email).expect(409);
+    // Different case must match the normalized (lowercased) address (FR-AUTH-02).
+    const response = await register(email.toUpperCase()).expect(409);
     expect(response.body.error.code).toBe('AUTH_EMAIL_TAKEN');
   });
 
@@ -119,6 +136,75 @@ describe('M1-01 auth', () => {
       .expect(401);
     // Identical error for unknown email and wrong password (FR-AUTH-06).
     expect(unknown.body.error.code).toBe('AUTH_INVALID_CREDENTIALS');
+  });
+
+  it('AC-AUTH-09: a 6th login from the same IP+email within a minute is rate limited', async () => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    clientIp = '198.51.100.1'; // dedicated budget for this test
+    const attempt = () =>
+      http.post('/api/v1/auth/login').set(web).send({ email, password: 'focus1234' });
+
+    // 5 logins are allowed (the per-IP limit of 20 is far above; IP+email binds first).
+    for (let i = 0; i < 5; i++) await attempt().expect(200);
+    const limited = await attempt().expect(429);
+    expect(limited.body.error.code).toBe('RATE_LIMITED');
+    // Named throttlers emit Retry-After-<name> (FR-AUTH-12).
+    expect(limited.headers['retry-after-login-ip-email']).toBeTruthy();
+
+    // A different email from the same IP is still allowed (IP+email keying).
+    const other = uniqueEmail();
+    const preRegisterIp = '198.51.100.3';
+    clientIp = preRegisterIp;
+    await http
+      .post('/api/v1/auth/register')
+      .set(web)
+      .send({
+        email: other,
+        displayName: 'E2E User',
+        password: 'focus1234',
+        acceptTerms: true,
+        termsVersion: '2026-11-01',
+      })
+      .expect(201);
+    clientIp = '198.51.100.1';
+    await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: other, password: 'focus1234' })
+      .expect(200);
+  });
+
+  it('AC-AUTH-09: the register route allows 5 per hour per IP then rate limits', async () => {
+    const ip = '198.51.100.2';
+    clientIp = ip;
+    const registerAt = (email = uniqueEmail()) =>
+      http.post('/api/v1/auth/register').set(web).send({
+        email,
+        displayName: 'E2E User',
+        password: 'focus1234',
+        acceptTerms: true,
+        termsVersion: '2026-11-01',
+      });
+    for (let i = 0; i < AUTH_REGISTER_IP_PER_HOUR; i++) await registerAt().expect(201);
+    const limited = await registerAt().expect(429);
+    expect(limited.body.error.code).toBe('RATE_LIMITED');
+  });
+
+  it('FR-AUTH-01: an outdated terms version returns AUTH_TERMS_OUTDATED, not a validation error', async () => {
+    clientIp = '198.51.100.4';
+    const response = await http
+      .post('/api/v1/auth/register')
+      .set(web)
+      .send({
+        email: uniqueEmail(),
+        displayName: 'E2E User',
+        password: 'focus1234',
+        acceptTerms: true,
+        termsVersion: '2020-01-01',
+      })
+      .expect(400);
+    expect(response.body.error.code).toBe('AUTH_TERMS_OUTDATED');
   });
 
   it('AC-AUTH-04: refresh rotates the token and reusing the old one revokes the family', async () => {

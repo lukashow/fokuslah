@@ -11,9 +11,13 @@ import type { ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 
 /**
- * Per-route auth rate limits (FR-AUTH-12). Each throttler name is distinct so
- * routes never share budgets; trackers are hashed so no raw email, IP or token
- * is ever stored in Redis.
+ * Per-route auth rate limits (FR-AUTH-12). Every name below is also declared in
+ * `HttpModule`'s throttlers array — the guard only evaluates names configured
+ * there, reading this decorator's route metadata (limit, ttl, tracker, key
+ * generator) for it. The module-level `skipIf` opts a route in only when the
+ * decorator actually set the metadata, so undecorated routes keep just the
+ * global budget. Trackers and keys are SHA-256 digests: no raw email, IP or
+ * token is ever stored in Redis.
  */
 const minute = 60_000;
 const hour = 60 * minute;
@@ -29,71 +33,119 @@ const emailOf = (req: AnyRequest): string =>
 
 const ipOf = (req: AnyRequest): string => req.ip ?? 'unknown';
 
-const throttler = (options: ThrottlerOptions) =>
-  Throttle({ [options.name ?? 'unnamed']: options } as Record<string, ThrottlerOptions>);
+const keyGenerator = (
+  context: ExecutionContext,
+  trackerString: string,
+  throttlerName: string,
+): string => digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`);
 
 /** Login: 5/min per IP+email AND 20/min per IP (both apply). */
 export const LoginRateLimit = (): MethodDecorator & ClassDecorator =>
   Throttle({
     'login-ip-email': {
-      name: 'login-ip-email',
       limit: AUTH_LOGIN_IP_EMAIL_PER_MINUTE,
       ttl: minute,
       getTracker: (req: Record<string, unknown>) =>
         digest(`${ipOf(req as AnyRequest)}:${emailOf(req as AnyRequest)}`),
-      generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
-        digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
-    } as ThrottlerOptions,
+      generateKey: keyGenerator,
+    },
     'login-ip': {
-      name: 'login-ip',
       limit: AUTH_LOGIN_IP_PER_MINUTE,
       ttl: minute,
       getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
-      generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
-        digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
-    } as ThrottlerOptions,
+      generateKey: keyGenerator,
+    },
   } as Record<string, ThrottlerOptions>);
 
 /** Register: 5/hour per IP. */
 export const RegisterRateLimit = (): MethodDecorator & ClassDecorator =>
-  throttler({
-    name: 'register-ip',
-    limit: AUTH_REGISTER_IP_PER_HOUR,
-    ttl: hour,
-    getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
-    generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
-      digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
-  });
+  Throttle({
+    'register-ip': {
+      limit: AUTH_REGISTER_IP_PER_HOUR,
+      ttl: hour,
+      getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
+      generateKey: keyGenerator,
+    },
+  } as Record<string, ThrottlerOptions>);
 
 /** Forgot password: 3/hour per email (enumeration-resistant keying). */
 export const ForgotPasswordRateLimit = (): MethodDecorator & ClassDecorator =>
-  throttler({
-    name: 'forgot-email',
-    limit: AUTH_FORGOT_EMAIL_PER_HOUR,
-    ttl: hour,
-    getTracker: (req: Record<string, unknown>) => digest(emailOf(req as AnyRequest)),
-    generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
-      digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
-  });
+  Throttle({
+    'forgot-email': {
+      limit: AUTH_FORGOT_EMAIL_PER_HOUR,
+      ttl: hour,
+      getTracker: (req: Record<string, unknown>) => digest(emailOf(req as AnyRequest)),
+      generateKey: keyGenerator,
+    },
+  } as Record<string, ThrottlerOptions>);
 
 /** Refresh: 30/min per token (web cookie or body token). */
 export const RefreshRateLimit = (): MethodDecorator & ClassDecorator =>
-  throttler({
-    name: 'refresh-token',
-    limit: AUTH_REFRESH_PER_MINUTE,
-    ttl: minute,
-    getTracker: (req: Record<string, unknown>) => {
-      const cookies = (req as { cookies?: Record<string, unknown> }).cookies;
-      const cookie = cookies?.fk_rt;
-      const body = (req as { body?: { refreshToken?: unknown } }).body;
-      const token =
-        typeof body?.refreshToken === 'string'
-          ? body.refreshToken
-          : typeof cookie === 'string'
-            ? cookie
-            : '';
-      return digest(token);
+  Throttle({
+    'refresh-token': {
+      limit: AUTH_REFRESH_PER_MINUTE,
+      ttl: minute,
+      getTracker: (req: Record<string, unknown>) => {
+        const cookies = (req as { cookies?: Record<string, unknown> }).cookies;
+        const cookie = cookies?.fk_rt;
+        const body = (req as { body?: { refreshToken?: unknown } }).body;
+        const token =
+          typeof body?.refreshToken === 'string'
+            ? body.refreshToken
+            : typeof cookie === 'string'
+              ? cookie
+              : '';
+        return digest(token);
+      },
+      generateKey: keyGenerator,
     },
-    generateKey: (context: ExecutionContext, trackerString: string, throttlerName: string) =>
-      digest(`fokuslah:${throttlerName}:${context.getClass().name}:${trackerString}`),
-  });
+  } as Record<string, ThrottlerOptions>);
+
+/** The @Throttle decorator sets `THROTTLER:LIMIT<name>` on the handler/class. */
+const skipUndecorated =
+  (name: string) =>
+  (context: ExecutionContext): boolean => {
+    const metadataKey = `THROTTLER:LIMIT${name}`;
+    return (
+      Reflect.getMetadata(metadataKey, context.getHandler()) === undefined &&
+      Reflect.getMetadata(metadataKey, context.getClass()) === undefined
+    );
+  };
+
+/**
+ * The named auth throttlers declared in `HttpModule`. The fallback limit/ttl
+ * only ever applies to routes carrying the matching decorator; `getTracker` /
+ * `generateKey` come from the route metadata on decorated routes.
+ */
+export const AUTH_ROUTE_THROTTLERS: ThrottlerOptions[] = [
+  {
+    name: 'login-ip-email',
+    ttl: minute,
+    limit: AUTH_LOGIN_IP_EMAIL_PER_MINUTE,
+    skipIf: skipUndecorated('login-ip-email'),
+  },
+  {
+    name: 'login-ip',
+    ttl: minute,
+    limit: AUTH_LOGIN_IP_PER_MINUTE,
+    skipIf: skipUndecorated('login-ip'),
+  },
+  {
+    name: 'register-ip',
+    ttl: hour,
+    limit: AUTH_REGISTER_IP_PER_HOUR,
+    skipIf: skipUndecorated('register-ip'),
+  },
+  {
+    name: 'forgot-email',
+    ttl: hour,
+    limit: AUTH_FORGOT_EMAIL_PER_HOUR,
+    skipIf: skipUndecorated('forgot-email'),
+  },
+  {
+    name: 'refresh-token',
+    ttl: minute,
+    limit: AUTH_REFRESH_PER_MINUTE,
+    skipIf: skipUndecorated('refresh-token'),
+  },
+];
