@@ -2,11 +2,23 @@
   "extends": ["//"],
   "tasks": {
     "dev": {
-      "passThroughEnv": ["API_INTERNAL_URL", "NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_REALTIME_URL"]
+      "passThroughEnv": [
+        "API_INTERNAL_URL",
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_REALTIME_URL",
+        "NEXT_PUBLIC_FEATURE_ENFORCEMENT"
+      ]
     },
     "build": {
       "outputs": [".next/**", "!.next/cache/**", "public/sw.js"],
-      "env": ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_REALTIME_URL"]
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/tools/codegen/media-manifest.mjs"],
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_REALTIME_URL",
+        "NEXT_PUBLIC_FEATURE_ENFORCEMENT",
+        "PLAYWRIGHT_API_REWRITE",
+        "API_INTERNAL_URL"
+      ]
     },
     "test": {
       "inputs": ["$TURBO_DEFAULT$"]
