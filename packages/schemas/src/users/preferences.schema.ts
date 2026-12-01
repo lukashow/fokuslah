@@ -21,7 +21,6 @@ import {
   LocaleSchema,
   ThemeSchema,
   TimezoneSchema,
-  WeekdaySchema,
 } from '../common/primitives.schema';
 import { isoDateTime } from '../common/iso-datetime';
 import { TimerConfigSchema } from '../common/timer-config.schema';
