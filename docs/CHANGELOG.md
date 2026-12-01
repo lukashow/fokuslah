@@ -53,9 +53,6 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **docs:** Commit-convention scopes now use workspace names.
 - **ci:** Commit lint accepts the `guidelines` scope for root contributor documents (M0-08).
 - **docs:** Roadmap renumbered: calendar is milestone M5; Phase 1 ends at M6.
-
-### Changed
-
 - **api:** Auth verification, reset and password-changed emails now go through the notification service (catalog, templates, queue) instead of a private mailer (M1-02).
 
 ### Removed
