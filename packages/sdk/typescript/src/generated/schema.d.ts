@@ -1245,6 +1245,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hydration-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log a glass of water */
+        post: operations["hydration_logs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hydration-logs/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a day of hydration totals */
+        get: operations["hydration_logs_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hydration-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a hydration log */
+        delete: operations["hydration_logs_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2393,7 +2444,7 @@ export interface components {
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
             /** @enum {string} */
-            icon: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles";
+            icon: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles" | "droplet";
             intervalMinutes?: number | null;
             name: string;
             /** @default [] */
@@ -2407,6 +2458,10 @@ export interface components {
             scheduleMode: "TIME_OF_DAY" | "INTERVAL";
             timesPerMonth?: number;
             timesPerWeek?: number;
+        };
+        CreateHydrationLogDto: {
+            /** @default 250 */
+            amountMl: number;
         };
         CreateTaskBlockDto: {
             /** Format: date-time */
@@ -2884,7 +2939,7 @@ export interface components {
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl: number | null;
             /** @enum {string} */
-            icon: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles";
+            icon: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles" | "droplet";
             /** Format: uuid */
             id: string;
             intervalMinutes: number | null;
@@ -2912,6 +2967,21 @@ export interface components {
         Health_Output: {
             /** @enum {string} */
             status: "ok";
+        };
+        HydrationLogDto_Output: {
+            amountMl: number;
+            /** Format: uuid */
+            habitCheckInId: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            localDate: string;
+            /** Format: date-time */
+            loggedAt: string;
+        };
+        HydrationSummaryDto_Output: {
+            count: number;
+            totalMl: number;
         };
         InterceptsAcceptedDto_Output: {
             accepted: number;
@@ -3848,7 +3918,7 @@ export interface components {
             frequency?: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
             /** @enum {string} */
-            icon?: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles";
+            icon?: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles" | "droplet";
             intervalMinutes?: number | null;
             name?: string;
             reminderTimes?: string[];
@@ -7442,6 +7512,90 @@ export interface operations {
             };
             /** @description INTERNAL_ERROR */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hydration_logs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHydrationLogDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HydrationLogDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hydration_logs_summary: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HydrationSummaryDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hydration_logs_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

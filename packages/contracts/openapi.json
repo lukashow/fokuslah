@@ -3332,7 +3332,8 @@
               "home",
               "folder",
               "list-check",
-              "sparkles"
+              "sparkles",
+              "droplet"
             ],
             "type": "string"
           },
@@ -3384,6 +3385,18 @@
           "icon",
           "frequency"
         ],
+        "type": "object"
+      },
+      "CreateHydrationLogDto": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMl": {
+            "default": 250,
+            "maximum": 2000,
+            "minimum": 50,
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "CreateTaskBlockDto": {
@@ -5709,7 +5722,8 @@
               "home",
               "folder",
               "list-check",
-              "sparkles"
+              "sparkles",
+              "droplet"
             ],
             "type": "string"
           },
@@ -5855,6 +5869,65 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "HydrationLogDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMl": {
+            "maximum": 2000,
+            "minimum": 50,
+            "type": "integer"
+          },
+          "habitCheckInId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "localDate": {
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "type": "string"
+          },
+          "loggedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habitCheckInId",
+          "loggedAt",
+          "localDate",
+          "amountMl"
+        ],
+        "type": "object"
+      },
+      "HydrationSummaryDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "totalMl": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "totalMl",
+          "count"
         ],
         "type": "object"
       },
@@ -10035,7 +10108,8 @@
               "home",
               "folder",
               "list-check",
-              "sparkles"
+              "sparkles",
+              "droplet"
             ],
             "type": "string"
           },
@@ -15735,6 +15809,124 @@
         "summary": "Check infrastructure readiness",
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/api/v1/hydration-logs": {
+      "post": {
+        "operationId": "hydration_logs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHydrationLogDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HydrationLogDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Log a glass of water",
+        "tags": [
+          "Hydration"
+        ]
+      }
+    },
+    "/api/v1/hydration-logs/summary": {
+      "get": {
+        "operationId": "hydration_logs_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HydrationSummaryDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Read a day of hydration totals",
+        "tags": [
+          "Hydration"
+        ]
+      }
+    },
+    "/api/v1/hydration-logs/{id}": {
+      "delete": {
+        "operationId": "hydration_logs_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND"
+          }
+        },
+        "summary": "Delete a hydration log",
+        "tags": [
+          "Hydration"
         ]
       }
     },
