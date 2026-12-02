@@ -207,6 +207,45 @@ describe('M2-03 focus sessions', () => {
     expect(draft.body.error.code).toBe('SESSION_TASK_INVALID');
   });
 
+  it('AC-SES-15: a session from a task block marks it DONE when completed', async () => {
+    const user = await activeUser();
+    const task = (await createTask(user.token, 'Block task')).body.id as string;
+    const other = (await createTask(user.token, 'Other task')).body.id as string;
+    const { body: block } = await http
+      .post('/api/v1/task-blocks')
+      .set(web)
+      .set(auth(user.token))
+      .send({
+        taskId: task,
+        startsAt: '2026-12-01T08:00:00.000Z',
+        endsAt: '2026-12-01T08:30:00.000Z',
+      })
+      .expect(201);
+
+    const wrong = await start(
+      user.token,
+      { taskIds: [other], currentTaskId: other, taskBlockId: block.id },
+      400,
+    );
+    expect(wrong.body.error.code).toBe('SESSION_TASK_INVALID');
+
+    const created = await start(user.token, {
+      taskIds: [task],
+      currentTaskId: task,
+      taskBlockId: block.id,
+    });
+    clock.advance(300_000);
+    const completed = await advance(user.token, created.body.id, 'FOCUS', 1);
+    expect(completed.body.status).toBe('COMPLETED');
+
+    const view = await http
+      .get('/api/v1/calendar?from=2026-12-01&to=2026-12-01')
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(view.body.taskBlocks[0].status).toBe('DONE');
+  });
+
   it('AC-SES-02: paused time is excluded and two clients agree on remaining time', async () => {
     const user = await activeUser();
     const created = await start(user.token, { timerConfig: timer({ plannedCycles: 2 }) });
