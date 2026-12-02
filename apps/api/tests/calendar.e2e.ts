@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DB } from '../src/infrastructure/database/database.module';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
 import { TaskBlockJobsService } from '../src/modules/calendar/task-block-jobs.service';
+import { RealtimeEmitter } from '../src/infrastructure/realtime/realtime-emitter';
+import { PUSH_SENDER, type PushSender } from '../src/modules/notifications/push-sender';
+import { CalendarRepository } from '../src/modules/calendar/calendar.repository';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { useApiFixture } from './fixtures/app';
 
@@ -658,7 +661,15 @@ describe('M5-02 calendar API', () => {
         endsAt: '2025-12-31T22:30:00.000Z',
       })
       .expect(201);
+    const realtime = vi.spyOn(f().app.get(RealtimeEmitter), 'toUser');
     await f().app.get(TaskBlockJobsService).runMissed(f().clock.now());
+    const statusEvent = realtime.mock.calls.find(
+      ([userId, event, payload]) =>
+        userId === user.id &&
+        event === 'calendar:updated' &&
+        (payload as { reason: string }).reason === 'STATUS',
+    );
+    expect(statusEvent).toBeDefined();
     const pastView = await f()
       .http.get(`${api}/calendar?from=2025-12-31&to=2025-12-31`)
       .set(user.headers)
@@ -677,35 +688,85 @@ describe('M5-02 calendar API', () => {
       .send({ status: 'PLANNED' })
       .expect(409);
     expect(revivePast.body.error.code).toBe('TASK_BLOCK_INVALID_STATUS');
-    expect(future.body.status).toBe('PLANNED');
-  });
 
-  it('FR-CAL-07: reminds once before a planned block without an active session', async () => {
-    const user = await owner();
-    const task = await f()
+    // DONE -> PLANNED is allowed while the block is still in the future.
+    const reviveTask = await f()
       .http.post(`${api}/tasks`)
       .set(user.headers)
-      .send({ title: 'Reminder task' })
+      .send({ title: 'Revive task' })
       .expect(201);
-    f().clock.setNow(new Date('2026-01-01T00:10:00.000Z'));
-    const { body: block } = await f()
+    const futureBlock = await f()
       .http.post(`${api}/task-blocks`)
       .set(user.headers)
       .send({
-        taskId: task.body.id,
-        startsAt: '2026-01-01T00:15:00.000Z',
-        endsAt: '2026-01-01T00:45:00.000Z',
+        taskId: reviveTask.body.id,
+        startsAt: '2026-01-06T09:00:00.000Z',
+        endsAt: '2026-01-06T10:00:00.000Z',
       })
       .expect(201);
+    await f()
+      .http.patch(`${api}/task-blocks/${futureBlock.body.id}`)
+      .set(user.headers)
+      .send({ status: 'DONE' })
+      .expect(200);
+    const revived = await f()
+      .http.patch(`${api}/task-blocks/${futureBlock.body.id}`)
+      .set(user.headers)
+      .send({ status: 'PLANNED' })
+      .expect(200);
+    expect(revived.body.status).toBe('PLANNED');
+    void future;
+  });
+
+  it('FR-CAL-07: reminds once, suppresses with an active session and respects the window', async () => {
+    const user = await owner();
+    const suppressed = await owner();
+    const away = await owner();
+    const createTask = async (headers: Record<string, string>, title: string) => {
+      const { body } = await f().http.post(`${api}/tasks`).set(headers).send({ title }).expect(201);
+      return body.id as string;
+    };
+    const createBlock = (headers: Record<string, string>, taskId: string, startsAt: string) =>
+      f()
+        .http.post(`${api}/task-blocks`)
+        .set(headers)
+        .send({
+          taskId,
+          startsAt,
+          endsAt: new Date(new Date(startsAt).getTime() + 30 * 60_000).toISOString(),
+        })
+        .expect(201);
+
+    const task = await createTask(user.headers, 'Reminder task');
+    const suppressedTask = await createTask(suppressed.headers, 'Suppressed task');
+    const awayTask = await createTask(away.headers, 'Away task');
+    f().clock.setNow(new Date('2026-01-01T00:10:00.000Z'));
+    await createBlock(user.headers, task, '2026-01-01T00:15:00.000Z');
+    await createBlock(suppressed.headers, suppressedTask, '2026-01-01T00:15:00.000Z');
+    await createBlock(away.headers, awayTask, '2026-01-01T00:30:00.000Z');
+
+    const repository = f().app.get(CalendarRepository);
+    const sessions = vi
+      .spyOn(repository, 'hasActiveSession')
+      .mockImplementation(async (userId) => userId === suppressed.id);
     const jobs = f().app.get(TaskBlockJobsService);
-    const notify = vi.spyOn(f().app.get(NotificationsService), 'notify');
+    const push = vi.spyOn(f().app.get<PushSender>(PUSH_SENDER), 'send');
     await jobs.runReminders(f().clock.now());
     await jobs.runReminders(f().clock.now());
-    const reminders = notify.mock.calls.filter(
-      ([input]) => input.type === 'TASK_BLOCK_STARTING' && input.userId === user.id,
+
+    // One delivery per push channel (WEB_PUSH + ANDROID_PUSH); the second tick
+    // is a dedupe hit, so the total stays at two.
+    const delivered = push.mock.calls.filter(([userId]) => userId === user.id);
+    expect(delivered).toHaveLength(2);
+    expect(new Set(delivered.map(([, channel]) => channel))).toEqual(
+      new Set(['WEB_PUSH', 'ANDROID_PUSH']),
     );
-    expect(reminders).toHaveLength(2);
-    expect(reminders[0][0].params).toMatchObject({ taskBlockId: block.id });
+    expect(push.mock.calls.filter(([userId]) => userId === suppressed.id)).toHaveLength(0);
+    expect(push.mock.calls.filter(([userId]) => userId === away.id)).toHaveLength(0);
+
+    sessions.mockRestore();
+    vi.restoreAllMocks();
+    f().clock.setNow(new Date('2026-01-01T00:00:00.000Z'));
   });
 
   it('manages events and countdowns', async () => {
