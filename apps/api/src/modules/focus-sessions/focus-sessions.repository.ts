@@ -486,6 +486,20 @@ export class FocusSessionsRepository {
     return Boolean(row);
   }
 
+  async findCalibrationProfile(userId: string, id: string) {
+    const [row] = await this.db
+      .select({
+        id: calibrationProfiles.id,
+        cameraSource: calibrationProfiles.cameraSource,
+        algorithmVersion: calibrationProfiles.algorithmVersion,
+        components: calibrationProfiles.components,
+      })
+      .from(calibrationProfiles)
+      .where(and(eq(calibrationProfiles.userId, userId), eq(calibrationProfiles.id, id)))
+      .limit(1);
+    return row;
+  }
+
   /** Watchdog scan (BR-SES-14…16): system query, returns only active sessions. */
   async activeSessions(): Promise<FocusSessionRow[]> {
     return this.db

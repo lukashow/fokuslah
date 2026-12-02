@@ -15,6 +15,7 @@ import type {
 } from '@fokuslah/schemas';
 import {
   CONSENT_VERSION,
+  MONITORING_ENGINE_VERSION,
   SESSION_ABORT_RATIO,
   SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
@@ -1087,7 +1088,7 @@ export class FocusSessionsService {
     return this.acquireScreenLease(tx, row.userId, authSessionId, connectionId, row.id, 'resume');
   }
 
-  /** BR-MON-14/15: consent for selected components and an owned calibration profile. */
+  /** BR-MON-14/15/22, AC-ATT-05/19: consent, profile ownership, source and version checks. */
   private async validateMonitoring(
     userId: string,
     input: Pick<StartFocusSessionInput, 'monitoringConfig' | 'calibrationProfileId'>,
@@ -1107,19 +1108,35 @@ export class FocusSessionsService {
     ) {
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     }
+
+    const handSource = input.monitoringConfig.handSource ?? 'WEBCAM';
+    if (components.includes('HAND') && handSource === 'WEBCAM') {
+      throw new AppException('VALIDATION_FAILED');
+    }
+
     const phoneHand =
       components.length === 1 &&
       components[0] === 'HAND' &&
-      input.monitoringConfig.handSource === 'PHONE_CAMERA';
+      handSource === 'PHONE_CAMERA';
     if (camera && !phoneHand && !input.calibrationProfileId) {
       throw new AppException('CALIBRATION_REQUIRED');
     }
+
     if (input.calibrationProfileId) {
-      const owned = await this.repository.ownsCalibrationProfile(
+      const profile = await this.repository.findCalibrationProfile(
         userId,
         input.calibrationProfileId,
       );
-      if (!owned) throw new AppException('CALIBRATION_REQUIRED');
+      if (!profile) throw new AppException('CALIBRATION_REQUIRED');
+
+      if (profile.algorithmVersion !== MONITORING_ENGINE_VERSION) {
+        throw new AppException('CALIBRATION_REQUIRED');
+      }
+
+      const expectedSource = phoneHand ? 'PHONE_CAMERA' : 'WEBCAM';
+      if (profile.cameraSource !== expectedSource) {
+        throw new AppException('CALIBRATION_PROFILE_SOURCE_MISMATCH');
+      }
     }
   }
 
