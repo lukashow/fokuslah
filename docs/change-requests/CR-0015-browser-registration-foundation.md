@@ -2,7 +2,7 @@
 
 | Field                         | Value                                    |
 | ----------------------------- | ---------------------------------------- |
-| Status                        | PROPOSED                                 |
+| Status                        | APPROVED                                 |
 | Requested by                  | Project requester                        |
 | Date                          | 2026-12-02                               |
 | Phase                         | P1 — M7-02 and M8-02 delivery order only |
@@ -57,4 +57,4 @@ The [pairing spec](../features/device-pairing.md) already defines both clients, 
 
 ## 5. Application log
 
-Not applied. Awaiting explicit approval of CR-0015.
+Approved by the requester on 2026-12-02. Documentation application in progress.
