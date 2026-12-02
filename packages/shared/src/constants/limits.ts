@@ -66,6 +66,8 @@ export const AI_SCREEN_TIMEOUT_MS = 15000;
 export const CALIBRATION_STALE_DAYS = 14;
 export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
+export const DEVICE_ACTIVE_MAX = 10;
+export const DEVICE_NAME_MAX = 60;
 
 export const TEMP_UNLOCK_MAX_MINUTES = 15;
 export const WEB_ALLOWLIST_MAX = 200;

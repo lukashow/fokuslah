@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Roadmap:** M7-02 may deliver shared device registration and its browser caller first. Android registration, presence, revocation and FCM remain in M8-02; no endpoint or feature flag is released by this sequencing change (CR-0015).
+
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
 
 ### Fixed
@@ -27,6 +29,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Tasks gain status/due filters, debounced search, pagination, a detail panel and drag reordering; analytics ranges honour the profile timezone and week start, goal rings include live time, the heatmap colours by productivity and loading states use skeletons.
 
 ### Added
+
+- **api/extension:** Added browser registration on `POST /devices` behind the disabled browser flag. The post-login SDK helper reuses a locally stored installation ID. A live binding cannot be displaced, and retrying a removed device cannot reactivate it. Extension startup and login UI remain with M7-03 (M7-02; CR-0016).
 
 - **api:** Added the browser enforcement policy API (M7-01): focus and daily locks, allowlist presets, audited unlocks, deduplicated blocked-site events, and versioned state with expiring acknowledgments. Browser and Android enforcement remain off by default.
 

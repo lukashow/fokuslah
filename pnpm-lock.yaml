@@ -207,6 +207,9 @@ importers:
       '@fokuslah/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
+      '@fokuslah/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk/typescript
       '@fokuslah/shared':
         specifier: workspace:*
         version: link:../../packages/shared

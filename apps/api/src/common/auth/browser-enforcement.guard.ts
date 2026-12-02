@@ -1,9 +1,9 @@
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { API_ENV, type ApiEnv } from '../../config/env';
-import { AppException } from '../../common/errors/app.exception';
-import type { CurrentUser } from '../../common/auth/current-user.decorator';
+import { AppException } from '../errors/app.exception';
+import type { CurrentUser } from './current-user.decorator';
 
-/** M7-01: only browser surfaces. No client header can turn an Android token into a web client. */
+/** Browser enforcement and registration surfaces only. No client header can turn an Android token into a web client. */
 @Injectable()
 export class BrowserEnforcementGuard implements CanActivate {
   constructor(@Inject(API_ENV) private readonly env: ApiEnv) {}

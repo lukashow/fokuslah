@@ -15,7 +15,7 @@ import {
 } from './dto/enforcement.dto';
 import { EnforcementPolicyService } from './enforcement-policy.service';
 import { EnforcementStateService } from './enforcement-state.service';
-import { BrowserEnforcementGuard } from './browser-enforcement.guard';
+import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
 
 @ApiTags('Web allowlist')
 @UseGuards(BrowserEnforcementGuard)
