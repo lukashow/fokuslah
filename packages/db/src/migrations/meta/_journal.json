@@ -43,6 +43,13 @@
       "when": 1796174682732,
       "tag": "0005_companion_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796210701438,
+      "tag": "0006_task_block_job_indexes",
+      "breakpoints": true
     }
   ]
 }

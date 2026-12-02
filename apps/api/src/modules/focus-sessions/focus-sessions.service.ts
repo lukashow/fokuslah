@@ -894,6 +894,12 @@ export class FocusSessionsService {
     );
     if (state.status === 'COMPLETED' && row.taskBlockId) {
       await this.repository.markTaskBlockDone(tx, userId, row.taskBlockId, now);
+      // FR-CAL-08: other calendar clients refetch the day the block belongs to.
+      this.realtime.toUser(userId, 'calendar:updated', {
+        from: row.localDate,
+        to: row.localDate,
+        reason: 'STATUS',
+      });
     }
     await this.analytics.recompute(userId, row.localDate, now, tx);
     return { row: updated, metrics };

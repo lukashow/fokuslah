@@ -167,6 +167,8 @@ export const taskBlocks = pgTable(
   (t) => [
     index('task_blocks_user_id_starts_at_idx').on(t.userId, t.startsAt),
     index('task_blocks_task_id_status_idx').on(t.taskId, t.status),
+    index('task_blocks_status_starts_at_idx').on(t.status, t.startsAt),
+    index('task_blocks_status_ends_at_idx').on(t.status, t.endsAt),
     foreignKey({
       name: 'task_blocks_task_owner_fk',
       columns: [t.taskId, t.userId],

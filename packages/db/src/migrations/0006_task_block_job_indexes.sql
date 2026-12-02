@@ -1,0 +1,2 @@
+CREATE INDEX "task_blocks_status_starts_at_idx" ON "task_blocks" USING btree ("status","starts_at");--> statement-breakpoint
+CREATE INDEX "task_blocks_status_ends_at_idx" ON "task_blocks" USING btree ("status","ends_at");

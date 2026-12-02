@@ -36,4 +36,4 @@
 
 ## 5. Application Log
 
-Pending approval; the web implementation already snaps the drag default (M5-04).
+Applied on 2026-12-02 with M5-04: the drag default is snapped to the 15-minute grid (50 → 45).

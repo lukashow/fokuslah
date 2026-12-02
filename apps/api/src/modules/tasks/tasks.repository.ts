@@ -94,8 +94,12 @@ export class TasksRepository {
   }
 
   /** BR-CAL-08: leaving TODO/IN_PROGRESS for DONE cancels future planned blocks. */
-  async cancelFutureBlocks(userId: string, taskId: string, now: Date): Promise<void> {
-    await this.db
+  async cancelFutureBlocks(
+    userId: string,
+    taskId: string,
+    now: Date,
+  ): Promise<{ startsAt: Date; endsAt: Date }[]> {
+    return this.db
       .update(taskBlocks)
       .set({ status: 'CANCELLED', updatedAt: now })
       .where(
@@ -105,7 +109,8 @@ export class TasksRepository {
           eq(taskBlocks.status, 'PLANNED'),
           gte(taskBlocks.startsAt, now),
         ),
-      );
+      )
+      .returning({ startsAt: taskBlocks.startsAt, endsAt: taskBlocks.endsAt });
   }
 
   /** Delete keeps session snapshots and removes future planned blocks (FR-TLS-01). */
