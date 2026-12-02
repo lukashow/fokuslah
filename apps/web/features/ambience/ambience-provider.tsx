@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { usePreferencesQuery } from '@/features/users';
+import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { usePathname } from '@/i18n/navigation';
 import { useMediaAssetsQuery } from './api/catalog';
 import { useAmbienceStore } from './stores/ambience';
@@ -17,8 +18,10 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
   const preferences = usePreferencesQuery();
   const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
-  const selected = useRef(false);
   const store = useAmbienceStore();
+  const setSelection = useAmbienceStore((state) => state.setSelection);
+  const setVolume = useAmbienceStore((state) => state.setVolume);
+  const updatePreferences = useUpdatePreferencesMutation();
   const t = useTranslations('ambience.player');
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -31,16 +34,19 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (selected.current || !preferences.data) return;
-    selected.current = true;
+    if (!preferences.data) return;
     const ambience = preferences.data.ambience;
-    store.setSelection({
+    // Legacy rows may still hold a raw URL; the player always uses the id.
+    const videoId = ambience.backgroundYoutubeUrl
+      ? normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl)
+      : null;
+    setSelection({
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
-      youtubeVideoId: ambience.backgroundYoutubeUrl,
+      youtubeVideoId: videoId,
     });
-    store.setVolume(ambience.musicVolume);
-  }, [preferences.data, store]);
+    setVolume(ambience.musicVolume);
+  }, [preferences.data, setSelection, setVolume]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
   const track = music.find((asset) => asset.id === (store.currentId ?? store.musicAssetId)) ?? null;
@@ -49,6 +55,7 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
       asset.id === store.backgroundAssetId &&
       (asset.kind === 'BACKGROUND_IMAGE' || asset.kind === 'BACKGROUND_VIDEO'),
   );
+  const poster = (assets.data ?? []).find((asset) => asset.kind === 'BACKGROUND_IMAGE');
 
   useEffect(() => {
     const element = audio.current;
@@ -79,9 +86,15 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
   };
 
   const ended = () => {
+    const element = audio.current;
+    if (!element) return;
     if (music.length <= 1) {
-      if (store.loop === 'one') return;
-      store.pause();
+      if (store.loop === 'all' || store.shuffle) {
+        element.currentTime = 0;
+        void element.play().catch(() => store.pause());
+      } else {
+        store.pause();
+      }
       return;
     }
     if (store.loop === 'off' && !store.shuffle) {
@@ -102,11 +115,15 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
         <div
           aria-hidden="true"
           data-testid="ambience-background"
-          className="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-60"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-60"
         >
           {store.youtubeVideoId ? (
             reducedMotion ? (
-              <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
+              poster ? (
+                <img src={poster.url} alt="" className="size-full object-cover" />
+              ) : (
+                <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
+              )
             ) : (
               <iframe
                 title=""
@@ -117,10 +134,15 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
             )
           ) : background?.kind === 'BACKGROUND_VIDEO' ? (
             reducedMotion ? (
-              <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
+              poster ? (
+                <img src={poster.url} alt="" className="size-full object-cover" />
+              ) : (
+                <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
+              )
             ) : (
               <video
                 src={background.url}
+                poster={poster?.url}
                 autoPlay
                 muted
                 loop
@@ -206,6 +228,10 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
               value={store.volume}
               aria-label={t('volume')}
               onChange={(event) => store.setVolume(Number(event.target.value))}
+              onPointerUp={() =>
+                updatePreferences.mutate({ ambience: { musicVolume: store.volume } })
+              }
+              onKeyUp={() => updatePreferences.mutate({ ambience: { musicVolume: store.volume } })}
               className="w-16 accent-current"
             />
           </label>

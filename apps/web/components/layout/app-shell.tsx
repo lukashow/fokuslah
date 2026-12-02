@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        'design-scrollbar min-h-dvh text-ink transition-colors duration-300',
+        'design-scrollbar isolate min-h-dvh text-ink transition-colors duration-300',
         isDark ? 'bg-aura-dark text-white' : 'bg-aura-light',
       )}
     >

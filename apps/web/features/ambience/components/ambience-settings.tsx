@@ -24,7 +24,11 @@ export function AmbienceSettings() {
     if (loaded || !preferences.data) return;
     const ambience = preferences.data.ambience;
     setLoaded(true);
-    setYoutube(ambience.backgroundYoutubeUrl ?? '');
+    setYoutube(
+      ambience.backgroundYoutubeUrl
+        ? (normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl) ?? '')
+        : '',
+    );
     setVolume(ambience.musicVolume);
     store.setSelection({
       musicAssetId: ambience.musicAssetId,
@@ -152,7 +156,7 @@ export function AmbienceSettings() {
               store.setVolume(next);
             }}
             onPointerUp={() => save({ musicVolume: volume })}
-            onBlur={() => save({ musicVolume: volume })}
+            onKeyUp={() => save({ musicVolume: volume })}
             className="flex-1 accent-current"
           />
         </label>
