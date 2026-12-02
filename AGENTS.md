@@ -20,7 +20,7 @@
 9. **Small commits.** Commit each smallest coherent unit separately (§9). Never push.
 10. **Verify for real.** Run the checks. Never claim a check passed unless you ran it and it passed.
 11. **Ask, don't guess,** when a decision affects behavior, security, data, or architecture and the docs don't answer it (§8).
-12. **Leave the trail.** Update `docs/PROJECT_STATE.md` (WP status, Active Work) and `docs/CHANGELOG.md` when a WP's status or user-visible behavior changes.
+12. **Leave the trail.** Update `docs/PROJECT_STATE.md` (WP status, Active Work, status log) and `docs/CHANGELOG.md` when a WP's status or user-visible behavior changes. Finished history belongs in `docs/COMPLETED_TASKS.md`, never deleted.
 13. **Requirements change through CRs.** Behavior described in `docs/product`, `docs/business`, or `docs/features` changes only via an approved change request (`docs/change-requests/`). Implementation never silently diverges from the docs.
 
 ---
@@ -311,6 +311,7 @@ docs(docs): mark M2-03 progress in project state
 - Follow [`docs/standards/documentation.md`](docs/standards/documentation.md): document ownership, stable IDs (never renumber; deprecate instead), writing rules, edit order, and the propagation checklist.
 - Behavior change ⇒ change request first (`fokuslah-requirement-change`), then docs (`fokuslah-apply-change`), then code. Keep responsibilities separate: rules in `business/`, requirements in `features/`, structure in `architecture/`, conventions in `standards/`.
 - Active or paused work ⇒ `PROJECT_STATE.md` → Active Work (one row per item, exact next step).
+- The `PROJECT_STATE.md` status log keeps at most 20 entries; move older entries unchanged to `COMPLETED_TASKS.md` (newest first, append-only history).
 - Run `pnpm docs:check` before every documentation commit.
 - New terms ⇒ `glossary.md`. New constants ⇒ `feature-rules.md` §13. New env vars ⇒ `.env.example` + `architecture/deployment.md` §4. New events ⇒ `architecture/realtime.md` §5.
 - WP status ⇒ `PROJECT_STATE.md` (with evidence). User-visible change ⇒ `CHANGELOG.md` `[Unreleased]`.
