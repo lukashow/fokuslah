@@ -64,7 +64,12 @@ interface PushPayload {
 
 worker.addEventListener('push', (event: PushEvent) => {
   if (!event.data) return;
-  const payload = event.data.json() as PushPayload;
+  let payload: PushPayload;
+  try {
+    payload = event.data.json() as PushPayload;
+  } catch {
+    return;
+  }
   event.waitUntil(
     worker.registration.showNotification(payload.title, {
       body: payload.body,
@@ -82,7 +87,12 @@ worker.addEventListener('notificationclick', (event: NotificationEvent) => {
     (event.notification.data as { deepLink?: string } | undefined)?.deepLink ?? '/dashboard';
   event.waitUntil(
     (async () => {
-      const target = new URL(deepLink, worker.location.origin).href;
+      const url = new URL(deepLink, worker.location.origin);
+      // Only same-origin paths are valid deep links.
+      const target =
+        url.origin === worker.location.origin && url.pathname.startsWith('/')
+          ? url.href
+          : new URL('/dashboard', worker.location.origin).href;
       const windows = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of windows) {
         if ('focus' in client) {

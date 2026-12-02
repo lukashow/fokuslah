@@ -13,6 +13,17 @@ interface InstallPromptEvent extends Event {
 
 const SUBSCRIPTION_ID_KEY = 'fokuslah.pushSubscriptionId';
 
+async function serviceWorkerReady(timeoutMs = 4000): Promise<ServiceWorkerRegistration> {
+  if (!(await navigator.serviceWorker.getRegistration('/')))
+    throw new Error('Service worker is not registered');
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) =>
+      window.setTimeout(() => reject(new Error('Service worker timed out')), timeoutMs),
+    ),
+  ]);
+}
+
 function decodeKey(base64: string): Uint8Array<ArrayBuffer> {
   const padded = (base64 + '='.repeat((4 - (base64.length % 4)) % 4))
     .replaceAll('-', '+')
@@ -75,7 +86,7 @@ export function PushSettings() {
       if (granted !== 'granted') return;
       const { data, error: keyError } = await api.GET('/push-subscriptions/vapid-public-key');
       if (keyError || !data) throw new Error('No VAPID key');
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await serviceWorkerReady();
       const subscription =
         (await registration.pushManager.getSubscription()) ??
         (await registration.pushManager.subscribe({
@@ -105,7 +116,7 @@ export function PushSettings() {
     setBusy(true);
     setError(false);
     try {
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await serviceWorkerReady();
       const subscription = await registration.pushManager.getSubscription();
       const id = localStorage.getItem(SUBSCRIPTION_ID_KEY);
       await subscription?.unsubscribe();
