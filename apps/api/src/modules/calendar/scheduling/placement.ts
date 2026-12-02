@@ -40,7 +40,13 @@ interface Candidate {
  * BR-CAL-06/07: place unplaced occurrences and re-place conflicting `AUTO`
  * placements for the current and next week; `USER` placements never move.
  */
-export function autoPlaceFlexibleOccurrences(input: PlacementInput): FlexiblePlacementPlan[] {
+export interface PlacementResult {
+  plans: FlexiblePlacementPlan[];
+  /** BR-CAL-07: locked placements that overlap busy time or another placement. */
+  conflictedUserPlacements: FlexiblePlacementState[];
+}
+
+export function autoPlaceFlexibleOccurrences(input: PlacementInput): PlacementResult {
   const { blocks, weekStarts, placements, busy, availability, now, timeZone } = input;
 
   const replan = new Set<FlexiblePlacementState>();
@@ -104,7 +110,18 @@ export function autoPlaceFlexibleOccurrences(input: PlacementInput): FlexiblePla
       }
     }
   }
-  return plans;
+  const finalIntervals = mergeIntervals([
+    ...occupied,
+    ...plans.flatMap((plan) =>
+      plan.startsAt ? [{ startsAt: plan.startsAt, endsAt: plan.endsAt }] : [],
+    ),
+  ]);
+  const conflictedUserPlacements = placements.filter((placement) => {
+    if (placement.placedBy !== 'USER') return false;
+    const interval = placementInterval(placement);
+    return interval ? finalIntervals.some((item) => overlaps(item, interval)) : false;
+  });
+  return { plans, conflictedUserPlacements };
 }
 
 interface PlaceOccurrenceInput {
@@ -196,10 +213,15 @@ export function planningWeekStarts(
   return [current, addLocalDays(current, 7)];
 }
 
+function placementInterval(placement: FlexiblePlacementState): Interval | null {
+  return placement.startsAt && placement.endsAt
+    ? { startsAt: placement.startsAt, endsAt: placement.endsAt }
+    : null;
+}
+
 function intervalsOf(placements: readonly FlexiblePlacementState[]): Interval[] {
-  return placements.flatMap((placement) =>
-    placement.startsAt && placement.endsAt
-      ? [{ startsAt: placement.startsAt, endsAt: placement.endsAt }]
-      : [],
-  );
+  return placements.flatMap((placement) => {
+    const interval = placementInterval(placement);
+    return interval ? [interval] : [];
+  });
 }

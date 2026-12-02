@@ -152,7 +152,7 @@ describe('calendar scheduling properties across random weeks', () => {
         now: resolveLocalInstant('2026-01-04', '00:00', timeZone),
         timeZone,
       };
-      const plans = autoPlaceFlexibleOccurrences(input);
+      const { plans } = autoPlaceFlexibleOccurrences(input);
       for (const plan of plans) {
         if (!plan.startsAt || !plan.endsAt) continue;
         const plannedWeekday = weekdayOf(localDateOf(plan.startsAt, timeZone));
@@ -168,7 +168,7 @@ describe('calendar scheduling properties across random weeks', () => {
         expect(hours * 60 + minutes).toBeGreaterThanOrEqual(windowStart);
         expect(hours * 60 + minutes).toBeLessThanOrEqual(windowEnd - durationMinutes);
       }
-      expect(autoPlaceFlexibleOccurrences(input)).toEqual(plans);
+      expect(autoPlaceFlexibleOccurrences(input).plans).toEqual(plans);
     }
   });
 });

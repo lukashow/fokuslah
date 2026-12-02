@@ -27,7 +27,7 @@ function availabilityFor(from: string, to: string): AvailabilityOccurrence[] {
 
 describe('BR-CAL-06 flexible auto-placement', () => {
   it('AC-CAL-05: places 3 occurrences on 3 days at the latest start', () => {
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block()],
       weekStarts: [WEEK],
       placements: [],
@@ -71,7 +71,9 @@ describe('BR-CAL-06 flexible auto-placement', () => {
         { from: WEEK, to: WEEK, timeZone: BERLIN },
       ),
     ];
-    const [plan] = autoPlaceFlexibleOccurrences({
+    const {
+      plans: [plan],
+    } = autoPlaceFlexibleOccurrences({
       blocks: [
         block({ timesPerWeek: 1, windowStart: '18:00', windowEnd: '20:00', durationMinutes: 60 }),
       ],
@@ -90,7 +92,9 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       [{ weekday: 'MONDAY', startTime: '18:00', endTime: '21:00', isPreferred: true }],
       { from: WEEK, to: WEEK, timeZone: BERLIN },
     );
-    const [plan] = autoPlaceFlexibleOccurrences({
+    const {
+      plans: [plan],
+    } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 1, durationMinutes: 60 })],
       weekStarts: [WEEK],
       placements: [],
@@ -103,7 +107,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
   });
 
   it('skips a fully blocked day and tries the next one', () => {
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 1 })],
       weekStarts: [WEEK],
       placements: [],
@@ -129,7 +133,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       endsAt: resolveLocalInstant(WEEK, '20:00', BERLIN),
       placedBy: 'USER',
     };
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block()],
       weekStarts: [WEEK],
       placements: [userPlacement],
@@ -145,6 +149,36 @@ describe('BR-CAL-06 flexible auto-placement', () => {
     ]);
   });
 
+  it('reports a conflicting USER placement without moving it', () => {
+    const userPlacement: FlexiblePlacementState = {
+      flexibleBlockId: 'gym',
+      weekStart: WEEK,
+      occurrence: 1,
+      startsAt: resolveLocalInstant(WEEK, '18:00', BERLIN),
+      endsAt: resolveLocalInstant(WEEK, '20:00', BERLIN),
+      placedBy: 'USER',
+    };
+    const { plans, conflictedUserPlacements } = autoPlaceFlexibleOccurrences({
+      blocks: [block()],
+      weekStarts: [WEEK],
+      placements: [userPlacement],
+      busy: [
+        {
+          startsAt: resolveLocalInstant(WEEK, '19:00', BERLIN),
+          endsAt: resolveLocalInstant(WEEK, '19:30', BERLIN),
+        },
+      ],
+      availability: availabilityFor(WEEK, '2026-04-05'),
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(conflictedUserPlacements).toEqual([userPlacement]);
+    expect(plans.map((plan) => localDateOf(plan.startsAt as Date, BERLIN))).toEqual([
+      '2026-03-31',
+      '2026-04-01',
+    ]);
+  });
+
   it('re-places a conflicting AUTO placement', () => {
     const autoPlacement: FlexiblePlacementState = {
       flexibleBlockId: 'gym',
@@ -154,7 +188,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       endsAt: resolveLocalInstant(WEEK, '20:00', BERLIN),
       placedBy: 'AUTO',
     };
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 1 })],
       weekStarts: [WEEK],
       placements: [autoPlacement],
@@ -181,7 +215,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       endsAt: resolveLocalInstant(WEEK, '23:00', BERLIN),
       placedBy: 'AUTO',
     };
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 1 })],
       weekStarts: [WEEK],
       placements: [autoPlacement],
@@ -194,7 +228,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
   });
 
   it('warns when no slot exists in the week', () => {
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 2, allowedWeekdays: ['MONDAY'], durationMinutes: 60 })],
       weekStarts: [WEEK],
       placements: [],
@@ -216,7 +250,7 @@ describe('BR-CAL-06 flexible auto-placement', () => {
 
   it('only places today or later and after now', () => {
     const now = resolveLocalInstant('2026-04-01', '12:00', BERLIN);
-    const plans = autoPlaceFlexibleOccurrences({
+    const { plans } = autoPlaceFlexibleOccurrences({
       blocks: [block({ timesPerWeek: 1 })],
       weekStarts: [WEEK],
       placements: [],
@@ -231,7 +265,9 @@ describe('BR-CAL-06 flexible auto-placement', () => {
 
   it('keeps the exact duration on spring and autumn DST days', () => {
     for (const weekStart of ['2026-03-23', '2026-10-19']) {
-      const [plan] = autoPlaceFlexibleOccurrences({
+      const {
+        plans: [plan],
+      } = autoPlaceFlexibleOccurrences({
         blocks: [
           block({
             timesPerWeek: 1,
