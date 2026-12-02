@@ -1051,5 +1051,58 @@
     "askAgain": "Ask again",
     "cancel": "Cancel",
     "continueWithout": "Continue without hand detection"
+  },
+  "calibration": {
+    "wizard": {
+      "title": "Camera Calibration",
+      "setupInfo": "We'll calibrate your webcam so Fokuslah! can detect when you look away. Make sure your face is well lit and centred in the frame.",
+      "startCamera": "Start camera",
+      "cancel": "Cancel",
+      "faceOk": "Face detected",
+      "faceNotFound": "No face detected",
+      "faceCheckInfo": "Position yourself so your face is clearly visible. When the green indicator shows, press continue.",
+      "continue": "Continue",
+      "headCenter": "Look straight at the screen and hold still…",
+      "headDirection": {
+        "left": "Turn your head to the left and hold…",
+        "right": "Turn your head to the right and hold…",
+        "up": "Look up and hold…",
+        "down": "Look down and hold…"
+      },
+      "gazeIntro": "Now we'll calibrate gaze tracking. Look at each green dot when it appears.",
+      "gazeCorner": {
+        "TL": "Look at the top-left dot…",
+        "TR": "Look at the top-right dot…",
+        "BL": "Look at the bottom-left dot…",
+        "BR": "Look at the bottom-right dot…"
+      },
+      "saving": "Saving your calibration…",
+      "done": "Calibration complete!",
+      "close": "Close",
+      "retry": "Try again",
+      "stepFace": "Face",
+      "stepHead": "Head",
+      "stepGaze": "Gaze",
+      "stepSave": "Save"
+    },
+    "profiles": {
+      "title": "Calibration Profiles",
+      "empty": "No calibration profiles yet. Calibrate your webcam before starting a monitored session.",
+      "webcam": "Webcam",
+      "phone": "Phone camera",
+      "default": "Default",
+      "setDefault": "Set as default",
+      "rename": "Rename",
+      "delete": "Delete",
+      "recalibrate": "Recalibrate",
+      "newProfile": "New calibration",
+      "confirmDelete": "Delete this profile?",
+      "deleteConfirm": "Delete",
+      "deleteCancel": "Cancel",
+      "components": "Components",
+      "created": "Created",
+      "nameLabel": "Profile name",
+      "namePlaceholder": "My webcam"
+    }
   }
 }

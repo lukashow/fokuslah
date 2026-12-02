@@ -1051,5 +1051,58 @@
     "askAgain": "再次请求",
     "cancel": "取消",
     "continueWithout": "不使用手部检测继续"
+  },
+  "calibration": {
+    "wizard": {
+      "title": "摄像头校准",
+      "setupInfo": "我们将校准您的摄像头，以便 Fokuslah! 检测到您移开视线。请确保面部光线充足并位于画面中央。",
+      "startCamera": "启动摄像头",
+      "cancel": "取消",
+      "faceOk": "已检测到面部",
+      "faceNotFound": "未检测到面部",
+      "faceCheckInfo": "调整位置使您的面部清晰可见。当绿色指示器亮起时，按继续。",
+      "continue": "继续",
+      "headCenter": "直视屏幕，保持不动…",
+      "headDirection": {
+        "left": "将头转向左侧并保持…",
+        "right": "将头转向右侧并保持…",
+        "up": "向上看并保持…",
+        "down": "向下看并保持…"
+      },
+      "gazeIntro": "现在我们将校准视线追踪。请在绿点出现时注视它。",
+      "gazeCorner": {
+        "TL": "注视左上角的点…",
+        "TR": "注视右上角的点…",
+        "BL": "注视左下角的点…",
+        "BR": "注视右下角的点…"
+      },
+      "saving": "正在保存校准数据…",
+      "done": "校准完成！",
+      "close": "关闭",
+      "retry": "重试",
+      "stepFace": "面部",
+      "stepHead": "头部",
+      "stepGaze": "视线",
+      "stepSave": "保存"
+    },
+    "profiles": {
+      "title": "校准配置文件",
+      "empty": "暂无校准配置文件。请在开始监控会话前校准您的摄像头。",
+      "webcam": "摄像头",
+      "phone": "手机摄像头",
+      "default": "默认",
+      "setDefault": "设为默认",
+      "rename": "重命名",
+      "delete": "删除",
+      "recalibrate": "重新校准",
+      "newProfile": "新建校准",
+      "confirmDelete": "删除此配置文件？",
+      "deleteConfirm": "删除",
+      "deleteCancel": "取消",
+      "components": "组件",
+      "created": "创建时间",
+      "nameLabel": "配置文件名称",
+      "namePlaceholder": "我的摄像头"
+    }
   }
 }

@@ -1051,5 +1051,58 @@
     "askAgain": "Minta semula",
     "cancel": "Batal",
     "continueWithout": "Teruskan tanpa pengesanan tangan"
+  },
+  "calibration": {
+    "wizard": {
+      "title": "Penentukuran Kamera",
+      "setupInfo": "Kami akan menentukur kamera web anda supaya Fokuslah! boleh mengesan apabila anda mengalih pandangan. Pastikan wajah anda diterangi cahaya dan berada di tengah bingkai.",
+      "startCamera": "Mulakan kamera",
+      "cancel": "Batal",
+      "faceOk": "Wajah dikesan",
+      "faceNotFound": "Wajah tidak dikesan",
+      "faceCheckInfo": "Letakkan diri anda supaya wajah anda jelas kelihatan. Apabila penunjuk hijau muncul, tekan teruskan.",
+      "continue": "Teruskan",
+      "headCenter": "Pandang terus ke skrin dan jangan bergerak…",
+      "headDirection": {
+        "left": "Pusing kepala anda ke kiri dan tahan…",
+        "right": "Pusing kepala anda ke kanan dan tahan…",
+        "up": "Pandang ke atas dan tahan…",
+        "down": "Pandang ke bawah dan tahan…"
+      },
+      "gazeIntro": "Sekarang kami akan menentukur penjejakan pandangan. Pandang setiap titik hijau apabila ia muncul.",
+      "gazeCorner": {
+        "TL": "Pandang titik kiri atas…",
+        "TR": "Pandang titik kanan atas…",
+        "BL": "Pandang titik kiri bawah…",
+        "BR": "Pandang titik kanan bawah…"
+      },
+      "saving": "Menyimpan penentukuran anda…",
+      "done": "Penentukuran selesai!",
+      "close": "Tutup",
+      "retry": "Cuba lagi",
+      "stepFace": "Wajah",
+      "stepHead": "Kepala",
+      "stepGaze": "Pandangan",
+      "stepSave": "Simpan"
+    },
+    "profiles": {
+      "title": "Profil Penentukuran",
+      "empty": "Belum ada profil penentukuran. Tentukur kamera web anda sebelum memulakan sesi dipantau.",
+      "webcam": "Kamera web",
+      "phone": "Kamera telefon",
+      "default": "Lalai",
+      "setDefault": "Tetapkan sebagai lalai",
+      "rename": "Namakan semula",
+      "delete": "Padam",
+      "recalibrate": "Tentukur semula",
+      "newProfile": "Penentukuran baharu",
+      "confirmDelete": "Padam profil ini?",
+      "deleteConfirm": "Padam",
+      "deleteCancel": "Batal",
+      "components": "Komponen",
+      "created": "Dicipta",
+      "nameLabel": "Nama profil",
+      "namePlaceholder": "Kamera web saya"
+    }
   }
 }
