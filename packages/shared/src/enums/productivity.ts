@@ -11,7 +11,7 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 export const TASK_SOURCES = ['USER', 'AI'] as const;
 export type TaskSource = (typeof TASK_SOURCES)[number];
 
-export const HABIT_FREQUENCIES = ['DAILY', 'WEEKLY'] as const;
+export const HABIT_FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY'] as const;
 export type HabitFrequency = (typeof HABIT_FREQUENCIES)[number];
 
 export const MEDIA_KINDS = ['MUSIC', 'BACKGROUND_IMAGE', 'BACKGROUND_VIDEO'] as const;
