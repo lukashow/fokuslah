@@ -83,6 +83,17 @@ export class CalibrationProfilesService {
         throw new AppException('CALIBRATION_PROFILE_NAME_TAKEN');
     }
 
+    if (input.components !== undefined) {
+      const components = input.components;
+      if (existing.cameraSource === 'WEBCAM' && components.includes('HAND'))
+        throw new AppException('CALIBRATION_PROFILE_SOURCE_MISMATCH');
+      if (
+        existing.cameraSource === 'PHONE_CAMERA' &&
+        (components.length !== 1 || components[0] !== 'HAND')
+      )
+        throw new AppException('CALIBRATION_PROFILE_SOURCE_MISMATCH');
+    }
+
     if (input.isDefault) {
       await this.repo.withOwnerLock(userId, async (tx) => {
         await this.repo.clearDefault(userId, existing.cameraSource, tx);

@@ -62,12 +62,12 @@ async function init(wasmPath: string, modelPath: string, preferredDelegate: 'GPU
 
 function processFrame(frame: VideoFrame | ImageBitmap, t: number) {
   if (!landmarker) {
-    if (frame instanceof VideoFrame) frame.close();
+    frame.close();
     return;
   }
 
   if (t <= lastT) {
-    if (frame instanceof VideoFrame) frame.close();
+    frame.close();
     return;
   }
   lastT = t;
@@ -101,7 +101,7 @@ function processFrame(frame: VideoFrame | ImageBitmap, t: number) {
   } catch (err) {
     post({ type: 'error', message: err instanceof Error ? err.message : String(err) });
   } finally {
-    if (frame instanceof VideoFrame) frame.close();
+    frame.close();
   }
 }
 
