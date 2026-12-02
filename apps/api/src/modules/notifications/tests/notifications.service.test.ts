@@ -73,7 +73,7 @@ function build(
     defer: vi.fn().mockResolvedValue(undefined),
     takeDeferred: vi.fn().mockResolvedValue([]),
   };
-  const push = { send: vi.fn().mockResolvedValue(undefined) };
+  const push = { send: vi.fn().mockResolvedValue(true) };
   const focus = { isInFocusInterval: vi.fn().mockResolvedValue(options.inFocus ?? false) };
   const realtime = { toUser: vi.fn() };
   const redis = {
@@ -175,7 +175,9 @@ describe('NotificationsService.notify', () => {
     const { service, repository, push } = build();
     (push.send as unknown as ReturnType<typeof vi.fn>).mockImplementation(
       (_userId: string, channel: string) =>
-        channel === 'WEB_PUSH' ? Promise.reject(new Error('push service 410')) : Promise.resolve(),
+        channel === 'WEB_PUSH'
+          ? Promise.reject(new Error('push service 410'))
+          : Promise.resolve(true),
     );
 
     await expect(
@@ -190,6 +192,20 @@ describe('NotificationsService.notify', () => {
       'IN_APP',
       'ANDROID_PUSH',
     ]);
+  });
+
+  it('does not record a channel or throttle when the transport declines', async () => {
+    const { service, repository, delivery, push } = build();
+    push.send.mockResolvedValue(false);
+    await expect(
+      service.notify({
+        userId: 'user-1',
+        type: 'GOAL_ACHIEVED',
+        params: { period: 'DAILY', periodStart: '2026-12-01' },
+      }),
+    ).resolves.toEqual({ created: true });
+    expect(repository.setDeliveredChannels).not.toHaveBeenCalled();
+    expect(delivery.recordPushDelivery).not.toHaveBeenCalled();
   });
 
   it('delivers in-app immediately and defers push during a focus interval (NR-03)', async () => {
