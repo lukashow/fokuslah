@@ -28,7 +28,7 @@ apps/web/
 ├── messages/{en,ms,zh-CN}.json        # UI strings
 ├── features/<domain-key>/             # feature slices (see §4)
 ├── components/{layout,forms,feedback,shared}/   # app-specific shared components
-├── providers/                         # AppProviders: QueryProvider, AuthProvider, RealtimeProvider, ThemeProvider, AmbienceProvider
+├── providers/                         # AppProviders: QueryProvider, AuthProvider, RealtimeProvider, ThemeProvider, AmbienceProvider, HabitReminderProvider
 ├── hooks/                             # cross-feature hooks (use-media-query, use-wake-lock, use-server-clock)
 ├── lib/                               # api-client.ts (SDK instance), realtime.ts, query-client.ts, env.ts, utils.ts (cn)
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
@@ -83,6 +83,8 @@ Cross-feature imports go through `features/<key>/index.ts` only. Features never 
 | `useAmbienceStore`      | `features/ambience/stores`             | playlist, current track, volume, background                |
 
 Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`).
+
+`HabitReminderProvider` runs the client-side habit reminder schedule (BR-TLS-09) and tab leader election (BR-TLS-12); it is not a Zustand store. The `habits` feature slice owns the tracker, heatmap, editor and reminder provider.
 
 ## 7. API & Realtime Clients
 
