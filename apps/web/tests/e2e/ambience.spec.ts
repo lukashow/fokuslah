@@ -78,6 +78,20 @@ test('ambience: music keeps playing across dashboard and session navigation', as
   await expect
     .poll(async () => audio.evaluate((element: HTMLAudioElement) => !element.paused))
     .toBe(true);
+  await expect
+    .poll(async () => audio.evaluate((element: HTMLAudioElement) => element.duration))
+    .toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Change loop mode' }).click();
+  await audio.evaluate((element: HTMLAudioElement) => {
+    element.currentTime = element.duration - 0.2;
+  });
+  await expect
+    .poll(
+      async () =>
+        audio.evaluate((element: HTMLAudioElement) => !element.paused && element.currentTime < 1),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
 
   await page.getByRole('link', { name: 'Dashboard' }).first().click();
   await expect(page).toHaveURL(/\/en\/dashboard$/);
