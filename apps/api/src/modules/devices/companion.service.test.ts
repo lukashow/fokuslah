@@ -245,4 +245,70 @@ describe('CompanionService FCM data delivery (BR-PAIR-06, FR-AND-09)', () => {
     const created = await service.createOffer({ ...user, clientType: 'WEB' }, {});
     expect(created.id).toBe('offer-3');
   });
+
+  it('sends companion:offer-closed FCM data on accept, cancel, and expiry', async () => {
+    const sendData = vi.fn().mockResolvedValue(undefined);
+    const futureExpiry = new Date(now.getTime() + 60_000);
+    const { service } = setup(
+      {
+        androidDevice: vi.fn().mockResolvedValue({ id: 'dev-1' }),
+        acceptOffer: vi.fn().mockResolvedValue({
+          id: 'offer-accept',
+          userId: 'user-1',
+          focusSessionId: 'focus-1',
+          expiresAt: futureExpiry,
+          acceptedByDeviceId: 'dev-1',
+          acceptedAt: now,
+          closedReason: 'ACCEPTED',
+          createdAt: now,
+        }),
+        createCompanionSession: vi.fn().mockResolvedValue(session({ id: 'companion-10' })),
+        cancelOffer: vi.fn().mockResolvedValue({
+          id: 'offer-cancel',
+          userId: 'user-1',
+          focusSessionId: null,
+          expiresAt: futureExpiry,
+          acceptedByDeviceId: null,
+          acceptedAt: null,
+          closedReason: 'CANCELLED',
+          createdAt: now,
+        }),
+        expireOffers: vi.fn().mockResolvedValue([
+          {
+            id: 'offer-expired',
+            userId: 'user-1',
+            focusSessionId: null,
+            expiresAt: now,
+            acceptedByDeviceId: null,
+            acceptedAt: null,
+            closedReason: 'EXPIRED',
+            createdAt: now,
+          },
+        ]),
+      },
+      { sendData },
+    );
+
+    await service.acceptOffer({ ...user, clientType: 'ANDROID' }, 'offer-accept');
+    await service.cancelOffer(user, 'offer-cancel');
+    await service.expireOffers();
+    await Promise.resolve();
+
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-accept',
+      reason: 'ACCEPTED',
+      deviceId: 'dev-1',
+    });
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-cancel',
+      reason: 'CANCELLED',
+    });
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-expired',
+      reason: 'EXPIRED',
+    });
+  });
 });
