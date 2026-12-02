@@ -207,8 +207,12 @@ export const NOTIFICATION_DEFERRAL_MAX_HOURS = 12;
 export const NOTIFICATION_EMAIL_MAX_RETRIES = 5;
 export const NOTIFICATION_EMAIL_BACKOFF_MS = 1000;
 
-export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
+export const NOTIFICATION_RETENTION_DAYS = 90;
+export const PAIRING_RETENTION_DAYS = 1;
+export const TOKEN_RETENTION_DAYS = 7;
+export const AUTH_SESSION_RETENTION_DAYS = 30;
+export const AUDIT_LOG_RETENTION_MONTHS = 24;
 
 /**
  * Analytics limits and insight thresholds (features/analytics.md §4, §4.1).

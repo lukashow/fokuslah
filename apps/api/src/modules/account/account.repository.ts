@@ -42,7 +42,16 @@ import {
   type Database,
 } from '@fokuslah/db';
 import { DB } from '../../infrastructure/database/database.module';
-import { ACCOUNT_DELETION_GRACE_DAYS, UNVERIFIED_ACCOUNT_PURGE_DAYS } from '@fokuslah/shared';
+import {
+  ACCOUNT_DELETION_GRACE_DAYS,
+  AUDIT_LOG_RETENTION_MONTHS,
+  AUTH_SESSION_RETENTION_DAYS,
+  EVENT_RETENTION_MONTHS,
+  NOTIFICATION_RETENTION_DAYS,
+  PAIRING_RETENTION_DAYS,
+  TOKEN_RETENTION_DAYS,
+  UNVERIFIED_ACCOUNT_PURGE_DAYS,
+} from '@fokuslah/shared';
 
 type OwnedTable = PgTable & { userId: PgColumn };
 export type AccountUserRow = typeof users.$inferSelect;
@@ -316,13 +325,13 @@ export class AccountRepository {
   /** BR-DATA-02: nightly retention. Returns the number of affected rows. */
   async runRetention(now: Date): Promise<Record<string, number>> {
     const months12 = new Date(now);
-    months12.setUTCFullYear(months12.getUTCFullYear() - 1);
-    const days90 = new Date(now.getTime() - 90 * 86_400_000);
-    const day1 = new Date(now.getTime() - 86_400_000);
-    const days7 = new Date(now.getTime() - 7 * 86_400_000);
-    const days30 = new Date(now.getTime() - 30 * 86_400_000);
+    months12.setUTCFullYear(months12.getUTCFullYear() - EVENT_RETENTION_MONTHS / 12);
+    const days90 = new Date(now.getTime() - NOTIFICATION_RETENTION_DAYS * 86_400_000);
+    const day1 = new Date(now.getTime() - PAIRING_RETENTION_DAYS * 86_400_000);
+    const days7 = new Date(now.getTime() - TOKEN_RETENTION_DAYS * 86_400_000);
+    const days30 = new Date(now.getTime() - AUTH_SESSION_RETENTION_DAYS * 86_400_000);
     const months24 = new Date(now);
-    months24.setUTCFullYear(months24.getUTCFullYear() - 2);
+    months24.setUTCFullYear(months24.getUTCFullYear() - AUDIT_LOG_RETENTION_MONTHS / 12);
     const counts: Record<string, number> = {};
     const count = (key: string, rows: { id: string }[]) => {
       counts[key] = rows.length;
