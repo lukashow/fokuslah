@@ -112,7 +112,10 @@ export class ScreenHost {
             if (!this.current(scope)) return;
             this.detectorProgress = this.ports.now();
             if (event === 'CHANGE') {
-              if (this.mode === 'CHANGE_DRIVEN') this.cadence.change();
+              if (this.mode === 'CHANGE_DRIVEN') {
+                this.cadence.change();
+                void this.tick();
+              }
             } else {
               this.mode = event === 'READY' ? 'CHANGE_DRIVEN' : 'HEARTBEAT_ONLY';
               if (event === 'UNAVAILABLE') this.cadence.unchanged();

@@ -30,10 +30,8 @@ export type ScreenShare = {
   prepareProof?(signal: AbortSignal): ((id: string) => Promise<string | null>) | undefined;
   stop(): void;
 };
-/** A future ADR-approved detector emits only status and already-debounced local change.
- * Its scope abort is a synchronous purge signal. Send READY even on unchanged observations:
- * a detector that stops responding for a full heartbeat visibly degrades. No frame/derivative crosses this port.
- * Production does not install a detector until its runtime, assets and thresholds are approved.
+/** Each eligible generation owns one detector; abort purges its worker and any pending sample.
+ * No frame, signature or embedding is returned to the scheduler.
  */
 export type ChangeDetector = {
   watch(signal: AbortSignal, notify: (event: 'READY' | 'CHANGE' | 'UNAVAILABLE') => void): void;

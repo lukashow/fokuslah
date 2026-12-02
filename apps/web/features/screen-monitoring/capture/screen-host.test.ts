@@ -255,6 +255,17 @@ describe('host evidence and changes', () => {
     expect(h.events.filter((e) => e.type === 'VIOLATION_STARTED')).toHaveLength(1);
     expect(h.engine.pendingScreenConfirmationAt).toBeUndefined();
   });
+  it('dispatches a fresh eligible change immediately without waiting for the heartbeat or timer tick', async () => {
+    const h = setup(true);
+    await h.update();
+    expect(h.upload).toHaveBeenCalledTimes(1);
+    h.set(11000);
+    h.notify('READY');
+    h.notify('CHANGE');
+    h.notify('CHANGE');
+    await flush();
+    expect(h.upload).toHaveBeenCalledTimes(2);
+  });
   it('AC-SCR-12: worker readiness, coalesced motion, min gap, fallback after failure and one heartbeat when waking from background', async () => {
     const h = setup(true);
     await h.update();
