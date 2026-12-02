@@ -17428,6 +17428,17 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Decrypted JSON export"
+          },
           "404": {
             "content": {
               "application/json": {

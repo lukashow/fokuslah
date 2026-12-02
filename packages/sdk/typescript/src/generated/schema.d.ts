@@ -8700,6 +8700,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Decrypted JSON export */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Blob;
+                };
+            };
             /** @description EXPORT_NOT_FOUND */
             404: {
                 headers: {
