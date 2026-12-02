@@ -16,8 +16,10 @@ export default async function HomePage() {
     <MarketingMotionRoot>
       <LocaleHeader locale={locale} />
       {/* One atmosphere surface behind every landing band: aura-light in
-          light mode, bg-aura-dark in dark mode (globals.css override). */}
-      <div className="bg-aura-light relative">
+          light mode, bg-aura-dark in dark mode (globals.css override).
+          Not positioned: a positioned full-area wrapper would paint over
+          the header's language dropdown (header owns z-50). */}
+      <div className="bg-aura-light">
         <Landing />
         <Testimonials />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">

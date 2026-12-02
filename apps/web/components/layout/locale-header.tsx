@@ -9,7 +9,7 @@ export async function LocaleHeader({ locale }: { locale: Locale }) {
   const t = await getTranslations('shell');
   return (
     <HeaderMotion>
-      <header className="border-b border-black/5 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-[#16161a]/80">
+      <header className="relative z-50 border-b border-black/5 bg-white/70 backdrop-blur-md dark:border-white/10 dark:bg-[#16161a]/80">
         <a
           className="sr-only rounded-control bg-white p-3 text-ink focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:outline-2"
           href="#main-content"
