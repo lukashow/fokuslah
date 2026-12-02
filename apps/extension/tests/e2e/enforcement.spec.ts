@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { MailpitClient } from '../../../api/tests/fixtures/mailpit';
 import { startSites } from './local-sites';
 import { apiUrl, withTestApi } from './test-server';
+import { verifyScreenPair } from './screen-pairing-fixture';
 
 for (const browserEnabled of [true, false]) {
   test(
@@ -101,6 +102,9 @@ for (const browserEnabled of [true, false]) {
                 await expect(options.getByText('Signed in', { exact: true })).toBeVisible({
                   timeout: 20000,
                 });
+                await expect(options.getByRole('heading', { name: 'Private sites' })).toHaveCount(
+                  0,
+                );
                 for (const key of ['openSettings', 'grant', 'nudgeOn'] as const) {
                   const label = await worker.evaluate((k) => chrome.i18n.getMessage(k), key);
                   await expect(
@@ -124,6 +128,8 @@ for (const browserEnabled of [true, false]) {
               await expect(popup.getByText('Connected', { exact: true })).toBeVisible({
                 timeout: 15000,
               });
+              await test.step('M7-04: a real bound browser reports privacy without page identity', () =>
+                verifyScreenPair(ctx, token));
               expect(
                 await worker.evaluate(() =>
                   chrome.permissions.contains({ permissions: ['scripting', 'webNavigation'] }),
