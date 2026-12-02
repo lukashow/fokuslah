@@ -1,0 +1,169 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
+import { Test as NestTest } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { AppModule } from '../src/app.module';
+import { configureHttp } from '../src/http';
+import { MailpitClient } from './fixtures/mailpit';
+
+/** M6-05: account deletion and data export (AC-USR-06…08). */
+describe('M6-05 account data', () => {
+  let app: NestExpressApplication;
+  let http: ReturnType<typeof request>;
+  let mailpit: MailpitClient;
+  let clientIp = '172.16.101.1';
+  let ipCounter = 0;
+  const web = { 'x-client-type': 'WEB' };
+  const password = 'focus1234';
+
+  const uniqueEmail = () => `m6-05-${randomUUID()}@example.test`;
+  const register = (email = uniqueEmail()) => {
+    clientIp = `172.16.101.${(ipCounter = (ipCounter % 200) + 1)}`;
+    return http.post('/api/v1/auth/register').set(web).send({
+      email,
+      displayName: 'M6-05 User',
+      password,
+      acceptTerms: true,
+      termsVersion: '2026-11-01',
+      timezone: 'Asia/Kuala_Lumpur',
+    });
+  };
+
+  const tokenFromMail = async (email: string): Promise<string> => {
+    await expect
+      .poll(async () => (await mailpit.messageIds(email)).length, { timeout: 5000 })
+      .toBeGreaterThan(0);
+    const ids = await mailpit.messageIds(email);
+    const raw = await mailpit.readRaw(ids[0]!);
+    const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+    const match = decoded.match(/verify-email\?token=([A-Za-z0-9_-]+)/);
+    if (!match?.[1]) throw new Error('No verification token');
+    return match[1];
+  };
+
+  const activeUser = async (): Promise<{ email: string; token: string }> => {
+    const email = uniqueEmail();
+    await register(email).expect(201);
+    const verified = await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token: await tokenFromMail(email) })
+      .expect(200);
+    return { email, token: verified.body.accessToken as string };
+  };
+
+  const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+  beforeAll(async () => {
+    const module = await NestTest.createTestingModule({ imports: [AppModule] }).compile();
+    app = module.createNestApplication<NestExpressApplication>({ logger: false });
+    configureHttp(app);
+    app.use((req: Request, _res: Response, next: NextFunction) => {
+      Object.defineProperty(req, 'ip', { get: () => clientIp });
+      next();
+    });
+    await app.init();
+    http = request(app.getHttpServer());
+    mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('AC-USR-06/07: deletion requires the password, blocks endpoints and can be cancelled', async () => {
+    const user = await activeUser();
+    await http
+      .post('/api/v1/users/me/deletion')
+      .set(web)
+      .set(auth(user.token))
+      .send({ password: 'wrong-password' })
+      .expect(401);
+    const pending = await http
+      .post('/api/v1/users/me/deletion')
+      .set(web)
+      .set(auth(user.token))
+      .send({ password })
+      .expect(202);
+    expect(pending.body.status).toBe('PENDING_DELETION');
+    await http.get('/api/v1/notifications').set(web).set(auth(user.token)).expect(403);
+
+    const cancelled = await http
+      .delete('/api/v1/users/me/deletion')
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(cancelled.body.status).toBe('ACTIVE');
+    await http.get('/api/v1/notifications').set(web).set(auth(user.token)).expect(200);
+  });
+
+  it('AC-USR-06: deletion revokes the other auth session', async () => {
+    const user = await activeUser();
+    const second = request.agent(app.getHttpServer());
+    await second
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email: user.email, password })
+      .expect(200);
+    await http
+      .post('/api/v1/users/me/deletion')
+      .set(web)
+      .set(auth(user.token))
+      .send({ password })
+      .expect(202);
+    await second.post('/api/v1/auth/refresh').set(web).expect(401);
+    await http.get('/api/v1/users/me').set(web).set(auth(user.token)).expect(200);
+  });
+
+  it('AC-USR-08: export contains owned data without hashes and is limited to one per day', async () => {
+    const user = await activeUser();
+    await http
+      .post('/api/v1/tasks')
+      .set(web)
+      .set(auth(user.token))
+      .send({ title: 'Export me' })
+      .expect(201);
+    const created = await http
+      .post('/api/v1/users/me/exports')
+      .set(web)
+      .set(auth(user.token))
+      .expect(202);
+    expect(created.body.status).toBe('READY');
+    const list = await http
+      .get('/api/v1/users/me/exports')
+      .set(web)
+      .set(auth(user.token))
+      .expect(200);
+    expect(list.body).toHaveLength(1);
+    const download = await http
+      .get(`/api/v1/users/me/exports/${created.body.id}/download`)
+      .set(web)
+      .set(auth(user.token))
+      .expect(200)
+      .expect(
+        'Content-Disposition',
+        /attachment; filename="fokuslah-export-\d{4}-\d{2}-\d{2}\.json"/,
+      )
+      .expect('Cache-Control', 'no-store');
+    const rawBody = download.body as Buffer | { type: 'Buffer'; data: number[] };
+    const text = Buffer.isBuffer(rawBody)
+      ? rawBody.toString('utf8')
+      : Buffer.from(rawBody.data).toString('utf8');
+    const body = JSON.parse(text) as Record<string, unknown>;
+    expect(body).toHaveProperty('user');
+    expect(body).toHaveProperty('preferences');
+    expect(body).toHaveProperty('tasks');
+    expect(body).toHaveProperty('habits');
+    expect(body).toHaveProperty('notifications');
+    expect(body).toHaveProperty('focusSessions');
+    expect((body.tasks as { title: string }[])[0]?.title).toBe('Export me');
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain('passwordHash');
+    expect(raw).not.toContain('refreshTokenHash');
+    expect(raw).not.toContain('tokenHash');
+
+    await http.post('/api/v1/users/me/exports').set(web).set(auth(user.token)).expect(429);
+  });
+});
