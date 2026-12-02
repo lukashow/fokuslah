@@ -10,6 +10,7 @@ test-results
 pnpm-lock.yaml
 packages/contracts/openapi.json
 packages/sdk/typescript/src/generated
+packages/shared/src/constants/limits.generated.json
 packages/sdk/kotlin
 apps/android
 apps/web/next-env.d.ts

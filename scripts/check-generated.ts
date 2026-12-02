@@ -4,6 +4,7 @@ import { workspace } from './codegen-output';
 const generatedPaths = [
   'packages/contracts/openapi.json',
   'packages/sdk/typescript/src/generated',
+  'packages/shared/src/constants/limits.generated.json',
   ':(glob)apps/android/app/src/main/res/drawable/ic_tabler_*.xml',
 ];
 
