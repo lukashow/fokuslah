@@ -131,11 +131,13 @@ export class HabitsService {
     let sequence = await this.repository.nextSequence(userId, id, localDate);
     try {
       await this.repository.insertCheckIn(
+        userId,
         id,
         localDate,
         sequence,
         this.clock.now(),
         input.clientRequestId ?? null,
+        habit.hydrationAmountMl,
       );
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
@@ -151,11 +153,13 @@ export class HabitsService {
       }
       sequence = await this.repository.nextSequence(userId, id, localDate);
       await this.repository.insertCheckIn(
+        userId,
         id,
         localDate,
         sequence,
         this.clock.now(),
         input.clientRequestId ?? null,
+        habit.hydrationAmountMl,
       );
     }
     return this.statsFor(userId, habit);

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, getTableColumns, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import type { Weekday } from '@fokuslah/shared';
-import { habitCheckIns, habits, userPreferences, type Database } from '@fokuslah/db';
+import { habitCheckIns, habits, hydrationLogs, userPreferences, type Database } from '@fokuslah/db';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type HabitRow = typeof habits.$inferSelect;
@@ -171,18 +171,32 @@ export class HabitsRepository {
   }
 
   async insertCheckIn(
+    userId: string,
     habitId: string,
     localDate: string,
     sequence: number,
     loggedAt: Date,
     clientRequestId: string | null,
+    hydrationAmountMl: number | null,
   ): Promise<HabitCheckInRow> {
     // The service resolves the habit through an owner-scoped read first.
-    const [row] = await this.db
-      .insert(habitCheckIns)
-      .values({ habitId, localDate, sequence, loggedAt, clientRequestId })
-      .returning();
-    return row;
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(habitCheckIns)
+        .values({ habitId, localDate, sequence, loggedAt, clientRequestId })
+        .returning();
+      if (hydrationAmountMl !== null) {
+        // FR-TLS-22: a water-habit check-in also writes its hydration log.
+        await tx.insert(hydrationLogs).values({
+          userId,
+          habitCheckInId: row.id,
+          loggedAt,
+          localDate,
+          amountMl: hydrationAmountMl,
+        });
+      }
+      return row;
+    });
   }
 
   async deleteCheckIn(userId: string, id: string): Promise<void> {
