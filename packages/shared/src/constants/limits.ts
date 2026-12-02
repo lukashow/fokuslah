@@ -34,13 +34,53 @@ export const HEAD_MARGIN_DEGREES = 5;
 export const GAZE_MARGIN_RATIO = 0.1;
 export const MONITORING_MIN_FPS = 1;
 export const MONITORING_LOW_FPS_SECONDS = 10;
+export const MONITORING_TARGET_FPS = 10;
+export const MONITORING_ENGINE_VERSION = 1;
 export const HAND_ABSENT_ALERT_SECONDS = 15;
 export const COMPANION_DISCONNECT_SECONDS = 15;
+export const COMPANION_HEARTBEAT_SECONDS = 5;
 export const MOBILE_PRESENCE_TIMEOUT_SECONDS = 60;
 
 export const HAND_IDLE_DEFAULT = 120;
 export const HAND_IDLE_MIN = 30;
 export const HAND_IDLE_MAX = 600;
+
+/** Hand activity state detection (BR-MON-20, computed on the camera companion). */
+export const HAND_THRESHOLD_FACTOR = 0.35;
+export const HAND_THRESHOLD_FLOOR = 1.05;
+export const HAND_HYSTERESIS = 0.15;
+export const HAND_MIN_DWELL_SECONDS = 0.5;
+export const HAND_ABSENT_GRACE_SECONDS = 0.3;
+export const HAND_MAX_TRACK_SPEED = 25;
+export const HAND_SMOOTHING = 0.75;
+export const HAND_FILTER_MIN_CUTOFF = 1.0;
+export const HAND_FILTER_BETA = 4.0;
+export const HAND_FILTER_D_CUTOFF = 1.0;
+export const HAND_NUM_HANDS = 2;
+
+/** Hand calibration (BR-MON-21). */
+export const HAND_CALIBRATION_PHASE_SECONDS = 6;
+export const HAND_CALIBRATION_SETTLE_SECONDS = 1.5;
+export const HAND_CALIBRATION_MIN_SAMPLES = 20;
+export const HAND_CALIBRATION_MIN_SEPARATION = 1.5;
+export const HAND_CALIBRATION_GOOD_SEPARATION = 2.5;
+export const HAND_CALIBRATION_MIN_GAP = 0.02;
+export const HAND_CALIBRATION_LOW_FPS = 20;
+
+/** Hand session check (BR-MON-23). */
+export const HAND_SESSION_CHECK_SECONDS = 15;
+export const HAND_SESSION_CHECK_MAX_ABSENT_SHARE = 0.2;
+export const HAND_SESSION_CHECK_NOISE_PERCENTILE = 0.1;
+export const HAND_SESSION_CHECK_MAX_NOISE_RATIO = 2;
+
+/** Phone-in-hand detection (BR-MON-10). */
+export const PHONE_SCORE_PREFILTER = 0.15;
+export const PHONE_MIN_SCORE = 0.3;
+export const PHONE_HELD_MIN_OVERLAP = 0.12;
+export const PHONE_HELD_PALM_PAD = 0.25;
+export const PHONE_CONFIRM_SECONDS = 0.4;
+export const PHONE_RELEASE_SECONDS = 1.5;
+export const PHONE_DETECT_INTERVAL_MS = 500;
 
 export const RECOVERY_STABLE_SECONDS = 2;
 export const ALERT_REPEAT_SECONDS = 30;
@@ -63,7 +103,11 @@ export const SCREEN_PROMPT_TEXT_TOKEN_BUDGET = 2000;
 export const SCREEN_PROMPT_TOPICS_MAX = 10;
 export const AI_SCREEN_TIMEOUT_MS = 15000;
 
+/** @deprecated CR-0012: profile age is never a criterion; use BR-MON-16 device-change check. */
 export const CALIBRATION_STALE_DAYS = 14;
+export const CALIBRATION_PROFILE_MAX = 10;
+export const CALIBRATION_BENCHMARK_SECONDS = 15;
+export const CALIBRATION_BENCHMARK_MAX_CONDITION_SHARE = 0.2;
 export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
 /** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
