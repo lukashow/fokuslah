@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Screen monitoring (M7-04, unreleased):** SCREEN uses the browser installation bound to the focus tab. A confirmed disconnect freezes the timer until an explicit Resume; sensitive or unclassified pages suspend sampling without a violation. Tab context is a separate opt-in and is omitted without independent document proof. Browser and Android enforcement remain off by default.
+
 - **Roadmap:** M7-02 may deliver shared device registration and its browser caller first. Android registration, presence, revocation and FCM remain in M8-02; no endpoint or feature flag is released by this sequencing change (CR-0015).
 
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
