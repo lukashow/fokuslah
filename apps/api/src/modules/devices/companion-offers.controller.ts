@@ -52,8 +52,9 @@ export class CompanionOffersController {
 
   @Delete(':id')
   @HttpCode(204)
+  @ClientTypes('WEB')
   @ApiOperation({ summary: 'Cancel an open offer', operationId: 'companionOffers_cancel' })
-  @ApiErrors('COMPANION_OFFER_NOT_FOUND')
+  @ApiErrors('COMPANION_OFFER_NOT_FOUND', 'FORBIDDEN')
   async cancel(@CurrentUser() user: User, @Param() params: CompanionOfferIdParamDto) {
     await this.companions.cancelOffer(user, params.id);
   }
