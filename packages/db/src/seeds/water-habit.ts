@@ -7,6 +7,8 @@ import {
 } from '@fokuslah/shared';
 import type { habits } from '../schema/tools';
 
+// The seeded name is intentionally locale-independent (users can rename the
+// habit); the migration backfill uses the same literal.
 export const WATER_HABIT_NAME = 'Drink water';
 export const WATER_HABIT_ICON: HabitIconName = 'droplet';
 

@@ -7,5 +7,5 @@ INSERT INTO "habits" ("user_id", "name", "icon", "frequency", "schedule_mode", "
 SELECT "users"."id", 'Drink water', 'droplet', 'DAILY', 'INTERVAL', '{}', 45, '09:00', '22:00', 10, true, 250
 FROM "users"
 WHERE NOT EXISTS (
-  SELECT 1 FROM "habits" WHERE "habits"."user_id" = "users"."id" AND "habits"."hydration_amount_ml" IS NOT NULL
+  SELECT 1 FROM "habits" WHERE "habits"."user_id" = "users"."id" AND "habits"."hydration_amount_ml" IS NOT NULL AND "habits"."archived_at" IS NULL
 );
