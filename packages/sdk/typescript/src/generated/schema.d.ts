@@ -2901,6 +2901,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description COMPANION_OFFER_NOT_FOUND */
             404: {
                 headers: {
