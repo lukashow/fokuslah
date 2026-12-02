@@ -35,6 +35,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **api:** Calibration profiles CRUD endpoints (`GET/POST/PATCH/DELETE /calibration-profiles`) with limit, name uniqueness, per-source default handling and source validation (M3-03).
 - **api:** `validateMonitoring` now rejects HAND+WEBCAM (422), checks profile `algorithmVersion` matches the engine version (AC-ATT-05), and verifies profile `cameraSource` matches the session source (AC-ATT-19) (M3-03).
 - **web:** Monitoring worker with MediaPipe FaceLandmarker for face/gaze feature extraction, calibration math utilities, and calibration profile SDK hooks (M3-03).
+- **web:** Calibration wizard with head direction and gaze corner 2-second holds, camera preview with mirrored video and direction overlays, and profile saving (M3-03).
+- **web:** Calibration profiles settings page with per-camera-source grouping, set-default and delete actions, in English, Malay and Simplified Chinese (M3-03).
+- **web:** Session monitoring integration hook wiring MonitoringController to ViolationEngine for live face/gaze processing (M3-03).
+- **web:** Document Picture-in-Picture mini window showing timer and status chips during focus sessions (FR-ATT-08, M3-03).
 - **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
 - **api:** Companion Offers: the web asks the user's signed-in Android phones to become the hand-detection camera; the first phone to accept gets a companion token, and its signals and calibration are relayed to the session host only (M3-04).
 - **web:** "Use phone camera" panel on the focus setup page with a waiting countdown, ask-again and continue-without-hand-detection (M3-04).
