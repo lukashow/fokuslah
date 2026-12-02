@@ -34,8 +34,7 @@ for (const asset of source.assets) {
   if (ids.has(asset.id)) throw new Error(`Duplicate media id: ${asset.id}`);
   ids.add(asset.id);
   if (!kinds.has(asset.kind)) throw new Error(`Invalid media kind: ${asset.kind}`);
-  if (!Number.isInteger(asset.sortOrder))
-    throw new Error(`Invalid sort order: ${asset.sortOrder}`);
+  if (!Number.isInteger(asset.sortOrder)) throw new Error(`Invalid sort order: ${asset.sortOrder}`);
   if (typeof asset.url !== 'string' || !asset.url.startsWith('/media/'))
     throw new Error(`Invalid media url: ${asset.url}`);
   if (seen.has(asset.url)) throw new Error(`Duplicate media url: ${asset.url}`);

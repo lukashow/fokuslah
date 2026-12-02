@@ -19,8 +19,7 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const store = useAmbienceStore();
-  const setSelection = useAmbienceStore((state) => state.setSelection);
-  const setVolume = useAmbienceStore((state) => state.setVolume);
+  const syncPreferences = useAmbienceStore((state) => state.syncPreferences);
   const updatePreferences = useUpdatePreferencesMutation();
   const t = useTranslations('ambience.player');
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -40,13 +39,13 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
     const videoId = ambience.backgroundYoutubeUrl
       ? normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl)
       : null;
-    setSelection({
+    syncPreferences({
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
       youtubeVideoId: videoId,
+      volume: ambience.musicVolume,
     });
-    setVolume(ambience.musicVolume);
-  }, [preferences.data, setSelection, setVolume]);
+  }, [preferences.data, syncPreferences]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
   const track = music.find((asset) => asset.id === (store.currentId ?? store.musicAssetId)) ?? null;

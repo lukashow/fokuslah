@@ -18,6 +18,12 @@ interface AmbienceState {
     backgroundAssetId?: string | null;
     youtubeVideoId?: string | null;
   }): void;
+  syncPreferences(input: {
+    musicAssetId: string | null;
+    backgroundAssetId: string | null;
+    youtubeVideoId: string | null;
+    volume: number;
+  }): void;
   play(id?: string): void;
   pause(): void;
   toggle(): void;
@@ -42,6 +48,16 @@ export const useAmbienceStore = create<AmbienceState>((set) => ({
       ...state,
       ...input,
       ...(input.musicAssetId !== undefined ? { currentId: input.musicAssetId } : {}),
+    })),
+  syncPreferences: (input) =>
+    set((state) => ({
+      ...state,
+      musicAssetId: input.musicAssetId,
+      backgroundAssetId: input.backgroundAssetId,
+      youtubeVideoId: input.youtubeVideoId,
+      volume: input.volume,
+      // A refetch must not undo next/previous; only a changed saved track resets.
+      currentId: input.musicAssetId !== state.musicAssetId ? input.musicAssetId : state.currentId,
     })),
   play: (id) => set((state) => ({ currentId: id ?? state.currentId, isPlaying: true })),
   pause: () => set({ isPlaying: false }),
