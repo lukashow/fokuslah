@@ -2,7 +2,8 @@ import { ENFORCEMENT_OVERRIDE_KINDS, WEB_STRATEGIES } from '@fokuslah/shared';
 import { z } from 'zod';
 
 const instant = z.iso.datetime();
-const version = z.int().nonnegative();
+// Lease versions use epoch milliseconds. Keep the generated Kotlin wire type 64-bit.
+const version = z.int().nonnegative().meta({ format: 'int64' });
 export const EnforcementStateSchema = z.strictObject({
   version,
   computedAt: instant,
