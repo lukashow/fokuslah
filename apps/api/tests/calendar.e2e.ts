@@ -375,6 +375,27 @@ describe('M5-02 calendar API', () => {
       .send({ startsAt: '2026-01-12T18:00:00.000Z' })
       .expect(400);
     expect(outsideWeek.body.error.code).toBe('VALIDATION_FAILED');
+
+    // 2026-01-04 is the Sunday of the placement's week; +60 min ends at the
+    // week boundary (allowed), +75 min crosses into the next week (rejected).
+    const crossesWeek = await f()
+      .http.put(`${api}/flexible-placements/${placement.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-04T23:15:00.000Z' })
+      .expect(400);
+    expect(crossesWeek.body.error.code).toBe('VALIDATION_FAILED');
+    const endsAtBoundary = await f()
+      .http.put(`${api}/flexible-placements/${placement.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-04T23:00:00.000Z' })
+      .expect(200);
+    expect(endsAtBoundary.body.endsAt).toBe('2026-01-05T00:00:00.000Z');
+    const offGrid = await f()
+      .http.put(`${api}/flexible-placements/${placement.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-02T18:00:30.000Z' })
+      .expect(400);
+    expect(offGrid.body.error.code).toBe('VALIDATION_FAILED');
   });
 
   it('manages events and countdowns', async () => {

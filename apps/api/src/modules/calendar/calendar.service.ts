@@ -46,7 +46,6 @@ import { planningWeekStarts } from './scheduling/placement';
 import {
   addLocalDays,
   localDateOf,
-  localTimeOf,
   localToday,
   resolveLocalMinutes,
   type LocalDate,
@@ -268,13 +267,17 @@ export class CalendarService {
     if (weekStartOf(localDate, preferences.weekStartsOn) !== placement.weekStart) {
       throw new AppException('VALIDATION_FAILED');
     }
-    const [localHour, localMinute] = localTimeOf(startsAt, preferences.timezone)
-      .split(':')
-      .map(Number);
-    if ((localHour * 60 + localMinute) % SCHEDULING_STEP_MINUTES !== 0) {
+    if (startsAt.getTime() % (SCHEDULING_STEP_MINUTES * 60_000) !== 0) {
       throw new AppException('VALIDATION_FAILED');
     }
     const endsAt = new Date(startsAt.getTime() + block.durationMinutes * 60_000);
+    // BR-CAL-05: the occurrence must lie inside its own week.
+    const weekEnd = resolveLocalMinutes(
+      addLocalDays(placement.weekStart, 7),
+      0,
+      preferences.timezone,
+    );
+    if (endsAt > weekEnd) throw new AppException('VALIDATION_FAILED');
     const blocking = await this.blockingIntervals(userId, startsAt, endsAt, id);
     if (hasSlotConflict({ startsAt, endsAt }, blocking)) {
       throw new AppException('CALENDAR_SLOT_CONFLICT');
