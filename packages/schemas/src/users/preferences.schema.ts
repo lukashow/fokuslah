@@ -4,7 +4,9 @@ import {
   HAND_IDLE_MAX,
   HAND_IDLE_MIN,
   HAND_SOURCES,
+  MEDIA_KINDS,
   MONITORING_COMPONENTS,
+  normalizeYoutubeVideoId,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_TYPES,
   PLAN_MAX_DAILY_MINUTES_MAX,
@@ -61,7 +63,19 @@ export const AmbienceSettingsSchema = z.object({
   // TODO(BR-TLS-06): store the 11-char video id, not a URL. The docs disagree
   // between domain-model §2.2 (`backgroundYoutubeUrl`) and BR-TLS-06; resolve
   // via a change request before ambience ships.
-  backgroundYoutubeUrl: z.string().max(500).nullable(),
+  backgroundYoutubeUrl: z
+    .string()
+    .max(500)
+    .nullable()
+    .transform((value, ctx) => {
+      if (value === null) return null;
+      const videoId = normalizeYoutubeVideoId(value);
+      if (!videoId) {
+        ctx.addIssue({ code: 'custom', message: 'Use a supported YouTube link' });
+        return z.NEVER;
+      }
+      return videoId;
+    }),
 });
 
 export const PlanningSettingsSchema = z.object({
