@@ -124,7 +124,7 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
-- 2026-12-02 — **M6-01 habits done.** `/habits` CRUD with fixed-time and interval schedules, daily/weekly/monthly targets, count-based check-ins, streak stats, a 12-month heatmap, dashboard Today's habits, due habits in the active session and a client-only single-tab reminder provider. Verification: API e2e 9/9 habits and 190/190 full, web unit 180/180, habits Playwright 2/2 (incl. AC-TLS-09), API units 300/300. M6-02 remains for hydration logs and the seeded water habit.
+- 2026-12-02 — **M6-01 habits done.** `/habits` CRUD with fixed-time and interval schedules, daily/weekly/monthly targets, count-based check-ins, streak stats, a 12-month heatmap, dashboard Today's habits, due habits in the active session and a client-only single-tab reminder provider. Verification: API e2e 9/9 habits and 190/190 full, web unit 181/181, habits Playwright 2/2 (incl. AC-TLS-09), API units 300/300. M6-02 remains for hydration logs and the seeded water habit.
 
 - 2026-12-02 — **CR-0001 applied (habit schedules, streak wall, in-session habits).** Habit docs now cover `TIME_OF_DAY`/`INTERVAL` schedules, daily targets with count-based check-ins, the 12-month heatmap, due habits in focus sessions, and hydration folded into a seeded water habit; BR-TLS-05 and the separate hydration reminder settings are deprecated. M6-01 implementation is next (shared streak already merged).
 
