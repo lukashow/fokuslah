@@ -226,6 +226,9 @@ export class HabitsService {
     const frequency = input.frequency ?? 'DAILY';
     const scheduleMode = input.scheduleMode ?? 'TIME_OF_DAY';
     const dailyTarget = input.dailyTarget ?? 1;
+    if (input.hydrationAmountMl != null && frequency !== 'DAILY') {
+      throw new AppException('VALIDATION_FAILED');
+    }
     if (dailyTarget < HABIT_DAILY_TARGET_MIN || dailyTarget > HABIT_DAILY_TARGET_MAX) {
       throw new AppException('VALIDATION_FAILED');
     }
