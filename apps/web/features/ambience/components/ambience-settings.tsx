@@ -180,7 +180,7 @@ export function AmbienceSettings() {
               key={asset.id}
               type="button"
               onClick={() => chooseBackground(asset.id)}
-              className={`overflow-hidden rounded-control border-2 text-left ${
+              className={`overflow-hidden rounded-lg border-2 text-left ${
                 store.backgroundAssetId === asset.id
                   ? 'border-ink dark:border-white'
                   : 'border-transparent'
@@ -193,7 +193,6 @@ export function AmbienceSettings() {
                   {t('background.video')}
                 </span>
               )}
-              <span className="block px-2 py-1 text-[11px]">{asset.title}</span>
             </button>
           ))}
         </div>
