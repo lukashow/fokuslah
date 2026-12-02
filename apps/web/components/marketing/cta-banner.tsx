@@ -68,18 +68,18 @@ export function CtaBanner() {
           </svg>
         </motion.div>
 
-        <div className="relative p-10 pt-16 pb-16 sm:p-20 shadow-2xl">
-          <div className="max-w-[55%]">
+        <div className="relative p-6 pt-12 pb-12 sm:p-20 shadow-2xl">
+          <div className="sm:max-w-[55%]">
             <h2
               id="cta-title"
-              className="text-balance text-4xl font-semibold tracking-tight text-ink dark:text-white sm:text-[48px]"
+              className="text-balance text-3xl font-semibold tracking-tight text-ink dark:text-white sm:text-[48px]"
             >
               {t('heading')}
             </h2>
             <p className="mt-3 max-w-[440px] text-base leading-relaxed text-ink/70 dark:text-white/90">
               {t('body')}
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
               <CtaButton href={APP_ROUTES.REGISTER} label={t('primary')} />
               <CtaButton href={APP_ROUTES.LOGIN} label={t('secondary')} />
             </div>
@@ -95,7 +95,7 @@ export function CtaBanner() {
 function CtaButton({ href, label }: { href: string; label: string }) {
   return (
     <motion.span
-      className="inline-block"
+      className="flex sm:inline-block"
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
@@ -103,7 +103,7 @@ function CtaButton({ href, label }: { href: string; label: string }) {
       <PillLink
         href={href}
         size="lg"
-        className="gap-6 py-2.5 pl-6 pr-3"
+        className="w-full justify-between gap-6 py-2.5 pl-6 pr-3 sm:w-auto sm:justify-center"
         suffix={<Icon name="arrow-right" className="size-4" />}
       >
         {label}
