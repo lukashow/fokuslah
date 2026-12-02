@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fokuslah!</string>
+
+    <!-- Login -->
+    <string name="login_email">E-mel</string>
+    <string name="login_password">Kata laluan</string>
+    <string name="login_button">Log masuk</string>
+    <string name="login_register">Tiada akaun? Daftar</string>
+    <string name="login_error_required">E-mel dan kata laluan diperlukan</string>
+    <string name="login_error_credentials">E-mel atau kata laluan tidak sah</string>
+    <string name="login_error_network">Ralat rangkaian. Sila cuba lagi.</string>
+    <string name="login_error_unknown">Sesuatu tidak kena. Sila cuba lagi.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Tetapan</string>
+    <string name="settings_version">Versi %1$s</string>
+    <string name="settings_logout">Log keluar</string>
+    <string name="settings_about">Perihal</string>
+    <string name="settings_remove_device">Alih keluar peranti ini</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Kebenaran</string>
+    <string name="permissions_accessibility">Perkhidmatan Kebolehcapaian</string>
+    <string name="permissions_accessibility_desc">Diperlukan untuk menguatkuasakan fokus dengan menyekat apl semasa sesi.</string>
+    <string name="permissions_notifications">Pemberitahuan</string>
+    <string name="permissions_notifications_desc">Terima makluman sesi dan permintaan pendamping.</string>
+    <string name="permissions_camera">Kamera</string>
+    <string name="permissions_camera_desc">Digunakan untuk pengesanan tangan semasa sesi pendamping. Imej tidak pernah meninggalkan peranti anda.</string>
+    <string name="permissions_battery">Pengoptimuman Bateri</string>
+    <string name="permissions_battery_desc">Memastikan pendamping berjalan dengan stabil semasa sesi panjang.</string>
+
+    <!-- General -->
+    <string name="ok">OK</string>
+    <string name="cancel">Batal</string>
+    <string name="retry">Cuba lagi</string>
+    <string name="loading">Memuatkan…</string>
+</resources>
