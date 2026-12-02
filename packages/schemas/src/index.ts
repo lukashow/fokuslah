@@ -3,6 +3,7 @@ export * from './auth';
 export * from './analytics';
 export * from './auth/audit-details.schema';
 export * from './notifications/notification.schema';
+export * from './notifications/push-subscription.schema';
 export * from './tasks';
 export * from './habits';
 export * from './hydration';
