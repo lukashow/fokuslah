@@ -1,20 +1,28 @@
 # ADR 0021: Local screen-change detection runtime
 
-**Status: PROPOSED — separate approval required.** [CR-0003](../change-requests/CR-0003-adaptive-screen-monitoring.md) approves product behavior, not a library, model artifact or version.
+**Status: ACCEPTED — 2026-12-03.** Runtime selection approved for local implementation and verification; production asset staging is not approved.
+
+## Decision
+
+Use `@huggingface/transformers@4.3.2` in a dedicated module worker with its spike-tested ONNX Runtime Web WASM loader, one thread and no proxy. Serve the pinned vision-only q8 graph, processor, library and WASM from the app origin. No runtime download, redirects, text tower, remote model fallback or client AI provider. The app uses heartbeat-only when the local package is absent, too slow, or fails.
+
+The evaluation asset is Xenova/siglip-base-patch16-224 at `4649052661e53c7000355844105f8a1792088239`. The [spike](../spikes/SPIKE-0001-self-hosted-siglip.md) records provenance and sizes. Treat the development ORT pin as evaluation-only. The production release must separately resolve redistribution and notices for the exact export, review the short randomized worker-RAM signatures (never retain embeddings), and validate thresholds, power, memory, hidden-tab and minimum-device budgets. A change notification is scheduling input only; quota, privacy witness, heartbeat and fresh confirmation remain authoritative.
+
+### Local reproduction and release boundary
+
+From the web workspace, set `SIGLIP_LOCAL_EVALUATION=1` and run `pnpm siglip:stage <local-model-directory>` then `pnpm build`. Supply the two configs and `onnx/vision_model_quantized.onnx` from the immutable revision above; the tool never downloads anything. It checks six SHA-256 digests and bundles the worker into `public/models/screen-siglip-v1/` (ignored by Git). Run the app on loopback. A normal production build rejects this staged directory rather than accidentally packaging it. Missing assets never block a session.
+
+The local candidate compares two short signatures (32 bits each), with fresh random projections per worker. A five-bit pixel difference requests inference; a six-bit semantic difference or a settled new layout notifies cadence. These are exploratory thresholds, not provider evidence. The last pixel signature is used only for settling; baseline and settling state expire after 60 s even on unchanging screens. The main thread never receives signatures. The dedicated worker and all pending input are discarded on loss of eligibility. A minimum-device/quality evaluation and the BR-SCR-12 privacy review are still required; no result of the spike establishes those approvals.
 
 ## Context
 
 Only the configured server provider classifies. Local SigLIP is a change detector; it neither decides relevance nor supplies confirming evidence. The product now departs from the periodic-only reading of [ADR 0011](./0011-ai-provider-abstraction.md). The ordinary domain-only signal and joint timing from [ADR 0020](./0020-browser-signal-delivery.md) stand; separately consented live prompt enrichment is not part of that event. WXT remains the browser stack.
 
-## Proposed decision
-
-Evaluate a pinned browser SigLIP vision encoder in a dedicated web worker, separate from the camera worker. Prefer a packaged model/processor wrapper _if_ its total cost and reproducibility meet the budget; compare a minimal ONNX Runtime Web wrapper with explicit preprocessing. Self-host model, config, processor, graph/shards, worker/loader and WASM at the app origin. Enable local assets, disable remote model loading and require a checksum/version manifest. No approved dependency entry or version change until a decision names the exact package, model revision and redistribution license.
-
 ## Alternatives and consequences
 
 A packaged Transformers.js wrapper reduces preprocessing glue but adds runtime and asset surface. A minimal ONNX wrapper offers tighter control but needs equivalence tests for preprocessing/output. Hash-only detection is the comparison baseline; heartbeat-only is the runtime fallback, not a second classifier. Embeddings are transient inference intermediates unless a separate privacy review authorizes caching. No camera input or remote provider calls from this worker.
 
-Before acceptance record artifact licenses and direct/transitive runtime inventory, cold/warm download and startup size/time, memory, CPU/battery and hidden-tab behavior alongside the M3 camera worker on supported Chrome/Firefox hardware. Measure missed changes against saved calls on synthetic/authorized inputs; set similarity, debounce and performance budgets from evidence. Test missing assets, WASM fallback, no remote traffic and no user-derived caches. Bring the measured choice to the user before adding dependencies, model assets or allowlist entries.
+Before production release record artifact licenses and direct/transitive runtime inventory, cold/warm download and startup size/time, memory, CPU/battery and hidden-tab behavior alongside the M3 camera worker on supported Chrome/Firefox hardware. Measure missed changes against saved calls on synthetic/authorized inputs; set similarity, debounce and performance budgets from evidence. Test missing assets, WASM fallback, no remote traffic and no user-derived caches. Bring the measurements to release review before production staging.
 
 ### Which wrapper should we evaluate first?
 
@@ -34,5 +42,3 @@ The Screen Activity Analysis prototype is a reference, not a dependency pin. Its
 2. **Measure parity and cost separately.** On generated wide, tall, flat-colour and known-change sequences, compare preprocessed tensors, finite pooled output shape, cosine scores and resulting trigger decisions to the reference. Agree numeric tolerances and minimum-device budgets before looking at results. Run hash-only as a baseline. Report missed changes and unnecessary mock-provider calls, cold transfer bytes, cold/warm time to first valid output, p50/p95 inference latency, peak memory and CPU/power on Chrome and Firefox, visible and hidden, with and without M3 camera monitoring. Start with single-thread WASM; test WebGPU separately. Do not assume cross-origin isolation or relax CSP to make either option pass.
 3. **Prove failure is private.** Test a clean profile, warm cache, missing/corrupt shard, unavailable GPU and worker failure. Assert zero attempted off-origin requests, not merely zero successful downloads. Allow only checksum-verified static assets to persist. Under BR-SCR-12, even keeping a previous embedding between samples for cosine comparison is retention: use only a privacy-reviewed non-reconstructible signature across samples, or disable reuse; benchmark embedding pairs on synthetic fixtures only until reviewed.
 4. **Prove lifecycle independence.** Map timing and fallback to AC-SCR-12; quota and confirmation to AC-SCR-13; disposal and stale results to AC-SCR-14; fail-closed suppression before sampling to AC-SCR-15. A failed model may fall back to the eligible heartbeat, never past suppression or an extension-disconnect pause. Neither path replaces the server's 600/day quota, three-way verdict or two distinct consecutive IRRELEVANT results at confidence ≥0.7. A cache hit never confirms; reconnect requires explicit resume and fresh evidence.
-
-**Approval boundary:** this is a documentation comparison, not a browser benchmark. Exact package versions, converted model revision, redistribution review, minimum-hardware budgets and observed results remain open. Approval to run the comparison is separate from accepting this ADR for production; until then the dependency allowlist stays unchanged.
