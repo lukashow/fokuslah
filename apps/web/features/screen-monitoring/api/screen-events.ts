@@ -59,7 +59,7 @@ export class ScreenEvents {
     } else if (
       action.type === 'resume' &&
       row.endedAt &&
-      this.pausedFor === row.id &&
+      this.pausedFor !== undefined &&
       !this.events.size
     ) {
       this.pendingAction = undefined;
@@ -81,15 +81,20 @@ export class ScreenEvents {
       recovered: string | undefined,
       resume = false;
     for (const o of outputs) {
-      if (o.type === 'VIOLATION_STARTED' && o.event.source === 'SCREEN_IRRELEVANT') {
+      if (
+        o.type === 'VIOLATION_STARTED' &&
+        (o.event.source === 'SCREEN_IRRELEVANT' || o.event.source === 'DISTRACTING_SITE')
+      ) {
         const row: UpsertDistractionEventInput = {
-          ...o.event,
+          id: o.event.id,
+          kind: o.event.kind,
+          source: o.event.source,
           startedAt: new Date(o.event.startedAt).toISOString(),
           platform: 'WEB',
-          category: category ?? null,
+          category: o.event.source === 'SCREEN_IRRELEVANT' ? (category ?? null) : null,
         };
         this.events.set(row.id, row);
-        this.pendingAction = undefined;
+        if (this.pendingAction?.type === 'resume') this.pendingAction = undefined;
         rows.push(row);
       } else if (o.type === 'VIOLATION_ENDED') {
         const row = this.events.get(o.id);
@@ -98,6 +103,7 @@ export class ScreenEvents {
         if (this.pendingAction?.id === o.id) this.pendingAction = undefined;
         rows.push({ ...row, endedAt: new Date(o.endedAt).toISOString(), endReason: o.endReason });
         if (o.endReason === 'RECOVERED' || o.endReason === 'ACKNOWLEDGED') recovered = o.id;
+        else this.pausedFor = undefined;
       } else if (o.type === 'REQUEST_AUTO_PAUSE') pause = o.distractionEventId;
       else if (o.type === 'REQUEST_AUTO_RESUME') resume = true;
     }

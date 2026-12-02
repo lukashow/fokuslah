@@ -107,6 +107,31 @@ describe('standard focus pipeline for qualified screen events', () => {
       '/focus-sessions/{id}/distractions',
     ]);
   });
+  it('forwards site violations as episode metadata, without browsing context or AI category', async () => {
+    const { sink } = setup();
+    const event = {
+      id: 'episode',
+      kind: 'VIOLATION',
+      source: 'DISTRACTING_SITE',
+      startedAt: 1000,
+      domain: 'example.com',
+    } as const;
+    await sink.deliver([{ type: 'VIOLATION_STARTED', event }]);
+    expect(post.mock.calls[0]?.[1].body.events).toEqual([
+      {
+        id: 'episode',
+        kind: 'VIOLATION',
+        source: 'DISTRACTING_SITE',
+        startedAt: new Date(1000).toISOString(),
+        platform: 'WEB',
+        category: null,
+      },
+    ]);
+    await sink.deliver([close('SESSION_PAUSED'), { type: 'REQUEST_AUTO_RESUME' }]);
+    expect(post.mock.calls.map(([path]) => path)).toEqual(
+      Array(2).fill('/focus-sessions/{id}/distractions'),
+    );
+  });
   it('suppression during upsert invalidates its queued pause', async () => {
     let epoch = 1;
     post.mockImplementationOnce(async () => {
