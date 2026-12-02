@@ -14,6 +14,10 @@ import { authClientTypeEnum, userActionTokenPurposeEnum } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
 import { users } from './users';
 import { focusSessions } from './session-links';
+// `auth_sessions.device_id` and `devices.auth_session_id` reference each other
+// (CR-0013, domain-model §4.4). Drizzle resolves both sides lazily at DDL build
+// time, so the mutual import is safe; the cycle rule cannot see the callbacks.
+// eslint-disable-next-line import-x/no-cycle
 import { devices } from './devices';
 
 export const authSessions = pgTable(

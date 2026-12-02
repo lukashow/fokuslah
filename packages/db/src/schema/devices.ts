@@ -17,6 +17,9 @@ import {
   pairingPurposeEnum,
 } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
+// See auth.ts: `devices.auth_session_id` and `auth_sessions.device_id` form the
+// mutual companion reference (CR-0013); Drizzle resolves both lazily.
+// eslint-disable-next-line import-x/no-cycle
 import { authSessions } from './auth';
 import { focusSessions } from './session-links';
 import { users } from './users';
