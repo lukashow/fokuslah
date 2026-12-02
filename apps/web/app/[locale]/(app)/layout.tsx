@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { AppShell } from '@/components/layout/app-shell';
 import { AuthGate } from '@/components/layout/auth-gate';
+import { AmbienceProvider } from '@/features/ambience';
 import { HabitReminderProvider } from '@/features/habits';
 import { routing } from '@/i18n/routing';
 
@@ -19,7 +20,9 @@ export default async function AuthenticatedLayout({
   return (
     <AppShell>
       <AuthGate>
-        <HabitReminderProvider>{children}</HabitReminderProvider>
+        <AmbienceProvider>
+          <HabitReminderProvider>{children}</HabitReminderProvider>
+        </AmbienceProvider>
       </AuthGate>
     </AppShell>
   );
