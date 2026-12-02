@@ -1,4 +1,4 @@
-import type { Weekday } from '@fokuslah/shared';
+import type { FlexiblePlacementSource, FlexiblePlacementWarning, Weekday } from '@fokuslah/shared';
 import type { LocalDate, LocalTime } from './time';
 
 /** A half-open instant range `[startsAt, endsAt)`. */
@@ -55,7 +55,7 @@ export interface FlexiblePlacementState {
   occurrence: number;
   startsAt: Date | null;
   endsAt: Date | null;
-  placedBy: 'USER' | 'AUTO';
+  placedBy: FlexiblePlacementSource;
 }
 
 export interface PlannedFlexiblePlacement extends Interval {
@@ -64,7 +64,7 @@ export interface PlannedFlexiblePlacement extends Interval {
   occurrence: number;
   startsAt: Date;
   endsAt: Date;
-  placedBy: 'AUTO';
+  placedBy: Extract<FlexiblePlacementSource, 'AUTO'>;
 }
 
 export interface UnplacedFlexibleOccurrence {
@@ -73,7 +73,7 @@ export interface UnplacedFlexibleOccurrence {
   occurrence: number;
   startsAt: null;
   endsAt: null;
-  warning: 'FLEXIBLE_UNPLACED';
+  warning: FlexiblePlacementWarning;
 }
 
 export type FlexiblePlacementPlan = PlannedFlexiblePlacement | UnplacedFlexibleOccurrence;

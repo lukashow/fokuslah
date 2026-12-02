@@ -1,4 +1,4 @@
-import { SCHEDULING_STEP_MINUTES, WEEKDAYS, type Weekday } from '@fokuslah/shared';
+import { WEEKDAYS, type Weekday } from '@fokuslah/shared';
 
 /** Local calendar date `YYYY-MM-DD` in the user's timezone (BR-CAL-01). */
 export type LocalDate = string;
@@ -117,11 +117,6 @@ export function minutesToLocalTime(minutes: number): LocalTime {
   const pad = (value: number) => String(value).padStart(2, '0');
   const normalized = ((minutes % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
   return `${pad(Math.floor(normalized / 60))}:${pad(normalized % 60)}`;
-}
-
-/** True when a local time sits on the 15-minute scheduling grid (BR-CAL-04). */
-export function isOnSchedulingGrid(minutes: number): boolean {
-  return minutes % SCHEDULING_STEP_MINUTES === 0;
 }
 
 /**
