@@ -46,10 +46,7 @@ async function registerAndVerify(page: Page): Promise<string> {
 
 async function archiveSeededWaterHabit(page: Page) {
   await page.goto('/en/habits');
-  const card = page
-    .locator('[data-testid^="habit-"]')
-    .filter({ hasText: 'Drink water' })
-    .first();
+  const card = page.locator('[data-testid^="habit-"]').filter({ hasText: 'Drink water' }).first();
   await card.getByRole('button', { name: 'Archive' }).click();
   await expect(page.getByRole('heading', { name: 'Drink water' })).toHaveCount(0);
 }
