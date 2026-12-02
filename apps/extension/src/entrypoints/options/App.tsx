@@ -2,6 +2,7 @@ import { Button } from '@fokuslah/ui';
 import { useEffect, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { message } from '../../ui/i18n';
+import { PrivateSitesForm } from '../../ui/private-sites-form';
 import {
   disableNudge,
   enableNudge,
@@ -130,6 +131,7 @@ export function Options() {
         )}
         {nudgeDeclined && <p role="status">{message('nudgeDisabled')}</p>}
       </section>
+      {available && <PrivateSitesForm />}
     </Frame>
   );
 }
