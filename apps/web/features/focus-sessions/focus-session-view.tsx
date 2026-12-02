@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { APP_ROUTES, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
+import { APP_ROUTES, SESSION_ABORT_REASON_MAX, type DistractionSource } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
@@ -23,9 +23,7 @@ import {
   useResumeFocusSessionMutation,
   useSkipBreakMutation,
 } from './hooks';
-import type { DistractionSource } from '@fokuslah/shared';
-import type { EngineOutput, MonitorStatus } from '@/features/attention-monitoring/engine/types';
-import type { MonitoringComponent } from '@fokuslah/shared';
+import type { EngineOutput } from '@/features/attention-monitoring/engine/types';
 import { useSessionMonitoring } from '@/features/attention-monitoring/session/use-session-monitoring';
 import { useDistractionReporter } from '@/features/attention-monitoring/session/use-distraction-reporter';
 import { useAlertChime } from '@/features/attention-monitoring/session/use-alert-chime';
