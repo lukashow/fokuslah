@@ -50,11 +50,15 @@ $env:NEXT_TELEMETRY_DISABLED = '1'
 foreach ($browser in 'false','true') {
   $env:FEATURE_BROWSER_ENFORCEMENT = $browser; $env:NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT = $browser
   pnpm exec turbo run build --filter=@fokuslah/api --filter=@fokuslah/web --env-mode=loose --force; CheckExit
-  pnpm --filter @fokuslah/web exec playwright test tests/e2e/blocking-settings.spec.ts --project=chromium; CheckExit
+  if ($browser -eq 'true') {
+    pnpm --filter @fokuslah/web exec playwright test tests/e2e/blocking-settings.spec.ts --project=chromium; CheckExit
+  } else {
+    pnpm --filter @fokuslah/web exec playwright test tests/e2e/users.spec.ts --project=chromium --grep 'M7-05 default off'; CheckExit
+  }
 }
 ```
 
-- **Off/off:** expect one passing case: no settings link or working direct route, no blocking reads, and the signed API request returns `FEATURE_DISABLED`.
+- **Off/off:** the [signed-in owner journey](./users.spec.ts) reuses its real login rather than spending another signup from the suite’s rate limit. Expect one passing case: no settings link or working direct route, no blocking reads, and the signed API request returns `FEATURE_DISABLED`.
 - **Browser on / Android off:** expect three passing cases (en/ms/zh-CN), with persisted list edits and flags, unlocks, separate consent/revocation, registration status (not online status), no Android UI or requests, keyboard operation/focus restoration, and WCAG 2 A/AA + 2.1 A/AA axe scans. Browser HTTP goes to its serving origin, except the dedicated first-party Socket.IO transport at 4317; third-party HTTP and WebSockets fail the test.
 
 Playwright stops its servers. Exit the test shell to discard overrides. The harness flushes **only** the verified disposable Redis DB 15; do not reset Postgres, delete volumes, print credentials, or turn on tracing for signed sessions. If Compose services were started solely for this run, stop those services without removing their volumes.
