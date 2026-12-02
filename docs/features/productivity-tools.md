@@ -87,7 +87,7 @@ UI: `/habits` page with a habit list, an editor for cadence, target, schedule mo
 | `GET /hydration-logs/summary` | `date`          | `{ totalMl, count }` |
 | `DELETE /hydration-logs/:id`  | —               | `204`                |
 
-Settings UI: none. Water reminders are configured on the seeded water habit at `/habits` (FR-TLS-21…22); hydration logs stay available for manual entry and dashboard totals.
+Settings UI: none. Water reminders are configured on the seeded water habit at `/habits` (FR-TLS-21…22); hydration logs stay available for manual entry and dashboard totals. Deleting a log written by a water-habit check-in is rejected (`404`); remove the check-in instead, which cascades to its log.
 
 ---
 
