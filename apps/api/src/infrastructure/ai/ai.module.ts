@@ -15,13 +15,35 @@ import { ScreenAiService } from './screen-ai.service';
 export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
   if (env.AI_PROVIDER === 'mock' && env.NODE_ENV !== 'production') return new MockProvider();
   if (
+    env.AI_PROVIDER === 'ilmu' &&
+    env.ILMU_API_KEY &&
+    env.AI_MODEL_SCREEN &&
+    env.AI_PROVIDER_RETENTION_VERIFIED
+  ) {
+    return new AiSdkProvider(
+      {
+        provider: 'ilmu',
+        apiKey: env.ILMU_API_KEY,
+        model: env.AI_MODEL_SCREEN,
+        timeoutMs: env.AI_TIMEOUT_MS,
+        baseURL: env.ILMU_API_BASE_URL,
+      },
+      clock,
+    );
+  }
+  if (
     env.AI_PROVIDER === 'openai' &&
     env.OPENAI_API_KEY &&
     env.AI_MODEL_SCREEN &&
     env.AI_PROVIDER_RETENTION_VERIFIED
   ) {
     return new AiSdkProvider(
-      { apiKey: env.OPENAI_API_KEY, model: env.AI_MODEL_SCREEN, timeoutMs: env.AI_TIMEOUT_MS },
+      {
+        provider: 'openai',
+        apiKey: env.OPENAI_API_KEY,
+        model: env.AI_MODEL_SCREEN,
+        timeoutMs: env.AI_TIMEOUT_MS,
+      },
       clock,
     );
   }

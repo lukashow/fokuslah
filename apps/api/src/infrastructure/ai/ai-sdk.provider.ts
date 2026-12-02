@@ -11,12 +11,20 @@ import {
 import type { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
 import type { AiProvider, ScreenCallInput, ScreenCallResult } from './ai-provider';
+import { ilmuChatBody } from './ilmu-chat-body';
 import { buildScreenPrompt, SCREEN_PROMPT_VERSION } from './prompts/screen-relevance.v2';
 
-type Options = { apiKey: string; model: string; timeoutMs: number };
+type Options = { apiKey: string; model: string; timeoutMs: number } & (
+  { provider: 'openai' } | { provider: 'ilmu'; baseURL: string }
+);
 type Usage = { inputTokens?: number; outputTokens?: number };
 
-function request(model: LanguageModel, input: ScreenCallInput, signal: AbortSignal) {
+function request(
+  provider: Options['provider'],
+  model: LanguageModel,
+  input: ScreenCallInput,
+  signal: AbortSignal,
+) {
   const { system, text } = buildScreenPrompt(input.context);
   const messages: ModelMessage[] = [
     {
@@ -34,7 +42,9 @@ function request(model: LanguageModel, input: ScreenCallInput, signal: AbortSign
     messages,
     abortSignal: signal,
     maxRetries: 0,
-    providerOptions: { openai: { store: false, strictJsonSchema: true } },
+    ...(provider === 'openai' && {
+      providerOptions: { openai: { store: false, strictJsonSchema: true } },
+    }),
     experimental_telemetry: { isEnabled: false, recordInputs: false, recordOutputs: false },
   };
 }
@@ -44,6 +54,7 @@ type Generate = (options: ReturnType<typeof request>) => Promise<{ object: unkno
 export class AiSdkProvider implements AiProvider {
   private readonly logger = new Logger(AiSdkProvider.name);
   private readonly model: LanguageModel;
+  private readonly provider: Options['provider'];
   private readonly modelName: string;
   private readonly timeoutMs: number;
 
@@ -53,10 +64,16 @@ export class AiSdkProvider implements AiProvider {
     private readonly generate: Generate = (req) => generateObject(req),
   ) {
     // A validated server-side selection; do not fall back to SDK gateway/base URL environment variables.
+    this.provider = options.provider;
     const model = createOpenAI({
       apiKey: options.apiKey,
-      baseURL: 'https://api.openai.com/v1',
-      fetch: (url, init) => globalThis.fetch(url, { ...init, redirect: 'error' }),
+      baseURL: options.provider === 'ilmu' ? options.baseURL : 'https://api.openai.com/v1',
+      fetch: (url, init) =>
+        globalThis.fetch(url, {
+          ...init,
+          ...(options.provider === 'ilmu' && { body: ilmuChatBody(init?.body) }),
+          redirect: 'error',
+        }),
     }).chat(options.model);
     // generateObject otherwise writes provider-supplied warnings to the global console.
     // Suppress only this adapter's warning channel; keep our allowlisted metadata log.
@@ -100,7 +117,7 @@ export class AiSdkProvider implements AiProvider {
       clearTimeout(timer);
       if (onAbort) signal.removeEventListener('abort', onAbort);
       this.logger.log({
-        provider: 'openai',
+        provider: this.provider,
         model: this.modelName,
         promptVersion: SCREEN_PROMPT_VERSION,
         latencyMs: this.clock.now().getTime() - start,
@@ -115,7 +132,7 @@ export class AiSdkProvider implements AiProvider {
     signal: AbortSignal,
     usage: Required<Usage>,
   ): Promise<ScreenCallResult> {
-    const req = request(this.model, input, signal);
+    const req = request(this.provider, this.model, input, signal);
     let retried = false;
     const account = (tokens: Usage | undefined) => {
       usage.inputTokens += tokens?.inputTokens ?? 0;

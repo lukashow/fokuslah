@@ -1,6 +1,8 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MockProvider } from './mock.provider';
+import { parseEnv } from '../../config/env';
+import { createScreenProvider } from './ai.module';
 import { FakeClock } from '../../common/clock/clock';
 import type { ScreenCallInput } from './ai-provider';
 import { AiSdkProvider } from './ai-sdk.provider';
@@ -11,7 +13,19 @@ const input: ScreenCallInput = {
   context: { intendedActivity: secret, category: 'STUDY', tasks: [], targets: [] },
   image: Uint8Array.of(255, 216, 255, 217),
 };
-const options = { apiKey: 'test-not-a-key', model: 'gpt-4o-mini', timeoutMs: 15_000 };
+const options = {
+  provider: 'openai' as const,
+  apiKey: 'test-not-a-key',
+  model: 'gpt-4o-mini',
+  timeoutMs: 15_000,
+};
+const ilmu = {
+  ...options,
+  provider: 'ilmu' as const,
+  model: 'reviewed-vision',
+  apiKey: 'ilmu-fixture-only',
+  baseURL: 'https://reviewed.invalid/v1',
+};
 const verdict = {
   relevance: 'RELEVANT',
   category: null,
@@ -53,6 +67,7 @@ describe('AiSdkProvider (offline)', () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
   });
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
@@ -111,23 +126,98 @@ describe('AiSdkProvider (offline)', () => {
     });
   });
 
-  it('turns a second malformed output into a catalog error with no vendor cause, text or request body', async () => {
+  it('isolates the ILMU destination, authorization and serialized schema on both attempts', async () => {
+    vi.stubEnv('OPENAI_BASE_URL', 'https://ambient.invalid');
+    vi.stubEnv('OPENAI_API_KEY', 'ambient-fixture');
     const transport = vi
       .spyOn(globalThis, 'fetch')
-      .mockImplementation(async () => response(secret));
-    const provider = new AiSdkProvider(options, clock);
-    const error = await provider.classifyScreen(input).catch((e: unknown) => e);
-    expect(error).toMatchObject({
-      name: 'AppException',
-      code: 'AI_INVALID_OUTPUT',
+      .mockResolvedValueOnce(response(secret))
+      .mockResolvedValueOnce(response(JSON.stringify(verdict)));
+    await expect(new AiSdkProvider(ilmu, clock).classifyScreen(input)).resolves.toEqual({
+      classification: verdict,
+      inputTokens: 14,
+      outputTokens: 10,
+    });
+    expect(transport).toHaveBeenCalledTimes(2);
+    for (const [url, init] of transport.mock.calls) {
+      expect(String(url)).toBe(ilmu.baseURL + '/chat/completions');
+      expect(init?.redirect).toBe('error');
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer ' + ilmu.apiKey);
+      const body = JSON.parse(String(init?.body));
+      expect(body).toMatchObject({
+        model: ilmu.model,
+        response_format: { type: 'json_schema', json_schema: { schema: { type: 'object' } } },
+      });
+      expect(body).not.toHaveProperty('store');
+      expect(body.response_format.json_schema).not.toHaveProperty('strict');
+    }
+    expect(Logger.prototype.log).toHaveBeenCalledExactlyOnceWith({
+      provider: 'ilmu',
+      model: ilmu.model,
+      promptVersion: SCREEN_PROMPT_VERSION,
+      latencyMs: 0,
+      inputTokens: 14,
+      outputTokens: 10,
+      code: 'OK',
+    });
+  });
+
+  it('dispatches the configured ILMU default model and logs its resolved identity without fallback on redirect', async () => {
+    const env = parseEnv({
+      DATABASE_URL: 'postgres://localhost/test',
+      REDIS_URL: 'redis://localhost',
+      JWT_ACCESS_SECRET: 's'.repeat(32),
+      AI_PROVIDER: 'ilmu',
+      ILMU_API_KEY: 'ilmu-test',
+      OPENAI_API_KEY: 'wrong-key',
+      AI_PROVIDER_RETENTION_VERIFIED: 'true',
+    });
+    const transport = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(secret, { status: 307, headers: { location: 'https://other.invalid' } }),
+      );
+    await expect(createScreenProvider(env, clock).classifyScreen(input)).rejects.toMatchObject({
+      code: 'AI_PROVIDER_UNAVAILABLE',
       details: undefined,
     });
-    expect(error).not.toHaveProperty('cause');
-    expect(transport).toHaveBeenCalledTimes(2);
-    expect(JSON.stringify([error, vi.mocked(Logger.prototype.log).mock.calls])).not.toContain(
-      secret,
-    );
+    expect(transport).toHaveBeenCalledTimes(1);
+    const [url, init] = transport.mock.calls[0]!;
+    expect(String(url)).toBe('https://api.ilmu.ai/v1/chat/completions');
+    expect(init?.redirect).toBe('error');
+    expect(new Headers(init?.headers).get('authorization')).toBe('Bearer ilmu-test');
+    expect(JSON.parse(String(init?.body))).toHaveProperty('model', 'ilmu-vision-v1.3');
+    expect(Logger.prototype.log).toHaveBeenCalledExactlyOnceWith({
+      provider: 'ilmu',
+      model: env.AI_MODEL_SCREEN,
+      promptVersion: SCREEN_PROMPT_VERSION,
+      latencyMs: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      code: 'AI_PROVIDER_UNAVAILABLE',
+    });
   });
+
+  it.each([options, ilmu])(
+    'turns a second malformed output into a content-free catalog error ($provider)',
+    async (options) => {
+      const transport = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async () => response(secret));
+      const provider = new AiSdkProvider(options, clock);
+      const error = await provider.classifyScreen(input).catch((e: unknown) => e);
+      expect(error).toMatchObject({
+        name: 'AppException',
+        code: 'AI_INVALID_OUTPUT',
+        details: undefined,
+      });
+      expect(error).not.toHaveProperty('cause');
+      expect(transport).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify([error, vi.mocked(Logger.prototype.log).mock.calls])).not.toContain(
+        secret,
+      );
+    },
+  );
 
   it.each([400, 429, 500, 503])('does not retry or forward an HTTP %i response', async (status) => {
     const transport = vi
@@ -141,39 +231,45 @@ describe('AiSdkProvider (offline)', () => {
     expect(JSON.stringify(vi.mocked(Logger.prototype.log).mock.calls)).not.toContain(secret);
   });
 
-  it('shares one deadline across validation retry and aborts a hung provider', async () => {
-    vi.useFakeTimers();
-    let observed: AbortSignal | undefined;
-    let calls = 0;
-    const provider = new AiSdkProvider(options, clock, async (req) => {
-      observed = req.abortSignal;
-      if (++calls === 1) {
-        await new Promise((resolve) => setTimeout(resolve, 10_000));
-        return { object: { reason: secret }, usage };
-      }
-      return new Promise(() => {});
-    });
-    const result = expect(provider.classifyScreen(input)).rejects.toMatchObject({
-      code: 'AI_PROVIDER_UNAVAILABLE',
-    });
-    await vi.advanceTimersByTimeAsync(options.timeoutMs - 1);
-    expect(calls).toBe(2);
-    expect(observed?.aborted).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
-    await result;
-    expect(observed?.aborted).toBe(true);
-  });
+  it.each([options, ilmu])(
+    'shares one deadline across validation retry and aborts a hung provider ($provider)',
+    async (options) => {
+      vi.useFakeTimers();
+      let observed: AbortSignal | undefined;
+      let calls = 0;
+      const provider = new AiSdkProvider(options, clock, async (req) => {
+        observed = req.abortSignal;
+        if (++calls === 1) {
+          await new Promise((resolve) => setTimeout(resolve, 10_000));
+          return { object: { reason: secret }, usage };
+        }
+        return new Promise(() => {});
+      });
+      const result = expect(provider.classifyScreen(input)).rejects.toMatchObject({
+        code: 'AI_PROVIDER_UNAVAILABLE',
+      });
+      await vi.advanceTimersByTimeAsync(options.timeoutMs - 1);
+      expect(calls).toBe(2);
+      expect(observed?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await result;
+      expect(observed?.aborted).toBe(true);
+    },
+  );
 
-  it('does not dispatch a cancelled call and propagates cancellation to an in-flight SDK call', async () => {
-    const pending = vi.fn(async () => new Promise<never>(() => {}));
-    const provider = new AiSdkProvider(options, clock, pending);
-    const control = new AbortController();
-    const job = provider.classifyScreen({ ...input, signal: control.signal });
-    control.abort();
-    await expect(job).rejects.toMatchObject({ code: 'AI_PROVIDER_UNAVAILABLE' });
-    await expect(
-      provider.classifyScreen({ ...input, signal: control.signal }),
-    ).rejects.toMatchObject({ code: 'AI_PROVIDER_UNAVAILABLE' });
-    expect(pending).toHaveBeenCalledTimes(1);
-  });
+  it.each([options, ilmu])(
+    'does not dispatch a cancelled call and propagates cancellation ($provider)',
+    async (options) => {
+      const pending = vi.fn(async () => new Promise<never>(() => {}));
+      const provider = new AiSdkProvider(options, clock, pending);
+      const control = new AbortController();
+      const job = provider.classifyScreen({ ...input, signal: control.signal });
+      control.abort();
+      await expect(job).rejects.toMatchObject({ code: 'AI_PROVIDER_UNAVAILABLE' });
+      await expect(
+        provider.classifyScreen({ ...input, signal: control.signal }),
+      ).rejects.toMatchObject({ code: 'AI_PROVIDER_UNAVAILABLE' });
+      expect(pending).toHaveBeenCalledTimes(1);
+    },
+  );
 });
