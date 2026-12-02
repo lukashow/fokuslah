@@ -381,6 +381,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register the authenticated browser installation */
+        post: operations["devices_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/distraction-targets": {
         parameters: {
             query?: never;
@@ -1710,6 +1727,25 @@ export interface components {
         CreateWebAllowlistEntryDto: {
             domain: string;
         };
+        Device_Output: {
+            appVersion: string;
+            capabilities: ("WEB_BLOCKING" | "APP_BLOCKING" | "NOTIFICATION_SUPPRESSION")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            name: string;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX" | "ANDROID";
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION" | "ANDROID";
+            /** Format: date-time */
+            updatedAt: string;
+        };
         DistractionTargetDto_Output: {
             blockInFocusMode: boolean;
             blockUntilDailyGoal: boolean;
@@ -2318,6 +2354,19 @@ export interface components {
         /** @default {} */
         RefreshTokenDto: {
             refreshToken?: string;
+        };
+        RegisterDevice: {
+            appVersion: string;
+            /**
+             * Format: uuid
+             * @description Stable UUID generated and stored by this installation.
+             */
+            installationId: string;
+            name: string;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX";
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION";
         };
         RegisterDto: {
             /** @enum {boolean} */
@@ -3706,6 +3755,74 @@ export interface operations {
             };
             /** @description AUTH_TOKEN_INVALID */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterDevice"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DEVICE_LIMIT, CONFLICT */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
