@@ -82,7 +82,7 @@ Recharts components in `apps/web/features/analytics/components/` (`TrendChart`, 
 
 ## 9. Platform Notes
 
-- Extension popup (P1): today's productive time vs daily goal only (`GET /analytics/overview`).
+- Extension (P1): no popup or Options analytics display and no analytics read on open. The Focus launcher opens the web app for daily progress. Daily-lock calculations and web analytics are unchanged.
 - Android P5: Overview, trends (week), hours, distractions using the same endpoints.
 
 P2 phone-usage charts are a separate optional local view in [Android app](./android-app.md), not platform analytics. The API does not ingest app inventory, OS usage/rankings, raw sensors or pickup transitions for these reports. No change to the P1 insight rules.

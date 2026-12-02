@@ -117,7 +117,7 @@ A SCREEN start or restart without a ready authenticated installation bound to th
 
 ## 9. Platform Notes
 
-- **Extension (P1):** popup shows current phase and remaining time from `session:updated`; pause/resume/stop buttons call the same endpoints.
+- **Extension (P1):** the signed-in popup launches the localized web `/focus` route. Only the web host displays session details and controls on desktop. No popup timer, phase, pause/resume/stop or equivalent Options controls. On confirmed extension loss the existing host pause still applies; reconnect alone never resumes.
 - **Android companion (P1 + P2 extras):** notification-shade status only, plus the camera companion screen while it is the session's hand camera (android-app.md FR-AND-12); the P2 extras add an optional home widget and status-refresh tile and, if separately cleared and enabled, bound-phone pickup evidence that never becomes host. Status-screen user commands remain as specified in [Android app](./android-app.md). **P5:** full host (foreground service timer); see android-app.md.
 
 ## 10. Acceptance Criteria

@@ -39,10 +39,10 @@ Removed specs: `projects.md` and `teams.md` (not part of the product scope; see 
 | -------------------- | -------------------------------- | ------------------- | -------------------------------------------------------- | -------------------------- |
 | Auth                 | ✅                               | Login only          | Login only                                               | ✅ full                    |
 | Users / onboarding   | ✅                               | —                   | —                                                        | ✅                         |
-| Focus sessions       | ✅ host                          | Observe             | Observe                                                  | ✅ host                    |
+| Focus sessions       | ✅ host                          | Observe; open Focus | Observe                                                  | ✅ host                    |
 | Attention monitoring | ✅ webcam (face, gaze)           | —                   | ✅ hand camera companion; P2 pickup input (privacy gate) | ✅ front camera (optional) |
 | Screen monitoring    | ✅                               | Tab signals (P1)    | —                                                        | ❌ (scope limitation)      |
-| Analytics            | ✅                               | Mini stats in popup | Local usage charts only (P2, privacy gate)               | ✅                         |
+| Analytics            | ✅                               | —                   | Local usage charts only (P2, privacy gate)               | ✅                         |
 | Productivity tools   | ✅                               | —                   | —                                                        | ✅                         |
 | Calendar             | ✅                               | —                   | —                                                        | ✅ (day/week)              |
 | Notifications        | ✅                               | Badge only          | Push                                                     | ✅                         |
