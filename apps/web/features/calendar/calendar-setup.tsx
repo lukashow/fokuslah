@@ -12,6 +12,7 @@ import {
 } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
 import {
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -240,13 +241,12 @@ export function CalendarSetup() {
         >
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('fixed.name')}
-            <input
+            <Input
               required
               maxLength={60}
               data-testid="fixed-title"
               value={fixed.title}
               onChange={(event) => setFixed({ ...fixed, title: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -290,32 +290,40 @@ export function CalendarSetup() {
               className="flex flex-col gap-1 text-xs font-medium text-muted-foreground"
             >
               {t(field === 'startTime' ? 'from' : 'to')}
-              <select
-                value={fixed[field]}
-                onChange={(event) => setFixed({ ...fixed, [field]: event.target.value })}
-                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
-              >
+              <Select
+              value={fixed[field]}
+              onValueChange={(value) => setFixed({ ...fixed, [field]: value })}
+            >
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
                 {TIMES.map((time) => (
-                  <option key={time} value={time}>
+                  <SelectItem key={time} value={time}>
                     {time}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
+              </SelectContent>
+            </Select>
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('color')}
-            <select
+            <Select
               value={fixed.color}
-              onChange={(event) => setFixed({ ...fixed, color: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
+              onValueChange={(value) => setFixed({ ...fixed, color: value })}
             >
-              {COLORS.map((color) => (
-                <option key={color} value={color}>
-                  {t(`colors.${color}`)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {COLORS.map((color) => (
+                  <SelectItem key={color} value={color}>
+                    {t(`colors.${color}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <div className="sm:col-span-2">
             <PillButton
@@ -357,34 +365,37 @@ export function CalendarSetup() {
         >
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.name')}
-            <input
+            <Input
               required
               maxLength={60}
               data-testid="flexible-title"
               value={flexible.title}
               onChange={(event) => setFlexible({ ...flexible, title: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.category')}
-            <select
+            <Select
               value={flexible.category}
-              onChange={(event) =>
-                setFlexible({ ...flexible, category: event.target.value as FlexibleBlockCategory })
+              onValueChange={(value) =>
+                setFlexible({ ...flexible, category: value as FlexibleBlockCategory })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
-              {FLEXIBLE_BLOCK_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {t(`categories.${category}`)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FLEXIBLE_BLOCK_CATEGORIES.map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {t(`categories.${category}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.duration')}
-            <input
+            <Input
               type="number"
               min={15}
               max={480}
@@ -393,12 +404,11 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFlexible({ ...flexible, durationMinutes: Number(event.target.value) || 15 })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.times')}
-            <input
+            <Input
               type="number"
               min={1}
               max={14}
@@ -406,7 +416,6 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFlexible({ ...flexible, timesPerWeek: Number(event.target.value) || 1 })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           {(['windowStart', 'windowEnd'] as const).map((field) => (
@@ -415,32 +424,40 @@ export function CalendarSetup() {
               className="flex flex-col gap-1 text-xs font-medium text-muted-foreground"
             >
               {t(field === 'windowStart' ? 'from' : 'to')}
-              <select
-                value={flexible[field]}
-                onChange={(event) => setFlexible({ ...flexible, [field]: event.target.value })}
-                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
-              >
+              <Select
+              value={flexible[field]}
+              onValueChange={(value) => setFlexible({ ...flexible, [field]: value })}
+            >
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
                 {TIMES.map((time) => (
-                  <option key={time} value={time}>
+                  <SelectItem key={time} value={time}>
                     {time}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
+              </SelectContent>
+            </Select>
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('color')}
-            <select
+            <Select
               value={flexible.color}
-              onChange={(event) => setFlexible({ ...flexible, color: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
+              onValueChange={(value) => setFlexible({ ...flexible, color: value })}
             >
-              {COLORS.map((color) => (
-                <option key={color} value={color}>
-                  {t(`colors.${color}`)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {COLORS.map((color) => (
+                  <SelectItem key={color} value={color}>
+                    {t(`colors.${color}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <div className="sm:col-span-2">
             <PillButton

@@ -21,6 +21,7 @@ import type { HabitFrequency, HabitScheduleMode, HabitIconName } from '@fokuslah
 import type { CreateHabitInput, HabitWithStats, UpdateHabitInput } from '@fokuslah/schemas';
 import {
   Icon,
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -124,12 +125,11 @@ export function HabitForm({
 
       <label className="flex flex-col gap-1 text-xs font-medium">
         {t('name')}
-        <input
+        <Input
           required
           maxLength={60}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
         />
       </label>
 
@@ -175,39 +175,36 @@ export function HabitForm({
       {frequency === 'WEEKLY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('timesPerWeek')}
-          <input
+          <Input
             type="number"
             min={HABIT_TIMES_PER_WEEK_MIN}
             max={HABIT_TIMES_PER_WEEK_MAX}
             value={timesPerWeek}
             onChange={(event) => setTimesPerWeek(Number(event.target.value))}
-            className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
           />
         </label>
       ) : null}
       {frequency === 'MONTHLY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('timesPerMonth')}
-          <input
+          <Input
             type="number"
             min={HABIT_TIMES_PER_MONTH_MIN}
             max={HABIT_TIMES_PER_MONTH_MAX}
             value={timesPerMonth}
             onChange={(event) => setTimesPerMonth(Number(event.target.value))}
-            className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
           />
         </label>
       ) : null}
       {frequency === 'DAILY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('dailyTarget')}
-          <input
+          <Input
             type="number"
             min={HABIT_DAILY_TARGET_MIN}
             max={HABIT_DAILY_TARGET_MAX}
             value={dailyTarget}
             onChange={(event) => setDailyTarget(Number(event.target.value))}
-            className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
           />
         </label>
       ) : null}
@@ -246,13 +243,13 @@ export function HabitForm({
               {remindersEnabled ? (
                 <div className="flex flex-wrap gap-2">
                   {reminderTimes.map((value, index) => (
-                    <input
+                    <Input
                       key={index}
                       type="time"
+                      variant="compact"
                       value={value}
                       aria-label={t('reminderTime', { number: index + 1 })}
                       onChange={(event) => setReminderAt(index, event.target.value)}
-                      className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"
                     />
                   ))}
                   {reminderTimes.length < HABIT_REMINDER_TIMES_MAX ? (
@@ -271,31 +268,31 @@ export function HabitForm({
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="flex flex-col gap-1 text-xs font-medium">
                 {t('intervalMinutes')}
-                <input
+                <Input
                   type="number"
+                  variant="compact"
                   min={HABIT_INTERVAL_MINUTES_MIN}
                   max={HABIT_INTERVAL_MINUTES_MAX}
                   value={intervalMinutes}
                   onChange={(event) => setIntervalMinutes(Number(event.target.value))}
-                  className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"
                 />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium">
                 {t('activeFrom')}
-                <input
+                <Input
                   type="time"
+                  variant="compact"
                   value={activeFrom}
                   onChange={(event) => setActiveFrom(event.target.value)}
-                  className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"
                 />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium">
                 {t('activeTo')}
-                <input
+                <Input
                   type="time"
+                  variant="compact"
                   value={activeTo}
                   onChange={(event) => setActiveTo(event.target.value)}
-                  className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"
                 />
               </label>
             </div>

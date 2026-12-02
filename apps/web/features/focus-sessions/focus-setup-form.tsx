@@ -24,13 +24,7 @@ import {
 } from '@fokuslah/schemas';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@fokuslah/ui';
+import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
@@ -294,10 +288,7 @@ export function FocusSetupForm() {
 
       <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
         {t('name')}
-        <input
-          className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-          {...register('name')}
-        />
+        <Input {...register('name')} />
         {formState.errors.name ? (
           <span role="alert" className="text-xs text-red-600 dark:text-red-400">
             {t('nameRequired')}
@@ -485,13 +476,8 @@ function NumberField({
   return (
     <label className="flex flex-col gap-1 text-xs font-medium text-ink/80 dark:text-white/80">
       {label}
-      <input
-        type="number"
-        min={min}
-        max={max}
-        className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
-        {...registration}
-      />
+      <Input type="number" min={min} max={max} {...registration} />
     </label>
   );
 }
+
