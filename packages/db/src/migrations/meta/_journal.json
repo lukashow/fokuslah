@@ -50,6 +50,13 @@
       "when": 1796210701438,
       "tag": "0006_task_block_job_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796236207268,
+      "tag": "0007_add_device_fcm_os_version",
+      "breakpoints": true
     }
   ]
 }

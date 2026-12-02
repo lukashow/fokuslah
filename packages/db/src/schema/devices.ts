@@ -37,6 +37,8 @@ export const devices = pgTable(
     installationId: uuid().notNull(),
     name: varchar({ length: 60 }).notNull(),
     appVersion: text().notNull(),
+    osVersion: text(),
+    fcmToken: text(),
     lastSeenAt: instant().notNull(),
     revokedAt: instant(),
     authSessionId: uuid().references(() => authSessions.id, { onDelete: 'set null' }),
