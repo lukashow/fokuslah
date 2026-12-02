@@ -13,6 +13,8 @@ import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
   sessionErrorCode,
   useAdvanceFocusSessionMutation,
+  useAutoPauseMutation,
+  useAutoResumeMutation,
   useClaimHostMutation,
   useEndFocusSessionMutation,
   useExtendFocusSessionMutation,
@@ -21,6 +23,15 @@ import {
   useResumeFocusSessionMutation,
   useSkipBreakMutation,
 } from './hooks';
+import type { DistractionSource } from '@fokuslah/shared';
+import type { EngineOutput, MonitorStatus } from '@/features/attention-monitoring/engine/types';
+import type { MonitoringComponent } from '@fokuslah/shared';
+import { useSessionMonitoring } from '@/features/attention-monitoring/session/use-session-monitoring';
+import { useDistractionReporter } from '@/features/attention-monitoring/session/use-distraction-reporter';
+import { useAlertChime } from '@/features/attention-monitoring/session/use-alert-chime';
+import { ViolationOverlay } from '@/features/attention-monitoring/session/violation-overlay';
+import { MonitoringStatusChips, type ComponentStatus } from '@/features/attention-monitoring/session/monitoring-status-chips';
+import { MiniWindowButton } from '@/features/attention-monitoring/session/mini-window';
 
 export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const t = useTranslations('focus.session');
@@ -41,6 +52,15 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const [now, setNow] = useState(() => Date.now());
   const [offset, setOffset] = useState(0);
   const advancedFor = useRef<string | null>(null);
+  const autoPause = useAutoPauseMutation();
+  const autoResume = useAutoResumeMutation();
+  const playChime = useAlertChime();
+
+  const [violationSources, setViolationSources] = useState<DistractionSource[]>([]);
+  const [violationStartedAt, setViolationStartedAt] = useState<number | null>(null);
+  const [showOverlay, setShowOverlay] = useState(false);
+  const [componentStatuses, setComponentStatuses] = useState<ComponentStatus[]>([]);
+  const openViolations = useRef<Map<string, DistractionSource>>(new Map());
 
   const session = detail.data?.session;
   const screenRequired = session?.monitoringConfig.components.includes('SCREEN') === true;
@@ -51,6 +71,101 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const canRestart = () =>
     !screenRequired || Boolean(online && connected && screenGuard.current?.());
   const serverTime = session?.serverTime;
+  const monitoringConfig = session?.monitoringConfig ?? null;
+  const cameraEnabled = monitoringConfig?.components.includes('FACE') === true ||
+    monitoringConfig?.components.includes('GAZE') === true ||
+    monitoringConfig?.components.includes('HAND') === true;
+
+  const reporter = useDistractionReporter(sessionId, connectionId);
+
+  const handleEngineOutput = useCallback(
+    (outputs: EngineOutput[]) => {
+      for (const out of outputs) {
+        switch (out.type) {
+          case 'VIOLATION_STARTED': {
+            openViolations.current.set(out.event.id, out.event.source);
+            setViolationSources([...openViolations.current.values()]);
+            setViolationStartedAt((prev) => prev ?? out.event.startedAt);
+            reporter.reportStart(out.event.id, out.event.source, out.event.startedAt);
+            break;
+          }
+          case 'VIOLATION_ENDED': {
+            openViolations.current.delete(out.id);
+            const remaining = [...openViolations.current.values()];
+            setViolationSources(remaining);
+            if (remaining.length === 0) {
+              setShowOverlay(false);
+              setViolationStartedAt(null);
+            }
+            reporter.reportEnd(out.id, out.endedAt, out.endReason);
+            break;
+          }
+          case 'ALERT': {
+            if (monitoringConfig?.alertTypes.includes('SOUND')) playChime();
+            if (monitoringConfig?.alertTypes.includes('OVERLAY')) setShowOverlay(true);
+            break;
+          }
+          case 'REQUEST_AUTO_PAUSE': {
+            if (session?.isHost) {
+              autoPause.mutate({
+                id: sessionId,
+                distractionEventId: out.distractionEventId,
+                connectionId,
+              });
+            }
+            break;
+          }
+          case 'REQUEST_AUTO_RESUME': {
+            if (session?.isHost) {
+              autoResume.mutate({ id: sessionId, connectionId });
+            }
+            break;
+          }
+          case 'STATUS': {
+            setComponentStatuses((prev) => {
+              const idx = prev.findIndex((s) => s.component === out.component);
+              const entry: ComponentStatus = { component: out.component, status: out.status };
+              if (idx >= 0) {
+                const next = [...prev];
+                next[idx] = entry;
+                return next;
+              }
+              return [...prev, entry];
+            });
+            break;
+          }
+        }
+      }
+    },
+    [sessionId, connectionId, monitoringConfig, reporter, playChime, autoPause, autoResume, session?.isHost],
+  );
+
+  const monitoring = useSessionMonitoring({
+    monitoringConfig: monitoringConfig ?? {
+      components: [],
+      handSource: 'WEBCAM' as const,
+      violationGraceSeconds: 3,
+      autoPauseOnViolation: false,
+      handIdleThresholdSeconds: 15,
+      screenHeartbeatSeconds: 60,
+      alertTypes: [],
+    },
+    calibration: null,
+    onOutput: handleEngineOutput,
+  });
+
+  useEffect(() => {
+    if (!session?.isHost || !cameraEnabled) return;
+    if (session.status !== 'ACTIVE') return;
+    void monitoring.start();
+    return () => monitoring.stop();
+  }, [session?.isHost, cameraEnabled, session?.status]);
+
+  useEffect(() => {
+    if (!session) return;
+    const isFocusRunning = session.currentPhase === 'FOCUS' && session.runState === 'RUNNING';
+    monitoring.setFocusActive(isFocusRunning);
+  }, [session?.currentPhase, session?.runState]);
 
   // The offset is measured once per server snapshot; recomputing it against every
   // tick would cancel the tick itself.
@@ -167,6 +282,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     if (!socket) return;
     const onEnded = (payload: { sessionId: string }) => {
       if (payload.sessionId === sessionId) {
+        reporter.flush();
+        monitoring.stop();
         forgetHostSession(sessionId);
         router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
       }
@@ -175,7 +292,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     return () => {
       socket.off('session:ended', onEnded);
     };
-  }, [socket, sessionId, router]);
+  }, [socket, sessionId, router, reporter, monitoring]);
 
   useEffect(() => {
     if (session && session.status !== 'ACTIVE') {
@@ -219,6 +336,16 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     if (running) pause.mutate({ id: sessionId, connectionId });
     else if (canRestart()) resume.mutate({ id: sessionId, connectionId });
   };
+
+  const handleAcknowledge = () => {
+    setShowOverlay(false);
+  };
+
+  const timerDisplay = formatClock(readout.remainingSeconds);
+  const miniChips = componentStatuses.map((s) => ({
+    label: s.component,
+    ok: s.status === 'OK',
+  }));
 
   const statusLabel = (() => {
     if (session.runState === 'AUTO_PAUSED') return t('autoPaused');
@@ -274,6 +401,10 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             />
           </div>
         </div>
+
+        {cameraEnabled && componentStatuses.length > 0 && (
+          <MonitoringStatusChips statuses={componentStatuses} />
+        )}
 
         <p
           className={`rounded-tile px-3 py-2 text-sm ${session.isHost ? 'bg-black/5 dark:bg-white/10 text-ink/80 dark:text-white/80' : 'bg-amber-50 text-amber-900'}`}
@@ -358,6 +489,13 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             <Icon name="player-stop" className="size-4" />
             {t('stop')}
           </button>
+
+          {cameraEnabled && (
+            <MiniWindowButton
+              timerDisplay={timerDisplay}
+              statusChips={miniChips}
+            />
+          )}
         </div>
 
         {mutationError ? (
@@ -381,6 +519,14 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         connectionId={connectionId}
         currentTaskId={session.currentTaskId}
       />
+
+      {showOverlay && violationSources.length > 0 && violationStartedAt !== null && (
+        <ViolationOverlay
+          sources={violationSources}
+          startedAt={violationStartedAt}
+          onAcknowledge={handleAcknowledge}
+        />
+      )}
 
       {confirmingStop ? (
         <div
@@ -421,7 +567,9 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 data-testid="session-stop-confirm"
                 className="rounded-control bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                 disabled={end.isPending || !online}
-                onClick={() =>
+                onClick={() => {
+                  reporter.flush();
+                  monitoring.stop();
                   end.mutate(
                     {
                       id: sessionId,
@@ -434,8 +582,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                         router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
                       },
                     },
-                  )
-                }
+                  );
+                }}
               >
                 {t('stopConfirm')}
               </button>
