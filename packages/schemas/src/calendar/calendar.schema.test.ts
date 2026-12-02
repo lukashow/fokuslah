@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CalendarRangeQuerySchema,
+  CreateTaskBlockSchema,
   CalendarUpdatedEventSchema,
   CalendarViewSchema,
   CreateCalendarEventSchema,
@@ -124,6 +125,33 @@ describe('calendar contracts', () => {
     expect(() =>
       CreateCalendarEventSchema.parse({ ...event, endsAt: '2026-03-02T08:00:00.000Z' }),
     ).toThrow('endsAt must not be before startsAt');
+  });
+
+  it('keeps task blocks on the 15-minute grid within 15-240 minutes', () => {
+    const block = {
+      taskId: '11111111-1111-4111-8111-111111111111',
+      startsAt: '2026-01-05T09:00:00.000Z',
+      endsAt: '2026-01-05T10:00:00.000Z',
+    };
+    expect(CreateTaskBlockSchema.parse(block)).toMatchObject({ taskId: block.taskId });
+    expect(() =>
+      CreateTaskBlockSchema.parse({
+        ...block,
+        endsAt: '2026-01-05T09:10:00.000Z',
+      }),
+    ).toThrow();
+    expect(() =>
+      CreateTaskBlockSchema.parse({
+        ...block,
+        endsAt: '2026-01-05T14:00:00.000Z',
+      }),
+    ).toThrow();
+    expect(() =>
+      CreateTaskBlockSchema.parse({
+        ...block,
+        startsAt: '2026-01-05T09:00:30.000Z',
+      }),
+    ).toThrow();
   });
 
   it('parses the aggregated view and the realtime payload', () => {
