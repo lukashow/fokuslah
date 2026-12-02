@@ -164,7 +164,20 @@ export const FLEXIBLE_DEFAULT_WINDOW = {
 
 export const HABIT_ACTIVE_MAX = 30;
 export const HABIT_STREAK_WINDOW_DAYS = 35;
+export const HABIT_DAILY_TARGET_MIN = 1;
+export const HABIT_DAILY_TARGET_MAX = 30;
+export const HABIT_REMINDER_TIMES_MAX = 3;
+export const HABIT_INTERVAL_MINUTES_MIN = 15;
+export const HABIT_INTERVAL_MINUTES_MAX = 180;
+export const HABIT_INTERVAL_MINUTES_DEFAULT = 30;
+export const HABIT_ACTIVE_WINDOW_DEFAULT = { activeFrom: '09:00', activeTo: '22:00' } as const;
+export const HABIT_CHECKIN_BACKFILL_DAYS = 7;
+export const HABIT_HEATMAP_MONTHS = 12;
+export const HABIT_TIMES_PER_WEEK_MIN = 1;
+export const HABIT_TIMES_PER_WEEK_MAX = 7;
+export const HABIT_TIMES_PER_MONTH_MIN = 1;
 export const HABIT_TIMES_PER_MONTH_MAX = 31;
+export const HYDRATION_DEFAULT_AMOUNT_ML = 250;
 
 export const STREAK_MIN_PRODUCTIVE_MINUTES = 25;
 export const STREAK_FREEZE_EVERY_DAYS = 7;
