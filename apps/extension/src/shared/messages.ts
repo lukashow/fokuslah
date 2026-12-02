@@ -24,7 +24,9 @@ export interface Snapshot {
   targetMinutes: number | null;
   blockedDomain: string | null;
 }
-export type Reply = { ok: true; snapshot: Snapshot } | { ok: false; code: string };
+export type Reply =
+  | { ok: true; snapshot: Snapshot; privateSites?: { revision: string; domains: string[] } }
+  | { ok: false; code: string };
 export async function request(command: ExtensionCommand): Promise<Reply> {
   try {
     const reply: Reply | undefined = await browser.runtime.sendMessage(command);

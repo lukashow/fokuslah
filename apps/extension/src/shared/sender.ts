@@ -27,6 +27,8 @@ export function senderPage(sender: Sender, runtimeId: string, extensionRoot: str
 }
 export function permits(page: ReturnType<typeof senderPage>, command: ExtensionCommand) {
   if (!page) return false;
+  if (command.type === 'PRIVATE_SITES' || command.type === 'PRIVATE_SITES_READ')
+    return page === 'options';
   if (command.type === 'SESSION') return page === 'popup';
   if (page === 'blocked')
     return (
