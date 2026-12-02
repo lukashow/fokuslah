@@ -39,9 +39,16 @@ function fixture(on = true) {
     insert: vi.fn().mockResolvedValue(device),
     bind: vi.fn().mockResolvedValue(device),
   };
-  const svc = new DevicesService(repo as unknown as DevicesRepository, new FakeClock(now), {
-    FEATURE_BROWSER_ENFORCEMENT: on,
-  });
+  const realtime = {
+    disconnectSession: vi.fn(),
+    toUser: vi.fn(),
+  };
+  const svc = new DevicesService(
+    repo as unknown as DevicesRepository,
+    new FakeClock(now),
+    realtime as any,
+    { FEATURE_BROWSER_ENFORCEMENT: on },
+  );
   return { repo, svc, tx };
 }
 
