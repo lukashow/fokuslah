@@ -94,9 +94,7 @@ export class AuthService {
     } catch (error) {
       // Two concurrent registrations can both pass the pre-check (FR-AUTH-02);
       // the users_email_uq index is the real arbiter.
-      // createUser's only unique rule is the email; the constraint name is not
-      // always surfaced by the driver during a concurrent transaction.
-      if (isUniqueViolation(error)) throw new AppException('AUTH_EMAIL_TAKEN');
+      if (isUniqueViolation(error, 'users_email_uq')) throw new AppException('AUTH_EMAIL_TAKEN');
       throw error;
     }
     await this.repository.insertAudit({

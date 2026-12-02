@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
 import {
