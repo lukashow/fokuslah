@@ -22,7 +22,7 @@ import { EnforcementOverridesService } from './enforcement-overrides.service';
 import { EnforcementInterceptsService } from './enforcement-intercepts.service';
 import { EnforcementAckService } from './enforcement-ack.service';
 import { EnforcementStateService } from './enforcement-state.service';
-import { BrowserEnforcementGuard } from './browser-enforcement.guard';
+import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
 
 @ApiTags('Enforcement')
 @UseGuards(BrowserEnforcementGuard)

@@ -3,7 +3,7 @@ import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
 import { ENFORCEMENT_ACK_HANDLER } from '../../infrastructure/realtime/enforcement-ack.handler';
 import { RedisModule } from '../../infrastructure/redis/redis.module';
-import { BrowserEnforcementGuard } from './browser-enforcement.guard';
+import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
 import { EnforcementAckRepository } from './enforcement-ack.repository';
 import { EnforcementAckService } from './enforcement-ack.service';
 import { EnforcementInterceptsService } from './enforcement-intercepts.service';
