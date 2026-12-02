@@ -241,7 +241,8 @@
       "PRESET_NOT_FOUND": "Pratetap ini sudah tiada.",
       "PRESET_ACTIVE": "Nyahaktifkan pratetap sebelum membuangnya.",
       "VALIDATION_FAILED": "Semak masukan anda dan cuba lagi."
-    }
+    },
+    "ambience": "Suasana"
   },
   "presets": {
     "android-allowed-apps": "Cadangan aplikasi Android",
@@ -1397,6 +1398,55 @@
     },
     "notifications": {
       "enable": "Dayakan pemberitahuan pelayar"
+    }
+  },
+  "ambience": {
+    "eyebrow": "Suasana",
+    "title": "Suasana",
+    "body": "Pilih muzik fokus dan latar untuk sesi.",
+    "loading": "Memuatkan suasana…",
+    "error": "Tetapan suasana tidak dapat dimuatkan atau disimpan.",
+    "music": {
+      "title": "Muzik",
+      "body": "Satu pemain terus berbunyi apabila anda bertukar halaman.",
+      "none": "Tiada muzik",
+      "play": "Mainkan {title}",
+      "pause": "Jeda",
+      "volume": "Kelantangan"
+    },
+    "background": {
+      "title": "Latar",
+      "body": "Dipaparkan di belakang sesi aktif dan papan pemuka.",
+      "none": "Tiada",
+      "video": "Video",
+      "youtubeTitle": "Pautan YouTube",
+      "youtubeBody": "Tampal pautan YouTube; hanya id video disimpan.",
+      "youtubePlaceholder": "https://youtu.be/…",
+      "invalid": "Gunakan pautan YouTube yang disokong.",
+      "apply": "Guna",
+      "clear": "Kosongkan",
+      "youtubeSaved": "Video disimpan: {id}",
+      "selected": "Dipilih: {title}"
+    },
+    "attributions": {
+      "title": "Atribusi",
+      "body": "Media terbina dalam dan lesennya.",
+      "license": "— {license} ({attribution})",
+      "noAttribution": "tiada atribusi"
+    },
+    "player": {
+      "play": "Mainkan muzik",
+      "pause": "Jeda muzik",
+      "previous": "Lagu sebelumnya",
+      "next": "Lagu seterusnya",
+      "loop": "Tukar mod ulangan",
+      "shuffle": "Tukar rawak",
+      "volume": "Kelantangan muzik",
+      "loopOff": "Ulangan mati",
+      "loopAll": "Ulangan senarai",
+      "loopOne": "Ulangan satu lagu",
+      "loopOffShort": "Ulang",
+      "shuffleShort": "Rawak"
     }
   }
 }

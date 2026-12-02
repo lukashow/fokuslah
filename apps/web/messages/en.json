@@ -241,7 +241,8 @@
       "PRESET_NOT_FOUND": "This preset is no longer available.",
       "PRESET_ACTIVE": "Deactivate the preset before removing it.",
       "VALIDATION_FAILED": "Review your entries and try again."
-    }
+    },
+    "ambience": "Ambience"
   },
   "presets": {
     "android-allowed-apps": "Suggested Android apps",
@@ -1397,6 +1398,55 @@
     },
     "notifications": {
       "enable": "Enable browser notifications"
+    }
+  },
+  "ambience": {
+    "eyebrow": "Ambience",
+    "title": "Ambience",
+    "body": "Choose focus music and a background for sessions.",
+    "loading": "Loading ambience…",
+    "error": "Ambience settings could not be loaded or saved.",
+    "music": {
+      "title": "Music",
+      "body": "A single player keeps playing while you move between pages.",
+      "none": "No music",
+      "play": "Play {title}",
+      "pause": "Pause",
+      "volume": "Volume"
+    },
+    "background": {
+      "title": "Background",
+      "body": "Shown behind the active session and dashboard.",
+      "none": "None",
+      "video": "Video",
+      "youtubeTitle": "YouTube link",
+      "youtubeBody": "Paste a YouTube link; only the video id is saved.",
+      "youtubePlaceholder": "https://youtu.be/…",
+      "invalid": "Use a supported YouTube link.",
+      "apply": "Apply",
+      "clear": "Clear",
+      "youtubeSaved": "Saved video: {id}",
+      "selected": "Selected: {title}"
+    },
+    "attributions": {
+      "title": "Attributions",
+      "body": "Built-in media and their licenses.",
+      "license": "— {license} ({attribution})",
+      "noAttribution": "no attribution"
+    },
+    "player": {
+      "play": "Play music",
+      "pause": "Pause music",
+      "previous": "Previous track",
+      "next": "Next track",
+      "loop": "Change loop mode",
+      "shuffle": "Toggle shuffle",
+      "volume": "Music volume",
+      "loopOff": "Loop off",
+      "loopAll": "Loop playlist",
+      "loopOne": "Loop one track",
+      "loopOffShort": "Loop",
+      "shuffleShort": "Shuffle"
     }
   }
 }
