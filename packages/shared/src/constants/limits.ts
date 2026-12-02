@@ -108,6 +108,9 @@ export const CALIBRATION_STALE_DAYS = 14;
 export const CALIBRATION_PROFILE_MAX = 10;
 export const CALIBRATION_BENCHMARK_SECONDS = 15;
 export const CALIBRATION_BENCHMARK_MAX_CONDITION_SHARE = 0.2;
+export const CALIBRATION_HEAD_HOLD_MS = 2000;
+export const CALIBRATION_GAZE_HOLD_MS = 2000;
+export const CALIBRATION_MIN_SAMPLES = 10;
 export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
 /** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
