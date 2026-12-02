@@ -83,7 +83,7 @@ Cross-feature imports go through `features/<key>/index.ts` only. Features never 
 | `useScreenMonitorStore` | `features/screen-monitoring/stores`    | capture status, last result, degraded state                |
 | `useAmbienceStore`      | `features/ambience/stores`             | playlist, current track, volume, background                |
 
-Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`).
+Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`). Exception: `useAmbienceStore` mirrors the selected music/background/volume so the single player and backdrop survive route changes; `UserPreferences.ambience` stays authoritative and the provider re-syncs on every preference update.
 
 `HabitReminderProvider` runs the client-side habit reminder schedule (BR-TLS-09) and tab leader election (BR-TLS-12); it is not a Zustand store. The `habits` feature slice owns the tracker, heatmap, editor and reminder provider.
 
