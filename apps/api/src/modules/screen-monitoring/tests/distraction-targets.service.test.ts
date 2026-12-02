@@ -46,9 +46,14 @@ function setup(enforcement = false) {
   };
   return {
     repo,
-    service: new DistractionTargetsService(repo as unknown as DistractionTargetsRepository, clock, {
-      FEATURE_ENFORCEMENT: enforcement,
-    }),
+    service: new DistractionTargetsService(
+      repo as unknown as DistractionTargetsRepository,
+      clock,
+      {
+        FEATURE_ENFORCEMENT: enforcement,
+      },
+      { changed: vi.fn() },
+    ),
   };
 }
 describe('DistractionTargetsService', () => {

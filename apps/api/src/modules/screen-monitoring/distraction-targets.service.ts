@@ -11,6 +11,7 @@ import type {
   UpdateDistractionTargetDto,
 } from './dto/distraction-targets.dto';
 import { Clock } from '../../common/clock/clock';
+import { EnforcementStateService } from '../enforcement/enforcement-state.service';
 import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import {
@@ -56,13 +57,15 @@ export class DistractionTargetsService {
     @Inject(DistractionTargetsRepository) private readonly repo: DistractionTargetsRepository,
     @Inject(Clock) private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: Pick<ApiEnv, 'FEATURE_ENFORCEMENT'>,
+    @Inject(EnforcementStateService)
+    private readonly enforcement: Pick<EnforcementStateService, 'changed'>,
   ) {}
   async list(userId: string) {
     return (await this.repo.list(userId)).map(target);
   }
-  create(userId: string, input: CreateDistractionTargetDto) {
+  async create(userId: string, input: CreateDistractionTargetDto) {
     const value = normalized(input.type, input.value);
-    return this.repo.withOwnerLock(userId, async (tx) => {
+    const result = await this.repo.withOwnerLock(userId, async (tx) => {
       const rows = await this.repo.list(userId, tx);
       if (rows.some((row) => row.type === input.type && row.value === value))
         throw new AppException('DISTRACTION_TARGET_EXISTS');
@@ -86,9 +89,11 @@ export class DistractionTargetsService {
       if (!created) throw new AppException('INTERNAL_ERROR');
       return target(created);
     });
+    if (result.type === 'DOMAIN') await this.enforcement.changed(userId);
+    return result;
   }
-  fromPreset(userId: string, presetId: string) {
-    return this.repo.withOwnerLock(userId, async (tx) => {
+  async fromPreset(userId: string, presetId: string) {
+    const result = await this.repo.withOwnerLock(userId, async (tx) => {
       const p = await this.repo.activePreset(presetId, tx);
       if (!p || (p.kind !== 'DISTRACTION_SITES' && p.kind !== 'DISTRACTING_APPS'))
         throw new AppException('PRESET_NOT_FOUND');
@@ -117,6 +122,8 @@ export class DistractionTargetsService {
         )
       ).map(target);
     });
+    if (result.some((t) => t.type === 'DOMAIN')) await this.enforcement.changed(userId);
+    return result;
   }
   async update(userId: string, id: string, input: UpdateDistractionTargetDto) {
     const row = await this.repo.update(
@@ -130,11 +137,13 @@ export class DistractionTargetsService {
       this.clock.now(),
     );
     if (!row) throw new AppException('DISTRACTION_TARGET_NOT_FOUND');
+    if (row.type === 'DOMAIN') await this.enforcement.changed(userId);
     return target(row);
   }
   async remove(userId: string, id: string) {
     if (!(await this.repo.remove(userId, id)))
       throw new AppException('DISTRACTION_TARGET_NOT_FOUND');
+    await this.enforcement.changed(userId);
   }
   async listActivePresets(kind?: PresetRow['kind']) {
     if (!this.env.FEATURE_ENFORCEMENT && kind && isAndroidPresetKind(kind))
