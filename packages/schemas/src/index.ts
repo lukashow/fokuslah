@@ -1,3 +1,4 @@
+export * from './ai';
 export * from './auth';
 export * from './analytics';
 export * from './auth/audit-details.schema';
@@ -5,6 +6,12 @@ export * from './notifications/notification.schema';
 export * from './tasks';
 export * from './notifications/params.schema';
 export * from './focus-sessions';
+export * from './devices';
+export * from './attention-monitoring';
 export * from './common';
 export * from './health/health.schema';
 export * from './users';
+export * from './screen-monitoring/distraction-target.schema';
+export * from './screen-monitoring/screen-check.schema';
+export * from './presets/preset.schema';
+export * from './ambience/media-asset.schema';
