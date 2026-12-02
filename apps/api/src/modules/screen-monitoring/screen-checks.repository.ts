@@ -60,6 +60,9 @@ export class ScreenChecksRepository {
         startedAt: focusSessions.startedAt,
         consentAt: userPreferences.screenConsentAt,
         version: userPreferences.screenConsentVersion,
+        enrichmentAt: userPreferences.browserEnrichmentConsentAt,
+        enrichmentVersion: userPreferences.browserEnrichmentConsentVersion,
+        preferenceRevision: sql<string>`${userPreferences}.xmin::text`,
       })
       .from(focusSessions)
       .innerJoin(userPreferences, eq(userPreferences.userId, focusSessions.userId))
@@ -126,6 +129,8 @@ export class ScreenChecksRepository {
     ]);
     return {
       revision,
+      enrichmentGrant:
+        s.enrichmentAt && s.enrichmentVersion === CONSENT_VERSION ? s.preferenceRevision : null,
       since: Math.max(+s.phaseAt, +s.runningSince, +s.consentAt),
       startedAt: s.startedAt,
       latest: latest[0]?.at,
