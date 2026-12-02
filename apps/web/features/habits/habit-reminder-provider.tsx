@@ -120,7 +120,15 @@ export function HabitReminderProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!leader || !habits.data) return;
+    const channel =
+      typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('fokuslah-habits');
+    channel?.addEventListener('message', (event: MessageEvent<{ type?: string; key?: string }>) => {
+      if (event.data?.type === 'fired' && event.data.key) fired.current.add(event.data.key);
+    });
     const tick = () => {
+      // BR-TLS-09: never deliver over a confirmed-violation overlay. The
+      // attribute is provided by the monitoring overlay when it is present.
+      if (document.querySelector('[data-confirmed-violation="true"]')) return;
       const now = new Date();
       const minute = localMinute(timezone, now);
       const today = localDate(timezone, now);
@@ -134,6 +142,7 @@ export function HabitReminderProvider({ children }: { children: ReactNode }) {
         const key = `${habit.id}:${today}:${minute}`;
         if (fired.current.has(key)) continue;
         fired.current.add(key);
+        channel?.postMessage({ type: 'fired', key });
         setReminder({ habitId: habit.id, name: habit.name });
         playHabitChime();
         if (
@@ -148,7 +157,10 @@ export function HabitReminderProvider({ children }: { children: ReactNode }) {
     };
     tick();
     const timer = window.setInterval(tick, 30_000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      channel?.close();
+    };
   }, [leader, habits.data, timezone, t]);
 
   return (
