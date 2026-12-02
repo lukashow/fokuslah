@@ -401,7 +401,7 @@ export class CalendarService {
       endsAt,
       outsideAvailability,
     });
-    await this.changed(userId, 'INPUT_CHANGED');
+    await this.changedForBlock(userId, startsAt, endsAt, 'INPUT_CHANGED');
     return toTaskBlock(row) as TaskBlockBody;
   }
 
@@ -814,6 +814,21 @@ export class CalendarService {
     this.realtime.toUser(userId, 'calendar:updated', {
       from: currentWeek,
       to: addLocalDays(nextWeek, 6),
+      reason,
+    });
+    await this.schedule.schedule(userId);
+  }
+
+  private async changedForBlock(
+    userId: string,
+    startsAt: Date,
+    endsAt: Date,
+    reason: CalendarUpdateReason,
+  ): Promise<void> {
+    const preferences = await this.preferences(userId);
+    this.realtime.toUser(userId, 'calendar:updated', {
+      from: localDateOf(startsAt, preferences.timezone),
+      to: localDateOf(endsAt, preferences.timezone),
       reason,
     });
     await this.schedule.schedule(userId);

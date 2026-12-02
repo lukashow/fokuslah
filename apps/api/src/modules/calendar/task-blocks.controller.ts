@@ -1,8 +1,6 @@
 import { Body, Controller, Delete, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
-import type { z } from 'zod';
-import type { TaskBlockSchema } from '@fokuslah/schemas';
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { CalendarService } from './calendar.service';
@@ -12,8 +10,6 @@ import {
   TaskBlockDto,
   UpdateTaskBlockDto,
 } from './dto/calendar.dto';
-
-type TaskBlockBody = z.input<typeof TaskBlockSchema>;
 
 /** Task blocks: planned focus time for one task (FR-CAL-06). */
 @ApiTags('Calendar')
@@ -26,7 +22,7 @@ export class TaskBlocksController {
   @ZodResponse({ status: 201, type: TaskBlockDto })
   @ApiErrors('TASK_NOT_FOUND', 'TASK_BLOCK_OVERLAP', 'VALIDATION_FAILED')
   async create(@CurrentUser() user: User, @Body() body: CreateTaskBlockDto) {
-    return (await this.calendar.createTaskBlock(user.id, body)) as unknown as TaskBlockBody;
+    return this.calendar.createTaskBlock(user.id, body);
   }
 
   @Patch(':id')
@@ -43,11 +39,7 @@ export class TaskBlocksController {
     @Param() params: CalendarIdParamDto,
     @Body() body: UpdateTaskBlockDto,
   ) {
-    return (await this.calendar.updateTaskBlock(
-      user.id,
-      params.id,
-      body,
-    )) as unknown as TaskBlockBody;
+    return this.calendar.updateTaskBlock(user.id, params.id, body);
   }
 
   @Delete(':id')

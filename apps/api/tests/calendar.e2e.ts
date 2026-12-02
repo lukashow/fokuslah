@@ -8,7 +8,6 @@ import { TaskBlockJobsService } from '../src/modules/calendar/task-block-jobs.se
 import { RealtimeEmitter } from '../src/infrastructure/realtime/realtime-emitter';
 import { PUSH_SENDER, type PushSender } from '../src/modules/notifications/push-sender';
 import { CalendarRepository } from '../src/modules/calendar/calendar.repository';
-import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { useApiFixture } from './fixtures/app';
 
 describe('M5-02 calendar API', () => {
