@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { createDb, mediaAssets } from '@fokuslah/db';
+import { inArray } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
@@ -103,6 +104,13 @@ describe('M6-03 ambience', () => {
 
   afterAll(async () => {
     await app?.close();
+    if (!process.env.DATABASE_URL) return;
+    const connection = createDb(process.env.DATABASE_URL);
+    try {
+      await connection.db.delete(mediaAssets).where(inArray(mediaAssets.id, [musicId, inactiveId]));
+    } finally {
+      await connection.close();
+    }
   });
 
   it('the catalog requires auth and returns active assets by kind', async () => {
