@@ -151,6 +151,28 @@ const schema = z
         path: ['VAPID_SUBJECT'],
         message: 'required in production',
       });
+    if (!env.FILE_ENCRYPTION_KEYS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FILE_ENCRYPTION_KEYS'],
+        message: 'required in production',
+      });
+    } else {
+      const keys = new Map<number, Buffer>();
+      for (const entry of env.FILE_ENCRYPTION_KEYS.split(',')) {
+        const [version, encoded] = entry.includes(':')
+          ? entry.split(':')
+          : [String(env.FILE_ENCRYPTION_ACTIVE_KEY_VERSION), entry];
+        if (version && encoded) keys.set(Number(version), Buffer.from(encoded, 'base64'));
+      }
+      const active = keys.get(env.FILE_ENCRYPTION_ACTIVE_KEY_VERSION);
+      if (!active || active.length !== 32)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FILE_ENCRYPTION_KEYS'],
+          message: 'active 32-byte key required',
+        });
+    }
     if (env.E2E_SHORT_TIMERS)
       ctx.addIssue({
         code: 'custom',
