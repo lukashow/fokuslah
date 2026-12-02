@@ -110,6 +110,13 @@ export const CreateHabitSchema = z
           message: 'MONTHLY has no timesPerWeek',
         });
     }
+    if (habit.hydrationAmountMl != null && habit.frequency !== 'DAILY') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['hydrationAmountMl'],
+        message: 'Only DAILY habits can write hydration logs',
+      });
+    }
     if (habit.frequency !== 'DAILY') {
       if (habit.remindersEnabled)
         ctx.addIssue({
