@@ -2281,6 +2281,14 @@ export interface components {
             requestId: string;
             /** Format: uuid */
             sessionId: string;
+            /** Format: date-time */
+            tabAt?: string;
+        };
+        RealtimeScreenReadyRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            requestId: string;
         };
         RealtimeScreenRefresh: {
             /** Format: uuid */
@@ -2296,11 +2304,14 @@ export interface components {
             generation: number;
             /** Format: uuid */
             sessionId: string;
+            /** Format: date-time */
+            tabAt?: string;
         };
         RealtimeScreenShare: {
             /** Format: uuid */
             bindingId: string;
             live: boolean;
+            sequence?: number;
         };
         RealtimeScreenStatus: {
             /** Format: uuid */
@@ -2321,6 +2332,12 @@ export interface components {
             requestId: string;
             /** Format: uuid */
             sessionId: string;
+        };
+        RealtimeScreenTrackRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            requestId: string;
         };
         RealtimeSessionEnded: {
             metrics: {
