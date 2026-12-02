@@ -63,6 +63,39 @@
     <string name="companion_camera_permission_grant">Benarkan kamera</string>
     <string name="companion_stop">Henti</string>
 
+    <!-- Native Hand Detection & Camera Companion Service (M8-06) -->
+    <string name="companion_service_channel_name">Pengesanan tangan</string>
+    <string name="companion_service_channel_desc">Pemberitahuan berterusan semasa telefon ini bertindak sebagai kamera pengesanan tangan</string>
+    <string name="companion_service_title">Pengesanan tangan aktif</string>
+    <string name="companion_service_body">Pemantauan kekal pada telefon ini. Tiada imej atau mercu tanda dihantar.</string>
+    <string name="companion_preview_toggle">Papar pratonton kamera</string>
+    <string name="companion_fps_format">%.1f fps</string>
+    <string name="companion_hand_state_working">Sedang bekerja</string>
+    <string name="companion_hand_state_idle">Tangan diam</string>
+    <string name="companion_hand_state_no_hands">Tiada tangan kelihatan</string>
+    <string name="companion_hand_state_phone">Telefon di tangan</string>
+    <string name="companion_hand_state_uncalibrated">Belum ditentukur</string>
+    <string name="companion_check_pending">Semakan sesi sedang berjalan</string>
+    <string name="companion_check_pass">Semakan kamera lulus</string>
+    <string name="companion_check_no_hands">Kamera tidak nampak tangan anda — laraskan sudut</string>
+    <string name="companion_check_noisy">Pengesanan tangan kurang tepat — tentukur semula</string>
+    <string name="companion_error_camera_unavailable">Kamera tidak tersedia atau sedang digunakan oleh aplikasi lain.</string>
+    <string name="companion_error_detector_init">Tidak dapat memulakan model pengesanan tangan pada peranti.</string>
+    <string name="companion_calibration_title">Penentukuran tangan</string>
+    <string name="companion_calibration_start">Tentukur pengesanan tangan</string>
+    <string name="companion_calibration_recalibrate">Tentukur semula</string>
+    <string name="companion_calibration_status_good">Ditentukur (Baik)</string>
+    <string name="companion_calibration_status_weak">Ditentukur (Lemah — boleh digunakan)</string>
+    <string name="companion_calibration_status_none">Belum ditentukur</string>
+    <string name="companion_calibration_step_still">Langkah 1 daripada 2: Kekalkan tangan diam (%1$ds)</string>
+    <string name="companion_calibration_step_working">Langkah 2 daripada 2: Taip atau tulis seperti biasa (%1$ds)</string>
+    <string name="companion_calibration_show_hands">Letakkan tangan anda dalam pandangan kamera untuk meneruskan</string>
+    <string name="companion_calibration_low_fps">Kadar bingkai rendah — biarkan skrin menyala dan tutup aplikasi lain.</string>
+    <string name="companion_calibration_fail_samples">Sampel tidak mencukupi. Kekalkan tangan dalam pandangan kamera dan cuba lagi.</string>
+    <string name="companion_calibration_fail_moved">Tangan bergerak semasa fasa diam. Kekalkan tenang dan cuba lagi.</string>
+    <string name="companion_calibration_fail_separation">Pergerakan bekerja terlalu hampir dengan hingar diam. Cuba menaip atau menulis lebih laju.</string>
+    <string name="companion_calibration_fail_gap">Perbezaan pergerakan terlalu kecil untuk membezakan diam dan bekerja.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>

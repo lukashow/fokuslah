@@ -63,6 +63,39 @@
     <string name="companion_camera_permission_grant">允许摄像头</string>
     <string name="companion_stop">停止</string>
 
+    <!-- Native Hand Detection & Camera Companion Service (M8-06) -->
+    <string name="companion_service_channel_name">手部检测</string>
+    <string name="companion_service_channel_desc">当此手机作为手部检测摄像头时的常驻通知</string>
+    <string name="companion_service_title">手部检测运行中</string>
+    <string name="companion_service_body">监测仅在本机运行，不会发送任何图像或关键点数据。</string>
+    <string name="companion_preview_toggle">显示摄像头预览</string>
+    <string name="companion_fps_format">%.1f fps</string>
+    <string name="companion_hand_state_working">工作中</string>
+    <string name="companion_hand_state_idle">手部静止</string>
+    <string name="companion_hand_state_no_hands">未检测到手部</string>
+    <string name="companion_hand_state_phone">手持手机</string>
+    <string name="companion_hand_state_uncalibrated">未校准</string>
+    <string name="companion_check_pending">正在进行场景检查</string>
+    <string name="companion_check_pass">场景检查已通过</string>
+    <string name="companion_check_no_hands">摄像头看不到您的手部 — 请调整角度</string>
+    <string name="companion_check_noisy">手部检测存在偏差 — 请重新校准</string>
+    <string name="companion_error_camera_unavailable">摄像头不可用或正被其他应用占用。</string>
+    <string name="companion_error_detector_init">无法启动端侧手部检测模型。</string>
+    <string name="companion_calibration_title">手部校准</string>
+    <string name="companion_calibration_start">校准手部检测</string>
+    <string name="companion_calibration_recalibrate">重新校准</string>
+    <string name="companion_calibration_status_good">已校准（良好）</string>
+    <string name="companion_calibration_status_weak">已校准（较弱 — 可用）</string>
+    <string name="companion_calibration_status_none">尚未校准</string>
+    <string name="companion_calibration_step_still">第 1 步（共 2 步）：保持双手静止（%1$ds）</string>
+    <string name="companion_calibration_step_working">第 2 步（共 2 步）：正常打字或书写（%1$ds）</string>
+    <string name="companion_calibration_show_hands">请将双手置于摄像头画面内以继续</string>
+    <string name="companion_calibration_low_fps">帧率偏低 — 请保持屏幕常亮并关闭其他应用。</string>
+    <string name="companion_calibration_fail_samples">采集样本不足。请将双手保持在画面内并重试。</string>
+    <string name="companion_calibration_fail_moved">静止阶段检测到手部移动。请保持稳定后重试。</string>
+    <string name="companion_calibration_fail_separation">工作动作与静止噪声过于接近，请尝试加快打字或书写速度。</string>
+    <string name="companion_calibration_fail_gap">静止与工作的动作差异过小，无法区分。</string>
+
     <!-- General -->
     <string name="ok">确定</string>
     <string name="cancel">取消</string>

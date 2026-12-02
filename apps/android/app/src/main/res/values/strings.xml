@@ -63,6 +63,39 @@
     <string name="companion_camera_permission_grant">Allow camera</string>
     <string name="companion_stop">Stop</string>
 
+    <!-- Native Hand Detection & Camera Companion Service (M8-06) -->
+    <string name="companion_service_channel_name">Hand detection</string>
+    <string name="companion_service_channel_desc">Ongoing notification while this phone acts as the hand-detection camera</string>
+    <string name="companion_service_title">Hand detection active</string>
+    <string name="companion_service_body">Monitoring stays on this phone. No images or landmarks are sent.</string>
+    <string name="companion_preview_toggle">Show camera preview</string>
+    <string name="companion_fps_format">%.1f fps</string>
+    <string name="companion_hand_state_working">Working</string>
+    <string name="companion_hand_state_idle">Hands still</string>
+    <string name="companion_hand_state_no_hands">No hands visible</string>
+    <string name="companion_hand_state_phone">Phone in hand</string>
+    <string name="companion_hand_state_uncalibrated">Uncalibrated</string>
+    <string name="companion_check_pending">Session check running</string>
+    <string name="companion_check_pass">Scene check passed</string>
+    <string name="companion_check_no_hands">Camera can\'t see your hands — adjust angle</string>
+    <string name="companion_check_noisy">Hand detection looks off — recalibrate</string>
+    <string name="companion_error_camera_unavailable">Camera is unavailable or in use by another app.</string>
+    <string name="companion_error_detector_init">Could not start on-device hand detection models.</string>
+    <string name="companion_calibration_title">Hand calibration</string>
+    <string name="companion_calibration_start">Calibrate hand detection</string>
+    <string name="companion_calibration_recalibrate">Recalibrate</string>
+    <string name="companion_calibration_status_good">Calibrated (Good)</string>
+    <string name="companion_calibration_status_weak">Calibrated (Weak — usable)</string>
+    <string name="companion_calibration_status_none">Not calibrated yet</string>
+    <string name="companion_calibration_step_still">Step 1 of 2: Hold your hands still (%1$ds)</string>
+    <string name="companion_calibration_step_working">Step 2 of 2: Type or write normally (%1$ds)</string>
+    <string name="companion_calibration_show_hands">Place your hands in camera view to continue</string>
+    <string name="companion_calibration_low_fps">Low frame rate — keep the screen on and close other apps.</string>
+    <string name="companion_calibration_fail_samples">Not enough samples collected. Keep your hands in view and try again.</string>
+    <string name="companion_calibration_fail_moved">Hands moved during the still phase. Hold steady and try again.</string>
+    <string name="companion_calibration_fail_separation">Working motion was too close to still noise. Try typing or writing faster.</string>
+    <string name="companion_calibration_fail_gap">Motion difference was too small to separate still from working.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
