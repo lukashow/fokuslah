@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expandAvailabilityWindows, expandFixedBlocks } from './expand';
-import { localTimeOf } from './time';
+import { localDateOf, localTimeOf } from './time';
 import type { AvailabilityRule, FixedBlockRule } from './types';
 
 const BERLIN = 'Europe/Berlin';
@@ -71,6 +71,16 @@ describe('availability expansion', () => {
     expect(occurrences[0].isDefault).toBe(false);
   });
 
+  it('keeps a cross-midnight availability spill into the first day of the range', () => {
+    const occurrences = expandAvailabilityWindows(
+      [availability({ startTime: '22:00', endTime: '02:00' })],
+      { from: '2026-03-03', to: '2026-03-03', timeZone: BERLIN },
+    );
+    expect(occurrences).toHaveLength(1);
+    expect(localDateOf(occurrences[0].startsAt, BERLIN)).toBe('2026-03-02');
+    expect(localTimeOf(occurrences[0].endsAt, BERLIN)).toBe('02:00');
+  });
+
   it('wraps a cross-midnight window to the next local day', () => {
     const [occurrence] = expandAvailabilityWindows(
       [availability({ startTime: '22:00', endTime: '02:00' })],
@@ -113,12 +123,25 @@ describe('fixed block expansion', () => {
       to: '2026-03-03',
       timeZone: BERLIN,
     });
-    expect(occurrences).toHaveLength(2);
-    const monday = occurrences[0];
-    expect(localTimeOf(monday.startsAt, BERLIN)).toBe('23:30');
-    expect(localTimeOf(monday.endsAt, BERLIN)).toBe('07:00');
-    expect(monday.startsAt.toISOString()).toBe('2026-03-02T22:30:00.000Z');
-    expect(monday.endsAt.toISOString()).toBe('2026-03-03T06:00:00.000Z');
+    const monday = occurrences.find((item) => localDateOf(item.startsAt, BERLIN) === '2026-03-02');
+    expect(monday).toBeDefined();
+    expect(localTimeOf(monday?.startsAt ?? new Date(0), BERLIN)).toBe('23:30');
+    expect(localTimeOf(monday?.endsAt ?? new Date(0), BERLIN)).toBe('07:00');
+    expect(monday?.startsAt.toISOString()).toBe('2026-03-02T22:30:00.000Z');
+    expect(monday?.endsAt.toISOString()).toBe('2026-03-03T06:00:00.000Z');
+  });
+
+  it('keeps the cross-midnight spill into the first day of the range', () => {
+    const occurrences = expandFixedBlocks([sleep], {
+      from: '2026-03-03',
+      to: '2026-03-03',
+      timeZone: BERLIN,
+    });
+    expect(occurrences.map((item) => localDateOf(item.startsAt, BERLIN))).toEqual([
+      '2026-03-02',
+      '2026-03-03',
+    ]);
+    expect(localTimeOf(occurrences[0].endsAt, BERLIN)).toBe('07:00');
   });
 
   it('expands only listed weekdays inside the effective range', () => {

@@ -4,6 +4,7 @@ import {
   eachLocalDate,
   localTimeToMinutes,
   resolveLocalInstant,
+  resolveLocalMinutes,
   weekdayOfLocalDate,
   type LocalDate,
 } from './time';
@@ -75,12 +76,17 @@ export function expandAvailabilityWindows(
     }));
   }
 
+  const rangeStart = resolveLocalMinutes(from, 0, timeZone);
+  const rangeEnd = resolveLocalMinutes(addLocalDays(to, 1), 0, timeZone);
   const occurrences: AvailabilityOccurrence[] = [];
-  for (const localDate of dates) {
+  // A cross-midnight window belongs to the weekday it starts on, so look one
+  // day before the range to keep the spill into `from` (BR-CAL-01).
+  for (const localDate of eachLocalDate(addLocalDays(from, -1), to)) {
     const weekday = weekdayOfLocalDate(localDate);
     for (const window of windows) {
       if (window.weekday !== weekday || !appliesOn(window, localDate)) continue;
       const occurrence = occurrenceOf(localDate, window.startTime, window.endTime, timeZone);
+      if (occurrence.startsAt >= rangeEnd || occurrence.endsAt <= rangeStart) continue;
       occurrences.push({
         ...occurrence,
         isPreferred: window.isPreferred,
@@ -98,14 +104,17 @@ export function expandFixedBlocks(
   range: ExpansionRange,
 ): Occurrence[] {
   const { from, to, timeZone } = range;
-  const dates = eachLocalDate(from, to);
+  const rangeStart = resolveLocalMinutes(from, 0, timeZone);
+  const rangeEnd = resolveLocalMinutes(addLocalDays(to, 1), 0, timeZone);
   const occurrences: Occurrence[] = [];
-  for (const localDate of dates) {
+  for (const localDate of eachLocalDate(addLocalDays(from, -1), to)) {
     const weekday = weekdayOfLocalDate(localDate);
     for (const block of blocks) {
       if (!block.weekdays.includes(weekday) || !appliesOn(block, localDate)) continue;
+      const occurrence = occurrenceOf(localDate, block.startTime, block.endTime, timeZone);
+      if (occurrence.startsAt >= rangeEnd || occurrence.endsAt <= rangeStart) continue;
       occurrences.push({
-        ...occurrenceOf(localDate, block.startTime, block.endTime, timeZone),
+        ...occurrence,
         ...(block.id ? { sourceId: block.id } : {}),
       });
     }
