@@ -86,6 +86,10 @@ export const ERROR_CODES = {
     status: 409,
     defaultMessage: 'A calibration profile with this name already exists.',
   },
+  CALIBRATION_PROFILE_SOURCE_MISMATCH: {
+    status: 422,
+    defaultMessage: 'The calibration profile camera source does not match.',
+  },
   SCREEN_IMAGE_INVALID: { status: 400, defaultMessage: 'The screen image is invalid.' },
   DISTRACTION_TARGET_NOT_FOUND: {
     status: 404,
