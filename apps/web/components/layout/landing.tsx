@@ -23,8 +23,9 @@ export function Landing() {
 
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
-      <div className="relative mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
-        <LandingAtmosphere />
+      <LandingAtmosphere />
+	  <div className="relative mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
+        
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <section aria-labelledby="landing-title">
             <motion.p

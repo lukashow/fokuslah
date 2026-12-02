@@ -232,7 +232,7 @@ export function CalendarSetup() {
               maxLength={60}
               value={fixed.title}
               onChange={(event) => setFixed({ ...fixed, title: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -242,7 +242,7 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFixed({ ...fixed, category: event.target.value as FixedBlockCategory })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
               {FIXED_BLOCK_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
@@ -275,7 +275,7 @@ export function CalendarSetup() {
               <select
                 value={fixed[field]}
                 onChange={(event) => setFixed({ ...fixed, [field]: event.target.value })}
-                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
               >
                 {TIMES.map((time) => (
                   <option key={time} value={time}>
@@ -290,7 +290,7 @@ export function CalendarSetup() {
             <select
               value={fixed.color}
               onChange={(event) => setFixed({ ...fixed, color: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
               {COLORS.map((color) => (
                 <option key={color} value={color}>
@@ -339,7 +339,7 @@ export function CalendarSetup() {
               maxLength={60}
               value={flexible.title}
               onChange={(event) => setFlexible({ ...flexible, title: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -349,7 +349,7 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFlexible({ ...flexible, category: event.target.value as FlexibleBlockCategory })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
               {FLEXIBLE_BLOCK_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
@@ -369,7 +369,7 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFlexible({ ...flexible, durationMinutes: Number(event.target.value) || 15 })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -382,7 +382,7 @@ export function CalendarSetup() {
               onChange={(event) =>
                 setFlexible({ ...flexible, timesPerWeek: Number(event.target.value) || 1 })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             />
           </label>
           {(['windowStart', 'windowEnd'] as const).map((field) => (
@@ -394,7 +394,7 @@ export function CalendarSetup() {
               <select
                 value={flexible[field]}
                 onChange={(event) => setFlexible({ ...flexible, [field]: event.target.value })}
-                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+                className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
               >
                 {TIMES.map((time) => (
                   <option key={time} value={time}>
@@ -409,7 +409,7 @@ export function CalendarSetup() {
             <select
               value={flexible.color}
               onChange={(event) => setFlexible({ ...flexible, color: event.target.value })}
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
               {COLORS.map((color) => (
                 <option key={color} value={color}>

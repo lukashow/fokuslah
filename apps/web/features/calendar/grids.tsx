@@ -71,13 +71,13 @@ function SegmentButton({
       onClick={() => onSelect(segment)}
       style={position(segment)}
       className={cn(
-        'absolute inset-x-1 z-10 overflow-hidden rounded-control px-1.5 py-1 text-left text-[11px] leading-tight',
+        'absolute inset-x-1 z-10 overflow-hidden rounded-md px-1.5 py-1 text-left text-[11px] leading-tight',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-white',
         KIND_STYLES[segment.kind],
         selected && 'ring-2 ring-ink dark:ring-white',
       )}
     >
-      <span className="block truncate font-semibold">{segment.title}</span>
+      <span className="block font-semibold">{segment.title}</span>
       <span className="mt-0.5 flex flex-wrap items-center gap-1">
         {segment.placedBy === 'AUTO' ? <Badge variant="lavender">{labels.auto}</Badge> : null}
         {segment.hasConflict ? <Badge variant="peach">{labels.conflict}</Badge> : null}
@@ -120,7 +120,7 @@ function DayColumn({
             aria-hidden="true"
             style={position(segment)}
             className={cn(
-              'pointer-events-none absolute inset-x-0',
+              'pointer-events-none absolute inset-x-0 rounded-md',
               segment.isPreferred ? 'bg-sage/70' : KIND_STYLES.availability,
             )}
           />

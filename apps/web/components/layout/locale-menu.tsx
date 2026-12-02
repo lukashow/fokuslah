@@ -67,7 +67,7 @@ export function LocaleMenu() {
         <div
           role="menu"
           aria-label={t('languages')}
-          className="absolute right-0 z-50 mt-2 min-w-44 overflow-hidden rounded-tile border border-black/10 bg-white p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.18)] dark:border-white/10 dark:bg-[#1d1e24]"
+          className="absolute right-0 z-100 mt-2 min-w-44 overflow-hidden rounded-tile border border-black/10 bg-white p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.18)] dark:border-white/10 dark:bg-[#1d1e24]"
         >
           {LOCALES.map((language) => {
             const active = language === current;
