@@ -31,6 +31,7 @@ function build() {
     repository as unknown as NotificationsRepository,
     new FakeClock(NOW),
     {
+      NODE_ENV: 'test',
       VAPID_PUBLIC_KEY: 'public-key',
       VAPID_PRIVATE_KEY: 'private-key',
       VAPID_SUBJECT: 'mailto:test@example.test',

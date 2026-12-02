@@ -21,12 +21,17 @@ export class WebPushSender implements PushSender {
     private readonly repository: NotificationsRepository,
     private readonly clock: Clock,
     @Inject(API_ENV)
-    private readonly env: Pick<ApiEnv, 'VAPID_PUBLIC_KEY' | 'VAPID_PRIVATE_KEY' | 'VAPID_SUBJECT'>,
+    private readonly env: Pick<
+      ApiEnv,
+      'NODE_ENV' | 'VAPID_PUBLIC_KEY' | 'VAPID_PRIVATE_KEY' | 'VAPID_SUBJECT'
+    >,
   ) {
-    this.configured = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+    const subject =
+      env.VAPID_SUBJECT ?? (env.NODE_ENV === 'production' ? '' : 'mailto:admin@example.test');
+    this.configured = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && subject);
     if (this.configured) {
       webpush.setVapidDetails(
-        env.VAPID_SUBJECT ?? 'mailto:admin@example.test',
+        subject,
         env.VAPID_PUBLIC_KEY as string,
         env.VAPID_PRIVATE_KEY as string,
       );
