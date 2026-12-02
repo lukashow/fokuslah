@@ -16,7 +16,7 @@ apps/extension/
 │   │   ├── nudge.content.ts      # opt-in top-frame presentation only; no scraping or tokens
 │   │   ├── background.ts         # service worker (Chrome) / event page (Firefox)
 │   │   ├── popup/                # index.html + main.tsx + App.tsx
-│   │   ├── options/              # index.html + main.tsx (login state, permissions status, link to web settings)
+│   │   ├── options/              # permission grants/repair and installation-local private sites
 │   │   └── blocked/              # unlisted page: index.html + main.tsx (blocked screen)
 │   ├── shared/
 │   │   ├── api.ts                # SDK client with token storage + refresh
@@ -47,14 +47,14 @@ Only the restricted WXT entrypoint for FR-ENF-13 is permitted. Gate eligibility 
 
 Before M7-03 choose and test an opt-in injection mechanism on both browsers that checks eligibility **before code enters the page**. A static all-pages script that merely hides a banner does not qualify. The permission table does not grant new permissions: if dynamic injection needs an additional permission, seek approval and document the exact optional grant, disclosure and denial behavior before implementation.
 
-**M7-03 approved optional grants:** Only an explicit nudge opt-in in Options requests `scripting` and `webNavigation` together, separately from baseline host access. Disclose that the extension verifies the current top-level document and shows a fixed, dismissible message; it does not read page contents. A denied or revoked grant leaves normal blocking and settings usable. Target only the verified document ID, never a tab/frame fallback. Missing browser support, missing host binding, unknown eligibility or stale evidence means no injection. M7-04 supplies confirmed episode and binding evidence; M7-03 does not infer it from a blocked navigation.
+**M7-03 approved optional grants:** Account nudge consent belongs to web Blocking Settings. Only a separate, disclosed user gesture in Options requests the optional `scripting` and `webNavigation` grants together. Never request these with baseline host access or automatically on install, login or account opt-in. Keep local withdrawal available even after account authority is lost. Disclose that the extension verifies the current top-level document and shows a fixed, dismissible message; it does not read page contents. A denied or revoked grant leaves normal blocking and settings usable. Target only the verified document ID, never a tab/frame fallback. Missing browser support, missing host binding, unknown eligibility or stale evidence means no injection. M7-04 supplies confirmed episode and binding evidence; M7-03 does not infer it from a blocked navigation.
 
 No `notifications`, `cookies`, `history`, `webRequest` permissions.
 
 ## 4. Background Lifecycle
 
 1. On install/startup: load tokens → if logged in: refresh access token, `POST /devices` (idempotent), `GET /enforcement/state` → apply → connect socket.
-2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → cache for popup; `notification:created` → badge count.
+2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → maintain session state required by background enforcement, SCREEN and verified blocked-page handling (not a popup timer); `notification:created` → badge count.
 3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a SCREEN session is bound or a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect, revalidate readiness for any bound SCREEN session without resuming its timer, and fetch blocking state via `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
 4. DNR rules persist across worker restarts (dynamic rules); state copy stored in `storage.local` to recompute after restarts.
 5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Filter sensitive/private or unknown eligibility before extracting or emitting a domain. Never send tab evidence solely because local blocking is enabled.
@@ -63,11 +63,24 @@ The authenticated installation advertises permission, ownership and rule readine
 
 ## 5. Popup (React)
 
-Logged out: login form + link to register on web. Logged in: session status (phase, remaining from `session:updated` and server clock offset), pause/resume/stop buttons, enforcement status (focus lock, daily lock, unlock countdown), today's productive time vs daily goal, open web app button, logout.
+Logged out: accessible login form, web registration link and a way to repair Firefox site access before the first API call. Authentication, local token storage, idempotent `POST /devices`, same-browser binding and logout cleanup do not change.
+
+Logged in: sign-out, one textual status, **Open Focus**, and **Blocking Settings** only when the owner/browser feature gate permits it. Open only the configured first-party web origin and supported locale: the popup targets `/focus` even during an active session, or `/settings/blocking`. Let the web route handle subsequent navigation. Do not change the blocked page’s existing focus destination. Accept no caller-supplied URLs or tokens in links.
+
+| Popup status (first match) | Evidence                                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Permission needed          | Required host access is known missing or revoked. Link to Options for repair.                       |
+| Connected                  | Required access is confirmed, this installation is registered and its authenticated socket is live. |
+| Disconnected               | Otherwise; never label missing or stale evidence healthy.                                           |
+
+Status is not proof of SCREEN binding/readiness, a DNR acknowledgment or an active lock. Missing optional nudge permission is disclosed in Options, not as a baseline failure. The toolbar notification badge remains independent.
+
+Options is reachable from the popup for required/optional grant status, explicit grant/revoke actions and installation-local private-site exclusions. The private-site editor remains Options-only; do not sync its domains to web, API or logs. Neither surface displays timers, session details/controls, lock cards/countdowns or daily metrics, or duplicates web account settings.
 
 ## 6. Security
 
 - Tokens never leave background/popup/options; the blocked page receives only the domain via query string and reads display data via runtime messages.
+- Allowlist commands by verified extension page and sender. Remove the popup-only `SESSION` mutation path and reject stale session commands; a hidden button is not a privilege boundary. Give the launcher only the status/capabilities it needs. Preserve the blocked page’s restricted view, unlock and navigation, and the existing verified-document nudge presenter; do not introduce a persistent content script.
 - All runtime messages validated with Zod (`shared/messages.ts`); messages from other extensions/pages are ignored (`sender.id === browser.runtime.id`).
 - The normal tab event is domain-only. Report excluded/unknown eligibility transiently to the bound host without page identity, even with enrichment off. Never infer safe from missing private-window access. Build any enriched reply on demand in the privileged background using BR-SCR-13; no title/body/URL scraping in nudge scripts. Match tab generation and captured surface or omit context, including stale SPA navigation. Use audited title templates and finite length bounds (80 characters after redaction is an evaluation candidate, not a substitute for redaction). No collection on cache hits; no extension storage for context.
 
@@ -79,4 +92,5 @@ Build-time env via WXT (`import.meta.env`): `WXT_API_URL`, `WXT_REALTIME_URL`, `
 
 - Unit (Vitest): `rules.ts`, domain extraction, intercept dedupe, message schemas.
 - E2E (Playwright, Chromium): launch persistent context with the built extension (`--load-extension`), log in, start a session via API, assert blocking/unblocking (AC-ENF-02…04).
-- Firefox: manual checklist `apps/extension/tests/manual/firefox-checklist.md` (web-ext run).
+- AC-ENF-15: use `surfaces.spec.tsx` and `privileged-messages.spec.ts` for launcher status, grants and rejected mutations. Extend built Chromium `enforcement.spec.ts` to exercise both links and absence of controls even during a session. Retain `nudge.spec.ts` and verify the actual session and account controls through web `focus-sessions.spec.ts` and `blocking-settings.spec.ts`.
+- Firefox: in the [manual checklist](../../apps/extension/tests/manual/firefox-checklist.md), verify launcher navigation/absence of duplicate controls, pre-login host repair, separate optional grants and revocation, and all three locales. Exercise pause/resume/end on web. Keep blocked-page unlock, DNR expiry, private-site suppression and explicit Resume after reconnect checks. A Firefox build is not a manual pass.
