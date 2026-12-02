@@ -3,9 +3,13 @@ package com.stuckqueuevalley.fokuslah.ui.auth
 import app.cash.turbine.test
 import com.stuckqueuevalley.fokuslah.data.api.AuthRepository
 import com.stuckqueuevalley.fokuslah.data.api.AuthRepositoryTest
+import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
+import com.stuckqueuevalley.fokuslah.data.api.FakeDeviceIdStorage
+import com.stuckqueuevalley.fokuslah.data.api.FakeInstallationIdProvider
 import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
+import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -34,9 +38,18 @@ class LoginViewModelTest {
         Dispatchers.setMain(testDispatcher)
         server = MockWebServer()
         server.start()
-        val api = FokuslahSdk.create(server.url("/").toString(), OkHttpClient())
-            .create(AuthApi::class.java)
-        val repo = AuthRepository(api, api, FakeTokenStorage(), testDispatcher)
+        val retrofit = FokuslahSdk.create(server.url("/").toString(), OkHttpClient())
+        val api = retrofit.create(AuthApi::class.java)
+        val devicesApi = retrofit.create(DevicesApi::class.java)
+        val deviceRepo = DeviceRepository(devicesApi, FakeInstallationIdProvider(), testDispatcher)
+        val repo = AuthRepository(
+            api,
+            api,
+            FakeTokenStorage(),
+            FakeDeviceIdStorage(),
+            deviceRepo,
+            testDispatcher,
+        )
         viewModel = LoginViewModel(repo)
     }
 
@@ -64,6 +77,8 @@ class LoginViewModelTest {
                 .addHeader("Content-Type", "application/json")
                 .setBody(AuthRepositoryTest.VALID_AUTH_RESULT_JSON),
         )
+        // Best-effort device registration runs after login succeeds.
+        server.enqueue(MockResponse().setResponseCode(500))
 
         viewModel.onEmailChange("user@example.com")
         viewModel.onPasswordChange("secret123")
