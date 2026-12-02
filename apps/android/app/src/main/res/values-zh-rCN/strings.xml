@@ -40,6 +40,29 @@
     <string name="devices_error">无法加载设备。</string>
     <string name="devices_empty">没有已注册的设备。</string>
 
+    <!-- Companion Offer -->
+    <string name="companion_offer_channel_name">摄像头配套请求</string>
+    <string name="companion_offer_channel_desc">当桌面专注会话请求此手机进行手部检测时发出提醒。</string>
+    <string name="companion_offer_title">将此手机用作手部检测</string>
+    <string name="companion_offer_body">您的桌面会话正请求将此手机用作手部检测摄像头。图像不会离开您的设备。</string>
+    <string name="companion_offer_expires_in">将在 %1$d 秒后过期</string>
+    <string name="companion_offer_accept">使用此手机</string>
+    <string name="companion_offer_dismiss">暂不使用</string>
+    <string name="companion_offer_error_closed">此请求已失效。</string>
+    <string name="companion_offer_error_not_found">未找到请求或此设备尚未注册。</string>
+    <string name="companion_offer_error_forbidden">此设备无权接受该请求。</string>
+    <string name="companion_offer_error_network">网络错误，请重试。</string>
+    <string name="companion_offer_error_unknown">无法接受请求，请重试。</string>
+    <string name="companion_screen_title">手部检测摄像头</string>
+    <string name="companion_status_connecting">正在连接到您的专注会话…</string>
+    <string name="companion_status_connected">手机摄像头已连接 — 正在等待会话开始。</string>
+    <string name="companion_status_bound">手机摄像头已连接并正在为专注会话工作。</string>
+    <string name="companion_status_failed">无法连接到专注会话。</string>
+    <string name="companion_status_disconnected">配套连接已断开。</string>
+    <string name="companion_camera_permission_rationale">需要摄像头权限以检测手部活动。画面仅在本地设备上处理。</string>
+    <string name="companion_camera_permission_grant">允许摄像头</string>
+    <string name="companion_stop">停止</string>
+
     <!-- General -->
     <string name="ok">确定</string>
     <string name="cancel">取消</string>

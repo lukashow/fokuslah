@@ -40,6 +40,29 @@
     <string name="devices_error">Could not load devices.</string>
     <string name="devices_empty">No devices registered.</string>
 
+    <!-- Companion Offer -->
+    <string name="companion_offer_channel_name">Camera companion requests</string>
+    <string name="companion_offer_channel_desc">Alerts when your desktop session requests this phone for hand detection.</string>
+    <string name="companion_offer_title">Use this phone as hand detection</string>
+    <string name="companion_offer_body">Your desktop session is requesting this phone as its hand-detection camera. Images never leave your device.</string>
+    <string name="companion_offer_expires_in">Expires in %1$ds</string>
+    <string name="companion_offer_accept">Use this phone</string>
+    <string name="companion_offer_dismiss">Not now</string>
+    <string name="companion_offer_error_closed">This request is no longer active.</string>
+    <string name="companion_offer_error_not_found">Request not found or this device is not registered.</string>
+    <string name="companion_offer_error_forbidden">This device is not permitted to accept the request.</string>
+    <string name="companion_offer_error_network">Network error. Please try again.</string>
+    <string name="companion_offer_error_unknown">Could not accept the request. Please try again.</string>
+    <string name="companion_screen_title">Hand detection camera</string>
+    <string name="companion_status_connecting">Connecting to your focus session…</string>
+    <string name="companion_status_connected">Phone camera connected — waiting for session to start.</string>
+    <string name="companion_status_bound">Phone camera connected and active for your focus session.</string>
+    <string name="companion_status_failed">Could not connect to the focus session.</string>
+    <string name="companion_status_disconnected">Companion disconnected.</string>
+    <string name="companion_camera_permission_rationale">Camera permission is needed to detect hand activity. Frames are processed on-device only.</string>
+    <string name="companion_camera_permission_grant">Allow camera</string>
+    <string name="companion_stop">Stop</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

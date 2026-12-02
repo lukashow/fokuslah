@@ -40,6 +40,29 @@
     <string name="devices_error">Tidak dapat memuatkan peranti.</string>
     <string name="devices_empty">Tiada peranti didaftarkan.</string>
 
+    <!-- Companion Offer -->
+    <string name="companion_offer_channel_name">Permintaan pendamping kamera</string>
+    <string name="companion_offer_channel_desc">Makluman apabila sesi desktop anda meminta telefon ini untuk pengesanan tangan.</string>
+    <string name="companion_offer_title">Gunakan telefon ini sebagai pengesan tangan</string>
+    <string name="companion_offer_body">Sesi desktop anda meminta telefon ini sebagai kamera pengesanan tangan. Imej tidak pernah meninggalkan peranti anda.</string>
+    <string name="companion_offer_expires_in">Tamat tempoh dalam %1$ds</string>
+    <string name="companion_offer_accept">Gunakan telefon ini</string>
+    <string name="companion_offer_dismiss">Bukan sekarang</string>
+    <string name="companion_offer_error_closed">Permintaan ini tidak lagi aktif.</string>
+    <string name="companion_offer_error_not_found">Permintaan tidak ditemui atau peranti ini belum didaftarkan.</string>
+    <string name="companion_offer_error_forbidden">Peranti ini tidak dibenarkan menerima permintaan.</string>
+    <string name="companion_offer_error_network">Ralat rangkaian. Sila cuba lagi.</string>
+    <string name="companion_offer_error_unknown">Tidak dapat menerima permintaan. Sila cuba lagi.</string>
+    <string name="companion_screen_title">Kamera pengesanan tangan</string>
+    <string name="companion_status_connecting">Menyambung ke sesi fokus anda…</string>
+    <string name="companion_status_connected">Kamera telefon disambungkan — menunggu sesi bermula.</string>
+    <string name="companion_status_bound">Kamera telefon disambungkan dan aktif untuk sesi fokus anda.</string>
+    <string name="companion_status_failed">Tidak dapat menyambung ke sesi fokus.</string>
+    <string name="companion_status_disconnected">Pendamping terputus sambungan.</string>
+    <string name="companion_camera_permission_rationale">Kebenaran kamera diperlukan untuk mengesan aktiviti tangan. Bingkai diproses pada peranti sahaja.</string>
+    <string name="companion_camera_permission_grant">Benarkan kamera</string>
+    <string name="companion_stop">Henti</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>
