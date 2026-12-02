@@ -16,6 +16,8 @@ export type EpisodeCondition = {
   since?: number;
   /** SCREEN recovers on a fresh RELEVANT observation without the physical recovery delay. */
   recoveryMs?: number;
+  /** An asynchronous host witness can defer a decision without promoting a stale onset. */
+  mayDecide?: boolean;
 };
 export type EpisodePolicy = { autoPause: boolean; sound: boolean; overlay: boolean };
 
@@ -31,6 +33,13 @@ export class EpisodeTracker {
   private requestedPause = false;
 
   constructor(private readonly nextId: () => string) {}
+
+  decisionAt(source: DistractionSource, graceMs: number) {
+    const e = this.episodes.get(source);
+    if (!e) return;
+    if (!e.open && e.clearAt === undefined) return e.onset + graceMs;
+    if (e.open && e.clearAt !== undefined) return e.clearAt + RECOVERY_STABLE_SECONDS * 1000;
+  }
 
   update(
     now: number,
@@ -67,7 +76,11 @@ export class EpisodeTracker {
       return;
     }
     const recoveryMs = input.recoveryMs ?? RECOVERY_STABLE_SECONDS * 1000;
-    if (episode?.clearAt !== undefined && at - episode.clearAt >= recoveryMs) {
+    if (
+      input.mayDecide !== false &&
+      episode?.clearAt !== undefined &&
+      at - episode.clearAt >= recoveryMs
+    ) {
       this.close(source, episode, episode.clearAt, 'RECOVERED', out);
       episode = undefined;
     }
@@ -82,6 +95,10 @@ export class EpisodeTracker {
       episode.clearAt ??= at;
     }
     if (!episode.open) {
+      if (input.mayDecide === false) {
+        if (state === 'clear') this.episodes.delete(source);
+        return;
+      }
       if ((episode.clearAt ?? now) - episode.onset < input.graceMs) {
         if (state === 'clear') this.episodes.delete(source);
         return;
@@ -94,7 +111,11 @@ export class EpisodeTracker {
       });
       if (policy.sound || policy.overlay) out.push({ type: 'ALERT', source, repeat: 0 });
     }
-    if (episode.clearAt !== undefined && now - episode.clearAt >= recoveryMs) {
+    if (
+      input.mayDecide !== false &&
+      episode.clearAt !== undefined &&
+      now - episode.clearAt >= recoveryMs
+    ) {
       this.close(source, episode, episode.clearAt, 'RECOVERED', out);
       return;
     }

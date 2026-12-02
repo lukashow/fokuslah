@@ -42,13 +42,19 @@
       "violation": "Skrin anda kelihatan tidak berkaitan dengan {task}.",
       "category": "Kategori: {category}",
       "SUSPENDED": "Semakan skrin dijeda.",
-      "SUPPRESSED": "Paparan peribadi atau belum disahkan. Tiada imej diambil.",
+      "siteViolation": "Tab ini sepadan dengan sasaran gangguan anda. Kembali kepada {task} apabila anda bersedia.",
+      "SUPPRESSED": "Halaman pelayar yang aktif bersifat peribadi atau belum dikelaskan. Tiada imej skrin diambil.",
       "ACTIVE": "Semakan skrin aktif",
       "DEGRADED": "Semakan skrin terganggu buat sementara.",
       "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis."
     },
     "settings": {
       "title": "Keizinan pemantauan",
+      "enrichmentTitle": "Konteks pelayar pilihan",
+      "enrichmentDisclosure": "Untuk satu semakan skrin langsung, sambungan boleh menghantar domain laman, laluan dan jenis halaman yang telah ditetapkan serta tajuk yang telah disunting pada laman yang disokong kepada penyedia AI yang dikonfigurasi. Halaman peribadi atau yang belum disahkan dilangkau. Teks halaman, borang dan URL penuh tidak dihantar. Konteks ini tidak disimpan.",
+      "enrichmentGrant": "Benarkan konteks pelayar",
+      "enrichmentRevoke": "Matikan konteks pelayar",
+      "enrichmentError": "Pelayan belum mengesahkan pilihan anda. Cuba lagi.",
       "revoke": "Tarik balik persetujuan skrin",
       "off": "Pemantauan skrin tidak dibenarkan.",
       "revokeError": "Perkongsian dihentikan pada peranti ini tetapi pelayan belum mengesahkan penarikan persetujuan. Cuba lagi."

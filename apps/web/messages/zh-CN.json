@@ -42,13 +42,19 @@
       "violation": "屏幕内容似乎与“{task}”无关。",
       "category": "类别：{category}",
       "SUSPENDED": "屏幕检查已暂停。",
-      "SUPPRESSED": "当前画面为隐私页面或未通过验证，不会采集画面。",
+      "siteViolation": "当前标签页命中了你的干扰目标。准备好后，请回到“{task}”。",
+      "SUPPRESSED": "浏览器当前页面是隐私页面或尚未完成分类，不会采集屏幕画面。",
       "ACTIVE": "屏幕检查已启用",
       "DEGRADED": "屏幕检查暂时受限。",
       "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。"
     },
     "settings": {
       "title": "监测权限",
+      "enrichmentTitle": "可选的浏览器上下文",
+      "enrichmentDisclosure": "每次实时屏幕检查时，扩展可向已配置的 AI 服务提供商发送网站域名、预设路由和页面类型；在支持的网站上，还可发送经过脱敏的标题。隐私页面和未经验证的页面将被跳过。不会发送正文、表单内容或完整网址，也不会保存这些上下文。",
+      "enrichmentGrant": "允许使用浏览器上下文",
+      "enrichmentRevoke": "关闭浏览器上下文",
+      "enrichmentError": "服务器尚未确认你的选择，请重试。",
       "revoke": "撤回屏幕监测授权",
       "off": "屏幕监测尚未获授权。",
       "revokeError": "本地共享已停止，但服务器尚未确认撤回授权。请重试。"

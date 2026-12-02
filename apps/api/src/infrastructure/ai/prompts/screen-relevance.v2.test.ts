@@ -53,6 +53,20 @@ describe(SCREEN_PROMPT_VERSION, () => {
     expect(JSON.parse(json)).toMatchObject({ intendedActivity: injection });
   });
 
+  it('AC-SCR-15: independently rejects arbitrary titles, extra fields and mismatched templates', () => {
+    const route = { domain: 'github.com', routeTemplate: '/explore', pageType: 'discovery' };
+    for (const value of [
+      { ...route, title: 'Private workbook' },
+      { ...route, rawPath: '/settings/tokens?private' },
+      { ...route, domain: 'unreviewed.example' },
+    ]) {
+      expect(buildScreenPrompt({ ...session, reviewedTabContext: value })).toEqual(
+        buildScreenPrompt(session),
+      );
+    }
+    expect(buildScreenPrompt({ ...session, reviewedTabContext: route }).text).toContain('/explore');
+  });
+
   it('limits topics per task and bounds combined UTF-8 text without dropping task or target identities', () => {
     const topics = Array.from({ length: 12 }, (_, i) => `topic[${i}]`);
     const { text, system } = buildScreenPrompt({

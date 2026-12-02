@@ -4,6 +4,11 @@
  * imports the feature module (no module cycle, realtime.md §3).
  */
 export interface RealtimeSessionHandler {
+  /** Internal-only, after verified loss of the bound installation's last socket. */
+  pauseForExtensionLoss(
+    binding: { id?: string; userId: string; sessionId?: string; connectionId: string },
+    serverLossAt: Date,
+  ): Promise<void>;
   /** `session:host`: register this socket as the host of the active session. */
   registerHost(userId: string, connectionId: string, sessionId: string): Promise<void>;
   /** `session:heartbeat`: refresh host liveness (BR-SES-13). */

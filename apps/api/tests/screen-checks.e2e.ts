@@ -11,6 +11,8 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   aiUsage,
+  distractionEvents,
+  focusSessionEvents,
   focusSessions,
   focusSessionTasks,
   screenChecks,
@@ -28,6 +30,9 @@ import { AI_PROVIDER, type AiProvider } from '../src/infrastructure/ai/ai-provid
 import { buildScreenPrompt } from '../src/infrastructure/ai/prompts/screen-relevance.v2';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
 import { FocusSessionsRepository } from '../src/modules/focus-sessions/focus-sessions.repository';
+import { FocusSessionsService } from '../src/modules/focus-sessions/focus-sessions.service';
+import { ScreenSessionAccessRepository } from '../src/modules/screen-monitoring/screen-session-access.repository';
+import { CONSENT_VERSION } from '@fokuslah/shared';
 import { ScreenBinding } from '../src/modules/screen-monitoring/screen-binding';
 import { screenFixture, syntheticJpeg } from './fixtures/screen-check';
 
@@ -105,6 +110,165 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       .field('sessionId', sessionId)
       .field('capturedAt', clock.now().toISOString())
       .attach('image', image, { filename: 'private-canary.jpg', contentType: mime });
+
+  it('AC-SCR-11: confirmed loss closes open evidence once; only explicit ready Resume restarts', async () => {
+    const service = app.get(FocusSessionsService);
+    const p = {
+      id: randomUUID(),
+      userId: fixture.id,
+      connectionId: fixture.host,
+      sessionId: fixture.sessionId,
+    };
+    const where = eq(focusSessions.id, p.sessionId);
+    await expect(
+      service.upsertDistractions(p.userId, p.sessionId, {
+        connectionId: p.connectionId,
+        events: [
+          {
+            id: randomUUID(),
+            kind: 'VIOLATION',
+            source: 'DISTRACTING_SITE',
+            startedAt: now.toISOString(),
+            target: 'https://private.example/path?secret=1',
+          },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await db.insert(distractionEvents).values({
+      id: randomUUID(),
+      userId: p.userId,
+      sessionId: p.sessionId,
+      kind: 'VIOLATION',
+      source: 'DISTRACTING_SITE',
+      startedAt: now,
+    });
+    clock.advance(17_000);
+    const loss = clock.now();
+    await service.pauseForExtensionLoss({ ...p, connectionId: randomUUID() }, loss);
+    expect((await db.select().from(focusSessions).where(where))[0]?.runState).toBe('RUNNING');
+    await Promise.all([
+      service.pauseForExtensionLoss(p, loss),
+      service.pauseForExtensionLoss(p, loss),
+    ]);
+    clock.advance(60_000);
+    ready(); // a fresh transport alone is not a timer command
+    const [state] = await db.select().from(focusSessions).where(where);
+    expect(state).toMatchObject({
+      runState: 'PAUSED',
+      pauseReason: 'EXTENSION_DISCONNECTED',
+      phaseElapsedSeconds: 17,
+      runStateChangedAt: loss,
+    });
+    const events = await db
+      .select()
+      .from(focusSessionEvents)
+      .where(eq(focusSessionEvents.sessionId, p.sessionId));
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      type: 'PAUSED',
+      occurredAt: loss,
+      payload: { pauseReason: 'EXTENSION_DISCONNECTED' },
+    });
+    const violations = await db
+      .select()
+      .from(distractionEvents)
+      .where(eq(distractionEvents.userId, p.userId));
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ endedAt: loss, endReason: 'SESSION_PAUSED' });
+    const oldEvidence = () =>
+      service.upsertDistractions(p.userId, p.sessionId, {
+        connectionId: p.connectionId,
+        events: [
+          {
+            id: violations[0]!.id,
+            source: 'DISTRACTING_SITE',
+            kind: 'VIOLATION',
+            startedAt: now.toISOString(),
+            endedAt: clock.now().toISOString(),
+            endReason: 'RECOVERED',
+          },
+        ],
+      });
+    expect((await oldEvidence()).accepted).toBe(0);
+    await upload().expect(409);
+    const resumed = await service.resume(
+      p.userId,
+      p.sessionId,
+      p.connectionId,
+      fixture.authSessionId,
+    );
+    expect(resumed).toMatchObject({ runState: 'RUNNING', phaseElapsedSeconds: 17 });
+    await service.pauseForExtensionLoss(p, clock.now());
+    expect((await db.select().from(focusSessions).where(where))[0]?.runState).toBe('RUNNING');
+    expect((await oldEvidence()).accepted).toBe(0);
+    expect(
+      (await db.select().from(distractionEvents).where(eq(distractionEvents.userId, p.userId)))[0],
+    ).toMatchObject({ endedAt: loss, endReason: 'SESSION_PAUSED' });
+  });
+
+  it('AC-SCR-08: tab relay needs the current host, SCREEN focus and current base consent; enrichment is separate', async () => {
+    const access = new ScreenSessionAccessRepository(db);
+    expect(await access.observe(fixture.id, fixture.host)).toEqual({
+      sessionId: fixture.sessionId,
+    });
+    expect(await access.observe(fixture.id, randomUUID())).toBeNull();
+    expect(await access.observe(randomUUID(), fixture.host)).toBeNull();
+    expect(await access.enrichmentAllowed(fixture.id)).toBe(false);
+    await db
+      .update(userPreferences)
+      .set({ browserEnrichmentConsentAt: now, browserEnrichmentConsentVersion: CONSENT_VERSION })
+      .where(eq(userPreferences.userId, fixture.id));
+    expect(await access.enrichmentAllowed(fixture.id)).toBe(true);
+    const where = eq(focusSessions.id, fixture.sessionId);
+    await db.update(focusSessions).set({ currentPhase: 'SHORT_BREAK' }).where(where);
+    expect(await access.observe(fixture.id, fixture.host)).toBeNull();
+    await db.update(focusSessions).set({ currentPhase: 'FOCUS' }).where(where);
+    await db
+      .update(userPreferences)
+      .set({ screenConsentVersion: 'old' })
+      .where(eq(userPreferences.userId, fixture.id));
+    expect(await access.observe(fixture.id, fixture.host)).toBeNull();
+    expect(await access.enrichmentAllowed(fixture.id)).toBe(false);
+  });
+
+  it('AC-SCR-15: only a separately consented one-use reviewed projection reaches the prompt, never metadata or logs', async () => {
+    const context = {
+      domain: 'wikipedia.org',
+      routeTemplate: '/wiki/:article',
+      pageType: 'article',
+      title: 'Wikipedia',
+    };
+    const contextForCheck = vi.fn().mockResolvedValueOnce(context).mockResolvedValue(null);
+    vi.spyOn(app.get(ScreenBinding), 'acquire').mockReturnValue({
+      eligibleSince: now,
+      signal: new AbortController().signal,
+      contextForCheck,
+    });
+    const classify = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
+    await upload().expect(201);
+    expect(contextForCheck).not.toHaveBeenCalled();
+    await db
+      .update(userPreferences)
+      .set({
+        browserEnrichmentConsentAt: now,
+        browserEnrichmentConsentVersion: CONSENT_VERSION,
+      })
+      .where(eq(userPreferences.userId, fixture.id));
+    clock.advance(5_000);
+    const r = await upload().expect(201);
+    const withContext = classify.mock.calls[1]?.[0].context;
+    expect(withContext && buildScreenPrompt(withContext).text).toContain('/wiki/:article');
+    expect(JSON.stringify(r.body)).not.toContain('wikipedia.org');
+    clock.advance(5_000);
+    await upload().expect(201);
+    expect(classify.mock.calls[2]?.[0].context.reviewedTabContext).toBeUndefined();
+    expect(
+      JSON.stringify(
+        await db.select().from(screenChecks).where(eq(screenChecks.userId, fixture.id)),
+      ),
+    ).not.toContain('/wiki/:article');
+    expect(lines.join('')).not.toContain('wikipedia.org');
+  });
   it('AC-SCR-03: rejects over-limit, PNG and MIME-spoofed images before AI', async () => {
     ready();
     const classify = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
@@ -117,6 +281,39 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       expect(r.body.error.code).toBe('SCREEN_IMAGE_INVALID');
     }
     expect(classify).not.toHaveBeenCalled();
+  });
+
+  it('AC-SCR-15: revoke during an enriched provider call discards result and charge', async () => {
+    await db
+      .update(userPreferences)
+      .set({ browserEnrichmentConsentAt: now, browserEnrichmentConsentVersion: CONSENT_VERSION })
+      .where(eq(userPreferences.userId, fixture.id));
+    const contextForCheck = vi.fn().mockResolvedValue({
+      domain: 'github.com',
+      routeTemplate: '/explore',
+      pageType: 'discovery',
+    });
+    vi.spyOn(app.get(ScreenBinding), 'acquire').mockReturnValue({
+      eligibleSince: now,
+      signal: new AbortController().signal,
+      contextForCheck,
+    });
+    const provider = app.get<AiProvider>(AI_PROVIDER);
+    const orig = provider.classifyScreen.bind(provider);
+    vi.spyOn(provider, 'classifyScreen').mockImplementation(async (input) => {
+      expect(input.context.reviewedTabContext?.routeTemplate).toBe('/explore');
+      await db
+        .update(userPreferences)
+        .set({ browserEnrichmentConsentAt: null, browserEnrichmentConsentVersion: null })
+        .where(eq(userPreferences.userId, fixture.id));
+      return orig(input);
+    });
+    expect((await upload().expect(409)).body.error.code).toBe('SESSION_INVALID_TRANSITION');
+    const status = await http.get('/api/v1/screen-monitoring/status').set(auth()).expect(200);
+    expect(status.body.usedToday).toBe(0);
+    expect(
+      await db.select().from(screenChecks).where(eq(screenChecks.userId, fixture.id)),
+    ).toHaveLength(0);
   });
   it('AC-SCR-04: classifies in request memory, wipes bytes, and returns metadata only to the owner', async () => {
     ready();
@@ -227,8 +424,8 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       .post(route + '/' + fixture.sessionId + '/resume')
       .query(query)
       .set(auth())
-      .expect(403);
-    expect(resume.body.error.code).toBe('FORBIDDEN');
+      .expect(409);
+    expect(resume.body.error.code).toBe('SCREEN_EXTENSION_NOT_READY');
     const [prior] = await db
       .update(focusSessions)
       .set({ status: 'ABORTED', endedAt: now, endReason: 'USER_STOPPED' })
@@ -243,8 +440,8 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       timerConfig: prior!.timerConfig,
       monitoringConfig: prior!.monitoringConfig,
     };
-    expect((await http.post(route).set(auth()).send(input).expect(403)).body.error.code).toBe(
-      'FORBIDDEN',
+    expect((await http.post(route).set(auth()).send(input).expect(409)).body.error.code).toBe(
+      'SCREEN_EXTENSION_NOT_READY',
     );
     await http
       .post(route)
@@ -291,7 +488,7 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       await insertEvent(...args);
       if (args[2] === 'PHASE_STARTED') c.abort();
     });
-    await start().expect(403);
+    expect((await start().expect(409)).body.error.code).toBe('SCREEN_EXTENSION_NOT_READY');
     expect(await repo.findActive(fixture.id)).toBeUndefined();
   });
   it.each(['resume', 'auto-resume', 'skip-break', 'advance'] as const)(
@@ -325,7 +522,7 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       else if (action === 'advance')
         req.send({ connectionId, expectedPhase: 'FOCUS', expectedCycle: 1 });
       else req.send({ connectionId });
-      expect((await req.expect(403)).body.error.code).toBe('FORBIDDEN');
+      expect((await req.expect(409)).body.error.code).toBe('SCREEN_EXTENSION_NOT_READY');
       expect(c.signal.aborted).toBe(true);
       const [after] = await db.select().from(focusSessions).where(at);
       expect(after).toEqual(before);

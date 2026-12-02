@@ -46,6 +46,7 @@ export interface SessionState {
 export type SessionCommand =
   | { type: 'start' }
   | { type: 'pause' }
+  | { type: 'extension-disconnected' }
   | { type: 'resume' }
   | { type: 'auto-pause'; violationId: string }
   | { type: 'auto-resume' }
@@ -162,6 +163,14 @@ export function transitionSession(
     throw new SessionTransitionError(code);
   };
 
+  // BR-SCR-11: connectivity alone cannot restart the countdown or cross a
+  // phase boundary. Explicit resume has a further server-side readiness gate.
+  if (
+    state.pauseReason === 'EXTENSION_DISCONNECTED' &&
+    (command.type === 'start' || command.type === 'skip-break' || command.type === 'advance')
+  ) {
+    fail('SESSION_INVALID_TRANSITION');
+  }
   switch (command.type) {
     case 'start': {
       if (state.status !== 'ACTIVE' || state.runState !== 'PAUSED')
@@ -177,13 +186,17 @@ export function transitionSession(
         events: ['STARTED', 'PHASE_STARTED'],
       };
     }
+    case 'extension-disconnected':
     case 'pause': {
+      if (command.type === 'extension-disconnected' && (!active || state.runState === 'PAUSED'))
+        return { state, events: [] };
       if (!active || state.runState === 'PAUSED') fail('SESSION_INVALID_TRANSITION');
       return {
         state: {
           ...state,
           runState: 'PAUSED',
-          pauseReason: 'USER',
+          pauseReason:
+            command.type === 'extension-disconnected' ? 'EXTENSION_DISCONNECTED' : 'USER',
           phaseElapsedSeconds: freezeElapsed(state, now),
           runStateChangedAt: now,
         },

@@ -8,6 +8,7 @@ import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { RealtimeEmitter } from './realtime-emitter';
 import { bindEnforcementAck } from './enforcement-ack.handler';
+import { bindScreenSocket } from './screen-socket.handler';
 import { REALTIME_SESSION_HANDLER, type RealtimeSessionHandler } from './realtime-session.handler';
 
 type AuthenticatedSocket = Socket & {
@@ -95,6 +96,7 @@ export class RealtimeGateway
       void socket.join(`enforcement:browser:${user.id}`);
       if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
       bindEnforcementAck(socket, user, this.moduleRef, this.env);
+      bindScreenSocket(socket, user, this.moduleRef);
     }
     this.bindSessionEvents(socket, user.id);
   }

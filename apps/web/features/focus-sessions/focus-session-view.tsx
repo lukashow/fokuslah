@@ -50,6 +50,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   }, []);
   const canRestart = () =>
     !screenRequired || Boolean(online && connected && screenGuard.current?.());
+  // A restored extension may enable Resume. It must never enable another restart path.
+  const canSkipBreak = () => session?.pauseReason !== 'EXTENSION_DISCONNECTED' && canRestart();
   const serverTime = session?.serverTime;
 
   // The offset is measured once per server snapshot; recomputing it against every
@@ -143,7 +145,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       if (key === 'e' && session.currentPhase === 'FOCUS') {
         extend.mutate({ id: sessionId, minutes: 5, connectionId });
       }
-      if (key === 's' && session.currentPhase !== 'FOCUS' && canRestart()) {
+      if (key === 's' && session.currentPhase !== 'FOCUS' && canSkipBreak()) {
         skipBreak.mutate({ id: sessionId, connectionId });
       }
     };
@@ -338,9 +340,9 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             <button
               type="button"
               className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
-              disabled={busy || !canRestart()}
+              disabled={busy || !canSkipBreak()}
               onClick={() => {
-                if (canRestart()) skipBreak.mutate({ id: sessionId, connectionId });
+                if (canSkipBreak()) skipBreak.mutate({ id: sessionId, connectionId });
               }}
             >
               <Icon name="player-skip-forward" className="size-4" />

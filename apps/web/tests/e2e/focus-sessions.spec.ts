@@ -131,6 +131,49 @@ test('M2-04: start, reload, task completion prompt, pause/resume, stop and histo
   await expect(page.getByRole('link', { name: /Open the summary for/ }).first()).toBeVisible();
 });
 
+test('AC-SCR-10: timer-only starts and reloads without an extension or tab telemetry', async ({
+  page,
+}) => {
+  let hostMessages = 0;
+  let screenOrTabMessages = 0;
+  // Count only event names; do not retain socket frames or session credentials.
+  page.on('websocket', (socket) =>
+    socket.on('framesent', ({ payload }) => {
+      if (typeof payload !== 'string') return;
+      if (payload.includes('"session:host"')) hostMessages++;
+      if (/"(?:screen:[a-z-]+|extension:active-tab)"/.test(payload)) screenOrTabMessages++;
+    }),
+  );
+  await registerAndVerify(page);
+  // Follow the real signed-in navigation before exercising the hard reload below.
+  await page
+    .getByRole('navigation', { name: 'Primary' })
+    .getByRole('link', { name: 'Focus', exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Start a focus session' })).toBeVisible();
+  await page.getByLabel('Session name').fill('Timer only control');
+  await page.getByLabel('Intended activity').fill('Timer only control');
+  const [start] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        new URL(r.url()).pathname.endsWith('/focus-sessions') && r.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: 'Start session' }).click(),
+  ]);
+  expect(start.status()).toBe(201);
+  const hostBanner = page.getByTestId('session-host-banner');
+  await expect(hostBanner).toContainText('This device is the timer');
+  const sessionUrl = page.url();
+  const previousHostMessages = hostMessages;
+  await page.reload();
+  await expect(page).toHaveURL(sessionUrl);
+  await expect.poll(() => hostMessages).toBeGreaterThan(previousHostMessages);
+  await expect(hostBanner).toContainText('This device is the timer');
+  await expect(page.getByTestId('session-pause-resume')).toHaveAccessibleName('Pause');
+  expect(hostMessages).toBeGreaterThan(0);
+  expect(screenOrTabMessages).toBe(0);
+});
+
 test('M2-04: the host advances a one-minute focus phase without user input', async ({ page }) => {
   test.setTimeout(120_000);
   await registerAndVerify(page);

@@ -145,6 +145,8 @@ export class UsersService {
   async clearConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.clearConsent(userId, type);
+    if (type === 'SCREEN_MONITORING' || type === 'BROWSER_ENRICHMENT')
+      await this.realtime.cancelScreenConsent(userId, type === 'BROWSER_ENRICHMENT');
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
   }
 
@@ -298,7 +300,10 @@ export class UsersService {
       monitoringConsentAt: preferences.monitoringConsentAt,
       screenConsentAt:
         preferences.screenConsentVersion === CONSENT_VERSION ? preferences.screenConsentAt : null,
-      browserEnrichmentConsentAt: preferences.browserEnrichmentConsentAt,
+      browserEnrichmentConsentAt:
+        preferences.browserEnrichmentConsentVersion === CONSENT_VERSION
+          ? preferences.browserEnrichmentConsentAt
+          : null,
       browserNudgesEnabled: preferences.browserNudgesEnabled,
       leaderboardOptIn: preferences.leaderboardOptIn,
       publicDisplayName: preferences.publicDisplayName,

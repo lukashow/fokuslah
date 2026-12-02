@@ -1,4 +1,10 @@
 {
+  "privateSitesTitle": { "message": "私密网站" },
+  "privateSitesInfo": {
+    "message": "不监控这些域名。每行输入一个可注册域名。此账户的排除列表仅保存在当前浏览器中。"
+  },
+  "privateSitesSave": { "message": "保存私密网站" },
+  "privateSitesError": { "message": "无法读取或保存排除列表。请检查域名并重新打开选项。" },
   "catalogLocale": { "message": "zh-CN" },
   "pause": { "message": "暂停" },
   "resume": { "message": "继续" },

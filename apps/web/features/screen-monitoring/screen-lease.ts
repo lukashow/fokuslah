@@ -4,6 +4,9 @@ import type { ScreenShare } from './capture';
 export class ScreenLease {
   private entry?: { owner: string; session: string | null; share: ScreenShare; token: string };
   private cadence?: { owner: string; session: string; dispatch: { at: number } };
+  hasLiveShare(owner: string | undefined) {
+    return !!owner && this.entry?.owner === owner && this.entry.share.isLive();
+  }
   dispatchGuard(owner: string, session: string) {
     if (this.cadence?.owner !== owner || this.cadence?.session !== session)
       this.cadence = { owner, session, dispatch: { at: -Infinity } };

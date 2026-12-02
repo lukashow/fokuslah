@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
-import { usePreferencesQuery, userKeys } from '@/features/users/hooks';
+import { userKeys } from '@/features/users/hooks';
+import { useScreenPreferences } from '../api/screen-checks';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { notifyScreenStop } from '../screen-consent';
+import { EnrichmentSettings } from './enrichment-settings';
 export function ScreenSettings() {
   const t = useTranslations('screen'),
-    prefs = usePreferencesQuery(),
+    prefs = useScreenPreferences(),
     q = useQueryClient();
   const [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false);
@@ -45,6 +47,9 @@ export function ScreenSettings() {
         <p>{t('settings.off')}</p>
       )}
       {failed && <p role="alert">{t('settings.revokeError')}</p>}
+      {prefs.isSuccess && (
+        <EnrichmentSettings granted={Boolean(prefs.data.browserEnrichmentConsentAt)} />
+      )}
     </Surface>
   );
 }

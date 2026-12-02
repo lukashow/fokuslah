@@ -71,3 +71,15 @@ pnpm --filter @fokuslah/extension build:firefox
 
 Remove the temporary add-on, close the disposable Firefox profile and stop the isolated test
 processes. Do not clear a shared database or remove Docker volumes.
+
+## M7-04 bound SCREEN checklist (Firefox; not implied by the package build)
+
+Use the isolated configuration above, a disposable account and synthetic pages (no real private content). Record the browser version and actual result after each case.
+
+| Case                        | Operator action and expected result                                                                                                                                                                                                                                                  | Result  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Same browser only           | Open SCREEN setup. A second browser signed into the same account cannot make the first ready. With the first installation signed in and permitted, retry; a timer-only session needs neither the extension nor a picker.                                                             | Not run |
+| Private navigation          | In extension Options enter a synthetic domain as private. During SCREEN, switch to it, a sign-in route, then a browser-internal or indeterminate tab. No domain, frame, confirmation, nudge or recovery is sent. Return to an eligible page: capture restarts from a fresh baseline. | Not run |
+| Foreground and stale data   | Move focus away from the browser or navigate while a sampling request is in flight. No positive stale permission or old domain is reused. Switching to an eligible distracting target for longer than grace can produce one site violation.                                          | Not run |
+| Reconnect                   | Disconnect the bound installation's last socket. Timer pauses once and screen checks stop without a distraction. Reconnect: Resume remains explicit.                                                                                                                                 | Not run |
+| Separate context permission | Turn live enrichment off/on and revoke it. Browser permission or site matching alone never enables it. Without independently proved matching documents no title/context/banner may appear, including on an otherwise supported domain.                                               | Not run |

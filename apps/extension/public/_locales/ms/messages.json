@@ -1,4 +1,12 @@
 {
+  "privateSitesTitle": { "message": "Laman peribadi" },
+  "privateSitesInfo": {
+    "message": "Jangan pantau domain ini. Masukkan satu domain berdaftar pada setiap baris. Senarai pengecualian akaun ini kekal dalam pelayar ini."
+  },
+  "privateSitesSave": { "message": "Simpan laman peribadi" },
+  "privateSitesError": {
+    "message": "Senarai pengecualian tidak dapat dibaca atau disimpan. Semak domain dan buka semula pilihan."
+  },
   "catalogLocale": { "message": "ms" },
   "pause": { "message": "Jeda" },
   "resume": { "message": "Sambung" },
