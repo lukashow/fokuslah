@@ -22,6 +22,7 @@ import {
 } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { EnforcementStateService } from '../enforcement/enforcement-state.service';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { AuthService } from '../auth/auth.service';
@@ -46,6 +47,8 @@ export class UsersService {
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(EnforcementStateService)
+    private readonly enforcement: Pick<EnforcementStateService, 'changed'>,
   ) {}
 
   async me(userId: string): Promise<MeResponse> {
@@ -83,6 +86,7 @@ export class UsersService {
       weekStartsOn: next.weekStartsOn,
     });
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
+    if (current.timezone !== row.timezone) await this.enforcement.changed(userId);
     return this.toPreferencesDocument(row);
   }
 
@@ -95,6 +99,7 @@ export class UsersService {
     const preferences = await this.requirePreferences(userId);
     const goals = GoalsSchema.parse(input);
     await this.repository.replaceGoals(userId, goals);
+    await this.enforcement.changed(userId);
     await this.evaluateAchievements(userId, goals, preferences);
     this.realtime.toUser(userId, 'user:updated', { changed: ['goals'] });
     return goals;
