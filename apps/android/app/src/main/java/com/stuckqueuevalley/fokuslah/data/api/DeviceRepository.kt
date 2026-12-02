@@ -5,13 +5,18 @@ import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.local.InstallationIdProvider
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
+import com.stuckqueuevalley.fokuslah.sdk.infrastructure.Serializer
+import com.stuckqueuevalley.fokuslah.sdk.model.DeviceOutput
 import com.stuckqueuevalley.fokuslah.sdk.model.DeviceWithPresenceOutput
-import com.stuckqueuevalley.fokuslah.sdk.model.UpdateDevice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,6 +24,7 @@ import javax.inject.Singleton
 class DeviceRepository @Inject constructor(
     private val devicesApi: DevicesApi,
     private val installationId: InstallationIdProvider,
+    private val httpClient: OkHttpClient,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
 
@@ -34,12 +40,19 @@ class DeviceRepository @Inject constructor(
                 put("osVersion", JsonPrimitive("Android ${Build.VERSION.RELEASE}"))
                 if (fcmToken != null) put("fcmToken", JsonPrimitive(fcmToken))
             }
-            val response = devicesApi.devicesRegister(JsonObject(body))
+            val json = JsonObject(body).toString()
+            val requestBody = json.toRequestBody("application/json".toMediaType())
+            val request = Request.Builder()
+                .url("${BuildConfig.API_URL}/api/v1/devices")
+                .post(requestBody)
+                .build()
+            val response = httpClient.newCall(request).execute()
             if (!response.isSuccessful) {
-                return@withContext Result.failure(DeviceRegistrationException(response.code()))
+                return@withContext Result.failure(DeviceRegistrationException(response.code))
             }
-            val device = response.body()
+            val responseBody = response.body?.string()
                 ?: return@withContext Result.failure(DeviceRegistrationException(0))
+            val device = Serializer.kotlinxSerializationJson.decodeFromString<DeviceOutput>(responseBody)
             Result.success(device.id.toString())
         } catch (e: CancellationException) {
             throw e
@@ -62,33 +75,11 @@ class DeviceRepository @Inject constructor(
         }
     }
 
-    suspend fun updateFcmToken(deviceId: String, token: String): Result<Unit> = withContext(io) {
-        try {
-            val response = devicesApi.devicesUpdate(deviceId, UpdateDevice(fcmToken = token))
-            if (!response.isSuccessful) {
-                return@withContext Result.failure(Exception("HTTP ${response.code()}"))
-            }
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
+    suspend fun updateFcmToken(deviceId: String, token: String): Result<Unit> =
+        patchDevice(deviceId, mapOf("fcmToken" to token))
 
-    suspend fun rename(deviceId: String, name: String): Result<Unit> = withContext(io) {
-        try {
-            val response = devicesApi.devicesUpdate(deviceId, UpdateDevice(name = name))
-            if (!response.isSuccessful) {
-                return@withContext Result.failure(Exception("HTTP ${response.code()}"))
-            }
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
+    suspend fun rename(deviceId: String, name: String): Result<Unit> =
+        patchDevice(deviceId, mapOf("name" to name))
 
     suspend fun remove(deviceId: String): Result<Unit> = withContext(io) {
         try {
@@ -103,6 +94,26 @@ class DeviceRepository @Inject constructor(
             Result.failure(e)
         }
     }
+
+    private suspend fun patchDevice(deviceId: String, fields: Map<String, String>): Result<Unit> =
+        withContext(io) {
+            try {
+                val body = JsonObject(fields.mapValues { JsonPrimitive(it.value) })
+                val request = Request.Builder()
+                    .url("${BuildConfig.API_URL}/api/v1/devices/$deviceId")
+                    .patch(body.toString().toRequestBody("application/json".toMediaType()))
+                    .build()
+                val response = httpClient.newCall(request).execute()
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                }
+                Result.success(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
 }
 
 class DeviceRegistrationException(val httpCode: Int) : Exception("Device registration failed: HTTP $httpCode")
