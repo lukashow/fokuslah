@@ -61,7 +61,9 @@ export class HabitsService {
     const settings = await this.settings(userId);
     const rows = await this.repository.list(userId, query.includeArchived === 'true');
     const checkIns = await this.repository.allCheckIns(rows.map((row) => row.id));
-    return rows.map((row) => this.withStats(row, checkIns, settings.timezone, settings.weekStartsOn));
+    return rows.map((row) =>
+      this.withStats(row, checkIns, settings.timezone, settings.weekStartsOn),
+    );
   }
 
   async create(userId: string, input: CreateHabitInput): Promise<HabitWithStats> {
@@ -105,7 +107,13 @@ export class HabitsService {
 
     if (input.clientRequestId) {
       const existing = await this.repository.findByClientRequest(id, input.clientRequestId);
-      if (existing) return this.withStats(habit, await this.checkInsFor(id), settings.timezone, settings.weekStartsOn);
+      if (existing)
+        return this.withStats(
+          habit,
+          await this.checkInsFor(id),
+          settings.timezone,
+          settings.weekStartsOn,
+        );
     }
 
     const sequence = await this.repository.nextSequence(id, localDate);
@@ -130,7 +138,11 @@ export class HabitsService {
     return this.statsFor(userId, habit);
   }
 
-  async listCheckIns(userId: string, id: string, query: HabitCheckInQuery): Promise<HabitCheckIn[]> {
+  async listCheckIns(
+    userId: string,
+    id: string,
+    query: HabitCheckInQuery,
+  ): Promise<HabitCheckIn[]> {
     await this.requireHabit(userId, id);
     if (query.from > query.to) throw new AppException('VALIDATION_FAILED');
     const rows = await this.repository.checkInsInRange(id, query.from, query.to);
@@ -139,16 +151,19 @@ export class HabitsService {
 
   private async statsFor(userId: string, habit: HabitRow): Promise<HabitWithStats> {
     const settings = await this.settings(userId);
-    return this.withStats(habit, await this.checkInsFor(habit.id), settings.timezone, settings.weekStartsOn);
+    return this.withStats(
+      habit,
+      await this.checkInsFor(habit.id),
+      settings.timezone,
+      settings.weekStartsOn,
+    );
   }
 
   private checkInsFor(habitId: string): Promise<HabitCheckInRow[]> {
     return this.repository.allCheckIns([habitId]);
   }
 
-  private async settings(
-    userId: string,
-  ): Promise<{ timezone: string; weekStartsOn: Weekday }> {
+  private async settings(userId: string): Promise<{ timezone: string; weekStartsOn: Weekday }> {
     const settings = await this.repository.userSettings(userId);
     return {
       timezone: settings?.timezone ?? 'UTC',
@@ -253,7 +268,7 @@ export class HabitsService {
         activeFrom,
         activeTo,
         dailyTarget,
-        remindersEnabled: true,
+        remindersEnabled: input.remindersEnabled ?? true,
         hydrationAmountMl: input.hydrationAmountMl ?? null,
       };
     }
@@ -322,7 +337,9 @@ export class HabitsService {
     };
   }
 
-  private toHabit(row: HabitRow): Omit<HabitWithStats, 'currentStreak' | 'longestStreak' | 'today' | 'recentCheckIns'> {
+  private toHabit(
+    row: HabitRow,
+  ): Omit<HabitWithStats, 'currentStreak' | 'longestStreak' | 'today' | 'recentCheckIns'> {
     return {
       id: row.id,
       name: row.name,
@@ -340,7 +357,10 @@ export class HabitsService {
       hydrationAmountMl: row.hydrationAmountMl,
       archivedAt: row.archivedAt,
       createdAt: row.createdAt,
-    } as unknown as Omit<HabitWithStats, 'currentStreak' | 'longestStreak' | 'today' | 'recentCheckIns'>;
+    } as unknown as Omit<
+      HabitWithStats,
+      'currentStreak' | 'longestStreak' | 'today' | 'recentCheckIns'
+    >;
   }
 
   private toHabitInput(row: HabitRow): Partial<NormalizedSchedule> {
