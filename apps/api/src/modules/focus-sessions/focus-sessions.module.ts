@@ -5,6 +5,7 @@ import { REALTIME_SESSION_HANDLER } from '../../infrastructure/realtime/realtime
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { UsersModule } from '../users/users.module';
+import { EnforcementStateModule } from '../enforcement/enforcement-state.module';
 import { Clock } from '../../common/clock/clock';
 import { FocusSessionsController } from './focus-sessions.controller';
 import { FocusSessionsRepository } from './focus-sessions.repository';
@@ -15,6 +16,7 @@ import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module'
 
 @Module({
   imports: [
+    EnforcementStateModule,
     ScreenBindingModule,
     DatabaseModule,
     RealtimeModule,

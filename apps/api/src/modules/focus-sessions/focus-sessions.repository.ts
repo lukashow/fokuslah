@@ -332,6 +332,8 @@ export class FocusSessionsRepository {
                   eq(distractionEvents.id, event.id),
                   eq(distractionEvents.sessionId, sessionId),
                   eq(distractionEvents.userId, userId),
+                  // A retry cannot reclassify an intercept written via the enforcement ingress.
+                  eq(distractionEvents.kind, 'VIOLATION'),
                 ),
               )
               .returning({ id: distractionEvents.id });
