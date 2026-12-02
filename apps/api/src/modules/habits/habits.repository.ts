@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import type { Weekday } from '@fokuslah/shared';
 import { habitCheckIns, habits, userPreferences, type Database } from '@fokuslah/db';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type HabitRow = typeof habits.$inferSelect;
 export type HabitCheckInRow = typeof habitCheckIns.$inferSelect;
+const checkInColumns = getTableColumns(habitCheckIns);
 
 @Injectable()
 export class HabitsRepository {
@@ -82,21 +83,29 @@ export class HabitsRepository {
   }
 
   /** All check-ins for the given habits, used to compute streaks and progress. */
-  async allCheckIns(habitIds: string[]): Promise<HabitCheckInRow[]> {
+  async allCheckIns(userId: string, habitIds: string[]): Promise<HabitCheckInRow[]> {
     if (habitIds.length === 0) return [];
     return this.db
-      .select()
+      .select(checkInColumns)
       .from(habitCheckIns)
-      .where(inArray(habitCheckIns.habitId, habitIds))
+      .innerJoin(habits, eq(habits.id, habitCheckIns.habitId))
+      .where(and(eq(habits.userId, userId), inArray(habitCheckIns.habitId, habitIds)))
       .orderBy(asc(habitCheckIns.localDate), asc(habitCheckIns.sequence));
   }
 
-  async checkInsInRange(habitId: string, from: string, to: string): Promise<HabitCheckInRow[]> {
+  async checkInsInRange(
+    userId: string,
+    habitId: string,
+    from: string,
+    to: string,
+  ): Promise<HabitCheckInRow[]> {
     return this.db
-      .select()
+      .select(checkInColumns)
       .from(habitCheckIns)
+      .innerJoin(habits, eq(habits.id, habitCheckIns.habitId))
       .where(
         and(
+          eq(habits.userId, userId),
           eq(habitCheckIns.habitId, habitId),
           gte(habitCheckIns.localDate, from),
           lte(habitCheckIns.localDate, to),
@@ -106,44 +115,71 @@ export class HabitsRepository {
   }
 
   async findByClientRequest(
+    userId: string,
     habitId: string,
     clientRequestId: string,
   ): Promise<HabitCheckInRow | undefined> {
     const [row] = await this.db
-      .select()
+      .select(checkInColumns)
       .from(habitCheckIns)
+      .innerJoin(habits, eq(habits.id, habitCheckIns.habitId))
       .where(
-        and(eq(habitCheckIns.habitId, habitId), eq(habitCheckIns.clientRequestId, clientRequestId)),
+        and(
+          eq(habits.userId, userId),
+          eq(habitCheckIns.habitId, habitId),
+          eq(habitCheckIns.clientRequestId, clientRequestId),
+        ),
       )
       .limit(1);
     return row;
   }
 
-  async latestForDate(habitId: string, localDate: string): Promise<HabitCheckInRow | undefined> {
+  async latestForDate(
+    userId: string,
+    habitId: string,
+    localDate: string,
+  ): Promise<HabitCheckInRow | undefined> {
     const [row] = await this.db
-      .select()
+      .select(checkInColumns)
       .from(habitCheckIns)
-      .where(and(eq(habitCheckIns.habitId, habitId), eq(habitCheckIns.localDate, localDate)))
+      .innerJoin(habits, eq(habits.id, habitCheckIns.habitId))
+      .where(
+        and(
+          eq(habits.userId, userId),
+          eq(habitCheckIns.habitId, habitId),
+          eq(habitCheckIns.localDate, localDate),
+        ),
+      )
       .orderBy(sql`${habitCheckIns.sequence} desc`)
       .limit(1);
     return row;
   }
 
-  async nextSequence(habitId: string, localDate: string): Promise<number> {
+  async nextSequence(userId: string, habitId: string, localDate: string): Promise<number> {
     const [row] = await this.db
       .select({ value: sql<number>`coalesce(max(${habitCheckIns.sequence}), 0)::int` })
       .from(habitCheckIns)
-      .where(and(eq(habitCheckIns.habitId, habitId), eq(habitCheckIns.localDate, localDate)));
+      .innerJoin(habits, eq(habits.id, habitCheckIns.habitId))
+      .where(
+        and(
+          eq(habits.userId, userId),
+          eq(habitCheckIns.habitId, habitId),
+          eq(habitCheckIns.localDate, localDate),
+        ),
+      );
     return (row?.value ?? 0) + 1;
   }
 
   async insertCheckIn(
+    userId: string,
     habitId: string,
     localDate: string,
     sequence: number,
     loggedAt: Date,
     clientRequestId: string | null,
   ): Promise<HabitCheckInRow> {
+    // The service resolves the habit through an owner-scoped read first.
+    void userId;
     const [row] = await this.db
       .insert(habitCheckIns)
       .values({ habitId, localDate, sequence, loggedAt, clientRequestId })
@@ -151,7 +187,17 @@ export class HabitsRepository {
     return row;
   }
 
-  async deleteCheckIn(id: string): Promise<void> {
-    await this.db.delete(habitCheckIns).where(eq(habitCheckIns.id, id));
+  async deleteCheckIn(userId: string, id: string): Promise<void> {
+    await this.db
+      .delete(habitCheckIns)
+      .where(
+        and(
+          eq(habitCheckIns.id, id),
+          inArray(
+            habitCheckIns.habitId,
+            this.db.select({ id: habits.id }).from(habits).where(eq(habits.userId, userId)),
+          ),
+        ),
+      );
   }
 }

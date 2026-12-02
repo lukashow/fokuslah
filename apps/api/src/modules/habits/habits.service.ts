@@ -36,6 +36,10 @@ import { HabitsRepository, type HabitCheckInRow, type HabitRow } from './habits.
 
 const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+function isUniqueViolation(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
+}
+
 interface NormalizedSchedule {
   frequency: HabitFrequency;
   timesPerWeek: number | null;
@@ -60,7 +64,10 @@ export class HabitsService {
   async list(userId: string, query: HabitListQuery): Promise<HabitWithStats[]> {
     const settings = await this.settings(userId);
     const rows = await this.repository.list(userId, query.includeArchived === 'true');
-    const checkIns = await this.repository.allCheckIns(rows.map((row) => row.id));
+    const checkIns = await this.repository.allCheckIns(
+      userId,
+      rows.map((row) => row.id),
+    );
     return rows.map((row) =>
       this.withStats(row, checkIns, settings.timezone, settings.weekStartsOn),
     );
@@ -111,24 +118,48 @@ export class HabitsService {
     this.assertCheckInDate(today, localDate);
 
     if (input.clientRequestId) {
-      const existing = await this.repository.findByClientRequest(id, input.clientRequestId);
+      const existing = await this.repository.findByClientRequest(userId, id, input.clientRequestId);
       if (existing)
         return this.withStats(
           habit,
-          await this.checkInsFor(id),
+          await this.checkInsFor(userId, id),
           settings.timezone,
           settings.weekStartsOn,
         );
     }
 
-    const sequence = await this.repository.nextSequence(id, localDate);
-    await this.repository.insertCheckIn(
-      id,
-      localDate,
-      sequence,
-      this.clock.now(),
-      input.clientRequestId ?? null,
-    );
+    let sequence = await this.repository.nextSequence(userId, id, localDate);
+    try {
+      await this.repository.insertCheckIn(
+        userId,
+        id,
+        localDate,
+        sequence,
+        this.clock.now(),
+        input.clientRequestId ?? null,
+      );
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      // A concurrent append/retry took this sequence; replay idempotently or
+      // allocate the next free occurrence once.
+      if (input.clientRequestId) {
+        const existing = await this.repository.findByClientRequest(
+          userId,
+          id,
+          input.clientRequestId,
+        );
+        if (existing) return this.statsFor(userId, habit);
+      }
+      sequence = await this.repository.nextSequence(userId, id, localDate);
+      await this.repository.insertCheckIn(
+        userId,
+        id,
+        localDate,
+        sequence,
+        this.clock.now(),
+        input.clientRequestId ?? null,
+      );
+    }
     return this.statsFor(userId, habit);
   }
 
@@ -137,9 +168,9 @@ export class HabitsService {
     const settings = await this.settings(userId);
     const today = localDateIn(settings.timezone, this.clock.now());
     this.assertCheckInDate(today, localDate);
-    const latest = await this.repository.latestForDate(id, localDate);
+    const latest = await this.repository.latestForDate(userId, id, localDate);
     if (!latest) throw new AppException('HABIT_CHECKIN_NOT_FOUND');
-    await this.repository.deleteCheckIn(latest.id);
+    await this.repository.deleteCheckIn(userId, latest.id);
     return this.statsFor(userId, habit);
   }
 
@@ -150,7 +181,7 @@ export class HabitsService {
   ): Promise<HabitCheckIn[]> {
     await this.requireHabit(userId, id);
     if (query.from > query.to) throw new AppException('VALIDATION_FAILED');
-    const rows = await this.repository.checkInsInRange(id, query.from, query.to);
+    const rows = await this.repository.checkInsInRange(userId, id, query.from, query.to);
     return rows.map((row) => this.toCheckIn(row));
   }
 
@@ -158,14 +189,14 @@ export class HabitsService {
     const settings = await this.settings(userId);
     return this.withStats(
       habit,
-      await this.checkInsFor(habit.id),
+      await this.checkInsFor(userId, habit.id),
       settings.timezone,
       settings.weekStartsOn,
     );
   }
 
-  private checkInsFor(habitId: string): Promise<HabitCheckInRow[]> {
-    return this.repository.allCheckIns([habitId]);
+  private checkInsFor(userId: string, habitId: string): Promise<HabitCheckInRow[]> {
+    return this.repository.allCheckIns(userId, [habitId]);
   }
 
   private async settings(userId: string): Promise<{ timezone: string; weekStartsOn: Weekday }> {

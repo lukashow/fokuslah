@@ -84,7 +84,7 @@ export class HabitsController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update a habit', operationId: 'habits_update' })
   @ZodResponse({ status: 200, type: HabitWithStatsDto })
-  @ApiErrors('HABIT_NOT_FOUND', 'VALIDATION_FAILED')
+  @ApiErrors('HABIT_NOT_FOUND', 'HABIT_LIMIT', 'VALIDATION_FAILED')
   async update(
     @CurrentUser() user: User,
     @Param() params: HabitIdParamDto,

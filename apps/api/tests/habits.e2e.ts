@@ -222,7 +222,7 @@ describe('M6-01 habits', () => {
     }).expect(400);
   });
 
-  it('AC-TLS-13: range history returns sequences and per-day counts', async () => {
+  it('FR-TLS-12: range history returns sequences and per-day counts', async () => {
     const user = await activeUser();
     const habit = (await createHabit(user.token, daily('History')).expect(201)).body;
     await checkIn(user.token, habit.id, '2026-12-01').expect(201);
