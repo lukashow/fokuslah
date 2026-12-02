@@ -23,6 +23,11 @@ export const PRESET_KINDS = [
   'ANDROID_ALLOWED_APPS',
   'ANDROID_SYSTEM_CRITICAL',
 ] as const;
+export type PresetKind = (typeof PRESET_KINDS)[number];
+export const ANDROID_PRESET_KINDS = [PRESET_KINDS[3], PRESET_KINDS[4]] as const;
+export function isAndroidPresetKind(kind: PresetKind): boolean {
+  return ANDROID_PRESET_KINDS.some((candidate) => candidate === kind);
+}
 export const STORED_OBJECT_PURPOSES = [
   'LARGE_TASK_DOCUMENT',
   'EXTRACTED_TEXT',

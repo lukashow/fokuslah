@@ -87,6 +87,7 @@ const schema = z
       .nonnegative()
       .max(2147483647)
       .default(AI_QUOTA_SCREEN_CHECK),
+    FEATURE_ENFORCEMENT: flag.default(false),
     // Auth (architecture/auth.md §5). Always required: a shared default would
     // leave any deployment that forgot to set one with forgeable access tokens.
     JWT_ACCESS_SECRET: z

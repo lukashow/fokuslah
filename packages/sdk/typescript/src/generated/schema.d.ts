@@ -4,6 +4,77 @@
  */
 
 export interface paths {
+    "/api/v1/admin/media-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List managed media assets including inactive ones */
+        get: operations["admin_listMediaAssets"];
+        put?: never;
+        /** Create an approved static or video asset */
+        post: operations["admin_createMediaAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media-assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit media asset metadata */
+        patch: operations["admin_updateMediaAsset"];
+        trace?: never;
+    };
+    "/api/v1/admin/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List managed presets including inactive ones */
+        get: operations["admin_listPresets"];
+        put?: never;
+        /** Create a managed preset */
+        post: operations["admin_createPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/presets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an inactive preset */
+        delete: operations["admin_deletePreset"];
+        options?: never;
+        head?: never;
+        /** Edit a managed preset */
+        patch: operations["admin_updatePreset"];
+        trace?: never;
+    };
     "/api/v1/analytics/comparison": {
         parameters: {
             query?: never;
@@ -359,6 +430,59 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/distraction-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your distraction targets */
+        get: operations["distractionTargets_list"];
+        put?: never;
+        /** Add a distraction target */
+        post: operations["distractionTargets_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/distraction-targets/from-preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy missing items from an active distraction preset */
+        post: operations["distractionTargets_fromPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/distraction-targets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a distraction target */
+        delete: operations["distractionTargets_delete"];
+        options?: never;
+        head?: never;
+        /** Update a distraction target */
+        patch: operations["distractionTargets_update"];
         trace?: never;
     };
     "/api/v1/focus-sessions": {
@@ -736,6 +860,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active presets */
+        get: operations["presets_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks": {
         parameters: {
             query?: never;
@@ -1026,6 +1167,114 @@ export interface components {
                 };
             } | null;
         };
+        AdminCreateMediaAssetDto: {
+            attribution?: string | null;
+            isActive?: boolean;
+            /** @enum {string} */
+            kind: "MUSIC" | "BACKGROUND_IMAGE" | "BACKGROUND_VIDEO";
+            license: string;
+            sortOrder?: number;
+            /** @enum {string} */
+            source: "STATIC" | "YOUTUBE";
+            title: string;
+            url: string;
+        };
+        AdminCreatePresetDto: {
+            /** @enum {string|null} */
+            category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            isActive?: boolean;
+            items: string[];
+            key: string;
+            /** @enum {string} */
+            kind: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            nameKey: string;
+            sortOrder?: number;
+        };
+        AdminMediaAssetDto_Output: {
+            attribution: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @enum {string} */
+            kind: "MUSIC" | "BACKGROUND_IMAGE" | "BACKGROUND_VIDEO";
+            license: string;
+            sortOrder: number;
+            /** @enum {string} */
+            source: "STATIC" | "YOUTUBE";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            url: string;
+        };
+        AdminMediaAssetListDto_Output: {
+            attribution: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @enum {string} */
+            kind: "MUSIC" | "BACKGROUND_IMAGE" | "BACKGROUND_VIDEO";
+            license: string;
+            sortOrder: number;
+            /** @enum {string} */
+            source: "STATIC" | "YOUTUBE";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            url: string;
+        }[];
+        AdminPresetDto_Output: {
+            /** @enum {string|null} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            items: string[];
+            key: string;
+            /** @enum {string} */
+            kind: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            nameKey: string;
+            sortOrder: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminPresetListDto_Output: {
+            /** @enum {string|null} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            items: string[];
+            key: string;
+            /** @enum {string} */
+            kind: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            nameKey: string;
+            sortOrder: number;
+            /** Format: date-time */
+            updatedAt: string;
+        }[];
+        AdminUpdateMediaAssetDto: {
+            attribution?: string | null;
+            isActive?: boolean;
+            license?: string;
+            sortOrder?: number;
+            title?: string;
+        };
+        AdminUpdatePresetDto: {
+            /** @enum {string|null} */
+            category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            isActive?: boolean;
+            items?: string[];
+            nameKey?: string;
+            sortOrder?: number;
+        };
         AdvanceFocusSessionDto: {
             connectionId?: string;
             expectedCycle: number;
@@ -1269,6 +1518,15 @@ export interface components {
             /** Format: uuid */
             focusSessionId?: string;
         };
+        CreateDistractionTargetDto: {
+            blockInFocusMode?: boolean;
+            blockUntilDailyGoal?: boolean;
+            /** @enum {string} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+            /** @enum {string} */
+            type: "DOMAIN" | "APP_NAME";
+            value: string;
+        };
         CreateTaskDto: {
             /** Format: uuid */
             createdInSessionId?: string;
@@ -1279,6 +1537,23 @@ export interface components {
             /** @enum {string} */
             priority?: "LOW" | "MEDIUM" | "HIGH";
             title: string;
+        };
+        DistractionTargetDto_Output: {
+            blockInFocusMode: boolean;
+            blockUntilDailyGoal: boolean;
+            /** @enum {string} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            presetId: string | null;
+            /** @enum {string} */
+            type: "DOMAIN" | "APP_NAME";
+            /** Format: date-time */
+            updatedAt: string;
+            value: string;
         };
         EndFocusSessionDto: {
             abortReasonText?: string;
@@ -1532,6 +1807,10 @@ export interface components {
         ForgotPasswordDto: {
             email: string;
         };
+        FromPresetDto: {
+            /** Format: uuid */
+            presetId: string;
+        };
         GoalsDto_Output: {
             daily: number | null;
             monthly: number | null;
@@ -1602,6 +1881,23 @@ export interface components {
             };
             /** @enum {string} */
             step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION";
+        };
+        PresetDto_Output: {
+            /** @enum {string|null} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            items: string[];
+            key: string;
+            /** @enum {string} */
+            kind: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            nameKey: string;
+            sortOrder: number;
+            /** Format: date-time */
+            updatedAt: string;
         };
         RealtimeAiJobUpdated: unknown;
         RealtimeCalendarUpdated: unknown;
@@ -2117,6 +2413,12 @@ export interface components {
         UnreadCountDto_Output: {
             count: number;
         };
+        UpdateDistractionTargetDto: {
+            blockInFocusMode?: boolean;
+            blockUntilDailyGoal?: boolean;
+            /** @enum {string} */
+            category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+        };
         UpdateGoalsDto: {
             daily: number | null;
             monthly: number | null;
@@ -2324,6 +2626,341 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_listMediaAssets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaAssetListDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_createMediaAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCreateMediaAssetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaAssetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_updateMediaAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdateMediaAssetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMediaAssetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_listPresets: {
+        parameters: {
+            query?: {
+                kind?: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPresetListDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_createPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCreatePresetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPresetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_deletePreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PRESET_ACTIVE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    admin_updatePreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdatePresetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPresetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     analytics_comparison: {
         parameters: {
             query: {
@@ -2960,6 +3597,197 @@ export interface operations {
             };
             /** @description COMPANION_OFFER_CLOSED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    distractionTargets_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistractionTargetDto_Output"][];
+                };
+            };
+        };
+    };
+    distractionTargets_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDistractionTargetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistractionTargetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DISTRACTION_TARGET_LIMIT, DISTRACTION_TARGET_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    distractionTargets_fromPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromPresetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistractionTargetDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DISTRACTION_TARGET_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    distractionTargets_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Target removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DISTRACTION_TARGET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    distractionTargets_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDistractionTargetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistractionTargetDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DISTRACTION_TARGET_NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3909,6 +4737,45 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description NOTIFICATION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    presets_list: {
+        parameters: {
+            query?: {
+                kind?: "DISTRACTION_SITES" | "ALLOWLIST_SITES" | "DISTRACTING_APPS" | "ANDROID_ALLOWED_APPS" | "ANDROID_SYSTEM_CRITICAL";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
             404: {
                 headers: {
                     [name: string]: unknown;

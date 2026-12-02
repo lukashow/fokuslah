@@ -32,4 +32,24 @@ export const presetSeeds: PresetSeed[] = [
   make('ALLOWLIST_SITES', 'chatgpt', ['chatgpt.com'], 7),
   make('ALLOWLIST_SITES', 'notion', ['notion.so'], 8),
   make('ALLOWLIST_SITES', 'learning', ['khanacademy.org', 'edx.org'], 9),
+  // Reference data only: both Android kinds stay hidden while FEATURE_ENFORCEMENT is off.
+  make(
+    'ANDROID_ALLOWED_APPS',
+    'android-allowed-apps',
+    ['com.google.android.calendar', 'com.google.android.deskclock'],
+    10,
+  ),
+  make(
+    'ANDROID_SYSTEM_CRITICAL',
+    'android-system-critical',
+    [
+      'com.android.settings',
+      'com.android.systemui',
+      'com.google.android.dialer',
+      'com.android.phone',
+      'com.google.android.apps.messaging',
+      'com.android.emergency',
+    ],
+    11,
+  ),
 ];

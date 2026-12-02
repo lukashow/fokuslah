@@ -28,7 +28,8 @@
     "generate": "pnpm generate:openapi && pnpm generate:sdk",
     "generate:icons": "tsx tools/codegen/android-icons.ts",
     "test:codegen": "tsx --test scripts/codegen.test.ts tools/codegen/android-icons.test.ts",
-    "generate:check": "pnpm generate && pnpm generate:icons && tsx scripts/check-generated.ts",
+    "generate:media": "node tools/codegen/media-manifest.mjs",
+    "generate:check": "node tools/codegen/media-manifest.mjs --check && pnpm generate && pnpm generate:icons && tsx scripts/check-generated.ts",
     "i18n:check": "turbo run build --filter=@fokuslah/shared && tsx scripts/check-i18n.ts",
     "test:e2e:web": "NEXT_PUBLIC_E2E_SHORT_TIMERS=1 PLAYWRIGHT_API_REWRITE=1 API_INTERNAL_URL=http://127.0.0.1:4317 NEXT_PUBLIC_REALTIME_URL=http://127.0.0.1:4317 turbo run build --filter=@fokuslah/web --filter=@fokuslah/api --env-mode=loose && pnpm --filter @fokuslah/web test:e2e"
   },

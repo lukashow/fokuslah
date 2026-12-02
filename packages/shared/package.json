@@ -20,11 +20,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@fokuslah/typescript-config": "workspace:*",
-    "typescript": "^5.7.3",
     "@fokuslah/eslint-config": "workspace:*",
-    "eslint": "^9.20.0",
+    "@fokuslah/typescript-config": "workspace:*",
     "@fokuslah/vitest-config": "workspace:*",
+    "eslint": "^9.20.0",
+    "typescript": "^5.7.3",
     "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "tldts": "6.1.86"
   }
 }
