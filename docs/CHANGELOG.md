@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **repo:** Root build scripts: `pnpm android:build` (debug APK), `pnpm android:run` (install + launch on the connected adb device), `pnpm build:extension:chrome` / `pnpm build:extension:firefox` (MV3 packages); `pnpm build` now builds web, API, packages, both extension targets and the Android debug APK.
 - **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
 
 - **api, web:** Web Push and PWA install: VAPID push subscriptions, `web-push` delivery with 1 h/24 h TTLs and 410 cleanup, a service worker that handles push/click plus offline fallback, and install/notification controls on preferences (M6-04).
@@ -45,6 +46,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **api, android:** The OpenAPI generator compacts integer-literal unions (e.g. `ExtendFocusSessionDto.minutes` 5/10/15) to plain integer enums, so the generated Kotlin SDK compiles and Android `:app:assembleDebug` succeeds (PROJECT_STATE issue 23).
 - **Browser extension:** If the browser temporarily fails to remove expired blocking rules offline, the extension retries on the next expiry check instead of leaving the sites blocked (AC-ENF-08).
 - **Focus sessions:** A declined host claim now keeps the socket in its previous session room and does not notify companions. A disconnect during a pending claim releases the host rather than announcing it.
 
