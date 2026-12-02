@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentWeekCount } from './progress';
+import { currentWeekCount, heatmapLevel } from './progress';
 
 describe('currentWeekCount', () => {
   it('counts only occurrences in the current Monday-start week', () => {
@@ -14,5 +14,11 @@ describe('currentWeekCount', () => {
         'MONDAY',
       ),
     ).toBe(3);
+  });
+
+  it('caps heatmap intensity at the daily target', () => {
+    expect(heatmapLevel(10, 10)).toBe(4);
+    expect(heatmapLevel(20, 10)).toBe(4);
+    expect(heatmapLevel(0, 10)).toBe(0);
   });
 });

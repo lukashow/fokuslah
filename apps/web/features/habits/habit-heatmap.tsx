@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { HABIT_HEATMAP_MONTHS } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { useHabitCheckInsQuery } from './hooks';
+import { heatmapLevel } from './progress';
 
 const DAYS_PER_HEATMAP = Math.round(HABIT_HEATMAP_MONTHS * 30.44);
 
@@ -12,13 +13,16 @@ function addDays(date: string, days: number): string {
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
+const LEVEL_CLASSES = [
+  'bg-black/5 dark:bg-white/10',
+  'bg-emerald-300/70 dark:bg-emerald-200/60',
+  'bg-emerald-400/70 dark:bg-emerald-300/70',
+  'bg-emerald-500/80 dark:bg-emerald-400/80',
+  'bg-emerald-600 dark:bg-emerald-400',
+] as const;
+
 function intensityClass(count: number, target: number): string {
-  if (count <= 0) return 'bg-black/5 dark:bg-white/10';
-  const ratio = Math.min(1, count / Math.max(1, target));
-  if (ratio >= 1) return 'bg-emerald-600 dark:bg-emerald-400';
-  if (ratio >= 0.66) return 'bg-emerald-500/80 dark:bg-emerald-400/80';
-  if (ratio >= 0.33) return 'bg-emerald-400/70 dark:bg-emerald-300/70';
-  return 'bg-emerald-300/70 dark:bg-emerald-200/60';
+  return LEVEL_CLASSES[heatmapLevel(count, target)];
 }
 
 /** FR-TLS-23: 12-month check-in heatmap with intensity capped at the daily target. */
