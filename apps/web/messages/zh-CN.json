@@ -431,7 +431,7 @@
     "footer": "本地注意力与深度工作套件",
     "login": {
       "title": "欢迎回来",
-      "eyebrow": "01 / 登录",
+      "eyebrow": "登录",
       "body": "登录以回到你的专注工作室、目标和效率分析。",
       "email": "邮箱",
       "password": "密码",
@@ -443,7 +443,7 @@
     },
     "register": {
       "title": "开始使用",
-      "eyebrow": "02 / 创建账号",
+      "eyebrow": "创建账号",
       "body": "创建 Fokuslah! 账号，同步你的目标、专注时段和偏好。",
       "email": "邮箱",
       "displayName": "显示名称",
@@ -452,11 +452,12 @@
       "submit": "创建账号",
       "submitting": "正在创建账号…",
       "hasAccount": "已有账号？",
-      "loginLink": "登录"
+      "loginLink": "登录",
+      "confirmPassword": "确认密码"
     },
     "verifyEmail": {
       "title": "验证邮箱",
-      "eyebrow": "03 / 邮箱验证",
+      "eyebrow": "邮箱验证",
       "body": "我们正在通过你打开的链接激活账号。",
       "missingToken": "链接缺少令牌。",
       "backToLogin": "返回登录",
@@ -466,7 +467,7 @@
     },
     "pending": {
       "title": "请查收邮件",
-      "eyebrow": "03 / 邮箱验证",
+      "eyebrow": "邮箱验证",
       "instructions": "我们已向你的邮箱发送验证链接。",
       "resend": "重新发送验证邮件",
       "resending": "正在发送…",
@@ -475,7 +476,7 @@
     },
     "forgot": {
       "title": "重置密码",
-      "eyebrow": "04 / 账号恢复",
+      "eyebrow": "账号恢复",
       "body": "输入账号邮箱，我们会发送一条恢复链接。",
       "email": "邮箱",
       "submit": "发送重置链接",
@@ -485,13 +486,14 @@
     },
     "reset": {
       "title": "设置新密码",
-      "eyebrow": "05 / 新密码",
+      "eyebrow": "新密码",
       "body": "请选择至少八位、包含字母和数字的密码。",
       "newPassword": "新密码",
       "submit": "保存新密码",
       "submitting": "正在保存…",
       "missingToken": "链接缺少令牌。",
-      "requestNew": "申请新链接"
+      "requestNew": "申请新链接",
+      "confirmPassword": "确认密码"
     },
     "onboardingPlaceholder": {
       "title": "欢迎来到 Fokuslah！",
@@ -501,7 +503,9 @@
     "logout": {
       "submit": "退出登录",
       "submitting": "正在退出…"
-    }
+    },
+    "passwordPolicy": "密码至少需要 8 个字符，且必须同时包含字母和数字。",
+    "passwordMismatch": "两次输入的密码不一致。"
   },
   "errors": {
     "VALIDATION_FAILED": "提交的值无效。",
