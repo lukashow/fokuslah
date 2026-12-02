@@ -6,6 +6,7 @@ import {
   USER_CATEGORIES,
   getElapsedPeriodFraction,
   getPeriodBounds,
+  normalizeYoutubeVideoId,
   type ConsentType,
   type GoalPeriod,
 } from '@fokuslah/shared';
@@ -78,7 +79,19 @@ export class UsersService {
     patch: UpdateUserPreferencesInput,
   ): Promise<PreferencesDocument> {
     const current = await this.requirePreferences(userId);
-    const merged = mergePreferences(this.toPreferencesDocument(current), patch);
+    // BR-TLS-06: persist only the 11-character YouTube id, never the raw URL.
+    const normalized: UpdateUserPreferencesInput =
+      patch.ambience?.backgroundYoutubeUrl != null
+        ? {
+            ...patch,
+            ambience: {
+              ...patch.ambience,
+              backgroundYoutubeUrl:
+                normalizeYoutubeVideoId(patch.ambience.backgroundYoutubeUrl) ?? null,
+            },
+          }
+        : patch;
+    const merged = mergePreferences(this.toPreferencesDocument(current), normalized);
     // Re-validate the whole document: a valid patch must still leave a valid model.
     const next = UserPreferencesSchema.parse(merged);
     // An unrelated PATCH that read the old row must not resurrect a revoked nudge.
