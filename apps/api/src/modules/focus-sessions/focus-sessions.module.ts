@@ -32,5 +32,6 @@ import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module'
     Clock,
     { provide: REALTIME_SESSION_HANDLER, useExisting: FocusSessionsService },
   ],
+  exports: [FocusSessionsService],
 })
 export class FocusSessionsModule {}
