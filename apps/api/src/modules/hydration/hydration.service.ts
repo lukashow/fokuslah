@@ -35,15 +35,10 @@ export class HydrationService {
 
   async remove(userId: string, id: string): Promise<void> {
     const log = await this.repository.findById(userId, id);
-    if (!log || !(await this.deleteLog(userId, log))) throw new AppException('NOT_FOUND');
-  }
-
-  private async deleteLog(userId: string, log: HydrationLogRow): Promise<boolean> {
-    if (log.habitCheckInId) {
-      const removed = await this.repository.deleteLinkedCheckIn(userId, log.habitCheckInId);
-      if (removed) return true;
-    }
-    return this.repository.delete(userId, log.id);
+    // Water-habit logs are removed by deleting their check-in (FR-TLS-22), so
+    // the direct endpoint only accepts standalone manual logs.
+    if (!log || log.habitCheckInId !== null) throw new AppException('NOT_FOUND');
+    if (!(await this.repository.delete(userId, id))) throw new AppException('NOT_FOUND');
   }
 
   private async today(userId: string): Promise<string> {

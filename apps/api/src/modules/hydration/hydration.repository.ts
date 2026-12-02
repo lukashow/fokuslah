@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, eq, inArray, sql } from 'drizzle-orm';
-import { habitCheckIns, habits, hydrationLogs, userPreferences, type Database } from '@fokuslah/db';
+import { and, count, eq, sql } from 'drizzle-orm';
+import { hydrationLogs, userPreferences, type Database } from '@fokuslah/db';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type HydrationLogRow = typeof hydrationLogs.$inferSelect;
@@ -59,23 +59,6 @@ export class HydrationRepository {
       .delete(hydrationLogs)
       .where(and(eq(hydrationLogs.userId, userId), eq(hydrationLogs.id, id)))
       .returning({ id: hydrationLogs.id });
-    return rows.length > 0;
-  }
-
-  /** Deleting the check-in cascades its hydration log. */
-  async deleteLinkedCheckIn(userId: string, checkInId: string): Promise<boolean> {
-    const rows = await this.db
-      .delete(habitCheckIns)
-      .where(
-        and(
-          eq(habitCheckIns.id, checkInId),
-          inArray(
-            habitCheckIns.habitId,
-            this.db.select({ id: habits.id }).from(habits).where(eq(habits.userId, userId)),
-          ),
-        ),
-      )
-      .returning({ id: habitCheckIns.id });
     return rows.length > 0;
   }
 }
