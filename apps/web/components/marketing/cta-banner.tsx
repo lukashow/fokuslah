@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { m, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/motion-primitives';
 
@@ -23,14 +23,14 @@ export function CtaBanner() {
       <Reveal distance={32}>
         <div className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#FFF6ED_0%,#FFFFFF_55%,#FDE2D2_100%)] ring-1 ring-inset ring-black/5 dark:bg-[linear-gradient(135deg,#2A2624_0%,#232226_55%,#2B2320_100%)] dark:ring-white/10">
           {/* Faint terracotta wash behind the headline side */}
-          <m.div
+          <motion.div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.14)_0%,rgb(168_82_47/0)_60%)] dark:bg-[radial-gradient(80%_120%_at_0%_0%,rgb(168_82_47/0.22)_0%,rgb(168_82_47/0)_60%)]"
             aria-hidden="true"
             animate={reduced ? undefined : { scale: [1, 1.06, 1], opacity: [0.9, 1, 0.9] }}
             transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
           />
           {/* Concentric ripple rings bleeding off the right edge */}
-          <m.div
+          <motion.div
             className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2"
             aria-hidden="true"
             animate={reduced ? undefined : { scale: [1, 1.04, 1] }}
@@ -66,7 +66,7 @@ export function CtaBanner() {
               strokeWidth="2"
             />
           </svg>
-        </m.div>
+        </motion.div>
 
         <div className="relative p-10 pt-16 pb-16 sm:p-20 shadow-2xl">
           <div className="max-w-[55%]">
@@ -94,7 +94,7 @@ export function CtaBanner() {
 /** Dark pill button with a metallic sphere knob on the right end. */
 function CtaButton({ href, label }: { href: string; label: string }) {
   return (
-    <m.span
+    <motion.span
       className="inline-block"
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
@@ -112,6 +112,6 @@ function CtaButton({ href, label }: { href: string; label: string }) {
         <Icon name="arrow-right" className="size-3.5 text-black/70" />
       </span>
       </Link>
-    </m.span>
+    </motion.span>
   );
 }

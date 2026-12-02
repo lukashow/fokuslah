@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { m } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
 const FEATURES = [
@@ -82,16 +82,16 @@ export function FeatureSplit() {
             ),
           )}
         </Stagger>
-        <m.div
+        <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
         >
-          <m.div whileHover={{ y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+          <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
             <FeaturePreview />
-          </m.div>
-        </m.div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
@@ -154,7 +154,7 @@ function FeaturePreview() {
               const selected = bar.day === SELECTED_DAY;
               return (
                 <g key={bar.day}>
-                  <m.rect
+                  <motion.rect
                     x={x}
                     y={y}
                     width={26}

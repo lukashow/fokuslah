@@ -9,7 +9,7 @@
  * `MotionConfig reducedMotion="user"` is set on the marketing root.
  */
 
-import { m } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -28,7 +28,7 @@ export const Reveal = ({
   /** Pixels of upward travel; small = subtle, expensive-feeling. */
   distance?: number;
 }) => (
-  <m.div
+  <motion.div
     className={className}
     initial={{ opacity: 0, y: distance }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -36,7 +36,7 @@ export const Reveal = ({
     transition={{ duration: 0.6, ease: EASE, delay }}
   >
     {children}
-  </m.div>
+  </motion.div>
 );
 
 /** Staggered container: coordinates its {@link StaggerItem} children. */
@@ -50,7 +50,7 @@ export const Stagger = ({
   /** Seconds between children. */
   gap?: number;
 }) => (
-  <m.div
+  <motion.div
     className={className}
     initial="hidden"
     whileInView="visible"
@@ -61,7 +61,7 @@ export const Stagger = ({
     }}
   >
     {children}
-  </m.div>
+  </motion.div>
 );
 
 /** A child of {@link Stagger}: fades in when the container does. */
@@ -74,7 +74,7 @@ export const StaggerItem = ({
   className?: string;
   distance?: number;
 }) => (
-  <m.div
+  <motion.div
     className={className}
     variants={{
       hidden: { opacity: 0, y: distance },
@@ -82,7 +82,7 @@ export const StaggerItem = ({
     }}
   >
     {children}
-  </m.div>
+  </motion.div>
 );
 
 /**
@@ -103,7 +103,7 @@ export const FloatingElement = ({
   /** Pixels of travel. */
   distance?: number;
 }) => (
-  <m.div
+  <motion.div
     className={className}
     aria-hidden="true"
     initial={{ y: 0 }}
@@ -111,5 +111,5 @@ export const FloatingElement = ({
     transition={{ duration, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut', delay: 0 }}
   >
     {children}
-  </m.div>
+  </motion.div>
 );

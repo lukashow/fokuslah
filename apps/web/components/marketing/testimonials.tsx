@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AnimatePresence, m } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Reveal } from '@/components/motion/motion-primitives';
@@ -43,7 +43,7 @@ export function Testimonials() {
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              <m.div
+              <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -64,7 +64,7 @@ export function Testimonials() {
                     {t(`items.${index}.role`, { company: t(`items.${index}.company`) })}
                   </p>
                 </div>
-              </m.div>
+              </motion.div>
             </AnimatePresence>
           </div>
 
@@ -77,7 +77,7 @@ export function Testimonials() {
               {t('counterOf')} {TOTAL}
             </p>
             <div className="mt-auto">
-              <m.button
+              <motion.button
                 type="button"
                 onClick={() => go(-1)}
                 whileHover={{ x: -3 }}
@@ -87,8 +87,8 @@ export function Testimonials() {
               >
                 <Icon name="arrow-left" className="size-4" aria-hidden="true" />
                 <span>{t('previous')}</span>
-              </m.button>
-              <m.button
+              </motion.button>
+              <motion.button
                 type="button"
                 onClick={() => go(1)}
                 whileHover={{ x: 3 }}
@@ -101,7 +101,7 @@ export function Testimonials() {
               >
                 <span>{t('next')}</span>
                 <Icon name="arrow-right" className="size-4" aria-hidden="true" />
-              </m.button>
+              </motion.button>
             </div>
           </div>
         </Reveal>

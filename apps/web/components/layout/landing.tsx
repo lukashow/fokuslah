@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { m } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { pillButtonClasses } from '@/components/design';
 import { FeatureBento } from '@/components/marketing/feature-bento';
 import { FeatureSplit } from '@/components/marketing/feature-split';
@@ -27,7 +27,7 @@ export function Landing() {
         <LandingAtmosphere />
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <section aria-labelledby="landing-title">
-            <m.p
+            <motion.p
               className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -35,8 +35,8 @@ export function Landing() {
             >
               <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
               {t('eyebrow')}
-            </m.p>
-            <m.h1
+            </motion.p>
+            <motion.h1
               id="landing-title"
               className="max-w-xl text-balance text-5xl font-normal leading-[1.05] tracking-tight text-foreground sm:text-7xl"
               initial={{ opacity: 0, y: 24 }}
@@ -44,21 +44,21 @@ export function Landing() {
               transition={{ duration: 0.6, ease: EASE, delay: 0.08 }}
             >
               {t('heading')}
-            </m.h1>
-            <m.p
+            </motion.h1>
+            <motion.p
               className="mt-6 max-w-lg text-pretty text-lg leading-relaxed text-ink/70 dark:text-white/70"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.16 }}
             >
               {t('description')}
-            </m.p>
-            <m.div
+            </motion.p>
+            <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EASE, delay: 0.24 }}
             >
-              <m.div
+              <motion.div
                 initial={{ scale: 1 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
@@ -76,10 +76,10 @@ export function Landing() {
                   {t('action')}
                   <Icon name="arrow-right" className="size-4" />
                 </Link>
-              </m.div>
-            </m.div>
+              </motion.div>
+            </motion.div>
           </section>
-          <m.section
+          <motion.section
             id="focus-note"
             tabIndex={-1}
             aria-labelledby="note-title"
@@ -99,14 +99,14 @@ export function Landing() {
             <h2 id="note-title" className="text-3xl font-medium tracking-tight">
               {t('noteTitle')}
             </h2>
-            <m.ol
+            <motion.ol
               className="mt-6 list-decimal space-y-4 ps-6 text-base leading-relaxed marker:font-semibold marker:text-ink dark:marker:text-white"
               initial="hidden"
               animate="visible"
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12, delayChildren: 0.5 } } }}
             >
               {(['task', 'space', 'start'] as const).map((step) => (
-                <m.li
+                <motion.li
                   key={step}
                   className="ps-2"
                   variants={{
@@ -115,10 +115,10 @@ export function Landing() {
                   }}
                 >
                   {t(`steps.${step}`)}
-                </m.li>
+                </motion.li>
               ))}
-            </m.ol>
-          </m.section>
+            </motion.ol>
+          </motion.section>
         </div>
         <FeatureSplit />
         <FeatureBento />

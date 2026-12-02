@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { m, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { pillButtonClasses } from '@/components/design';
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
@@ -60,13 +60,13 @@ export function FeatureBento() {
 function BentoCardShell({ children }: { children: React.ReactNode }) {
   const reduced = useReducedMotion();
   return (
-    <m.div
+    <motion.div
       className="h-full"
       whileHover={reduced ? undefined : { y: -4 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
     >
       {children}
-    </m.div>
+    </motion.div>
   );
 }
 
@@ -195,7 +195,7 @@ function CollaborativeCard() {
 
   return (
     <article className="relative h-full overflow-hidden rounded-[20px] bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
-      <m.div
+      <motion.div
         className="pointer-events-none absolute -bottom-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(99_102_241/0.35)_0%,rgb(139_92_246/0.12)_55%,transparent_70%)]"
         aria-hidden="true"
         animate={reduced ? undefined : { scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }}
@@ -206,7 +206,7 @@ function CollaborativeCard() {
       <div className="relative mt-4 h-44">
         <WireframeGlobe />
         {GLOBE_PEOPLE.map((person, i) => (
-          <m.span
+          <motion.span
             key={person.id}
             className="absolute inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 py-1 pl-1 pr-3 backdrop-blur-[12px]"
             style={person.style}
@@ -219,7 +219,7 @@ function CollaborativeCard() {
             <span className="whitespace-nowrap text-[11px] font-medium text-white">
               {t(`people.${person.id}.name`)}
             </span>
-          </m.span>
+          </motion.span>
         ))}
       </div>
     </article>
@@ -468,7 +468,7 @@ function EcoHomesCard() {
       <div className="relative h-56">
         <EcoCommunityArt />
         {HABIT_PINS.map((pin, i) => (
-          <m.span
+          <motion.span
             key={pin.id}
             className="absolute inline-flex items-center gap-1.5 rounded-full border border-white bg-white/80 py-1 pl-1.5 pr-3 shadow-[0_8px_20px_rgb(0_0_0/0.15)] backdrop-blur-[12px]"
             style={pin.style}
@@ -479,7 +479,7 @@ function EcoHomesCard() {
               <Icon name="circle-check" className="size-3 text-ink" aria-hidden="true" />
             </span>
             <span className="text-xs font-semibold tabular-nums text-ink">{pin.value}</span>
-          </m.span>
+          </motion.span>
         ))}
         <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(255_255_255/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
       </div>

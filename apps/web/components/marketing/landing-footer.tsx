@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { m } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { Reveal } from '@/components/motion/motion-primitives';
 import { Link } from '@/i18n/navigation';
@@ -45,7 +45,7 @@ export function LandingFooter() {
               <ul className="mt-6 flex items-center gap-2.5">
                 {SOCIALS.map((social) => (
                   <li key={social}>
-                    <m.a
+                    <motion.a
                       href="#"
                       className="grid size-10 place-items-center rounded-full bg-white text-ink shadow-[0_2px_8px_rgb(0_0_0/0.06)] transition hover:bg-black/5 focus-visible:outline-2 dark:bg-white/10 dark:text-white dark:shadow-[0_2px_8px_rgb(0_0_0/0.3)] dark:hover:bg-white/15"
                       whileHover={{ y: -3 }}
@@ -53,7 +53,7 @@ export function LandingFooter() {
                       aria-label={t(`socials.${social}`)}
                     >
                       <Icon name={social} className="size-4.5" />
-                    </m.a>
+                    </motion.a>
                   </li>
                 ))}
               </ul>
@@ -70,14 +70,14 @@ export function LandingFooter() {
                 <ul className="mt-4 flex flex-col gap-4">
                   {COLUMN_LINKS[column].map((link) => (
                     <li key={link}>
-                      <m.div whileHover={{ x: 3 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+                      <motion.div whileHover={{ x: 3 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
                         <Link
                           href="#"
                           className="rounded-control text-sm text-[#6B7280] transition hover:text-ink focus-visible:outline-2 dark:text-[#9DA0A6] dark:hover:text-white"
                         >
                           {t(`columns.${column}.links.${link}`)}
                         </Link>
-                      </m.div>
+                      </motion.div>
                     </li>
                   ))}
                 </ul>
