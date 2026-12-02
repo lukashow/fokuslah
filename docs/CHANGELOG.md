@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **Web (M4-03):** ADR 0021 accepts a same-origin, WASM-only SigLIP change detector for local evaluation. Screen relevance and confirmation remain server-side. Production staging still requires privacy, model-rights and device review.
+
 - **web:** The landing page gained a premium motion layer (ADR 0028): scroll-triggered section reveals, staggered card and text entrances, floating background atmosphere, hover micro-interactions on buttons/cards/nav and a page-load hero transition — all GPU-composited (transform/opacity), fast (`once` reveals) and disabled under `prefers-reduced-motion`.
 
 ### Changed
