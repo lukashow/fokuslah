@@ -2,13 +2,13 @@ import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 import type { z } from 'zod';
-import type { AvailabilityWindowsSchema } from '@fokuslah/schemas';
+import type { AvailabilityWindowListSchema } from '@fokuslah/schemas';
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { CalendarService } from './calendar.service';
 import { AvailabilityWindowsDto, ReplaceAvailabilityWindowsDto } from './dto/calendar.dto';
 
-type AvailabilityBody = z.input<typeof AvailabilityWindowsSchema>;
+type AvailabilityBody = z.input<typeof AvailabilityWindowListSchema>;
 
 /** Weekly availability template (FR-CAL-03, BR-CAL-02). */
 @ApiTags('Calendar')

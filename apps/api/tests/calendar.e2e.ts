@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { users, type Database } from '@fokuslah/db';
+import { taskBlocks, tasks, users, type Database } from '@fokuslah/db';
 import type { AuthClientType } from '@fokuslah/shared';
 import { describe, expect, it } from 'vitest';
 import { DB } from '../src/infrastructure/database/database.module';
@@ -89,15 +89,18 @@ describe('M5-02 calendar API', () => {
       .set(user.headers)
       .send({ windows: [mondayWindow] })
       .expect(200);
-    expect(saved.body).toMatchObject({ isDefault: false });
-    expect(saved.body.windows[0]).toMatchObject({ startTime: '09:00', endTime: '12:00' });
+    expect(saved.body).toHaveLength(1);
+    expect(saved.body[0]).toMatchObject({ startTime: '09:00', endTime: '12:00' });
+
+    const listed = await f().http.get(`${api}/availability-windows`).set(user.headers).expect(200);
+    expect(listed.body).toHaveLength(1);
 
     const fallback = await f()
       .http.put(`${api}/availability-windows`)
       .set(user.headers)
       .send({ windows: [] })
       .expect(200);
-    expect(fallback.body).toEqual({ isDefault: true, windows: [] });
+    expect(fallback.body).toEqual([]);
   });
 
   it('enforces the availability cap', async () => {
@@ -291,6 +294,7 @@ describe('M5-02 calendar API', () => {
       (item: { flexibleBlockId: string; startsAt: string | null }) =>
         item.startsAt !== null && item.startsAt.startsWith('2026-01-01'),
     );
+    expect(moved).toBeDefined();
     expect(moved.startsAt).toBe('2026-01-01T19:00:00.000Z');
 
     // Lock Friday at 20:00 and then put a busy event over it.
@@ -398,6 +402,93 @@ describe('M5-02 calendar API', () => {
     expect(offGrid.body.error.code).toBe('VALIDATION_FAILED');
   });
 
+  it('splits preferred free time and overlays task blocks', async () => {
+    const user = await owner();
+    await f()
+      .http.put(`${api}/availability-windows`)
+      .set(user.headers)
+      .send({
+        windows: [
+          {
+            weekday: 'MONDAY',
+            startTime: '09:00',
+            endTime: '12:00',
+            isPreferred: true,
+          },
+        ],
+      })
+      .expect(200);
+    const free = await f()
+      .http.get(`${api}/calendar/free-time?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(free.body.totalMinutes).toBe(180);
+    expect(free.body.intervals).toEqual([expect.objectContaining({ isPreferred: true })]);
+
+    const taskId = randomUUID();
+    await db().insert(tasks).values({
+      id: taskId,
+      userId: user.id,
+      title: 'Read chapter 3',
+      status: 'TODO',
+      priority: 'MEDIUM',
+      sortOrder: 1000,
+    });
+    await db()
+      .insert(taskBlocks)
+      .values({
+        id: randomUUID(),
+        userId: user.id,
+        taskId,
+        startsAt: new Date('2026-01-05T09:00:00.000Z'),
+        endsAt: new Date('2026-01-05T10:00:00.000Z'),
+        status: 'PLANNED',
+        source: 'USER',
+        isLocked: true,
+        outsideAvailability: false,
+      });
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(view.body.taskBlocks).toEqual([
+      expect.objectContaining({
+        taskId,
+        title: 'Read chapter 3',
+        status: 'PLANNED',
+        isLocked: true,
+      }),
+    ]);
+    expect(view.body.freeMinutesByDay['2026-01-05']).toBe(120);
+  });
+
+  it('isolates calendar reads between owners', async () => {
+    const first = await owner();
+    const second = await owner();
+    await f()
+      .http.post(`${api}/calendar-events`)
+      .set(first.headers)
+      .send({
+        title: 'Private',
+        startsAt: '2026-01-02T09:00:00.000Z',
+        endsAt: '2026-01-02T10:00:00.000Z',
+        color: 'amber',
+      })
+      .expect(201);
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(second.headers)
+      .expect(200);
+    expect(view.body.events).toEqual([]);
+    expect(view.body.fixed).toEqual([]);
+    expect(view.body.flexible).toEqual([]);
+    const events = await f()
+      .http.get(`${api}/calendar-events?from=2026-01-01&to=2026-01-07`)
+      .set(second.headers)
+      .expect(200);
+    expect(events.body).toEqual([]);
+  });
+
   it('manages events and countdowns', async () => {
     const user = await owner();
     const { body: event } = await f()
@@ -413,13 +504,28 @@ describe('M5-02 calendar API', () => {
       .expect(201);
     expect(event).toMatchObject({ isBusy: true, isCountdown: true });
 
+    for (const day of ['03', '04', '05']) {
+      await f()
+        .http.post(`${api}/calendar-events`)
+        .set(user.headers)
+        .send({
+          title: `Countdown ${day}`,
+          startsAt: `2026-01-${day}T09:00:00.000Z`,
+          isCountdown: true,
+          color: 'amber',
+        })
+        .expect(201);
+    }
     const countdowns = await f()
       .http.get(`${api}/calendar/countdowns`)
       .set(user.headers)
       .expect(200);
-    expect(countdowns.body).toEqual([
-      { eventId: event.id, title: 'Exam', startsAt: '2026-01-02T09:00:00.000Z' },
-    ]);
+    expect(countdowns.body).toHaveLength(3);
+    expect(countdowns.body[0]).toEqual({
+      eventId: event.id,
+      title: 'Exam',
+      startsAt: '2026-01-02T09:00:00.000Z',
+    });
 
     const invalid = await f()
       .http.post(`${api}/calendar-events`)

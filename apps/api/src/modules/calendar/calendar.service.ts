@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import {
-  AvailabilityWindowsSchema,
+  AvailabilityWindowListSchema,
   CalendarEventSchema,
   CalendarRangeQuery,
   CalendarViewSchema,
@@ -52,8 +52,8 @@ import {
 } from './scheduling/time';
 import type { AvailabilityOccurrence, Interval } from './scheduling/types';
 
-type AvailabilityBody = z.input<typeof AvailabilityWindowsSchema>;
-type AvailabilityWindowBody = AvailabilityBody['windows'][number];
+type AvailabilityBody = z.input<typeof AvailabilityWindowListSchema>;
+type AvailabilityWindowBody = AvailabilityBody[number];
 type FixedBlockBody = z.input<typeof FixedBlockSchema>;
 type FlexibleBlockBody = z.input<typeof FlexibleBlockSchema>;
 type FlexiblePlacementBody = z.input<typeof FlexiblePlacementSchema>;
@@ -80,10 +80,7 @@ export class CalendarService {
 
   async getAvailability(userId: string): Promise<AvailabilityBody> {
     const rows = await this.repository.listAvailability(userId);
-    return {
-      isDefault: rows.length === 0,
-      windows: rows.map((row) => toAvailabilityWindow(row) as AvailabilityWindowBody),
-    };
+    return rows.map((row) => toAvailabilityWindow(row) as AvailabilityWindowBody);
   }
 
   async replaceAvailability(
@@ -117,10 +114,7 @@ export class CalendarService {
       })),
     );
     await this.changed(userId, 'INPUT_CHANGED');
-    return {
-      isDefault: rows.length === 0,
-      windows: rows.map((row) => toAvailabilityWindow(row) as AvailabilityWindowBody),
-    };
+    return rows.map((row) => toAvailabilityWindow(row) as AvailabilityWindowBody);
   }
 
   // ---- Fixed blocks -------------------------------------------------------

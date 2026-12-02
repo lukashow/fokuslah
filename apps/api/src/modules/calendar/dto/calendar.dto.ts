@@ -1,6 +1,6 @@
 import {
   AvailabilityWindowSchema,
-  AvailabilityWindowsSchema,
+  AvailabilityWindowListSchema,
   CalendarEventListSchema,
   CalendarEventSchema,
   CalendarRangeQuerySchema,
@@ -29,7 +29,7 @@ export class CalendarViewDto extends createZodDto(CalendarViewSchema) {}
 export class FreeTimeDto extends createZodDto(FreeTimeResponseSchema) {}
 export class CountdownListDto extends createZodDto(CountdownListSchema) {}
 
-export class AvailabilityWindowsDto extends createZodDto(AvailabilityWindowsSchema) {}
+export class AvailabilityWindowsDto extends createZodDto(AvailabilityWindowListSchema) {}
 export class ReplaceAvailabilityWindowsDto extends createZodDto(ReplaceAvailabilityWindowsSchema) {}
 export class AvailabilityWindowDto extends createZodDto(AvailabilityWindowSchema) {}
 

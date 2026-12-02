@@ -50,13 +50,13 @@ export const ReplaceAvailabilityWindowsSchema = z.strictObject({
 
 export type ReplaceAvailabilityWindowsInput = z.infer<typeof ReplaceAvailabilityWindowsSchema>;
 
-/** `GET /availability-windows`; `isDefault` means the 08:00–22:00 fallback applies. */
-export const AvailabilityWindowsSchema = z.object({
-  isDefault: z.boolean(),
-  windows: z.array(AvailabilityWindowSchema),
-});
+/**
+ * `GET /availability-windows` (FR-CAL-03): an empty array means the user has no
+ * windows and the default 08:00–22:00 availability applies (BR-CAL-02).
+ */
+export const AvailabilityWindowListSchema = z.array(AvailabilityWindowSchema);
 
-export type AvailabilityWindows = z.infer<typeof AvailabilityWindowsSchema>;
+export type AvailabilityWindowList = z.infer<typeof AvailabilityWindowListSchema>;
 
 const fixedBlockFields = {
   title: z.string().trim().min(1).max(60),
