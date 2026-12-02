@@ -44,16 +44,8 @@ export const CreateHabitSchema = z
     name: z.string().trim().min(1).max(60),
     icon: z.enum(HABIT_ICON_NAMES),
     frequency: z.enum(HABIT_FREQUENCIES),
-    timesPerWeek: z
-      .int()
-      .min(HABIT_TIMES_PER_WEEK_MIN)
-      .max(HABIT_TIMES_PER_WEEK_MAX)
-      .optional(),
-    timesPerMonth: z
-      .int()
-      .min(HABIT_TIMES_PER_MONTH_MIN)
-      .max(HABIT_TIMES_PER_MONTH_MAX)
-      .optional(),
+    timesPerWeek: z.int().min(HABIT_TIMES_PER_WEEK_MIN).max(HABIT_TIMES_PER_WEEK_MAX).optional(),
+    timesPerMonth: z.int().min(HABIT_TIMES_PER_MONTH_MIN).max(HABIT_TIMES_PER_MONTH_MAX).optional(),
     scheduleMode: z.enum(HABIT_SCHEDULE_MODES).default('TIME_OF_DAY'),
     reminderTimes: z.array(HhMm).max(HABIT_REMINDER_TIMES_MAX).default([]),
     intervalMinutes: z
@@ -64,18 +56,18 @@ export const CreateHabitSchema = z
       .optional(),
     activeFrom: HhMm.nullable().optional(),
     activeTo: HhMm.nullable().optional(),
-    dailyTarget: z
-      .int()
-      .min(HABIT_DAILY_TARGET_MIN)
-      .max(HABIT_DAILY_TARGET_MAX)
-      .default(1),
+    dailyTarget: z.int().min(HABIT_DAILY_TARGET_MIN).max(HABIT_DAILY_TARGET_MAX).default(1),
     remindersEnabled: z.boolean().default(true),
     hydrationAmountMl: z.int().min(50).max(2000).nullable().optional(),
   })
   .superRefine((habit, ctx) => {
     if (habit.frequency === 'DAILY') {
       if (habit.timesPerWeek !== undefined)
-        ctx.addIssue({ code: 'custom', path: ['timesPerWeek'], message: 'DAILY has no timesPerWeek' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['timesPerWeek'],
+          message: 'DAILY has no timesPerWeek',
+        });
       if (habit.timesPerMonth !== undefined)
         ctx.addIssue({
           code: 'custom',
@@ -85,7 +77,11 @@ export const CreateHabitSchema = z
     }
     if (habit.frequency === 'WEEKLY') {
       if (habit.timesPerWeek === undefined)
-        ctx.addIssue({ code: 'custom', path: ['timesPerWeek'], message: 'WEEKLY needs timesPerWeek' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['timesPerWeek'],
+          message: 'WEEKLY needs timesPerWeek',
+        });
       if (habit.timesPerMonth !== undefined)
         ctx.addIssue({
           code: 'custom',
@@ -101,7 +97,11 @@ export const CreateHabitSchema = z
           message: 'MONTHLY needs timesPerMonth',
         });
       if (habit.timesPerWeek !== undefined)
-        ctx.addIssue({ code: 'custom', path: ['timesPerWeek'], message: 'MONTHLY has no timesPerWeek' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['timesPerWeek'],
+          message: 'MONTHLY has no timesPerWeek',
+        });
     }
     if (habit.frequency !== 'DAILY') {
       if (habit.remindersEnabled)
@@ -201,11 +201,7 @@ export const UpdateHabitSchema = z
       .optional(),
     activeFrom: HhMm.nullable().optional(),
     activeTo: HhMm.nullable().optional(),
-    dailyTarget: z
-      .int()
-      .min(HABIT_DAILY_TARGET_MIN)
-      .max(HABIT_DAILY_TARGET_MAX)
-      .optional(),
+    dailyTarget: z.int().min(HABIT_DAILY_TARGET_MIN).max(HABIT_DAILY_TARGET_MAX).optional(),
     remindersEnabled: z.boolean().optional(),
     hydrationAmountMl: z.int().min(50).max(2000).nullable().optional(),
     archived: z.boolean().optional(),

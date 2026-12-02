@@ -40,7 +40,10 @@ export function AppHeader() {
     const previous = store.getState().theme;
     store.getState().setTheme(next);
     // The preference document is authoritative; revert locally when it fails.
-    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(previous) });
+    updatePreferences.mutate(
+      { theme: next },
+      { onError: () => store.getState().setTheme(previous) },
+    );
   };
 
   return (

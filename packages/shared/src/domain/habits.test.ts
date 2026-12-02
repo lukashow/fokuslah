@@ -142,7 +142,12 @@ describe('BR-TLS-09/11 habit reminders and due habits', () => {
       activeFrom: '09:00',
       activeTo: '22:00',
     };
-    const phase = { checkInsToday: 0, nowMinute: 14 * 60, phaseStartMinute: 14 * 60, phaseEndMinute: 15 * 60 };
+    const phase = {
+      checkInsToday: 0,
+      nowMinute: 14 * 60,
+      phaseStartMinute: 14 * 60,
+      phaseEndMinute: 15 * 60,
+    };
     expect(isHabitDue(workout, phase)).toBe(false);
     expect(isHabitDue(water, phase)).toBe(true);
   });

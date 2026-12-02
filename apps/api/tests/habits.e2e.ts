@@ -63,7 +63,10 @@ describe('M6-01 habits', () => {
       .post(`/api/v1/habits/${id}/check-ins`)
       .set(web)
       .set(auth(token))
-      .send({ ...(localDate ? { localDate } : {}), ...(clientRequestId ? { clientRequestId } : {}) });
+      .send({
+        ...(localDate ? { localDate } : {}),
+        ...(clientRequestId ? { clientRequestId } : {}),
+      });
 
   const daily = (name = 'Read') => ({
     name,
@@ -291,10 +294,6 @@ describe('M6-01 habits', () => {
       .set(auth(other.token))
       .send({ name: 'Stolen' })
       .expect(404);
-    await http
-      .delete(`/api/v1/habits/${habit.id}`)
-      .set(web)
-      .set(auth(other.token))
-      .expect(404);
+    await http.delete(`/api/v1/habits/${habit.id}`).set(web).set(auth(other.token)).expect(404);
   });
 });

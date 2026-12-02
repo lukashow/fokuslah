@@ -73,10 +73,7 @@ export class HabitsController {
   @ApiOperation({ summary: 'Remove a habit check-in', operationId: 'habits_check_ins_delete' })
   @ZodResponse({ status: 200, type: HabitWithStatsDto })
   @ApiErrors('HABIT_NOT_FOUND', 'HABIT_CHECKIN_NOT_FOUND', 'HABIT_CHECKIN_DATE_INVALID')
-  async removeCheckIn(
-    @CurrentUser() user: User,
-    @Param() params: HabitCheckInDateParamDto,
-  ) {
+  async removeCheckIn(@CurrentUser() user: User, @Param() params: HabitCheckInDateParamDto) {
     return (await this.habits.removeCheckIn(
       user.id,
       params.id,

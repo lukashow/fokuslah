@@ -11,7 +11,9 @@ export type HabitCheckInRow = typeof habitCheckIns.$inferSelect;
 export class HabitsRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  async userSettings(userId: string): Promise<{ timezone: string; weekStartsOn: Weekday } | undefined> {
+  async userSettings(
+    userId: string,
+  ): Promise<{ timezone: string; weekStartsOn: Weekday } | undefined> {
     const [row] = await this.db
       .select({ timezone: userPreferences.timezone, weekStartsOn: userPreferences.weekStartsOn })
       .from(userPreferences)
@@ -89,11 +91,7 @@ export class HabitsRepository {
       .orderBy(asc(habitCheckIns.localDate), asc(habitCheckIns.sequence));
   }
 
-  async checkInsInRange(
-    habitId: string,
-    from: string,
-    to: string,
-  ): Promise<HabitCheckInRow[]> {
+  async checkInsInRange(habitId: string, from: string, to: string): Promise<HabitCheckInRow[]> {
     return this.db
       .select()
       .from(habitCheckIns)
@@ -115,10 +113,7 @@ export class HabitsRepository {
       .select()
       .from(habitCheckIns)
       .where(
-        and(
-          eq(habitCheckIns.habitId, habitId),
-          eq(habitCheckIns.clientRequestId, clientRequestId),
-        ),
+        and(eq(habitCheckIns.habitId, habitId), eq(habitCheckIns.clientRequestId, clientRequestId)),
       )
       .limit(1);
     return row;
