@@ -278,7 +278,7 @@ A confirmed import records an owner-scoped, opaque key derived from the source U
 
 ### 5.5 HydrationLog (owned, append-only; deleted with its check-in)
 
-`loggedAt`, `localDate`, `amountMl` (50–2000, default 250), `habitCheckInId` (unique; set when the log was written by a water-habit check-in).
+`loggedAt`, `localDate`, `amountMl` (50–2000, default 250), `habitCheckInId` (unique; set when the log was written by a water-habit check-in; added with M6-02).
 
 ### 5.6 MediaAsset (global, admin-managed)
 

@@ -61,7 +61,7 @@ Moved to [calendar.md](./calendar.md) (day/week/month views, availability, fixed
 | ------------------------------------ | -------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
 | `GET /habits`                        | `includeArchived?`                     | `HabitWithStats[]`   | —                                                                          |
 | `POST /habits`                       | `CreateHabitSchema`                    | `201 HabitWithStats` | `HABIT_LIMIT`                                                              |
-| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`                                                          |
+| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_LIMIT`                                           |
 | `DELETE /habits/:id`                 | —                                      | `204`                | 〃                                                                         |
 | `POST /habits/:id/check-ins`         | `{ localDate?, clientRequestId? }`     | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID`                            |
 | `DELETE /habits/:id/check-ins/:date` | —                                      | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |

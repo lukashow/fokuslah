@@ -26,7 +26,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
 
-- **web, api:** Habit check-ins are count-based per local date; a day counts as met when it reaches the habit's target. Hydration is now a seeded water habit that writes `HydrationLog` rows, and its reminders replace the separate hydration timer (CR-0001).
+- **web, api:** Habit check-ins are count-based per local date; a day counts as met when it reaches the habit's target (CR-0001).
 
 ### Deprecated
 
