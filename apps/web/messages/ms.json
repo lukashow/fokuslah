@@ -1448,5 +1448,25 @@
       "loopOffShort": "Ulang",
       "shuffleShort": "Rawak"
     }
+  },
+  "pwa": {
+    "installTitle": "Pasang Fokuslah",
+    "installBody": "Pasang aplikasi untuk pengalaman skrin penuh yang sedia luar talian.",
+    "installAction": "Pasang aplikasi",
+    "installHint": "Gunakan menu pelayar anda untuk memasang aplikasi ini.",
+    "installed": "Fokuslah telah dipasang.",
+    "pushTitle": "Pemberitahuan pelayar",
+    "pushBody": "Dapatkan peringatan fokus dan kemas kini matlamat di luar aplikasi.",
+    "enable": "Dayakan pemberitahuan",
+    "disable": "Matikan pemberitahuan",
+    "enabled": "Pemberitahuan pelayar dihidupkan untuk peranti ini.",
+    "saving": "Menyimpan…",
+    "unsupported": "Pelayar ini tidak menyokong Web Push.",
+    "permissionDenied": "Pemberitahuan disekat dalam tetapan pelayar anda.",
+    "error": "Tetapan pemberitahuan tidak dapat disimpan.",
+    "updateAvailable": "Versi baharu tersedia.",
+    "reload": "Muat semula",
+    "offlineTitle": "Anda di luar talian",
+    "offlineBody": "Sambung semula untuk meneruskan. Kerja yang disimpan akan disegerakkan apabila anda kembali."
   }
 }

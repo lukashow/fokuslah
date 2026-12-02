@@ -1448,5 +1448,25 @@
       "loopOffShort": "Loop",
       "shuffleShort": "Shuffle"
     }
+  },
+  "pwa": {
+    "installTitle": "Install Fokuslah",
+    "installBody": "Install the app for a full-screen, offline-ready experience.",
+    "installAction": "Install app",
+    "installHint": "Use your browser menu to install this app.",
+    "installed": "Fokuslah is installed.",
+    "pushTitle": "Browser notifications",
+    "pushBody": "Get focus reminders and goal updates outside the app.",
+    "enable": "Enable notifications",
+    "disable": "Disable notifications",
+    "enabled": "Browser notifications are on for this device.",
+    "saving": "Saving…",
+    "unsupported": "This browser does not support Web Push.",
+    "permissionDenied": "Notifications are blocked in your browser settings.",
+    "error": "Notification settings could not be saved.",
+    "updateAvailable": "A new version is available.",
+    "reload": "Reload",
+    "offlineTitle": "You are offline",
+    "offlineBody": "Reconnect to continue. Your saved work will sync when you return."
   }
 }

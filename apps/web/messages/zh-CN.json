@@ -1448,5 +1448,25 @@
       "loopOffShort": "循环",
       "shuffleShort": "随机"
     }
+  },
+  "pwa": {
+    "installTitle": "安装 Fokuslah",
+    "installBody": "安装应用以获得全屏、可离线的体验。",
+    "installAction": "安装应用",
+    "installHint": "请使用浏览器菜单安装此应用。",
+    "installed": "Fokuslah 已安装。",
+    "pushTitle": "浏览器通知",
+    "pushBody": "在应用外接收专注提醒和目标更新。",
+    "enable": "启用通知",
+    "disable": "停用通知",
+    "enabled": "此设备的浏览器通知已开启。",
+    "saving": "保存中…",
+    "unsupported": "此浏览器不支持 Web Push。",
+    "permissionDenied": "浏览器设置已阻止通知。",
+    "error": "无法保存通知设置。",
+    "updateAvailable": "有新版本可用。",
+    "reload": "重新加载",
+    "offlineTitle": "你已离线",
+    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。"
   }
 }
