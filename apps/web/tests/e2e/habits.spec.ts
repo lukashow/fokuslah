@@ -73,7 +73,7 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
   await page.getByRole('button', { name: 'Streak wall' }).click();
   const heatmap = page.locator('[data-testid^="habit-heatmap-"]');
   await expect(heatmap).toBeVisible();
-  expect(await heatmap.locator('span[title]').count()).toBeGreaterThan(300);
+  expect(await heatmap.locator('span[title]').count()).toBeGreaterThanOrEqual(330);
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(
@@ -85,6 +85,26 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Read' })).toBeVisible();
   await expect(page.getByText('1 / 1 today')).toBeVisible();
+});
+
+test('habits: repeated taps increment a target-three habit before removing', async ({ page }) => {
+  await registerAndVerify(page);
+  await page.goto('/en/habits');
+  await page.getByRole('button', { name: 'New habit' }).click();
+  await page.getByLabel('Name').fill('Read x3');
+  await page.getByLabel('Check-ins per day').fill('3');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { name: 'Read x3' })).toBeVisible();
+
+  const card = page.locator('[data-testid^="habit-"]').filter({ hasText: 'Read x3' }).first();
+  await card.getByRole('button', { name: 'Check in' }).click();
+  await expect(card.getByText('1 / 3 today')).toBeVisible();
+  await card.getByRole('button', { name: 'Check in' }).click();
+  await expect(card.getByText('2 / 3 today')).toBeVisible();
+  await card.getByRole('button', { name: 'Check in' }).click();
+  await expect(card.getByText('3 / 3 today')).toBeVisible();
+  await card.getByRole('button', { name: 'Checked in' }).click();
+  await expect(card.getByText('2 / 3 today')).toBeVisible();
 });
 
 test('habits: only due habits appear in the active session and can be checked off', async ({
