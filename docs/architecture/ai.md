@@ -21,24 +21,25 @@ Feature modules (`screen-monitoring`, `large-tasks`) depend on `AiProvider` (inj
 
 ## 2. Provider Configuration
 
-| Env                                               | Example                            | Notes                                                                                                                                                         |
-| ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                                     | `google` \| `openai` \| `mock`     | Selects the AI SDK provider package (`@ai-sdk/google` or `@ai-sdk/openai`). Only the selected adapter is required at runtime; see M4-01 implementation below. |
-| `AI_MODEL_SCREEN`                                 | a vision-capable fast model        | Must support image input + structured output                                                                                                                  |
-| `AI_MODEL_PLANNING`                               | a reasoning-capable model          | Text only                                                                                                                                                     |
-| `GOOGLE_GENERATIVE_AI_API_KEY` / `OPENAI_API_KEY` | secret                             | Only for the selected provider                                                                                                                                |
-| `AI_TIMEOUT_MS`                                   | `15000` (screen), jobs use `60000` |                                                                                                                                                               |
-| `AI_QUOTA_*`                                      | see BR-AI-01                       | Override defaults                                                                                                                                             |
+| API setting                       | Screen provider contract                                                                                                                             |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                     | `mock` (dev/test), `openai` or `ilmu` (screen checks only). Production rejects mock; no selection leaves AI unavailable. No automatic failover.      |
+| `AI_MODEL_SCREEN`                 | OpenAI requires an explicit model; ILMU defaults to `ilmu-vision-v1.3` unless overridden. Resolve once for dispatch, verdict metadata and logs.      |
+| `OPENAI_API_KEY` / `ILMU_API_KEY` | Require the selected vendor’s nonblank server key; never borrow another vendor’s credentials.                                                        |
+| `ILMU_API_BASE_URL`               | Optional API-only override; default `https://api.ilmu.ai/v1`. Require HTTPS; reject userinfo, query and fragment. OpenAI retains its fixed endpoint. |
+| `AI_PROVIDER_RETENTION_VERIFIED`  | Require `true` for either real provider; see the [deployment release gate](./deployment.md#release-gate-real-screen-providers).                      |
+| `AI_TIMEOUT_MS` / `AI_QUOTA_*`    | Existing bounded timeout and quotas apply to both vendors (BR-AI-01).                                                                                |
+| `AI_MODEL_PLANNING`               | Text-only planner setting; ILMU screen selection does not enable planner dispatch.                                                                   |
 
-Adding another provider = install its `@ai-sdk/*` package and extend the switch in `ai-sdk.provider.ts`; no feature code changes.
-
-**M4-01 implementation:** the first real adapter is OpenAI; Google and the planner call are not implemented in this increment. The SDK, keys and prompts stay in the API. Select `AI_PROVIDER=openai` and configure the model and server key explicitly. Before setting `AI_PROVIDER_RETENTION_VERIFIED=true`, the operator must verify the account, model and endpoint permit transient image processing (including errors) and disable training. Record the evidence in deployment records, not client code. A request setting such as `store:false` is not proof of those terms. Without a selected provider, production keeps AI unavailable; it rejects an explicitly selected mock. The automated suite sends no images to an external service.
+Both real screen providers use the existing `@ai-sdk/openai` Chat Completions adapter behind `AiProvider` (ADR 0011). Construct it with the explicitly resolved API-only key and base URL. Set `redirect: 'error'`; never consult ambient SDK base-URL variables. Google is not a supported screen selector. OpenAI and mock are implemented; ILMU is approved M4-01 work under CR-0017.
 
 For screen dispatch, feature code uses the metered `ScreenAiService`, not the raw adapter. PostgreSQL locks the owner's `SCREEN_CHECK` row for the local date at admission and increments usage and token totals only on success. A Redis counter accelerates checks but cannot grant a slot or reject one without durable confirmation. Holding that transaction through the provider call costs a database connection; a per-process admission guard reserves pool capacity for other API work. The caller's cancellation and the bounded timeout cover dispatch and validation retry. A fresh confirmation goes through the same admission path; a cache hit must not call the service.
 
 ## 3. Calls
 
 All calls use `generateObject({ model, schema, system, messages, abortSignal, maxRetries: 0 })` with a Zod schema from `@fokuslah/schemas/ai`. Retry policy (BR-AI-02) is implemented in `ai-sdk.provider.ts`: one retry on schema failure, none on 4xx, one on 5xx/timeout for jobs (not for screen checks).
+
+For OpenAI keep `store: false` and `strictJsonSchema: true`. For ILMU omit both, including SDK-generated `response_format.json_schema.strict` on the wire; retain the output schema. Inspect serialized requests with synthetic fixtures and intercepted fetch. Reject incompatible output locally with the same strict `ScreenClassificationSchema`; if the model cannot accept the structured request, keep dispatch disabled rather than switching generation strategy or recipient.
 
 | Use                 | Input                                                                                                                                                                                                                       | Output schema                                                                                                                                                          | Model env           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
@@ -66,12 +67,12 @@ The P1 prompt enforces a conservative UTF-8 byte bound on system and user text w
 
 ## 5. Observability & Privacy
 
-- Log per call: provider, model, prompt version, latency, input/output token counts, success/failure code. **Never** log prompts, images, document text, or outputs.
+- Log per call: selected provider, resolved model, prompt version, latency, input/output token counts, success/failure code. **Never** log prompts, images, document text, or outputs.
 - Token counts are accumulated into `ai_usage`.
 - Provider data-retention terms must allow no-training usage; the configured provider/account must have training on API data disabled (deployment checklist item).
 
 ## 6. Testing
 
 - `AI_PROVIDER=mock` in all automated tests. The mock returns fixtures selected by markers in input (e.g. `intendedActivity` containing `[mock:irrelevant]`) so e2e tests can script results.
-- Prompt builders have snapshot tests.
+- Prompt builders have snapshot tests. Exercise each adapter with synthetic input and intercepted transport, including failure paths. Assert no redirects, vendor crossover, content in logs or external network access.
 - A manual evaluation set (`apps/api/tests/ai-eval/README.md`: 30 labeled screenshots stored **outside the repo**, and 5 sample large tasks with known deadlines) is run before changing prompts or models; results recorded in the PR.
