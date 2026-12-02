@@ -3353,6 +3353,95 @@
         ],
         "type": "object"
       },
+      "DeviceListDto_Output": {
+        "items": {
+          "$ref": "#/components/schemas/DeviceWithPresence_Output"
+        },
+        "type": "array"
+      },
+      "DeviceWithPresence_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "appVersion": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "WEB_BLOCKING",
+                "APP_BLOCKING",
+                "NOTIFICATION_SUPPRESSION"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "platform": {
+            "enum": [
+              "CHROME",
+              "FIREFOX",
+              "ANDROID"
+            ],
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "BROWSER_EXTENSION",
+              "ANDROID"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "platform",
+          "name",
+          "appVersion",
+          "capabilities",
+          "lastSeenAt",
+          "revokedAt",
+          "createdAt",
+          "updatedAt",
+          "online"
+        ],
+        "type": "object"
+      },
       "Device_Output": {
         "additionalProperties": false,
         "properties": {
@@ -6290,6 +6379,28 @@
         "x-fokuslah-realtime": "companion:status"
       },
       "RealtimeDevicePresence": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deviceId",
+          "online",
+          "lastSeenAt"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "device:presence"
       },
       "RealtimeEnforcementAck": {
@@ -7709,45 +7820,8 @@
         },
         "type": "object"
       },
-      "RegisterDevice": {
-        "additionalProperties": false,
-        "properties": {
-          "appVersion": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "installationId": {
-            "description": "Stable UUID generated and stored by this installation.",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 60,
-            "minLength": 1,
-            "type": "string"
-          },
-          "platform": {
-            "enum": [
-              "CHROME",
-              "FIREFOX"
-            ],
-            "type": "string"
-          },
-          "type": {
-            "enum": [
-              "BROWSER_EXTENSION"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "type",
-          "platform",
-          "installationId",
-          "name",
-          "appVersion"
-        ],
+      "RegisterDeviceDto": {
+        "properties": {},
         "type": "object"
       },
       "RegisterDto": {
@@ -9395,6 +9469,26 @@
           },
           "title": {
             "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateDevice": {
+        "additionalProperties": false,
+        "properties": {
+          "appVersion": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fcmToken": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
             "minLength": 1,
             "type": "string"
           }
@@ -12375,6 +12469,26 @@
       }
     },
     "/api/v1/devices": {
+      "get": {
+        "operationId": "devices_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceListDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "List your devices with online presence",
+        "tags": [
+          "Devices"
+        ]
+      },
       "post": {
         "operationId": "devices_register",
         "parameters": [],
@@ -12382,7 +12496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterDevice"
+                "$ref": "#/components/schemas/RegisterDeviceDto"
               }
             }
           },
@@ -12450,7 +12564,7 @@
             "description": "DEVICE_LIMIT, CONFLICT"
           }
         },
-        "summary": "Register the authenticated browser installation",
+        "summary": "Register this installation as a device",
         "tags": [
           "Devices"
         ]
@@ -12503,6 +12617,96 @@
           }
         },
         "summary": "List your non-revoked browser registrations, not live presence",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}": {
+      "delete": {
+        "operationId": "devices_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DEVICE_NOT_FOUND"
+          }
+        },
+        "summary": "Revoke and disconnect a device (FR-DEV-07)",
+        "tags": [
+          "Devices"
+        ]
+      },
+      "patch": {
+        "operationId": "devices_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDevice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DEVICE_NOT_FOUND"
+          }
+        },
+        "summary": "Update a device (name, fcmToken, appVersion)",
         "tags": [
           "Devices"
         ]

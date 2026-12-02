@@ -561,9 +561,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List your devices with online presence */
+        get: operations["devices_list"];
         put?: never;
-        /** Register the authenticated browser installation */
+        /** Register this installation as a device */
         post: operations["devices_register"];
         delete?: never;
         options?: never;
@@ -586,6 +587,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke and disconnect a device (FR-DEV-07) */
+        delete: operations["devices_remove"];
+        options?: never;
+        head?: never;
+        /** Update a device (name, fcmToken, appVersion) */
+        patch: operations["devices_update"];
         trace?: never;
     };
     "/api/v1/distraction-targets": {
@@ -2330,6 +2349,27 @@ export interface components {
         CreateWebAllowlistEntryDto: {
             domain: string;
         };
+        DeviceListDto_Output: components["schemas"]["DeviceWithPresence_Output"][];
+        DeviceWithPresence_Output: {
+            appVersion: string;
+            capabilities: ("WEB_BLOCKING" | "APP_BLOCKING" | "NOTIFICATION_SUPPRESSION")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            name: string;
+            online: boolean;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX" | "ANDROID";
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION" | "ANDROID";
+            /** Format: date-time */
+            updatedAt: string;
+        };
         Device_Output: {
             appVersion: string;
             capabilities: ("WEB_BLOCKING" | "APP_BLOCKING" | "NOTIFICATION_SUPPRESSION")[];
@@ -2941,7 +2981,13 @@ export interface components {
             /** Format: uuid */
             sessionId: string | null;
         };
-        RealtimeDevicePresence: unknown;
+        RealtimeDevicePresence: {
+            /** Format: uuid */
+            deviceId: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            online: boolean;
+        };
         RealtimeEnforcementAck: {
             applied: boolean;
             /** Format: uuid */
@@ -3269,19 +3315,7 @@ export interface components {
         RefreshTokenDto: {
             refreshToken?: string;
         };
-        RegisterDevice: {
-            appVersion: string;
-            /**
-             * Format: uuid
-             * @description Stable UUID generated and stored by this installation.
-             */
-            installationId: string;
-            name: string;
-            /** @enum {string} */
-            platform: "CHROME" | "FIREFOX";
-            /** @enum {string} */
-            type: "BROWSER_EXTENSION";
-        };
+        RegisterDeviceDto: Record<string, never>;
         RegisterDto: {
             /** @enum {boolean} */
             acceptTerms: true;
@@ -3643,6 +3677,11 @@ export interface components {
             /** Format: date-time */
             startsAt?: string;
             title?: string;
+        };
+        UpdateDevice: {
+            appVersion?: string;
+            fcmToken?: string;
+            name?: string;
         };
         UpdateDistractionTargetDto: {
             blockInFocusMode?: boolean;
@@ -5191,6 +5230,25 @@ export interface operations {
             };
         };
     };
+    devices_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceListDto_Output"];
+                };
+            };
+        };
+    };
     devices_register: {
         parameters: {
             query?: never;
@@ -5200,7 +5258,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RegisterDevice"];
+                "application/json": components["schemas"]["RegisterDeviceDto"];
             };
         };
         responses: {
@@ -5295,6 +5353,71 @@ export interface operations {
                 };
             };
             /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDevice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DEVICE_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
