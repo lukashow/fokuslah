@@ -7,6 +7,7 @@ import {
 
 const offerId = '0b6f2b52-3c2a-4b8e-9f6a-0f1c2d3e4f50';
 const companionId = '1c7f2b52-3c2a-4b8e-9f6a-0f1c2d3e4f51';
+const deviceId = '2d8f2b52-3c2a-4b8e-9f6a-0f1c2d3e4f52';
 const waiting = companionOfferReducer(
   { kind: 'idle' },
   { type: 'offered', offerId, expiresAt: '2026-12-02T10:02:00.000Z' },
@@ -17,7 +18,7 @@ describe('companion offer state', () => {
     expect(waiting).toMatchObject({ kind: 'waiting', offerId });
     const accepted = companionOfferReducer(waiting, {
       type: 'closed',
-      event: { offerId, reason: 'ACCEPTED', deviceId: companionId },
+      event: { offerId, reason: 'ACCEPTED', deviceId },
     });
     expect(accepted.kind).toBe('accepted');
     const connected = companionOfferReducer(accepted, {
