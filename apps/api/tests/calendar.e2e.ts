@@ -218,6 +218,36 @@ describe('M5-02 calendar API', () => {
     ).toBe(true);
   });
 
+  it('persists unplaceable occurrences with FLEXIBLE_UNPLACED', async () => {
+    const user = await owner();
+    await f()
+      .http.post(`${api}/flexible-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Impossible',
+        category: 'EXERCISE',
+        durationMinutes: 120,
+        timesPerWeek: 3,
+        windowStart: '08:00',
+        windowEnd: '09:00',
+        color: 'violet',
+      })
+      .expect(201);
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-04`)
+      .set(user.headers)
+      .expect(200);
+    expect(view.body.flexible).toHaveLength(3);
+    expect(
+      view.body.flexible.every(
+        (item: { startsAt: string | null; warning: string | null; placedBy: string }) =>
+          item.startsAt === null &&
+          item.warning === 'FLEXIBLE_UNPLACED' &&
+          item.placedBy === 'AUTO',
+      ),
+    ).toBe(true);
+  });
+
   it('AC-CAL-06: a busy event re-places an AUTO occurrence and only flags a USER one', async () => {
     const user = await owner();
     await f()

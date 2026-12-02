@@ -277,8 +277,8 @@ export class CalendarRepository {
       flexibleBlockId: string;
       weekStart: string;
       occurrence: number;
-      startsAt: Date;
-      endsAt: Date;
+      startsAt: Date | null;
+      endsAt: Date | null;
     }[],
   ): Promise<void> {
     if (plans.length === 0) return;
@@ -462,8 +462,8 @@ export class CalendarRepository {
         and(
           eq(flexiblePlacements.userId, userId),
           eq(flexiblePlacements.flexibleBlockId, flexibleBlockId),
-          gte(flexiblePlacements.startsAt, from),
           eq(flexiblePlacements.placedBy, 'AUTO'),
+          or(gte(flexiblePlacements.startsAt, from), isNull(flexiblePlacements.startsAt)),
         ),
       );
   }

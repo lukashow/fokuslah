@@ -13,12 +13,7 @@ import {
   resolveLocalMinutes,
   type LocalDate,
 } from './scheduling/time';
-import type {
-  FlexiblePlacementPlan,
-  FlexiblePlacementState,
-  Interval,
-  PlannedFlexiblePlacement,
-} from './scheduling/types';
+import type { FlexiblePlacementState, Interval } from './scheduling/types';
 
 /** FR-CAL-05/07: recompute flexible placements and notify the owner's clients. */
 @Injectable()
@@ -141,10 +136,9 @@ export class CalendarSchedulingService {
       timeZone,
     });
 
-    const placed = plans.filter(isPlacedPlacement);
     await this.repository.upsertAutoPlacements(
       userId,
-      placed.map((plan) => ({
+      plans.map((plan) => ({
         flexibleBlockId: plan.flexibleBlockId,
         weekStart: plan.weekStart,
         occurrence: plan.occurrence,
@@ -163,8 +157,4 @@ export class CalendarSchedulingService {
   private instantOf(localDate: LocalDate, timeZone: string): Date {
     return resolveLocalMinutes(localDate, 0, timeZone);
   }
-}
-
-function isPlacedPlacement(plan: FlexiblePlacementPlan): plan is PlannedFlexiblePlacement {
-  return plan.startsAt !== null && plan.endsAt !== null;
 }
