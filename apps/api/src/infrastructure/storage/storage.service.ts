@@ -1,6 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import type { Readable } from 'node:stream';
+import { Readable as ReadableStream } from 'node:stream';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { STORAGE_USER_QUOTA_BYTES, STORED_OBJECT_PURPOSES } from '@fokuslah/shared';
@@ -55,30 +58,43 @@ export class StorageService {
     return resolve(this.root, 'objects', id.slice(0, 2), `${id}.enc`);
   }
 
-  async put(
+  async putStream(
     userId: string,
     purpose: StoredObjectPurpose,
     mimeType: string,
-    data: Buffer,
+    stream: Readable,
   ): Promise<StoredObjectRow> {
     const [used] = await this.db
       .select({ total: sql<number>`coalesce(sum(${storedObjects.sizeBytes}), 0)::bigint` })
       .from(storedObjects)
       .where(and(eq(storedObjects.userId, userId), isNull(storedObjects.deletedAt)));
-    if (Number(used?.total ?? 0) + data.length > STORAGE_USER_QUOTA_BYTES)
-      throw new AppException('PAYLOAD_TOO_LARGE');
     const id = randomUUID();
     const { version, key } = this.activeKey();
     const iv = randomBytes(IV_BYTES);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
     cipher.setAAD(Buffer.from(id));
-    const ciphertext = Buffer.concat([cipher.update(data), cipher.final()]);
-    const header = Buffer.from([...MAGIC, version]);
-    const payload = Buffer.concat([header, iv, ciphertext, cipher.getAuthTag()]);
     const path = this.path(id);
     await mkdir(dirname(path), { recursive: true, mode: 0o700 });
     const temporary = `${path}.tmp`;
-    await writeFile(temporary, payload, { mode: 0o600 });
+    const output = createWriteStream(temporary, { mode: 0o600 });
+    const hash = createHash('sha256');
+    let size = 0;
+    output.write(Buffer.from([...MAGIC, version, ...iv]));
+    for await (const chunk of stream) {
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+      size += buffer.length;
+      if (Number(used?.total ?? 0) + size > STORAGE_USER_QUOTA_BYTES) {
+        output.destroy();
+        await unlink(temporary).catch(() => {});
+        throw new AppException('PAYLOAD_TOO_LARGE');
+      }
+      hash.update(buffer);
+      output.write(cipher.update(buffer));
+    }
+    output.write(Buffer.concat([cipher.final(), cipher.getAuthTag()]));
+    await new Promise<void>((resolve, reject) => {
+      output.end((error?: Error | null) => (error ? reject(error) : resolve()));
+    });
     await rename(temporary, path);
     try {
       const [row] = await this.db
@@ -87,9 +103,9 @@ export class StorageService {
           id,
           userId,
           purpose,
-          sizeBytes: data.length,
+          sizeBytes: size,
           mimeType,
-          sha256: createHash('sha256').update(data).digest('hex'),
+          sha256: hash.digest('hex'),
           keyVersion: version,
         })
         .returning();
@@ -99,6 +115,15 @@ export class StorageService {
       await unlink(path).catch(() => {});
       throw error;
     }
+  }
+
+  async put(
+    userId: string,
+    purpose: StoredObjectPurpose,
+    mimeType: string,
+    data: Buffer,
+  ): Promise<StoredObjectRow> {
+    return this.putStream(userId, purpose, mimeType, ReadableStream.from([data]));
   }
 
   async get(objectId: string, userId: string): Promise<{ meta: StoredObjectRow; data: Buffer }> {
@@ -138,6 +163,14 @@ export class StorageService {
     } catch {
       throw new AppException('INTERNAL_ERROR', { reason: 'storage integrity check failed' });
     }
+  }
+
+  async getStream(
+    objectId: string,
+    userId: string,
+  ): Promise<{ meta: StoredObjectRow; stream: Readable }> {
+    const { meta, data } = await this.get(objectId, userId);
+    return { meta, stream: ReadableStream.from([data]) };
   }
 
   async delete(objectId: string, userId: string): Promise<void> {
