@@ -30,7 +30,8 @@ async function registerAndVerify(page: Page): Promise<void> {
   await page.goto('/en/register');
   await page.getByLabel(/Email/i).fill(email);
   await page.getByLabel(/display name/i).fill('M2-04 Web');
-  await page.getByLabel(/password/i).fill(password);
+  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
+  await page.getByLabel(/confirm password/i).fill(password);
   await page.getByLabel(/terms/i).check();
   await page.getByRole('button', { name: /create account/i }).click();
   await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible();
