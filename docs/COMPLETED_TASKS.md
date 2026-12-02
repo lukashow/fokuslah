@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **M2 merge reconciled in state.** `fix/m2-review-findings` (`426c367`) is an ancestor of `master` (`git merge-base --is-ancestor`), so M2-01…M2-05 now record the merge and the Active Work row is cleared. `master` also carries the supplied design-language web rebuild and the rewritten landing marketing sections (29 commits since `b9913ae`), which no WP currently owns. Documentation only; `pnpm docs:check` passes.
+
 - 2026-12-02 — **Four incoming branches merged; Android P1 companion and P2 extras reconciled (CR-0010…CR-0014).** Merged the renumbered Android-companion, calendar/planner and hand-companion branches; kept the P1 camera/enforcement companion (M8) and restored the P2 app-profile, pickup and widget extras as M14 (CR-0014). Consolidated the colliding requirement IDs and moved the proposed ADRs to 0023–0026. Documentation only; `pnpm docs:check` passes.
 
 - 2026-12-01 — **CR-0013 applied (docs only).** The phone camera companion is now the Android app: the signed-in app accepts a Companion Offer ("Use this phone as hand detection", BR-PAIR-06), registers itself after sign-in (BR-PAIR-04), and computes hand state, calibration, held-phone detection and the hand session check natively (ADR 0022). The webcam does face/gaze only. M8 moved into Phase 1 (joint M3 + M8 gate; M8-03 after M4 + M7); Phase 2 is empty. Code impact: known issues 21–22.
