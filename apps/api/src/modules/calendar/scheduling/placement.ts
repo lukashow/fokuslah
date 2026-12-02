@@ -190,7 +190,11 @@ function placeOccurrence(input: PlaceOccurrenceInput): FlexiblePlacementPlan {
   return unplaced;
 }
 
-/** 0 = fully outside availability, 1 = only non-preferred, 2 = preferred. */
+/**
+ * BR-CAL-06 tiers: 0 = no availability overlap, 1 = overlaps only
+ * non-preferred windows, 2 = overlaps at least one preferred window (a slot
+ * that covers the window partially counts as overlapping it).
+ */
 function availabilityTier(
   candidate: Interval,
   availability: readonly AvailabilityOccurrence[],

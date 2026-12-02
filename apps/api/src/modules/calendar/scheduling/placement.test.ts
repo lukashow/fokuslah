@@ -87,6 +87,48 @@ describe('BR-CAL-06 flexible auto-placement', () => {
     expect(localTimeOf(plan.startsAt as Date, BERLIN)).toBe('18:00');
   });
 
+  it('treats a partially covered preferred slot as preferred', () => {
+    const availability = expandAvailabilityWindows(
+      [{ weekday: 'MONDAY', startTime: '18:30', endTime: '20:00', isPreferred: true }],
+      { from: WEEK, to: WEEK, timeZone: BERLIN },
+    );
+    const {
+      plans: [plan],
+    } = autoPlaceFlexibleOccurrences({
+      blocks: [
+        block({ timesPerWeek: 1, windowStart: '18:00', windowEnd: '20:00', durationMinutes: 60 }),
+      ],
+      weekStarts: [WEEK],
+      placements: [],
+      busy: [],
+      availability,
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(localTimeOf(plan.startsAt as Date, BERLIN)).toBe('19:00');
+  });
+
+  it('treats a partially covered non-preferred slot as non-preferred', () => {
+    const availability = expandAvailabilityWindows(
+      [{ weekday: 'MONDAY', startTime: '18:00', endTime: '19:30', isPreferred: false }],
+      { from: WEEK, to: WEEK, timeZone: BERLIN },
+    );
+    const {
+      plans: [plan],
+    } = autoPlaceFlexibleOccurrences({
+      blocks: [
+        block({ timesPerWeek: 1, windowStart: '18:00', windowEnd: '20:00', durationMinutes: 60 }),
+      ],
+      weekStarts: [WEEK],
+      placements: [],
+      busy: [],
+      availability,
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(localTimeOf(plan.startsAt as Date, BERLIN)).toBe('19:00');
+  });
+
   it('prefers a slot fully outside availability over any availability slot', () => {
     const availability = expandAvailabilityWindows(
       [{ weekday: 'MONDAY', startTime: '18:00', endTime: '21:00', isPreferred: true }],
