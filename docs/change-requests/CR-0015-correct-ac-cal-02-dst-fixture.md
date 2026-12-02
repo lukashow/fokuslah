@@ -2,7 +2,7 @@
 
 | Field                         | Value                                |
 | ----------------------------- | ------------------------------------ |
-| Status                        | APPROVED                             |
+| Status                        | APPLIED                              |
 | Requested by                  | lukashow                             |
 | Date                          | 2026-12-02                           |
 | Phase                         | P1 (M5)                              |
@@ -60,9 +60,9 @@
 
 ## 5. Application Log
 
-| Commit  | Summary                                                |
-| ------- | ------------------------------------------------------ |
-| pending | `docs(docs): correct the AC-CAL-02 spring-DST fixture` |
+| Commit    | Summary                                                |
+| --------- | ------------------------------------------------------ |
+| `bd0ad88` | `docs(docs): correct the AC-CAL-02 spring-DST fixture` |
 
 Applied on 2026-12-02 on `feat/m5-01-scheduling-core`. Documentation only; no code,
 migration or feature flag changed. `pnpm docs:check` passes after the edit.
