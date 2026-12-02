@@ -9,6 +9,8 @@ const prodExtras = {
   SMTP_URL: 'smtp://localhost:1025',
   MAIL_FROM: 'Fokuslah! <no-reply@fokuslah.local>',
   COOKIE_SECURE: 'true',
+  VAPID_PUBLIC_KEY: 'public-fixture',
+  VAPID_PRIVATE_KEY: 'private-fixture',
 };
 
 describe('API configuration', () => {

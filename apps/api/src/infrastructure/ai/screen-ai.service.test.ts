@@ -30,6 +30,8 @@ describe('metered AI dispatch', () => {
           COOKIE_SECURE: 'true',
           SMTP_URL: 'smtp://localhost',
           MAIL_FROM: 'team@app.example',
+          VAPID_PUBLIC_KEY: 'public-fixture',
+          VAPID_PRIVATE_KEY: 'private-fixture',
         }),
         clock,
       ).classifyScreen(input),

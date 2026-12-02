@@ -103,6 +103,9 @@ const schema = z
     SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }).optional(),
     MAIL_FROM: z.string().trim().min(3).optional(),
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
+    VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
+    VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
+    VAPID_SUBJECT: z.string().trim().min(3).default('mailto:admin@example.test'),
   })
   .superRefine((env, ctx) => {
     if (env.AI_PROVIDER === 'openai') {
@@ -128,6 +131,8 @@ const schema = z
       });
     if (env.CORS_ORIGINS === undefined)
       ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'required in production' });
+    if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY)
+      ctx.addIssue({ code: 'custom', path: ['VAPID_PUBLIC_KEY'], message: 'required in production' });
     if (env.E2E_SHORT_TIMERS)
       ctx.addIssue({
         code: 'custom',
