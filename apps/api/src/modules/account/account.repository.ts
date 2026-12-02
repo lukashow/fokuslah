@@ -4,6 +4,7 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
   aiUsage,
   auditLogs,
+  authSessionRotations,
   authSessions,
   availabilityWindows,
   calendarEvents,
@@ -298,9 +299,28 @@ export class AccountRepository {
       habitCheckIns: habitEntries,
       hydrationLogs: await this.ownedRows(hydrationLogs, userId),
       notifications: await this.ownedRows(notifications, userId),
-      pushSubscriptions: await this.ownedRows(pushSubscriptions, userId),
+      pushSubscriptions: await this.db
+        .select({
+          id: pushSubscriptions.id,
+          userAgent: pushSubscriptions.userAgent,
+          lastSuccessAt: pushSubscriptions.lastSuccessAt,
+          failureCount: pushSubscriptions.failureCount,
+          createdAt: pushSubscriptions.createdAt,
+          updatedAt: pushSubscriptions.updatedAt,
+        })
+        .from(pushSubscriptions)
+        .where(eq(pushSubscriptions.userId, userId)),
       devices: await this.ownedRows(devices, userId),
-      pairingCodes: await this.ownedRows(pairingCodes, userId),
+      pairingCodes: await this.db
+        .select({
+          id: pairingCodes.id,
+          purpose: pairingCodes.purpose,
+          expiresAt: pairingCodes.expiresAt,
+          consumedAt: pairingCodes.consumedAt,
+          createdAt: pairingCodes.createdAt,
+        })
+        .from(pairingCodes)
+        .where(eq(pairingCodes.userId, userId)),
       companionOffers: await this.ownedRows(companionOffers, userId),
       enforcementSettings: await this.ownedRows(enforcementSettings, userId),
       webAllowlistEntries: await this.ownedRows(webAllowlistEntries, userId),
@@ -317,6 +337,19 @@ export class AccountRepository {
       storedObjects: await this.ownedRows(storedObjects, userId),
       dataExports: await this.ownedRows(dataExports, userId),
       authSessions: sessions,
+      authSessionRotations: await this.db
+        .select({
+          id: authSessionRotations.id,
+          authSessionId: authSessionRotations.authSessionId,
+          createdAt: authSessionRotations.createdAt,
+        })
+        .from(authSessionRotations)
+        .where(
+          inArray(
+            authSessionRotations.authSessionId,
+            sessions.map((session) => session.id),
+          ),
+        ),
       userActionTokens: tokens,
       auditLogs: audits,
     };
@@ -325,13 +358,13 @@ export class AccountRepository {
   /** BR-DATA-02: nightly retention. Returns the number of affected rows. */
   async runRetention(now: Date): Promise<Record<string, number>> {
     const months12 = new Date(now);
-    months12.setUTCFullYear(months12.getUTCFullYear() - EVENT_RETENTION_MONTHS / 12);
+    months12.setUTCMonth(months12.getUTCMonth() - EVENT_RETENTION_MONTHS);
     const days90 = new Date(now.getTime() - NOTIFICATION_RETENTION_DAYS * 86_400_000);
     const day1 = new Date(now.getTime() - PAIRING_RETENTION_DAYS * 86_400_000);
     const days7 = new Date(now.getTime() - TOKEN_RETENTION_DAYS * 86_400_000);
     const days30 = new Date(now.getTime() - AUTH_SESSION_RETENTION_DAYS * 86_400_000);
     const months24 = new Date(now);
-    months24.setUTCFullYear(months24.getUTCFullYear() - AUDIT_LOG_RETENTION_MONTHS / 12);
+    months24.setUTCMonth(months24.getUTCMonth() - AUDIT_LOG_RETENTION_MONTHS);
     const counts: Record<string, number> = {};
     const count = (key: string, rows: { id: string }[]) => {
       counts[key] = rows.length;
@@ -413,6 +446,25 @@ export class AccountRepository {
         .delete(auditLogs)
         .where(lt(auditLogs.createdAt, months24))
         .returning({ id: auditLogs.id }),
+    );
+    count(
+      'taskBlocks',
+      await this.db
+        .delete(taskBlocks)
+        .where(
+          and(
+            inArray(taskBlocks.status, ['MISSED', 'DONE', 'CANCELLED']),
+            lt(taskBlocks.endsAt, months12),
+          ),
+        )
+        .returning({ id: taskBlocks.id }),
+    );
+    count(
+      'flexiblePlacements',
+      await this.db
+        .delete(flexiblePlacements)
+        .where(lt(flexiblePlacements.startsAt, months12))
+        .returning({ id: flexiblePlacements.id }),
     );
     return counts;
   }

@@ -48,9 +48,7 @@ export class AccountService {
     await this.redis.del(`fokuslah:status:${userId}`);
     const active = await this.sessions.active(userId);
     if (active) {
-      await this.sessions.end(userId, active.id, {
-        abortReasonText: 'ACCOUNT_DELETED',
-      });
+      await this.sessions.endForDeletion(userId, active.id);
     }
     const revoked = await this.repository.revokeOtherSessions(
       userId,
@@ -90,20 +88,31 @@ export class AccountService {
       (row) => localDateIn(timezone, row.createdAt) === today,
     ).length;
     if (todayCount >= DATA_EXPORT_DAILY_MAX) throw new AppException('EXPORT_LIMIT_REACHED');
-    const record = await this.repository.createExport(userId);
+    // Serialize the read-then-write limit per user/local day.
+    const lockKey = `fokuslah:export:${userId}:${today}`;
+    if (!(await this.redis.set(lockKey, '1', 'EX', 86_400, 'NX')))
+      throw new AppException('EXPORT_LIMIT_REACHED');
+    let objectId: string | undefined;
     try {
+      const record = await this.repository.createExport(userId);
       const data = await this.repository.exportData(userId);
       const buffer = Buffer.from(
         JSON.stringify({ exportedAt: this.clock.now(), ...data }, null, 2),
       );
       const object = await this.storage.put(userId, 'DATA_EXPORT', 'application/json', buffer);
+      objectId = object.id;
       const expiresAt = new Date(this.clock.now().getTime() + DATA_EXPORT_TTL_DAYS * 86_400_000);
       const ready = await this.repository.markExportReady(record.id, object.id, expiresAt);
       if (!ready) throw new Error('Data export could not be marked ready');
-      await this.notifications.notify({ userId, type: 'DATA_EXPORT_READY' });
+      await this.notifications.notify({
+        userId,
+        type: 'DATA_EXPORT_READY',
+        params: { exportId: ready.id },
+      });
       return this.toExport(ready);
     } catch (error) {
-      await this.repository.markExportFailed(record.id);
+      await this.redis.del(lockKey);
+      if (objectId) await this.storage.delete(objectId, userId).catch(() => {});
       this.logger.error(`Data export failed: ${String(error)}`);
       throw error;
     }

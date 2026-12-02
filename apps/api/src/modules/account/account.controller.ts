@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Res } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 import { ZodResponse } from 'nestjs-zod';
 import {
@@ -54,17 +55,22 @@ export class AccountController {
 
   @Get('exports/:id/download')
   @ApiOperation({ summary: 'Download a data export', operationId: 'users_downloadExport' })
+  @ApiResponse({
+    status: 200,
+    description: 'Decrypted JSON export',
+    content: { 'application/json': { schema: { type: 'string', format: 'binary' } } },
+  })
   @ApiErrors('EXPORT_NOT_FOUND', 'EXPORT_EXPIRED')
   async download(
     @CurrentUser() user: User,
     @Param() params: DataExportIdParamDto,
     @Res({ passthrough: true }) response: Response,
-  ): Promise<Buffer> {
+  ): Promise<StreamableFile> {
     const { data, filename } = await this.account.downloadExport(user.id, params.id);
     response.setHeader('Content-Type', 'application/json; charset=utf-8');
     response.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
-    return data;
+    return new StreamableFile(data);
   }
 }
