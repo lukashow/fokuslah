@@ -126,9 +126,30 @@ export function OnboardingWizard() {
           </form>
         ) : null}
 
-        {currentStep === 'WEEK' || currentStep === 'PERMISSIONS' ? (
+        {currentStep === 'WEEK' ? (
           <div className="flex flex-col gap-3 rounded-tile bg-sky/60 p-4 text-sm text-ink dark:bg-white/5 dark:text-white">
-            <p>{t(`step.${currentStep}.note`)}</p>
+            <p>{t('step.WEEK.note')}</p>
+            <div className="flex flex-wrap gap-3">
+              <PillButton variant="ghost" onClick={() => setIndex(current - 1)}>
+                {t('back')}
+              </PillButton>
+              <PillButton variant="outline" onClick={() => router.push(APP_ROUTES.CALENDAR_SETUP)}>
+                {t('openSetup')}
+              </PillButton>
+              <PillButton
+                type="submit"
+                disabled={step.isPending}
+                onClick={() => submit({ step: 'WEEK', data: {} })}
+              >
+                {t('next')}
+              </PillButton>
+            </div>
+          </div>
+        ) : null}
+
+        {currentStep === 'PERMISSIONS' ? (
+          <div className="flex flex-col gap-3 rounded-tile bg-sky/60 p-4 text-sm text-ink dark:bg-white/5 dark:text-white">
+            <p>{t(`step.PERMISSIONS.note`)}</p>
             <div className="flex flex-wrap gap-3">
               <PillButton variant="ghost" onClick={() => setIndex(current - 1)}>
                 {t('back')}
@@ -136,7 +157,7 @@ export function OnboardingWizard() {
               <PillButton
                 variant="sage"
                 disabled={step.isPending}
-                onClick={() => submit({ step: currentStep, data: {} })}
+                onClick={() => submit({ step: 'PERMISSIONS', data: {} })}
               >
                 {t('skip')}
               </PillButton>

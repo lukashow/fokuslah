@@ -16,7 +16,8 @@ if (
 )
   throw new Error('PLAYWRIGHT_BASE_URL must be a dedicated http://127.0.0.1:<port> origin.');
 const web = target.origin;
-const api = 'http://127.0.0.1:4317';
+const apiPort = process.env.PLAYWRIGHT_API_PORT ?? '4317';
+const api = `http://127.0.0.1:${apiPort}`;
 export default defineConfig({
   // Flushes the disposable test Redis (DB 15) before the API server starts.
   globalSetup: './tests/e2e/global-setup.ts',
@@ -41,8 +42,9 @@ export default defineConfig({
         E2E_SHORT_TIMERS: '1',
         // Keep production hashing cost while NODE_ENV is test for the short-timer flag.
         BCRYPT_COST: '12',
-        PORT: '4317',
+        PORT: apiPort,
         LOG_LEVEL: 'silent',
+        // Placement runs inline so the UI sees mutations immediately in tests.
         WORKERS_ENABLED: 'false',
         SWAGGER_ENABLED: 'false',
         OPENAPI_GENERATE: '0',

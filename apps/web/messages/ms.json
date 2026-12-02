@@ -571,7 +571,7 @@
       },
       "WEEK": {
         "body": "Rancang minggu anda",
-        "note": "Perancangan mingguan tiba bersama kalendar. Ketersediaan lalai digunakan sehingga itu."
+        "note": "Tetapkan bila anda boleh fokus, kemudian tambah komitmen tetap dan masa fleksibel."
       },
       "PERMISSIONS": {
         "body": "Kebenaran",
@@ -581,7 +581,8 @@
         "body": "Sedia untuk fokus",
         "note": "Pilih tugasan, kemudian mulakan sesi fokus dari papan pemuka."
       }
-    }
+    },
+    "openSetup": "Buka persediaan mingguan"
   },
   "settings": {
     "preferences": {

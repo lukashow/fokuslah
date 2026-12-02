@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { WebSocketClient } from '../lib/realtime';
 import { focusSessionKeys } from '../features/focus-sessions/keys';
 import { analyticsKeys } from '../features/analytics/keys';
+import { calendarKeys } from '../features/calendar/hooks';
 import { getAuthStore } from '../stores/auth';
 import { useAuthStore } from './auth-provider';
 
@@ -62,6 +63,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         // emits `session:updated` (not `session:ended`), so analytics must refresh.
         void queries.invalidateQueries({ queryKey: analyticsKeys.all });
       };
+      // FR-CAL-08: any calendar mutation or finished placement refetches the view.
+      const onCalendarUpdated = () => {
+        void queries.invalidateQueries({ queryKey: calendarKeys.all });
+      };
       const onSessionEnded = () => {
         void queries.invalidateQueries({ queryKey: focusSessionKeys.all });
         void queries.invalidateQueries({ queryKey: ['tasks'] });
@@ -73,6 +78,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       client.on('user:updated', onUserUpdated);
       client.on('session:updated', onSessionUpdated);
       client.on('session:ended', onSessionEnded);
+      client.on('calendar:updated', onCalendarUpdated);
       setSocket(client);
       client.connect();
     });
@@ -84,6 +90,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         created.off('user:updated');
         created.off('session:updated');
         created.off('session:ended');
+        created.off('calendar:updated');
         created.disconnect();
       }
       setSocket(null);

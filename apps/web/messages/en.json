@@ -571,7 +571,7 @@
       },
       "WEEK": {
         "body": "Plan your week",
-        "note": "Weekly planning arrives with the calendar. Your default availability applies until then."
+        "note": "Set when you can focus, then add fixed commitments and flexible time."
       },
       "PERMISSIONS": {
         "body": "Permissions",
@@ -581,7 +581,8 @@
         "body": "Ready to focus",
         "note": "Pick a task, then start a focus session from the dashboard."
       }
-    }
+    },
+    "openSetup": "Open weekly setup"
   },
   "settings": {
     "preferences": {
