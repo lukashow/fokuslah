@@ -30,6 +30,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **extension:** Rebuilt the browser companion for Chrome and Firefox MV3. The localized popup controls focus sessions, Options separates site access from optional reminders, and the blocked page supports emergency unlock. Changes are behind the existing server flag. Domains are not reported and reminders are not shown without verified eligibility (M7-03).
+
 - **api/extension:** Added browser registration on `POST /devices` behind the disabled browser flag. The post-login SDK helper reuses a locally stored installation ID. A live binding cannot be displaced, and retrying a removed device cannot reactivate it. Extension startup and login UI remain with M7-03 (M7-02; CR-0016).
 
 - **api:** Added the browser enforcement policy API (M7-01): focus and daily locks, allowlist presets, audited unlocks, deduplicated blocked-site events, and versioned state with expiring acknowledgments. Browser and Android enforcement remain off by default.
