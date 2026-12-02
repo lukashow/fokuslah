@@ -205,7 +205,8 @@
       "tasks": "任务",
       "analytics": "分析",
       "history": "历史",
-      "settings": "设置"
+      "settings": "设置",
+      "calendar": "日历"
     },
     "actions": {
       "toggleTheme": "切换深色模式",
@@ -285,9 +286,18 @@
       "title": "自习室",
       "body": "加入共享自习室，和正在各自任务上专注的人一起学习。看到别人在专注，就是成本最低的自律监督。",
       "people": {
-        "robert": { "name": "Robert Wilson", "initials": "RW" },
-        "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
-        "elizabeth": { "name": "Elizabeth Taylor", "initials": "ET" }
+        "robert": {
+          "name": "Robert Wilson",
+          "initials": "RW"
+        },
+        "jennifer": {
+          "name": "Jennifer Davis",
+          "initials": "JD"
+        },
+        "elizabeth": {
+          "name": "Elizabeth Taylor",
+          "initials": "ET"
+        }
       }
     },
     "investment": {
@@ -296,8 +306,15 @@
       "cta": "开始专注",
       "agents": {
         "title": "本周连续记录榜",
-        "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
-        "bruce": { "name": "Bruce Walker", "initials": "BW" },
+        "emily": {
+          "name": "Emily Gray",
+          "badge": "2.5x",
+          "initials": "EG"
+        },
+        "bruce": {
+          "name": "Bruce Walker",
+          "initials": "BW"
+        },
         "closed": "已完成",
         "projected": "剩余",
         "closedCount": "19",
@@ -1051,5 +1068,117 @@
     "askAgain": "再次请求",
     "cancel": "取消",
     "continueWithout": "不使用手部检测继续"
+  },
+  "calendar": {
+    "title": "日历",
+    "subtitle": "规划专注时间、固定安排，并让灵活时间自动落位。",
+    "previous": "上一时段",
+    "next": "下一时段",
+    "today": "今天",
+    "viewLabel": "日历视图",
+    "views": {
+      "day": "日",
+      "week": "周",
+      "month": "月"
+    },
+    "setup": "设置我的一周",
+    "loading": "正在加载日历…",
+    "error": "无法加载日历。",
+    "retry": "重试",
+    "legend": {
+      "available": "可用",
+      "fixed": "固定安排",
+      "event": "事件",
+      "flexible": "灵活安排",
+      "taskBlock": "任务时段"
+    },
+    "badges": {
+      "auto": "自动",
+      "conflict": "冲突",
+      "outside": "超出可用时间",
+      "unplaced": "未安排"
+    },
+    "month": {
+      "summary": "{date}：{blocks} 个任务时段，{minutes} 分钟计划",
+      "list": "以列表查看月份"
+    },
+    "panel": {
+      "free": "空闲专注时间",
+      "start": "开始专注",
+      "done": "标记完成",
+      "cancel": "取消时段",
+      "delete": "删除",
+      "close": "关闭",
+      "tasks": "任务",
+      "dragHint": "将任务拖到日历上即可安排。",
+      "unplaced": "无法安排",
+      "weekOf": "{week} 当周"
+    }
+  },
+  "calendarSetup": {
+    "title": "设置你的一周",
+    "subtitle": "标出可以专注的时间，再把无法调整的安排固定下来。",
+    "back": "返回日历",
+    "day": "星期",
+    "from": "从",
+    "to": "到",
+    "remove": "删除",
+    "days": "日期",
+    "color": "颜色",
+    "save": "保存可用时间",
+    "saved": "已保存",
+    "availability": {
+      "title": "可用专注时间",
+      "default": "默认 08:00–22:00",
+      "hint": "每天可添加一个或多个时间段，首选时间段会在日历中突出显示。",
+      "preferred": "首选",
+      "add": "添加时间段"
+    },
+    "fixed": {
+      "title": "固定安排",
+      "name": "标题",
+      "category": "类别",
+      "add": "添加固定安排"
+    },
+    "flexible": {
+      "title": "灵活时间",
+      "name": "标题",
+      "category": "类别",
+      "duration": "分钟",
+      "times": "每周次数",
+      "add": "添加灵活安排"
+    },
+    "weekdays": {
+      "MONDAY": "周一",
+      "TUESDAY": "周二",
+      "WEDNESDAY": "周三",
+      "THURSDAY": "周四",
+      "FRIDAY": "周五",
+      "SATURDAY": "周六",
+      "SUNDAY": "周日"
+    },
+    "categories": {
+      "CLASS": "课程",
+      "SLEEP": "睡眠",
+      "WORK": "工作",
+      "MEAL": "用餐",
+      "COMMUTE": "通勤",
+      "OTHER": "其他",
+      "ENTERTAINMENT": "娱乐",
+      "EXERCISE": "运动",
+      "SOCIAL": "社交",
+      "REST": "休息",
+      "HOBBY": "爱好"
+    },
+    "colors": {
+      "lavender": "薰衣草",
+      "sky": "天蓝",
+      "sage": "鼠尾草",
+      "peach": "蜜桃",
+      "rose": "玫瑰",
+      "amber": "琥珀",
+      "violet": "紫罗兰",
+      "slate": "石板"
+    }
   }
 }

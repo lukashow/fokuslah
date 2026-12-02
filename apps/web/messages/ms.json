@@ -205,7 +205,8 @@
       "tasks": "Tugasan",
       "analytics": "Analitik",
       "history": "Sejarah",
-      "settings": "Tetapan"
+      "settings": "Tetapan",
+      "calendar": "Kalendar"
     },
     "actions": {
       "toggleTheme": "Tukar mod gelap",
@@ -285,9 +286,18 @@
       "title": "Bilik belajar",
       "body": "Sertai bilik kongsi dan fokus bersama orang lain yang sedang menyiapkan tugas masing-masing. Melihat orang lain fokus ialah akauntabiliti paling murah yang ada.",
       "people": {
-        "robert": { "name": "Robert Wilson", "initials": "RW" },
-        "jennifer": { "name": "Jennifer Davis", "initials": "JD" },
-        "elizabeth": { "name": "Elizabeth Taylor", "initials": "ET" }
+        "robert": {
+          "name": "Robert Wilson",
+          "initials": "RW"
+        },
+        "jennifer": {
+          "name": "Jennifer Davis",
+          "initials": "JD"
+        },
+        "elizabeth": {
+          "name": "Elizabeth Taylor",
+          "initials": "ET"
+        }
       }
     },
     "investment": {
@@ -296,8 +306,15 @@
       "cta": "Mula fokus",
       "agents": {
         "title": "Pemimpin rentak minggu ini",
-        "emily": { "name": "Emily Gray", "badge": "2.5x", "initials": "EG" },
-        "bruce": { "name": "Bruce Walker", "initials": "BW" },
+        "emily": {
+          "name": "Emily Gray",
+          "badge": "2.5x",
+          "initials": "EG"
+        },
+        "bruce": {
+          "name": "Bruce Walker",
+          "initials": "BW"
+        },
         "closed": "Selesai",
         "projected": "Berbaki",
         "closedCount": "19",
@@ -1051,5 +1068,117 @@
     "askAgain": "Minta semula",
     "cancel": "Batal",
     "continueWithout": "Teruskan tanpa pengesanan tangan"
+  },
+  "calendar": {
+    "title": "Kalendar",
+    "subtitle": "Rancang masa fokus, blok komitmen dan biarkan masa fleksibel mengatur dirinya.",
+    "previous": "Tempoh sebelumnya",
+    "next": "Tempoh seterusnya",
+    "today": "Hari ini",
+    "viewLabel": "Paparan kalendar",
+    "views": {
+      "day": "Hari",
+      "week": "Minggu",
+      "month": "Bulan"
+    },
+    "setup": "Sediakan minggu saya",
+    "loading": "Memuatkan kalendar anda…",
+    "error": "Kalendar tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "legend": {
+      "available": "Tersedia",
+      "fixed": "Blok tetap",
+      "event": "Acara",
+      "flexible": "Fleksibel",
+      "taskBlock": "Blok tugasan"
+    },
+    "badges": {
+      "auto": "auto",
+      "conflict": "konflik",
+      "outside": "di luar ketersediaan",
+      "unplaced": "tidak ditempatkan"
+    },
+    "month": {
+      "summary": "{date}: {blocks} blok tugasan, {minutes} minit dirancang",
+      "list": "Bulan sebagai senarai"
+    },
+    "panel": {
+      "free": "Masa fokus bebas",
+      "start": "Mulakan sesi fokus",
+      "done": "Tanda selesai",
+      "cancel": "Batal blok",
+      "delete": "Padam",
+      "close": "Tutup",
+      "tasks": "Tugasan",
+      "dragHint": "Seret tugasan ke kalendar untuk merancangnya.",
+      "unplaced": "Tidak dapat ditempatkan",
+      "weekOf": "minggu {week}"
+    }
+  },
+  "calendarSetup": {
+    "title": "Sediakan minggu anda",
+    "subtitle": "Tandakan bila anda boleh fokus, kemudian blok masa yang tidak boleh diubah.",
+    "back": "Kembali ke kalendar",
+    "day": "Hari",
+    "from": "Dari",
+    "to": "Hingga",
+    "remove": "Buang",
+    "days": "Hari",
+    "color": "Warna",
+    "save": "Simpan ketersediaan",
+    "saved": "Disimpan",
+    "availability": {
+      "title": "Masa fokus tersedia",
+      "default": "Lalai 08:00–22:00",
+      "hint": "Tambah satu atau lebih tetingkap setiap hari. Tetingkap pilihan diserlahkan dalam kalendar.",
+      "preferred": "Pilihan",
+      "add": "Tambah tetingkap"
+    },
+    "fixed": {
+      "title": "Komitmen tetap",
+      "name": "Tajuk",
+      "category": "Kategori",
+      "add": "Tambah blok tetap"
+    },
+    "flexible": {
+      "title": "Masa fleksibel",
+      "name": "Tajuk",
+      "category": "Kategori",
+      "duration": "Minit",
+      "times": "Kali seminggu",
+      "add": "Tambah blok fleksibel"
+    },
+    "weekdays": {
+      "MONDAY": "Isnin",
+      "TUESDAY": "Selasa",
+      "WEDNESDAY": "Rabu",
+      "THURSDAY": "Khamis",
+      "FRIDAY": "Jumaat",
+      "SATURDAY": "Sabtu",
+      "SUNDAY": "Ahad"
+    },
+    "categories": {
+      "CLASS": "Kelas",
+      "SLEEP": "Tidur",
+      "WORK": "Kerja",
+      "MEAL": "Makan",
+      "COMMUTE": "Perjalanan",
+      "OTHER": "Lain-lain",
+      "ENTERTAINMENT": "Hiburan",
+      "EXERCISE": "Senaman",
+      "SOCIAL": "Sosial",
+      "REST": "Rehat",
+      "HOBBY": "Hobi"
+    },
+    "colors": {
+      "lavender": "Lavender",
+      "sky": "Langit",
+      "sage": "Sage",
+      "peach": "Pic",
+      "rose": "Rose",
+      "amber": "Amber",
+      "violet": "Violet",
+      "slate": "Slate"
+    }
   }
 }
