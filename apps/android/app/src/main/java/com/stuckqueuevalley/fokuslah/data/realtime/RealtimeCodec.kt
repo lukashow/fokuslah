@@ -2,17 +2,72 @@ package com.stuckqueuevalley.fokuslah.data.realtime
 
 import com.stuckqueuevalley.fokuslah.sdk.infrastructure.Serializer
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionBound
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCalibration
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCheckReset
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionHandProfile
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOffer
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOfferClosed
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionSignal
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.overwriteWith
+import java.math.BigDecimal
 
 /**
- * Decodes Socket.IO event arguments into generated Kotlin SDK realtime models (FR-AND-02, AC-AND-07).
+ * Encodes [BigDecimal] as an unquoted JSON number (matching Zod `z.number()`) rather than a
+ * quoted string, while accepting either JSON numbers or numeric strings when decoding.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+private object NumericBigDecimalSerializer : KSerializer<BigDecimal> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("NumericBigDecimal", PrimitiveKind.DOUBLE)
+
+    override fun serialize(encoder: Encoder, value: BigDecimal) {
+        if (encoder is JsonEncoder) {
+            encoder.encodeJsonElement(JsonUnquotedLiteral(value.toPlainString()))
+        } else {
+            encoder.encodeString(value.toPlainString())
+        }
+    }
+
+    override fun deserialize(decoder: Decoder): BigDecimal {
+        val raw = if (decoder is JsonDecoder) {
+            decoder.decodeJsonElement().jsonPrimitive.content
+        } else {
+            decoder.decodeString()
+        }
+        return BigDecimal(raw)
+    }
+}
+
+/**
+ * Encodes and decodes Socket.IO event arguments using generated Kotlin SDK realtime models
+ * (FR-AND-02, AC-AND-07).
  */
 object RealtimeCodec {
+    private val json: Json = Json {
+        serializersModule = Serializer.kotlinxSerializationAdapters overwriteWith SerializersModule {
+            contextual(BigDecimal::class, NumericBigDecimalSerializer)
+        }
+        encodeDefaults = true
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+
     fun decodeOffer(raw: Any?): RealtimeCompanionOffer? =
         decode(raw, RealtimeCompanionOffer.serializer())
 
@@ -22,13 +77,27 @@ object RealtimeCodec {
     fun decodeBound(raw: Any?): RealtimeCompanionBound? =
         decode(raw, RealtimeCompanionBound.serializer())
 
+    fun decodeHandProfile(raw: Any?): RealtimeCompanionHandProfile? =
+        decode(raw, RealtimeCompanionHandProfile.serializer())
+
+    fun decodeCheckReset(raw: Any?): RealtimeCompanionCheckReset? =
+        decode(raw, RealtimeCompanionCheckReset.serializer())
+
+    fun encodeSignalJson(signal: RealtimeCompanionSignal): String =
+        json.encodeToString(RealtimeCompanionSignal.serializer(), signal)
+
+    fun encodeCalibrationJson(calibration: RealtimeCompanionCalibration): String =
+        json.encodeToString(RealtimeCompanionCalibration.serializer(), calibration)
+
     fun extractErrorMessage(raw: Any?): String? {
         if (raw == null) return null
         if (raw is Throwable) return raw.message ?: raw.toString()
         val text = raw.toString()
         val parsed = runCatching {
-            val element = Serializer.kotlinxSerializationJson.parseToJsonElement(text)
-            ((element as? JsonObject)?.get("message") as? JsonPrimitive)?.contentOrNull
+            val obj = json.parseToJsonElement(text) as? JsonObject ?: return@runCatching null
+            val dataCode = ((obj["data"] as? JsonObject)?.get("code") as? JsonPrimitive)?.contentOrNull
+            if (!dataCode.isNullOrBlank()) return@runCatching dataCode
+            (obj["message"] as? JsonPrimitive)?.contentOrNull
         }.getOrNull()
         return parsed ?: text
     }
@@ -47,7 +116,7 @@ object RealtimeCodec {
     private fun <T> decode(raw: Any?, serializer: KSerializer<T>): T? {
         val text = raw?.toString() ?: return null
         return runCatching {
-            Serializer.kotlinxSerializationJson.decodeFromString(serializer, text)
+            json.decodeFromString(serializer, text)
         }.getOrNull()
     }
 }
