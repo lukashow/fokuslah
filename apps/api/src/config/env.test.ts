@@ -102,4 +102,15 @@ describe('API configuration', () => {
     expect(parseEnv({ ...local, JWT_ACCESS_TTL: '30m' }).JWT_ACCESS_TTL).toBe('30m');
     expect(() => parseEnv({ ...local, JWT_ACCESS_TTL: '15x' })).toThrow('JWT_ACCESS_TTL');
   });
+
+  it('treats blank FCM_SERVICE_ACCOUNT_JSON_BASE64 from .env as unset', () => {
+    expect(
+      parseEnv({ ...local, FCM_SERVICE_ACCOUNT_JSON_BASE64: '   ' })
+        .FCM_SERVICE_ACCOUNT_JSON_BASE64,
+    ).toBeUndefined();
+    expect(
+      parseEnv({ ...local, FCM_SERVICE_ACCOUNT_JSON_BASE64: ' e30= ' })
+        .FCM_SERVICE_ACCOUNT_JSON_BASE64,
+    ).toBe('e30=');
+  });
 });

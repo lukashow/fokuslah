@@ -103,7 +103,11 @@ const schema = z
     SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }).optional(),
     MAIL_FROM: z.string().trim().min(3).optional(),
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
-    FCM_SERVICE_ACCOUNT_JSON_BASE64: z.string().trim().min(1).optional(),
+    FCM_SERVICE_ACCOUNT_JSON_BASE64: z
+      .string()
+      .trim()
+      .transform((value) => (value === '' ? undefined : value))
+      .optional(),
   })
   .superRefine((env, ctx) => {
     if (env.AI_PROVIDER === 'openai') {
