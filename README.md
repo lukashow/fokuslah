@@ -37,10 +37,12 @@ docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-ent
 | Check                                                    | From the repo root                                                                                                  |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Source and docs                                          | `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm i18n:check`, `pnpm docs:check`                            |
-| Unit tests and production build                          | `pnpm test`, `pnpm build`                                                                                           |
+| Unit tests and production build                          | `pnpm test`, `pnpm build` (web, API, packages, both extension targets and the Android debug APK)                    |
 | Generated OpenAPI, TypeScript SDK and Android icon drift | `pnpm generate:check`                                                                                               |
 | Migrate isolated test DB; run API integration tests      | `node --env-file=.env --run db:migrate:test`, then `node --env-file=.env --run test:e2e:api`                        |
 | Web end-to-end and first-party request checks            | Install Chromium once with `pnpm --filter @fokuslah/web exec playwright install chromium`, then `pnpm test:e2e:web` |
+| Browser extension packages                               | `pnpm build:extension:chrome` (Chrome MV3), `pnpm build:extension:firefox` (Firefox MV3)                            |
+| Android debug APK                                        | `pnpm android:build`; build, install and launch on the connected adb device with `pnpm android:run`                 |
 
 Automated suites write **only** to `fokuslah_test` and the disposable `redis-test` container (DB **15**); both harnesses clear that database before running. Never point either at application data. GitHub Actions also runs the database integration suite. A green pull request is the M0-08 acceptance criterion; a local pass does not replace it. Browser extension packaging is due at the joint M4/M7 gate and Android jobs at M8. Nothing here publishes or deploys a release.
 
