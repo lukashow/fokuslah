@@ -194,6 +194,8 @@ export const NOTIFICATION_THROTTLE_MAX = 3;
 export const NOTIFICATION_THROTTLE_WINDOW_HOURS = 4;
 /** Redis claim lifetime for a catalog dedupe key (NR-02); the row stays durable. */
 export const NOTIFICATION_DEDUPE_TTL_HOURS = 24;
+export const WEB_PUSH_TTL_NORMAL_SECONDS = 3600;
+export const WEB_PUSH_TTL_CRITICAL_SECONDS = 86400;
 /** Deferred pushes older than this are dropped; the in-app record stays (FR-NTF-07). */
 export const NOTIFICATION_DEFERRAL_MAX_HOURS = 12;
 /** Email jobs: retries after the first attempt and the exponential backoff base (NR-09). */
