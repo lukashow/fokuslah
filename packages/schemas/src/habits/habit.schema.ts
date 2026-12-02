@@ -11,6 +11,8 @@ import {
   HABIT_TIMES_PER_MONTH_MIN,
   HABIT_TIMES_PER_WEEK_MAX,
   HABIT_TIMES_PER_WEEK_MIN,
+  HYDRATION_AMOUNT_MAX_ML,
+  HYDRATION_AMOUNT_MIN_ML,
 } from '@fokuslah/shared';
 import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
@@ -58,7 +60,12 @@ export const CreateHabitSchema = z
     activeTo: HhMm.nullable().optional(),
     dailyTarget: z.int().min(HABIT_DAILY_TARGET_MIN).max(HABIT_DAILY_TARGET_MAX).default(1),
     remindersEnabled: z.boolean().default(true),
-    hydrationAmountMl: z.int().min(50).max(2000).nullable().optional(),
+    hydrationAmountMl: z
+      .int()
+      .min(HYDRATION_AMOUNT_MIN_ML)
+      .max(HYDRATION_AMOUNT_MAX_ML)
+      .nullable()
+      .optional(),
   })
   .superRefine((habit, ctx) => {
     if (habit.frequency === 'DAILY') {
@@ -203,7 +210,12 @@ export const UpdateHabitSchema = z
     activeTo: HhMm.nullable().optional(),
     dailyTarget: z.int().min(HABIT_DAILY_TARGET_MIN).max(HABIT_DAILY_TARGET_MAX).optional(),
     remindersEnabled: z.boolean().optional(),
-    hydrationAmountMl: z.int().min(50).max(2000).nullable().optional(),
+    hydrationAmountMl: z
+      .int()
+      .min(HYDRATION_AMOUNT_MIN_ML)
+      .max(HYDRATION_AMOUNT_MAX_ML)
+      .nullable()
+      .optional(),
     archived: z.boolean().optional(),
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });

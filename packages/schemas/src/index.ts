@@ -5,6 +5,7 @@ export * from './auth/audit-details.schema';
 export * from './notifications/notification.schema';
 export * from './tasks';
 export * from './habits';
+export * from './hydration';
 export * from './calendar';
 export * from './notifications/params.schema';
 export * from './focus-sessions';
