@@ -10,7 +10,7 @@ import {
   type Database,
 } from '@fokuslah/db';
 import type { ConsentType, GoalPeriod, Locale, UserCategory } from '@fokuslah/shared';
-import type { UserPreferences } from '@fokuslah/schemas';
+import type { UpdateUserPreferencesInput, UserPreferences } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type UserRow = typeof users.$inferSelect;
@@ -22,9 +22,7 @@ export interface MeRecord {
   preferences: PreferencesRow;
 }
 
-export interface PreferenceUpdate extends UserPreferences {
-  weekStartsOn: UserPreferences['weekStartsOn'];
-}
+export type PreferenceUpdate = Partial<Pick<UserPreferences, keyof UpdateUserPreferencesInput>>;
 
 @Injectable()
 export class UsersRepository {
@@ -64,22 +62,7 @@ export class UsersRepository {
   async updatePreferences(userId: string, next: PreferenceUpdate): Promise<PreferencesRow> {
     const [row] = await this.db
       .update(userPreferences)
-      .set({
-        locale: next.locale,
-        timezone: next.timezone,
-        weekStartsOn: next.weekStartsOn,
-        theme: next.theme,
-        notificationSettings: next.notificationSettings,
-        focusDefaults: next.focusDefaults,
-        monitoringDefaults: next.monitoringDefaults,
-        hydration: next.hydration,
-        ambience: next.ambience,
-        planning: next.planning,
-        leaderboardOptIn: next.leaderboardOptIn,
-        publicDisplayName: next.publicDisplayName,
-        shareFocusStatusInRooms: next.shareFocusStatusInRooms,
-        browserNudgesEnabled: next.browserNudgesEnabled,
-      })
+      .set(next)
       .where(eq(userPreferences.userId, userId))
       .returning();
     return row;
