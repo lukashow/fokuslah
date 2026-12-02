@@ -67,7 +67,7 @@ fun FokuslahNavHost(
         }
     }
 
-    LaunchedEffect(companionState.openCompanionScreen) {
+    LaunchedEffect(companionState.openCompanionScreen, authState) {
         if (companionState.openCompanionScreen && authState == AuthSessionState.AUTHENTICATED) {
             companionOfferViewModel.consumeNavigationToCompanion()
             navController.navigate(Routes.COMPANION) {

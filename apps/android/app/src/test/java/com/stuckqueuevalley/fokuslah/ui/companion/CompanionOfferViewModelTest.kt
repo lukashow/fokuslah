@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferAcceptClient
 import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferException
 import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferFailureReason
+import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
 import com.stuckqueuevalley.fokuslah.data.realtime.CompanionConnectionState
 import com.stuckqueuevalley.fokuslah.data.realtime.CompanionSocket
 import com.stuckqueuevalley.fokuslah.domain.companion.ActiveCompanionOffer
@@ -107,7 +108,8 @@ class CompanionOfferViewModelTest {
                 ),
             )
         }
-        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket)
+        val tokenStorage = FakeTokenStorage().apply { save("access-1", "refresh-1") }
+        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket, tokenStorage)
 
         viewModel.state.test {
             assertNull(awaitItem().activeOffer)
@@ -146,7 +148,8 @@ class CompanionOfferViewModelTest {
         val acceptClient = FakeAcceptClient {
             Result.failure(CompanionOfferException(CompanionOfferFailureReason.OFFER_CLOSED))
         }
-        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket)
+        val tokenStorage = FakeTokenStorage().apply { save("access-1", "refresh-1") }
+        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket, tokenStorage)
 
         viewModel.state.test {
             awaitItem()
@@ -174,6 +177,85 @@ class CompanionOfferViewModelTest {
             val closed = expectMostRecentItem()
             assertNull(closed.activeOffer)
             assertNull(closed.error)
+        }
+    }
+
+    @Test
+    fun acceptErrorDoesNotLeakOntoSubsequentOffer() = runTest(testDispatcher) {
+        val offer1 = UUID.fromString("11111111-1111-4111-8111-111111111111")
+        val offer2 = UUID.fromString("22222222-2222-4222-8222-222222222222")
+        val coordinator = newCoordinator(this)
+        val socket = FakeCompanionSocket()
+        val tokenStorage = FakeTokenStorage().apply { save("access-1", "refresh-1") }
+        val acceptClient = FakeAcceptClient {
+            Result.failure(CompanionOfferException(CompanionOfferFailureReason.OFFER_CLOSED))
+        }
+        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket, tokenStorage)
+
+        viewModel.state.test {
+            awaitItem()
+            coordinator.onOffer(
+                RealtimeCompanionOffer(
+                    expiresAt = futureExpiry(),
+                    focusSessionId = null,
+                    offerId = offer1,
+                ),
+            )
+            awaitItem()
+
+            viewModel.acceptOffer()
+            assertEquals(CompanionOfferError.OFFER_CLOSED, expectMostRecentItem().error)
+
+            coordinator.onOffer(
+                RealtimeCompanionOffer(
+                    expiresAt = futureExpiry(),
+                    focusSessionId = null,
+                    offerId = offer2,
+                ),
+            )
+            val second = expectMostRecentItem()
+            assertEquals(offer2, second.activeOffer?.offerId)
+            assertNull(second.error)
+        }
+    }
+
+    @Test
+    fun signedOutStateBlocksAutoAcceptAndResetsLocalState() = runTest(testDispatcher) {
+        val offerId = UUID.fromString("33333333-3333-4333-8333-333333333333")
+        val coordinator = newCoordinator(this)
+        val socket = FakeCompanionSocket()
+        val tokenStorage = FakeTokenStorage() // signed out
+        var acceptCalls = 0
+        val acceptClient = FakeAcceptClient {
+            acceptCalls++
+            Result.success(
+                CompanionClaimResultDtoOutput(
+                    accessToken = "companion-jwt",
+                    expiresAt = futureExpiry(),
+                    sessionId = null,
+                ),
+            )
+        }
+        val viewModel = CompanionOfferViewModel(coordinator, acceptClient, socket, tokenStorage)
+
+        coordinator.onOfferFromIntent(
+            offerId = offerId,
+            expiresAt = futureExpiry(),
+            focusSessionId = null,
+            autoAccept = true,
+        )
+        assertEquals(0, acceptCalls)
+        assertNull(socket.connectedToken)
+
+        // Signing in now allows the pending auto-accept to run cleanly.
+        tokenStorage.save("access-2", "refresh-2")
+        assertEquals(1, acceptCalls)
+        assertEquals("companion-jwt", socket.connectedToken)
+
+        // Signing out resets openCompanionScreen.
+        tokenStorage.clear()
+        viewModel.state.test {
+            assertFalse(expectMostRecentItem().openCompanionScreen)
         }
     }
 }
