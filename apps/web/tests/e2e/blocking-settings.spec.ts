@@ -1,70 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { EMERGENCY_UNLOCK_PHRASES, LOCALES } from '@fokuslah/shared';
 import en from '../../messages/en.json';
 import ms from '../../messages/ms.json';
 import zh from '../../messages/zh-CN.json';
+import { counts, enabled, networkChecks } from './fixtures/blocking-network';
 import { blockingOwner } from './fixtures/blocking-owner';
 
 const messages = { en, ms, 'zh-CN': zh };
-const counts = new WeakMap<Page, Map<string, number>>();
-const enabled = ['true', '1'].includes(process.env.NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT ?? '');
 test.use({ trace: 'off' }); // These are real signed sessions. Do not retain cookies, phrases or mail.
-
-function networkChecks(page: Page, origin: string) {
-  const perPath = new Map<string, number>();
-  counts.set(page, perPath);
-  const prohibited = new Set<string>(),
-    blockingReads = new Set<string>(),
-    throttled = new Set<string>();
-  const inspect = (raw: string) => {
-    const url = new URL(raw);
-    if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) return;
-    if (url.protocol === 'ws:') url.protocol = 'http:';
-    if (url.protocol === 'wss:') url.protocol = 'https:';
-    const path = url.pathname;
-    if (
-      url.origin !== origin &&
-      !(
-        url.origin === 'http://127.0.0.1:4317' &&
-        path === '/socket.io/' &&
-        url.searchParams.get('EIO') === '4'
-      )
-    )
-      prohibited.add(url.origin + path);
-    if (
-      /^\/api\/v1\/(?:android-|pairings?(?:\/|$)|lockdown)/.test(path) ||
-      /ANDROID|DISTRACTING_APPS/.test(url.searchParams.get('kind') ?? '')
-    )
-      prohibited.add(path);
-    if (
-      /^\/api\/v1\/(?:enforcement\/|web-allowlist|distraction-targets|devices\/browser-installations)/.test(
-        path,
-      )
-    )
-      blockingReads.add(path);
-  };
-  page.context().on('request', (r) => {
-    inspect(r.url());
-    const u = new URL(r.url());
-    if (u.origin === origin && u.pathname.startsWith('/api/v1/')) {
-      const key =
-        r.method() +
-        ' ' +
-        u.pathname.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, ':id');
-      perPath.set(key, (perPath.get(key) ?? 0) + 1);
-    }
-  });
-  page.on('websocket', (s) => inspect(s.url()));
-  page.on('response', (response) => {
-    const resource = new URL(response.url()).pathname.match(
-      /^\/api\/v1\/(distraction-targets|web-allowlist|presets|enforcement|users|focus-sessions)(?:\/|$)/,
-    )?.[1];
-    if (resource && response.status() === 429) throttled.add(resource);
-  });
-  return { prohibited, blockingReads, throttled };
-}
 
 test.afterEach(async ({ page }, info) => {
   const observed = counts.get(page);
@@ -78,28 +23,7 @@ test.afterEach(async ({ page }, info) => {
   }
 });
 
-if (!enabled) {
-  test('M7-05 default off: hidden navigation and direct route makes no blocking requests', async ({
-    page,
-    baseURL,
-  }) => {
-    const origin = new URL(baseURL ?? '').origin,
-      net = networkChecks(page, origin);
-    const owner = await blockingOwner(page, 'en');
-    await page.goto('/en/settings/preferences');
-    await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.locator('a[href$="/settings/blocking"]')).toHaveCount(0);
-    const direct = await page.goto('/en/settings/blocking');
-    // Next can send a streamed 200 before a server notFound(); check the *rendered* surface too.
-    expect(direct?.ok() || direct?.status() === 404).toBe(true);
-    if (direct?.status() !== 404)
-      await expect(page.getByRole('heading', { name: '404', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: en.blocking.title })).toHaveCount(0);
-    expect([...net.blockingReads]).toEqual([]);
-    expect([...net.prohibited]).toEqual([]);
-    await owner.checkBrowserFeatureDisabled();
-  });
-} else {
+if (enabled) {
   for (const locale of LOCALES) {
     test(`M7-05 ${locale}: full browser-only settings, independent consents and accessible unlocks`, async ({
       page,

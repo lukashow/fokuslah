@@ -82,11 +82,6 @@ export async function blockingOwner(page: Page, locale: Locale) {
   await setDaily(null);
   return {
     setDaily,
-    async checkBrowserFeatureDisabled() {
-      const result = await page.request.get(path('/enforcement/settings'), { headers });
-      expect(result.status()).toBe(404);
-      expect(await result.json()).toMatchObject({ error: { code: 'FEATURE_DISABLED' } });
-    },
     async registerBrowser() {
       const login = await page.request.post(path('/auth/login'), {
         headers: extension,

@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { verifyBlockingDisabled } from './fixtures/blocking-disabled';
+import { enabled as browserEnabled } from './fixtures/blocking-network';
+
 const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
 const password = 'focus1234';
 
@@ -82,16 +85,34 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
   await expect(page.getByText('Your setup is complete.')).toBeVisible();
 });
 
-test('M1-03: signing out ends the session and logging in resumes onboarding', async ({ page }) => {
-  const email = await registerAndVerify(page);
-  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+test.use({ trace: 'off' }); // Real login, refresh cookies and mailbox links are never traced here.
+test(
+  'M1-03: signing out ends the session and logging in resumes onboarding' +
+    (browserEnabled ? '' : '; M7-05 default off'),
+  async ({ page, baseURL }) => {
+    const email = await registerAndVerify(page);
+    await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
 
-  await page.getByRole('button', { name: /sign ?out/i }).click();
-  await expect(page).toHaveURL(/\/en\/login/);
+    await page.getByRole('button', { name: /sign ?out/i }).click();
+    await expect(page).toHaveURL(/\/en\/login/);
 
-  await login(page, email);
-  await expect(page).toHaveURL(/\/en\/onboarding/);
-});
+    const [loginResponse] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/auth/login' && r.request().method() === 'POST',
+      ),
+      login(page, email),
+    ]);
+    await expect(page).toHaveURL(/\/en\/onboarding/);
+    if (!browserEnabled) {
+      await test.step('M7-05 default off: hidden route, no blocking traffic, authenticated API disabled', async () => {
+        expect(loginResponse.status()).toBe(200);
+        const { accessToken } = (await loginResponse.json()) as { accessToken: string };
+        await verifyBlockingDisabled(page, baseURL ?? '', accessToken);
+      });
+    }
+  },
+);
 
 test('M1-03: the language preference changes the route and survives a reload', async ({ page }) => {
   const email = await registerAndVerify(page);
