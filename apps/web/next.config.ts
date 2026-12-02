@@ -3,6 +3,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import { getInternalApiOrigin, isDevelopment, isProductionBuild } from './lib/env';
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'http://localhost:3002',
+    'http://192.168.1.112:3000',
+    'cadillac-effect-hobbies-therapist.trycloudflare.com',
+  ],
   reactStrictMode: true,
   async headers() {
     return [

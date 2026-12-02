@@ -41,7 +41,7 @@ export function FeatureSplit() {
         </h2>
       </Reveal>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10 align-middle">
         <Stagger className="flex flex-col gap-4">
           {FEATURES.map((feature) =>
             feature.id === ACTIVE_FEATURE ? (
@@ -117,7 +117,7 @@ function FeaturePreview() {
   const dayLabel = (day: string) => t(`days.${day}`);
 
   return (
-    <div className="bg-mesh-pastel relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-[20px] p-6 sm:p-10">
+    <div className="bg-mesh-pastel relative flex min-h-80 items-center justify-center overflow-hidden rounded-[20px] p-6 sm:p-10">
       <div className="w-full max-w-md rounded-[20px] border border-white bg-white/75 p-6 shadow-[0_20px_50px_rgb(31_41_55/0.12)] backdrop-blur-[20px] dark:border-white/15 dark:bg-[#1E1F24]/70 dark:shadow-[0_20px_50px_rgb(0_0_0/0.4)] sm:p-7">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-medium text-[#1E2125] dark:text-[#E8E9EB]">{t('title')}</h3>

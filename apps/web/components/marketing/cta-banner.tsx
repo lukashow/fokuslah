@@ -71,7 +71,7 @@ export function CtaBanner() {
           </svg>
         </motion.div>
 
-        <div className="relative p-6 pt-12 pb-12 sm:p-20 shadow-2xl">
+        <div className="relative p-6 pt-12 pb-12 sm:p-20 shadow-2xl border">
           <div className="sm:max-w-[55%]">
             <h2
               id="cta-title"

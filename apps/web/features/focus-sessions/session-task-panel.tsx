@@ -254,7 +254,7 @@ export function SessionTaskPanel({
         <div
           role="alertdialog"
           aria-labelledby="next-task-prompt"
-          className="mt-3 flex flex-col gap-2 rounded-control border border-black/10 dark:border-white/15 border-amber-300 bg-amber-50 p-3"
+          className="mt-3 flex flex-col gap-2 rounded-lg border border-black/10 dark:border-white/15 bg-amber-50 p-3"
         >
           <p id="next-task-prompt" className="text-sm text-ink dark:text-white">
             {prompt.next
