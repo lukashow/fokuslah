@@ -2407,6 +2407,7 @@ export interface components {
             };
         };
         ExtendFocusSessionDto: {
+            /** @enum {integer} */
             minutes: 5 | 10 | 15;
         };
         FixedBlockDto_Output: {
