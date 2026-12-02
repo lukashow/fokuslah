@@ -2,7 +2,7 @@
 
 | Field                         | Value                                            |
 | ----------------------------- | ------------------------------------------------ |
-| Status                        | APPROVED                                         |
+| Status                        | APPLIED                                          |
 | Requested by                  | Project owner                                    |
 | Date                          | 2026-12-02                                       |
 | Phase                         | P1 · M4-01 (screen checks only)                  |
@@ -82,4 +82,16 @@ No new WP, dependency, public API, DB change or ADR is proposed. M4-03 consumes 
 
 ## 5. Application log
 
-2026-12-02: Project owner approved the proposal. Documentation application follows; implementation and release verification remain open.
+Approved by the project owner and applied to the documentation on 2026-12-02.
+
+| Commit    | Applied change                                                       |
+| --------- | -------------------------------------------------------------------- |
+| `7290cb2` | Record approval.                                                     |
+| `a5f723f` | Add AC-SCR-16 to the screen-monitoring specification.                |
+| `920cb09` | Define isolated ILMU transport and structured-output behavior.       |
+| `6b88452` | Document operator configuration and provider-specific release gates. |
+| `9300e0e` | Extend M4-01 acceptance in the roadmap.                              |
+| `787701c` | Record pending implementation and validation in project state.       |
+| `b5295af` | Record the approved scope in the unreleased changelog.               |
+
+`pnpm docs:check` passed with zero errors and warnings. No implementation, external dispatch, retention verification or model evaluation was performed.
