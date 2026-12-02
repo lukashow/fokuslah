@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- **web:** The landing page gained a premium motion layer (ADR 0028): scroll-triggered section reveals, staggered card and text entrances, floating background atmosphere, hover micro-interactions on buttons/cards/nav and a page-load hero transition — all GPU-composited (transform/opacity), fast (`once` reveals) and disabled under `prefers-reduced-motion`.
+
 ### Changed
 
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
