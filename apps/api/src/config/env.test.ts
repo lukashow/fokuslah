@@ -11,6 +11,8 @@ const prodExtras = {
   COOKIE_SECURE: 'true',
   VAPID_PUBLIC_KEY: 'public-fixture',
   VAPID_PRIVATE_KEY: 'private-fixture',
+  FILE_ENCRYPTION_KEYS: '1:fixture-key',
+  VAPID_SUBJECT: 'mailto:team@example.test',
 };
 
 describe('API configuration', () => {

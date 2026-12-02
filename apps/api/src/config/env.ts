@@ -61,6 +61,8 @@ const schema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/, hostname: /.+/ }),
     FILE_STORAGE_DIR: z.string().trim().min(1).default('./fokuslah-data'),
+    FILE_ENCRYPTION_KEYS: z.string().trim().optional(),
+    FILE_ENCRYPTION_ACTIVE_KEY_VERSION: z.coerce.number().int().min(0).max(255).default(1),
     CORS_ORIGINS: z
       .string()
       .transform((raw) => raw.split(',').map((item) => item.trim()))
@@ -105,7 +107,7 @@ const schema = z
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
     VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
-    VAPID_SUBJECT: z.string().trim().min(3).default('mailto:admin@example.test'),
+    VAPID_SUBJECT: z.string().trim().min(3).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.AI_PROVIDER === 'openai') {
