@@ -1,0 +1,15 @@
+MediaPipe Tasks Vision Models (Bundled On-Device Assets — ADR 0022, FR-AND-10)
+
+Both model files in assets/models/ are official Google MediaPipe Solutions models
+distributed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+1. hand_landmarker.task (Hand Landmarker, float16)
+   Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+   Size: 7,819,105 bytes
+   SHA-256: FBC2A30080C3C557093B5DDFC334698132EB341044CCEE322CCF8BCF3607CDE1
+
+2. efficientdet_lite0.tflite (EfficientDet-Lite0 Object Detector, int8, CPU delegate)
+   Source: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite
+   Size: 4,602,795 bytes
+   SHA-256: 0720BF247BD76E6594EA28FA9C6F7C5242BE774818997DBBEFFC4DA460C723BB
