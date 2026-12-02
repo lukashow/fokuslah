@@ -61,25 +61,21 @@ describe('M7-01 durable enforcement inputs and refresh', () => {
         .update(focusSessions)
         .set({ currentPhase: phase, runState: 'PAUSED', pauseReason: 'USER' })
         .where(eq(focusSessions.id, f.sessionId));
-      await db
-        .insert(enforcementOverrides)
-        .values({
-          kind: 'TEMPORARY_UNLOCK',
-          userId: f.id,
-          focusSessionId: f.sessionId,
-          startedAt: clock.now(),
-          endsAt: new Date(+clock.now() + 600_000),
-        });
+      await db.insert(enforcementOverrides).values({
+        kind: 'TEMPORARY_UNLOCK',
+        userId: f.id,
+        focusSessionId: f.sessionId,
+        startedAt: clock.now(),
+        endsAt: new Date(+clock.now() + 600_000),
+      });
       expect((await states.get(f.id)).unlock?.kind).toBe('TEMPORARY_UNLOCK');
       clock.advance(1000);
-      await db
-        .insert(focusSessionEvents)
-        .values({
-          sessionId: f.sessionId,
-          type,
-          occurredAt: clock.now(),
-          payload: type === 'PHASE_STARTED' ? { phase: 'FOCUS', cycle: 2 } : {},
-        });
+      await db.insert(focusSessionEvents).values({
+        sessionId: f.sessionId,
+        type,
+        occurredAt: clock.now(),
+        payload: type === 'PHASE_STARTED' ? { phase: 'FOCUS', cycle: 2 } : {},
+      });
       // Simulate a subsequent eligible pause in the same session before time expiry.
       await db
         .update(focusSessions)

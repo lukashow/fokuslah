@@ -38,17 +38,15 @@ describe('M7-01 owner-scoped enforcement writes on PostgreSQL', () => {
     createdPresets: string[] = [];
   async function owner() {
     const id = randomUUID();
-    await db
-      .insert(users)
-      .values({
-        id,
-        email: id + '@example.test',
-        passwordHash: 'fixture',
-        displayName: 'Test',
-        role: 'USER',
-        termsVersion: 'test',
-        termsAcceptedAt: clock.now(),
-      });
+    await db.insert(users).values({
+      id,
+      email: id + '@example.test',
+      passwordHash: 'fixture',
+      displayName: 'Test',
+      role: 'USER',
+      termsVersion: 'test',
+      termsAcceptedAt: clock.now(),
+    });
     createdOwners.push(id);
     await db
       .insert(userPreferences)
@@ -58,27 +56,25 @@ describe('M7-01 owner-scoped enforcement writes on PostgreSQL', () => {
   async function session(userId: string) {
     const id = randomUUID(),
       startedAt = clock.now();
-    await db
-      .insert(focusSessions)
-      .values({
-        id,
-        userId,
-        name: 'Test',
-        category: 'STUDY',
-        isMonitored: false,
-        monitoringConfig: { ...DEFAULT_PREFERENCES.monitoringDefaults, components: [] },
-        timerConfig: DEFAULT_PREFERENCES.focusDefaults,
-        status: 'ACTIVE',
-        runState: 'RUNNING',
-        currentPhase: 'FOCUS',
-        currentCycle: 1,
-        startedAt,
-        phaseStartedAt: startedAt,
-        phasePlannedSeconds: 1500,
-        phaseElapsedSeconds: 0,
-        runStateChangedAt: startedAt,
-        localDate: '2027-01-01',
-      });
+    await db.insert(focusSessions).values({
+      id,
+      userId,
+      name: 'Test',
+      category: 'STUDY',
+      isMonitored: false,
+      monitoringConfig: { ...DEFAULT_PREFERENCES.monitoringDefaults, components: [] },
+      timerConfig: DEFAULT_PREFERENCES.focusDefaults,
+      status: 'ACTIVE',
+      runState: 'RUNNING',
+      currentPhase: 'FOCUS',
+      currentCycle: 1,
+      startedAt,
+      phaseStartedAt: startedAt,
+      phasePlannedSeconds: 1500,
+      phaseElapsedSeconds: 0,
+      runStateChangedAt: startedAt,
+      localDate: '2027-01-01',
+    });
     return id;
   }
   async function preset(items: string[]) {
@@ -162,14 +158,12 @@ describe('M7-01 owner-scoped enforcement writes on PostgreSQL', () => {
   it('makes over-limit preset copies atomic and never exceeds 200 under concurrent requests', async () => {
     const id = await owner(),
       source = await preset(['first.com', 'second.com']);
-    await db
-      .insert(webAllowlistEntries)
-      .values(
-        Array.from({ length: WEB_ALLOWLIST_MAX - 1 }, (_, i) => ({
-          userId: id,
-          domain: 'fixture-' + i + '.com',
-        })),
-      );
+    await db.insert(webAllowlistEntries).values(
+      Array.from({ length: WEB_ALLOWLIST_MAX - 1 }, (_, i) => ({
+        userId: id,
+        domain: 'fixture-' + i + '.com',
+      })),
+    );
     await expect(policy.copyAllowlist(id, source)).rejects.toMatchObject({
       code: 'ALLOWLIST_LIMIT',
     });

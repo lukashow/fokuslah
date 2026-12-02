@@ -73,14 +73,12 @@ export async function markAndAuditEmergency(
       .set({ hadOverride: true, updatedAt: now })
       .where(and(eq(focusSessions.id, sessionId), eq(focusSessions.userId, userId)));
   // No phrase, domain, raw request, device inventory or IP belongs in the audit record.
-  await tx
-    .insert(auditLogs)
-    .values({
-      userId,
-      actorRole: role,
-      action: 'ENFORCEMENT_EMERGENCY_UNLOCK',
-      entity: 'ENFORCEMENT_OVERRIDE',
-      entityId: overrideId,
-      createdAt: now,
-    });
+  await tx.insert(auditLogs).values({
+    userId,
+    actorRole: role,
+    action: 'ENFORCEMENT_EMERGENCY_UNLOCK',
+    entity: 'ENFORCEMENT_OVERRIDE',
+    entityId: overrideId,
+    createdAt: now,
+  });
 }
