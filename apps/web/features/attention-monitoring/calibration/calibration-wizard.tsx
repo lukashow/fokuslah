@@ -6,8 +6,8 @@ import { PillButton, Surface } from '@/components/design';
 import { useCalibrationWizard, type WizardStep } from './use-calibration-wizard';
 
 type Props = {
-  components: ('FACE' | 'GAZE')[];
-  profileName: string;
+  components?: ('FACE' | 'GAZE')[];
+  profileName?: string;
   isDefault?: boolean;
   onDone?: (profileId: string) => void;
   onCancel?: () => void;
@@ -33,7 +33,13 @@ function stepLabel(step: WizardStep): string {
   return step;
 }
 
-export function CalibrationWizard({ components, profileName, isDefault, onDone, onCancel }: Props) {
+export function CalibrationWizard({
+  components = ['FACE', 'GAZE'],
+  profileName = 'Default',
+  isDefault,
+  onDone,
+  onCancel,
+}: Props) {
   const t = useTranslations('calibration');
   const { state, start, confirmFace, startGaze, retry, cleanup } = useCalibrationWizard({
     components,
