@@ -10,8 +10,8 @@ export interface AppNavItem {
 }
 
 /**
- * Primary navigation for the authenticated shell. Kept in one place so the
- * header pill and the sidebar rail never drift apart.
+ * Primary navigation for the authenticated shell. Kept in one place so every
+ * navigation surface never drifts apart.
  */
 export const APP_NAV: AppNavItem[] = [
   { href: APP_ROUTES.DASHBOARD, labelKey: 'dashboard', icon: 'dashboard' },

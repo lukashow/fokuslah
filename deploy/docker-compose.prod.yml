@@ -1,0 +1,115 @@
+# Fokuslah! production stack (ADR 0017, deployment.md §3), adapted to a server
+# whose edge is a host-level cloudflared daemon instead of a Caddy container:
+# cloudflared terminates TLS at the Cloudflare edge and forwards to this
+# compose network. Build the images first:
+#   docker build -t fokuslah-api:latest -f apps/api/Dockerfile .
+#   docker build -t fokuslah-web:latest -f apps/web/Dockerfile .
+# Configuration is injected from deploy/.env (see .env.production.example).
+
+name: fokuslah
+
+services:
+  api:
+    image: fokuslah-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      # cloudflared (the only proxy hop) runs on the host, not in this network.
+      TRUST_PROXY: "1"
+      FILE_STORAGE_DIR: /data/fokuslah-data
+    volumes:
+      - fokuslah_data:/data/fokuslah-data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+
+  web:
+    image: fokuslah-web:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    # Build-time NEXT_PUBLIC_* values are baked into the image (frontend.md
+    # §13); they are set via --build-arg in the build commands, not here.
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+
+  migrate:
+    image: fokuslah-api:latest
+    restart: "no"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    # One-shot: runs Drizzle migrations and exits; api waits for success.
+    command: ["node", "apps/api/dist/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  seed:
+    # Optional one-shot admin bootstrap. Run explicitly:
+    #   docker compose run --rm seed
+    image: fokuslah-api:latest
+    restart: "no"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    # apps/api/scripts/seed.ts is compiled into dist/scripts by tsconfig.build.
+    command: ["node", "apps/api/dist/scripts/seed.js"]
+    profiles: ["tools"]
+    networks:
+      - internal
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fokuslah_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-fokuslah_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fokuslah_user} -d ${POSTGRES_DB:-fokuslah_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+    # Never expose Postgres publicly; access via `docker compose exec`.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+    # Not exposed publicly.
+
+volumes:
+  postgres_data:
+  redis_data:
+  fokuslah_data:
+
+networks:
+  internal:
+    driver: bridge

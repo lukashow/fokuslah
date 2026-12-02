@@ -967,6 +967,11 @@
     "presets": {
       "title": "专注会话",
       "subtitle": "选择预设，或规划下一步。",
+      "classicTitle": "经典",
+      "extendedTitle": "加长",
+      "classicRatio": "25/5",
+      "extendedRatio": "50/10",
+      "tasksRatio": "待办",
       "open": "打开专注设置",
       "classicBody": "较短的番茄钟间隔，适合阅读、处理工单和日常工作。",
       "classicDuration": "专注 25 分钟 / 休息 5 分钟",
@@ -1029,6 +1034,9 @@
     },
     "hydration": {
       "title": "补水",
+      "goal": "/ {target} 毫升",
+      "editTarget": "编辑饮水目标",
+      "addGlass": "我喝水了",
       "total": "今日 {total} 毫升",
       "count": "{count} 杯",
       "empty": "记录第一杯水即可查看今日总量。",

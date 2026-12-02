@@ -30,7 +30,7 @@ export function TodayHabits() {
   const active = (habits.data ?? []).filter((habit) => !habit.archivedAt);
 
   return (
-    <Surface className="flex flex-col gap-3" data-testid="dashboard-today-habits">
+    <Surface className="flex h-full flex-col gap-3" data-testid="dashboard-today-habits">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
         <Link

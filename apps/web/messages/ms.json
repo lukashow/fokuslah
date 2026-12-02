@@ -967,6 +967,11 @@
     "presets": {
       "title": "Sesi fokus",
       "subtitle": "Pilih pratetap atau rancang langkah seterusnya.",
+      "classicTitle": "Klasik",
+      "extendedTitle": "Lanjutan",
+      "classicRatio": "25/5",
+      "extendedRatio": "50/10",
+      "tasksRatio": "To-do",
       "open": "Buka persediaan fokus",
       "classicBody": "Selang Pomodoro pendek untuk bacaan, tiket dan kerja harian.",
       "classicDuration": "25m fokus / 5m rehat",
@@ -1029,6 +1034,9 @@
     },
     "hydration": {
       "title": "Hidrasi",
+      "goal": "daripada {target} ml",
+      "editTarget": "Edit sasaran air",
+      "addGlass": "Saya minum air",
       "total": "{total} ml hari ini",
       "count": "{count} gelas",
       "empty": "Log gelas pertama anda untuk melihat jumlah hari ini.",

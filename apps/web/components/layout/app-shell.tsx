@@ -5,12 +5,11 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { useIsDark } from '@/stores/theme';
 import { AppHeader } from './app-header';
-import { SidebarRail } from './sidebar-rail';
 
 /**
  * Authenticated application chrome migrated from the supplied UI: a soft aura
- * background, the floating header and the icon rail. Page content stays inside
- * `<main>` so skip links and the existing page landmarks keep working.
+ * background and the floating header. Page content stays inside `<main>` so
+ * skip links and the existing page landmarks keep working.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations('shell');
@@ -31,12 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-7">
         <AppHeader />
-        <div className="flex items-start gap-5">
-          <SidebarRail />
-          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-            {children}
-          </main>
-        </div>
+        <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
+          {children}
+        </main>
       </div>
     </div>
   );

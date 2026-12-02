@@ -967,6 +967,11 @@
     "presets": {
       "title": "Focus sessions",
       "subtitle": "Pick a preset or plan what comes next.",
+      "classicTitle": "Classic",
+      "extendedTitle": "Extended",
+      "classicRatio": "25/5",
+      "extendedRatio": "50/10",
+      "tasksRatio": "To-do",
       "open": "Open focus setup",
       "classicBody": "Short Pomodoro intervals for reading, tickets and everyday work.",
       "classicDuration": "25m focus / 5m rest",
@@ -1029,6 +1034,9 @@
     },
     "hydration": {
       "title": "Hydration",
+      "goal": "of {target} ml",
+      "editTarget": "Edit water target",
+      "addGlass": "I drank water",
       "total": "{total} ml today",
       "count": "{count, plural, one {# glass} other {# glasses}}",
       "empty": "Log your first glass to see today's total.",
