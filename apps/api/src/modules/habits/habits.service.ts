@@ -80,6 +80,11 @@ export class HabitsService {
   async update(userId: string, id: string, patch: UpdateHabitInput): Promise<HabitWithStats> {
     const current = await this.requireHabit(userId, id);
     const { archived, ...fields } = patch;
+    if (archived === false && current.archivedAt) {
+      if ((await this.repository.countActive(userId)) >= HABIT_ACTIVE_MAX) {
+        throw new AppException('HABIT_LIMIT');
+      }
+    }
     const merged = this.normalize({ ...this.toHabitInput(current), ...fields });
     const row = await this.repository.update(userId, id, {
       ...merged,
