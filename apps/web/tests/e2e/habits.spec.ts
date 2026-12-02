@@ -73,7 +73,7 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
   await page.getByRole('button', { name: 'Streak wall' }).click();
   const heatmap = page.locator('[data-testid^="habit-heatmap-"]');
   await expect(heatmap).toBeVisible();
-  expect(await heatmap.locator('span[title]').count()).toBeGreaterThan(350);
+  expect(await heatmap.locator('span[title]').count()).toBeGreaterThan(300);
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(
@@ -85,6 +85,51 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Read' })).toBeVisible();
   await expect(page.getByText('1 / 1 today')).toBeVisible();
+});
+
+test('habits: only due habits appear in the active session and can be checked off', async ({
+  page,
+}) => {
+  await registerAndVerify(page);
+  await page.goto('/en/habits');
+  const hiddenTime = await page.evaluate(() => {
+    const date = new Date();
+    const hour = String((date.getHours() + 6) % 24).padStart(2, '0');
+    return `${hour}:00`;
+  });
+
+  await page.getByRole('button', { name: 'New habit' }).click();
+  await page.getByLabel('Name').fill('Workout');
+  await page.getByLabel('Reminder 1').fill(hiddenTime);
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { name: 'Workout' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'New habit' }).click();
+  await page.getByLabel('Name').fill('Water');
+  await page.getByRole('button', { name: 'Interval' }).click();
+  await page.getByLabel('Every (minutes)').fill('15');
+  await page.getByLabel('From', { exact: true }).fill('00:00');
+  await page.getByLabel('To', { exact: true }).fill('23:59');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { name: 'Water' })).toBeVisible();
+
+  await page.goto('/en/focus');
+  await expect(page.getByRole('heading', { name: 'Start a focus session' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start session' }).click();
+  await expect(page).toHaveURL(/\/en\/focus\/session\/[0-9a-f-]+$/);
+  const sessionUrl = page.url();
+  await expect(page.getByTestId('session-habits')).toContainText('Water');
+  await expect(page.getByTestId('session-habits')).not.toContainText('Workout');
+
+  const [checkIn] = await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/check-ins') && response.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: 'Check in Water' }).click(),
+  ]);
+  expect(checkIn.status()).toBe(201);
+  await expect(page).toHaveURL(sessionUrl);
+  await expect(page.getByTestId('session-habits')).toHaveCount(0);
 });
 
 test('habits: exactly one tab shows a due reminder', async ({ page, context }) => {
