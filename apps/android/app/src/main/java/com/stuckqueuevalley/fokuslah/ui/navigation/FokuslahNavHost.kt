@@ -1,0 +1,112 @@
+package com.stuckqueuevalley.fokuslah.ui.navigation
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.stuckqueuevalley.fokuslah.BuildConfig
+import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
+import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
+import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
+import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
+
+object Routes {
+    const val LOGIN = "login"
+    const val HOME = "home"
+    const val SETTINGS = "settings"
+}
+
+@Composable
+fun FokuslahNavHost(
+    sessionViewModel: SessionViewModel = hiltViewModel(),
+) {
+    val authState by sessionViewModel.authState.collectAsStateWithLifecycle()
+
+    if (authState == AuthSessionState.LOADING) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    val navController = rememberNavController()
+    val context = LocalContext.current
+    val startDestination =
+        if (authState == AuthSessionState.AUTHENTICATED) Routes.HOME else Routes.LOGIN
+
+    LaunchedEffect(authState) {
+        if (authState == AuthSessionState.UNAUTHENTICATED &&
+            navController.currentDestination?.route != Routes.LOGIN
+        ) {
+            navController.navigate(Routes.LOGIN) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable(Routes.LOGIN) {
+            val vm: LoginViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LoginScreen(
+                state = state,
+                onEmailChange = vm::onEmailChange,
+                onPasswordChange = vm::onPasswordChange,
+                onLogin = vm::login,
+                onRegisterClick = {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("${BuildConfig.WEB_APP_URL}/register"),
+                    )
+                    runCatching { context.startActivity(intent) }
+                },
+                onLoginSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(Routes.HOME) {
+            // Placeholder home status screen; built out in M8-02+
+            val vm: SettingsViewModel = hiltViewModel()
+            val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+            SettingsScreen(
+                isLoggingOut = isLoggingOut,
+                onLogoutClick = {
+                    vm.logout {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            val vm: SettingsViewModel = hiltViewModel()
+            val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+            SettingsScreen(
+                isLoggingOut = isLoggingOut,
+                onLogoutClick = {
+                    vm.logout {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                },
+            )
+        }
+    }
+}
