@@ -3963,26 +3963,12 @@
         "additionalProperties": false,
         "properties": {
           "minutes": {
-            "anyOf": [
-              {
-                "enum": [
-                  5
-                ],
-                "type": "number"
-              },
-              {
-                "enum": [
-                  10
-                ],
-                "type": "number"
-              },
-              {
-                "enum": [
-                  15
-                ],
-                "type": "number"
-              }
-            ]
+            "enum": [
+              5,
+              10,
+              15
+            ],
+            "type": "integer"
           }
         },
         "required": [
