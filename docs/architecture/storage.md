@@ -22,7 +22,7 @@ Layout: `objects/<first 2 hex chars of uuid>/<uuid>.enc` (sharded to avoid huge 
 
 ## 3. `StorageService` API
 
-Implemented in `apps/api/src/infrastructure/storage/`; data exports use the same encrypted format. (`apps/api/src/infrastructure/storage/`)
+Implemented in `apps/api/src/infrastructure/storage/`; data exports use the same encrypted format.
 
 ```ts
 put(input: { userId: string; purpose: StoredObjectPurpose; mimeType: string; stream: Readable }): Promise<StoredObject>
