@@ -23,25 +23,6 @@ export function failureMessage(code: string): MessageKey {
   }
 }
 
-export function phaseMessage(phase: string | null): MessageKey {
-  switch (phase) {
-    case 'FOCUS':
-      return 'phaseFocus';
-    case 'SHORT_BREAK':
-      return 'phaseShort';
-    case 'LONG_BREAK':
-      return 'phaseLong';
-    case 'PAUSED':
-      return 'phasePaused';
-    case 'AUTO_PAUSED':
-      return 'phaseAutoPaused';
-    case null:
-      return 'noSession';
-    default:
-      return 'unavailable';
-  }
-}
-
 export function duration(seconds: number | null): string | null {
   if (seconds === null || !Number.isFinite(seconds)) return null;
   const total = Math.max(0, Math.floor(seconds));

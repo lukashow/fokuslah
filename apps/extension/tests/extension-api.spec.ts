@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createExtensionApi } from '../src/shared/api';
-import { commandSession, createSessionDisplay } from '../src/shared/session';
+import { createSessionDisplay } from '../src/shared/session';
 import { memoryArea as area } from './fixtures/memory-store';
 const reply = (access: string, refresh: string) =>
   Response.json({
@@ -50,27 +50,6 @@ describe('extension authentication', () => {
     await expect(api.refresh()).rejects.toBeDefined();
     expect(api.owner()).toBeNull();
     expect(api.token()).toBeNull();
-  });
-  it('uses owner session SDK commands without asserting host identity or bypassing a rejected resume', async () => {
-    const urls: string[] = [];
-    const transport = vi.fn(async (r: Request) => {
-      const url = new URL(r.url);
-      expect(url.search).toBe('');
-      urls.push(url.pathname);
-      if (url.pathname.endsWith('/resume'))
-        return Response.json({ error: { code: 'SCREEN_EXTENSION_REQUIRED' } }, { status: 409 });
-      if (url.pathname.endsWith('/end')) expect(await r.json()).toEqual({});
-      return Response.json({ id: 'session-1' });
-    });
-    const api = createExtensionApi('https://focus.test/api/v1', area(), area(), transport);
-    await commandSession(api.client, 'session-1', 'pause');
-    await commandSession(api.client, 'session-1', 'end');
-    await expect(commandSession(api.client, 'session-1', 'resume')).rejects.toMatchObject({
-      error: { code: 'SCREEN_EXTENSION_REQUIRED' },
-    });
-    expect(urls).toEqual(
-      ['pause', 'end', 'resume'].map((cmd) => '/api/v1/focus-sessions/session-1/' + cmd),
-    );
   });
   it('displays server-offset running and frozen paused clocks without leaking task/user metadata', () => {
     let local = 1000;

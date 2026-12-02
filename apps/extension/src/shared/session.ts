@@ -1,5 +1,4 @@
 import { ExtensionSessionDisplaySchema, type ExtensionSessionDisplay } from '@fokuslah/schemas';
-import type { createApiClient } from '@fokuslah/sdk';
 
 export function createSessionDisplay(now: () => number) {
   let current: ExtensionSessionDisplay | null = null;
@@ -22,21 +21,4 @@ export function createSessionDisplay(now: () => number) {
       return Math.max(0, current.phasePlannedSeconds - current.phaseElapsedSeconds - extra);
     },
   };
-}
-
-/** FR-SES-05: owner command, not a host claim. Propagate the server's transition/readiness verdict. */
-export async function commandSession(
-  client: ReturnType<typeof createApiClient>,
-  id: string,
-  action: 'pause' | 'resume' | 'end',
-) {
-  const params = { path: { id } };
-  const result =
-    action === 'end'
-      ? await client.POST('/focus-sessions/{id}/end', { params, body: {} })
-      : action === 'pause'
-        ? await client.POST('/focus-sessions/{id}/pause', { params })
-        : await client.POST('/focus-sessions/{id}/resume', { params });
-  if (!result.data) throw result.error;
-  return result.data;
 }
