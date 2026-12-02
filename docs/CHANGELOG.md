@@ -20,7 +20,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- **Browser companion (M7-03, specification only):** Approved a launcher-only popup; session and account controls belong on the web, while browser grants and private-site exclusions stay local. Implementation and Firefox QA are pending (CR-0018).
+- **Browser companion (M7-03):** The popup now shows connection or required-permission status and opens Focus or Blocking Settings. Use the web for session controls and daily progress; Options retains browser grants and private-site exclusions, including withdrawal after a partial permission revocation (CR-0018).
 
 - **Screen monitoring (M4-01):** ILMU Vision is approved as an optional server-side provider; implementation, retention verification and the external 30-case evaluation are pending (CR-0017).
 
