@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { MailpitClient } from '../../../api/tests/fixtures/mailpit';
 import { startSites } from './local-sites';
 import { apiUrl, withTestApi } from './test-server';
+import { verifyPrivateSites } from './verify-private-sites';
 import { verifyLauncher } from './verify-launcher';
 import { verifyScreenPair } from './screen-pairing-fixture';
 
@@ -144,6 +145,7 @@ for (const [browserEnabled, locale] of [
               await test.step('M7-05: account nudge opt-in and repeal reach this installation without granting scripting', async () => {
                 const options = await ctx.newPage();
                 await options.goto(extension + '/options.html');
+                if (locale === 'en') await verifyPrivateSites(ctx, options);
                 const snapshot = () =>
                   options.evaluate(async () => {
                     const reply = await chrome.runtime.sendMessage({ type: 'SNAPSHOT' });
@@ -157,6 +159,16 @@ for (const [browserEnabled, locale] of [
                 await expect.poll(snapshot).toEqual({ account: false, effective: false });
                 await toggle(true);
                 await expect.poll(snapshot).toEqual({ account: true, effective: false });
+                const reminderSection = options
+                  .locator('section')
+                  .filter({ has: options.getByRole('heading', { name: 'Account reminders' }) });
+                await expect(reminderSection.getByText('On', { exact: true })).toBeVisible({
+                  timeout: 12000,
+                });
+                await expect(
+                  reminderSection.getByRole('button', { name: 'Blocking settings' }),
+                ).toBeVisible();
+                await expect(reminderSection.getByRole('switch')).toHaveCount(0);
                 await toggle(false);
                 await expect.poll(snapshot).toEqual({ account: false, effective: false });
                 await options.close();

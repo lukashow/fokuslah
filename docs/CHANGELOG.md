@@ -29,6 +29,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Browser companion:** Add or remove one private domain at a time in Options; changes save immediately in this browser for the signed-in account. Options distinguishes the read-only account reminder setting from local permission grants. Popup buttons wrap in English, Malay and Simplified Chinese.
+
 - **Browser companion (M7-03):** The popup now shows connection or required-permission status and opens Focus or Blocking Settings. Use the web for session controls and daily progress; Options retains browser grants and private-site exclusions, including withdrawal after a partial permission revocation (CR-0018).
 - **Screen monitoring (M4-01):** The API can select ILMU Vision for screen checks without a new dependency or client change. Production rollout still requires account-specific retention evidence, the external 30-case evaluation and accurate recipient disclosure (CR-0017).
 
@@ -48,6 +50,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **db:** `pnpm db:migrate`, `pnpm db:migrate:test` and the db integration tests now load the workspace-root `.env` when run from the repo root, so `DATABASE_URL` / `DATABASE_URL_TEST` no longer need to be shell-exported (shell settings still take precedence).
 - **api, android:** The OpenAPI generator compacts integer-literal unions (e.g. `ExtendFocusSessionDto.minutes` 5/10/15) to plain integer enums, so the generated Kotlin SDK compiles and Android `:app:assembleDebug` succeeds (PROJECT_STATE issue 23).
+- **Browser companion:** The toolbar popup now opens at a comfortable width rather than squeezing launcher labels into a narrow column. It still fits narrower windows without horizontal scrolling.
 - **Browser extension:** If the browser temporarily fails to remove expired blocking rules offline, the extension retries on the next expiry check instead of leaving the sites blocked (AC-ENF-08).
 - **Focus sessions:** A declined host claim now keeps the socket in its previous session room and does not notify companions. A disconnect during a pending claim releases the host rather than announcing it.
 

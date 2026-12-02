@@ -100,16 +100,7 @@ export function Options() {
       <section className="card">
         <h2>{message('account')}</h2>
         <p>{message(ui.snapshot?.signedIn ? 'signedIn' : 'signedOut')}</p>
-        {available ? (
-          <Button
-            disabled={ui.busy}
-            onClick={() => void ui.act({ type: 'OPEN_WEB', destination: 'enforcement' })}
-          >
-            {message('openSettings')}
-          </Button>
-        ) : !ui.snapshot?.signedIn ? (
-          <p>{message('openPopup')}</p>
-        ) : null}
+        {!ui.snapshot?.signedIn && <p>{message('openPopup')}</p>}
       </section>
       <section className="card">
         <h2>{message('access')}</h2>
@@ -126,9 +117,25 @@ export function Options() {
       </section>
       <section className="card">
         <h2>{message('nudges')}</h2>
+        <h3>{message('nudgeAccountLabel')}</h3>
+        <p>
+          {message(
+            !available ? 'unavailable' : accountNudges ? 'nudgeAccountOn' : 'nudgeAccountOff',
+          )}
+        </p>
+        <p>{message('nudgeAccountReadOnly')}</p>
+        {available && (
+          <Button
+            variant="outline"
+            disabled={ui.busy}
+            onClick={() => void ui.act({ type: 'OPEN_WEB', destination: 'enforcement' })}
+          >
+            {message('openSettings')}
+          </Button>
+        )}
+        <h3>{message('nudgeBrowserLabel')}</h3>
         <p>{message('nudgeInfo')}</p>
         <p className="pill">{message(grantState)}</p>
-        {available && !accountNudges && <p>{message('nudgeAccountOff')}</p>}
         {available && accountNudges && !(grantState === 'granted' && ui.snapshot?.nudge) && (
           <Button
             disabled={requesting || ui.busy || !access}

@@ -16,8 +16,20 @@ body {
   background: linear-gradient(135deg, #ececfe, #f7f8fa 50%, #e3f4fd);
 }
 body[data-surface='popup'] {
-  width: 23rem;
-  max-width: 100vw;
+  /* The toolbar measures intrinsic width before it assigns a viewport. Capping
+     to 100vw here locks Chromium to its narrow initial measurement. */
+  width: 25rem;
+  max-width: 100%;
+}
+body[data-surface='popup'] :is(main, .stack, .card, form) {
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+body[data-surface='popup'] button[data-slot='button'] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }
 main {
   display: grid;
@@ -114,4 +126,20 @@ dl {
   border-inline-start: 0.25rem solid var(--destructive);
   padding: 0.5rem 0.75rem;
   background: var(--card);
+}
+
+.private-sites-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.private-sites-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.private-sites-list bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }

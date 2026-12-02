@@ -1,10 +1,20 @@
 {
-  "privateSitesTitle": { "message": "私密网站" },
-  "privateSitesInfo": {
-    "message": "不监控这些域名。每行输入一个可注册域名。此账户的排除列表仅保存在当前浏览器中。"
+  "nudgeBrowserLabel": { "message": "此浏览器的权限" },
+  "nudgeAccountReadOnly": { "message": "此处仅供查看。请前往网页版的屏蔽设置更改账号提醒。" },
+  "nudgeAccountOn": { "message": "已开启" },
+  "nudgeAccountLabel": { "message": "账号提醒" },
+  "privateSitesConflict": { "message": "列表已更改。请查看最新列表后重试。" },
+  "privateSitesDuplicate": { "message": "此域名已在列表中。" },
+  "privateSitesInvalid": {
+    "message": "请输入可注册域名（如 example.com），不要包含子域名、路径或完整网址。"
   },
-  "privateSitesSave": { "message": "保存私密网站" },
-  "privateSitesError": { "message": "无法读取或保存排除列表。请检查域名并重新打开选项。" },
+  "privateSitesEmpty": { "message": "尚未添加隐私站点。" },
+  "privateSiteRemove": { "message": "移除" },
+  "privateSiteAdd": { "message": "添加" },
+  "privateSiteLabel": { "message": "要排除的域名" },
+  "privateSitesTitle": { "message": "私密网站" },
+  "privateSitesInfo": { "message": "这些站点不会被监测。此账号的排除列表仅保存在当前浏览器中。" },
+  "privateSitesError": { "message": "无法读取或更新隐私站点，请重试。" },
   "catalogLocale": { "message": "zh-CN" },
   "pause": { "message": "暂停" },
   "resume": { "message": "继续" },
@@ -12,14 +22,14 @@
   "endQuestion": { "message": "现在结束这个专注时段吗？" },
   "sessionChanged": { "message": "专注时段已发生变化。请检查当前状态后再试。" },
   "nudgeInfo": {
-    "message": "可选：确认分心时，在符合条件的当前标签页显示可关闭的 Fokuslah! 提醒。扩展需要脚本和导航权限，才能把自己的提示放在正确的文档中；它不会读取网页内容。关闭提醒或拒绝授权不影响网站屏蔽。"
+    "message": "可选：发生已确认的分心事件时，scripting 和 webNavigation 权限可让此浏览器在已验证的文档中显示可关闭的提醒。扩展不会读取页面内容。拒绝授权不影响网站屏蔽。"
   },
-  "nudgeAccountOff": {
-    "message": "请先在网页版的屏蔽设置中为账户启用页内提醒，然后选择是否向此浏览器授权。"
+  "nudgeAccountOff": { "message": "已关闭或尚未确认" },
+  "nudgeOn": { "message": "授予浏览器权限" },
+  "nudgeOff": { "message": "撤销浏览器权限" },
+  "nudgeDisabled": {
+    "message": "未能完成权限更改。请查看上方的浏览器权限状态；网站屏蔽不受影响。"
   },
-  "nudgeOn": { "message": "授予提醒权限" },
-  "nudgeOff": { "message": "撤销提醒权限" },
-  "nudgeDisabled": { "message": "页内提醒已关闭。网站屏蔽不受影响。" },
   "phasePaused": { "message": "已暂停" },
   "phaseAutoPaused": { "message": "已自动暂停" },
   "accountLanguage": {
