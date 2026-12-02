@@ -14,7 +14,7 @@ describe('M6-03 ambience', () => {
   let app: NestExpressApplication;
   let http: ReturnType<typeof request>;
   let mailpit: MailpitClient;
-  let clientIp = '203.0.113.1';
+  let clientIp = '198.51.100.1';
   const web = { 'x-client-type': 'WEB' };
   const musicId = randomUUID();
   const inactiveId = randomUUID();
@@ -22,7 +22,7 @@ describe('M6-03 ambience', () => {
   const uniqueEmail = () => `m6-03-${randomUUID()}@example.test`;
   let ipCounter = 0;
   const register = (email = uniqueEmail()) => {
-    clientIp = `203.0.113.${(ipCounter = (ipCounter % 200) + 1)}`;
+    clientIp = `198.51.100.${(ipCounter = (ipCounter % 200) + 1)}`;
     return http.post('/api/v1/auth/register').set(web).send({
       email,
       displayName: 'M6-03 User',
