@@ -186,6 +186,9 @@ importers:
       pino-pretty:
         specifier: ^13.0.0
         version: 13.2.0
+      socket.io-client:
+        specifier: ^4.8.1
+        version: 4.8.4(supports-color@10.2.2)
       supertest:
         specifier: ^7.0.0
         version: 7.3.2(supports-color@10.2.2)
