@@ -40,8 +40,10 @@ export class CalendarSchedulingService {
     const now = this.clock.now();
     const targets = await this.repository.listSchedulingTargets();
     for (const target of targets) {
-      const [hour, minute] = localTimeOf(now, target.timezone).split(':').map(Number);
-      if (hour !== 0 || minute < 30 || minute >= 45) continue;
+      const [hour, minute] = localTimeOf(now, target.timezone ?? 'UTC')
+        .split(':')
+        .map(Number);
+      if (hour !== 0 || minute < 30) continue;
       await this.runForUser(target.userId);
     }
   }

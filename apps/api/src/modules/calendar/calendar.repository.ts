@@ -401,12 +401,11 @@ export class CalendarRepository {
     userId: string,
     from: Date,
     to: Date,
-  ): Promise<(TaskBlockRow & { taskTitle: string; taskStatus: string })[]> {
+  ): Promise<(TaskBlockRow & { taskTitle: string })[]> {
     const rows = await this.db
       .select({
         block: taskBlocks,
         taskTitle: tasks.title,
-        taskStatus: tasks.status,
       })
       .from(taskBlocks)
       .innerJoin(tasks, eq(tasks.id, taskBlocks.taskId))
@@ -419,11 +418,7 @@ export class CalendarRepository {
         ),
       )
       .orderBy(asc(taskBlocks.startsAt));
-    return rows.map((row) => ({
-      ...row.block,
-      taskTitle: row.taskTitle,
-      taskStatus: row.taskStatus,
-    }));
+    return rows.map((row) => ({ ...row.block, taskTitle: row.taskTitle }));
   }
 
   async listEndedSessions(userId: string, from: Date, to: Date): Promise<EndedSessionRow[]> {
@@ -441,8 +436,13 @@ export class CalendarRepository {
       .orderBy(desc(focusSessions.startedAt));
   }
 
-  /** Users with at least one active flexible block and their timezone. */
-  async listSchedulingTargets(): Promise<(CalendarPreferences & { userId: string })[]> {
+  /**
+   * Users with at least one active flexible block. A missing preferences row
+   * falls back to UTC/MONDAY in the scheduler, so this must not be an inner join.
+   */
+  async listSchedulingTargets(): Promise<
+    { userId: string; timezone: string | null; weekStartsOn: Weekday | null }[]
+  > {
     return this.db
       .selectDistinct({
         userId: flexibleBlocks.userId,
@@ -450,7 +450,7 @@ export class CalendarRepository {
         weekStartsOn: userPreferences.weekStartsOn,
       })
       .from(flexibleBlocks)
-      .innerJoin(userPreferences, eq(userPreferences.userId, flexibleBlocks.userId))
+      .leftJoin(userPreferences, eq(userPreferences.userId, flexibleBlocks.userId))
       .where(eq(flexibleBlocks.isActive, true));
   }
 
