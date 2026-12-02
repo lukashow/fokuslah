@@ -27,23 +27,30 @@ export class FcmPushSender implements PushSender, OnModuleInit {
 
   async send(userId: string, channel: PushChannel, payload: PushPayload): Promise<void> {
     if (channel !== 'ANDROID_PUSH') return;
+    await this.sendData(userId, {
+      type: payload.tag,
+      title: payload.title,
+      body: payload.body,
+      deepLink: payload.deepLink,
+    });
+  }
+
+  async sendData(userId: string, data: Record<string, string>): Promise<void> {
     if (!this.messaging) return;
     const rows = await this.devices.fcmTokensForUser(userId);
     const tokens = rows.map((r) => r.fcmToken).filter((t): t is string => t !== null);
     if (tokens.length === 0) return;
     const message: MulticastMessage = {
       tokens,
-      data: {
-        type: payload.tag,
-        title: payload.title,
-        body: payload.body,
-        deepLink: payload.deepLink,
-      },
+      android: { priority: 'high' },
+      data,
     };
     try {
       const response = await this.messaging.sendEachForMulticast(message);
       if (response.failureCount > 0) {
-        this.logger.warn(`FCM delivery: ${response.successCount} ok, ${response.failureCount} failed`);
+        this.logger.warn(
+          `FCM delivery: ${response.successCount} ok, ${response.failureCount} failed`,
+        );
       }
     } catch (error) {
       this.logger.error('FCM send failed', error instanceof Error ? error.message : error);

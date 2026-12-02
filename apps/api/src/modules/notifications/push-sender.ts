@@ -15,6 +15,7 @@ export const PUSH_SENDER = Symbol('PUSH_SENDER');
 
 export interface PushSender {
   send(userId: string, channel: PushChannel, payload: PushPayload): Promise<void>;
+  sendData?(userId: string, data: Record<string, string>): Promise<void>;
 }
 
 /**
@@ -25,6 +26,10 @@ export interface PushSender {
 @Injectable()
 export class NoopPushSender implements PushSender {
   async send(): Promise<void> {
+    // Intentionally empty: no push transport exists before M6/M8.
+  }
+
+  async sendData(): Promise<void> {
     // Intentionally empty: no push transport exists before M6/M8.
   }
 }
