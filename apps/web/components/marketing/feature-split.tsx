@@ -41,28 +41,31 @@ export function FeatureSplit() {
         </h2>
       </Reveal>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-10">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
         <Stagger className="flex flex-col gap-4">
           {FEATURES.map((feature) =>
             feature.id === ACTIVE_FEATURE ? (
               <StaggerItem key={feature.id}>
-                <article className="rounded-2xl bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
+                <article className="md:-translate-x-3 sm:translate-x-0 rounded-2xl bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
                   <div className="flex items-center gap-4">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-white/15 bg-[#333438]/60 backdrop-blur-sm">
-                      <Icon name="chart-bar" className="size-4.5 text-white" aria-hidden="true" />
+                    <span
+                      className="text-sm font-semibold tabular-nums text-white/90"
+                      aria-hidden="true"
+                    >
+                      {feature.index}
                     </span>
                     <h3 className="text-lg font-semibold text-white">
                       {t(`features.${feature.id}.title`)}
                     </h3>
                   </div>
-                  <p className="mt-3 text-sm ps-13 leading-relaxed text-[#B0B3B8]">
+                  <p className="mt-3 text-sm ps-8 leading-relaxed text-[#B0B3B8]">
                     {t(`features.${feature.id}.body`)}
                   </p>
                 </article>
               </StaggerItem>
             ) : (
               <StaggerItem key={feature.id}>
-                <article className="px-6 py-5 sm:px-2 sm:py-4">
+                <article className="px-6 py-5 sm:px-2 md:py-4">
                   <div className="flex items-baseline gap-4">
                     <span
                       className="text-sm font-semibold tabular-nums text-ink/30 dark:text-white/30"
@@ -202,14 +205,14 @@ function FeaturePreview() {
                 bar.day === SELECTED_DAY ? (
                   <span
                     key={bar.day}
-                    className="inline-flex min-w-0 flex-1 justify-center rounded-full bg-white px-0.5 py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm dark:bg-white/90 dark:text-ink"
+                    className="inline-flex min-w-0 flex-1 justify-center whitespace-nowrap rounded-full bg-white px-0.5 py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm dark:bg-white/90 dark:text-ink"
                   >
                     {dayLabel(bar.day)}
                   </span>
                 ) : (
                   <span
                     key={bar.day}
-                    className="inline-flex min-w-0 flex-1 justify-center px-0.5 text-[10px] text-[#9CA3AF] dark:text-[#9DA0A6]"
+                    className="inline-flex min-w-0 flex-1 justify-center whitespace-nowrap px-0.5 text-[10px] text-[#9CA3AF] dark:text-[#9DA0A6]"
                   >
                     {dayLabel(bar.day)}
                   </span>
