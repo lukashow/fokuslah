@@ -57,11 +57,15 @@ export class CalendarScheduleQueue implements OnApplicationBootstrap, OnApplicat
     this.worker.on('failed', (job, error) => {
       this.logger.error(`Calendar job ${job?.id ?? 'unknown'} failed: ${String(error)}`);
     });
-    void this.queue.upsertJobScheduler(
-      CALENDAR_NEXT_WEEK_JOB,
-      { pattern: '*/15 * * * *' },
-      { name: CALENDAR_NEXT_WEEK_JOB, data: {} },
-    );
+    void this.queue
+      .upsertJobScheduler(
+        CALENDAR_NEXT_WEEK_JOB,
+        { pattern: '*/15 * * * *' },
+        { name: CALENDAR_NEXT_WEEK_JOB, data: {} },
+      )
+      .catch((error) =>
+        this.logger.error(`Calendar scheduler registration failed: ${String(error)}`),
+      );
   }
 
   /** FR-CAL-05: debounce 60 s per user; inline when workers are off. */
