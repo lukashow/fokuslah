@@ -1,9 +1,11 @@
 import type { UserPreferences } from '@fokuslah/schemas';
 import { TERMS_VERSION } from '@fokuslah/shared';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import type { Database } from '../client';
 import { authSessions } from '../schema/auth';
+import { habits } from '../schema/tools';
 import { userPreferences, users } from '../schema/users';
+import { waterHabitValues } from './water-habit';
 
 export type SeedTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 export interface SeedAdmin {
@@ -94,4 +96,12 @@ export async function seedAdmin(
       planning: defaults.planning,
     })
     .onConflictDoNothing({ target: userPreferences.userId });
+  const [water] = await tx
+    .select({ id: habits.id })
+    .from(habits)
+    .where(and(eq(habits.userId, account.id), isNotNull(habits.hydrationAmountMl)))
+    .limit(1);
+  if (!water) {
+    await tx.insert(habits).values({ ...waterHabitValues(), userId: account.id });
+  }
 }
