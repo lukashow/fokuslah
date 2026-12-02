@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test';
+import { createDb, mediaAssetSeeds, mediaAssets } from '@fokuslah/db';
 import { landings } from './locales';
+
+test.beforeAll(async () => {
+  const database = process.env.PLAYWRIGHT_DATABASE_URL ?? process.env.DATABASE_URL;
+  if (!database) return;
+  const connection = createDb(database);
+  try {
+    await connection.db
+      .insert(mediaAssets)
+      .values(mediaAssetSeeds)
+      .onConflictDoNothing({ target: mediaAssets.id });
+  } finally {
+    await connection.close();
+  }
+});
 
 // Extend this journey when login, dashboard, calendar, monitoring, analytics and settings
 // actually ship. No mocks for future pages or blanket localhost/CDN allowlists.
@@ -150,6 +165,7 @@ test('PRV-09: an authenticated YouTube background contacts only the API and yout
   await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
 
   await page.goto('/en/settings/ambience');
+  await expect(page.getByRole('button', { name: 'Guitar inspiration', exact: true })).toBeVisible();
   await page.getByLabel('YouTube link').fill('https://youtu.be/dQw4w9WgXcQ');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Saved video: dQw4w9WgXcQ')).toBeVisible();
