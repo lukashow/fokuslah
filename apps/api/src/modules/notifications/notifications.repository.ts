@@ -154,16 +154,27 @@ export class NotificationsRepository {
     userAgent: string,
     now: Date,
   ): Promise<string> {
-    const [row] = await this.db
-      .insert(pushSubscriptions)
-      .values({ userId, ...data, userAgent })
-      .onConflictDoUpdate({
-        target: pushSubscriptions.endpoint,
-        set: { userId, p256dh: data.p256dh, auth: data.auth, userAgent, updatedAt: now },
-      })
-      .returning({ id: pushSubscriptions.id });
-    if (!row) throw new Error('Push subscription upsert returned no row');
-    return row.id;
+    return this.db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({ id: pushSubscriptions.id, userId: pushSubscriptions.userId })
+        .from(pushSubscriptions)
+        .where(eq(pushSubscriptions.endpoint, data.endpoint))
+        .limit(1);
+      // An endpoint is a capability, not an ownership transfer. Never rewrite
+      // another user's row; replace it only when the caller re-subscribes.
+      if (existing && existing.userId !== userId)
+        await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.id, existing.id));
+      const [row] = await tx
+        .insert(pushSubscriptions)
+        .values({ userId, ...data, userAgent })
+        .onConflictDoUpdate({
+          target: pushSubscriptions.endpoint,
+          set: { p256dh: data.p256dh, auth: data.auth, userAgent, updatedAt: now },
+        })
+        .returning({ id: pushSubscriptions.id });
+      if (!row) throw new Error('Push subscription upsert returned no row');
+      return row.id;
+    });
   }
 
   async deletePushSubscription(userId: string, id: string): Promise<boolean> {

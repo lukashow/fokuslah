@@ -55,7 +55,7 @@ describe('M6-04 push subscriptions', () => {
 
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const subscription = () => ({
-    endpoint: `https://push.example.test/${randomUUID()}`,
+    endpoint: `https://fcm.googleapis.com/fcm/send/${randomUUID()}`,
     keys: { p256dh: 'p'.repeat(30), auth: 'a'.repeat(20) },
   });
 
@@ -119,6 +119,30 @@ describe('M6-04 push subscriptions', () => {
       .delete(`/api/v1/push-subscriptions/${created.body.id}`)
       .set(web)
       .set(auth(token))
+      .expect(404);
+  });
+
+  it("does not transfer another user's endpoint ownership", async () => {
+    const owner = await activeUser();
+    const other = await activeUser();
+    const input = subscription();
+    const first = await http
+      .post('/api/v1/push-subscriptions')
+      .set(web)
+      .set(auth(owner))
+      .send(input)
+      .expect(201);
+    const second = await http
+      .post('/api/v1/push-subscriptions')
+      .set(web)
+      .set(auth(other))
+      .send(input)
+      .expect(201);
+    expect(second.body.id).not.toBe(first.body.id);
+    await http
+      .delete(`/api/v1/push-subscriptions/${first.body.id}`)
+      .set(web)
+      .set(auth(owner))
       .expect(404);
   });
 
