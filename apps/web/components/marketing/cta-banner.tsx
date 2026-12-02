@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion, useReducedMotion } from 'framer-motion';
 import { PillLink } from '@/components/design';
+import { useAuthStore } from '@/providers/auth-provider';
 import { Reveal } from '@/components/motion/motion-primitives';
 
 /**
@@ -17,6 +18,8 @@ import { Reveal } from '@/components/motion/motion-primitives';
 export function CtaBanner() {
   const t = useTranslations('landingCta');
   const reduced = useReducedMotion();
+  // Signed-in visitors skip register/login: both buttons jump into the app.
+  const signedIn = useAuthStore((state) => Boolean(state.session));
 
   return (
     <section aria-labelledby="cta-title" className="mt-16 sm:my-24">
@@ -80,8 +83,14 @@ export function CtaBanner() {
               {t('body')}
             </p>
             <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-              <CtaButton href={APP_ROUTES.REGISTER} label={t('primary')} />
-              <CtaButton href={APP_ROUTES.LOGIN} label={t('secondary')} />
+              {signedIn ? (
+                <CtaButton href={APP_ROUTES.DASHBOARD} label={t('primarySignedIn')} />
+              ) : (
+                <>
+                  <CtaButton href={APP_ROUTES.REGISTER} label={t('primary')} />
+                  <CtaButton href={APP_ROUTES.LOGIN} label={t('secondary')} />
+                </>
+              )}
             </div>
           </div>
         </div>

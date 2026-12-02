@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion } from 'framer-motion';
 import { PillLink } from '@/components/design';
+import { useAuthStore } from '@/providers/auth-provider';
 import { FeatureBento } from '@/components/marketing/feature-bento';
 import { FeatureSplit } from '@/components/marketing/feature-split';
 import { LandingAtmosphere } from '@/components/marketing/landing-atmosphere';
@@ -19,6 +20,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function Landing() {
   const t = useTranslations('landing');
+  // Signed-in visitors skip the login: the hero CTA (and the CTA banner below)
+  // turn into a direct jump into the app.
+  const signedIn = useAuthStore((state) => Boolean(state.session));
 
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
@@ -66,12 +70,12 @@ export function Landing() {
                 className="inline-block"
               >
                 <PillLink
-                  href={APP_ROUTES.LOGIN}
+                  href={signedIn ? APP_ROUTES.DASHBOARD : APP_ROUTES.LOGIN}
                   size="lg"
                   className="mt-8"
                   suffix={<Icon name="arrow-right" className="size-4" />}
                 >
-                  {t('action')}
+                  {signedIn ? t('actionSignedIn') : t('action')}
                 </PillLink>
               </motion.div>
             </motion.div>
