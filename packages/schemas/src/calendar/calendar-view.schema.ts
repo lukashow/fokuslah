@@ -33,6 +33,7 @@ export const FixedOccurrenceSchema = CalendarOccurrenceSchema.extend({
 });
 
 export const FlexibleOccurrenceSchema = z.object({
+  id: z.uuid(),
   flexibleBlockId: z.uuid(),
   title: z.string().max(60),
   category: z.enum(FLEXIBLE_BLOCK_CATEGORIES),
