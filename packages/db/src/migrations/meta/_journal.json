@@ -43,6 +43,13 @@
       "when": 1796174682732,
       "tag": "0005_companion_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796190537510,
+      "tag": "0006_calibration_camera_source",
+      "breakpoints": true
     }
   ]
 }

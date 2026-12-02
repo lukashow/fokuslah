@@ -1,0 +1,5 @@
+DROP INDEX "calibration_profiles_default_user_uq";--> statement-breakpoint
+ALTER TABLE "calibration_profiles" ADD COLUMN "camera_source" "hand_source" DEFAULT 'WEBCAM' NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "calibration_profiles_default_source_uq" ON "calibration_profiles" USING btree ("user_id","camera_source") WHERE "calibration_profiles"."is_default";--> statement-breakpoint
+ALTER TABLE "calibration_profiles" ADD CONSTRAINT "calibration_profiles_webcam_no_hand_chk" CHECK ("calibration_profiles"."camera_source" <> 'WEBCAM' OR NOT ('HAND' = ANY("calibration_profiles"."components")));--> statement-breakpoint
+ALTER TABLE "calibration_profiles" ADD CONSTRAINT "calibration_profiles_phone_hand_only_chk" CHECK ("calibration_profiles"."camera_source" <> 'PHONE_CAMERA' OR "calibration_profiles"."components" = ARRAY['HAND']::"monitoring_component"[]);

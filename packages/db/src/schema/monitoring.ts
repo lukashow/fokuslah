@@ -20,6 +20,7 @@ import {
 import {
   distractionCategoryEnum,
   distractionTargetTypeEnum,
+  handSourceEnum,
   monitoringComponentEnum,
 } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
@@ -34,6 +35,7 @@ export const calibrationProfiles = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     name: varchar({ length: 50 }).notNull(),
+    cameraSource: handSourceEnum().notNull().default('WEBCAM'),
     deviceLabel: text(),
     algorithmVersion: integer().notNull(),
     components: monitoringComponentEnum().array().notNull(),
@@ -47,10 +49,18 @@ export const calibrationProfiles = pgTable(
   },
   (t) => [
     uniqueIndex('calibration_profiles_user_id_name_uq').on(t.userId, t.name),
-    uniqueIndex('calibration_profiles_default_user_uq')
-      .on(t.userId)
+    uniqueIndex('calibration_profiles_default_source_uq')
+      .on(t.userId, t.cameraSource)
       .where(sql`${t.isDefault}`),
     check('calibration_profiles_name_chk', sql`length(trim(${t.name})) > 0`),
+    check(
+      'calibration_profiles_webcam_no_hand_chk',
+      sql`${t.cameraSource} <> 'WEBCAM' OR NOT ('HAND' = ANY(${t.components}))`,
+    ),
+    check(
+      'calibration_profiles_phone_hand_only_chk',
+      sql`${t.cameraSource} <> 'PHONE_CAMERA' OR ${t.components} = ARRAY['HAND']::"monitoring_component"[]`,
+    ),
   ],
 );
 
