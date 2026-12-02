@@ -269,8 +269,10 @@ describe('M6-01 habits', () => {
       .send({ archived: true })
       .expect(200);
     const active = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
-      .body as { id: string }[];
+      .body as { id: string; hydrationAmountMl: number | null }[];
     expect(active.map((row) => row.id)).not.toContain(habit.id);
+    expect(active).toHaveLength(1);
+    expect(active[0]!.hydrationAmountMl).toBe(250);
     const all = (
       await http
         .get('/api/v1/habits?includeArchived=true')
@@ -278,7 +280,8 @@ describe('M6-01 habits', () => {
         .set(auth(user.token))
         .expect(200)
     ).body as { id: string }[];
-    expect(all.map((row) => row.id)).toContain(habit.id);
+    expect(all.map((row) => row.id)).toEqual(expect.arrayContaining([habit.id]));
+    expect(all).toHaveLength(2);
   });
 
   it('habits are owner-scoped', async () => {
