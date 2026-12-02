@@ -401,6 +401,25 @@ export class FocusSessionsService {
     return state;
   }
 
+  /** UL-04: account deletion ends the session with the ACCOUNT_DELETED reason. */
+  async endForDeletion(userId: string, id: string): Promise<FocusSessionStateInput> {
+    const state = await this.execute(userId, id, undefined, async (tx, row) => {
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'end' }, now);
+      const finished = await this.finalize(
+        tx,
+        userId,
+        row,
+        { ...next, endReason: 'ACCOUNT_DELETED' },
+        now,
+      );
+      return { row: finished.row, ended: true, metrics: finished.metrics };
+    });
+    await this.flushDeferredSafe(userId);
+    return state;
+  }
+
   async claimHost(
     userId: string,
     id: string,
