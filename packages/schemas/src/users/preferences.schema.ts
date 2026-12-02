@@ -67,14 +67,8 @@ export const AmbienceSettingsSchema = z.object({
     .string()
     .max(500)
     .nullable()
-    .transform((value, ctx) => {
-      if (value === null) return null;
-      const videoId = normalizeYoutubeVideoId(value);
-      if (!videoId) {
-        ctx.addIssue({ code: 'custom', message: 'Use a supported YouTube link' });
-        return z.NEVER;
-      }
-      return videoId;
+    .refine((value) => value === null || normalizeYoutubeVideoId(value) !== null, {
+      message: 'Use a supported YouTube link',
     }),
 });
 

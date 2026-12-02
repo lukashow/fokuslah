@@ -39,14 +39,14 @@ describe('NotificationSettingsSchema', () => {
 });
 
 describe('AmbienceSettingsSchema', () => {
-  it('stores only the 11-character YouTube id and rejects lookalike hosts', () => {
+  it('accepts supported YouTube links and rejects lookalike hosts', () => {
     const base = DEFAULT_PREFERENCES.ambience;
     expect(
-      AmbienceSettingsSchema.parse({
+      AmbienceSettingsSchema.safeParse({
         ...base,
         backgroundYoutubeUrl: 'https://youtu.be/dQw4w9WgXcQ?t=10',
-      }).backgroundYoutubeUrl,
-    ).toBe('dQw4w9WgXcQ');
+      }).success,
+    ).toBe(true);
     expect(() =>
       AmbienceSettingsSchema.parse({
         ...base,
