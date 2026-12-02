@@ -688,7 +688,7 @@ export class FocusSessionsService {
    * silently replaced (FR-SES-05/BR-SES-10); reload recovery works because the
    * previous socket's disconnect clears the binding (see `releaseHost`).
    */
-  async registerHost(userId: string, connectionId: string, sessionId: string): Promise<void> {
+  async registerHost(userId: string, connectionId: string, sessionId: string): Promise<boolean> {
     await this.recoverBeforeCommand(userId, sessionId);
     const result = await this.repository.transaction(async (tx) => {
       const current = await this.repository.lockSession(tx, userId, sessionId);
@@ -700,7 +700,7 @@ export class FocusSessionsService {
         current.hostConnectionId !== null &&
         current.hostConnectionId !== connectionId &&
         now.getTime() - heartbeat < SESSION_HOST_LOST_SECONDS * 1000;
-      if (liveHost) return { row: current, changed: false };
+      if (liveHost) return undefined;
       const row = await this.repository.updateSession(
         tx,
         userId,
@@ -711,15 +711,11 @@ export class FocusSessionsService {
       if (current.hostConnectionId !== connectionId) {
         await this.repository.insertEvent(tx, current.id, 'HOST_CHANGED', now, {});
       }
-      return { row, changed: true };
+      return row;
     });
-    if (result?.changed) {
-      this.emitUpdated(
-        userId,
-        await this.stateOf(result.row, connectionId),
-        result.row.hostConnectionId,
-      );
-    }
+    if (!result) return false;
+    this.emitUpdated(userId, await this.stateOf(result, connectionId), result.hostConnectionId);
+    return true;
   }
 
   /** Clears the host binding when its socket disconnects, enabling reload takeover. */

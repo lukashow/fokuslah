@@ -372,6 +372,20 @@ describe('M2-03 focus sessions', () => {
     expect(stoppedLate.body.status).toBe('COMPLETED');
   });
 
+  it('registerHost confirms only the owning socket of an active session', async () => {
+    const user = await activeUser();
+    const {
+      body: { id },
+    } = await start(user.token);
+    const handler = app.get<RealtimeSessionHandler>(REALTIME_SESSION_HANDLER);
+    expect(await handler.registerHost(user.id, 'host-1', id)).toBe(true);
+    expect(await handler.registerHost(user.id, 'other-live-socket', id)).toBe(false);
+    expect(await handler.registerHost(randomUUID(), 'foreign-socket', id)).toBe(false);
+    expect(await handler.registerHost(user.id, 'host-1', randomUUID())).toBe(false);
+    await handler.releaseHost(user.id, 'host-1');
+    expect(await handler.registerHost(user.id, 'next-socket', id)).toBe(true);
+  });
+
   it('AC-SES-08: the watchdog pauses HOST_LOST and notifies the owner', async () => {
     const user = await activeUser();
     const created = await start(user.token);

@@ -144,27 +144,35 @@ export class RealtimeGateway
     let lastHeartbeatAt = 0;
 
     let hostedSession: string | undefined;
+    let closing = false;
+    let hostWork = Promise.resolve();
     socket.on('session:host', (payload: unknown) => {
       const parsed = SessionHostEventSchema.safeParse(payload);
       if (!parsed.success) {
         this.logger.warn('Dropped invalid session:host payload');
         return;
       }
-      if (hostedSession && hostedSession !== parsed.data.sessionId) {
-        void socket.leave(`session:${hostedSession}`);
-      }
-      hostedSession = parsed.data.sessionId;
-      void socket.join(`session:${hostedSession}`);
       const sessionId = parsed.data.sessionId;
-      void this.dispatch('session:host', async () => {
-        await handler.registerHost(userId, socket.id, sessionId);
-        // BR-PAIR-03: companions waiting for the next session bind to it now.
-        await this.companionHandler()?.hostRegistered(userId, sessionId, socket.id);
-      });
+      // Serialize claims and release: a slow claim must not undo a later claim or a disconnect.
+      hostWork = hostWork.then(() =>
+        this.dispatch('session:host', async () => {
+          if (closing || !(await handler.registerHost(userId, socket.id, sessionId)) || closing)
+            return;
+          if (hostedSession && hostedSession !== sessionId)
+            await socket.leave(`session:${hostedSession}`);
+          await socket.join(`session:${sessionId}`);
+          hostedSession = sessionId;
+          if (!closing) await this.companionHandler()?.hostRegistered(userId, sessionId, socket.id);
+        }),
+      );
+      return hostWork;
     });
 
     socket.on('disconnect', () => {
-      void this.dispatch('session:disconnect', () => handler.releaseHost(userId, socket.id));
+      closing = true;
+      return hostWork.then(() =>
+        this.dispatch('session:disconnect', () => handler.releaseHost(userId, socket.id)),
+      );
     });
 
     socket.on('session:heartbeat', (payload: unknown) => {

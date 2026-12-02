@@ -9,8 +9,8 @@ export interface RealtimeSessionHandler {
     binding: { id?: string; userId: string; sessionId?: string; connectionId: string },
     serverLossAt: Date,
   ): Promise<void>;
-  /** `session:host`: register this socket as the host of the active session. */
-  registerHost(userId: string, connectionId: string, sessionId: string): Promise<void>;
+  /** True only when this socket owns the active session's host binding. */
+  registerHost(userId: string, connectionId: string, sessionId: string): Promise<boolean>;
   /** `session:heartbeat`: refresh host liveness (BR-SES-13). */
   heartbeat(userId: string, connectionId: string, sessionId: string): Promise<void>;
   /** Socket disconnect: clears the host binding so a reloaded tab can take over. */
