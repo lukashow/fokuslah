@@ -26,6 +26,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **api:** `session:updated` now carries a per-recipient `isHost`, task search treats `%`/`_` literally, and reordering a filtered task list no longer collides with hidden tasks.
 - **web:** The timer device advances the phase at zero and recovers hosting from `sessionStorage` after a reload without observers taking over; completing a task removes it from the session selection; the active page gains keyboard shortcuts, an offline banner and an optional abort reason.
 - **web:** Tasks gain status/due filters, debounced search, pagination, a detail panel and drag reordering; analytics ranges honour the profile timezone and week start, goal rings include live time, the heatmap colours by productivity and loading states use skeletons.
+- **web:** Monitoring worker now closes ImageBitmap frames after processing, preventing a GPU memory leak during long focus sessions (M3-05).
+- **api:** Calibration profile PATCH validates component-cameraSource compatibility before the DB write, returning 422 instead of a raw constraint error (M3-05).
 
 ### Added
 
