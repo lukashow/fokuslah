@@ -21,6 +21,7 @@ import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
 import com.stuckqueuevalley.fokuslah.ui.companion.CameraCompanionScreen
+import com.stuckqueuevalley.fokuslah.ui.companion.CameraCompanionViewModel
 import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferSheet
 import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferViewModel
 import com.stuckqueuevalley.fokuslah.ui.devices.DevicesScreen
@@ -144,10 +145,20 @@ fun FokuslahNavHost(
             )
         }
         composable(Routes.COMPANION) {
+            val companionVm: CameraCompanionViewModel = hiltViewModel()
+            val connState by companionVm.connectionState.collectAsStateWithLifecycle()
+            val monitoringState by companionVm.monitoringState.collectAsStateWithLifecycle()
             CameraCompanionScreen(
-                connectionState = companionState.connectionState,
+                connectionState = connState,
+                monitoringState = monitoringState,
+                onStartService = { companionVm.startService(context) },
+                onStartCalibration = companionVm::startCalibration,
+                onCancelCalibration = companionVm::cancelCalibration,
+                onTogglePreview = companionVm::togglePreview,
+                onAttachPreview = companionVm::attachPreview,
+                onDetachPreview = companionVm::detachPreview,
                 onStop = {
-                    companionOfferViewModel.stopCompanion()
+                    companionVm.stopCompanion(context)
                     navController.popBackStack()
                 },
             )

@@ -5,8 +5,10 @@ import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.data.realtime.CompanionSocket
 import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
+import com.stuckqueuevalley.fokuslah.domain.companion.CompanionMonitoringController
 import com.stuckqueuevalley.fokuslah.domain.companion.CompanionOfferCoordinator
 import com.stuckqueuevalley.fokuslah.service.AppForegroundTracker
+import com.stuckqueuevalley.fokuslah.service.CameraCompanionService
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,7 @@ class FokuslahApp : Application() {
     @Inject lateinit var deviceSocketClient: DeviceSocketClient
     @Inject lateinit var companionSocket: CompanionSocket
     @Inject lateinit var companionOfferCoordinator: CompanionOfferCoordinator
+    @Inject lateinit var companionMonitoringController: CompanionMonitoringController
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -55,8 +58,10 @@ class FokuslahApp : Application() {
                         deviceSocketClient.connect(forceReconnect = forceReconnect)
                     } else {
                         lastConnectedDeviceId = null
+                        CameraCompanionService.stop(this@FokuslahApp)
                         deviceSocketClient.disconnect()
                         companionSocket.disconnect()
+                        companionMonitoringController.reset()
                         companionOfferCoordinator.clearAll()
                     }
                 }

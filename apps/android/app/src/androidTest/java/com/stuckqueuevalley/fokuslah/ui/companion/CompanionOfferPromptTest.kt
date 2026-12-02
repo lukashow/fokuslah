@@ -16,14 +16,20 @@ import com.stuckqueuevalley.fokuslah.domain.companion.EpochClock
 import com.stuckqueuevalley.fokuslah.domain.companion.ForegroundStateProvider
 import com.stuckqueuevalley.fokuslah.domain.companion.OfferNotificationBridge
 import com.stuckqueuevalley.fokuslah.sdk.model.CompanionClaimResultDtoOutput
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCalibration
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCheckReset
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionHandProfile
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOfferClosed
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionSignal
 import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
@@ -69,12 +75,18 @@ class CompanionOfferPromptTest {
                 private val _state =
                     MutableStateFlow<CompanionConnectionState>(CompanionConnectionState.Disconnected)
                 override val state: StateFlow<CompanionConnectionState> = _state
+                override val handProfiles: SharedFlow<RealtimeCompanionHandProfile> = MutableSharedFlow()
+                override val checkResets: SharedFlow<RealtimeCompanionCheckReset> = MutableSharedFlow()
+                override val connectedEvents: SharedFlow<Unit> = MutableSharedFlow()
                 var connectedToken: String? = null
 
                 override fun connect(companionToken: String, initialSessionId: UUID?) {
                     connectedToken = companionToken
                     _state.value = CompanionConnectionState.Connected(initialSessionId)
                 }
+
+                override fun emitSignal(signal: RealtimeCompanionSignal) = Unit
+                override fun emitCalibration(calibration: RealtimeCompanionCalibration) = Unit
 
                 override fun disconnect() {
                     _state.value = CompanionConnectionState.Disconnected
