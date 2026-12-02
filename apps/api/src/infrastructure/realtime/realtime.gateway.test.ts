@@ -60,8 +60,9 @@ describe('RealtimeGateway authentication', () => {
       } as unknown as Parameters<RealtimeGateway['handleConnection']>[0];
       gateway.handleConnection(socket);
       expect(join.mock.calls.map(([room]) => room)).toEqual([
+        ...(activeUser.authSessionId ? [`auth:${activeUser.authSessionId}`] : []),
         'user:user-1',
-        'auth:session-1',
+        `client:user-1:${clientType}`,
         ...rooms,
       ]);
     },
