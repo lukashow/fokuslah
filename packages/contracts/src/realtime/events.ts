@@ -13,7 +13,9 @@ import {
   ScreenShareSchema,
   ScreenLiveRequestSchema,
   ScreenSampleSchema,
+  ScreenReadinessRequestSchema,
   ScreenPrivacyReplySchema,
+  ScreenPrivacyRequestSchema,
   ScreenSurfaceReplySchema,
   ScreenContextReplySchema,
   ScreenReleaseSchema,
@@ -33,7 +35,9 @@ import { z } from 'zod';
  */
 export const serverToClientEvents = {
   'screen:surface-request': ScreenLiveRequestSchema,
-  'screen:privacy-request': ScreenLiveRequestSchema,
+  'screen:privacy-request': ScreenPrivacyRequestSchema,
+  'screen:ready-request': ScreenReadinessRequestSchema,
+  'screen:track-request': ScreenReadinessRequestSchema,
   'screen:context-request': ScreenLiveRequestSchema,
   'screen:bound': ScreenBoundSchema,
   'screen:status': ScreenStatusSchema,
@@ -81,14 +85,19 @@ export type ClientToServerEventName = keyof typeof clientToServerEvents;
 
 export type ServerToClientEvents = {
   [K in ServerToClientEventName]: K extends
-    'screen:surface-request' | 'screen:context-request' | 'screen:privacy-request'
+    | 'screen:surface-request'
+    | 'screen:context-request'
+    | 'screen:privacy-request'
+    | 'screen:ready-request'
+    | 'screen:track-request'
     ? (
-        payload: z.infer<typeof ScreenLiveRequestSchema>,
+        payload: z.infer<(typeof serverToClientEvents)[K]>,
         reply: (
           value:
             | (K extends 'screen:surface-request'
                 ? z.infer<typeof ScreenSurfaceReplySchema>
-                : K extends 'screen:privacy-request'
+                : K extends
+                      'screen:privacy-request' | 'screen:ready-request' | 'screen:track-request'
                   ? z.infer<typeof ScreenPrivacyReplySchema>
                   : z.infer<typeof ScreenContextReplySchema>)
             | null,
@@ -98,7 +107,7 @@ export type ServerToClientEvents = {
 };
 
 export type ClientToServerEvents = {
-  [K in ClientToServerEventName]: K extends 'screen:sample' | 'screen:pair'
+  [K in ClientToServerEventName]: K extends 'screen:sample' | 'screen:pair' | 'screen:share'
     ? (payload: z.infer<(typeof clientToServerEvents)[K]>, reply: (ok: boolean) => void) => void
     : (payload: z.infer<(typeof clientToServerEvents)[K]>) => void;
 };
