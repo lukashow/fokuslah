@@ -275,7 +275,8 @@
       "analytics": "Analytics",
       "history": "History",
       "settings": "Settings",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "habits": "Habits"
     },
     "actions": {
       "toggleTheme": "Toggle dark mode",
@@ -847,6 +848,10 @@
       "abortReason": {
         "label": "Reason (optional)",
         "placeholder": "Why are you stopping early?"
+      },
+      "habits": {
+        "title": "Due habits",
+        "check": "Check in {name}"
       }
     },
     "summary": {
@@ -978,6 +983,17 @@
       "due": "Due today",
       "noneDue": "Nothing due today.",
       "openCalendar": "Open calendar"
+    },
+    "todayHabits": {
+      "title": "Today's habits",
+      "open": "Open habits",
+      "loading": "Loading habits…",
+      "error": "Habits could not be loaded.",
+      "empty": "No habits yet.",
+      "create": "Create a habit",
+      "daysLeft": "{count} left this week",
+      "check": "Check in {name}",
+      "uncheck": "Undo check-in for {name}"
     }
   },
   "analytics": {
@@ -1273,6 +1289,82 @@
       "amber": "Amber",
       "violet": "Violet",
       "slate": "Slate"
+    }
+  },
+  "habits": {
+    "title": "Habits",
+    "body": "Build routines with daily, weekly or monthly targets.",
+    "newHabit": "New habit",
+    "loading": "Loading habits…",
+    "error": "Habits could not be loaded.",
+    "retry": "Retry",
+    "empty": "No habits yet. Create one to start a streak.",
+    "activeCount": "{count} active habits",
+    "includeArchived": "Show archived",
+    "archived": "Archived",
+    "streak": "Streak: {count}",
+    "daysLeft": "{count} left this week",
+    "todayProgress": "{count} / {target} today",
+    "lastSeven": "Last seven days",
+    "day": "{date}: {count} check-ins",
+    "checkIn": "Check in",
+    "checked": "Checked in",
+    "showHeatmap": "Streak wall",
+    "hideHeatmap": "Hide streak wall",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {name} and all its check-ins?",
+    "summary": {
+      "daily": "{target}× per day",
+      "weekly": "{target}× per week",
+      "monthly": "{target}× per month"
+    },
+    "form": {
+      "editTitle": "Edit habit",
+      "createTitle": "New habit",
+      "cancel": "Cancel",
+      "name": "Name",
+      "icon": "Icon",
+      "frequency": "Cadence",
+      "frequencyValue": {
+        "DAILY": "Daily",
+        "WEEKLY": "Weekly",
+        "MONTHLY": "Monthly"
+      },
+      "timesPerWeek": "Check-ins per week",
+      "timesPerMonth": "Check-ins per month",
+      "dailyTarget": "Check-ins per day",
+      "schedule": "Reminders",
+      "mode": {
+        "TIME_OF_DAY": "Fixed times",
+        "INTERVAL": "Interval"
+      },
+      "remindersEnabled": "Enable reminders",
+      "reminderTime": "Reminder {number}",
+      "addReminder": "Add time",
+      "intervalMinutes": "Every (minutes)",
+      "activeFrom": "From",
+      "activeTo": "To",
+      "noReminders": "Weekly and monthly habits keep streaks only and have no timed reminders.",
+      "saveError": "That habit could not be saved.",
+      "save": "Save",
+      "create": "Create"
+    },
+    "heatmap": {
+      "loading": "Loading streak wall…",
+      "error": "The streak wall could not be loaded.",
+      "label": "Habit check-in heatmap",
+      "day": "{date}: {count} check-ins",
+      "less": "Less",
+      "more": "More"
+    },
+    "reminders": {
+      "title": "Habit reminder",
+      "body": "Time for {name}.",
+      "action": "Check in",
+      "dismiss": "Not now"
     }
   }
 }

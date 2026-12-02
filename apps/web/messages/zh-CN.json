@@ -275,7 +275,8 @@
       "analytics": "分析",
       "history": "历史",
       "settings": "设置",
-      "calendar": "日历"
+      "calendar": "日历",
+      "habits": "习惯"
     },
     "actions": {
       "toggleTheme": "切换深色模式",
@@ -847,6 +848,10 @@
       "abortReason": {
         "label": "原因（可选）",
         "placeholder": "为什么提前结束？"
+      },
+      "habits": {
+        "title": "待完成的习惯",
+        "check": "打卡 {name}"
       }
     },
     "summary": {
@@ -978,6 +983,17 @@
       "due": "今日到期",
       "noneDue": "今天没有到期事项。",
       "openCalendar": "打开日历"
+    },
+    "todayHabits": {
+      "title": "今天的习惯",
+      "open": "打开习惯",
+      "loading": "正在加载习惯…",
+      "error": "无法加载习惯。",
+      "empty": "还没有习惯。",
+      "create": "创建习惯",
+      "daysLeft": "本周还剩 {count} 次",
+      "check": "打卡 {name}",
+      "uncheck": "取消 {name} 的打卡"
     }
   },
   "analytics": {
@@ -1273,6 +1289,82 @@
       "amber": "琥珀",
       "violet": "紫罗兰",
       "slate": "石板"
+    }
+  },
+  "habits": {
+    "title": "习惯",
+    "body": "用每日、每周或每月目标建立规律。",
+    "newHabit": "新习惯",
+    "loading": "正在加载习惯…",
+    "error": "无法加载习惯。",
+    "retry": "重试",
+    "empty": "还没有习惯。创建一个开始连续记录。",
+    "activeCount": "{count} 个进行中的习惯",
+    "includeArchived": "显示已归档",
+    "archived": "已归档",
+    "streak": "连续：{count}",
+    "daysLeft": "本周还剩 {count} 次",
+    "todayProgress": "今天 {count} / {target}",
+    "lastSeven": "最近七天",
+    "day": "{date}：{count} 次打卡",
+    "checkIn": "打卡",
+    "checked": "已打卡",
+    "showHeatmap": "连续记录墙",
+    "hideHeatmap": "隐藏连续记录墙",
+    "edit": "编辑",
+    "archive": "归档",
+    "restore": "恢复",
+    "delete": "删除",
+    "deleteConfirm": "删除 {name} 及其所有打卡记录？",
+    "summary": {
+      "daily": "每天 {target} 次",
+      "weekly": "每周 {target} 次",
+      "monthly": "每月 {target} 次"
+    },
+    "form": {
+      "editTitle": "编辑习惯",
+      "createTitle": "新习惯",
+      "cancel": "取消",
+      "name": "名称",
+      "icon": "图标",
+      "frequency": "周期",
+      "frequencyValue": {
+        "DAILY": "每日",
+        "WEEKLY": "每周",
+        "MONTHLY": "每月"
+      },
+      "timesPerWeek": "每周打卡次数",
+      "timesPerMonth": "每月打卡次数",
+      "dailyTarget": "每天打卡次数",
+      "schedule": "提醒",
+      "mode": {
+        "TIME_OF_DAY": "固定时间",
+        "INTERVAL": "间隔"
+      },
+      "remindersEnabled": "启用提醒",
+      "reminderTime": "提醒 {number}",
+      "addReminder": "添加时间",
+      "intervalMinutes": "每隔（分钟）",
+      "activeFrom": "从",
+      "activeTo": "到",
+      "noReminders": "每周和每月习惯只记录连续天数，没有定时提醒。",
+      "saveError": "无法保存该习惯。",
+      "save": "保存",
+      "create": "创建"
+    },
+    "heatmap": {
+      "loading": "正在加载连续记录墙…",
+      "error": "无法加载连续记录墙。",
+      "label": "习惯打卡热力图",
+      "day": "{date}：{count} 次打卡",
+      "less": "少",
+      "more": "多"
+    },
+    "reminders": {
+      "title": "习惯提醒",
+      "body": "该做 {name} 了。",
+      "action": "打卡",
+      "dismiss": "稍后"
     }
   }
 }

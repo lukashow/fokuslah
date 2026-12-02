@@ -275,7 +275,8 @@
       "analytics": "Analitik",
       "history": "Sejarah",
       "settings": "Tetapan",
-      "calendar": "Kalendar"
+      "calendar": "Kalendar",
+      "habits": "Tabiat"
     },
     "actions": {
       "toggleTheme": "Tukar mod gelap",
@@ -847,6 +848,10 @@
       "abortReason": {
         "label": "Sebab (pilihan)",
         "placeholder": "Mengapa anda berhenti awal?"
+      },
+      "habits": {
+        "title": "Tabiat yang perlu",
+        "check": "Daftar masuk {name}"
       }
     },
     "summary": {
@@ -978,6 +983,17 @@
       "due": "Perlu hari ini",
       "noneDue": "Tiada tugasan hari ini.",
       "openCalendar": "Buka kalendar"
+    },
+    "todayHabits": {
+      "title": "Tabiat hari ini",
+      "open": "Buka tabiat",
+      "loading": "Memuatkan tabiat…",
+      "error": "Tabiat tidak dapat dimuatkan.",
+      "empty": "Belum ada tabiat.",
+      "create": "Cipta tabiat",
+      "daysLeft": "{count} lagi minggu ini",
+      "check": "Daftar masuk {name}",
+      "uncheck": "Batal daftar masuk {name}"
     }
   },
   "analytics": {
@@ -1273,6 +1289,82 @@
       "amber": "Amber",
       "violet": "Violet",
       "slate": "Slate"
+    }
+  },
+  "habits": {
+    "title": "Tabiat",
+    "body": "Bina rutin dengan sasaran harian, mingguan atau bulanan.",
+    "newHabit": "Tabiat baharu",
+    "loading": "Memuatkan tabiat…",
+    "error": "Tabiat tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "empty": "Belum ada tabiat. Cipta satu untuk memulakan rentetan.",
+    "activeCount": "{count} tabiat aktif",
+    "includeArchived": "Tunjukkan yang diarkibkan",
+    "archived": "Diarkibkan",
+    "streak": "Rentetan: {count}",
+    "daysLeft": "{count} lagi minggu ini",
+    "todayProgress": "{count} / {target} hari ini",
+    "lastSeven": "Tujuh hari terakhir",
+    "day": "{date}: {count} daftar masuk",
+    "checkIn": "Daftar masuk",
+    "checked": "Sudah daftar",
+    "showHeatmap": "Dinding rentetan",
+    "hideHeatmap": "Sembunyikan dinding rentetan",
+    "edit": "Sunting",
+    "archive": "Arkibkan",
+    "restore": "Pulihkan",
+    "delete": "Padam",
+    "deleteConfirm": "Padam {name} dan semua daftar masuknya?",
+    "summary": {
+      "daily": "{target}× sehari",
+      "weekly": "{target}× seminggu",
+      "monthly": "{target}× sebulan"
+    },
+    "form": {
+      "editTitle": "Sunting tabiat",
+      "createTitle": "Tabiat baharu",
+      "cancel": "Batal",
+      "name": "Nama",
+      "icon": "Ikon",
+      "frequency": "Kekerapan",
+      "frequencyValue": {
+        "DAILY": "Harian",
+        "WEEKLY": "Mingguan",
+        "MONTHLY": "Bulanan"
+      },
+      "timesPerWeek": "Daftar masuk seminggu",
+      "timesPerMonth": "Daftar masuk sebulan",
+      "dailyTarget": "Daftar masuk sehari",
+      "schedule": "Peringatan",
+      "mode": {
+        "TIME_OF_DAY": "Masa tetap",
+        "INTERVAL": "Selang"
+      },
+      "remindersEnabled": "Dayakan peringatan",
+      "reminderTime": "Peringatan {number}",
+      "addReminder": "Tambah masa",
+      "intervalMinutes": "Setiap (minit)",
+      "activeFrom": "Dari",
+      "activeTo": "Hingga",
+      "noReminders": "Tabiat mingguan dan bulanan mengekalkan rentetan sahaja tanpa peringatan bermasa.",
+      "saveError": "Tabiat itu tidak dapat disimpan.",
+      "save": "Simpan",
+      "create": "Cipta"
+    },
+    "heatmap": {
+      "loading": "Memuatkan dinding rentetan…",
+      "error": "Dinding rentetan tidak dapat dimuatkan.",
+      "label": "Peta haba daftar masuk tabiat",
+      "day": "{date}: {count} daftar masuk",
+      "less": "Kurang",
+      "more": "Lebih"
+    },
+    "reminders": {
+      "title": "Peringatan tabiat",
+      "body": "Masa untuk {name}.",
+      "action": "Daftar masuk",
+      "dismiss": "Bukan sekarang"
     }
   }
 }
