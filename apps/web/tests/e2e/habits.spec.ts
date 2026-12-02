@@ -44,6 +44,16 @@ async function registerAndVerify(page: Page): Promise<string> {
   return email;
 }
 
+async function archiveSeededWaterHabit(page: Page) {
+  await page.goto('/en/habits');
+  const card = page
+    .locator('[data-testid^="habit-"]')
+    .filter({ hasText: 'Drink water' })
+    .first();
+  await card.getByRole('button', { name: 'Archive' }).click();
+  await expect(page.getByRole('heading', { name: 'Drink water' })).toHaveCount(0);
+}
+
 test.beforeAll(async () => {
   // The suite shares one disposable Redis; clear register limits before these journeys.
   const target = process.env.REDIS_URL_TEST;
@@ -59,6 +69,7 @@ test.beforeAll(async () => {
 
 test('habits: create, check in, render the streak wall and persist', async ({ page }) => {
   await registerAndVerify(page);
+  await archiveSeededWaterHabit(page);
   await page.goto('/en/habits');
   await expect(page.getByRole('heading', { name: 'Habits' })).toBeVisible();
 
@@ -89,6 +100,7 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
 
 test('habits: repeated taps increment a target-three habit before removing', async ({ page }) => {
   await registerAndVerify(page);
+  await archiveSeededWaterHabit(page);
   await page.goto('/en/habits');
   await page.getByRole('button', { name: 'New habit' }).click();
   await page.getByLabel('Name').fill('Read x3');
@@ -111,6 +123,7 @@ test('habits: only due habits appear in the active session and can be checked of
   page,
 }) => {
   await registerAndVerify(page);
+  await archiveSeededWaterHabit(page);
   await page.goto('/en/habits');
   const hiddenTime = await page.evaluate(() => {
     const date = new Date();
@@ -154,6 +167,7 @@ test('habits: only due habits appear in the active session and can be checked of
 
 test('habits: exactly one tab shows a due reminder', async ({ page, context }) => {
   await registerAndVerify(page);
+  await archiveSeededWaterHabit(page);
   await page.goto('/en/habits');
   await page.getByRole('button', { name: 'New habit' }).click();
   await page.getByLabel('Name').fill('Water');
