@@ -119,6 +119,12 @@ export const DEFAULT_AVAILABILITY = {
 } as const;
 
 export const CALENDAR_MAX_RANGE_DAYS = 62;
+export const AVAILABILITY_WINDOW_MAX = 50;
+export const FIXED_BLOCK_MAX = 100;
+export const FLEXIBLE_BLOCK_MAX = 20;
+export const FLEXIBLE_DURATION_MIN_MINUTES = 15;
+export const FLEXIBLE_DURATION_MAX_MINUTES = 480;
+export const FLEXIBLE_TIMES_PER_WEEK_MAX = 14;
 /** FR-TLS-05: maximum non-done tasks per user. */
 export const TASK_ACTIVE_MAX = 2000;
 
