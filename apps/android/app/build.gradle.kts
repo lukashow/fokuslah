@@ -26,9 +26,13 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "API_URL", "\"http://10.0.2.2:4000\"")
-            buildConfigField("String", "REALTIME_URL", "\"http://10.0.2.2:4000\"")
-            buildConfigField("String", "WEB_APP_URL", "\"http://10.0.2.2:3000\"")
+            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
+            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
+            buildConfigField("String", "API_URL", "\"$apiUrl\"")
+            buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
+            buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
         }
         release {
             val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "https://fokuslah.app"
@@ -37,6 +41,7 @@ android {
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "false"
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
