@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { STORAGE_USER_QUOTA_BYTES, STORED_OBJECT_PURPOSES } from '@fokuslah/shared';
@@ -77,7 +77,9 @@ export class StorageService {
     const payload = Buffer.concat([header, iv, ciphertext, cipher.getAuthTag()]);
     const path = this.path(id);
     await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-    await writeFile(path, payload, { mode: 0o600 });
+    const temporary = `${path}.tmp`;
+    await writeFile(temporary, payload, { mode: 0o600 });
+    await rename(temporary, path);
     try {
       const [row] = await this.db
         .insert(storedObjects)
