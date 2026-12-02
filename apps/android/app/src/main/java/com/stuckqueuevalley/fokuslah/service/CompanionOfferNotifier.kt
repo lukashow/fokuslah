@@ -11,7 +11,6 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.stuckqueuevalley.fokuslah.MainActivity
 import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.domain.companion.ActiveCompanionOffer
 import com.stuckqueuevalley.fokuslah.domain.companion.OfferNotificationBridge
@@ -24,6 +23,9 @@ import javax.inject.Singleton
 class CompanionOfferNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : OfferNotificationBridge {
+
+    private val lock = Any()
+    private var shownOfferId: UUID? = null
 
     override fun showOffer(offer: ActiveCompanionOffer, remainingMs: Long) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -68,7 +70,7 @@ class CompanionOfferNotifier @Inject constructor(
             .setContentTitle(context.getString(R.string.companion_offer_title))
             .setContentText(context.getString(R.string.companion_offer_body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setAutoCancel(true)
             .setTimeoutAfter(remainingMs.coerceAtLeast(1_000L))
             .setContentIntent(openPendingIntent)
@@ -84,16 +86,31 @@ class CompanionOfferNotifier @Inject constructor(
             )
             .build()
 
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            synchronized(lock) {
+                shownOfferId = offer.offerId
+            }
+        } catch (_: SecurityException) {
+            // Permission may be revoked concurrently on Android 13+.
+        }
     }
 
     override fun cancelOffer(offerId: UUID?) {
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        val shouldCancel = synchronized(lock) {
+            val match = offerId == null || shownOfferId == null || shownOfferId == offerId
+            if (match) {
+                shownOfferId = null
+            }
+            match
+        }
+        if (shouldCancel) {
+            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        }
     }
 
     private fun buildActivityIntent(offer: ActiveCompanionOffer, autoAccept: Boolean): Intent =
-        Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        Intent(context, CompanionOfferLaunchActivity::class.java).apply {
             putExtra(EXTRA_OFFER_ID, offer.offerId.toString())
             putExtra(EXTRA_EXPIRES_AT, offer.expiresAt.toString())
             offer.focusSessionId?.let { putExtra(EXTRA_FOCUS_SESSION_ID, it.toString()) }
