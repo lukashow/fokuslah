@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link } from '@/i18n/navigation';
+import { PillLink } from '@/components/design';
 import { Reveal } from '@/components/motion/motion-primitives';
 
 /**
@@ -91,7 +91,7 @@ export function CtaBanner() {
   );
 }
 
-/** Dark pill button with a metallic sphere knob on the right end. */
+/** CTA buttons on the shared pill recipe, with the same arrow suffix as hero and bento. */
 function CtaButton({ href, label }: { href: string; label: string }) {
   return (
     <motion.span
@@ -100,18 +100,14 @@ function CtaButton({ href, label }: { href: string; label: string }) {
       whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
     >
-      <Link
+      <PillLink
         href={href}
-        className="inline-flex items-center gap-6 rounded-full bg-ink py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-aura-dark dark:hover:brightness-125 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#232226]"
+        size="lg"
+        className="gap-6 py-2.5 pl-6 pr-3"
+        suffix={<Icon name="arrow-right" className="size-4" />}
       >
-      {label}
-      <span
-        className="grid size-6 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#FFFFFF_0%,#E5E7EB_45%,#9CA3AF_100%)] shadow-[inset_0_-2px_3px_rgb(0_0_0/0.18),0_1px_2px_rgb(0_0_0/0.35)]"
-        aria-hidden="true"
-      >
-        <Icon name="arrow-right" className="size-3.5 text-black/70" />
-      </span>
-      </Link>
+        {label}
+      </PillLink>
     </motion.span>
   );
 }

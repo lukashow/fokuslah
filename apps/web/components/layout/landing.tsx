@@ -4,11 +4,10 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion } from 'framer-motion';
-import { pillButtonClasses } from '@/components/design';
+import { PillLink } from '@/components/design';
 import { FeatureBento } from '@/components/marketing/feature-bento';
 import { FeatureSplit } from '@/components/marketing/feature-split';
 import { LandingAtmosphere } from '@/components/marketing/landing-atmosphere';
-import { Link } from '@/i18n/navigation';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -66,17 +65,14 @@ export function Landing() {
                 transition={{ duration: 0.18, ease: 'easeOut' }}
                 className="inline-block"
               >
-                <Link
+                <PillLink
                   href={APP_ROUTES.LOGIN}
-                  className={pillButtonClasses({
-                    variant: 'primary',
-                    size: 'lg',
-                    className: 'mt-8 dark:bg-white dark:text-ink dark:hover:bg-white/85',
-                  })}
+                  size="lg"
+                  className="mt-8"
+                  suffix={<Icon name="arrow-right" className="size-4" />}
                 >
                   {t('action')}
-                  <Icon name="arrow-right" className="size-4" />
-                </Link>
+                </PillLink>
               </motion.div>
             </motion.div>
           </section>

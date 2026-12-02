@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { motion, useReducedMotion } from 'framer-motion';
-import { pillButtonClasses } from '@/components/design';
+import { PillLink } from '@/components/design';
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
 /**
@@ -78,7 +78,7 @@ function DashboardCard() {
   const t = useTranslations('landingBento.dashboard');
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border bottom-0 border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
+    <article className="relative h-full overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
       <h3 className="text-xl font-semibold text-ink dark:text-white">{t('title')}</h3>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink/60 dark:text-white/60">
         {t('body')}
@@ -93,10 +93,10 @@ function DashboardPreview() {
   const t = useTranslations('landingBento.dashboard');
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 sm:bottom=0 overflow-hidden translate-y-30"
+      className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
       aria-hidden="true"
     >
-      <div className="flex items-end justify-center gap-3 px-6">
+      <div className="flex items-end justify-center gap-3 px-6 pt-2 translate-y-6">
         {/* Left: peeking bar chart */}
         <div className="w-24 shrink-0 rounded-t-[10px] border border-black/5 bg-mist p-2.5 pb-1 dark:border-white/10 dark:bg-white/5">
           <svg viewBox="0 0 40 34" className="w-full">
@@ -343,17 +343,13 @@ function InvestmentCard() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/60 dark:text-white/60 sm:text-base">
             {t('body')}
           </p>
-          <a
+          <PillLink
             href="#features-title"
-            className={pillButtonClasses({
-              variant: 'primary',
-              size: 'md',
-              className: 'mt-6 dark:bg-white dark:text-ink dark:hover:bg-white/85',
-            })}
+            className="mt-6"
+            suffix={<Icon name="arrow-right" className="size-4" />}
           >
             {t('cta')}
-            <Icon name="arrow-right" className="size-4" />
-          </a>
+          </PillLink>
         </div>
         <LeadAgentsWidget />
       </div>
@@ -455,9 +451,6 @@ function EcoHomesCard() {
   return (
     <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24]">
       <div className="relative z-10 px-6 pt-8 sm:px-8">
-        <span className="inline-flex items-center rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-ink/60 dark:bg-white/10 dark:text-white/60">
-          {t('eyebrow')}
-        </span>
         <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
           {t('title')}
         </h3>
