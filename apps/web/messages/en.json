@@ -144,7 +144,9 @@
     "SESSION_TASK_INVALID": "One of the selected tasks cannot be used in a session.",
     "SESSION_EXTENSION_LIMIT": "This phase cannot be extended further.",
     "SESSION_NOT_HOST": "Only the timer device can do that.",
-    "TASK_NOT_FOUND": "This task no longer exists."
+    "TASK_NOT_FOUND": "This task no longer exists.",
+    "COMPANION_OFFER_NOT_FOUND": "That phone request no longer exists.",
+    "COMPANION_OFFER_CLOSED": "That phone request has already closed."
   },
   "onboarding": {
     "title": "Set up Fokuslah!",
@@ -666,5 +668,19 @@
       "SCHEDULE_ADHERENCE_LOW": "You completed only {adherencePercent}% of planned blocks.",
       "ESTIMATES_TOO_LOW": "Tasks take about {medianRatio}× your estimate; add more time."
     }
+  },
+  "companion": {
+    "title": "Phone camera",
+    "intro": "Use your Android phone as the camera for hand detection.",
+    "use": "Use phone camera",
+    "waiting": "Waiting for your phone… {seconds} s",
+    "instructions": "On your phone, open the Fokuslah! app and tap “Use this phone as hand detection”.",
+    "accepted": "Your phone accepted. Connecting…",
+    "connected": "Phone camera connected.",
+    "disconnected": "The phone camera disconnected.",
+    "expired": "No phone answered in time.",
+    "askAgain": "Ask again",
+    "cancel": "Cancel",
+    "continueWithout": "Continue without hand detection"
   }
 }
