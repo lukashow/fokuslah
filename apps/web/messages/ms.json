@@ -318,7 +318,9 @@
     "SESSION_TASK_INVALID": "Salah satu tugasan yang dipilih tidak boleh digunakan dalam sesi.",
     "SESSION_EXTENSION_LIMIT": "Fasa ini tidak boleh dipanjangkan lagi.",
     "SESSION_NOT_HOST": "Hanya peranti pemasa boleh melakukan itu.",
-    "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud."
+    "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud.",
+    "COMPANION_OFFER_NOT_FOUND": "Permintaan telefon itu tidak lagi wujud.",
+    "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup."
   },
   "onboarding": {
     "title": "Sediakan Fokuslah!",
@@ -840,5 +842,20 @@
       "SCHEDULE_ADHERENCE_LOW": "Anda hanya menyelesaikan {adherencePercent}% blok yang dirancang.",
       "ESTIMATES_TOO_LOW": "Tugasan mengambil kira-kira {medianRatio}× anggaran anda; tambah lebih masa."
     }
+  },
+  "companion": {
+    "title": "Kamera telefon",
+    "intro": "Gunakan telefon Android anda sebagai kamera untuk pengesanan tangan.",
+    "use": "Gunakan kamera telefon",
+    "waitingStatus": "Menunggu telefon anda…",
+    "waiting": "{seconds} s lagi",
+    "instructions": "Di telefon anda, buka aplikasi Fokuslah! dan ketik “Gunakan telefon ini untuk pengesanan tangan”.",
+    "accepted": "Telefon anda telah menerima. Menyambung…",
+    "connected": "Kamera telefon disambungkan.",
+    "disconnected": "Kamera telefon terputus.",
+    "expired": "Tiada telefon menjawab tepat pada masanya.",
+    "askAgain": "Minta semula",
+    "cancel": "Batal",
+    "continueWithout": "Teruskan tanpa pengesanan tangan"
   }
 }

@@ -53,6 +53,26 @@ describe('AuthTokenService', () => {
     );
   });
 
+  it('signs a long-lived camera companion token without a refresh path', () => {
+    const { tokens, clock } = service();
+    const expiresAt = new Date(clock.now().getTime() + 10 * 60_000);
+    const issued = tokens.signCompanionToken(
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        role: 'USER',
+        status: 'ACTIVE',
+        authSessionId: '33333333-3333-4333-8333-333333333333',
+      },
+      null,
+      expiresAt,
+    );
+    expect(issued.accessTokenExpiresAt).toEqual(expiresAt);
+    expect(tokens.verifyAccessToken(issued.accessToken)).toMatchObject({
+      clientType: 'CAMERA_COMPANION',
+      authSessionId: '33333333-3333-4333-8333-333333333333',
+    });
+  });
+
   it('rejects tampered, wrong-secret and malformed tokens', () => {
     const { tokens, clock } = service();
     const issued = tokens.signAccessToken({

@@ -318,7 +318,9 @@
     "SESSION_TASK_INVALID": "所选任务之一无法用于会话。",
     "SESSION_EXTENSION_LIMIT": "该阶段无法继续延长。",
     "SESSION_NOT_HOST": "只有计时设备可以执行该操作。",
-    "TASK_NOT_FOUND": "该任务已不存在。"
+    "TASK_NOT_FOUND": "该任务已不存在。",
+    "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
+    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。"
   },
   "onboarding": {
     "title": "设置 Fokuslah!",
@@ -840,5 +842,20 @@
       "SCHEDULE_ADHERENCE_LOW": "你只完成了 {adherencePercent}% 的计划时段。",
       "ESTIMATES_TOO_LOW": "任务耗时约为预估的 {medianRatio} 倍，请增加时间。"
     }
+  },
+  "companion": {
+    "title": "手机摄像头",
+    "intro": "使用你的 Android 手机作为手部检测的摄像头。",
+    "use": "使用手机摄像头",
+    "waitingStatus": "正在等待你的手机…",
+    "waiting": "剩余 {seconds} 秒",
+    "instructions": "在手机上打开 Fokuslah! 应用，然后点按“将此手机用于手部检测”。",
+    "accepted": "手机已接受，正在连接…",
+    "connected": "手机摄像头已连接。",
+    "disconnected": "手机摄像头已断开。",
+    "expired": "没有手机及时响应。",
+    "askAgain": "再次请求",
+    "cancel": "取消",
+    "continueWithout": "不使用手部检测继续"
   }
 }

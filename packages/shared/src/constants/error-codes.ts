@@ -106,6 +106,11 @@ export const ERROR_CODES = {
   },
   DEVICE_LIMIT: { status: 409, defaultMessage: 'The device limit was reached.' },
   DEVICE_NOT_FOUND: { status: 404, defaultMessage: 'The device was not found.' },
+  COMPANION_OFFER_NOT_FOUND: { status: 404, defaultMessage: 'The companion offer was not found.' },
+  COMPANION_OFFER_CLOSED: {
+    status: 409,
+    defaultMessage: 'The companion offer is no longer open.',
+  },
 
   // Productivity tools
   TASK_NOT_FOUND: { status: 404, defaultMessage: 'The task was not found.' },

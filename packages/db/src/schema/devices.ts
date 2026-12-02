@@ -10,6 +10,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import {
+  companionOfferCloseReasonEnum,
   deviceCapabilityEnum,
   devicePlatformEnum,
   deviceTypeEnum,
@@ -72,6 +73,38 @@ export const pairingCodes = pgTable(
     check('pairing_codes_expiry_chk', sql`${t.expiresAt} > ${t.createdAt}`),
   ],
 );
+/** CompanionOffer (domain-model §4.4, BR-PAIR-06): at most one open offer per user. */
+export const companionOffers = pgTable(
+  'companion_offers',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    focusSessionId: uuid().references(() => focusSessions.id, { onDelete: 'set null' }),
+    expiresAt: instant().notNull(),
+    acceptedByDeviceId: uuid().references(() => devices.id, { onDelete: 'set null' }),
+    acceptedAt: instant(),
+    closedReason: companionOfferCloseReasonEnum(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('companion_offers_user_id_idx').on(t.userId),
+    index('companion_offers_focus_session_id_idx').on(t.focusSessionId),
+    index('companion_offers_accepted_by_device_id_idx').on(t.acceptedByDeviceId),
+    index('companion_offers_expires_at_idx').on(t.expiresAt),
+    uniqueIndex('companion_offers_one_open_per_user_uq')
+      .on(t.userId)
+      .where(sql`${t.closedReason} IS NULL`),
+    check('companion_offers_expiry_chk', sql`${t.expiresAt} > ${t.createdAt}`),
+    check(
+      'companion_offers_accept_chk',
+      sql`${t.acceptedAt} IS NULL OR ${t.closedReason} = 'ACCEPTED'`,
+    ),
+  ],
+);
+
 export const devicesRelations = relations(devices, ({ one }) => ({
   user: one(users, { fields: [devices.userId], references: [users.id] }),
   authSession: one(authSessions, {

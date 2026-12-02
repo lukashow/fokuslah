@@ -1487,6 +1487,91 @@
         ],
         "type": "object"
       },
+      "CompanionClaimResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "accessToken": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "sessionId",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "CompanionOfferDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "acceptedByDeviceId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "closedReason": {
+            "enum": [
+              "ACCEPTED",
+              "CANCELLED",
+              "EXPIRED",
+              "SUPERSEDED",
+              null
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "focusSessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "focusSessionId",
+          "expiresAt",
+          "acceptedByDeviceId",
+          "acceptedAt",
+          "closedReason",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "ConsentDto": {
         "properties": {
           "type": {
@@ -1501,6 +1586,17 @@
         "required": [
           "type"
         ],
+        "type": "object"
+      },
+      "CreateCompanionOfferDto": {
+        "additionalProperties": false,
+        "properties": {
+          "focusSessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "CreateTaskDto": {
@@ -1614,6 +1710,8 @@
                   "PAIRING_ACCOUNT_MISMATCH",
                   "DEVICE_LIMIT",
                   "DEVICE_NOT_FOUND",
+                  "COMPANION_OFFER_NOT_FOUND",
+                  "COMPANION_OFFER_CLOSED",
                   "TASK_NOT_FOUND",
                   "TASK_LIMIT",
                   "TASK_INVALID_STATUS",
@@ -3249,12 +3347,377 @@
         "x-fokuslah-realtime": "calendar:updated"
       },
       "RealtimeCompanionBound": {
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "companion:bound"
       },
+      "RealtimeCompanionCalibration": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithmVersion": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "deviceLabel": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "handSamples": {
+            "additionalProperties": false,
+            "properties": {
+              "articulation": {
+                "additionalProperties": false,
+                "properties": {
+                  "noise": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "noiseHigh": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "work": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "noise",
+                  "noiseHigh",
+                  "work"
+                ],
+                "type": "object"
+              },
+              "fps": {
+                "exclusiveMinimum": true,
+                "minimum": 0,
+                "type": "number"
+              },
+              "quality": {
+                "enum": [
+                  "GOOD",
+                  "WEAK"
+                ],
+                "type": "string"
+              },
+              "translation": {
+                "additionalProperties": false,
+                "properties": {
+                  "noise": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "noiseHigh": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "work": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "noise",
+                  "noiseHigh",
+                  "work"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "translation",
+              "articulation",
+              "quality",
+              "fps"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "handSamples",
+          "deviceLabel",
+          "algorithmVersion"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "companion:calibration"
+      },
+      "RealtimeCompanionCheckReset": {
+        "additionalProperties": false,
+        "properties": {
+          "companionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companionId",
+          "sessionId"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "companion:check-reset"
+      },
+      "RealtimeCompanionHandProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithmVersion": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "companionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "deviceLabel": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "handSamples": {
+            "additionalProperties": false,
+            "properties": {
+              "articulation": {
+                "additionalProperties": false,
+                "properties": {
+                  "noise": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "noiseHigh": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "work": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "noise",
+                  "noiseHigh",
+                  "work"
+                ],
+                "type": "object"
+              },
+              "fps": {
+                "exclusiveMinimum": true,
+                "minimum": 0,
+                "type": "number"
+              },
+              "quality": {
+                "enum": [
+                  "GOOD",
+                  "WEAK"
+                ],
+                "type": "string"
+              },
+              "translation": {
+                "additionalProperties": false,
+                "properties": {
+                  "noise": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "noiseHigh": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "work": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "noise",
+                  "noiseHigh",
+                  "work"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "translation",
+              "articulation",
+              "quality",
+              "fps"
+            ],
+            "type": "object"
+          },
+          "profileId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companionId",
+          "profileId",
+          "handSamples",
+          "deviceLabel",
+          "algorithmVersion"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "companion:hand-profile"
+      },
+      "RealtimeCompanionOffer": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "focusSessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "offerId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerId",
+          "expiresAt",
+          "focusSessionId"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "companion:offer"
+      },
+      "RealtimeCompanionOfferClosed": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "offerId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "ACCEPTED",
+              "CANCELLED",
+              "EXPIRED",
+              "SUPERSEDED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "offerId",
+          "reason",
+          "deviceId"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "companion:offer-closed"
+      },
       "RealtimeCompanionSignal": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fps": {
+            "maximum": 120,
+            "minimum": 0,
+            "type": "number"
+          },
+          "handCheck": {
+            "enum": [
+              "PENDING",
+              "PASS",
+              "NO_HANDS",
+              "NOISY"
+            ],
+            "type": "string"
+          },
+          "handState": {
+            "enum": [
+              "WORKING",
+              "IDLE",
+              "NO_HANDS",
+              "PHONE",
+              "UNCALIBRATED"
+            ],
+            "type": "string"
+          },
+          "phoneDetected": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "at",
+          "handState",
+          "phoneDetected",
+          "handCheck",
+          "fps"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "companion:signal"
       },
       "RealtimeCompanionStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "companionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "companionId",
+          "connected"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "companion:status"
       },
       "RealtimeDevicePresence": {
@@ -6964,6 +7427,174 @@
         "summary": "Confirm an email verification link",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/companion-offers": {
+      "post": {
+        "operationId": "companionOffers_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanionOfferDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanionOfferDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          }
+        },
+        "summary": "Offer the phone camera to Android devices",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/api/v1/companion-offers/{id}": {
+      "delete": {
+        "operationId": "companionOffers_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "COMPANION_OFFER_NOT_FOUND"
+          }
+        },
+        "summary": "Cancel an open offer",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/api/v1/companion-offers/{id}/accept": {
+      "post": {
+        "operationId": "companionOffers_accept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanionClaimResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "COMPANION_OFFER_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "COMPANION_OFFER_CLOSED"
+          }
+        },
+        "summary": "Accept an offer as the camera companion",
+        "tags": [
+          "Devices"
         ]
       }
     },

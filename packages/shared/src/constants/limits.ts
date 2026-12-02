@@ -60,6 +60,11 @@ export const SCREEN_MAX_BYTES = 409600;
 export const CALIBRATION_STALE_DAYS = 14;
 export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
+/** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
+export const COMPANION_OFFER_TTL_SECONDS = 120;
+export const COMPANION_BIND_WINDOW_MINUTES = 10;
+export const COMPANION_MAX_HOURS = 12;
+export const COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS = 5;
 
 export const TEMP_UNLOCK_MAX_MINUTES = 15;
 export const EMERGENCY_UNLOCK_MINUTES = 5;

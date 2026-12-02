@@ -10,6 +10,7 @@ import {
   STORED_OBJECT_PURPOSES,
   AI_FEATURES,
   AUTH_CLIENT_TYPES,
+  COMPANION_OFFER_CLOSE_REASONS,
   DATA_EXPORT_STATUSES,
   DISTRACTION_CATEGORIES,
   DISTRACTION_KINDS,
@@ -127,3 +128,7 @@ export const flexiblePlacementSourceEnum = pgEnum(
 
 export const notificationTypeEnum = pgEnum('notification_type', NOTIFICATION_TYPES);
 export const notificationChannelEnum = pgEnum('notification_channel', NOTIFICATION_CHANNELS);
+export const companionOfferCloseReasonEnum = pgEnum(
+  'companion_offer_close_reason',
+  COMPANION_OFFER_CLOSE_REASONS,
+);

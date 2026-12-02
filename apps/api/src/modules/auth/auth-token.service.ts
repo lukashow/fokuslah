@@ -66,6 +66,34 @@ export class AuthTokenService {
     };
   }
 
+  /**
+   * Camera companion token (architecture/auth.md §2): no refresh, valid until `expiresAt`
+   * (bind window or COMPANION_MAX_HOURS). The DB row stays authoritative: revocation and
+   * the bound session are checked on every connection.
+   */
+  signCompanionToken(
+    user: { id: string; role: UserRole; status: UserStatus; authSessionId: string },
+    focusSessionId: string | null,
+    expiresAt: Date,
+  ): IssuedTokens {
+    const lifetime = Math.max(
+      1,
+      Math.floor((expiresAt.getTime() - this.clock.now().getTime()) / 1000),
+    );
+    const accessToken = this.jwt.sign(
+      { role: user.role, st: user.status, ctp: 'CAMERA_COMPANION', fsid: focusSessionId },
+      {
+        secret: this.env.JWT_ACCESS_SECRET,
+        subject: user.id,
+        jwtid: user.authSessionId,
+        issuer: 'fokuslah-api',
+        audience: 'fokuslah',
+        expiresIn: lifetime,
+      },
+    );
+    return { accessToken, accessTokenExpiresAt: expiresAt };
+  }
+
   verifyAccessToken(token: string): CurrentUser | null {
     try {
       const claims = this.jwt.verify<{

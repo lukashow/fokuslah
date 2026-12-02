@@ -1,19 +1,43 @@
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { WebSocketGateway, type OnGatewayConnection, type OnGatewayInit } from '@nestjs/websockets';
-import { SessionHeartbeatEventSchema, SessionHostEventSchema } from '@fokuslah/schemas';
+import { COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS } from '@fokuslah/shared';
+import {
+  CompanionCalibrationSchema,
+  CompanionCheckResetSchema,
+  CompanionHandProfileSchema,
+  CompanionSignalSchema,
+  SessionHeartbeatEventSchema,
+  SessionHostEventSchema,
+  type CompanionCalibration,
+  type CompanionHandProfile,
+} from '@fokuslah/schemas';
 import type { Server, Socket } from 'socket.io';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
+import { KeepLatestThrottle } from './keep-latest';
 import { RealtimeEmitter } from './realtime-emitter';
+import {
+  REALTIME_COMPANION_HANDLER,
+  type RealtimeCompanionHandler,
+} from './realtime-companion.handler';
 import { REALTIME_SESSION_HANDLER, type RealtimeSessionHandler } from './realtime-session.handler';
 
-type AuthenticatedSocket = Socket & {
-  data: { user?: { id: string; status: string; authSessionId: string } };
-};
+type SocketUser = { id: string; status: string; authSessionId: string; clientType: string };
+type AuthenticatedSocket = Socket & { data: { user?: SocketUser } };
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
 const HEARTBEAT_MIN_INTERVAL_MS = 5000;
+/**
+ * realtime.md §4: `companion:signal` ≤ 2 per rolling second. A short episode (two state
+ * changes 0.4 s apart, AC-ATT-16) passes; only pathological flapping is dropped.
+ */
+const SIGNAL_MAX_PER_SECOND = 2;
+const CALIBRATION_INTERVAL_MS = COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS * 1000;
+
+function reject(code: string, message: string): Error {
+  return Object.assign(new Error(message), { data: { code } });
+}
 
 @WebSocketGateway({ path: '/socket.io' })
 export class RealtimeGateway
@@ -37,36 +61,41 @@ export class RealtimeGateway
       const token = (socket.handshake.auth as { token?: unknown }).token;
       const user = typeof token === 'string' ? this.tokens.verifyAccessToken(token) : null;
       if (!user) {
-        next(Object.assign(new Error('Unauthenticated'), { data: { code: 'UNAUTHENTICATED' } }));
-        return;
-      }
-      if (user.clientType === 'CAMERA_COMPANION') {
-        // realtime.md §3: companion sockets never join user rooms (M3 binds them to a session).
-        next(Object.assign(new Error('Forbidden'), { data: { code: 'FORBIDDEN' } }));
+        next(reject('UNAUTHENTICATED', 'Unauthenticated'));
         return;
       }
       if (user.status === 'PENDING_VERIFICATION') {
-        next(
-          Object.assign(new Error('Email not verified'), {
-            data: { code: 'AUTH_EMAIL_NOT_VERIFIED' },
-          }),
-        );
+        next(reject('AUTH_EMAIL_NOT_VERIFIED', 'Email not verified'));
         return;
       }
       if (user.status === 'PENDING_DELETION') {
-        next(
-          Object.assign(new Error('Account pending deletion'), {
-            data: { code: 'ACCOUNT_PENDING_DELETION' },
-          }),
-        );
+        next(reject('ACCOUNT_PENDING_DELETION', 'Account pending deletion'));
         return;
       }
-      (socket as AuthenticatedSocket).data.user = {
-        id: user.id,
-        status: user.status,
-        authSessionId: user.authSessionId,
+      const attach = () => {
+        (socket as AuthenticatedSocket).data.user = {
+          id: user.id,
+          status: user.status,
+          authSessionId: user.authSessionId,
+          clientType: user.clientType,
+        };
+        next();
       };
-      next();
+      if (user.clientType !== 'CAMERA_COMPANION') {
+        attach();
+        return;
+      }
+      // realtime.md §2–3: a companion token is valid only while its auth session row is
+      // unrevoked, unexpired and (if bound) its session is still active.
+      const companions = this.companionHandler();
+      if (!companions) {
+        next(reject('FORBIDDEN', 'Forbidden'));
+        return;
+      }
+      companions
+        .authorize(user.id, user.authSessionId)
+        .then((ok) => (ok ? attach() : next(reject('FORBIDDEN', 'Forbidden'))))
+        .catch(() => next(reject('FORBIDDEN', 'Forbidden')));
     });
     // Install the shared adapter before any socket exists (realtime.md §1).
     this.emitter.enableAdapter();
@@ -78,11 +107,18 @@ export class RealtimeGateway
       socket.disconnect(true);
       return;
     }
-    // realtime.md §3: every authenticated socket joins its user room and the
-    // session room used to disconnect it when the auth session is revoked.
-    void socket.join(`user:${user.id}`);
+    // The auth room lets a revocation end this socket immediately (realtime.md §2).
     if (user.authSessionId) void socket.join(`auth:${user.authSessionId}`);
+    if (user.clientType === 'CAMERA_COMPANION') {
+      this.bindCompanionEvents(socket, user);
+      return;
+    }
+    // realtime.md §3: user room, plus a per-client-type room for targeted delivery.
+    void socket.join(`user:${user.id}`);
+    void socket.join(`client:${user.id}:${user.clientType}`);
     this.bindSessionEvents(socket, user.id);
+    // realtime.md §2: hand profiles and check resets come from the user's web sockets only.
+    if (user.clientType === 'WEB') this.bindHostCompanionEvents(socket, user.id);
   }
 
   private bindSessionEvents(socket: AuthenticatedSocket, userId: string): void {
@@ -102,9 +138,12 @@ export class RealtimeGateway
       }
       hostedSession = parsed.data.sessionId;
       void socket.join(`session:${hostedSession}`);
-      void this.dispatch('session:host', () =>
-        handler.registerHost(userId, socket.id, parsed.data.sessionId),
-      );
+      const sessionId = parsed.data.sessionId;
+      void this.dispatch('session:host', async () => {
+        await handler.registerHost(userId, socket.id, sessionId);
+        // BR-PAIR-03: companions waiting for the next session bind to it now.
+        await this.companionHandler()?.hostRegistered(userId, sessionId, socket.id);
+      });
     });
 
     socket.on('disconnect', () => {
@@ -126,13 +165,120 @@ export class RealtimeGateway
     });
   }
 
-  private sessionHandler(): RealtimeSessionHandler | undefined {
-    try {
-      return this.moduleRef?.get<RealtimeSessionHandler>(REALTIME_SESSION_HANDLER, {
-        strict: false,
+  /** Camera companion socket: own room, emits signals and calibration only (realtime.md §2–3). */
+  private bindCompanionEvents(socket: AuthenticatedSocket, user: SocketUser): void {
+    const handler = this.companionHandler();
+    if (!handler) {
+      socket.disconnect(true);
+      return;
+    }
+    const companionId = user.authSessionId;
+    void socket.join(`companion:${companionId}`);
+    void this.dispatch('companion:connect', () => handler.announce(user.id, companionId, true));
+
+    const recentSignals: number[] = [];
+    socket.on('companion:signal', (payload: unknown) => {
+      const parsed = CompanionSignalSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.logger.warn('Dropped invalid companion:signal payload');
+        return;
+      }
+      const now = Date.now();
+      while (recentSignals.length > 0 && now - (recentSignals[0] ?? 0) >= 1000)
+        recentSignals.shift();
+      if (recentSignals.length >= SIGNAL_MAX_PER_SECOND) return;
+      recentSignals.push(now);
+      void this.dispatch('companion:signal', async () => {
+        await handler.relaySignal(user.id, companionId, parsed.data);
       });
+    });
+
+    const calibration = new KeepLatestThrottle<CompanionCalibration>(
+      CALIBRATION_INTERVAL_MS,
+      (value) =>
+        void this.dispatch('companion:calibration', async () => {
+          await handler.relayCalibration(user.id, companionId, value);
+        }),
+    );
+    socket.on('companion:calibration', (payload: unknown) => {
+      const parsed = CompanionCalibrationSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.logger.warn('Dropped invalid companion:calibration payload');
+        return;
+      }
+      calibration.push(parsed.data);
+    });
+
+    socket.on('disconnect', () => {
+      calibration.dispose();
+      void this.dispatch('companion:disconnect', () =>
+        handler.announce(user.id, companionId, false),
+      );
+    });
+  }
+
+  /** Host → companion messages from the user's own (web) sockets (FR-ATT-15, BR-MON-23). */
+  private bindHostCompanionEvents(socket: AuthenticatedSocket, userId: string): void {
+    const handler = this.companionHandler();
+    if (!handler) return;
+    const profiles = new Map<string, KeepLatestThrottle<CompanionHandProfile>>();
+
+    socket.on('companion:hand-profile', (payload: unknown) => {
+      const parsed = CompanionHandProfileSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.logger.warn('Dropped invalid companion:hand-profile payload');
+        return;
+      }
+      const target = parsed.data.companionId;
+      let throttle = profiles.get(target);
+      if (!throttle) {
+        throttle = new KeepLatestThrottle<CompanionHandProfile>(
+          CALIBRATION_INTERVAL_MS,
+          (value) =>
+            void this.dispatch('companion:hand-profile', async () => {
+              if (await handler.canAddress(userId, socket.id, value.companionId)) {
+                this.emitter.toCompanion(value.companionId, 'companion:hand-profile', value);
+              }
+            }),
+        );
+        profiles.set(target, throttle);
+      }
+      throttle.push(parsed.data);
+    });
+
+    socket.on('companion:check-reset', (payload: unknown) => {
+      const parsed = CompanionCheckResetSchema.safeParse(payload);
+      if (!parsed.success) {
+        this.logger.warn('Dropped invalid companion:check-reset payload');
+        return;
+      }
+      const { companionId, sessionId } = parsed.data;
+      void this.dispatch('companion:check-reset', async () => {
+        // Only the session host may reset a bound companion's window; not rate-limited.
+        if (await handler.canAddress(userId, socket.id, companionId, sessionId)) {
+          this.emitter.toCompanion(companionId, 'companion:check-reset', parsed.data);
+        }
+      });
+    });
+
+    socket.on('disconnect', () => {
+      for (const throttle of profiles.values()) throttle.dispose();
+    });
+  }
+
+  private sessionHandler(): RealtimeSessionHandler | undefined {
+    return this.resolve<RealtimeSessionHandler>(REALTIME_SESSION_HANDLER);
+  }
+
+  private companionHandler(): RealtimeCompanionHandler | undefined {
+    return this.resolve<RealtimeCompanionHandler>(REALTIME_COMPANION_HANDLER);
+  }
+
+  private resolve<T>(token: symbol): T | undefined {
+    try {
+      return this.moduleRef?.get<T>(token, { strict: false });
     } catch {
-      // The focus-sessions module is optional for gateway-only deployments/tests.
+      // Feature modules are optional for gateway-only deployments/tests.
       return undefined;
     }
   }
