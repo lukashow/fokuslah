@@ -20,6 +20,9 @@ import androidx.navigation.compose.rememberNavController
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
+import com.stuckqueuevalley.fokuslah.ui.companion.CameraCompanionScreen
+import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferSheet
+import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferViewModel
 import com.stuckqueuevalley.fokuslah.ui.devices.DevicesScreen
 import com.stuckqueuevalley.fokuslah.ui.devices.DevicesViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
@@ -30,11 +33,13 @@ object Routes {
     const val HOME = "home"
     const val SETTINGS = "settings"
     const val DEVICES = "devices"
+    const val COMPANION = "companion"
 }
 
 @Composable
 fun FokuslahNavHost(
     sessionViewModel: SessionViewModel = hiltViewModel(),
+    companionOfferViewModel: CompanionOfferViewModel = hiltViewModel(),
 ) {
     val authState by sessionViewModel.authState.collectAsStateWithLifecycle()
 
@@ -50,6 +55,7 @@ fun FokuslahNavHost(
     val startDestination = remember {
         if (authState == AuthSessionState.AUTHENTICATED) Routes.HOME else Routes.LOGIN
     }
+    val companionState by companionOfferViewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(authState) {
         if (authState == AuthSessionState.UNAUTHENTICATED &&
@@ -57,6 +63,15 @@ fun FokuslahNavHost(
         ) {
             navController.navigate(Routes.LOGIN) {
                 popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    LaunchedEffect(companionState.openCompanionScreen) {
+        if (companionState.openCompanionScreen && authState == AuthSessionState.AUTHENTICATED) {
+            companionOfferViewModel.consumeNavigationToCompanion()
+            navController.navigate(Routes.COMPANION) {
+                launchSingleTop = true
             }
         }
     }
@@ -128,5 +143,25 @@ fun FokuslahNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
+        composable(Routes.COMPANION) {
+            CameraCompanionScreen(
+                connectionState = companionState.connectionState,
+                onStop = {
+                    companionOfferViewModel.stopCompanion()
+                    navController.popBackStack()
+                },
+            )
+        }
+    }
+
+    val activeOffer = companionState.activeOffer
+    if (authState == AuthSessionState.AUTHENTICATED && activeOffer != null) {
+        CompanionOfferSheet(
+            offer = activeOffer,
+            isAccepting = companionState.isAccepting,
+            error = companionState.error,
+            onAccept = companionOfferViewModel::acceptOffer,
+            onDismiss = companionOfferViewModel::dismissOffer,
+        )
     }
 }
