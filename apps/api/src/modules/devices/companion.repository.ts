@@ -16,6 +16,11 @@ export interface CompanionSessionRow {
   revokedAt: Date | null;
 }
 
+export interface CompanionSessionState extends CompanionSessionRow {
+  /** FR-DEV-07: the accepting device still exists and is not revoked. */
+  deviceActive: boolean;
+}
+
 const companionSession = {
   id: authSessions.id,
   userId: authSessions.userId,
@@ -131,12 +136,21 @@ export class CompanionRepository {
     return row;
   }
 
-  /** `companion-offer-expiry`: closes every open offer past `expiresAt` with EXPIRED. */
-  async expireOffers(now: Date): Promise<CompanionOfferRow[]> {
+  /**
+   * `companion-offer-expiry`, and FR-DEV-09's "earlier when it is read" for one user:
+   * closes open offers past `expiresAt` with EXPIRED.
+   */
+  async expireOffers(now: Date, userId?: string): Promise<CompanionOfferRow[]> {
     return this.db
       .update(companionOffers)
       .set({ closedReason: 'EXPIRED', updatedAt: now })
-      .where(and(isNull(companionOffers.closedReason), lte(companionOffers.expiresAt, now)))
+      .where(
+        and(
+          isNull(companionOffers.closedReason),
+          lte(companionOffers.expiresAt, now),
+          userId ? eq(companionOffers.userId, userId) : undefined,
+        ),
+      )
       .returning();
   }
 
@@ -186,13 +200,34 @@ export class CompanionRepository {
     return row;
   }
 
-  async companionSession(id: string): Promise<CompanionSessionRow | undefined> {
+  async companionSession(id: string): Promise<CompanionSessionState | undefined> {
     const [row] = await this.db
-      .select(companionSession)
+      .select({
+        ...companionSession,
+        deviceActive: sql<boolean>`(${devices.id} IS NOT NULL AND ${devices.revokedAt} IS NULL)`,
+      })
       .from(authSessions)
+      .leftJoin(devices, eq(devices.id, authSessions.deviceId))
       .where(and(eq(authSessions.id, id), eq(authSessions.clientType, 'CAMERA_COMPANION')))
       .limit(1);
     return row;
+  }
+
+  /** Unrevoked companions bound to one session of the user. */
+  async boundCompanions(userId: string, sessionId: string, now: Date): Promise<string[]> {
+    const rows = await this.db
+      .select({ id: authSessions.id })
+      .from(authSessions)
+      .where(
+        and(
+          eq(authSessions.userId, userId),
+          eq(authSessions.clientType, 'CAMERA_COMPANION'),
+          eq(authSessions.focusSessionId, sessionId),
+          isNull(authSessions.revokedAt),
+          gt(authSessions.expiresAt, now),
+        ),
+      );
+    return rows.map((row) => row.id);
   }
 
   /** BR-PAIR-03: unbound, still-valid companions of the user bind to the session now hosted. */

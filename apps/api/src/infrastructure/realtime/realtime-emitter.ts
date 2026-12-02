@@ -83,6 +83,18 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server?.to(`companion:${companionId}`).emit(event, ...args);
   }
 
+  /** Whether a camera companion currently has a connected socket (any instance). */
+  async companionConnected(companionId: string): Promise<boolean> {
+    const server = this.server;
+    if (!server) return false;
+    try {
+      return (await server.in(`companion:${companionId}`).fetchSockets()).length > 0;
+    } catch {
+      Logger.warn('Realtime presence lookup failed', 'Realtime');
+      return false;
+    }
+  }
+
   /** One socket by id, e.g. the session host recorded in `hostConnectionId`. */
   toConnection<K extends ServerToClientEventName>(
     connectionId: string,
