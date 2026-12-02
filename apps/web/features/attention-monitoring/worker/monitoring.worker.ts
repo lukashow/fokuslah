@@ -4,6 +4,7 @@ import type { SignalFrame } from '../engine/types';
 
 declare function importScripts(...urls: string[]): void;
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- MediaPipe loaded via importScripts has no TS types */
 let landmarker: any = null;
 let lastT = 0;
 let frameCount = 0;
@@ -17,7 +18,7 @@ function post(msg: WorkerOutMessage) {
 async function init(wasmPath: string, modelPath: string, preferredDelegate: 'GPU' | 'CPU') {
   try {
     importScripts(`${wasmPath}/vision_bundle.js`);
-    const vision = (self as any).vision;
+    const vision = (self as unknown as Record<string, any>).vision;
 
     const filesetResolver = await vision.FilesetResolver.forVisionTasks(wasmPath);
 

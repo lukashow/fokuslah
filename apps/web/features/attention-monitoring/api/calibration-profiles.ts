@@ -33,7 +33,7 @@ export function useCreateCalibrationProfile() {
   return useMutation({
     mutationFn: async (input: CreateCalibrationProfile) => {
       const { data, error } = await api.POST('/calibration-profiles', {
-        body: input as any,
+        body: input as never,
       });
       if (error) throw error;
       return data as unknown as CalibrationProfile;
@@ -49,7 +49,7 @@ export function useUpdateCalibrationProfile() {
     mutationFn: async ({ id, ...input }: UpdateCalibrationProfile & { id: string }) => {
       const { data, error } = await api.PATCH('/calibration-profiles/{id}', {
         params: { path: { id } },
-        body: input as any,
+        body: input as never,
       });
       if (error) throw error;
       return data as unknown as CalibrationProfile;

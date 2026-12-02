@@ -14,11 +14,13 @@ export function extractFace(
 ): FaceSignal {
   if (landmarks.length === 0) return { present: false };
 
-  const lm = landmarks[0]!;
+  const lm = landmarks[0] ?? [];
   const signal: FaceSignal = { present: true };
 
   if (matrices.length > 0) {
-    const { yaw, pitch } = decomposeRotation(matrices[0]!);
+    const mat = matrices[0];
+    if (!mat) return signal;
+    const { yaw, pitch } = decomposeRotation(mat);
     signal.yawDeg = yaw;
     signal.pitchDeg = pitch;
   }
@@ -31,14 +33,13 @@ export function extractFace(
 
 function decomposeRotation(m: Matrix): { yaw: number; pitch: number } {
   const d = m.data;
-  const r00 = d[0]!, r10 = d[4]!, r20 = d[8]!;
-  const r21 = d[9]!, r22 = d[10]!;
+  const r00 = d[0] ?? 0, r10 = d[4] ?? 0, r20 = d[8] ?? 0;
 
   const pitch = Math.asin(-clamp(r20, -1, 1));
   const yaw =
     Math.abs(r20) < 0.99999
       ? Math.atan2(r10, r00)
-      : Math.atan2(-d[1]!, d[5]!);
+      : Math.atan2(-(d[1] ?? 0), d[5] ?? 0);
 
   return { yaw: yaw * RAD2DEG, pitch: pitch * RAD2DEG };
 }
@@ -49,8 +50,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), h
 function extractGaze(lm: Point[]): { x: number; y: number } | undefined {
   if (lm.length < 474) return undefined;
 
-  const leftIris = lm[468]!;
-  const rightIris = lm[473]!;
+  const leftIris = lm[468];
+  const rightIris = lm[473];
+  if (!leftIris || !rightIris) return undefined;
 
   const leftEye = irisRatio(lm, leftIris, 33, 133, 159, 145);
   const rightEye = irisRatio(lm, rightIris, 362, 263, 386, 374);
@@ -71,10 +73,11 @@ function irisRatio(
   topIdx: number,
   bottomIdx: number,
 ): { x: number; y: number } | undefined {
-  const inner = lm[innerIdx]!;
-  const outer = lm[outerIdx]!;
-  const top = lm[topIdx]!;
-  const bottom = lm[bottomIdx]!;
+  const inner = lm[innerIdx];
+  const outer = lm[outerIdx];
+  const top = lm[topIdx];
+  const bottom = lm[bottomIdx];
+  if (!inner || !outer || !top || !bottom) return undefined;
 
   const hDist = dist2d(inner, outer);
   const vDist = dist2d(top, bottom);

@@ -1,5 +1,5 @@
 import { MONITORING_TARGET_FPS } from '@fokuslah/shared';
-import type { CameraCalibration, SignalFrame } from '../engine/types';
+import type { SignalFrame } from '../engine/types';
 import type { WorkerInMessage, WorkerOutMessage } from './types';
 
 export type MonitoringControllerConfig = {
@@ -76,7 +76,7 @@ export class MonitoringController {
       if (this.video.readyState < 2) return;
 
       try {
-        const bitmap = (this.video as any).captureFrame?.() as ImageBitmap | undefined;
+        const bitmap = (this.video as unknown as { captureFrame?: () => ImageBitmap }).captureFrame?.();
         if (bitmap) {
           const msg: WorkerInMessage = { type: 'process', frame: bitmap, t: performance.now() + performance.timeOrigin };
           this.worker.postMessage(msg, [bitmap]);
