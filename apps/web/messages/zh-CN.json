@@ -228,7 +228,8 @@
       "task": "选定一个可以完成的小任务。",
       "space": "把暂时用不到的东西放到一旁。",
       "start": "想好做到哪一步就可以停下来。"
-    }
+    },
+    "actionSignedIn": "带我去！"
   },
   "landingFeatures": {
     "eyebrow": "为何选择 Fokuslah！",
@@ -419,10 +420,12 @@
     }
   },
   "landingCta": {
-    "heading": "你的第一个专注小时，只差一个任务。",
+    "heading": "你的第一个专注小时，只差一步。",
     "body": "选一个任务，开始一次专注，剩下的交给计时器、日历和一份诚实的报告。免费开始——你的摄像头数据永不离开设备。",
     "primary": "创建账户",
-    "secondary": "登录"
+    "secondary": "登录",
+    "primarySignedIn": "带我去！",
+    "secondarySignedIn": "带我去！"
   },
   "auth": {
     "footer": "本地注意力与深度工作套件",

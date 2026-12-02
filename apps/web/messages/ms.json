@@ -228,7 +228,8 @@
       "task": "Pilih satu tugas kecil yang boleh anda siapkan.",
       "space": "Ketepikan apa yang tidak diperlukan.",
       "start": "Tentukan bila anda akan berhenti."
-    }
+    },
+    "actionSignedIn": "Bawa saya!"
   },
   "landingFeatures": {
     "eyebrow": "Mengapa Fokuslah!",
@@ -422,7 +423,9 @@
     "heading": "Jam fokus pertama anda hanya satu tugas lagi.",
     "body": "Pilih satu tugas, mulakan sesi, dan biar pemasa, kalendar dan laporan jujur yang melakukan yang lain. Percuma untuk bermula — kamera anda tidak pernah meninggalkan peranti anda.",
     "primary": "Buat akaun",
-    "secondary": "Log masuk"
+    "secondary": "Log masuk",
+    "primarySignedIn": "Bawa saya!",
+    "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",

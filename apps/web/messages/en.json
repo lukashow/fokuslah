@@ -228,7 +228,8 @@
       "task": "Name one small task you can finish.",
       "space": "Set aside anything you won’t need.",
       "start": "Decide what a good stopping point looks like."
-    }
+    },
+    "actionSignedIn": "Take me there!"
   },
   "landingFeatures": {
     "eyebrow": "Why Fokuslah!",
@@ -422,7 +423,9 @@
     "heading": "Your first focused hour is one task away.",
     "body": "Pick one task, start a session, and let the timer, your calendar and an honest report do the rest. Free to start — your camera never leaves your device.",
     "primary": "Create an account",
-    "secondary": "Sign in"
+    "secondary": "Sign in",
+    "primarySignedIn": "Take me there!",
+    "secondarySignedIn": "Take me there!"
   },
   "auth": {
     "footer": "Local attention & deep work suite",
