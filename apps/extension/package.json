@@ -2,24 +2,41 @@
   "name": "@fokuslah/extension",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "wxt build --mv3",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "dev": "wxt",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:packages": "node tests/package-manifest.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "wxt prepare && tsc --noEmit"
   },
   "dependencies": {
+    "@fokuslah/contracts": "workspace:*",
     "@fokuslah/schemas": "workspace:*",
     "@fokuslah/sdk": "workspace:*",
-    "@fokuslah/shared": "workspace:*"
+    "@fokuslah/shared": "workspace:*",
+    "@fokuslah/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
+    "@fokuslah/eslint-config": "workspace:*",
     "@fokuslah/typescript-config": "workspace:*",
+    "@playwright/test": "^1.50.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/chrome": "^0.0.308",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "1.2.2",
+    "eslint": "^9.20.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5",
-    "@fokuslah/eslint-config": "workspace:*",
-    "eslint": "^9.20.0"
+    "wxt": "0.21.5"
   }
 }
