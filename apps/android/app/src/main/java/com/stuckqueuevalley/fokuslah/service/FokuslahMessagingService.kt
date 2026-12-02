@@ -5,6 +5,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
+import com.stuckqueuevalley.fokuslah.domain.companion.CompanionOfferCoordinator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -17,6 +18,7 @@ class FokuslahMessagingService : FirebaseMessagingService() {
 
     @Inject lateinit var deviceRepository: DeviceRepository
     @Inject lateinit var deviceIdStore: DeviceIdStorage
+    @Inject lateinit var companionOfferCoordinator: CompanionOfferCoordinator
 
     private val scope = CoroutineScope(SupervisorJob())
 
@@ -30,6 +32,7 @@ class FokuslahMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
         val type = data["type"] ?: return
+        if (companionOfferCoordinator.onFcmData(data)) return
         Log.d(TAG, "FCM data message: type=$type")
     }
 
