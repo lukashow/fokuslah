@@ -2,7 +2,7 @@
 
 | Field                         | Value                                            |
 | ----------------------------- | ------------------------------------------------ |
-| Status                        | PROPOSED                                         |
+| Status                        | APPROVED                                         |
 | Requested by                  | Project owner                                    |
 | Date                          | 2026-12-02                                       |
 | Phase                         | P1 · M4-01 (screen checks only)                  |
@@ -82,4 +82,4 @@ No new WP, dependency, public API, DB change or ADR is proposed. M4-03 consumes 
 
 ## 5. Application log
 
-Proposal only. No specifications or implementation applied; no provider calls, account verification or external evaluation performed. Awaiting project-owner approval.
+2026-12-02: Project owner approved the proposal. Documentation application follows; implementation and release verification remain open.
