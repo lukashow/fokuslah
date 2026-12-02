@@ -1,0 +1,93 @@
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import { Worker } from 'bullmq';
+import type Redis from 'ioredis';
+import { AppException } from '../../common/errors/app.exception';
+import { Clock } from '../../common/clock/clock';
+import { API_ENV, type ApiEnv } from '../../config/env';
+import { REDIS } from '../../infrastructure/redis/redis.module';
+import { EnforcementStateService } from './enforcement-state.service';
+import { EnforcementVersions } from './enforcement-versions';
+import { EnforcementStateReader } from './enforcement-state.reader';
+import { MAINTENANCE } from './enforcement-refresh.queue';
+
+@Injectable()
+export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnApplicationShutdown {
+  private worker?: Worker;
+  private readonly logger = new Logger(EnforcementRefreshWorker.name);
+  constructor(
+    @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly states: EnforcementStateService,
+    private readonly versions: EnforcementVersions,
+    private readonly reader: EnforcementStateReader,
+    private readonly clock: Clock,
+  ) {}
+  onApplicationBootstrap() {
+    if (
+      !this.env.FEATURE_BROWSER_ENFORCEMENT ||
+      !this.env.WORKERS_ENABLED ||
+      this.env.OPENAPI_GENERATE
+    )
+      return;
+    this.worker = new Worker<{ owner?: string }>(
+      MAINTENANCE,
+      async (job) => {
+        if (job.name === 'enforcement-refresh') await this.reconcile();
+        else if (job.name === 'enforcement-deadline' && job.data.owner)
+          await this.deadline(job.data.owner);
+      },
+      {
+        connection: {
+          ...this.redis.options,
+          maxRetriesPerRequest: null,
+          commandTimeout: undefined,
+        },
+      },
+    );
+    this.worker.on('error', () => this.logger.warn('Enforcement maintenance unavailable'));
+  }
+  async deadline(owner: string) {
+    const lease = await this.versions.read(owner);
+    if (!lease) await this.versions.removeMissing(owner);
+    else if (lease.due > 0 && lease.due <= +this.clock.now()) await this.recover(owner);
+  }
+  /** Also reconcile opted-in owners after an interrupted post-commit hook/Redis restart.
+   * The maintenance inventory contains only IDs; calculations always read by owner. */
+  async reconcile() {
+    const page = 100;
+    // Walk due entries from the end: processing an owner can remove it from this index.
+    for (let end = await this.versions.dueCount(this.clock.now()); end > 0; end -= page) {
+      for (const owner of await this.versions.due(
+        this.clock.now(),
+        Math.max(0, end - page),
+        Math.min(page, end),
+      ))
+        await this.deadline(owner);
+    }
+    let after: string | undefined;
+    for (;;) {
+      const owners = await this.reader.configuredOwners(after, page);
+      for (const owner of owners) await this.recover(owner);
+      if (owners.length < page) break;
+      after = owners.at(-1);
+    }
+  }
+  private async recover(owner: string) {
+    try {
+      await this.states.get(owner);
+    } catch (error) {
+      if (error instanceof AppException && error.code === 'NOT_FOUND')
+        await this.versions.forget(owner);
+      else throw error;
+    }
+  }
+  async onApplicationShutdown() {
+    await this.worker?.close();
+  }
+}

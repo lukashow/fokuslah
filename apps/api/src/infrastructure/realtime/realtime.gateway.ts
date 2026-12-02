@@ -2,14 +2,18 @@ import { Inject, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { WebSocketGateway, type OnGatewayConnection, type OnGatewayInit } from '@nestjs/websockets';
 import { SessionHeartbeatEventSchema, SessionHostEventSchema } from '@fokuslah/schemas';
+import type { AuthClientType } from '@fokuslah/shared';
 import type { Server, Socket } from 'socket.io';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { RealtimeEmitter } from './realtime-emitter';
+import { bindEnforcementAck } from './enforcement-ack.handler';
 import { REALTIME_SESSION_HANDLER, type RealtimeSessionHandler } from './realtime-session.handler';
 
 type AuthenticatedSocket = Socket & {
-  data: { user?: { id: string; status: string; authSessionId: string } };
+  data: {
+    user?: { id: string; status: string; authSessionId: string; clientType: AuthClientType };
+  };
 };
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
@@ -65,6 +69,7 @@ export class RealtimeGateway
         id: user.id,
         status: user.status,
         authSessionId: user.authSessionId,
+        clientType: user.clientType,
       };
       next();
     });
@@ -82,6 +87,15 @@ export class RealtimeGateway
     // session room used to disconnect it when the auth session is revoked.
     void socket.join(`user:${user.id}`);
     if (user.authSessionId) void socket.join(`auth:${user.authSessionId}`);
+    // Use the signed client type, never a client-supplied room/device claim.
+    if (
+      this.env.FEATURE_BROWSER_ENFORCEMENT &&
+      (user.clientType === 'WEB' || user.clientType === 'EXTENSION')
+    ) {
+      void socket.join(`enforcement:browser:${user.id}`);
+      if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
+      bindEnforcementAck(socket, user, this.moduleRef, this.env);
+    }
     this.bindSessionEvents(socket, user.id);
   }
 

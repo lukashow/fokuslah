@@ -434,6 +434,109 @@ export interface paths {
         patch: operations["distractionTargets_update"];
         trace?: never;
     };
+    "/api/v1/enforcement/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge state for your bound browser installation */
+        post: operations["enforcement_ack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/emergency-unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request an audited emergency unlock */
+        post: operations["enforcement_emergencyUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/intercepts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record deduplicated blocked navigations for your active session */
+        post: operations["enforcement_recordIntercepts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your browser enforcement settings */
+        get: operations["enforcement_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update your browser enforcement settings */
+        patch: operations["enforcement_updateSettings"];
+        trace?: never;
+    };
+    "/api/v1/enforcement/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your versioned enforcement state */
+        get: operations["enforcement_state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/temporary-unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Temporarily release the focus lock on a user pause or break */
+        post: operations["enforcement_temporaryUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions": {
         parameters: {
             query?: never;
@@ -1070,6 +1173,58 @@ export interface paths {
         patch: operations["users_updatePreferences"];
         trace?: never;
     };
+    "/api/v1/web-allowlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your allowed domains */
+        get: operations["webAllowlist_list"];
+        put?: never;
+        /** Allow a domain */
+        post: operations["webAllowlist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web-allowlist/from-preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy missing domains from an active allowlist preset */
+        post: operations["webAllowlist_fromPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web-allowlist/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove your allowed domain */
+        delete: operations["webAllowlist_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1281,6 +1436,10 @@ export interface components {
             /** @enum {string} */
             expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
         };
+        AllowlistPresetDto: {
+            /** Format: uuid */
+            presetId: string;
+        };
         AnalyticsComparisonDto_Output: {
             current: {
                 /** Format: date */
@@ -1480,6 +1639,43 @@ export interface components {
         AutoResumeFocusSessionDto: {
             connectionId?: string;
         };
+        BrowserEnforcementStateDto_Output: {
+            android: {
+                active: boolean;
+                allowedPackages: string[];
+                suppressNotifications: boolean;
+            };
+            /** Format: date-time */
+            computedAt: string;
+            dailyLock: {
+                active: boolean;
+                progressMinutes: number;
+                targetMinutes: number | null;
+            };
+            focusLock: {
+                active: boolean;
+                /** Format: date-time */
+                endsAtEstimate?: string;
+                /** Format: uuid */
+                sessionId?: string;
+            };
+            unlock?: {
+                /** Format: date-time */
+                endsAt: string;
+                /** @enum {string} */
+                kind: "TEMPORARY_UNLOCK" | "EMERGENCY_UNLOCK";
+            };
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int64 */
+            version: number;
+            web: {
+                allowedDomains: string[];
+                blockedDomains: string[];
+                /** @enum {string} */
+                mode: "OFF" | "BLOCKLIST" | "ALLOWLIST";
+            };
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: unknown & unknown;
@@ -1511,6 +1707,9 @@ export interface components {
             priority?: "LOW" | "MEDIUM" | "HIGH";
             title: string;
         };
+        CreateWebAllowlistEntryDto: {
+            domain: string;
+        };
         DistractionTargetDto_Output: {
             blockInFocusMode: boolean;
             blockUntilDailyGoal: boolean;
@@ -1528,8 +1727,36 @@ export interface components {
             updatedAt: string;
             value: string;
         };
+        EmergencyUnlockDto: {
+            phrase: string;
+        };
         EndFocusSessionDto: {
             abortReasonText?: string;
+        };
+        EnforcementAckDto: {
+            applied: boolean;
+            /** Format: uuid */
+            deviceId: string;
+            error?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        EnforcementInterceptsDto: {
+            events: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                occurredAt: string;
+                /** @enum {string} */
+                platform: "WEB" | "ANDROID";
+                target: string;
+            }[];
+        };
+        EnforcementSettingsDto_Output: {
+            dailyAccountabilityEnabled: boolean;
+            focusModeEnabled: boolean;
+            /** @enum {string} */
+            webStrategy: "BLOCKLIST" | "ALLOWLIST";
         };
         ErrorResponse: {
             error: {
@@ -1793,6 +2020,9 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        InterceptsAcceptedDto_Output: {
+            accepted: number;
+        };
         LoginDto: {
             email: string;
             password: string;
@@ -1878,9 +2108,60 @@ export interface components {
         RealtimeCompanionSignal: unknown;
         RealtimeCompanionStatus: unknown;
         RealtimeDevicePresence: unknown;
-        RealtimeEnforcementAck: unknown;
-        RealtimeEnforcementDeviceStatus: unknown;
-        RealtimeEnforcementState: unknown;
+        RealtimeEnforcementAck: {
+            applied: boolean;
+            /** Format: uuid */
+            deviceId: string;
+            error?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        RealtimeEnforcementDeviceStatus: {
+            applied: boolean;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            deviceId: string;
+            /** Format: int64 */
+            version: number;
+        };
+        RealtimeEnforcementState: {
+            android: {
+                active: boolean;
+                allowedPackages: string[];
+                suppressNotifications: boolean;
+            };
+            /** Format: date-time */
+            computedAt: string;
+            dailyLock: {
+                active: boolean;
+                progressMinutes: number;
+                targetMinutes: number | null;
+            };
+            focusLock: {
+                active: boolean;
+                /** Format: date-time */
+                endsAtEstimate?: string;
+                /** Format: uuid */
+                sessionId?: string;
+            };
+            unlock?: {
+                /** Format: date-time */
+                endsAt: string;
+                /** @enum {string} */
+                kind: "TEMPORARY_UNLOCK" | "EMERGENCY_UNLOCK";
+            };
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int64 */
+            version: number;
+            web: {
+                allowedDomains: string[];
+                blockedDomains: string[];
+                /** @enum {string} */
+                mode: "OFF" | "BLOCKLIST" | "ALLOWLIST";
+            };
+        };
         RealtimeExtensionActiveTab: unknown;
         RealtimeLargeTaskUpdated: unknown;
         RealtimeNotificationCreated: {
@@ -2347,6 +2628,9 @@ export interface components {
                 title: string;
             }[];
         };
+        TemporaryUnlockDto: {
+            minutes: number;
+        };
         UnreadCountDto_Output: {
             count: number;
         };
@@ -2355,6 +2639,12 @@ export interface components {
             blockUntilDailyGoal?: boolean;
             /** @enum {string} */
             category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+        };
+        UpdateEnforcementSettingsDto: {
+            dailyAccountabilityEnabled?: boolean;
+            focusModeEnabled?: boolean;
+            /** @enum {string} */
+            webStrategy?: "BLOCKLIST" | "ALLOWLIST";
         };
         UpdateGoalsDto: {
             daily: number | null;
@@ -2553,6 +2843,17 @@ export interface components {
         };
         VerifyEmailDto: {
             token: string;
+        };
+        WebAllowlistEntryDto_Output: {
+            /** Format: date-time */
+            createdAt: string;
+            domain: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            presetId: string | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
     };
     responses: never;
@@ -3595,6 +3896,293 @@ export interface operations {
                 };
             };
             /** @description DISTRACTION_TARGET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_ack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnforcementAckDto"];
+            };
+        };
+        responses: {
+            /** @description Acknowledgment processed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_emergencyUnlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyUnlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description ENFORCEMENT_PHRASE_MISMATCH, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_UNLOCK_LIMIT */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_recordIntercepts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnforcementInterceptsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterceptsAcceptedDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnforcementSettingsDto_Output"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnforcementSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnforcementSettingsDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_DAILY_GOAL_REQUIRED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_temporaryUnlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemporaryUnlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_UNLOCK_NOT_ALLOWED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5243,6 +5831,172 @@ export interface operations {
             };
             /** @description AUTH_EMAIL_NOT_VERIFIED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"][];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWebAllowlistEntryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ALLOWLIST_LIMIT, ALLOWLIST_ENTRY_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_fromPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllowlistPresetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ALLOWLIST_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

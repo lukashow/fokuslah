@@ -43,6 +43,7 @@ function build(options: { productiveSeconds?: number; achievementCreated?: boole
     realtime as unknown as RealtimeEmitter,
     new FakeClock(NOW),
     env,
+    { changed: vi.fn() },
   );
   return { service, repository, notifications, realtime };
 }

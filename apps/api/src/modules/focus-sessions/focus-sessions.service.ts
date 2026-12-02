@@ -15,6 +15,7 @@ import type {
 } from '@fokuslah/schemas';
 import {
   CONSENT_VERSION,
+  CLIENT_EVENT_FUTURE_SKEW_MS,
   SESSION_ABORT_RATIO,
   SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
@@ -27,6 +28,7 @@ import {
 } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { EnforcementStateService } from '../enforcement/enforcement-state.service';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -65,6 +67,7 @@ export class FocusSessionsService {
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
     private readonly screenBinding: ScreenBinding,
+    private readonly enforcement: EnforcementStateService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -166,6 +169,7 @@ export class FocusSessionsService {
       });
       const state = await this.stateOf(row, connectionId);
       this.emitUpdated(userId, state, row.hostConnectionId);
+      await this.enforcement.changed(userId);
       return state;
     } catch (error) {
       if (isUniqueViolation(error, 'focus_sessions_active_user_uq')) {
@@ -474,6 +478,16 @@ export class FocusSessionsService {
   ): Promise<{ accepted: number; metrics: SessionMetrics }> {
     const result = await this.locked(userId, id, async (tx, row) => {
       if (!row.endedAt) this.requireHost(row, input.connectionId);
+      // FR-ENF-08: only the platform-gated enforcement endpoint may record an intercept.
+      if (
+        input.events.some(
+          (event) =>
+            event.kind === 'INTERCEPT' ||
+            event.source === 'BLOCKED_SITE' ||
+            event.source === 'BLOCKED_APP',
+        )
+      )
+        throw new AppException('VALIDATION_FAILED');
       const now = this.clock.now();
       if (row.endedAt && now.getTime() - row.endedAt.getTime() > LATE_FLUSH_MS) {
         // FR-SES-07: the late-flush window closed; keep the persisted metrics.
@@ -507,6 +521,7 @@ export class FocusSessionsService {
       const row = await this.repository.findById(userId, id);
       if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
       // A late flush can change productive time after the session end.
+      await this.enforcement.changed(userId);
       await this.users.evaluateGoalAchievements(userId);
     }
     return { accepted: result.accepted, metrics: result.metrics };
@@ -546,6 +561,7 @@ export class FocusSessionsService {
       return Boolean(updated);
     });
     if (!changed) return;
+    await this.enforcement.changed(userId);
     const row = await this.repository.findById(userId, id);
     if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
     await this.notifications.notify({
@@ -572,6 +588,7 @@ export class FocusSessionsService {
       return this.finalize(tx, userId, row, next, now);
     });
     if (!finished) return;
+    await this.enforcement.changed(userId);
     this.emitEnded(userId, finished.row, finished.metrics);
     this.emitUpdated(userId, await this.stateOf(finished.row), finished.row.hostConnectionId);
     await this.users.evaluateGoalAchievements(userId);
@@ -953,9 +970,17 @@ export class FocusSessionsService {
       if (!row) throw new AppException('SESSION_NOT_FOUND');
       const command = await run(tx, row);
       this.assertLeaseLive(command.lease);
-      return command;
+      const next = command.row;
+      const enforcementChanged =
+        row.status !== next.status ||
+        row.currentPhase !== next.currentPhase ||
+        row.currentCycle !== next.currentCycle ||
+        row.runState !== next.runState ||
+        row.pauseReason !== next.pauseReason;
+      return { ...command, enforcementChanged };
     });
     const state = await this.stateOf(result.row, connectionId);
+    if (result.enforcementChanged) await this.enforcement.changed(userId);
     if (result.ended) {
       this.emitEnded(userId, result.row, result.metrics ?? state.liveMetrics);
       await this.users.evaluateGoalAchievements(userId);
@@ -1126,7 +1151,10 @@ export class FocusSessionsService {
   /** BR-GEN-02: clamp client timestamps to the session window. */
   private clamp(row: FocusSessionRow, value: Date, now: Date): Date {
     const lower = row.startedAt.getTime();
-    const upper = Math.min(now.getTime() + 5000, row.endedAt?.getTime() ?? Number.MAX_SAFE_INTEGER);
+    const upper = Math.min(
+      now.getTime() + CLIENT_EVENT_FUTURE_SKEW_MS,
+      row.endedAt?.getTime() ?? Number.MAX_SAFE_INTEGER,
+    );
     return new Date(Math.min(Math.max(value.getTime(), lower), upper));
   }
 
