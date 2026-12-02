@@ -21,6 +21,11 @@ export const CompanionSignalSchema = z.strictObject({
 
 export type CompanionSignal = z.infer<typeof CompanionSignalSchema>;
 
+/** `companion:signal` as relayed to the session host, tagged with the sending companion. */
+export const CompanionSignalRelaySchema = CompanionSignalSchema.extend({ companionId: z.uuid() });
+
+export type CompanionSignalRelay = z.infer<typeof CompanionSignalRelaySchema>;
+
 /** `companion:calibration` (FR-ATT-15): sent after a non-`BAD` on-phone calibration. */
 export const CompanionCalibrationSchema = z.strictObject({
   handSamples: CalibrationHandSamplesSchema,
