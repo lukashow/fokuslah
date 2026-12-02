@@ -1,0 +1,44 @@
+package com.stuckqueuevalley.fokuslah.service
+
+import android.util.Log
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
+import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
+import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class FokuslahMessagingService : FirebaseMessagingService() {
+
+    @Inject lateinit var deviceRepository: DeviceRepository
+    @Inject lateinit var deviceIdStore: DeviceIdStorage
+
+    private val scope = CoroutineScope(SupervisorJob())
+
+    override fun onNewToken(token: String) {
+        scope.launch {
+            val deviceId = deviceIdStore.get() ?: return@launch
+            deviceRepository.updateFcmToken(deviceId, token)
+        }
+    }
+
+    override fun onMessageReceived(message: RemoteMessage) {
+        val data = message.data
+        val type = data["type"] ?: return
+        Log.d(TAG, "FCM data message: type=$type")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        scope.cancel()
+    }
+
+    companion object {
+        private const val TAG = "FokuslahFCM"
+    }
+}

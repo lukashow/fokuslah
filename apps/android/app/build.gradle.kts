@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -113,6 +114,10 @@ dependencies {
     // Local storage
     implementation(libs.datastore)
     implementation(libs.tink)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom.lib))
+    implementation(libs.firebase.messaging)
 
     // Test
     testImplementation(libs.junit)
