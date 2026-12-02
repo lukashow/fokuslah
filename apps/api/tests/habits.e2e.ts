@@ -105,8 +105,9 @@ describe('M6-01 habits', () => {
     for (const date of ['2026-11-30', '2026-12-01', '2026-12-02']) {
       await checkIn(user.token, habit.id, date).expect(201);
     }
-    const stats = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
-      .body[0];
+    const stats = (
+      await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200)
+    ).body.find((row: { id: string }) => row.id === habit.id);
     expect(stats.currentStreak).toBe(3);
     expect(stats.longestStreak).toBe(3);
 
@@ -115,8 +116,9 @@ describe('M6-01 habits', () => {
       .set(web)
       .set(auth(user.token))
       .expect(200);
-    const after = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
-      .body[0];
+    const after = (
+      await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200)
+    ).body.find((row: { id: string }) => row.id === habit.id);
     expect(after.currentStreak).toBe(1);
   });
 
@@ -143,8 +145,9 @@ describe('M6-01 habits', () => {
     }
     clock.setNow(new Date('2026-03-02T08:00:00.000Z'));
     await checkIn(user.token, habit.id, '2026-03-02').expect(201);
-    const stats = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
-      .body[0];
+    const stats = (
+      await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200)
+    ).body.find((row: { id: string }) => row.id === habit.id);
     expect(stats.currentStreak).toBe(2);
   });
 
@@ -171,8 +174,9 @@ describe('M6-01 habits', () => {
     }
     clock.setNow(new Date('2026-03-02T08:00:00.000Z'));
     await checkIn(user.token, habit.id, '2026-03-02').expect(201);
-    const stats = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
-      .body[0];
+    const stats = (
+      await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200)
+    ).body.find((row: { id: string }) => row.id === habit.id);
     expect(stats.currentStreak).toBe(2);
   });
 
@@ -264,18 +268,17 @@ describe('M6-01 habits', () => {
       .set(auth(user.token))
       .send({ archived: true })
       .expect(200);
-    expect(
-      (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200)).body,
-    ).toHaveLength(0);
-    expect(
-      (
-        await http
-          .get('/api/v1/habits?includeArchived=true')
-          .set(web)
-          .set(auth(user.token))
-          .expect(200)
-      ).body,
-    ).toHaveLength(1);
+    const active = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
+      .body as { id: string }[];
+    expect(active.map((row) => row.id)).not.toContain(habit.id);
+    const all = (
+      await http
+        .get('/api/v1/habits?includeArchived=true')
+        .set(web)
+        .set(auth(user.token))
+        .expect(200)
+    ).body as { id: string }[];
+    expect(all.map((row) => row.id)).toContain(habit.id);
   });
 
   it('habits are owner-scoped', async () => {
