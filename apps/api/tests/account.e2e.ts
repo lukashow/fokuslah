@@ -4,8 +4,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
+import { createDb, notifications } from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
+import { RetentionService } from '../src/modules/account/retention.service';
 import { MailpitClient } from './fixtures/mailpit';
 
 // Deterministic local encryption key for this suite (production requires its own).
@@ -46,7 +49,7 @@ describe('M6-05 account data', () => {
     return match[1];
   };
 
-  const activeUser = async (): Promise<{ email: string; token: string }> => {
+  const activeUser = async (): Promise<{ id: string; email: string; token: string }> => {
     const email = uniqueEmail();
     await register(email).expect(201);
     const verified = await http
@@ -54,7 +57,11 @@ describe('M6-05 account data', () => {
       .set(web)
       .send({ token: await tokenFromMail(email) })
       .expect(200);
-    return { email, token: verified.body.accessToken as string };
+    return {
+      id: verified.body.user.id as string,
+      email,
+      token: verified.body.accessToken as string,
+    };
   };
 
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -150,11 +157,8 @@ describe('M6-05 account data', () => {
         /attachment; filename="fokuslah-export-\d{4}-\d{2}-\d{2}\.json"/,
       )
       .expect('Cache-Control', 'no-store');
-    const rawBody = download.body as Buffer | { type: 'Buffer'; data: number[] };
-    const text = Buffer.isBuffer(rawBody)
-      ? rawBody.toString('utf8')
-      : Buffer.from(rawBody.data).toString('utf8');
-    const body = JSON.parse(text) as Record<string, unknown>;
+    expect(download.body).not.toHaveProperty('type', 'Buffer');
+    const body = download.body as Record<string, unknown>;
     expect(body).toHaveProperty('user');
     expect(body).toHaveProperty('preferences');
     expect(body).toHaveProperty('tasks');
@@ -163,10 +167,63 @@ describe('M6-05 account data', () => {
     expect(body).toHaveProperty('focusSessions');
     expect((body.tasks as { title: string }[])[0]?.title).toBe('Export me');
     const raw = JSON.stringify(body);
-    expect(raw).not.toContain('passwordHash');
-    expect(raw).not.toContain('refreshTokenHash');
-    expect(raw).not.toContain('tokenHash');
+    for (const secret of [
+      'passwordHash',
+      'refreshTokenHash',
+      'tokenHash',
+      'codeHash',
+      'p256dh',
+      'endpoint',
+    ])
+      expect(raw).not.toContain(secret);
 
+    const other = await activeUser();
+    await http
+      .get(`/api/v1/users/me/exports/${created.body.id}/download`)
+      .set(web)
+      .set(auth(other.token))
+      .expect(404);
     await http.post('/api/v1/users/me/exports').set(web).set(auth(user.token)).expect(429);
+  });
+
+  it('BR-DATA-02: the retention job deletes only rows past the window', async () => {
+    const user = await activeUser();
+    const connection = createDb(process.env.DATABASE_URL as string);
+    try {
+      const oldId = randomUUID();
+      const recentId = randomUUID();
+      await connection.db.insert(notifications).values([
+        {
+          id: oldId,
+          userId: user.id,
+          type: 'GOAL_ACHIEVED',
+          titleKey: 'notifications.goalAchieved.title',
+          bodyKey: 'notifications.goalAchieved.body',
+          params: {},
+          deliveredChannels: ['IN_APP'],
+          dedupeKey: null,
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+        {
+          id: recentId,
+          userId: user.id,
+          type: 'GOAL_ACHIEVED',
+          titleKey: 'notifications.goalAchieved.title',
+          bodyKey: 'notifications.goalAchieved.body',
+          params: {},
+          deliveredChannels: ['IN_APP'],
+          dedupeKey: null,
+          createdAt: new Date('2026-11-01T00:00:00.000Z'),
+        },
+      ]);
+      await app.get(RetentionService).run(new Date('2026-12-02T00:00:00.000Z'));
+      const rows = await connection.db
+        .select({ id: notifications.id })
+        .from(notifications)
+        .where(eq(notifications.userId, user.id));
+      expect(rows.map((row) => row.id)).toEqual([recentId]);
+    } finally {
+      await connection.close();
+    }
   });
 });
