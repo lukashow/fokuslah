@@ -9,6 +9,7 @@ import type {
 } from '@fokuslah/schemas';
 import { useAuthStore } from '@/providers/auth-provider';
 import { api } from '@/lib/api-client';
+import { hydrationKeys } from '@/features/hydration';
 import { habitKeys } from './keys';
 
 function unwrap<T>(data: T | undefined, error: ApiError | undefined): T {
@@ -51,6 +52,8 @@ function useInvalidateHabits() {
   const queries = useQueryClient();
   return () => {
     void queries.invalidateQueries({ queryKey: habitKeys.all });
+    // Water-habit check-ins also write HydrationLog rows (FR-TLS-22).
+    void queries.invalidateQueries({ queryKey: hydrationKeys.all });
   };
 }
 
