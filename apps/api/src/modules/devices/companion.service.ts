@@ -46,6 +46,7 @@ export class CompanionService implements RealtimeCompanionHandler {
       throw new AppException('SESSION_NOT_FOUND');
     }
     const now = this.clock.now();
+    await this.expireFor(user.id, now);
     const expiresAt = new Date(now.getTime() + COMPANION_OFFER_TTL_SECONDS * 1000);
     const { offer, superseded } = await this.repository.createOffer(
       user.id,
@@ -63,7 +64,9 @@ export class CompanionService implements RealtimeCompanionHandler {
   }
 
   async cancelOffer(user: CurrentUser, id: string): Promise<void> {
-    const closed = await this.repository.cancelOffer(user.id, id, this.clock.now());
+    const now = this.clock.now();
+    await this.expireFor(user.id, now);
+    const closed = await this.repository.cancelOffer(user.id, id, now);
     if (closed) {
       this.emitClosed(user.id, closed);
       return;
@@ -78,6 +81,7 @@ export class CompanionService implements RealtimeCompanionHandler {
     const device = await this.repository.androidDevice(user.id, user.authSessionId);
     if (!device) throw new AppException('COMPANION_OFFER_NOT_FOUND');
     const now = this.clock.now();
+    await this.expireFor(user.id, now);
     const accepted = await this.repository.acceptOffer(user.id, id, device.id, now);
     if (!accepted) {
       const existing = await this.repository.findOffer(user.id, id);
@@ -92,15 +96,17 @@ export class CompanionService implements RealtimeCompanionHandler {
       (await this.repository.activeSession(user.id, accepted.focusSessionId))
         ? accepted.focusSessionId
         : null;
-    const expiresAt = new Date(
-      now.getTime() +
-        (bound ? COMPANION_MAX_HOURS * 3_600_000 : COMPANION_BIND_WINDOW_MINUTES * 60_000),
-    );
+    // The token lives up to COMPANION_MAX_HOURS so a bound companion can reconnect; the
+    // bind window is enforced by the auth session row, checked on every connection.
+    const tokenExpiresAt = new Date(now.getTime() + COMPANION_MAX_HOURS * 3_600_000);
+    const rowExpiresAt = bound
+      ? tokenExpiresAt
+      : new Date(now.getTime() + COMPANION_BIND_WINDOW_MINUTES * 60_000);
     const session = await this.repository.createCompanionSession({
       userId: user.id,
       deviceId: device.id,
       focusSessionId: bound,
-      expiresAt,
+      expiresAt: rowExpiresAt,
       unusableRefreshHash: hashToken(generateToken()),
       familyId: randomUUID(),
       now,
@@ -108,9 +114,9 @@ export class CompanionService implements RealtimeCompanionHandler {
     const issued = this.tokens.signCompanionToken(
       { id: user.id, role: user.role, status: user.status, authSessionId: session.id },
       bound,
-      expiresAt,
+      tokenExpiresAt,
     );
-    return { accessToken: issued.accessToken, sessionId: bound, expiresAt };
+    return { accessToken: issued.accessToken, sessionId: bound, expiresAt: tokenExpiresAt };
   }
 
   /** `companion-offer-expiry` job. */
@@ -135,6 +141,11 @@ export class CompanionService implements RealtimeCompanionHandler {
     const session = await this.repository.companionSession(companionId);
     const now = this.clock.now();
     if (!session || session.userId !== userId || session.revokedAt || session.expiresAt <= now) {
+      return null;
+    }
+    // FR-DEV-07: removing the accepting phone ends its companion.
+    if (!session.deviceActive) {
+      await this.repository.revokeCompanion(companionId, now);
       return null;
     }
     if (
@@ -169,12 +180,13 @@ export class CompanionService implements RealtimeCompanionHandler {
     );
     for (const companion of bound)
       this.realtime.toCompanion(companion.id, 'companion:bound', { sessionId });
-    // A reloaded host learns about already-bound companions from their next signal (companionId).
-    for (const companion of bound) {
+    // Every companion of this session (newly bound or bound before a host reload) is announced
+    // with its real presence, so the host can re-send its profile (FR-ATT-15).
+    for (const companionId of await this.repository.boundCompanions(userId, sessionId, now)) {
       this.realtime.toConnection(connectionId, 'companion:status', {
         sessionId,
-        companionId: companion.id,
-        connected: true,
+        companionId,
+        connected: await this.realtime.companionConnected(companionId),
       });
     }
   }
@@ -185,7 +197,9 @@ export class CompanionService implements RealtimeCompanionHandler {
     signal: CompanionSignal,
   ): Promise<boolean> {
     const session = await this.repository.companionSession(companionId);
-    if (!session || session.userId !== userId || session.revokedAt) return false;
+    if (!session || session.userId !== userId || session.revokedAt || !session.deviceActive) {
+      return false;
+    }
     if (!session.focusSessionId || session.focusSessionId !== signal.sessionId) return false;
     const host = await this.hostOf(userId, session.focusSessionId);
     if (!host) {
@@ -204,7 +218,9 @@ export class CompanionService implements RealtimeCompanionHandler {
     calibration: CompanionCalibration,
   ): Promise<boolean> {
     const session = await this.repository.companionSession(companionId);
-    if (!session || session.userId !== userId || session.revokedAt) return false;
+    if (!session || session.userId !== userId || session.revokedAt || !session.deviceActive) {
+      return false;
+    }
     const payload = { ...calibration, companionId };
     if (!session.focusSessionId) {
       this.realtime.toUserClients(userId, ['WEB'], 'companion:calibration', payload);
@@ -223,11 +239,20 @@ export class CompanionService implements RealtimeCompanionHandler {
     sessionId?: string,
   ): Promise<boolean> {
     const session = await this.repository.companionSession(companionId);
-    if (!session || session.userId !== userId || session.revokedAt) return false;
+    if (!session || session.userId !== userId || session.revokedAt || !session.deviceActive) {
+      return false;
+    }
     if (sessionId !== undefined && session.focusSessionId !== sessionId) return false;
     // Once bound, only that session's host socket may address the companion.
     if (!session.focusSessionId) return sessionId === undefined;
     return (await this.hostOf(userId, session.focusSessionId)) === connectionId;
+  }
+
+  /** FR-DEV-09: offers past their TTL close with EXPIRED as soon as they are read. */
+  private async expireFor(userId: string, now: Date): Promise<void> {
+    for (const offer of await this.repository.expireOffers(now, userId)) {
+      this.emitClosed(userId, offer);
+    }
   }
 
   private async hostOf(userId: string, sessionId: string | null): Promise<string | null> {
