@@ -197,19 +197,19 @@ function FeaturePreview() {
             </defs>
           </svg>
           <figcaption>
-            <div className="mt-1.5 flex items-center justify-between px-1">
+            <div className="mt-1.5 flex min-w-0 items-center justify-between gap-0.5 px-1">
               {BARS.map((bar) =>
                 bar.day === SELECTED_DAY ? (
                   <span
                     key={bar.day}
-                    className="inline-flex w-9 justify-center rounded-full bg-white py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm dark:bg-white/90 dark:text-white"
+                    className="inline-flex min-w-0 flex-1 justify-center rounded-full bg-white px-0.5 py-1 text-[10px] font-bold text-[#1A1D21] shadow-sm dark:bg-white/90 dark:text-ink"
                   >
                     {dayLabel(bar.day)}
                   </span>
                 ) : (
                   <span
                     key={bar.day}
-                    className="inline-flex w-9 justify-center text-[10px] text-[#9CA3AF] dark:text-[#9DA0A6]"
+                    className="inline-flex min-w-0 flex-1 justify-center px-0.5 text-[10px] text-[#9CA3AF] dark:text-[#9DA0A6]"
                   >
                     {dayLabel(bar.day)}
                   </span>
