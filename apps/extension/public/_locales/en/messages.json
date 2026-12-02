@@ -1,4 +1,10 @@
 {
+  "nudgeBrowserLabel": { "message": "Permission on this browser" },
+  "nudgeAccountReadOnly": {
+    "message": "Read-only here. Change account reminders in Blocking settings on the web."
+  },
+  "nudgeAccountOn": { "message": "On" },
+  "nudgeAccountLabel": { "message": "Account reminders" },
   "privateSitesConflict": { "message": "The list changed. Review the latest list and try again." },
   "privateSitesDuplicate": { "message": "This domain is already in the list." },
   "privateSitesInvalid": {
@@ -22,14 +28,14 @@
     "message": "The session has changed. Check its current status before trying again."
   },
   "nudgeInfo": {
-    "message": "Optional: show a dismissible Fokuslah! reminder on the active, eligible tab during a confirmed distraction. The extension needs scripting and navigation access to place its own message in the correct document; it does not read page content. Turning reminders off or denying access does not change website blocking."
+    "message": "Optional: scripting and webNavigation let this browser place a dismissible reminder in the verified document during a confirmed distraction. The extension does not read page content. Denying access does not change website blocking."
   },
-  "nudgeAccountOff": {
-    "message": "In web blocking settings, turn on in-page reminders for your account first. Then choose whether to grant access to this browser."
+  "nudgeAccountOff": { "message": "Off or not confirmed" },
+  "nudgeOn": { "message": "Grant browser permission" },
+  "nudgeOff": { "message": "Revoke browser permission" },
+  "nudgeDisabled": {
+    "message": "Could not complete the permission change. Check the browser permission shown above. Website blocking is unchanged."
   },
-  "nudgeOn": { "message": "Grant reminder permissions" },
-  "nudgeOff": { "message": "Revoke reminder permissions" },
-  "nudgeDisabled": { "message": "Reminders are off. Website blocking is unchanged." },
   "phasePaused": { "message": "Paused" },
   "phaseAutoPaused": { "message": "Automatically paused" },
   "accountLanguage": {

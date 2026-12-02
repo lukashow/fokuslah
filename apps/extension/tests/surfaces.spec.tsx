@@ -96,6 +96,26 @@ describe('extension pages', () => {
     fixture.state = { signedIn: true, enforcementAvailable: true, nudgeAccountEnabled: true };
     expect(renderToStaticMarkup(<Options />)).toContain('>' + en.nudgeOn.message + '</button>');
   });
+  it.each(['en', 'ms', 'zh-CN'] as const)(
+    'describes account reminders as read-only and private sites as single-entry in %s',
+    (locale) => {
+      fixture.locale = locale;
+      fixture.state = { signedIn: true, enforcementAvailable: true, nudgeAccountEnabled: true };
+      const copy = { en, ms, 'zh-CN': zh }[locale];
+      const html = renderToStaticMarkup(<Options />);
+      for (const key of [
+        'nudgeAccountLabel',
+        'nudgeAccountReadOnly',
+        'nudgeAccountOn',
+        'nudgeBrowserLabel',
+        'privateSiteLabel',
+        'privateSiteAdd',
+      ] as const)
+        expect(html).toContain(copy[key].message);
+      expect(html).toContain('placeholder="example.com"');
+      expect(html).not.toMatch(/<textarea|type="checkbox"|role="switch"/);
+    },
+  );
   it('signed in with the browser feature disabled: no settings link, host grant, or nudge opt-in', () => {
     fixture.state = { signedIn: true, enforcementAvailable: false };
     const html = renderToStaticMarkup(<Options />);

@@ -159,6 +159,16 @@ for (const [browserEnabled, locale] of [
                 await expect.poll(snapshot).toEqual({ account: false, effective: false });
                 await toggle(true);
                 await expect.poll(snapshot).toEqual({ account: true, effective: false });
+                const reminderSection = options
+                  .locator('section')
+                  .filter({ has: options.getByRole('heading', { name: 'Account reminders' }) });
+                await expect(reminderSection.getByText('On', { exact: true })).toBeVisible({
+                  timeout: 12000,
+                });
+                await expect(
+                  reminderSection.getByRole('button', { name: 'Blocking settings' }),
+                ).toBeVisible();
+                await expect(reminderSection.getByRole('switch')).toHaveCount(0);
                 await toggle(false);
                 await expect.poll(snapshot).toEqual({ account: false, effective: false });
                 await options.close();

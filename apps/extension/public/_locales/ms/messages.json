@@ -1,4 +1,10 @@
 {
+  "nudgeBrowserLabel": { "message": "Kebenaran pada pelayar ini" },
+  "nudgeAccountReadOnly": {
+    "message": "Paparan sahaja. Ubah peringatan akaun dalam Tetapan sekatan di web."
+  },
+  "nudgeAccountOn": { "message": "Diaktifkan" },
+  "nudgeAccountLabel": { "message": "Peringatan akaun" },
   "privateSitesConflict": {
     "message": "Senarai telah berubah. Semak senarai terkini dan cuba lagi."
   },
@@ -22,14 +28,14 @@
   "endQuestion": { "message": "Tamatkan sesi fokus ini sekarang?" },
   "sessionChanged": { "message": "Sesi telah berubah. Semak status semasa sebelum mencuba lagi." },
   "nudgeInfo": {
-    "message": "Pilihan: paparkan peringatan Fokuslah! yang boleh ditutup pada tab aktif yang layak apabila gangguan disahkan. Sambungan memerlukan akses penskripan dan navigasi untuk meletakkan mesejnya dalam dokumen yang betul; kandungan halaman tidak dibaca. Menolak akses atau mematikan peringatan tidak mengubah sekatan laman."
+    "message": "Pilihan: scripting dan webNavigation membolehkan pelayar memaparkan peringatan yang boleh ditutup dalam dokumen yang disahkan apabila gangguan disahkan. Sambungan tidak membaca kandungan halaman. Menolak kebenaran tidak mengubah sekatan laman."
   },
-  "nudgeAccountOff": {
-    "message": "Hidupkan peringatan pada halaman untuk akaun anda dalam tetapan sekatan web dahulu. Kemudian pilih sama ada mahu memberikan akses kepada pelayar ini."
+  "nudgeAccountOff": { "message": "Dimatikan atau belum disahkan" },
+  "nudgeOn": { "message": "Berikan kebenaran pelayar" },
+  "nudgeOff": { "message": "Tarik balik kebenaran pelayar" },
+  "nudgeDisabled": {
+    "message": "Perubahan kebenaran tidak dapat diselesaikan. Semak status kebenaran pelayar di atas. Sekatan laman tidak berubah."
   },
-  "nudgeOn": { "message": "Benarkan kebenaran peringatan" },
-  "nudgeOff": { "message": "Tarik balik kebenaran peringatan" },
-  "nudgeDisabled": { "message": "Peringatan dimatikan. Sekatan laman web tidak berubah." },
   "phasePaused": { "message": "Dijeda" },
   "phaseAutoPaused": { "message": "Dijeda secara automatik" },
   "accountLanguage": {
