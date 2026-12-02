@@ -271,7 +271,7 @@ A confirmed import records an owner-scoped, opaque key derived from the source U
 
 ### 5.3 Habit (owned)
 
-`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`), `timesPerWeek` (1–7, WEEKLY only), `archivedAt?`.
+`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`, `MONTHLY`), `timesPerWeek` (1–7, WEEKLY only), `timesPerMonth` (1–31, MONTHLY only), `archivedAt?`.
 
 ### 5.4 HabitCheckIn (owned)
 

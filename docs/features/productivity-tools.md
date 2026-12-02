@@ -104,17 +104,18 @@ Admin management of media assets: see [admin.md](./admin.md).
 
 ## Acceptance Criteria
 
-| ID        | Criterion                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| AC-TLS-01 | Creating three tasks then reordering to [3,1,2] persists that order after reload.                                        |
-| AC-TLS-02 | Marking a task DONE sets `completedAt`; reopening clears it.                                                             |
-| AC-TLS-03 | `GET /tasks/panel` for a session with selected task T returns T first, then overdue/today items, without duplicates.     |
-| AC-TLS-04 | A DAILY habit checked today, yesterday and the day before has `currentStreak = 3`; unchecking yesterday sets it to 1.    |
-| AC-TLS-05 | A WEEKLY habit (3×/week) with 3 check-ins in each of the last 2 completed weeks and 1 this week has `currentStreak = 2`. |
-| AC-TLS-06 | Check-in for tomorrow → 400 `HABIT_CHECKIN_DATE_INVALID`.                                                                |
-| AC-TLS-07 | YouTube URL `https://youtu.be/dQw4w9WgXcQ?t=10` stores id `dQw4w9WgXcQ`; `https://evil.com/youtube.com/x` is rejected.   |
-| AC-TLS-08 | Navigating between dashboard and session page does not interrupt music playback.                                         |
-| AC-TLS-09 | With two tabs open, a hydration reminder appears in only one.                                                            |
+| ID        | Criterion                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| AC-TLS-01 | Creating three tasks then reordering to [3,1,2] persists that order after reload.                                              |
+| AC-TLS-02 | Marking a task DONE sets `completedAt`; reopening clears it.                                                                   |
+| AC-TLS-03 | `GET /tasks/panel` for a session with selected task T returns T first, then overdue/today items, without duplicates.           |
+| AC-TLS-04 | A DAILY habit checked today, yesterday and the day before has `currentStreak = 3`; unchecking yesterday sets it to 1.          |
+| AC-TLS-05 | A WEEKLY habit (3×/week) with 3 check-ins in each of the last 2 completed weeks and 1 this week has `currentStreak = 2`.       |
+| AC-TLS-06 | Check-in for tomorrow → 400 `HABIT_CHECKIN_DATE_INVALID`.                                                                      |
+| AC-TLS-07 | YouTube URL `https://youtu.be/dQw4w9WgXcQ?t=10` stores id `dQw4w9WgXcQ`; `https://evil.com/youtube.com/x` is rejected.         |
+| AC-TLS-08 | Navigating between dashboard and session page does not interrupt music playback.                                               |
+| AC-TLS-10 | A `MONTHLY` habit (4×/month) with 4 check-ins in each of the last 2 completed months and 1 this month has `currentStreak = 2`. |
+| AC-TLS-09 | With two tabs open, a hydration reminder appears in only one.                                                                  |
 
 ## Test Requirements
 
