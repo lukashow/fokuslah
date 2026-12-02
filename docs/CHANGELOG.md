@@ -20,7 +20,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- **Screen monitoring (M4-01):** ILMU Vision is approved as an optional server-side provider; implementation, retention verification and the external 30-case evaluation are pending (CR-0017).
+- **Screen monitoring (M4-01):** The API can select ILMU Vision for screen checks without a new dependency or client change. Production rollout still requires account-specific retention evidence, the external 30-case evaluation and accurate recipient disclosure (CR-0017).
 
 - **Screen monitoring (M7-04, unreleased):** SCREEN uses the browser installation bound to the focus tab. A confirmed disconnect freezes the timer until an explicit Resume; sensitive or unclassified pages suspend sampling without a violation. Tab context is a separate opt-in and is omitted without independent document proof. Browser and Android enforcement remain off by default.
 
