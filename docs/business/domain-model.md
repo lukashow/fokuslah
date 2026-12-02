@@ -270,7 +270,7 @@ A confirmed import records an owner-scoped, opaque key derived from the source U
 
 ### 5.3 Habit (owned)
 
-`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`, `MONTHLY`), `timesPerWeek` (1–7, WEEKLY only), `timesPerMonth` (1–31, MONTHLY only), `scheduleMode` (`TIME_OF_DAY`, `INTERVAL`; default `TIME_OF_DAY`), `reminderTimes` (1–3 local `HH:mm` values, TIME_OF_DAY only), `intervalMinutes` (15–180, INTERVAL only), `activeFrom`/`activeTo` (local `HH:mm`, same day, `activeFrom < activeTo`, default 09:00–22:00, INTERVAL only), `dailyTarget` (1–30, default 1), `remindersEnabled` (default true), `hydrationAmountMl` (50–2000, default 250; water habit only), `archivedAt?`. `INTERVAL` requires `DAILY`; `WEEKLY` and `MONTHLY` habits carry no timed reminders (FR-TLS-21).
+`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`, `MONTHLY`), `timesPerWeek` (1–7, WEEKLY only), `timesPerMonth` (1–31, MONTHLY only), `scheduleMode` (`TIME_OF_DAY`, `INTERVAL`; default `TIME_OF_DAY`), `reminderTimes` (1–3 local `HH:mm` values, TIME_OF_DAY only), `intervalMinutes` (15–180, INTERVAL only), `activeFrom`/`activeTo` (local `HH:mm`, same day, `activeFrom < activeTo`, default 09:00–22:00, INTERVAL only), `dailyTarget` (1–30, default 1), `remindersEnabled` (default true), `hydrationAmountMl` (50–2000, default 250; DAILY habits only, seeded water habit by default), `archivedAt?`. `INTERVAL` requires `DAILY`; `WEEKLY` and `MONTHLY` habits carry no timed reminders (FR-TLS-21).
 
 ### 5.4 HabitCheckIn (owned)
 
