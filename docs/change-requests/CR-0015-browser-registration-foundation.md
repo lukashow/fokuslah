@@ -2,7 +2,7 @@
 
 | Field                         | Value                                    |
 | ----------------------------- | ---------------------------------------- |
-| Status                        | APPROVED                                 |
+| Status                        | APPLIED                                  |
 | Requested by                  | Project requester                        |
 | Date                          | 2026-12-02                               |
 | Phase                         | P1 — M7-02 and M8-02 delivery order only |
@@ -57,4 +57,13 @@ The [pairing spec](../features/device-pairing.md) already defines both clients, 
 
 ## 5. Application log
 
-Approved by the requester on 2026-12-02. Documentation application in progress.
+Approved and applied on 2026-12-02. Documentation only; no endpoint, client, schema, dependency or flag changed.
+
+| Commit    | Applied change                                                           |
+| --------- | ------------------------------------------------------------------------ |
+| `b8aa298` | Recorded requester approval.                                             |
+| `7787115` | Updated delivery order and acceptance criteria ownership in the roadmap. |
+| `8a3ef9c` | Reconciled WP status, the M7-01 merge and outstanding gates.             |
+| `8ddf0de` | Recorded the sequencing change under Unreleased.                         |
+
+`pnpm docs:check`: passed after each change (168 files; zero errors or warnings). No requirement or acceptance criterion was added, removed or renumbered.
