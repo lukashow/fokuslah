@@ -289,6 +289,11 @@ describe('M6-01 habits', () => {
       .expect(404);
     await checkIn(other.token, habit.id, '2026-12-02').expect(404);
     await http
+      .delete(`/api/v1/habits/${habit.id}/check-ins/2026-12-02`)
+      .set(web)
+      .set(auth(other.token))
+      .expect(404);
+    await http
       .patch(`/api/v1/habits/${habit.id}`)
       .set(web)
       .set(auth(other.token))
