@@ -31,5 +31,6 @@ import { DevicesService } from './devices.service';
     { provide: REALTIME_COMPANION_HANDLER, useExisting: CompanionService },
     { provide: REALTIME_DEVICE_PRESENCE_HANDLER, useExisting: DevicePresenceService },
   ],
+  exports: [DevicesRepository],
 })
 export class DevicesModule {}
