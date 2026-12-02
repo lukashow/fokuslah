@@ -1,4 +1,7 @@
 import {
+  EnforcementStateSchema,
+  EnforcementAckSchema,
+  EnforcementDeviceStatusSchema,
   FocusSessionStateSchema,
   NotificationSchema,
   SessionEndedEventSchema,
@@ -22,8 +25,8 @@ export const serverToClientEvents = {
   'notification:created': NotificationSchema,
   'pairing:claimed': z.unknown(),
   'device:presence': z.unknown(),
-  'enforcement:state': z.unknown(),
-  'enforcement:device-status': z.unknown(),
+  'enforcement:state': EnforcementStateSchema,
+  'enforcement:device-status': EnforcementDeviceStatusSchema,
   'calendar:updated': z.unknown(),
   'ai-job:updated': z.unknown(),
   'large-task:updated': z.unknown(),
@@ -40,7 +43,7 @@ export const clientToServerEvents = {
   'session:heartbeat': SessionHeartbeatEventSchema,
   'companion:signal': z.unknown(),
   'extension:active-tab': z.unknown(),
-  'enforcement:ack': z.unknown(),
+  'enforcement:ack': EnforcementAckSchema,
 } as const satisfies Record<string, z.ZodType>;
 
 export type ServerToClientEventName = keyof typeof serverToClientEvents;
