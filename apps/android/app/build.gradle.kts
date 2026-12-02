@@ -83,7 +83,9 @@ val syncSharedTestResources = tasks.register<Sync>("syncSharedTestResources") {
     into(layout.buildDirectory.dir("generated/sharedTestResources"))
 }
 
-tasks.matching { it.name.startsWith("process") && it.name.endsWith("UnitTestJavaRes") }.configureEach {
+tasks.matching {
+    it.name.endsWith("UnitTestJavaRes") || it.name.endsWith("UnitTestJavaResource")
+}.configureEach {
     dependsOn(syncSharedTestResources)
 }
 
