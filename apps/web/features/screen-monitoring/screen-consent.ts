@@ -31,6 +31,8 @@ function listen(event: string, stop: () => void) {
 }
 export const notifyScreenStop = () => notify('fokuslah:stop-screen');
 export const listenScreenStop = (fn: () => void) => listen('fokuslah:stop-screen', fn);
+export const notifyEnrichmentStop = () => notify('fokuslah:stop-enrichment');
+export const listenEnrichmentStop = (fn: () => void) => listen('fokuslah:stop-enrichment', fn);
 export const notifyTargetChange = () => notify('fokuslah:invalidate-screen-targets');
 export const listenTargetChange = (fn: () => void) =>
   listen('fokuslah:invalidate-screen-targets', fn);

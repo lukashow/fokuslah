@@ -40,15 +40,21 @@
       "last": "{at} · {result}",
       "used": "{used} of {limit} checks used today",
       "violation": "Your screen looks unrelated to {task}.",
+      "siteViolation": "This tab matches one of your distraction targets. Return to {task} when you’re ready.",
       "category": "Category: {category}",
       "SUSPENDED": "Screen checks are paused.",
-      "SUPPRESSED": "Private or unverified surface. No frames are sampled.",
+      "SUPPRESSED": "The active browser page is private or hasn’t been classified yet. No screen frames are sampled.",
       "ACTIVE": "Screen checks active",
       "DEGRADED": "Screen checks are temporarily degraded.",
       "QUOTA_EXHAUSTED": "No screen checks remain today."
     },
     "settings": {
       "title": "Monitoring permissions",
+      "enrichmentTitle": "Optional browser context",
+      "enrichmentDisclosure": "For one live screen check, the extension may send the site domain, a predefined route and page type, and a redacted title on supported sites to your configured AI provider. Private or unverified pages are skipped. Page text, forms and full URLs are never sent. This context is not saved.",
+      "enrichmentGrant": "Allow browser context",
+      "enrichmentRevoke": "Turn off browser context",
+      "enrichmentError": "The server did not confirm your choice. Try again.",
       "revoke": "Revoke screen consent",
       "off": "Screen monitoring is not authorized.",
       "revokeError": "Sharing was stopped locally, but revocation was not confirmed by the server. Try again."
