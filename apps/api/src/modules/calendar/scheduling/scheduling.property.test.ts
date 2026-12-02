@@ -5,11 +5,22 @@ import { expandAvailabilityWindows, expandFixedBlocks } from './expand';
 import { computeFreeTime } from './free-time';
 import { isCoveredByIntervals, overlaps } from './intervals';
 import { autoPlaceFlexibleOccurrences } from './placement';
-import { localDateOf, localTimeOf, resolveLocalInstant } from './time';
+import { addLocalDays, localDateOf, localTimeOf, resolveLocalInstant } from './time';
 import type { AvailabilityRule, FixedBlockRule, Interval } from './types';
 
 const ZONES = ['Europe/Berlin', 'America/New_York', 'Asia/Kuala_Lumpur'] as const;
-const PLAIN_WEEK = { from: '2026-01-05', to: '2026-01-11' };
+/**
+ * Monday-start weeks, including both 2026 transitions in Berlin and New York
+ * and a plain week, so the properties exercise 23- and 25-hour days.
+ */
+const WEEK_STARTS = [
+  '2026-01-05',
+  '2026-03-02',
+  '2026-03-23',
+  '2026-06-01',
+  '2026-10-19',
+  '2026-10-26',
+] as const;
 
 /** Small deterministic LCG so failures reproduce. */
 function random(seed: number): () => number {
@@ -24,11 +35,14 @@ function pick<T>(next: () => number, values: readonly T[]): T {
   return values[Math.floor(next() * values.length)];
 }
 
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
 function randomWindow(next: () => number): AvailabilityRule {
   const start = Math.floor(next() * 88) * 15; // 00:00 … 21:45
   const duration = (1 + Math.floor(next() * 16)) * 15; // 15 … 240 min
   const end = start + duration;
-  const pad = (value: number) => String(value).padStart(2, '0');
   return {
     weekday: pick(next, WEEKDAYS),
     startTime: `${pad(Math.floor(start / 60))}:${pad(start % 60)}`,
@@ -43,40 +57,43 @@ function weekdayOf(date: string): Weekday {
 }
 
 describe('calendar scheduling properties across random weeks', () => {
-  it('overlap detection matches brute-force instant expansion', () => {
+  it('overlap detection matches per-pair brute-force expansion', () => {
     for (let seed = 1; seed <= 60; seed += 1) {
       const next = random(seed);
       const windows = Array.from({ length: 1 + Math.floor(next() * 5) }, () => randomWindow(next));
       for (const timeZone of ZONES) {
-        const detected = findAvailabilityOverlaps(windows).length > 0;
-        const expanded = windows.map((window) =>
-          expandAvailabilityWindows([window], { from: '2026-01-05', to: '2026-01-12', timeZone }),
-        );
-        const bruteForce = windows.some((_, left) =>
-          windows.some(
-            (__, right) =>
-              right > left &&
-              expanded[left].some((a) => expanded[right].some((b) => overlaps(a, b))),
+        const weekStart = pick(next, WEEK_STARTS);
+        const range = { from: weekStart, to: addLocalDays(weekStart, 7), timeZone };
+        const expanded = windows.map((window) => expandAvailabilityWindows([window], range));
+        const expectedPairs = new Set<string>();
+        for (let left = 0; left < windows.length; left += 1) {
+          for (let right = left + 1; right < windows.length; right += 1) {
+            if (expanded[left].some((a) => expanded[right].some((b) => overlaps(a, b)))) {
+              expectedPairs.add(`${left}:${right}`);
+            }
+          }
+        }
+        const detectedPairs = new Set(
+          findAvailabilityOverlaps(windows).map(
+            (overlap) => `${overlap.firstIndex}:${overlap.secondIndex}`,
           ),
         );
-        expect(detected).toBe(bruteForce);
+        expect(detectedPairs).toEqual(expectedPairs);
       }
     }
   });
 
   it('free time stays inside availability, avoids busy time and totals per day', () => {
-    for (let seed = 1; seed <= 40; seed += 1) {
+    for (let seed = 1; seed <= 60; seed += 1) {
       const next = random(seed);
       const timeZone = pick(next, ZONES);
+      const weekStart = pick(next, WEEK_STARTS);
+      const range = { from: weekStart, to: addLocalDays(weekStart, 6), timeZone };
       const windows = Array.from({ length: 1 + Math.floor(next() * 6) }, () => randomWindow(next));
-      const availability = expandAvailabilityWindows(windows, {
-        ...PLAIN_WEEK,
-        timeZone,
-      });
-      const busy = Array.from({ length: Math.floor(next() * 5) }, () => {
-        const date = `2026-01-${String(5 + Math.floor(next() * 7)).padStart(2, '0')}`;
+      const availability = expandAvailabilityWindows(windows, range);
+      const busy: Interval[] = Array.from({ length: Math.floor(next() * 5) }, () => {
+        const date = addLocalDays(weekStart, Math.floor(next() * 7));
         const start = Math.floor(next() * 80) * 15;
-        const pad = (value: number) => String(value).padStart(2, '0');
         return {
           startsAt: resolveLocalInstant(
             date,
@@ -93,9 +110,9 @@ describe('calendar scheduling properties across random weeks', () => {
       const free = computeFreeTime({
         availability,
         busy,
-        ...PLAIN_WEEK,
+        ...range,
         timeZone,
-        now: resolveLocalInstant('2026-01-04', '00:00', timeZone),
+        now: resolveLocalInstant(addLocalDays(weekStart, -1), '00:00', timeZone),
       });
       for (let index = 1; index < free.intervals.length; index += 1) {
         expect(free.intervals[index].startsAt >= free.intervals[index - 1].endsAt).toBe(true);
@@ -110,12 +127,12 @@ describe('calendar scheduling properties across random weeks', () => {
   });
 
   it('placements stay on the grid, inside the window and clear of busy time', () => {
-    for (let seed = 1; seed <= 40; seed += 1) {
+    for (let seed = 1; seed <= 60; seed += 1) {
       const next = random(seed);
       const timeZone = pick(next, ZONES);
-      const weekStart = '2026-01-05';
+      const weekStart = pick(next, WEEK_STARTS);
+      const range = { from: weekStart, to: addLocalDays(weekStart, 6), timeZone };
       const durationMinutes = (1 + Math.floor(next() * 8)) * 15;
-      const pad = (value: number) => String(value).padStart(2, '0');
       const windowStart = 8 * 60 + Math.floor(next() * 20) * 15;
       const windowEnd = Math.min(
         23 * 60,
@@ -126,13 +143,13 @@ describe('calendar scheduling properties across random weeks', () => {
         { length: Math.floor(next() * 5) },
         (_, index) => ({
           id: `fix-${index}`,
-          weekdays: [weekdayOf(`2026-01-${String(5 + Math.floor(next() * 7)).padStart(2, '0')}`)],
+          weekdays: [weekdayOf(addLocalDays(weekStart, Math.floor(next() * 7)))],
           startTime: `${pad(Math.floor(windowStart / 60))}:${pad(windowStart % 60)}`,
           endTime: `${pad(Math.floor(windowEnd / 60))}:${pad(windowEnd % 60)}`,
         }),
       );
-      const busy: Interval[] = expandFixedBlocks(fixed, { ...PLAIN_WEEK, timeZone });
-      const availability = expandAvailabilityWindows([], { ...PLAIN_WEEK, timeZone });
+      const busy: Interval[] = expandFixedBlocks(fixed, range);
+      const availability = expandAvailabilityWindows([], range);
       const input = {
         blocks: [
           {
@@ -149,7 +166,7 @@ describe('calendar scheduling properties across random weeks', () => {
         placements: [],
         busy,
         availability,
-        now: resolveLocalInstant('2026-01-04', '00:00', timeZone),
+        now: resolveLocalInstant(addLocalDays(weekStart, -1), '00:00', timeZone),
         timeZone,
       };
       const { plans } = autoPlaceFlexibleOccurrences(input);
@@ -159,9 +176,7 @@ describe('calendar scheduling properties across random weeks', () => {
         expect((allowed.length ? allowed : WEEKDAYS).includes(plannedWeekday)).toBe(true);
         expect(plan.endsAt.getTime() - plan.startsAt.getTime()).toBe(durationMinutes * 60_000);
         expect(
-          busy.some((item) =>
-            overlaps(item, { startsAt: plan.startsAt as Date, endsAt: plan.endsAt as Date }),
-          ),
+          busy.some((item) => overlaps(item, { startsAt: plan.startsAt, endsAt: plan.endsAt })),
         ).toBe(false);
         const [hours, minutes] = localTimeOf(plan.startsAt, timeZone).split(':').map(Number);
         expect((hours * 60 + minutes) % 15).toBe(0);

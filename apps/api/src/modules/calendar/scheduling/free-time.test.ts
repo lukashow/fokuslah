@@ -149,6 +149,25 @@ describe('BR-CAL-03 free focus time', () => {
     );
   });
 
+  it('accounts for the 25-hour autumn DST day', () => {
+    const availability = expandAvailabilityWindows(
+      [{ weekday: 'SUNDAY', startTime: '00:00', endTime: '00:00', isPreferred: false }],
+      { from: '2026-10-25', to: '2026-10-25', timeZone: BERLIN },
+    );
+    const free = computeFreeTime({
+      availability,
+      busy: [],
+      from: '2026-10-25',
+      to: '2026-10-25',
+      timeZone: BERLIN,
+      now: resolveLocalInstant('2026-10-24', '00:00', BERLIN),
+    });
+    expect(free.totalMinutes).toBe(25 * 60);
+    expect(free.intervals[0].endsAt.getTime() - free.intervals[0].startsAt.getTime()).toBe(
+      25 * 60 * 60 * 1000,
+    );
+  });
+
   it('splits a cross-midnight free range across both local days', () => {
     const availability = expandAvailabilityWindows(
       [
