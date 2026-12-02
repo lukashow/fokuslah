@@ -101,8 +101,14 @@
 | `aa9f7d6` | Roadmap: M6-01 expanded, M6-02 narrowed                                   |
 | `456f806` | PROJECT_STATE: M6-01 note and status log                                  |
 | `42d6c4d` | CHANGELOG entries                                                         |
+| `359da92` | Renamed the hydration feature section to logs                             |
 
 `pnpm docs:check`: passed (2026-12-02, 174 files, 582 IDs, 1306 references).
+
+Application notes:
+
+- The existing `HABIT_ACTIVE_MAX` constant name is retained (it matches `TASK_ACTIVE_MAX` / `DEVICE_ACTIVE_MAX`); it is the CR's `HABIT_MAX_ACTIVE` with the same value of 30.
+- `HABIT_INTERVAL_MINUTES_DEFAULT` is set to 30 minutes; the seeded water habit overrides it with 45.
 
 ## 6. Monthly cadence (added 2026-12-02, user-approved)
 
@@ -120,5 +126,5 @@ The monthly cadence was applied first; the remaining edits below are included in
 | 1   | `docs/business/domain-model.md` §5.3       | frequency enum + `timesPerMonth`        |
 | 2   | `docs/business/feature-rules.md` BR-TLS-04 | monthly streak rule                     |
 | 3   | `docs/features/productivity-tools.md` §C   | monthly fields, endpoints and AC-TLS-10 |
-| 4   | `docs/ROADMAP.md` M6-01                    | done when AC-TLS-04…06, 10              |
+| 4   | `docs/ROADMAP.md` M6-01                    | done when AC-TLS-04…06, 10…13, 15       |
 | 5   | `docs/PROJECT_STATE.md` known issues 20/21 | (CR-0012 items, unrelated)              |
