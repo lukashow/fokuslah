@@ -1,12 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { APP_ROUTES } from '@fokuslah/shared';
+import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
 import { usePreferencesQuery } from '@/features/users';
 import { useAddHabitCheckInMutation, useHabitsQuery, useRemoveHabitCheckInMutation } from './hooks';
+import { currentWeekCount } from './progress';
 
 function localDate(timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -22,6 +23,7 @@ export function TodayHabits() {
   const t = useTranslations('dashboard.todayHabits');
   const preferences = usePreferencesQuery();
   const today = localDate(preferences.data?.timezone ?? 'UTC');
+  const weekStartsOn: Weekday = preferences.data?.weekStartsOn ?? 'MONDAY';
   const habits = useHabitsQuery();
   const add = useAddHabitCheckInMutation();
   const remove = useRemoveHabitCheckInMutation();
@@ -62,7 +64,11 @@ export function TodayHabits() {
             const met = habit.today.count >= habit.dailyTarget;
             const daysLeft =
               habit.frequency === 'WEEKLY' && habit.timesPerWeek
-                ? Math.max(0, habit.timesPerWeek - habit.today.count)
+                ? Math.max(
+                    0,
+                    habit.timesPerWeek -
+                      currentWeekCount(habit.recentCheckIns, today, weekStartsOn),
+                  )
                 : null;
             return (
               <li

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { addLocalDateDays } from '@fokuslah/shared';
+import { addLocalDateDays, type Weekday } from '@fokuslah/shared';
 import type { HabitWithStats } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
@@ -10,6 +10,7 @@ import { Badge, PillButton, Surface } from '@/components/design';
 import { usePreferencesQuery } from '@/features/users';
 import { HabitForm } from './habit-form';
 import { HabitHeatmap } from './habit-heatmap';
+import { currentWeekCount } from './progress';
 import {
   useAddHabitCheckInMutation,
   useDeleteHabitMutation,
@@ -30,10 +31,12 @@ function localDate(timeZone: string): string {
 function HabitCard({
   habit,
   today,
+  weekStartsOn,
   onEdit,
 }: {
   habit: HabitWithStats;
   today: string;
+  weekStartsOn: Weekday;
   onEdit: (habit: HabitWithStats) => void;
 }) {
   const t = useTranslations('habits');
@@ -55,7 +58,10 @@ function HabitCard({
 
   const daysLeft =
     habit.frequency === 'WEEKLY' && habit.timesPerWeek
-      ? Math.max(0, habit.timesPerWeek - (counts.get(today) ?? 0))
+      ? Math.max(
+          0,
+          habit.timesPerWeek - currentWeekCount(habit.recentCheckIns, today, weekStartsOn),
+        )
       : null;
 
   return (
@@ -257,6 +263,7 @@ export function HabitsView() {
             key={habit.id}
             habit={habit}
             today={today}
+            weekStartsOn={preferences.data?.weekStartsOn ?? 'MONDAY'}
             onEdit={(value) => {
               setCreating(false);
               setEditing(value);
