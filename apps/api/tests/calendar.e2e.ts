@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { taskBlocks, tasks, users, type Database } from '@fokuslah/db';
 import type { AuthClientType } from '@fokuslah/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DB } from '../src/infrastructure/database/database.module';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
+import { TaskBlockJobsService } from '../src/modules/calendar/task-block-jobs.service';
+import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { useApiFixture } from './fixtures/app';
 
 describe('M5-02 calendar API', () => {
@@ -533,6 +535,165 @@ describe('M5-02 calendar API', () => {
       .set(second.headers)
       .expect(200);
     expect(events.body).toEqual([]);
+  });
+
+  it('AC-CAL-07: validates task blocks, overlaps and outside availability', async () => {
+    const user = await owner();
+    const other = await owner();
+    const task = await f()
+      .http.post(`${api}/tasks`)
+      .set(user.headers)
+      .send({ title: 'Read chapter 3' })
+      .expect(201);
+    const { body: inside } = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: task.body.id,
+        startsAt: '2026-01-05T09:00:00.000Z',
+        endsAt: '2026-01-05T10:00:00.000Z',
+      })
+      .expect(201);
+    expect(inside).toMatchObject({
+      status: 'PLANNED',
+      source: 'USER',
+      isLocked: true,
+      outsideAvailability: false,
+    });
+
+    const overlap = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: task.body.id,
+        startsAt: '2026-01-05T09:30:00.000Z',
+        endsAt: '2026-01-05T10:30:00.000Z',
+      })
+      .expect(409);
+    expect(overlap.body.error.code).toBe('TASK_BLOCK_OVERLAP');
+
+    const outside = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: task.body.id,
+        startsAt: '2026-01-05T23:00:00.000Z',
+        endsAt: '2026-01-05T23:30:00.000Z',
+      })
+      .expect(201);
+    expect(outside.body.outsideAvailability).toBe(true);
+
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(view.body.taskBlocks).toHaveLength(2);
+    expect(view.body.taskBlocks[0]).toMatchObject({ title: 'Read chapter 3' });
+
+    await f()
+      .http.patch(`${api}/task-blocks/${inside.id}`)
+      .set(other.headers)
+      .send({ startsAt: '2026-01-06T09:00:00.000Z' })
+      .expect(404);
+    const offGrid = await f()
+      .http.patch(`${api}/task-blocks/${inside.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-05T09:10:00.000Z' })
+      .expect(400);
+    expect(offGrid.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  it('AC-CAL-08/11: missed sweep, status transitions and task completion', async () => {
+    const user = await owner();
+    const futureTask = await f()
+      .http.post(`${api}/tasks`)
+      .set(user.headers)
+      .send({ title: 'Future task' })
+      .expect(201);
+    const future = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: futureTask.body.id,
+        startsAt: '2026-01-05T09:00:00.000Z',
+        endsAt: '2026-01-05T10:00:00.000Z',
+      })
+      .expect(201);
+    // AC-CAL-11: completing the task cancels its future planned block.
+    await f()
+      .http.patch(`${api}/tasks/${futureTask.body.id}`)
+      .set(user.headers)
+      .send({ status: 'DONE' })
+      .expect(200);
+    const cancelled = await f()
+      .http.get(`${api}/calendar?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(cancelled.body.taskBlocks[0].status).toBe('CANCELLED');
+
+    // A PLANNED block ending more than 60 minutes ago becomes MISSED.
+    const pastTask = await f()
+      .http.post(`${api}/tasks`)
+      .set(user.headers)
+      .send({ title: 'Past task' })
+      .expect(201);
+    const past = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: pastTask.body.id,
+        startsAt: '2025-12-31T22:00:00.000Z',
+        endsAt: '2025-12-31T22:30:00.000Z',
+      })
+      .expect(201);
+    await f().app.get(TaskBlockJobsService).runMissed(f().clock.now());
+    const pastView = await f()
+      .http.get(`${api}/calendar?from=2025-12-31&to=2025-12-31`)
+      .set(user.headers)
+      .expect(200);
+    expect(pastView.body.taskBlocks[0].status).toBe('MISSED');
+
+    // DONE -> PLANNED only when the block is still in the future.
+    await f()
+      .http.patch(`${api}/task-blocks/${past.body.id}`)
+      .set(user.headers)
+      .send({ status: 'DONE' })
+      .expect(200);
+    const revivePast = await f()
+      .http.patch(`${api}/task-blocks/${past.body.id}`)
+      .set(user.headers)
+      .send({ status: 'PLANNED' })
+      .expect(409);
+    expect(revivePast.body.error.code).toBe('TASK_BLOCK_INVALID_STATUS');
+    expect(future.body.status).toBe('PLANNED');
+  });
+
+  it('FR-CAL-07: reminds once before a planned block without an active session', async () => {
+    const user = await owner();
+    const task = await f()
+      .http.post(`${api}/tasks`)
+      .set(user.headers)
+      .send({ title: 'Reminder task' })
+      .expect(201);
+    f().clock.setNow(new Date('2026-01-01T00:10:00.000Z'));
+    const { body: block } = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: task.body.id,
+        startsAt: '2026-01-01T00:15:00.000Z',
+        endsAt: '2026-01-01T00:45:00.000Z',
+      })
+      .expect(201);
+    const jobs = f().app.get(TaskBlockJobsService);
+    const notify = vi.spyOn(f().app.get(NotificationsService), 'notify');
+    await jobs.runReminders(f().clock.now());
+    await jobs.runReminders(f().clock.now());
+    const reminders = notify.mock.calls.filter(
+      ([input]) => input.type === 'TASK_BLOCK_STARTING' && input.userId === user.id,
+    );
+    expect(reminders).toHaveLength(2);
+    expect(reminders[0][0].params).toMatchObject({ taskBlockId: block.id });
   });
 
   it('manages events and countdowns', async () => {
