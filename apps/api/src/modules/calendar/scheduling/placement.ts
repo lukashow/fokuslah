@@ -145,7 +145,9 @@ function placeOccurrence(input: PlaceOccurrenceInput): FlexiblePlacementPlan {
     for (let start = windowStart; start <= latestStart; start += SCHEDULING_STEP_MINUTES) {
       const startsAt = resolveLocalMinutes(date, start, timeZone);
       if (startsAt < now) continue;
-      const endsAt = resolveLocalMinutes(date, start + block.durationMinutes, timeZone);
+      // BR-CAL-05: an occurrence lasts exactly `durationMinutes` of real time,
+      // even when its wall start sits on a DST transition day.
+      const endsAt = new Date(startsAt.getTime() + block.durationMinutes * 60_000);
       const candidate = { startsAt, endsAt };
       if (occupied.some((item) => overlaps(item, candidate))) continue;
       const tier = availabilityTier(candidate, availability);

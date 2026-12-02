@@ -229,6 +229,32 @@ describe('BR-CAL-06 flexible auto-placement', () => {
     expect(localTimeOf(plans[0].startsAt as Date, BERLIN)).toBe('21:00');
   });
 
+  it('keeps the exact duration on spring and autumn DST days', () => {
+    for (const weekStart of ['2026-03-23', '2026-10-19']) {
+      const [plan] = autoPlaceFlexibleOccurrences({
+        blocks: [
+          block({
+            timesPerWeek: 1,
+            allowedWeekdays: ['SUNDAY'],
+            durationMinutes: 120,
+            windowStart: '01:00',
+            windowEnd: '04:00',
+          }),
+        ],
+        weekStarts: [weekStart],
+        placements: [],
+        busy: [],
+        availability: availabilityFor(weekStart, weekStart),
+        now: resolveLocalInstant(weekStart, '00:00', BERLIN),
+        timeZone: BERLIN,
+      });
+      expect(plan.startsAt).not.toBeNull();
+      expect(plan.endsAt).not.toBeNull();
+      if (!plan.startsAt || !plan.endsAt) throw new Error('expected a placement');
+      expect(plan.endsAt.getTime() - plan.startsAt.getTime()).toBe(120 * 60_000);
+    }
+  });
+
   it('plans the current and next week in order', () => {
     expect(planningWeekStarts('2026-04-01', 'MONDAY')).toEqual(['2026-03-30', '2026-04-06']);
     expect(planningWeekStarts('2026-04-01', 'SUNDAY')).toEqual(['2026-03-29', '2026-04-05']);
