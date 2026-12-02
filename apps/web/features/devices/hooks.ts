@@ -1,9 +1,47 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
-import { isApiError } from '@fokuslah/sdk';
-import type { CompanionOfferClosedEvent, CompanionStatusEvent } from '@fokuslah/schemas';
+import { useMutation } from '@tanstack/react-query';
+import { isApiError, type ApiError } from '@fokuslah/sdk';
+import type {
+  CompanionOffer,
+  CompanionOfferClosedEvent,
+  CompanionStatusEvent,
+} from '@fokuslah/schemas';
 import { api } from '@/lib/api-client';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { companionOfferReducer, secondsLeft } from './companion-offer-state';
+
+function unwrap<T>(data: T | undefined, error: ApiError | undefined): T {
+  if (error) throw error;
+  if (data === undefined) throw new Error('The companion offer endpoint returned no content.');
+  return data;
+}
+
+function errorCodeOf(error: unknown): string | null {
+  if (!error) return null;
+  return isApiError(error) ? error.error.code : 'GENERIC';
+}
+
+/** `POST /companion-offers` (FR-DEV-09). */
+export function useCreateCompanionOfferMutation() {
+  return useMutation({
+    mutationFn: async (focusSessionId?: string) => {
+      const { data, error } = await api.POST('/companion-offers', {
+        body: focusSessionId ? { focusSessionId } : {},
+      });
+      return unwrap(data, error) as unknown as CompanionOffer;
+    },
+  });
+}
+
+/** `DELETE /companion-offers/:id` (FR-DEV-09). */
+export function useCancelCompanionOfferMutation() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.DELETE('/companion-offers/{id}', { params: { path: { id } } });
+      if (error) throw error;
+    },
+  });
+}
 
 /**
  * "Use phone camera" on the web host (device-pairing flow 1): makes a Companion Offer,
@@ -13,8 +51,8 @@ export function useCompanionOffer(focusSessionId?: string) {
   const { socket } = useRealtimeSocket();
   const [state, dispatch] = useReducer(companionOfferReducer, { kind: 'idle' });
   const [now, setNow] = useState(() => Date.now());
-  const [errorCode, setErrorCode] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const create = useCreateCompanionOfferMutation();
+  const cancelOffer = useCancelCompanionOfferMutation();
 
   useEffect(() => {
     if (!socket) return;
@@ -39,30 +77,37 @@ export function useCompanionOffer(focusSessionId?: string) {
     return () => clearInterval(timer);
   }, [waiting]);
 
+  const { mutateAsync: createAsync, reset: resetCreate } = create;
   const offer = useCallback(async () => {
-    setBusy(true);
-    setErrorCode(null);
+    resetCreate();
     try {
-      const { data, error } = await api.POST('/companion-offers', {
-        body: focusSessionId ? { focusSessionId } : {},
-      });
-      if (error || !data) {
-        setErrorCode(isApiError(error) ? error.error.code : 'GENERIC');
-        return;
-      }
+      const created = await createAsync(focusSessionId);
       setNow(Date.now());
-      dispatch({ type: 'offered', offerId: data.id, expiresAt: String(data.expiresAt) });
-    } finally {
-      setBusy(false);
+      dispatch({ type: 'offered', offerId: created.id, expiresAt: String(created.expiresAt) });
+    } catch {
+      // Shown through `errorCode`.
     }
-  }, [focusSessionId]);
+  }, [createAsync, resetCreate, focusSessionId]);
 
+  const { mutateAsync: cancelAsync, reset: resetCancel } = cancelOffer;
   const cancel = useCallback(async () => {
+    resetCancel();
     if (state.kind === 'waiting') {
-      await api.DELETE('/companion-offers/{id}', { params: { path: { id: state.offerId } } });
+      try {
+        await cancelAsync(state.offerId);
+      } catch {
+        return; // Keep waiting: the offer is still open; the error is shown.
+      }
     }
     dispatch({ type: 'reset' });
-  }, [state]);
+  }, [cancelAsync, resetCancel, state]);
 
-  return { state, offer, cancel, busy, errorCode, secondsLeft: secondsLeft(state, now) };
+  return {
+    state,
+    offer,
+    cancel,
+    busy: create.isPending || cancelOffer.isPending,
+    errorCode: errorCodeOf(create.error) ?? errorCodeOf(cancelOffer.error),
+    secondsLeft: secondsLeft(state, now),
+  };
 }
