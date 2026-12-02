@@ -21,8 +21,8 @@
   "nudgeAccountOff": {
     "message": "In web blocking settings, turn on in-page reminders for your account first. Then choose whether to grant access to this browser."
   },
-  "nudgeOn": { "message": "Allow in-page reminders" },
-  "nudgeOff": { "message": "Turn off reminders and revoke access" },
+  "nudgeOn": { "message": "Grant reminder permissions" },
+  "nudgeOff": { "message": "Revoke reminder permissions" },
   "nudgeDisabled": { "message": "Reminders are off. Website blocking is unchanged." },
   "phasePaused": { "message": "Paused" },
   "phaseAutoPaused": { "message": "Automatically paused" },
@@ -39,7 +39,7 @@
     "message": "Focus companion"
   },
   "optionsTitle": {
-    "message": "Browser settings"
+    "message": "Browser permissions & privacy"
   },
   "blockedTitle": {
     "message": "This site is blocked"
@@ -71,6 +71,8 @@
   "signedOut": {
     "message": "Signed out"
   },
+  "permissionNeeded": { "message": "Permission needed" },
+  "partialGrant": { "message": "Partially granted — both permissions are needed for reminders" },
   "connected": {
     "message": "Connected"
   },
@@ -81,10 +83,10 @@
     "message": "Open Fokuslah!"
   },
   "openOptions": {
-    "message": "Browser settings"
+    "message": "Browser permissions & privacy"
   },
   "openSettings": {
-    "message": "Manage blocking on the web"
+    "message": "Blocking settings"
   },
   "session": {
     "message": "Current session"

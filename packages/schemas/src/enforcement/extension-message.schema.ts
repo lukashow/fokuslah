@@ -19,15 +19,10 @@ export const ExtensionCommandSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('BLOCKED_VIEW') }),
   z.strictObject({ type: z.literal('LOGIN'), ...LoginSchema.shape }),
   z.strictObject({ type: z.literal('LOGOUT') }),
-  z.strictObject({
-    type: z.literal('SESSION'),
-    action: z.enum(['pause', 'resume', 'end']),
-    expectedSessionId: z.uuid(),
-  }),
   z.strictObject({ type: z.literal('OPEN_OPTIONS') }),
   z.strictObject({
     type: z.literal('OPEN_WEB'),
-    destination: z.enum(['focus', 'register', 'distractions', 'enforcement']),
+    destination: z.enum(['focus', 'register', 'enforcement']),
   }),
   z.strictObject({ type: z.literal('UNLOCK'), ...EmergencyUnlockSchema.shape }),
   z.strictObject({ type: z.literal('PREFERENCE'), nudge: z.boolean() }),
@@ -40,7 +35,7 @@ export const ExtensionCommandSchema = z.discriminatedUnion('type', [
 ]);
 export type ExtensionCommand = z.output<typeof ExtensionCommandSchema>;
 
-// Use only fields needed for the popup, not task lists, monitoring preferences or activity text.
+// Use only fields needed for internal session tracking and the verified blocked page, not task lists, monitoring preferences or activity text.
 export const ExtensionSessionDisplaySchema = FocusSessionStateSchema.pick({
   id: true,
   name: true,

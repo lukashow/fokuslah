@@ -139,6 +139,8 @@ Calibration should include:
 
 Website blocking and screen monitoring ship together. Separately opted-in users may share redacted, request-only context on supported sites and enable dismissible in-page nudges on distracting tabs. Neither is required to use SCREEN or blocking. Users can configure domain blocklists, allowlists and presets for Focus Mode (active session) and Daily Accountability Mode (until the daily productivity goal is met). Blocking is separately enabled; installing the extension does not itself authorize monitoring.
 
+The browser popup is a launcher and connection indicator, not a second focus dashboard. Manage sessions and view daily progress on the web at `/focus`; manage blocking rules, enrichment and nudge preferences at `/settings/blocking`. Browser permission grants and installation-local private-site exclusions stay in the extension. The verified blocked page keeps its emergency unlock.
+
 A ready extension is required only for sessions selecting SCREEN. If that installation disconnects, the timer pauses without a distraction penalty; the user can resume the same session after reconnecting. Timer-only and camera-only sessions remain available without the extension.
 
 ### 6. Productivity Analytics

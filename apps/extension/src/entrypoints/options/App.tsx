@@ -8,37 +8,44 @@ import {
   enableNudge,
   nudgePermissions,
   mayRequestSiteAccess,
+  nudgeGrantState,
+  offerNudgeWithdrawal,
+  removeNudgeGrants,
 } from '../../ui/nudge-preference';
 import { Frame, useSurface } from '../../ui/surface';
 
 const siteAccess = { origins: ['<all_urls>'] };
 export function Options() {
-  const ui = useSurface('SNAPSHOT');
+  const ui = useSurface('OPTIONS');
   const [access, setAccess] = useState<boolean | null>(null);
   const [denied, setDenied] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const [nudgeGranted, setNudgeGranted] = useState(false);
+  const [grantState, setGrantState] = useState<ReturnType<typeof nudgeGrantState> | 'unavailable'>(
+    'unavailable',
+  );
   const [nudgeDeclined, setNudgeDeclined] = useState(false);
   const available = ui.snapshot?.enforcementAvailable === true;
   const accountNudges = ui.snapshot?.nudgeAccountEnabled === true;
   const canRequestHost = mayRequestSiteAccess(import.meta.env.BROWSER, access, available);
   useEffect(() => {
     let mounted = true;
+    let revision = 0;
     const refresh = () => {
+      const id = ++revision;
       void browser.permissions.contains(siteAccess).then(
         (granted) => {
-          if (mounted) setAccess(granted);
+          if (mounted && id === revision) setAccess(granted);
         },
         () => {
-          if (mounted) setAccess(null);
+          if (mounted && id === revision) setAccess(null);
         },
       );
-      void browser.permissions.contains({ permissions: nudgePermissions }).then(
+      void browser.permissions.getAll().then(
         (granted) => {
-          if (mounted) setNudgeGranted(granted);
+          if (mounted && id === revision) setGrantState(nudgeGrantState(granted.permissions ?? []));
         },
         () => {
-          if (mounted) setNudgeGranted(false);
+          if (mounted && id === revision) setGrantState('unavailable');
         },
       );
     };
@@ -72,7 +79,11 @@ export function Options() {
     const optional = { permissions: nudgePermissions };
     const port = {
       request: () => browser.permissions.request(optional),
-      remove: () => browser.permissions.remove(optional),
+      remove: () =>
+        removeNudgeGrants(
+          async () => (await browser.permissions.getAll()).permissions ?? [],
+          (permissions) => browser.permissions.remove({ permissions }),
+        ),
       setPreference: (nudge: boolean) => ui.act({ type: 'PREFERENCE', nudge }),
     };
     try {
@@ -116,9 +127,9 @@ export function Options() {
       <section className="card">
         <h2>{message('nudges')}</h2>
         <p>{message('nudgeInfo')}</p>
-        <p className="pill">{message(nudgeGranted && ui.snapshot?.nudge ? 'on' : 'off')}</p>
+        <p className="pill">{message(grantState)}</p>
         {available && !accountNudges && <p>{message('nudgeAccountOff')}</p>}
-        {available && accountNudges && !(nudgeGranted && ui.snapshot?.nudge) && (
+        {available && accountNudges && !(grantState === 'granted' && ui.snapshot?.nudge) && (
           <Button
             disabled={requesting || ui.busy || !access}
             onClick={() => void changeNudge(true)}
@@ -126,7 +137,7 @@ export function Options() {
             {message('nudgeOn')}
           </Button>
         )}
-        {(nudgeGranted || ui.snapshot?.nudge) && (
+        {offerNudgeWithdrawal(grantState, ui.snapshot?.nudge === true) && (
           <Button disabled={requesting || ui.busy} onClick={() => void changeNudge(false)}>
             {message('nudgeOff')}
           </Button>

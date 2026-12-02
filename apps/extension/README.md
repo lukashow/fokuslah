@@ -1,5 +1,7 @@
 # Fokuslah! browser companion
 
+The popup is a launcher. Sign in to register this browser; open Focus for session controls and daily progress, or Blocking Settings for account preferences. Its connection indicator does not certify SCREEN readiness. Browser permissions & privacy (Options) is where you grant or revoke browser access and manage installation-local private domains; granting browser access never enables an account preference.
+
 Build from the workspace root with Node and pnpm versions pinned by the repository:
 
 ```sh

@@ -33,14 +33,19 @@ describe('receive only authenticated top-level packaged pages', () => {
       { type: 'PREFERENCE', nudge: true },
     ] as const)
       expect(permits('blocked', cmd)).toBe(false);
-    const session = {
-      type: 'SESSION',
-      expectedSessionId: crypto.randomUUID(),
-      action: 'end',
-    } as const;
-    expect(permits('blocked', session)).toBe(false);
-    expect(permits('options', session)).toBe(false);
-    expect(permits('popup', session)).toBe(true);
+    for (const action of ['pause', 'resume', 'end']) {
+      expect(
+        ExtensionCommandSchema.safeParse({
+          type: 'SESSION',
+          expectedSessionId: crypto.randomUUID(),
+          action,
+        }).success,
+      ).toBe(false);
+    }
+    for (const type of ['PREFERENCE', 'UNLOCK'] as const) {
+      const command = type === 'PREFERENCE' ? { type, nudge: true } : { type, phrase: 'phrase' };
+      expect(permits('popup', command)).toBe(false);
+    }
   });
   it('rejects arbitrary endpoints, caller-selected intercept identity or malformed command payloads', () => {
     for (const body of [

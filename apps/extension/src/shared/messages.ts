@@ -2,29 +2,27 @@ import type { ExtensionCommand } from '@fokuslah/schemas';
 import { browser } from 'wxt/browser';
 
 export type { ExtensionCommand } from '@fokuslah/schemas';
-export interface Snapshot {
+export interface PopupSnapshot {
+  kind: 'POPUP';
   signedIn: boolean;
   enforcementAvailable: boolean;
-  connected: boolean;
-  goal: string | null;
-  phase: string | null;
-  sessionId: string | null;
-  remainingSeconds: number | null;
-  active: boolean;
-  strictMode: boolean;
-  validUntil: string | null;
-  domainCount: number;
-  blockedDomains: string[];
+  status: 'connected' | 'disconnected' | 'permissionNeeded';
+}
+export interface OptionsSnapshot {
+  kind: 'OPTIONS';
+  signedIn: boolean;
+  enforcementAvailable: boolean;
   nudge: boolean;
   nudgeAccountEnabled: boolean;
-  unlockAvailable: boolean;
-  focusLock: boolean;
-  dailyLock: boolean;
-  overrideEndsAt: string | null;
-  progressMinutes: number | null;
-  targetMinutes: number | null;
-  blockedDomain: string | null;
 }
+export interface BlockedSnapshot {
+  kind: 'BLOCKED_VIEW';
+  active: boolean;
+  unlockAvailable: boolean;
+  blockedDomain: string | null;
+  remainingSeconds: number | null;
+}
+export type Snapshot = PopupSnapshot | OptionsSnapshot | BlockedSnapshot;
 export type Reply =
   | { ok: true; snapshot: Snapshot; privateSites?: { revision: string; domains: string[] } }
   | { ok: false; code: string };

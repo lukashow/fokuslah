@@ -81,11 +81,11 @@ M7-05 reads [browser registrations](./device-pairing.md#6-api) for the settings 
 
 ## 8. UI
 
-Web: `/settings/blocking`, session page enforcement chips + warnings + unlock buttons. Extension: popup status, options page shortcut to web settings, `blocked.html`. P2 web and Android: profile list, editor, default/category selector. Android: setup wizard, local picker, status screen, `BlockActivity`.
+Web: `/settings/blocking`, session page enforcement chips + warnings + unlock buttons. Extension: signed-out login, web registration link and pre-login Firefox site-access repair. Signed in: sign-out, a connection/permission indicator, Open Focus, and Blocking Settings only when authorized. Options is for browser grants and installation-local private sites, not account preferences. `blocked.html` retains its verified emergency unlock. P2 web and Android: profile list, editor, default/category selector. Android: setup wizard, local picker, status screen, `BlockActivity`.
 
 ## 9. Platform Notes
 
-- **Firefox:** host permissions are opt-in; the extension options page and onboarding must request `<all_urls>` and show status. MV3 background is an event page (WXT handles).
+- **Firefox:** host permissions are opt-in; show the actual host grant and offer an explicit `<all_urls>` request from Options, reachable before login. This baseline grant is separate from optional nudge permissions; neither implies web account consent. MV3 background is an event page (WXT handles).
 - **Chrome Web Store / Google Play policies:** extension must declare single purpose; Android must show a prominent disclosure before enabling the AccessibilityService and declare its use in Play Console. Copy is in i18n files.
 
 ## 10. Acceptance Criteria
@@ -106,7 +106,10 @@ Web: `/settings/blocking`, session page enforcement chips + warnings + unlock bu
 | AC-ENF-12 | With `MOBILE_PRESENCE` enabled, an Android device that is offline or has not acknowledged an active lockdown for `MOBILE_PRESENCE_TIMEOUT_SECONDS` raises `MOBILE_DISCONNECTED`; it ends when the device is present and acknowledged again (BR-MON-12).                                                                                       |
 | AC-ENF-13 | Migrate flat rules and verify no lost access settings; old GET/PUT touches only default. Changing a notification exception does not change app access, and vice versa. Profile edits recompute versioned state during a session; browser shape/behavior, system-critical exceptions and expired-state unlock still pass.                      |
 | AC-ENF-14 | Across Android/web, test scratch and copied presets, all three categories, removal of a link and daily-only fallback. Concurrent creates cannot exceed ten including default or 300 rules across profiles; deleting the only fallback without a successor fails. Cross-owner operations return 404; phase-off routes and UI stay unavailable. |
+| AC-ENF-15 | On built Chromium and Firefox, verify auth, launcher destinations and one accurate status; no session actions, lock cards, timers or daily metrics in popup/Options. Verify required permission repair and independent optional nudge denial/revocation, with web settings gated and local privacy exclusions preserved.                      |
 
 ## 11. Test Requirements
+
+For AC-ENF-15, cover signed-out, signed-in, active-session, disconnected, feature-off and permission-loss states, keyboard operation and all three locales. Assert opening the popup neither calls analytics nor mutates a session. Exercise account controls in the web flows and retain existing DNR, nudge and SCREEN privacy tests. See [extension verification](../architecture/extension.md#8-testing).
 
 Unit (shared): AC-ENF-01. API e2e: settings validation, unlock rules, intercept dedupe. Extension: Vitest for DNR rule builder (pure); Playwright with the built Chromium extension for AC-ENF-02…04. Android: unit tests for allowed-set resolution; AndroidTest (instrumented) for BlockActivity and accessibility handling on an emulator.

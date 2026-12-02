@@ -19,8 +19,8 @@
   "nudgeAccountOff": {
     "message": "Hidupkan peringatan pada halaman untuk akaun anda dalam tetapan sekatan web dahulu. Kemudian pilih sama ada mahu memberikan akses kepada pelayar ini."
   },
-  "nudgeOn": { "message": "Benarkan peringatan pada halaman" },
-  "nudgeOff": { "message": "Matikan peringatan dan batalkan akses" },
+  "nudgeOn": { "message": "Benarkan kebenaran peringatan" },
+  "nudgeOff": { "message": "Tarik balik kebenaran peringatan" },
   "nudgeDisabled": { "message": "Peringatan dimatikan. Sekatan laman web tidak berubah." },
   "phasePaused": { "message": "Dijeda" },
   "phaseAutoPaused": { "message": "Dijeda secara automatik" },
@@ -37,7 +37,7 @@
     "message": "Teman fokus"
   },
   "optionsTitle": {
-    "message": "Tetapan pelayar"
+    "message": "Kebenaran dan privasi pelayar"
   },
   "blockedTitle": {
     "message": "Laman ini disekat"
@@ -69,6 +69,8 @@
   "signedOut": {
     "message": "Belum log masuk"
   },
+  "permissionNeeded": { "message": "Kebenaran diperlukan" },
+  "partialGrant": { "message": "Kebenaran separa — peringatan memerlukan kedua-dua kebenaran" },
   "connected": {
     "message": "Disambungkan"
   },
@@ -79,10 +81,10 @@
     "message": "Buka Fokuslah!"
   },
   "openOptions": {
-    "message": "Tetapan pelayar"
+    "message": "Kebenaran dan privasi pelayar"
   },
   "openSettings": {
-    "message": "Urus sekatan di web"
+    "message": "Tetapan sekatan"
   },
   "session": {
     "message": "Sesi semasa"

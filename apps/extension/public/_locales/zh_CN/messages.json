@@ -17,8 +17,8 @@
   "nudgeAccountOff": {
     "message": "请先在网页版的屏蔽设置中为账户启用页内提醒，然后选择是否向此浏览器授权。"
   },
-  "nudgeOn": { "message": "允许页内提醒" },
-  "nudgeOff": { "message": "关闭提醒并撤销权限" },
+  "nudgeOn": { "message": "授予提醒权限" },
+  "nudgeOff": { "message": "撤销提醒权限" },
   "nudgeDisabled": { "message": "页内提醒已关闭。网站屏蔽不受影响。" },
   "phasePaused": { "message": "已暂停" },
   "phaseAutoPaused": { "message": "已自动暂停" },
@@ -35,7 +35,7 @@
     "message": "专注助手"
   },
   "optionsTitle": {
-    "message": "浏览器设置"
+    "message": "浏览器权限与隐私"
   },
   "blockedTitle": {
     "message": "此网站已被屏蔽"
@@ -67,6 +67,8 @@
   "signedOut": {
     "message": "未登录"
   },
+  "permissionNeeded": { "message": "需要权限" },
+  "partialGrant": { "message": "仅获部分授权：提醒需要两项权限" },
   "connected": {
     "message": "已连接"
   },
@@ -77,10 +79,10 @@
     "message": "打开 Fokuslah!"
   },
   "openOptions": {
-    "message": "浏览器设置"
+    "message": "浏览器权限与隐私"
   },
   "openSettings": {
-    "message": "在网页中管理屏蔽设置"
+    "message": "屏蔽设置"
   },
   "session": {
     "message": "当前专注时段"

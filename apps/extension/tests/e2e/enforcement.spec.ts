@@ -6,12 +6,18 @@ import { join, resolve } from 'node:path';
 import { MailpitClient } from '../../../api/tests/fixtures/mailpit';
 import { startSites } from './local-sites';
 import { apiUrl, withTestApi } from './test-server';
+import { verifyLauncher } from './verify-launcher';
 import { verifyScreenPair } from './screen-pairing-fixture';
 
-for (const browserEnabled of [true, false]) {
+for (const [browserEnabled, locale] of [
+  [true, 'en'],
+  [true, 'ms'],
+  [true, 'zh-CN'],
+  [false, 'en'],
+] as const) {
   test(
     browserEnabled
-      ? 'AC-ENF-02…04: real session pushes apply and remove packaged DNR without nudge grants'
+      ? 'AC-ENF-02…04/15: packaged blocking and localized launcher (' + locale + ')'
       : 'Default-off browser enforcement offers no nudge permission or settings link after real extension sign-in',
     async () => {
       test.setTimeout(180_000); // Includes a cold Nest + browser startup; enforcement assertions retain their own 3s budgets.
@@ -62,6 +68,7 @@ for (const browserEnabled of [true, false]) {
                 email,
                 password,
                 displayName: 'Browser QA',
+                locale,
                 termsVersion: '2026-11-01',
                 acceptTerms: true,
               });
@@ -96,6 +103,10 @@ for (const browserEnabled of [true, false]) {
               await popup.getByLabel('Password', { exact: true }).fill(password);
               await popup.getByRole('button', { name: 'Sign in', exact: true }).click();
               if (!browserEnabled) {
+                await expect(popup.getByRole('button', { name: 'Open Fokuslah!' })).toBeVisible();
+                await expect(
+                  popup.getByRole('button', { name: 'Blocking settings', exact: true }),
+                ).toHaveCount(0);
                 // A valid access token by itself does not authorize the gated browser feature.
                 const options = await ctx.newPage();
                 await options.goto(extension + '/options.html');
@@ -131,8 +142,10 @@ for (const browserEnabled of [true, false]) {
               await test.step('M7-04: a real bound browser reports privacy without page identity', () =>
                 verifyScreenPair(ctx, token));
               await test.step('M7-05: account nudge opt-in and repeal reach this installation without granting scripting', async () => {
+                const options = await ctx.newPage();
+                await options.goto(extension + '/options.html');
                 const snapshot = () =>
-                  popup.evaluate(async () => {
+                  options.evaluate(async () => {
                     const reply = await chrome.runtime.sendMessage({ type: 'SNAPSHOT' });
                     return {
                       account: reply.snapshot?.nudgeAccountEnabled,
@@ -146,6 +159,7 @@ for (const browserEnabled of [true, false]) {
                 await expect.poll(snapshot).toEqual({ account: true, effective: false });
                 await toggle(false);
                 await expect.poll(snapshot).toEqual({ account: false, effective: false });
+                await options.close();
               });
               expect(
                 await worker.evaluate(() =>
@@ -183,6 +197,7 @@ for (const browserEnabled of [true, false]) {
               await expect
                 .poll(rules, { timeout: 3000, intervals: [25, 50, 100] })
                 .toBeGreaterThan(0);
+              await verifyLauncher(ctx, popup, locale, start.id);
               const tab = await ctx.newPage();
               async function visit(host: string, blocked: boolean) {
                 const url = 'https://' + host + ':' + sites.port + '/test';
@@ -222,6 +237,8 @@ for (const browserEnabled of [true, false]) {
               await request('/focus-sessions/' + start.id + '/end', {});
               await expect.poll(rules, { timeout: 3000, intervals: [25, 50, 100] }).toBe(0);
               await visit('m.youtube.com', false);
+              await popup.getByRole('button', { name: 'Sign out', exact: true }).click();
+              await expect(popup.getByLabel('Email', { exact: true })).toBeVisible();
             });
           } finally {
             await ctx.close();

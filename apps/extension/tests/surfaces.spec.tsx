@@ -2,25 +2,31 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../public/_locales/en/messages.json';
+import ms from '../public/_locales/ms/messages.json';
+import zh from '../public/_locales/zh_CN/messages.json';
 import { Popup } from '../src/entrypoints/popup/App';
 import { Options } from '../src/entrypoints/options/App';
 import { Blocked } from '../src/entrypoints/blocked/App';
-import type { Snapshot } from '../src/shared/messages';
+import type { BlockedSnapshot, OptionsSnapshot, PopupSnapshot } from '../src/shared/messages';
 import type { MessageKey } from '../src/ui/presentation';
 
-const fixture = vi.hoisted(() => ({ state: {} as Partial<Snapshot> }));
+const fixture = vi.hoisted(() => ({
+  locale: 'en' as 'en' | 'ms' | 'zh-CN',
+  state: {} as Partial<
+    Omit<BlockedSnapshot, 'kind'> & Omit<OptionsSnapshot, 'kind'> & Omit<PopupSnapshot, 'kind'>
+  >,
+}));
 vi.mock('wxt/browser', () => ({ browser: {} }));
 vi.mock('../src/ui/i18n', () => ({
   displayLocale: () => 'en',
-  message: (key: MessageKey) => en[key].message,
+  message: (key: MessageKey) => ({ en, ms, 'zh-CN': zh })[fixture.locale][key].message,
 }));
 vi.mock('../src/ui/surface', () => ({
   Frame: ({ children }: { children: ReactNode }) => children,
   useSurface: () => ({
     snapshot: {
       remainingSeconds: null,
-      progressMinutes: null,
-      targetMinutes: null,
+      status: 'disconnected',
       ...fixture.state,
     },
     busy: false,
@@ -28,8 +34,26 @@ vi.mock('../src/ui/surface', () => ({
 }));
 afterEach(() => {
   fixture.state = {};
+  fixture.locale = 'en';
 });
 describe('extension pages', () => {
+  it.each(['en', 'ms', 'zh-CN'] as const)(
+    'renders translated launcher actions and required permission status in %s',
+    (locale) => {
+      fixture.locale = locale;
+      fixture.state = { signedIn: true, enforcementAvailable: true, status: 'permissionNeeded' };
+      const catalog = { en, ms, 'zh-CN': zh }[locale];
+      const html = renderToStaticMarkup(<Popup />);
+      for (const key of [
+        'openWeb',
+        'openSettings',
+        'openOptions',
+        'permissionNeeded',
+        'logout',
+      ] as const)
+        expect(html).toContain(catalog[key].message.replaceAll('&', '&amp;'));
+    },
+  );
   it('shows an accessible credential form and registration only while signed out', () => {
     const html = renderToStaticMarkup(<Popup />);
     expect(html).toContain('for="email"');
@@ -37,17 +61,30 @@ describe('extension pages', () => {
     expect(html).toContain('Create an account');
     expect(html).not.toContain('Stop session');
   });
-  it.each([
-    ['PAUSED', 'Resume'],
-    ['FOCUS', 'Pause'],
-  ])('offers the correct owner action for %s', (phase, action) => {
-    fixture.state = { signedIn: true, sessionId: 'session-a', phase, connected: true };
-    const html = renderToStaticMarkup(<Popup />);
-    expect(html).toContain(action);
-    expect(html).toContain('Stop session');
-    expect(html).toContain('Sign out');
-    expect(html).not.toContain('type="password"');
-  });
+  it.each(['connected', 'disconnected', 'permissionNeeded'] as const)(
+    'shows only launcher actions and one %s status while signed in',
+    (status) => {
+      fixture.state = { signedIn: true, status, enforcementAvailable: true };
+      const html = renderToStaticMarkup(<Popup />);
+      for (const key of ['openWeb', 'openSettings', 'openOptions', 'logout', status] as const)
+        expect(html).toContain(en[key].message.replaceAll('&', '&amp;'));
+      expect(html.match(/role="status"/g)).toHaveLength(1);
+      for (const key of [
+        'pause',
+        'resume',
+        'end',
+        'remaining',
+        'focusLock',
+        'dailyLock',
+        'dailyProgress',
+        'override',
+      ] as const)
+        expect(html).not.toContain(en[key].message);
+      expect(html).not.toContain('type="password"');
+      fixture.state.enforcementAvailable = false;
+      expect(renderToStaticMarkup(<Popup />)).not.toContain(en.openSettings.message);
+    },
+  );
   it('shows optional nudge disclosure separately from account settings and site permissions', () => {
     fixture.state = { signedIn: true, enforcementAvailable: true };
     const html = renderToStaticMarkup(<Options />);
@@ -71,8 +108,6 @@ describe('extension pages', () => {
   });
   it('never displays a session name, target list or unlock control on an unverified blocked page', () => {
     fixture.state = {
-      goal: 'Secret Work',
-      blockedDomains: ['other.example'],
       active: false,
       unlockAvailable: false,
     };

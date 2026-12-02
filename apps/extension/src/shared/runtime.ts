@@ -1,4 +1,4 @@
-import { projectSnapshot } from './snapshot';
+import { blockedSnapshot, launcherStatus } from './snapshot';
 import { createNudgeConsent } from './nudge/consent';
 import { createAccountNudgeAccess } from './nudge/account-access';
 import {
@@ -15,11 +15,11 @@ import { createExtensionApi } from './api';
 import { registerSignedInBrowser } from './device-registration';
 import { createEnforcementRules } from './enforcement/apply';
 import { createInterceptQueue } from './intercepts';
-import type { Snapshot, Reply } from './messages';
+import type { OptionsSnapshot, Reply } from './messages';
 import { createPolicyLease } from './policy-lease';
 import { senderPage, permits } from './sender';
 import { createNudgePresenter } from './nudge/presenter';
-import { createSessionDisplay, commandSession } from './session';
+import { createSessionDisplay } from './session';
 import { createBoundTab } from './monitoring/bound-tab';
 import { isFocusHost } from './monitoring/page-eligibility';
 import { createPrivateSites } from './monitoring/private-sites';
@@ -397,23 +397,23 @@ export function startBackground(config: {
       throw error;
     }
   }
-  function snapshot(blocked: boolean, domain: string | null, currentRedirect: boolean): Snapshot {
-    return projectSnapshot({
-      blocked,
-      domain,
-      currentRedirect,
-      state: lease.current()?.state,
-      signedIn: !!api.owner(),
-      registered: !!deviceId,
-      connected: !!socket?.connected,
-      enforcementAvailable: consent.available(api.owner()),
-      optedIn: consent.enabled(api.owner()) && accountNudges.allowed(),
-      nudgeAccountEnabled: accountNudges.allowed(),
-      session: timer.read(),
-      remainingSeconds: timer.remaining(),
-    });
+  function optionsView(): OptionsSnapshot {
+    const owner = api.owner();
+    return {
+      kind: 'OPTIONS',
+      signedIn: !!owner,
+      enforcementAvailable: !!owner && !!deviceId && consent.available(owner),
+      nudge: consent.enabled(owner) && accountNudges.allowed(),
+      nudgeAccountEnabled:
+        !!owner && !!deviceId && consent.available(owner) && accountNudges.allowed(),
+    };
   }
-  async function command(msg: ExtensionCommand, sender: Sender, blocked: boolean): Promise<Reply> {
+  async function command(
+    msg: ExtensionCommand,
+    sender: Sender,
+    page: NonNullable<ReturnType<typeof senderPage>>,
+  ): Promise<Reply> {
+    const blocked = page === 'blocked';
     const verifiedRedirect = () =>
       !!(
         blocked &&
@@ -434,6 +434,14 @@ export function startBackground(config: {
       view.version === lease.current()?.state.version
     )
       domain = view.domain;
+    const blockedView = () =>
+      blockedSnapshot(
+        lease.current()?.state,
+        domain,
+        verifiedRedirect(),
+        !!deviceId,
+        timer.remaining(),
+      );
     const session = timer.read();
     switch (msg.type) {
       case 'PRIVATE_SITES_READ':
@@ -445,7 +453,7 @@ export function startBackground(config: {
             : await privateSites.replace(msg.revision, msg.domains);
         if (!prefs) return { ok: false, code: 'CONFLICT' };
         if (msg.type === 'PRIVATE_SITES') invalidateTab();
-        return { ok: true, snapshot: snapshot(false, null, false), privateSites: prefs };
+        return { ok: true, snapshot: optionsView(), privateSites: prefs };
       }
       case 'LOGIN':
         if (api.owner()) return { ok: false, code: 'CONFLICT' };
@@ -463,20 +471,16 @@ export function startBackground(config: {
       case 'OPEN_OPTIONS':
         await browser.runtime.openOptionsPage();
         break;
-      case 'SESSION': {
-        if (!session || !api.owner() || session.id !== msg.expectedSessionId)
-          return { ok: false, code: 'CONFLICT' };
-        display(await commandSession(api.client, session.id, msg.action));
-        break;
-      }
       case 'OPEN_WEB': {
-        if (msg.destination === 'enforcement' && !consent.available(api.owner()))
+        if (
+          msg.destination === 'enforcement' &&
+          !(api.owner() && deviceId && consent.available(api.owner()))
+        )
           return { ok: false, code: 'FEATURE_DISABLED' };
         const locale = ['en', 'ms', 'zh-CN'].includes(api.locale()) ? api.locale() : 'en';
         const path = {
-          focus: session ? '/focus/session/' + session.id : '/focus',
+          focus: blocked && session ? '/focus/session/' + session.id : '/focus',
           register: '/register',
-          distractions: '/settings/distractions',
           enforcement: '/settings/blocking',
         }[msg.destination];
         const url = new URL('/' + locale + path, config.webUrl).href;
@@ -488,12 +492,7 @@ export function startBackground(config: {
         break;
       }
       case 'UNLOCK': {
-        if (
-          !lease.current() ||
-          !deviceId ||
-          !api.owner() ||
-          !snapshot(blocked, domain, verifiedRedirect()).unlockAvailable
-        )
+        if (!lease.current() || !deviceId || !api.owner() || !blockedView().unlockAvailable)
           return { ok: false, code: 'UNAVAILABLE' };
         const { data, error } = await api.client.POST('/enforcement/emergency-unlock', {
           body: { phrase: msg.phrase },
@@ -545,16 +544,26 @@ export function startBackground(config: {
       case 'SNAPSHOT':
         break;
     }
-    const viewState = snapshot(blocked, domain, verifiedRedirect());
-    return { ok: true, snapshot: viewState };
+    if (page === 'blocked') return { ok: true, snapshot: blockedView() };
+    if (page === 'options') return { ok: true, snapshot: optionsView() };
+    const access = await hasSiteAccess().catch(() => null);
+    const owner = api.owner();
+    return {
+      ok: true,
+      snapshot: {
+        kind: 'POPUP',
+        signedIn: !!owner,
+        enforcementAvailable: !!owner && !!deviceId && consent.available(owner),
+        status: launcherStatus(access, !!owner && !!deviceId, !!socket?.connected),
+      },
+    };
   }
   browser.runtime.onMessage.addListener((raw: unknown, sender, sendResponse) => {
     const page = senderPage(sender, browser.runtime.id, browser.runtime.getURL('/'));
     const parsed = ExtensionCommandSchema.safeParse(raw);
-    if (!parsed.success || !permits(page, parsed.data)) return undefined;
-    void serial(() => command(parsed.data, sender, page === 'blocked')).then(
-      sendResponse,
-      (error: unknown) => sendResponse({ ok: false, code: codeOf(error) }),
+    if (!page || !parsed.success || !permits(page, parsed.data)) return undefined;
+    void serial(() => command(parsed.data, sender, page)).then(sendResponse, (error: unknown) =>
+      sendResponse({ ok: false, code: codeOf(error) }),
     );
     return true;
   });

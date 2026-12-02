@@ -13,9 +13,16 @@ export function mount(page: ReactNode, title: MessageKey) {
   if (root) createRoot(root).render(page);
 }
 
+function matches<K extends Snapshot['kind']>(
+  snapshot: Snapshot,
+  view: K,
+): snapshot is Extract<Snapshot, { kind: K }> {
+  return snapshot.kind === view;
+}
+
 // Only an extension runtime message can change state. Page URLs never supply identity or commands.
-export function useSurface(view: 'SNAPSHOT' | 'BLOCKED_VIEW') {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+export function useSurface<K extends Snapshot['kind']>(view: K) {
+  const [snapshot, setSnapshot] = useState<Extract<Snapshot, { kind: K }> | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -23,14 +30,14 @@ export function useSurface(view: 'SNAPSHOT' | 'BLOCKED_VIEW') {
   const refresh = useCallback(async () => {
     if (sending.current) return;
     const id = ++generation.current;
-    const reply = await request({ type: view });
+    const reply = await request({ type: view === 'BLOCKED_VIEW' ? view : 'SNAPSHOT' });
     if (id !== generation.current) return;
-    if (reply.ok) {
+    if (reply.ok && matches(reply.snapshot, view)) {
       setSnapshot(reply.snapshot);
       setError((previous) => (previous === 'errorGeneric' ? null : previous));
     } else {
       setSnapshot(null);
-      setError(failureMessage(reply.code));
+      setError(failureMessage(reply.ok ? 'UNAVAILABLE' : reply.code));
     }
   }, [view]);
   useEffect(() => {
@@ -39,9 +46,9 @@ export function useSurface(view: 'SNAPSHOT' | 'BLOCKED_VIEW') {
       void refresh();
     };
     // A blocked view consumes a one-use intercept ticket; a refocus is not a new navigation.
-    if (view === 'SNAPSHOT') window.addEventListener('focus', refreshOnFocus);
+    if (view !== 'BLOCKED_VIEW') window.addEventListener('focus', refreshOnFocus);
     const timer =
-      view === 'SNAPSHOT'
+      view !== 'BLOCKED_VIEW'
         ? window.setInterval(() => {
             if (document.visibilityState === 'visible') void refresh();
           }, 5000)
@@ -62,9 +69,9 @@ export function useSurface(view: 'SNAPSHOT' | 'BLOCKED_VIEW') {
     try {
       const reply = await request(command);
       if (generation.current !== id) return false;
-      if (reply.ok) setSnapshot(reply.snapshot);
-      else setError(failureMessage(reply.code));
-      return reply.ok;
+      if (reply.ok && matches(reply.snapshot, view)) setSnapshot(reply.snapshot);
+      else setError(failureMessage(reply.ok ? 'UNAVAILABLE' : reply.code));
+      return reply.ok && matches(reply.snapshot, view);
     } finally {
       sending.current = false;
       if (generation.current === id) setBusy(false);
