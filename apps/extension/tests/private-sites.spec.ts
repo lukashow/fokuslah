@@ -26,6 +26,16 @@ describe('owner-private exclusions on this installation', () => {
     });
     expect(await prefs.replace(initial.revision, [])).toBeNull();
     expect(prefs.has('example.com')).toBe(true);
+    const first = await prefs.read();
+    if (!first) throw new Error('fixture');
+    const second = await prefs.replace(first.revision, [...first.domains, 'example.org']);
+    if (!second) throw new Error('fixture');
+    expect(await prefs.replace(first.revision, [])).toBeNull();
+    expect(await prefs.replace(second.revision, ['example.org'])).toMatchObject({
+      domains: ['example.org'],
+    });
+    expect(prefs.has('example.com')).toBe(false);
+    expect(prefs.has('example.org')).toBe(true);
     owner = 'two';
     expect(prefs.has('example.com')).toBeUndefined();
     expect(await prefs.read()).toMatchObject({ domains: [] });

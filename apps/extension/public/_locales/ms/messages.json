@@ -1,12 +1,20 @@
 {
+  "privateSitesConflict": {
+    "message": "Senarai telah berubah. Semak senarai terkini dan cuba lagi."
+  },
+  "privateSitesDuplicate": { "message": "Domain ini sudah ada dalam senarai." },
+  "privateSitesInvalid": {
+    "message": "Masukkan domain berdaftar seperti example.com tanpa subdomain, laluan atau URL."
+  },
+  "privateSitesEmpty": { "message": "Belum ada laman peribadi." },
+  "privateSiteRemove": { "message": "Buang" },
+  "privateSiteAdd": { "message": "Tambah" },
+  "privateSiteLabel": { "message": "Domain untuk dikecualikan" },
   "privateSitesTitle": { "message": "Laman peribadi" },
   "privateSitesInfo": {
-    "message": "Jangan pantau domain ini. Masukkan satu domain berdaftar pada setiap baris. Senarai pengecualian akaun ini kekal dalam pelayar ini."
+    "message": "Laman ini dikecualikan daripada pemantauan. Senarai untuk akaun anda ini hanya disimpan dalam pelayar ini."
   },
-  "privateSitesSave": { "message": "Simpan laman peribadi" },
-  "privateSitesError": {
-    "message": "Senarai pengecualian tidak dapat dibaca atau disimpan. Semak domain dan buka semula pilihan."
-  },
+  "privateSitesError": { "message": "Gagal membaca atau mengemas kini laman peribadi. Cuba lagi." },
   "catalogLocale": { "message": "ms" },
   "pause": { "message": "Jeda" },
   "resume": { "message": "Sambung" },

@@ -115,3 +115,19 @@ dl {
   padding: 0.5rem 0.75rem;
   background: var(--card);
 }
+
+.private-sites-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.private-sites-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.private-sites-list bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

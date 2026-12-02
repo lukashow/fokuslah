@@ -1,10 +1,16 @@
 {
-  "privateSitesTitle": { "message": "私密网站" },
-  "privateSitesInfo": {
-    "message": "不监控这些域名。每行输入一个可注册域名。此账户的排除列表仅保存在当前浏览器中。"
+  "privateSitesConflict": { "message": "列表已更改。请查看最新列表后重试。" },
+  "privateSitesDuplicate": { "message": "此域名已在列表中。" },
+  "privateSitesInvalid": {
+    "message": "请输入可注册域名（如 example.com），不要包含子域名、路径或完整网址。"
   },
-  "privateSitesSave": { "message": "保存私密网站" },
-  "privateSitesError": { "message": "无法读取或保存排除列表。请检查域名并重新打开选项。" },
+  "privateSitesEmpty": { "message": "尚未添加隐私站点。" },
+  "privateSiteRemove": { "message": "移除" },
+  "privateSiteAdd": { "message": "添加" },
+  "privateSiteLabel": { "message": "要排除的域名" },
+  "privateSitesTitle": { "message": "私密网站" },
+  "privateSitesInfo": { "message": "这些站点不会被监测。此账号的排除列表仅保存在当前浏览器中。" },
+  "privateSitesError": { "message": "无法读取或更新隐私站点，请重试。" },
   "catalogLocale": { "message": "zh-CN" },
   "pause": { "message": "暂停" },
   "resume": { "message": "继续" },
