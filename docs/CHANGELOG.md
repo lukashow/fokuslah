@@ -28,6 +28,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Browser extension:** If the browser temporarily fails to remove expired blocking rules offline, the extension retries on the next expiry check instead of leaving the sites blocked (AC-ENF-08).
+- **Focus sessions:** A declined host claim now keeps the socket in its previous session room and does not notify companions. A disconnect during a pending claim releases the host rather than announcing it.
+
 - **api:** Per-IP rate limits now resolve the real client behind the Next/Caddy reverse proxy (`TRUST_PROXY`, default `loopback`), so anonymous and auth budgets no longer collapse into one shared proxy bucket that returned `429` far too easily.
 - **shared/api:** Focus metrics plan the remaining Pomodoro cycles and every focus extension (BR-PRD-07); auto-paused time still counts as focus while the countdown freezes (§3.1/V3); a removed current task stops attribution.
 - **api:** Analytics hourly buckets keep minutes that spill past local midnight, goal progress shows the live session, past/future daily goal windows use the requested date, unmonitored hours cannot win best/worst, recomputation upserts safely under concurrency, and weekly trend points stay inside the requested range.
