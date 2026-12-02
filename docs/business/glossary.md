@@ -109,8 +109,9 @@ All metrics are defined precisely in [`feature-rules.md` §2](./feature-rules.md
 | Habit Streak          | —                        | Consecutive scheduled periods (days, weeks or months) in which a habit's target was met (BR-TLS-04).                                                                   |
 | Habit Schedule Mode   | `HabitScheduleMode`      | `TIME_OF_DAY` (1–3 reminder times per day) or `INTERVAL` (every N minutes inside an active window).                                                                    |
 | Habit Heatmap         | —                        | GitHub-contribution-style 12-month check-in heatmap per habit on `/habits`.                                                                                            |
+| Streak Wall           | —                        | Synonym for Habit Heatmap.                                                                                                                                             |
 | Due Habit             | —                        | A habit surfaced in an active focus session because its schedule falls in the current phase and its target is unmet (BR-TLS-11).                                       |
-| Hydration Log         | `HydrationLog`           | Water intake entry (50–2000 ml, default 250) written by a check-in of the seeded water habit.                                                                          |
+| Hydration Log         | `HydrationLog`           | Water intake entry (50–2000 ml, default 250) written by a water-habit check-in or a manual log entry.                                                                  |
 | Ambience              | —                        | Background music and visual background shown during sessions.                                                                                                          |
 | Media Asset           | `MediaAsset`             | Catalog entry for built-in music, background image, background video, or a YouTube background.                                                                         |
 

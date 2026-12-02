@@ -274,9 +274,9 @@ A confirmed import records an owner-scoped, opaque key derived from the source U
 
 ### 5.4 HabitCheckIn (owned)
 
-`habitId`, `localDate`, `sequence` (1…n), `loggedAt`, `clientRequestId?` (idempotent retry). Unique per (`habitId`, `localDate`, `sequence`). Cannot be in the future or older than `HABIT_CHECKIN_BACKFILL_DAYS` (BR-TLS-08). A local date counts as met when its check-ins reach the habit's target (BR-TLS-10).
+`habitId`, `localDate`, `sequence` (1…n), `loggedAt`, `clientRequestId?` (unique per habit when present; idempotent retry). Unique per (`habitId`, `localDate`, `sequence`). Cannot be in the future or older than `HABIT_CHECKIN_BACKFILL_DAYS` (BR-TLS-08). A local date counts as met when its check-ins reach the habit's target (BR-TLS-10).
 
-### 5.5 HydrationLog (owned, append-only)
+### 5.5 HydrationLog (owned, append-only; deleted with its check-in)
 
 `loggedAt`, `localDate`, `amountMl` (50–2000, default 250), `habitCheckInId` (unique; set when the log was written by a water-habit check-in).
 

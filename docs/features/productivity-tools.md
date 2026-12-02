@@ -51,25 +51,25 @@ Moved to [calendar.md](./calendar.md) (day/week/month views, availability, fixed
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | FR-TLS-10 | CRUD habits (max `HABIT_ACTIVE_MAX` active). Archive instead of delete when check-ins exist (delete allowed, cascades check-ins, with confirmation).                                                                                                              |
 | FR-TLS-11 | Append and remove check-ins per occurrence (BR-TLS-08). Appending is idempotent by `clientRequestId`; removing deletes the latest occurrence for that local date.                                                                                                 |
-| FR-TLS-12 | Each habit returns `currentStreak`, `longestStreak` (BR-TLS-04), the last `HABIT_STREAK_WINDOW_DAYS` days of check-ins, and today's progress.                                                                                                                     |
+| FR-TLS-12 | Each habit returns `currentStreak`, `longestStreak` (BR-TLS-04), the last `HABIT_STREAK_WINDOW_DAYS` days of check-ins for display, and today's progress.                                                                                                         |
 | FR-TLS-21 | Schedule validation: `TIME_OF_DAY` accepts 1–3 `reminderTimes`; `INTERVAL` accepts `intervalMinutes` 15–180 and `activeFrom < activeTo` on the same local day (default 09:00–22:00) and requires `DAILY`. `WEEKLY` and `MONTHLY` habits carry no timed reminders. |
 | FR-TLS-22 | The seed creates one active water habit per user (`INTERVAL`, every 45 min, 09:00–22:00, target 10, `hydrationAmountMl` 250); each check-in writes a `HydrationLog`, and removing the check-in removes its log.                                                   |
-| FR-TLS-23 | `/habits` shows a per-habit GitHub-style heatmap for the last `HABIT_HEATMAP_MONTHS` months plus an all-habits overview; intensity is `min(checkIns ÷ target, 1)` (BR-TLS-10).                                                                                    |
+| FR-TLS-23 | `/habits` shows a per-habit GitHub-style heatmap for the last `HABIT_HEATMAP_MONTHS` months plus an all-habits overview; intensity is `min(checkIns ÷ dailyTarget, 1)` (BR-TLS-10).                                                                               |
 | FR-TLS-24 | The active session shows only due habits (BR-TLS-11) with progress `count / target`; checking one off records it for the session's local date and updates streak and progress without leaving the session.                                                        |
 
-| Method & path                        | Request                                | Response             | Errors                                          |
-| ------------------------------------ | -------------------------------------- | -------------------- | ----------------------------------------------- |
-| `GET /habits`                        | `includeArchived?`                     | `HabitWithStats[]`   | —                                               |
-| `POST /habits`                       | `CreateHabitSchema`                    | `201 HabitWithStats` | `HABIT_LIMIT`                                   |
-| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`                               |
-| `DELETE /habits/:id`                 | —                                      | `204`                | 〃                                              |
-| `POST /habits/:id/check-ins`         | `{ localDate?, clientRequestId? }`     | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |
-| `DELETE /habits/:id/check-ins/:date` | —                                      | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_NOT_FOUND`    |
-| `GET /habits/:id/check-ins`          | `from`, `to`                           | `HabitCheckIn[]`     | `HABIT_NOT_FOUND`, `VALIDATION_FAILED`          |
+| Method & path                        | Request                                | Response             | Errors                                                                     |
+| ------------------------------------ | -------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| `GET /habits`                        | `includeArchived?`                     | `HabitWithStats[]`   | —                                                                          |
+| `POST /habits`                       | `CreateHabitSchema`                    | `201 HabitWithStats` | `HABIT_LIMIT`                                                              |
+| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`                                                          |
+| `DELETE /habits/:id`                 | —                                      | `204`                | 〃                                                                         |
+| `POST /habits/:id/check-ins`         | `{ localDate?, clientRequestId? }`     | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID`                            |
+| `DELETE /habits/:id/check-ins/:date` | —                                      | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |
+| `GET /habits/:id/check-ins`          | `from`, `to`                           | `HabitCheckIn[]`     | `HABIT_NOT_FOUND`, `VALIDATION_FAILED`                                     |
 
 `localDate` defaults to the user's current local date. A local date is met when its check-ins reach the habit's target (BR-TLS-10).
 
-UI: `/habits` page with a habit list, an editor for cadence, target, schedule mode and reminders, a GitHub-style heatmap per habit, an all-habits overview and archived habits on demand. Dashboard "Today's habits" shows progress `n / target` with tap-to-check. The active focus session shows only due habits (FR-TLS-24).
+UI: `/habits` page with a habit list, an editor for cadence, target, schedule mode and reminders, a GitHub-style heatmap per habit, an all-habits overview and archived habits on demand. Dashboard "Today's habits" shows progress `n / target` with tap-to-check. WEEKLY habits show a "days left this week" counter. The active focus session shows only due habits (FR-TLS-24).
 
 ---
 
@@ -131,4 +131,4 @@ Admin management of media assets: see [admin.md](./admin.md).
 
 ## Test Requirements
 
-Unit: habit streak function with daily targets (shared), due-habit computation, reminder schedule generator with a fixed clock, YouTube id parser (shared validator), task reorder logic. API e2e: AC-TLS-04…07, 10, 12…15. Playwright: habit CRUD, heatmap render, session panel shows only due habits, AC-TLS-08, quick-add task.
+Unit: habit streak function with daily targets (shared), due-habit computation, reminder schedule generator with a fixed clock (AC-TLS-11), YouTube id parser (shared validator), task reorder logic. API e2e: AC-TLS-04…07, 10, 12…15. Playwright: habit CRUD, heatmap render, session panel shows only due habits, AC-TLS-08, AC-TLS-09 (two tabs), quick-add task.
