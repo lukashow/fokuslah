@@ -68,6 +68,8 @@ export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
 export const DEVICE_ACTIVE_MAX = 10;
 export const DEVICE_NAME_MAX = 60;
+export const FCM_TOKEN_MAX = 4096;
+export const DEVICE_PRESENCE_INTERVAL_SECONDS = 300;
 /** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
 export const COMPANION_OFFER_TTL_SECONDS = 120;
 export const COMPANION_BIND_WINDOW_MINUTES = 10;
