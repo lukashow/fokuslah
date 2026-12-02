@@ -10,9 +10,21 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-const SCAN_ROOTS = ['AGENTS.md', 'DEVELOPER_GUIDELINES.md', 'README.md', 'docs', '.agents', '.opencode'];
+const SCAN_ROOTS = [
+  'AGENTS.md',
+  'DEVELOPER_GUIDELINES.md',
+  'README.md',
+  'docs',
+  '.agents',
+  '.opencode',
+];
 // Records and templates may mention proposed or historical IDs/terms.
-const ID_EXCLUDED = [/^docs\/change-requests\//, /^docs\/spikes\//, /\/templates\//, /_template\.md$/];
+const ID_EXCLUDED = [
+  /^docs\/change-requests\//,
+  /^docs\/spikes\//,
+  /\/templates\//,
+  /_template\.md$/,
+];
 const TERM_EXCLUDED = [
   /^docs\/product\//,
   /^docs\/business\/glossary\.md$/,
@@ -32,7 +44,8 @@ const DEPRECATED_TERMS = [
 ];
 
 // An ID is defined by a table row whose first cell is the ID, or by a heading ending in "(ID)".
-const ID_DEF = /^\|\s*((?:BR|FR|AC)-[A-Z]+-\d+[a-z]?|(?:UL|NR|PRV)-\d+[a-z]?)\s*\||^#{2,6} .*\(((?:BR|FR|AC)-[A-Z]+-\d+[a-z]?)\)\s*$/;
+const ID_DEF =
+  /^\|\s*((?:BR|FR|AC)-[A-Z]+-\d+[a-z]?|(?:UL|NR|PRV)-\d+[a-z]?)\s*\||^#{2,6} .*\(((?:BR|FR|AC)-[A-Z]+-\d+[a-z]?)\)\s*$/;
 const ID_REF = /\b(?:(?:BR|FR|AC)-[A-Z]+-\d+[a-z]?|(?:UL|NR|PRV)-\d+[a-z]?)\b/g;
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const ADR_REF = /\bADRs? ((?:\d{4})(?:\s*(?:,|\/|and)\s*\d{4})*)/g;
@@ -53,7 +66,9 @@ function walk(path, out) {
 
 function stripCode(text) {
   // Remove fenced blocks and inline code so examples are not checked.
-  return text.replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, ' ')).replace(/`[^`\n]*`/g, (m) => ' '.repeat(m.length));
+  return text
+    .replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/`[^`\n]*`/g, (m) => ' '.repeat(m.length));
 }
 
 const files = [];
@@ -65,7 +80,9 @@ const definitions = new Map();
 const references = [];
 const adrNumbers = new Set(
   existsSync(join(root, 'docs/adr'))
-    ? readdirSync(join(root, 'docs/adr')).map((f) => f.slice(0, 4)).filter((n) => /^\d{4}$/.test(n))
+    ? readdirSync(join(root, 'docs/adr'))
+        .map((f) => f.slice(0, 4))
+        .filter((n) => /^\d{4}$/.test(n))
     : [],
 );
 
@@ -88,7 +105,8 @@ for (const file of files) {
         if (/^(https?:|mailto:|#|skill:)/.test(target)) continue;
         const path = target.split('#')[0];
         if (!path) continue;
-        if (!existsSync(resolve(join(root, dirname(file)), path))) errors.push(`${loc} broken link → ${target}`);
+        if (!existsSync(resolve(join(root, dirname(file)), path)))
+          errors.push(`${loc} broken link → ${target}`);
       }
     }
 
@@ -102,7 +120,8 @@ for (const file of files) {
       const def = line.match(ID_DEF);
       if (def) {
         const id = def[1] ?? def[2];
-        if (definitions.has(id)) errors.push(`${loc} duplicate definition of ${id} (first at ${definitions.get(id)})`);
+        if (definitions.has(id))
+          errors.push(`${loc} duplicate definition of ${id} (first at ${definitions.get(id)})`);
         else definitions.set(id, loc);
       }
       for (const m of plain.matchAll(ID_REF)) references.push([m[0], loc]);

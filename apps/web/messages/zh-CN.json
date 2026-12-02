@@ -256,8 +256,13 @@
       "calloutAriaLabel": "周五高效时长增长 20%",
       "selectedDayLabel": "周五",
       "days": {
-        "mon": "周一", "tue": "周二", "wed": "周三", "thu": "周四",
-        "fri": "周五", "sat": "周六", "sun": "周日"
+        "mon": "周一",
+        "tue": "周二",
+        "wed": "周三",
+        "thu": "周四",
+        "fri": "周五",
+        "sat": "周六",
+        "sun": "周日"
       },
       "chartAriaLabel": "每日高效时长柱状图，周一至周日，周五高亮",
       "chartSummary": "一周每日高效时长。周五表现最强，高于周趋势 20%。"

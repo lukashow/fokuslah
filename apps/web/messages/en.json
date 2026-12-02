@@ -256,8 +256,13 @@
       "calloutAriaLabel": "Friday productive time up 20 percent",
       "selectedDayLabel": "Fri",
       "days": {
-        "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu",
-        "fri": "Fri", "sat": "Sat", "sun": "Sun"
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
       },
       "chartAriaLabel": "Daily productive hours bar chart, Monday through Sunday, with Friday highlighted",
       "chartSummary": "Daily productive hours for the week. Friday is the strongest day at 20% above the weekly trend."

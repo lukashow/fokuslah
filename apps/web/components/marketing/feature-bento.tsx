@@ -100,7 +100,15 @@ function DashboardPreview() {
               fill="url(#hatch)"
               opacity="0.6"
             />
-            <line x1="64" y1="6" x2="64" y2="54" stroke="#9CA3AF" strokeWidth="1" strokeDasharray="3 3" />
+            <line
+              x1="64"
+              y1="6"
+              x2="64"
+              y2="54"
+              stroke="#9CA3AF"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+            />
             <rect x="48" y="2" width="32" height="13" rx="6.5" fill="#111827" />
             <text x="64" y="11.5" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontWeight="600">
               {t('preview.trendCallout')}
@@ -192,13 +200,65 @@ function WireframeGlobe() {
         </radialGradient>
       </defs>
       <circle cx="100" cy="56" r="50" fill="url(#globe-glow)" />
-      <circle cx="100" cy="56" r="44" fill="none" stroke="#8B5CF6" strokeOpacity="0.55" strokeWidth="1" />
-      <ellipse cx="100" cy="56" rx="44" ry="17" fill="none" stroke="#8B5CF6" strokeOpacity="0.4" strokeWidth="1" />
-      <ellipse cx="100" cy="56" rx="17" ry="44" fill="none" stroke="#8B5CF6" strokeOpacity="0.4" strokeWidth="1" />
-      <ellipse cx="100" cy="56" rx="34" ry="44" fill="none" stroke="#8B5CF6" strokeOpacity="0.25" strokeWidth="1" />
-      <ellipse cx="100" cy="56" rx="44" ry="34" fill="none" stroke="#6366F1" strokeOpacity="0.25" strokeWidth="1" />
+      <circle
+        cx="100"
+        cy="56"
+        r="44"
+        fill="none"
+        stroke="#8B5CF6"
+        strokeOpacity="0.55"
+        strokeWidth="1"
+      />
+      <ellipse
+        cx="100"
+        cy="56"
+        rx="44"
+        ry="17"
+        fill="none"
+        stroke="#8B5CF6"
+        strokeOpacity="0.4"
+        strokeWidth="1"
+      />
+      <ellipse
+        cx="100"
+        cy="56"
+        rx="17"
+        ry="44"
+        fill="none"
+        stroke="#8B5CF6"
+        strokeOpacity="0.4"
+        strokeWidth="1"
+      />
+      <ellipse
+        cx="100"
+        cy="56"
+        rx="34"
+        ry="44"
+        fill="none"
+        stroke="#8B5CF6"
+        strokeOpacity="0.25"
+        strokeWidth="1"
+      />
+      <ellipse
+        cx="100"
+        cy="56"
+        rx="44"
+        ry="34"
+        fill="none"
+        stroke="#6366F1"
+        strokeOpacity="0.25"
+        strokeWidth="1"
+      />
       <line x1="56" y1="56" x2="144" y2="56" stroke="#6366F1" strokeOpacity="0.3" strokeWidth="1" />
-      <line x1="100" y1="12" x2="100" y2="100" stroke="#6366F1" strokeOpacity="0.3" strokeWidth="1" />
+      <line
+        x1="100"
+        y1="12"
+        x2="100"
+        y2="100"
+        stroke="#6366F1"
+        strokeOpacity="0.3"
+        strokeWidth="1"
+      />
     </svg>
   );
 }
@@ -358,7 +418,9 @@ function EcoHomesCard() {
         <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
           {t('title')}
         </h3>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/60 dark:text-white/60">{t('body')}</p>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/60 dark:text-white/60">
+          {t('body')}
+        </p>
       </div>
       <div className="relative h-56">
         <EcoCommunityArt />
@@ -457,19 +519,56 @@ function EcoCommunityArt() {
 
       {/* Solar panels on the foreground villa */}
       <g>
-        <rect x="168" y="176" width="26" height="4" rx="1" fill="#2E5EAA" opacity="0.85" transform="rotate(-14 168 176)" />
+        <rect
+          x="168"
+          y="176"
+          width="26"
+          height="4"
+          rx="1"
+          fill="#2E5EAA"
+          opacity="0.85"
+          transform="rotate(-14 168 176)"
+        />
       </g>
     </svg>
   );
 }
 
-function Villa({ x, y, scale = 1, flip = false }: { x: number; y: number; scale?: number; flip?: boolean }) {
+function Villa({
+  x,
+  y,
+  scale = 1,
+  flip = false,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+  flip?: boolean;
+}) {
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}>
       {/* body */}
-      <rect x="-20" y="-16" width="40" height="20" rx="3" fill="#FDFDFE" stroke="#D7DEE8" strokeWidth="1" />
+      <rect
+        x="-20"
+        y="-16"
+        width="40"
+        height="20"
+        rx="3"
+        fill="#FDFDFE"
+        stroke="#D7DEE8"
+        strokeWidth="1"
+      />
       {/* flat solar roof */}
-      <rect x="-24" y="-22" width="48" height="8" rx="3" fill="url(#villa-roof)" stroke="#CBD5E1" strokeWidth="1" />
+      <rect
+        x="-24"
+        y="-22"
+        width="48"
+        height="8"
+        rx="3"
+        fill="url(#villa-roof)"
+        stroke="#CBD5E1"
+        strokeWidth="1"
+      />
       {/* solar panels */}
       <rect x="-19" y="-20.5" width="14" height="5" rx="1" fill="#3B82F6" opacity="0.75" />
       <rect x="-3" y="-20.5" width="12" height="5" rx="1" fill="#2563EB" opacity="0.75" />

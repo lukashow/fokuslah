@@ -256,8 +256,13 @@
       "calloutAriaLabel": "Masa produktif Jumaat naik 20 peratus",
       "selectedDayLabel": "Jum",
       "days": {
-        "mon": "Isn", "tue": "Sel", "wed": "Rab", "thu": "Kha",
-        "fri": "Jum", "sat": "Sab", "sun": "Ahd"
+        "mon": "Isn",
+        "tue": "Sel",
+        "wed": "Rab",
+        "thu": "Kha",
+        "fri": "Jum",
+        "sat": "Sab",
+        "sun": "Ahd"
       },
       "chartAriaLabel": "Carta bar jam produktif harian, Isnin hingga Ahad, dengan Jumaat diserlahkan",
       "chartSummary": "Jam produktif harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."

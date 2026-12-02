@@ -28,7 +28,11 @@ export async function Landing() {
             </p>
             <Link
               href={APP_ROUTES.LOGIN}
-              className={pillButtonClasses({ variant: 'primary', size: 'lg', className: 'mt-8 dark:bg-white dark:text-ink dark:hover:bg-white/85' })}
+              className={pillButtonClasses({
+                variant: 'primary',
+                size: 'lg',
+                className: 'mt-8 dark:bg-white dark:text-ink dark:hover:bg-white/85',
+              })}
             >
               {t('action')}
               <Icon name="arrow-right" className="size-4" />

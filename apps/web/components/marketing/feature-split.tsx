@@ -126,12 +126,7 @@ function FeaturePreview() {
         </div>
 
         <figure className="mt-7">
-          <svg
-            viewBox="0 0 300 156"
-            className="w-full"
-            role="img"
-            aria-label={t('chartAriaLabel')}
-          >
+          <svg viewBox="0 0 300 156" className="w-full" role="img" aria-label={t('chartAriaLabel')}>
             <title>{t('chartSummary')}</title>
             <desc>{t('chartSummary')}</desc>
             {/* Bars */}
@@ -150,9 +145,7 @@ function FeaturePreview() {
                     height={h}
                     rx={selected ? 6 : 6}
                     ry={selected ? 6 : 6}
-                    className={
-                      selected ? 'fill-none' : 'fill-[#C7D2FE] dark:fill-[#4A5578]'
-                    }
+                    className={selected ? 'fill-none' : 'fill-[#C7D2FE] dark:fill-[#4A5578]'}
                     style={
                       selected
                         ? {
