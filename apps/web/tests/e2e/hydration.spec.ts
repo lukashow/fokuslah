@@ -55,12 +55,23 @@ test.beforeAll(async () => {
   }
 });
 
-test('hydration: the dashboard logs a glass and shows today totals', async ({ page }) => {
+test('hydration: the dashboard checks in the water habit and restores totals', async ({
+  page,
+}) => {
   await registerAndVerify(page);
   await page.goto('/en/dashboard');
   const card = page.getByTestId('dashboard-hydration');
+  const habits = page.getByTestId('dashboard-today-habits');
   await expect(card).toContainText('0 ml today');
-  await card.getByRole('button', { name: 'I drank water' }).click();
-  await expect(card).toContainText('250 ml today');
-  await expect(card).toContainText('1 glasses');
+
+  const add = card.getByRole('button', { name: 'I drank water' });
+  for (let glass = 1; glass <= 10; glass += 1) {
+    await add.click();
+    await expect(card).toContainText(`${glass * 250} ml today`);
+  }
+  await expect(habits).toContainText('10/10');
+
+  await habits.getByRole('button', { name: 'Undo check-in for Drink water' }).click();
+  await expect(card).toContainText('2250 ml today');
+  await expect(habits).toContainText('9/10');
 });

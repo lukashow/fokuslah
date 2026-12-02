@@ -998,7 +998,7 @@
     "hydration": {
       "title": "Hydration",
       "total": "{total} ml today",
-      "count": "{count} glasses",
+      "count": "{count, plural, one {# glass} other {# glasses}}",
       "empty": "Log your first glass to see today's total.",
       "add": "I drank water",
       "adding": "Saving…",
