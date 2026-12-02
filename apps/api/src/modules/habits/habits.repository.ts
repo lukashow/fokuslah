@@ -171,7 +171,6 @@ export class HabitsRepository {
   }
 
   async insertCheckIn(
-    userId: string,
     habitId: string,
     localDate: string,
     sequence: number,
@@ -179,7 +178,6 @@ export class HabitsRepository {
     clientRequestId: string | null,
   ): Promise<HabitCheckInRow> {
     // The service resolves the habit through an owner-scoped read first.
-    void userId;
     const [row] = await this.db
       .insert(habitCheckIns)
       .values({ habitId, localDate, sequence, loggedAt, clientRequestId })

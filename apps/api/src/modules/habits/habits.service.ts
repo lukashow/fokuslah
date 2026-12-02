@@ -131,7 +131,6 @@ export class HabitsService {
     let sequence = await this.repository.nextSequence(userId, id, localDate);
     try {
       await this.repository.insertCheckIn(
-        userId,
         id,
         localDate,
         sequence,
@@ -152,7 +151,6 @@ export class HabitsService {
       }
       sequence = await this.repository.nextSequence(userId, id, localDate);
       await this.repository.insertCheckIn(
-        userId,
         id,
         localDate,
         sequence,
