@@ -118,8 +118,6 @@ One row per work item currently in progress or paused (written by agents via the
 | 26  | Session completion and task completion change task-block status without emitting `calendar:updated`; other open clients refresh on the next unrelated query                                                                             | M5-04/M5-03 follow-up                       |
 | 27  | Task deletion deletes future PLANNED blocks while BR-CAL-08 says they become `CANCELLED`                                                                                                                                                | M5-03 follow-up                             |
 | 29  | `UserPreferences.hydration` and the `SETTINGS_HYDRATION` route remain in code although CR-0001 removed the separate hydration settings; removing the JSON column needs approval for a destructive migration                             | Follow-up (destructive migration)           |
-| 30  | The `/settings/privacy` export/deletion UI is not built; the API, emails and deep links exist, so the route currently dead-ends                                                                                                         | Follow-up (M6-06)                           |
-| 31  | `StorageService` buffers export payloads and writes via an atomic temp+rename instead of the streaming `put`/`get` contract in `architecture/storage.md`                                                                                | Follow-up (planner storage WP)              |
 
 ## 4. Decisions Since Scaffold
 
