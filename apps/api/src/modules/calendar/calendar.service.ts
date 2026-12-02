@@ -14,9 +14,13 @@ import {
   FixedBlockSchema,
   FreeTimeResponseSchema,
   ReplaceAvailabilityWindowsInput,
+  CreateTaskBlockInput,
+  TaskBlockSchema,
+  UpdateTaskBlockInput,
   UpdateCalendarEventInput,
   UpdateFixedBlockInput,
   UpdateFlexibleBlockInput,
+  validTaskBlockWindow,
 } from '@fokuslah/schemas';
 import { SCHEDULING_STEP_MINUTES, type CalendarUpdateReason } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
@@ -36,12 +40,18 @@ import {
   toFlexibleBlock,
   toFlexiblePlacement,
   toLocalTime,
+  toTaskBlock,
 } from './calendar.mappers';
 import { entityCap, hasSlotConflict, isRangeAllowed, weekStartOf } from './calendar.rules';
 import { findAvailabilityOverlaps } from './scheduling/availability-overlap';
 import { expandAvailabilityWindows, expandFixedBlocks } from './scheduling/expand';
 import { computeFreeTime } from './scheduling/free-time';
-import { intersectIntervals, overlaps, subtractIntervals } from './scheduling/intervals';
+import {
+  intersectIntervals,
+  isCoveredByIntervals,
+  overlaps,
+  subtractIntervals,
+} from './scheduling/intervals';
 import { planningWeekStarts } from './scheduling/placement';
 import {
   addLocalDays,
@@ -58,6 +68,7 @@ type FixedBlockBody = z.input<typeof FixedBlockSchema>;
 type FlexibleBlockBody = z.input<typeof FlexibleBlockSchema>;
 type FlexiblePlacementBody = z.input<typeof FlexiblePlacementSchema>;
 type CalendarEventBody = z.input<typeof CalendarEventSchema>;
+type TaskBlockBody = z.input<typeof TaskBlockSchema>;
 type CalendarViewBody = z.input<typeof CalendarViewSchema>;
 type FreeTimeBody = z.input<typeof FreeTimeResponseSchema>;
 type CountdownListBody = z.input<typeof CountdownListSchema>;
@@ -364,6 +375,136 @@ export class CalendarService {
     if (!existing) throw new AppException('CALENDAR_EVENT_NOT_FOUND');
     await this.repository.deleteEvent(userId, id);
     await this.changedForEvent(userId, existing.startsAt, existing.endsAt ?? existing.startsAt);
+  }
+
+  // ---- Task blocks --------------------------------------------------------
+
+  async createTaskBlock(userId: string, input: CreateTaskBlockInput): Promise<TaskBlockBody> {
+    const task = await this.repository.findOwnedTask(userId, input.taskId);
+    if (!task) throw new AppException('TASK_NOT_FOUND');
+    // BR-CAL-04: only an owned, non-DRAFT, non-DONE task can get a block.
+    if (task.status === 'DRAFT' || task.status === 'DONE') {
+      throw new AppException('VALIDATION_FAILED');
+    }
+    const startsAt = new Date(input.startsAt);
+    const endsAt = new Date(input.endsAt);
+    if (!validTaskBlockWindow(input.startsAt, input.endsAt)) {
+      throw new AppException('VALIDATION_FAILED');
+    }
+    if (await this.repository.findOverlappingPlannedBlock(userId, startsAt, endsAt)) {
+      throw new AppException('TASK_BLOCK_OVERLAP');
+    }
+    const outsideAvailability = await this.isOutsideFreeTime(userId, startsAt, endsAt);
+    const row = await this.repository.createTaskBlock(userId, {
+      taskId: input.taskId,
+      startsAt,
+      endsAt,
+      outsideAvailability,
+    });
+    await this.changed(userId, 'INPUT_CHANGED');
+    return toTaskBlock(row) as TaskBlockBody;
+  }
+
+  async updateTaskBlock(
+    userId: string,
+    id: string,
+    input: UpdateTaskBlockInput,
+  ): Promise<TaskBlockBody> {
+    const block = await this.repository.findTaskBlock(userId, id);
+    if (!block) throw new AppException('TASK_BLOCK_NOT_FOUND');
+    const startsAt = input.startsAt ? new Date(input.startsAt) : block.startsAt;
+    const endsAt = input.endsAt ? new Date(input.endsAt) : block.endsAt;
+    const timeChanged = input.startsAt !== undefined || input.endsAt !== undefined;
+    if (timeChanged && block.status !== 'PLANNED') {
+      throw new AppException('TASK_BLOCK_INVALID_STATUS');
+    }
+    if (!validTaskBlockWindow(startsAt.toISOString(), endsAt.toISOString())) {
+      throw new AppException('VALIDATION_FAILED');
+    }
+    if (input.status !== undefined && input.status !== block.status) {
+      this.assertTaskBlockTransition(block.status, input.status, startsAt, this.clock.now());
+    }
+    if (
+      timeChanged &&
+      (await this.repository.findOverlappingPlannedBlock(userId, startsAt, endsAt, id))
+    ) {
+      throw new AppException('TASK_BLOCK_OVERLAP');
+    }
+    const outsideAvailability = timeChanged
+      ? await this.isOutsideFreeTime(userId, startsAt, endsAt, id)
+      : block.outsideAvailability;
+    const row = await this.repository.updateTaskBlock(userId, id, {
+      ...(timeChanged ? { startsAt, endsAt } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+      outsideAvailability,
+      // Moving/resizing a scheduled block locks it (BR-CAL-04).
+      ...(timeChanged && block.source === 'AUTO' ? { isLocked: true } : {}),
+    });
+    if (!row) throw new AppException('TASK_BLOCK_NOT_FOUND');
+    await this.changed(
+      userId,
+      input.status !== undefined && !timeChanged ? 'STATUS' : 'INPUT_CHANGED',
+    );
+    return toTaskBlock(row) as TaskBlockBody;
+  }
+
+  async deleteTaskBlock(userId: string, id: string): Promise<void> {
+    if (!(await this.repository.deleteTaskBlock(userId, id))) {
+      throw new AppException('TASK_BLOCK_NOT_FOUND');
+    }
+    await this.changed(userId, 'INPUT_CHANGED');
+  }
+
+  private assertTaskBlockTransition(from: string, to: string, startsAt: Date, now: Date): void {
+    const allowed =
+      (from === 'PLANNED' && (to === 'DONE' || to === 'CANCELLED' || to === 'MISSED')) ||
+      (from === 'MISSED' && to === 'DONE') ||
+      (from === 'DONE' && to === 'PLANNED' && startsAt > now);
+    if (!allowed) throw new AppException('TASK_BLOCK_INVALID_STATUS');
+  }
+
+  /** BR-CAL-03/04: the block is fully inside free focus time on its days. */
+  private async isOutsideFreeTime(
+    userId: string,
+    startsAt: Date,
+    endsAt: Date,
+    excludeBlockId?: string,
+  ): Promise<boolean> {
+    const preferences = await this.preferences(userId);
+    const from = addLocalDays(localDateOf(startsAt, preferences.timezone), -1);
+    const to = addLocalDays(localDateOf(endsAt, preferences.timezone), 1);
+    const [availability, fixed, events, taskBlocks, placements] = await Promise.all([
+      this.expandAvailability(userId, preferences.timezone, from, to),
+      this.expandFixed(userId, preferences.timezone, from, to),
+      this.repository.listBusyEvents(userId, startsAt, endsAt),
+      this.repository.listPlannedTaskBlocks(userId, startsAt, endsAt),
+      this.repository.listPlacementsBetween(
+        userId,
+        weekStartOf(from, preferences.weekStartsOn),
+        weekStartOf(to, preferences.weekStartsOn),
+      ),
+    ]);
+    const busy: Interval[] = [
+      ...fixed,
+      ...events
+        .map((event) => ({ startsAt: event.startsAt, endsAt: event.endsAt ?? event.startsAt }))
+        .filter((interval) => interval.endsAt > interval.startsAt),
+      ...taskBlocks
+        .filter((block) => block.id !== excludeBlockId)
+        .map((block) => ({ startsAt: block.startsAt, endsAt: block.endsAt })),
+      ...placements.flatMap((row) =>
+        row.startsAt && row.endsAt ? [{ startsAt: row.startsAt, endsAt: row.endsAt }] : [],
+      ),
+    ];
+    const free = computeFreeTime({
+      availability,
+      busy,
+      from,
+      to,
+      timeZone: preferences.timezone,
+      now: this.clock.now(),
+    });
+    return !isCoveredByIntervals({ startsAt, endsAt }, free.intervals);
   }
 
   // ---- Aggregated view ----------------------------------------------------

@@ -17,6 +17,9 @@ import {
   FreeTimeResponseSchema,
   IdParamSchema,
   ReplaceAvailabilityWindowsSchema,
+  CreateTaskBlockSchema,
+  TaskBlockSchema,
+  UpdateTaskBlockSchema,
   UpdateCalendarEventSchema,
   UpdateFixedBlockSchema,
   UpdateFlexibleBlockSchema,
@@ -49,5 +52,9 @@ export class CalendarEventDto extends createZodDto(CalendarEventSchema) {}
 export class CalendarEventListDto extends createZodDto(CalendarEventListSchema) {}
 export class CreateCalendarEventDto extends createZodDto(CreateCalendarEventSchema) {}
 export class UpdateCalendarEventDto extends createZodDto(UpdateCalendarEventSchema) {}
+
+export class TaskBlockDto extends createZodDto(TaskBlockSchema) {}
+export class CreateTaskBlockDto extends createZodDto(CreateTaskBlockSchema) {}
+export class UpdateTaskBlockDto extends createZodDto(UpdateTaskBlockSchema) {}
 
 export class CalendarIdParamDto extends createZodDto(IdParamSchema) {}

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type {
   AvailabilityWindowSchema,
+  TaskBlockSchema,
   CalendarEventSchema,
   FlexibleBlockSchema,
   FlexiblePlacementSchema,
@@ -12,6 +13,7 @@ import type {
   FlexibleBlockRow,
   FlexiblePlacementRow,
   FixedBlockRow,
+  TaskBlockRow,
 } from './calendar.repository';
 
 /** PostgreSQL `time` comes back as `HH:mm:ss`; the API contract is `HH:mm`. */
@@ -81,6 +83,22 @@ export function toFlexiblePlacement(
     endsAt: row.endsAt,
     placedBy: row.placedBy,
     hasConflict,
+  };
+}
+
+export function toTaskBlock(row: TaskBlockRow): z.input<typeof TaskBlockSchema> {
+  return {
+    id: row.id,
+    taskId: row.taskId,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    status: row.status,
+    source: row.source,
+    isLocked: row.isLocked,
+    outsideAvailability: row.outsideAvailability,
+    focusSessionId: row.focusSessionId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
   };
 }
 
