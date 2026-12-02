@@ -33,6 +33,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Browser companion:** The toolbar popup now opens at a comfortable width rather than squeezing launcher labels into a narrow column. It still fits narrower windows without horizontal scrolling.
+
 - **Browser extension:** If the browser temporarily fails to remove expired blocking rules offline, the extension retries on the next expiry check instead of leaving the sites blocked (AC-ENF-08).
 - **Focus sessions:** A declined host claim now keeps the socket in its previous session room and does not notify companions. A disconnect during a pending claim releases the host rather than announcing it.
 
