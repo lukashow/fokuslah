@@ -43,4 +43,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0015](./CR-0015-browser-registration-foundation.md)     | Bring shared device registration forward for M7-02                                  | APPLIED  | P1 (M7-02, M8-02)          | 2026-12-02 |
 | [CR-0016](./CR-0016-browser-registration-lifecycle.md)      | Preserve a browser installation's live binding and revocation                       | APPLIED  | P1 (M7-02)                 | 2026-12-02 |
 | [CR-0017](./CR-0017-ilmu-vision-provider.md)                | Add server-side ILMU Vision for screen relevance                                    | APPLIED  | P1 (M4-01)                 | 2026-12-02 |
-| [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPROVED | P1 (M7-03)                 | 2026-12-02 |
+| [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPLIED  | P1 (M7-03)                 | 2026-12-02 |

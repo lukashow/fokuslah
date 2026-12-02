@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Status                        | APPROVED                                                                                             |
+| Status                        | APPLIED                                                                                              |
 | Requested by                  | Project owner                                                                                        |
 | Date                          | 2026-12-02                                                                                           |
 | Phase                         | P1 · M7-03 follow-up                                                                                 |
@@ -91,4 +91,18 @@
 
 ## 5. Application log
 
-2026-12-02: The project owner approved CR-0018 as proposed. Approval covers specifications only; implementation and release verification remain open.
+Approved by the project owner on 2026-12-02 and applied to the specifications on the local CR branch.
+
+| Commit    | Change                                                                     |
+| --------- | -------------------------------------------------------------------------- |
+| `e3fd8ed` | Record approval.                                                           |
+| `e498382` | Set product-level ownership of the web and extension surfaces.             |
+| `c2c4882` | Align the feature matrix, focus sessions and analytics.                    |
+| `fa60150` | Add AC-ENF-15 and the permission-recovery test requirements.               |
+| `f1bc856` | Specify popup status, Options, launcher navigation and message boundaries. |
+| `e1d8832` | Assign the new acceptance criterion to M7-03.                              |
+| `9f761fd` | Record the M7-03 implementation gap and open release gates.                |
+| `2dee5a9` | Record the specification change in the unreleased changelog.               |
+| `98dbcaf` | Clarify that the blocked page keeps its redacted display.                  |
+
+Documentation checks passed with zero errors and warnings. No implementation, test or checklist result changed. The M7-03 follow-up, Firefox manual QA and Redis durability verification remain open.
