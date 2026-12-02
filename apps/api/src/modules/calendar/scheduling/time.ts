@@ -164,12 +164,13 @@ function resolveWallMs(wallMs: number, timeZone: string): Date {
   if (after > before) {
     let low = wallMs - DAY_MS / 2;
     let high = wallMs + DAY_MS / 2;
-    while (high - low > 1000) {
+    while (high - low > 1) {
       const middle = Math.floor((low + high) / 2);
       if (offsetMsAt(new Date(middle), timeZone) === before) low = middle;
       else high = middle;
     }
-    return new Date(high);
+    // Transitions land on whole seconds; snap away sub-second search noise.
+    return new Date(Math.floor(high / 1000) * 1000);
   }
   return new Date(wallMs - at);
 }

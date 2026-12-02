@@ -63,6 +63,15 @@ describe('BR-CAL-01: local time resolution across DST', () => {
     expect(localTimeOf(resolveLocalInstant('2026-03-29', '02:30', BERLIN), BERLIN)).toBe('03:00');
   });
 
+  it('returns the exact transition instant for every minute in the gap', () => {
+    expect(resolveLocalInstant('2026-03-29', '02:00', BERLIN).toISOString()).toBe(
+      '2026-03-29T01:00:00.000Z',
+    );
+    expect(resolveLocalInstant('2026-03-29', '02:45', BERLIN).toISOString()).toBe(
+      '2026-03-29T01:00:00.000Z',
+    );
+  });
+
   it('uses the first occurrence for an ambiguous Berlin autumn time', () => {
     // 2026-10-25: 03:00 CEST falls back to 02:00 CET; 02:30 happens twice.
     const first = resolveLocalInstant('2026-10-25', '02:30', BERLIN);
