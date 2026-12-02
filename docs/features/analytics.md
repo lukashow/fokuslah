@@ -15,7 +15,7 @@ Show users their **actual** productivity (productive vs focus time), progress to
 
 ## 3. User Flows
 
-1. **Dashboard** (`/dashboard`): goal rings (daily/weekly/monthly with on-track badge), "Start focus session" CTA, active session banner, **Today's plan** (today's task blocks in time order with Start buttons and status; free focus time left today), today's sessions, last session mini-summary, countdown widget, tasks due today, today's habits, hydration counter, (P3) large tasks at risk, (P4) streak.
+1. **Dashboard** (`/dashboard`): goal rings (daily/weekly/monthly with on-track badge), "Start focus session" CTA, active session banner, **Today's plan** (today's task blocks in time order with Start buttons and status; free focus time left today), today's sessions, last session mini-summary, countdown widget, tasks due today, today's habits with per-habit progress `n / target`, water total from `HydrationLog`, (P3) large tasks at risk, (P4) streak.
 2. **Analytics** (`/analytics`): period switcher (Day / Week / Month + date navigation) → summary cards, trend chart (productive vs focus, goal line), productivity % line, best/worst hours heatmap (24 buckets), distraction breakdown (by source, by category, top domains/apps), comparison vs previous period, insights list.
 3. **Session summary**: see focus-sessions; uses `GET /focus-sessions/:id/summary`.
 
