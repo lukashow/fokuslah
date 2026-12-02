@@ -994,6 +994,17 @@
       "daysLeft": "{count} lagi minggu ini",
       "check": "Daftar masuk {name}",
       "uncheck": "Batal daftar masuk {name}"
+    },
+    "hydration": {
+      "title": "Hidrasi",
+      "total": "{total} ml hari ini",
+      "count": "{count} gelas",
+      "empty": "Log gelas pertama anda untuk melihat jumlah hari ini.",
+      "add": "Saya minum air",
+      "adding": "Menyimpan…",
+      "loading": "Memuatkan hidrasi…",
+      "error": "Jumlah hidrasi tidak dapat dimuatkan.",
+      "addError": "Gelas itu tidak dapat disimpan."
     }
   },
   "analytics": {
@@ -1363,7 +1374,8 @@
         "home": "Rumah",
         "folder": "Folder",
         "list-check": "Senarai semak",
-        "sparkles": "Kilauan"
+        "sparkles": "Kilauan",
+        "droplet": "Air"
       }
     },
     "heatmap": {

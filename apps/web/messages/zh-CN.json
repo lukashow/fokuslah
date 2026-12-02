@@ -994,6 +994,17 @@
       "daysLeft": "本周还剩 {count} 次",
       "check": "打卡 {name}",
       "uncheck": "取消 {name} 的打卡"
+    },
+    "hydration": {
+      "title": "补水",
+      "total": "今日 {total} 毫升",
+      "count": "{count} 杯",
+      "empty": "记录第一杯水即可查看今日总量。",
+      "add": "我喝水了",
+      "adding": "保存中…",
+      "loading": "正在加载补水数据…",
+      "error": "无法加载补水总量。",
+      "addError": "无法保存这杯水。"
     }
   },
   "analytics": {
@@ -1363,7 +1374,8 @@
         "home": "家",
         "folder": "文件夹",
         "list-check": "清单",
-        "sparkles": "闪耀"
+        "sparkles": "闪耀",
+        "droplet": "水"
       }
     },
     "heatmap": {

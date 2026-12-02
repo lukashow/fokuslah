@@ -994,6 +994,17 @@
       "daysLeft": "{count} left this week",
       "check": "Check in {name}",
       "uncheck": "Undo check-in for {name}"
+    },
+    "hydration": {
+      "title": "Hydration",
+      "total": "{total} ml today",
+      "count": "{count} glasses",
+      "empty": "Log your first glass to see today's total.",
+      "add": "I drank water",
+      "adding": "Saving…",
+      "loading": "Loading hydration…",
+      "error": "Hydration totals could not be loaded.",
+      "addError": "That glass could not be saved."
     }
   },
   "analytics": {
@@ -1363,7 +1374,8 @@
         "home": "Home",
         "folder": "Folder",
         "list-check": "Checklist",
-        "sparkles": "Sparkles"
+        "sparkles": "Sparkles",
+        "droplet": "Water"
       }
     },
     "heatmap": {
