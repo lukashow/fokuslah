@@ -28,8 +28,11 @@ type AuthenticatedSocket = Socket & { data: { user?: SocketUser } };
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
 const HEARTBEAT_MIN_INTERVAL_MS = 5000;
-/** realtime.md §4: `companion:signal` ≤ 2/s; the limit only drops pathological flapping. */
-const SIGNAL_MIN_INTERVAL_MS = 500;
+/**
+ * realtime.md §4: `companion:signal` ≤ 2 per rolling second. A short episode (two state
+ * changes 0.4 s apart, AC-ATT-16) passes; only pathological flapping is dropped.
+ */
+const SIGNAL_MAX_PER_SECOND = 2;
 const CALIBRATION_INTERVAL_MS = COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS * 1000;
 
 function reject(code: string, message: string): Error {
@@ -172,7 +175,7 @@ export class RealtimeGateway
     void socket.join(`companion:${companionId}`);
     void this.dispatch('companion:connect', () => handler.announce(user.id, companionId, true));
 
-    let lastSignalAt = 0;
+    const recentSignals: number[] = [];
     socket.on('companion:signal', (payload: unknown) => {
       const parsed = CompanionSignalSchema.safeParse(payload);
       if (!parsed.success) {
@@ -180,8 +183,10 @@ export class RealtimeGateway
         return;
       }
       const now = Date.now();
-      if (now - lastSignalAt < SIGNAL_MIN_INTERVAL_MS) return;
-      lastSignalAt = now;
+      while (recentSignals.length > 0 && now - (recentSignals[0] ?? 0) >= 1000)
+        recentSignals.shift();
+      if (recentSignals.length >= SIGNAL_MAX_PER_SECOND) return;
+      recentSignals.push(now);
       void this.dispatch('companion:signal', async () => {
         await handler.relaySignal(user.id, companionId, parsed.data);
       });
