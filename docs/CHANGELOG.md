@@ -30,6 +30,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api/extension:** Added browser registration on `POST /devices` behind the disabled browser flag. The post-login SDK helper reuses a locally stored installation ID. A live binding cannot be displaced, and retrying a removed device cannot reactivate it. Extension startup and login UI remain with M7-03 (M7-02; CR-0016).
+
 - **api:** Added the browser enforcement policy API (M7-01): focus and daily locks, allowlist presets, audited unlocks, deduplicated blocked-site events, and versioned state with expiring acknowledgments. Browser and Android enforcement remain off by default.
 
 - **web, api:** SCREEN sessions gain a consent dialog, sharing and quota status, and a verdict-only timeline in English, Malay and Simplified Chinese. Eligible hosts can send bounded, memory-only JPEG checks to the configured server provider. The host uses a heartbeat and one fresh confirmation; two qualifying results feed the existing violation engine. SCREEN stays unavailable without a trusted browser binding (M7). No production SigLIP runtime or model assets are included (M4-03; ADR 0021 is proposed).
