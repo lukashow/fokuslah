@@ -162,4 +162,75 @@ class CompanionOfferCoordinatorTest {
 
         coordinator.dismissLocal(offerId)
     }
+
+    @Test
+    fun staleOfferClosedOrDismissDoesNotCancelNewerActiveOfferNotification() = runTest {
+        val (coordinator, notifier) = createCoordinator(this, isForeground = false)
+        val oldOfferId = UUID.fromString("66666666-6666-4666-8666-666666666666")
+        val newOfferId = UUID.fromString("77777777-7777-4777-8777-777777777777")
+
+        coordinator.onOffer(
+            RealtimeCompanionOffer(
+                expiresAt = offsetAt(120),
+                focusSessionId = null,
+                offerId = oldOfferId,
+            ),
+        )
+        coordinator.onOffer(
+            RealtimeCompanionOffer(
+                expiresAt = offsetAt(120),
+                focusSessionId = null,
+                offerId = newOfferId,
+            ),
+        )
+
+        coordinator.onOfferClosed(oldOfferId)
+        coordinator.dismissLocal(oldOfferId)
+
+        assertEquals(newOfferId, coordinator.activeOffer.value?.offerId)
+        assertTrue(notifier.cancelled.isEmpty())
+
+        coordinator.dismissLocal(newOfferId)
+        assertEquals(listOf<UUID?>(newOfferId), notifier.cancelled)
+    }
+
+    @Test
+    fun delayedDuplicateFcmDoesNotResurrectAcceptedDismissedOrClosedOffer() = runTest {
+        val (coordinator, notifier) = createCoordinator(this, isForeground = false)
+        val dismissedId = UUID.fromString("88888888-8888-4888-8888-888888888888")
+        val closedFirstId = UUID.fromString("99999999-9999-4999-8999-999999999999")
+
+        // Socket delivers offer, user accepts/dismisses it, then delayed FCM copy arrives.
+        coordinator.onOffer(
+            RealtimeCompanionOffer(
+                expiresAt = offsetAt(120),
+                focusSessionId = null,
+                offerId = dismissedId,
+            ),
+        )
+        coordinator.dismissLocal(dismissedId)
+        assertNull(coordinator.activeOffer.value)
+
+        coordinator.onFcmData(
+            mapOf(
+                "type" to CompanionOfferCoordinator.TYPE_COMPANION_OFFER,
+                "offerId" to dismissedId.toString(),
+                "expiresAt" to offsetAt(120).toString(),
+            ),
+        )
+        assertNull(coordinator.activeOffer.value)
+        assertEquals(1, notifier.shown.size)
+
+        // Out-of-order offer-closed arrives before FCM companion:offer.
+        coordinator.onOfferClosed(closedFirstId)
+        coordinator.onFcmData(
+            mapOf(
+                "type" to CompanionOfferCoordinator.TYPE_COMPANION_OFFER,
+                "offerId" to closedFirstId.toString(),
+                "expiresAt" to offsetAt(120).toString(),
+            ),
+        )
+        assertNull(coordinator.activeOffer.value)
+        assertEquals(1, notifier.shown.size)
+    }
 }

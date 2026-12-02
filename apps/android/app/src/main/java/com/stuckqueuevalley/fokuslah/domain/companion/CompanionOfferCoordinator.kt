@@ -63,6 +63,7 @@ class CompanionOfferCoordinator(
     val pendingAutoAcceptOfferId: StateFlow<UUID?> = _pendingAutoAcceptOfferId.asStateFlow()
 
     private val lock = Any()
+    private val handledOfferIds = LinkedHashSet<UUID>()
     private var expiryJob: Job? = null
 
     fun onOffer(payload: RealtimeCompanionOffer) {
@@ -82,8 +83,12 @@ class CompanionOfferCoordinator(
     }
 
     fun onOfferClosed(offerId: UUID) {
+        val shouldCancel: Boolean
         synchronized(lock) {
-            if (_activeOffer.value?.offerId == offerId) {
+            markHandledLocked(offerId)
+            val current = _activeOffer.value
+            shouldCancel = current == null || current.offerId == offerId
+            if (current?.offerId == offerId) {
                 expiryJob?.cancel()
                 expiryJob = null
                 _activeOffer.value = null
@@ -92,7 +97,9 @@ class CompanionOfferCoordinator(
                 _pendingAutoAcceptOfferId.value = null
             }
         }
-        notifier.cancelOffer(offerId)
+        if (shouldCancel) {
+            notifier.cancelOffer(offerId)
+        }
     }
 
     fun onFcmData(data: Map<String, String>): Boolean {
@@ -147,8 +154,14 @@ class CompanionOfferCoordinator(
     }
 
     fun dismissLocal(offerId: UUID? = null) {
+        val shouldCancel: Boolean
         synchronized(lock) {
             val current = _activeOffer.value
+            val targetId = offerId ?: current?.offerId
+            if (targetId != null) {
+                markHandledLocked(targetId)
+            }
+            shouldCancel = offerId == null || current == null || current.offerId == offerId
             if (offerId == null || current?.offerId == offerId) {
                 expiryJob?.cancel()
                 expiryJob = null
@@ -158,11 +171,20 @@ class CompanionOfferCoordinator(
                 _pendingAutoAcceptOfferId.value = null
             }
         }
-        notifier.cancelOffer(offerId)
+        if (shouldCancel) {
+            notifier.cancelOffer(offerId)
+        }
     }
 
     fun clearAll() {
-        dismissLocal(null)
+        synchronized(lock) {
+            expiryJob?.cancel()
+            expiryJob = null
+            _activeOffer.value = null
+            _pendingAutoAcceptOfferId.value = null
+            handledOfferIds.clear()
+        }
+        notifier.cancelOffer(null)
     }
 
     private fun presentOffer(
@@ -177,18 +199,32 @@ class CompanionOfferCoordinator(
         }
 
         val shouldNotify: Boolean
+        val alreadyHandled: Boolean
         synchronized(lock) {
-            val sameOfferAlreadyActive = _activeOffer.value?.offerId == offer.offerId
-            _activeOffer.value = offer
-            if (autoAccept) {
-                _pendingAutoAcceptOfferId.value = offer.offerId
+            if (offer.offerId in handledOfferIds) {
+                alreadyHandled = true
+                shouldNotify = false
+            } else {
+                alreadyHandled = false
+                val sameOfferAlreadyActive = _activeOffer.value?.offerId == offer.offerId
+                _activeOffer.value = offer
+                if (autoAccept) {
+                    _pendingAutoAcceptOfferId.value = offer.offerId
+                }
+                expiryJob?.cancel()
+                expiryJob = scope.launch {
+                    delay(remainingMs)
+                    onOfferClosed(offer.offerId)
+                }
+                shouldNotify = !fromIntent && !foregroundState.isForeground && !sameOfferAlreadyActive
             }
-            expiryJob?.cancel()
-            expiryJob = scope.launch {
-                delay(remainingMs)
-                onOfferClosed(offer.offerId)
+        }
+
+        if (alreadyHandled) {
+            if (fromIntent) {
+                notifier.cancelOffer(offer.offerId)
             }
-            shouldNotify = !fromIntent && !foregroundState.isForeground && !sameOfferAlreadyActive
+            return
         }
 
         if (fromIntent) {
@@ -198,8 +234,21 @@ class CompanionOfferCoordinator(
         }
     }
 
+    private fun markHandledLocked(offerId: UUID) {
+        handledOfferIds.remove(offerId)
+        handledOfferIds.add(offerId)
+        while (handledOfferIds.size > MAX_HANDLED_OFFER_IDS) {
+            val iterator = handledOfferIds.iterator()
+            if (iterator.hasNext()) {
+                iterator.next()
+                iterator.remove()
+            }
+        }
+    }
+
     companion object {
         const val TYPE_COMPANION_OFFER = "companion:offer"
         const val TYPE_COMPANION_OFFER_CLOSED = "companion:offer-closed"
+        private const val MAX_HANDLED_OFFER_IDS = 32
     }
 }
