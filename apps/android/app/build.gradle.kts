@@ -1,6 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -16,17 +20,105 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildTypes {
+        debug {
+            buildConfigField("String", "API_URL", "\"http://10.0.2.2:4000\"")
+            buildConfigField("String", "REALTIME_URL", "\"http://10.0.2.2:4000\"")
+            buildConfigField("String", "WEB_APP_URL", "\"http://10.0.2.2:3000\"")
+        }
+        release {
+            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "https://fokuslah.app"
+            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "https://fokuslah.app"
+            buildConfigField("String", "API_URL", "\"$apiUrl\"")
+            buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
+            buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
+        buildConfig = true
     }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    @Suppress("UnstableApiUsage")
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
+    sourceSets {
+        getByName("test") {
+            resources.directories.add(
+                layout.buildDirectory.asFile.get().resolve("generated/sharedTestResources").path,
+            )
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+val syncSharedTestResources = tasks.register<Sync>("syncSharedTestResources") {
+    from(rootProject.file("../../packages/shared/src/constants/limits.generated.json"))
+    from(rootProject.file("../../packages/shared/src/domain/__fixtures__")) {
+        include("*.json")
+    }
+    into(layout.buildDirectory.dir("generated/sharedTestResources"))
+}
+
+tasks.matching { it.name.startsWith("process") && it.name.endsWith("UnitTestJavaRes") }.configureEach {
+    dependsOn(syncSharedTestResources)
 }
 
 dependencies {
     implementation("com.stuckqueuevalley.fokuslah:sdk")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.activity:activity-compose:1.10.0")
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+
+    implementation(libs.core.ktx)
+    implementation(libs.coroutines.android)
+
+    // Compose
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.navigation.compose)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
+
+    // Network
+    implementation(libs.okhttp)
+    implementation(libs.serialization.json)
+
+    // Local storage
+    implementation(libs.datastore)
+    implementation(libs.tink)
+
+    // Test
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.turbine)
+    androidTestImplementation(libs.test.ext.junit)
+    androidTestImplementation(libs.test.espresso)
 }
