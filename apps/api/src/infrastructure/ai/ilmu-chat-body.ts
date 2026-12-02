@@ -16,6 +16,9 @@ export function ilmuChatBody(body: unknown): string {
       ) {
         delete format.json_schema.strict;
         delete request.store;
+        if (typeof request.model === 'string' && request.model.startsWith('ilmu-glm-')) {
+          request.reasoning_effort = 'low';
+        }
         return JSON.stringify(request);
       }
     }
