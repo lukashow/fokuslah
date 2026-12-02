@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import Redis from 'ioredis';
 import { expect, test, type Page } from '@playwright/test';
 
 const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
@@ -42,6 +43,19 @@ async function registerAndVerify(page: Page): Promise<string> {
   await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
   return email;
 }
+
+test.beforeAll(async () => {
+  // The suite shares one disposable Redis; clear register limits before these journeys.
+  const target = process.env.REDIS_URL_TEST;
+  if (!target) return;
+  const redis = new Redis(target, { lazyConnect: true, maxRetriesPerRequest: 1 });
+  try {
+    await redis.connect();
+    await redis.flushdb();
+  } finally {
+    redis.disconnect();
+  }
+});
 
 test('habits: create, check in, render the streak wall and persist', async ({ page }) => {
   await registerAndVerify(page);

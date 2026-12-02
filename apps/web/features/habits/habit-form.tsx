@@ -69,7 +69,11 @@ export function HabitForm({
       ...(frequency === 'MONTHLY' ? { timesPerMonth } : {}),
       scheduleMode: isDaily ? scheduleMode : 'TIME_OF_DAY',
       reminderTimes: isDaily && scheduleMode === 'TIME_OF_DAY' ? reminderList(reminderTimes) : [],
-      remindersEnabled: isDaily && scheduleMode === 'TIME_OF_DAY' ? remindersEnabled : false,
+      remindersEnabled: isDaily
+        ? scheduleMode === 'TIME_OF_DAY'
+          ? remindersEnabled
+          : true
+        : false,
       ...(isDaily && scheduleMode === 'INTERVAL' ? { intervalMinutes, activeFrom, activeTo } : {}),
     };
     if (habit) {
