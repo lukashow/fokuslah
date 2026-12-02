@@ -15,6 +15,7 @@ export const ANALYTICS_INSIGHT_CODES = [
   'SUGGEST_BLOCK_SITE',
   'SUGGEST_SCHEDULE_BEST_HOUR',
   'SCHEDULE_ADHERENCE_LOW',
+  'SCHEDULE_ADHERENCE_LOW',
   'ESTIMATES_TOO_LOW',
 ] as const;
 export type AnalyticsInsightCode = (typeof ANALYTICS_INSIGHT_CODES)[number];
