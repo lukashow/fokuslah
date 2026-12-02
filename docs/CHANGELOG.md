@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Android device registration via discriminated union on `POST /devices`, device list with presence (`GET /devices`), device update (`PATCH /devices/:id`), device revocation with socket disconnect (`DELETE /devices/:id`), and FCM data-message delivery to Android devices via `firebase-admin` (M8-02).
+- **api:** Device presence tracking: devices online while they have an authenticated socket; `device:presence` events on connect/disconnect; periodic `lastSeenAt` heartbeat every 5 minutes (M8-02).
 - **android:** Rebuilt the Android companion foundation with Gradle source sets, Hilt/Compose/DataStore/Tink AEAD token storage, generated Kotlin SDK authentication with single-flight refresh, Login and Settings screens in English, Malay, and Simplified Chinese, AC-AND-07 duplicate-DTO verification, and Android CI build/test/lint jobs (M8-01).
 - **shared:** `pnpm generate` now writes drift-checked `limits.generated.json` for Android JVM tests (M8-01).
 - **web:** The landing page gained a premium motion layer (ADR 0028): scroll-triggered section reveals, staggered card and text entrances, floating background atmosphere, hover micro-interactions on buttons/cards/nav and a page-load hero transition — all GPU-composited (transform/opacity), fast (`once` reveals) and disabled under `prefers-reduced-motion`.
