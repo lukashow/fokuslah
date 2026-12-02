@@ -26,6 +26,7 @@ const preferences = {
 
 function build(options: { productiveSeconds?: number; achievementCreated?: boolean } = {}) {
   const repository = {
+    clearConsent: vi.fn().mockResolvedValue(undefined),
     replaceGoals: vi.fn().mockResolvedValue(undefined),
     findPreferences: vi.fn().mockResolvedValue(preferences),
     sumProductiveSeconds: vi.fn().mockResolvedValue(options.productiveSeconds ?? 0),
@@ -35,7 +36,7 @@ function build(options: { productiveSeconds?: number; achievementCreated?: boole
     listGoals: vi.fn().mockResolvedValue([]),
   };
   const notifications = { notify: vi.fn().mockResolvedValue({ created: true }) };
-  const realtime = { toUser: vi.fn() };
+  const realtime = { toUser: vi.fn(), cancelScreenConsent: vi.fn() };
   const service = new UsersService(
     repository as unknown as UsersRepository,
     {} as AuthService,
@@ -49,6 +50,18 @@ function build(options: { productiveSeconds?: number; achievementCreated?: boole
 }
 
 describe('UsersService.preferences', () => {
+  it.each(['SCREEN_MONITORING', 'BROWSER_ENRICHMENT'] as const)(
+    'aborts corresponding in-flight leases after clearing %s',
+    async (type) => {
+      const { service, repository, realtime } = build();
+      await service.clearConsent('user-1', type);
+      expect(repository.clearConsent).toHaveBeenCalledWith('user-1', type);
+      expect(realtime.cancelScreenConsent).toHaveBeenCalledWith(
+        'user-1',
+        type === 'BROWSER_ENRICHMENT',
+      );
+    },
+  );
   it.each([
     [null, null],
     ['retired-version', null],
@@ -62,6 +75,25 @@ describe('UsersService.preferences', () => {
     });
     expect((await service.preferences('user-1')).screenConsentAt).toEqual(expected);
   });
+
+  it.each([
+    [null, null],
+    ['retired-version', null],
+    [CONSENT_VERSION, NOW],
+  ])(
+    'AC-SCR-15: only current separate enrichment disclosure counts (%s)',
+    async (version, expected) => {
+      const { service, repository } = build();
+      repository.findPreferences.mockResolvedValue({
+        ...preferences,
+        screenConsentVersion: CONSENT_VERSION,
+        screenConsentAt: NOW,
+        browserEnrichmentConsentVersion: version,
+        browserEnrichmentConsentAt: NOW,
+      });
+      expect((await service.preferences('user-1')).browserEnrichmentConsentAt).toEqual(expected);
+    },
+  );
 });
 
 describe('UsersService.replaceGoals', () => {
