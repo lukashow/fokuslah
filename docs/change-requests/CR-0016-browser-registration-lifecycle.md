@@ -2,7 +2,7 @@
 
 | Field                         | Value                                          |
 | ----------------------------- | ---------------------------------------------- |
-| Status                        | APPROVED                                       |
+| Status                        | APPLIED                                        |
 | Requested by                  | Project requester, during M7-02 implementation |
 | Date                          | 2026-12-02                                     |
 | Phase                         | P1 — browser registration only                 |
@@ -33,4 +33,4 @@ Both choices were explicitly selected by the requester on 2026-12-02. There is n
 
 ## 5. Application log
 
-Approved by the requester during M7-02; apply to the pairing feature spec and record in the WP changelog.
+The requester selected both decisions on 2026-12-02. Approval recorded in `48dc4fe`; applied to the pairing spec and API errors in `a9f1d14` and the Unreleased changelog in `e377b58`. The M7-02 HTTP suite verifies the responses and unchanged or transferred bindings against PostgreSQL. `pnpm docs:check` passed after each documentation change.
