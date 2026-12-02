@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **Four incoming branches merged; Android P1 companion and P2 extras reconciled (CR-0010…CR-0014).** Merged the renumbered Android-companion, calendar/planner and hand-companion branches; kept the P1 camera/enforcement companion (M8) and restored the P2 app-profile, pickup and widget extras as M14 (CR-0014). Consolidated the colliding requirement IDs and moved the proposed ADRs to 0023–0026. Documentation only; `pnpm docs:check` passes.
+
 - 2026-12-01 — **CR-0013 applied (docs only).** The phone camera companion is now the Android app: the signed-in app accepts a Companion Offer ("Use this phone as hand detection", BR-PAIR-06), registers itself after sign-in (BR-PAIR-04), and computes hand state, calibration, held-phone detection and the hand session check natively (ADR 0022). The webcam does face/gaze only. M8 moved into Phase 1 (joint M3 + M8 gate; M8-03 after M4 + M7); Phase 2 is empty. Code impact: known issues 21–22.
 
 - 2026-12-01 — **CR-0012 applied (docs only).** Hand activity monitoring follows the prototype recorded in SPIKE-0002: two-channel hand state with an `UNCALIBRATED` state (BR-MON-20), two-phase calibration (BR-MON-21), held-phone rule (BR-MON-10), reusable phone-camera profiles (BR-MON-22), and a hand session check on the capturing device that compares readings with the calibrated noise floor instead of expiring calibrations (BR-MON-23). Missing hands are a device hint, not a violation. Known issues track the code changes for M3-03.

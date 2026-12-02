@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api, android:** Companion Offer prompt end-to-end flow: high-priority FCM data push on offer creation and closure, authenticated device and dedicated camera-companion Socket.IO clients with token rotation/refresh, heads-up background notifications and foreground bottom sheet ("Use this phone as hand detection") with live countdown and dismissal on `companion:offer-closed`, plus the `CameraCompanionScreen` shell with camera permission request and keep-screen-on in English, Malay, and Simplified Chinese (M8-05).
 - **api:** Android device registration via discriminated union on `POST /devices`, device list with presence (`GET /devices`), device update (`PATCH /devices/:id`), device revocation with socket disconnect (`DELETE /devices/:id`), and FCM data-message delivery to Android devices via `firebase-admin` (M8-02).
 - **api:** Device presence tracking: devices online while they have an authenticated socket; `device:presence` events on connect/disconnect; periodic `lastSeenAt` heartbeat every 5 minutes (M8-02).
 - **android:** Rebuilt the Android companion foundation with Gradle source sets, Hilt/Compose/DataStore/Tink AEAD token storage, generated Kotlin SDK authentication with single-flight refresh, Login and Settings screens in English, Malay, and Simplified Chinese, AC-AND-07 duplicate-DTO verification, and Android CI build/test/lint jobs (M8-01).
