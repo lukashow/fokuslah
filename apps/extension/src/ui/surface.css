@@ -19,6 +19,16 @@ body[data-surface='popup'] {
   width: 23rem;
   max-width: 100vw;
 }
+body[data-surface='popup'] :is(main, .stack, .card, form) {
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+body[data-surface='popup'] button[data-slot='button'] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
 main {
   display: grid;
   gap: 1rem;

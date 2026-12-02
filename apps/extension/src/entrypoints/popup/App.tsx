@@ -40,14 +40,14 @@ export function Popup() {
                 </Button>
               )}
             </div>
-            <div className="actions">
+            <div className="stack">
               <Button
                 variant="outline"
                 disabled={ui.busy}
                 onClick={() => void ui.act({ type: 'OPEN_OPTIONS' })}
               >
                 <Icon name="settings" />
-                {message('openOptions')}
+                <span>{message('openOptions')}</span>
               </Button>
               <Button
                 variant="ghost"

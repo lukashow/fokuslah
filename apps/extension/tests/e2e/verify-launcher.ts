@@ -1,11 +1,13 @@
 import { expect, type BrowserContext, type Page, type Request } from '@playwright/test';
 
+import { verifyPopupLayout } from './verify-popup-layout';
+
 // Run while an actual focus session and DNR lock are active. Stub only the two first-party
 // landing documents: authentication, registration, popup commands and tab creation are real.
 export async function verifyLauncher(
   ctx: BrowserContext,
   popup: Page,
-  locale: string,
+  locale: 'en' | 'ms' | 'zh-CN',
   sessionId: string,
 ) {
   const prohibited: string[] = [];
@@ -65,6 +67,7 @@ export async function verifyLauncher(
         await ctx.unroute(url);
       }
     }
+    await verifyPopupLayout(ctx, popup.url(), locale);
     expect(prohibited).toEqual([]);
   } finally {
     ctx.off('request', observe);
