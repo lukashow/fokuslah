@@ -26,6 +26,8 @@ class FakeTokenStorage : TokenStorage {
     private val access = MutableStateFlow<String?>(null)
     private var refresh: String? = null
 
+    override val accessToken: Flow<String?> = access
+
     override val isLoggedIn: Flow<Boolean> = access.map { it != null }
 
     override suspend fun getAccessToken(): String? = access.value

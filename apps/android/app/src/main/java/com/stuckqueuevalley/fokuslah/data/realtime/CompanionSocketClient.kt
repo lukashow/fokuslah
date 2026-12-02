@@ -48,7 +48,10 @@ class CompanionSocketClient @Inject constructor() : CompanionSocket {
                 transports = arrayOf("websocket")
                 reconnection = true
                 forceNew = true
-                auth = mapOf("token" to companionToken)
+                auth = mapOf(
+                    "token" to companionToken,
+                    "clientType" to "CAMERA_COMPANION",
+                )
             }
 
             val created = IO.socket(BuildConfig.REALTIME_URL, opts)
@@ -71,7 +74,11 @@ class CompanionSocketClient @Inject constructor() : CompanionSocket {
             created.on(Socket.EVENT_CONNECT_ERROR) { args ->
                 synchronized(lock) {
                     if (socket === created) {
-                        val message = args.firstOrNull()?.toString()
+                        val rawError = args.firstOrNull()
+                        val message = RealtimeCodec.extractErrorMessage(rawError)
+                        if (RealtimeCodec.isTerminalCompanionAuthError(rawError)) {
+                            disconnectLocked()
+                        }
                         _state.value = CompanionConnectionState.Failed(message)
                     }
                 }

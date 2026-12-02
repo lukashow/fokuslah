@@ -20,6 +20,7 @@ import java.util.Base64
 private val Context.tokenDataStore: DataStore<Preferences> by preferencesDataStore(name = "fokuslah_tokens")
 
 interface TokenStorage {
+    val accessToken: Flow<String?>
     val isLoggedIn: Flow<Boolean>
     suspend fun getAccessToken(): String?
     suspend fun getRefreshToken(): String?
@@ -40,9 +41,11 @@ class TokenStore(private val context: Context) : TokenStorage {
         handle.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
     }
 
-    override val isLoggedIn: Flow<Boolean> = context.tokenDataStore.data.map { prefs ->
-        decrypt(prefs[KEY_ACCESS]) != null
+    override val accessToken: Flow<String?> = context.tokenDataStore.data.map { prefs ->
+        decrypt(prefs[KEY_ACCESS])
     }
+
+    override val isLoggedIn: Flow<Boolean> = accessToken.map { it != null }
 
     override suspend fun getAccessToken(): String? = decrypt(read(KEY_ACCESS))
 

@@ -1,14 +1,20 @@
 package com.stuckqueuevalley.fokuslah.data.realtime
 
 import com.stuckqueuevalley.fokuslah.BuildConfig
+import com.stuckqueuevalley.fokuslah.data.api.TokenAuthenticator
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
+import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOffer
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOfferClosed
 import io.socket.client.IO
 import io.socket.client.Socket
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,6 +25,8 @@ import javax.inject.Singleton
 @Singleton
 class DeviceSocketClient @Inject constructor(
     private val tokenStorage: TokenStorage,
+    private val tokenAuthenticator: TokenAuthenticator,
+    @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     private val _offers = MutableSharedFlow<RealtimeCompanionOffer>(extraBufferCapacity = 8)
     val offers: SharedFlow<RealtimeCompanionOffer> = _offers.asSharedFlow()
@@ -27,14 +35,15 @@ class DeviceSocketClient @Inject constructor(
         MutableSharedFlow<RealtimeCompanionOfferClosed>(extraBufferCapacity = 8)
     val offerClosures: SharedFlow<RealtimeCompanionOfferClosed> = _offerClosures.asSharedFlow()
 
+    private val scope = CoroutineScope(SupervisorJob() + io)
     private val lock = Any()
     private var socket: Socket? = null
     private var activeToken: String? = null
 
-    suspend fun connect() {
+    suspend fun connect(forceReconnect: Boolean = false) {
         val token = tokenStorage.getAccessToken() ?: return
         synchronized(lock) {
-            if (socket != null && activeToken == token) {
+            if (!forceReconnect && socket != null && activeToken == token) {
                 if (socket?.connected() != true) {
                     socket?.connect()
                 }
@@ -62,9 +71,28 @@ class DeviceSocketClient @Inject constructor(
                 val payload = RealtimeCodec.decodeOfferClosed(args.firstOrNull()) ?: return@on
                 _offerClosures.tryEmit(payload)
             }
+            created.on(Socket.EVENT_CONNECT_ERROR) { args ->
+                if (!RealtimeCodec.isUnauthenticatedError(args.firstOrNull())) return@on
+                val failedToken = synchronized(lock) {
+                    if (socket !== created) return@on
+                    val current = activeToken
+                    disconnectLocked()
+                    current
+                }
+                scope.launch {
+                    val fresh = tokenAuthenticator.refreshAccessToken(failedToken)
+                    if (fresh != null) {
+                        connect()
+                    }
+                }
+            }
             created.on(Socket.EVENT_DISCONNECT) { args ->
                 if (args.firstOrNull() == "io server disconnect") {
-                    synchronized(lock) { disconnectLocked() }
+                    synchronized(lock) {
+                        if (socket === created) {
+                            disconnectLocked()
+                        }
+                    }
                 }
             }
             socket = created

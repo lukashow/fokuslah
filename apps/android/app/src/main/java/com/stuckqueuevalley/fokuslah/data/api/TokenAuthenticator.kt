@@ -27,51 +27,52 @@ class TokenAuthenticator @Inject constructor(
         val usedAuthHeader = response.request.header("Authorization") ?: return null
         if (response.responseCount >= 2) return null
 
-        return runBlocking {
-            mutex.withLock {
-                val currentToken = tokenStorage.getAccessToken()
-                val usedToken = usedAuthHeader.removePrefix("Bearer ")
+        val usedToken = usedAuthHeader.removePrefix("Bearer ")
+        val freshToken = runBlocking { refreshAccessToken(usedToken) } ?: return null
+        return response.request.newBuilder()
+            .header("Authorization", "Bearer $freshToken")
+            .build()
+    }
 
-                if (currentToken != null && currentToken != usedToken) {
-                    return@runBlocking response.request.newBuilder()
-                        .header("Authorization", "Bearer $currentToken")
-                        .build()
-                }
-
-                val refreshToken = tokenStorage.getRefreshToken() ?: run {
-                    tokenStorage.clear()
-                    return@runBlocking null
-                }
-
-                val refreshResponse = try {
-                    authApi.authRefresh(RefreshTokenDto(refreshToken = refreshToken))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    return@runBlocking null
-                }
-
-                if (!refreshResponse.isSuccessful) {
-                    if (refreshResponse.code() in AUTH_FAILURE_CODES) {
-                        tokenStorage.clear()
-                    }
-                    return@runBlocking null
-                }
-
-                val tokens = refreshResponse.body()
-                val newRefreshToken = tokens?.refreshToken
-                if (tokens == null || newRefreshToken.isNullOrBlank()) {
-                    tokenStorage.clear()
-                    return@runBlocking null
-                }
-
-                tokenStorage.save(tokens.accessToken, newRefreshToken)
-
-                response.request.newBuilder()
-                    .header("Authorization", "Bearer ${tokens.accessToken}")
-                    .build()
-            }
+    /**
+     * Single-flight token refresh shared between OkHttp [authenticate] and Socket.IO reconnects.
+     * Returns the fresh access token on success, or `null` if refresh fails or the session is cleared.
+     */
+    suspend fun refreshAccessToken(failedToken: String? = null): String? = mutex.withLock {
+        val currentToken = tokenStorage.getAccessToken()
+        if (failedToken != null && currentToken != null && currentToken != failedToken) {
+            return@withLock currentToken
         }
+
+        val refreshToken = tokenStorage.getRefreshToken() ?: run {
+            tokenStorage.clear()
+            return@withLock null
+        }
+
+        val refreshResponse = try {
+            authApi.authRefresh(RefreshTokenDto(refreshToken = refreshToken))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withLock null
+        }
+
+        if (!refreshResponse.isSuccessful) {
+            if (refreshResponse.code() in AUTH_FAILURE_CODES) {
+                tokenStorage.clear()
+            }
+            return@withLock null
+        }
+
+        val tokens = refreshResponse.body()
+        val newRefreshToken = tokens?.refreshToken
+        if (tokens == null || newRefreshToken.isNullOrBlank()) {
+            tokenStorage.clear()
+            return@withLock null
+        }
+
+        tokenStorage.save(tokens.accessToken, newRefreshToken)
+        tokens.accessToken
     }
 
     companion object {
