@@ -1,11 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, isNull, type SQL } from 'drizzle-orm';
-import { notifications, userPreferences, users, type Database } from '@fokuslah/db';
+import { and, count, desc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import {
+  notifications,
+  pushSubscriptions,
+  userPreferences,
+  users,
+  type Database,
+} from '@fokuslah/db';
 import type { Locale, NotificationChannel, NotificationType } from '@fokuslah/shared';
 import type { NotificationParams, UserPreferences } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type NotificationRow = typeof notifications.$inferSelect;
+export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;
 
 type NotificationSettings = UserPreferences['notificationSettings'];
 
@@ -138,5 +145,55 @@ export class NotificationsRepository {
       .where(and(eq(notifications.userId, userId), isNull(notifications.readAt)))
       .returning({ id: notifications.id });
     return rows.length;
+  }
+
+  /** FR-NTF-03: one row per endpoint; a re-subscribe refreshes keys and ownership. */
+  async upsertPushSubscription(
+    userId: string,
+    data: { endpoint: string; p256dh: string; auth: string },
+    userAgent: string,
+    now: Date,
+  ): Promise<string> {
+    const [row] = await this.db
+      .insert(pushSubscriptions)
+      .values({ userId, ...data, userAgent })
+      .onConflictDoUpdate({
+        target: pushSubscriptions.endpoint,
+        set: { userId, p256dh: data.p256dh, auth: data.auth, userAgent, updatedAt: now },
+      })
+      .returning({ id: pushSubscriptions.id });
+    if (!row) throw new Error('Push subscription upsert returned no row');
+    return row.id;
+  }
+
+  async deletePushSubscription(userId: string, id: string): Promise<boolean> {
+    const rows = await this.db
+      .delete(pushSubscriptions)
+      .where(and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.id, id)))
+      .returning({ id: pushSubscriptions.id });
+    return rows.length > 0;
+  }
+
+  /** NR-07: transports delete dead endpoints by id without an owner context. */
+  async deletePushSubscriptionById(id: string): Promise<void> {
+    await this.db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, id));
+  }
+
+  listPushSubscriptions(userId: string): Promise<PushSubscriptionRow[]> {
+    return this.db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
+  }
+
+  async recordPushSuccess(id: string, now: Date): Promise<void> {
+    await this.db
+      .update(pushSubscriptions)
+      .set({ lastSuccessAt: now, failureCount: 0 })
+      .where(eq(pushSubscriptions.id, id));
+  }
+
+  async recordPushFailure(id: string): Promise<void> {
+    await this.db
+      .update(pushSubscriptions)
+      .set({ failureCount: sql`${pushSubscriptions.failureCount} + 1` })
+      .where(eq(pushSubscriptions.id, id));
   }
 }
