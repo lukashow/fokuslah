@@ -297,7 +297,9 @@ describe('M1-02 notifications', () => {
     const raw = await mailpit.readRaw(ids[0]!);
     const subject = raw.match(/^Subject: (.+)$/m)?.[1] ?? '';
     expect(subject).toContain('Sahkan emel anda');
-    expect(raw).toContain('/ms/verify-email?token=');
+    // Quoted-printable soft breaks split the verification URL across lines.
+    const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+    expect(decoded).toContain('/ms/verify-email?token=');
   });
 
   it('gates the notification center on a verified account (permissions §2)', async () => {
