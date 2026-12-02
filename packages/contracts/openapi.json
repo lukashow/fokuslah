@@ -3399,6 +3399,41 @@
         },
         "type": "object"
       },
+      "CreatePushSubscriptionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "format": "uri",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "keys": {
+            "additionalProperties": false,
+            "properties": {
+              "auth": {
+                "maxLength": 200,
+                "minLength": 8,
+                "type": "string"
+              },
+              "p256dh": {
+                "maxLength": 200,
+                "minLength": 20,
+                "type": "string"
+              }
+            },
+            "required": [
+              "p256dh",
+              "auth"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "type": "object"
+      },
       "CreateTaskBlockDto": {
         "additionalProperties": false,
         "properties": {
@@ -6394,6 +6429,20 @@
           "sortOrder",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PushSubscriptionCreatedDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -11114,6 +11163,19 @@
           "publicDisplayName",
           "shareFocusStatusInRooms",
           "planning"
+        ],
+        "type": "object"
+      },
+      "VapidPublicKeyDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
         ],
         "type": "object"
       },
@@ -16233,6 +16295,123 @@
         "summary": "List active presets",
         "tags": [
           "Presets"
+        ]
+      }
+    },
+    "/api/v1/push-subscriptions": {
+      "post": {
+        "operationId": "push_subscriptions_create",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "user-agent",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePushSubscriptionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushSubscriptionCreatedDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          }
+        },
+        "summary": "Register or refresh a Web Push subscription",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/push-subscriptions/vapid-public-key": {
+      "get": {
+        "operationId": "push_subscriptions_vapidPublicKey",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VapidPublicKeyDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "security": [],
+        "summary": "Read the VAPID public key",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/push-subscriptions/{id}": {
+      "delete": {
+        "operationId": "push_subscriptions_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PUSH_SUBSCRIPTION_NOT_FOUND"
+          }
+        },
+        "summary": "Remove a Web Push subscription",
+        "tags": [
+          "Notifications"
         ]
       }
     },
