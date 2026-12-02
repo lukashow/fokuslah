@@ -1,5 +1,9 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
+import { m } from 'framer-motion';
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
 const FEATURES = [
   { id: 'real-analytics', index: '01' },
@@ -12,9 +16,9 @@ type FeatureId = (typeof FEATURES)[number]['id'];
 const ACTIVE_FEATURE: FeatureId = 'attention-signals';
 
 /**
- * Static landing section: numbered feature list (02 active) beside a
- * glassmorphic weekly focus report preview. Numbers, labels and the
- * highlighted day (Fri) are presentational only.
+ * Landing feature split: numbered feature list (02 active) beside a
+ * glassmorphic weekly focus report preview, revealed on scroll with
+ * staggered rows and a hover-lifting preview (ADR 0028).
  */
 export function FeatureSplit() {
   const t = useTranslations('landingFeatures');
@@ -24,58 +28,70 @@ export function FeatureSplit() {
       aria-labelledby="features-title"
       className="mt-16 rounded-[20px] border border-white/80 bg-white/90 p-6 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)] sm:mt-24 sm:p-8"
     >
-      <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-ink/60 dark:text-white/60">
-        <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
-        {t('eyebrow')}
-      </p>
-      <h2
-        id="features-title"
-        className="text-balance text-3xl font-medium tracking-tight text-ink dark:text-white sm:text-4xl"
-      >
-        {t('heading')}
-      </h2>
+      <Reveal>
+        <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-ink/60 dark:text-white/60">
+          <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
+          {t('eyebrow')}
+        </p>
+        <h2
+          id="features-title"
+          className="text-balance text-3xl font-medium tracking-tight text-ink dark:text-white sm:text-4xl"
+        >
+          {t('heading')}
+        </h2>
+      </Reveal>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <div className="flex flex-col gap-4">
+        <Stagger className="flex flex-col gap-4">
           {FEATURES.map((feature) =>
             feature.id === ACTIVE_FEATURE ? (
-              <article
-                key={feature.id}
-                className="rounded-2xl bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-white/15 bg-[#333438]/60 backdrop-blur-sm">
-                    <Icon name="chart-bar" className="size-4.5 text-white" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-lg font-semibold text-white">
-                    {t(`features.${feature.id}.title`)}
-                  </h3>
-                </div>
-                <p className="mt-3 text-sm ps-13 leading-relaxed text-[#B0B3B8]">
-                  {t(`features.${feature.id}.body`)}
-                </p>
-              </article>
+              <StaggerItem key={feature.id}>
+                <article className="rounded-2xl bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
+                  <div className="flex items-center gap-4">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-white/15 bg-[#333438]/60 backdrop-blur-sm">
+                      <Icon name="chart-bar" className="size-4.5 text-white" aria-hidden="true" />
+                    </span>
+                    <h3 className="text-lg font-semibold text-white">
+                      {t(`features.${feature.id}.title`)}
+                    </h3>
+                  </div>
+                  <p className="mt-3 text-sm ps-13 leading-relaxed text-[#B0B3B8]">
+                    {t(`features.${feature.id}.body`)}
+                  </p>
+                </article>
+              </StaggerItem>
             ) : (
-              <article key={feature.id} className="px-6 py-5 sm:px-2 sm:py-4">
-                <div className="flex items-baseline gap-4">
-                  <span
-                    className="text-sm font-semibold tabular-nums text-ink/30 dark:text-white/30"
-                    aria-hidden="true"
-                  >
-                    {feature.index}
-                  </span>
-                  <h3 className="text-lg font-semibold text-ink dark:text-white">
-                    {t(`features.${feature.id}.title`)}
-                  </h3>
-                </div>
-                <p className="mt-2 ps-8 text-sm leading-relaxed text-ink/60 dark:text-white/60">
-                  {t(`features.${feature.id}.body`)}
-                </p>
-              </article>
+              <StaggerItem key={feature.id}>
+                <article className="px-6 py-5 sm:px-2 sm:py-4">
+                  <div className="flex items-baseline gap-4">
+                    <span
+                      className="text-sm font-semibold tabular-nums text-ink/30 dark:text-white/30"
+                      aria-hidden="true"
+                    >
+                      {feature.index}
+                    </span>
+                    <h3 className="text-lg font-semibold text-ink dark:text-white">
+                      {t(`features.${feature.id}.title`)}
+                    </h3>
+                  </div>
+                  <p className="mt-2 ps-8 text-sm leading-relaxed text-ink/60 dark:text-white/60">
+                    {t(`features.${feature.id}.body`)}
+                  </p>
+                </article>
+              </StaggerItem>
             ),
           )}
-        </div>
-        <FeaturePreview />
+        </Stagger>
+        <m.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+        >
+          <m.div whileHover={{ y: -4 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+            <FeaturePreview />
+          </m.div>
+        </m.div>
       </div>
     </section>
   );
@@ -138,7 +154,7 @@ function FeaturePreview() {
               const selected = bar.day === SELECTED_DAY;
               return (
                 <g key={bar.day}>
-                  <rect
+                  <m.rect
                     x={x}
                     y={y}
                     width={26}
@@ -146,13 +162,14 @@ function FeaturePreview() {
                     rx={selected ? 6 : 6}
                     ry={selected ? 6 : 6}
                     className={selected ? 'fill-none' : 'fill-[#C7D2FE] dark:fill-[#4A5578]'}
-                    style={
-                      selected
-                        ? {
-                            fill: 'url(#fri-gradient)',
-                          }
-                        : undefined
-                    }
+                    style={{
+                      originY: 1,
+                      ...(selected ? { fill: 'url(#fri-gradient)' } : {}),
+                    }}
+                    initial={{ scaleY: 0, opacity: 0 }}
+                    whileInView={{ scaleY: 1, opacity: 1 }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.25 + i * 0.06 }}
                   />
                 </g>
               );
