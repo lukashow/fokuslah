@@ -110,16 +110,20 @@ export function autoPlaceFlexibleOccurrences(input: PlacementInput): PlacementRe
       }
     }
   }
-  const finalIntervals = mergeIntervals([
-    ...occupied,
-    ...plans.flatMap((plan) =>
-      plan.startsAt ? [{ startsAt: plan.startsAt, endsAt: plan.endsAt }] : [],
-    ),
-  ]);
   const conflictedUserPlacements = placements.filter((placement) => {
     if (placement.placedBy !== 'USER') return false;
     const interval = placementInterval(placement);
-    return interval ? finalIntervals.some((item) => overlaps(item, interval)) : false;
+    if (!interval) return false;
+    // Compare against everything except the placement itself; `occupied` is
+    // merged, so rebuild from the sources to keep its own interval out.
+    const others = mergeIntervals([
+      ...busy,
+      ...intervalsOf(kept.filter((other) => other !== placement)),
+      ...plans.flatMap((plan) =>
+        plan.startsAt ? [{ startsAt: plan.startsAt, endsAt: plan.endsAt }] : [],
+      ),
+    ]);
+    return others.some((item) => overlaps(item, interval));
   });
   return { plans, conflictedUserPlacements };
 }
@@ -158,6 +162,8 @@ function placeOccurrence(input: PlaceOccurrenceInput): FlexiblePlacementPlan {
     .sort((a, b) => a.count - b.count || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
   for (const { date } of days) {
+    const windowStartInstant = resolveLocalMinutes(date, windowStart, timeZone);
+    const windowEndInstant = resolveLocalMinutes(date, windowEnd, timeZone);
     let best: Candidate | null = null;
     for (let start = windowStart; start <= latestStart; start += SCHEDULING_STEP_MINUTES) {
       const startsAt = resolveLocalMinutes(date, start, timeZone);
@@ -165,6 +171,8 @@ function placeOccurrence(input: PlaceOccurrenceInput): FlexiblePlacementPlan {
       // BR-CAL-05: an occurrence lasts exactly `durationMinutes` of real time,
       // even when its wall start sits on a DST transition day.
       const endsAt = new Date(startsAt.getTime() + block.durationMinutes * 60_000);
+      // A resolved start can jump out of the wall window on a DST gap day.
+      if (startsAt < windowStartInstant || endsAt > windowEndInstant) continue;
       const candidate = { startsAt, endsAt };
       if (occupied.some((item) => overlaps(item, candidate))) continue;
       const tier = availabilityTier(candidate, availability);

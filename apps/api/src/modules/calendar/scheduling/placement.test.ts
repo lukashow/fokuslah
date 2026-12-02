@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { expandAvailabilityWindows } from './expand';
 import { autoPlaceFlexibleOccurrences, planningWeekStarts } from './placement';
-import { localDateOf, localTimeOf, resolveLocalInstant } from './time';
+import { localDateOf, localTimeOf, localTimeToMinutes, resolveLocalInstant } from './time';
 import type { AvailabilityOccurrence, FlexibleBlockRule, FlexiblePlacementState } from './types';
 
 const BERLIN = 'Europe/Berlin';
@@ -129,6 +129,27 @@ describe('BR-CAL-06 flexible auto-placement', () => {
     expect(localTimeOf(plan.startsAt as Date, BERLIN)).toBe('19:00');
   });
 
+  it('allows a partially covered preferred slot when it is the only option', () => {
+    const availability = expandAvailabilityWindows(
+      [{ weekday: 'MONDAY', startTime: '18:30', endTime: '20:00', isPreferred: true }],
+      { from: WEEK, to: WEEK, timeZone: BERLIN },
+    );
+    const {
+      plans: [plan],
+    } = autoPlaceFlexibleOccurrences({
+      blocks: [
+        block({ timesPerWeek: 1, windowStart: '18:00', windowEnd: '19:00', durationMinutes: 60 }),
+      ],
+      weekStarts: [WEEK],
+      placements: [],
+      busy: [],
+      availability,
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(localTimeOf(plan.startsAt as Date, BERLIN)).toBe('18:00');
+  });
+
   it('prefers a slot fully outside availability over any availability slot', () => {
     const availability = expandAvailabilityWindows(
       [{ weekday: 'MONDAY', startTime: '18:00', endTime: '21:00', isPreferred: true }],
@@ -219,6 +240,57 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       '2026-03-31',
       '2026-04-01',
     ]);
+  });
+
+  it('does not flag a USER placement that matches nothing', () => {
+    const userPlacement: FlexiblePlacementState = {
+      flexibleBlockId: 'gym',
+      weekStart: WEEK,
+      occurrence: 1,
+      startsAt: resolveLocalInstant(WEEK, '18:00', BERLIN),
+      endsAt: resolveLocalInstant(WEEK, '20:00', BERLIN),
+      placedBy: 'USER',
+    };
+    const { conflictedUserPlacements } = autoPlaceFlexibleOccurrences({
+      blocks: [block({ timesPerWeek: 1 })],
+      weekStarts: [WEEK],
+      placements: [userPlacement],
+      busy: [],
+      availability: availabilityFor(WEEK, '2026-04-05'),
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(conflictedUserPlacements).toEqual([]);
+  });
+
+  it('flags two overlapping USER placements without moving either', () => {
+    const first: FlexiblePlacementState = {
+      flexibleBlockId: 'gym',
+      weekStart: WEEK,
+      occurrence: 1,
+      startsAt: resolveLocalInstant(WEEK, '18:00', BERLIN),
+      endsAt: resolveLocalInstant(WEEK, '20:00', BERLIN),
+      placedBy: 'USER',
+    };
+    const second: FlexiblePlacementState = {
+      flexibleBlockId: 'gym',
+      weekStart: WEEK,
+      occurrence: 2,
+      startsAt: resolveLocalInstant(WEEK, '19:00', BERLIN),
+      endsAt: resolveLocalInstant(WEEK, '21:00', BERLIN),
+      placedBy: 'USER',
+    };
+    const { plans, conflictedUserPlacements } = autoPlaceFlexibleOccurrences({
+      blocks: [block({ timesPerWeek: 2 })],
+      weekStarts: [WEEK],
+      placements: [first, second],
+      busy: [],
+      availability: availabilityFor(WEEK, '2026-04-05'),
+      now: beforeWeek,
+      timeZone: BERLIN,
+    });
+    expect(plans).toEqual([]);
+    expect(conflictedUserPlacements).toEqual([first, second]);
   });
 
   it('re-places a conflicting AUTO placement', () => {
@@ -330,6 +402,10 @@ describe('BR-CAL-06 flexible auto-placement', () => {
       expect(plan.endsAt).not.toBeNull();
       if (!plan.startsAt || !plan.endsAt) throw new Error('expected a placement');
       expect(plan.endsAt.getTime() - plan.startsAt.getTime()).toBe(120 * 60_000);
+      const startMinutes = localTimeToMinutes(localTimeOf(plan.startsAt, BERLIN));
+      const endMinutes = localTimeToMinutes(localTimeOf(plan.endsAt, BERLIN));
+      expect(startMinutes).toBeGreaterThanOrEqual(60);
+      expect(endMinutes).toBeLessThanOrEqual(4 * 60);
     }
   });
 
