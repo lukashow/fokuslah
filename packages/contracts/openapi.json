@@ -15464,6 +15464,16 @@
               }
             },
             "description": "HABIT_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "HABIT_LIMIT"
           }
         },
         "summary": "Update a habit",
