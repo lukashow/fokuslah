@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm';
 import { authSessions, devices, users, type Database } from '@fokuslah/db';
 import type { AuthClientType } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
@@ -29,6 +29,21 @@ const publicDevice = {
 @Injectable()
 export class DevicesRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
+
+  browserInstallations(userId: string) {
+    return this.db
+      .select({ id: devices.id, name: devices.name, platform: devices.platform })
+      .from(devices)
+      .where(
+        and(
+          eq(devices.userId, userId),
+          eq(devices.type, 'BROWSER_EXTENSION'),
+          inArray(devices.platform, ['CHROME', 'FIREFOX']),
+          isNull(devices.revokedAt),
+        ),
+      )
+      .orderBy(asc(devices.platform), asc(devices.name), asc(devices.id));
+  }
 
   // Serialize the check-and-create on a row that exists even for the first
   // installation. M8-02's Android writer must use this same owner lock.

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { RegisterDeviceInput } from '@fokuslah/schemas';
+import { BrowserInstallationsSchema } from '@fokuslah/schemas';
 import { DEVICE_ACTIVE_MAX } from '@fokuslah/shared';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Clock } from '../../common/clock/clock';
@@ -19,6 +20,10 @@ export class DevicesService {
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT'>,
   ) {}
+
+  async browserInstallations(owner: string) {
+    return BrowserInstallationsSchema.parse(await this.repo.browserInstallations(owner));
+  }
 
   register(user: Principal, input: RegisterDeviceInput) {
     if (!this.env.FEATURE_BROWSER_ENFORCEMENT || user.clientType === 'ANDROID')

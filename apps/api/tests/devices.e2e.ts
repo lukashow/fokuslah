@@ -112,6 +112,38 @@ describe('M7-02 device registration / AC-DEV-10', () => {
       await post(invalid).expect(400);
     expect(await rows()).toHaveLength(0);
   });
+  it('M7-05: browser settings sees only its own non-revoked registrations, without presence or Android data', async () => {
+    const web = token(owner, await login(owner, 'WEB'), 'WEB');
+    const read = (auth: string) =>
+      http.get(path + '/browser-installations').set('Authorization', 'Bearer ' + auth);
+    const other = await makeOwner();
+    const chrome = (await post(payload()).expect(201)).body;
+    const firefox = (await post(payload('FIREFOX')).expect(201)).body;
+    const revoked = (await post(payload()).expect(201)).body;
+    await db.update(devices).set({ revokedAt: now }).where(eq(devices.id, revoked.id));
+    await post(payload(), token(other, await login(other))).expect(201);
+    await db.insert(devices).values({
+      userId: owner,
+      installationId: randomUUID(),
+      type: 'ANDROID',
+      platform: 'ANDROID',
+      name: 'Phone',
+      appVersion: '1',
+      lastSeenAt: now,
+      capabilities: [],
+    });
+    await http.get(path + '/browser-installations').expect(401);
+    await read(token()).expect(403);
+    await read(web)
+      .expect('Cache-Control', 'no-store')
+      .expect(
+        200,
+        [chrome, firefox].map(({ id, name, platform }) => ({ id, name, platform })),
+      );
+    env.FEATURE_BROWSER_ENFORCEMENT = false;
+    expect((await read(web).expect(404)).body.error.code).toBe('FEATURE_DISABLED');
+  });
+
   it.each(['CHROME', 'FIREFOX'] as const)(
     'returns one stable device for concurrent and sequential %s registrations',
     async (platform) => {
