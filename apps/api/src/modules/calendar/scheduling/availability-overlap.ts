@@ -1,7 +1,14 @@
 import { type Weekday } from '@fokuslah/shared';
 import { expandAvailabilityWindows } from './expand';
 import { overlaps } from './intervals';
-import { addLocalDays, localDateOf, localTimeOf, weekdayOfLocalDate, type LocalDate } from './time';
+import {
+  addLocalDays,
+  localDateOf,
+  localTimeOf,
+  weekdayOfLocalDate,
+  type LocalDate,
+  type LocalTime,
+} from './time';
 import type { AvailabilityRule } from './types';
 
 const FAR_START = '2000-01-01';
@@ -11,8 +18,8 @@ export interface AvailabilityOverlap {
   firstIndex: number;
   secondIndex: number;
   startsOn: Weekday;
-  startsAt: string;
-  endsAt: string;
+  startsAt: LocalTime;
+  endsAt: LocalTime;
 }
 
 /**

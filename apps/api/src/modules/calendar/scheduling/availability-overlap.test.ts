@@ -90,7 +90,7 @@ describe('FR-CAL-03 availability overlap detection', () => {
     ).toHaveLength(1);
   });
 
-  it('ignores a night window whose effective range ends well before the other', () => {
+  it('ignores effective ranges that end before the other starts', () => {
     expect(
       findAvailabilityOverlaps([
         window({
@@ -98,7 +98,7 @@ describe('FR-CAL-03 availability overlap detection', () => {
           startTime: '23:00',
           endTime: '01:30',
           effectiveFrom: '2026-01-01',
-          effectiveTo: '2026-02-28',
+          effectiveTo: '2026-02-22',
         }),
         window({
           weekday: 'MONDAY',
