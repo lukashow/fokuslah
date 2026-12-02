@@ -6,7 +6,7 @@ import { Clock } from '../../common/clock/clock';
 import { NotificationEmailQueue } from './email.queue';
 import { NotificationEmailService } from './email.service';
 import { NotificationDeliveryStore } from './notification-delivery.store';
-import { NoActiveFocusState, NOTIFICATION_FOCUS_STATE } from './focus-state';
+import { DatabaseFocusState, NOTIFICATION_FOCUS_STATE } from './focus-state';
 import { NotificationsController } from './notifications.controller';
 import { PushSubscriptionsController } from './push-subscriptions.controller';
 import { PushSubscriptionsService } from './push-subscriptions.service';
@@ -26,9 +26,9 @@ import { WebPushSender } from './web-push.sender';
     NotificationEmailService,
     NotificationEmailQueue,
     WebPushSender,
-    NoActiveFocusState,
+    DatabaseFocusState,
     { provide: PUSH_SENDER, useExisting: WebPushSender },
-    { provide: NOTIFICATION_FOCUS_STATE, useExisting: NoActiveFocusState },
+    { provide: NOTIFICATION_FOCUS_STATE, useExisting: DatabaseFocusState },
     Clock,
   ],
   exports: [NotificationsService],

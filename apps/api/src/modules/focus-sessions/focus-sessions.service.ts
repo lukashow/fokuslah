@@ -260,9 +260,11 @@ export class FocusSessionsService {
   // ---------------------------------------------------------------------------
 
   async pause(userId: string, id: string, connectionId?: string): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
+    const state = await this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
       closeViolations: 'SESSION_PAUSED',
     });
+    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    return state;
   }
 
   async resume(
@@ -335,10 +337,12 @@ export class FocusSessionsService {
     connectionId?: string,
     authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
+    const state = await this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
       authSessionId,
       closeViolations: 'PHASE_ENDED',
     });
+    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    return state;
   }
 
   /** BR-SES-08/11: host-only, due-gated; a stale expected pair is an idempotent no-op. */
@@ -348,7 +352,7 @@ export class FocusSessionsService {
     input: AdvanceFocusSessionInput,
     authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.execute(userId, id, input.connectionId, async (tx, row) => {
+    const state = await this.execute(userId, id, input.connectionId, async (tx, row) => {
       this.requireHost(row, input.connectionId);
       if (row.currentPhase !== input.expectedPhase || row.currentCycle !== input.expectedCycle) {
         return { row };
@@ -372,6 +376,8 @@ export class FocusSessionsService {
       await this.appendEvents(tx, row.id, events, next, now, {});
       return { row: updated, lease };
     });
+    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    return state;
   }
 
   async end(
@@ -380,13 +386,15 @@ export class FocusSessionsService {
     input: EndFocusSessionInput,
     connectionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.execute(userId, id, connectionId, async (tx, row) => {
+    const state = await this.execute(userId, id, connectionId, async (tx, row) => {
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const { next } = this.transition(row, tasks, { type: 'end' }, now);
       const finished = await this.finalize(tx, userId, row, next, now, input.abortReasonText);
       return { row: finished.row, ended: true, metrics: finished.metrics };
     });
+    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    return state;
   }
 
   async claimHost(
