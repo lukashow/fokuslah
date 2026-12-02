@@ -20,6 +20,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Browser companion:** Add or remove one private domain at a time in Options; changes save immediately in this browser for the signed-in account. Options distinguishes the read-only account reminder setting from local permission grants. Popup buttons wrap in English, Malay and Simplified Chinese.
+
 - **Browser companion (M7-03):** The popup now shows connection or required-permission status and opens Focus or Blocking Settings. Use the web for session controls and daily progress; Options retains browser grants and private-site exclusions, including withdrawal after a partial permission revocation (CR-0018).
 - **Screen monitoring (M4-01):** The API can select ILMU Vision for screen checks without a new dependency or client change. Production rollout still requires account-specific retention evidence, the external 30-case evaluation and accurate recipient disclosure (CR-0017).
 
