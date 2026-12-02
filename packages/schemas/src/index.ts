@@ -5,6 +5,7 @@ export * from './notifications/notification.schema';
 export * from './tasks';
 export * from './notifications/params.schema';
 export * from './focus-sessions';
+export * from './devices';
 export * from './common';
 export * from './health/health.schema';
 export * from './users';
