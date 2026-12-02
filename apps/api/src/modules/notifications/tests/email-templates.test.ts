@@ -6,7 +6,7 @@ const link = 'https://app.example.test/en/settings/security';
 
 describe('critical email templates', () => {
   it.each(CRITICAL_EMAIL_TYPES.flatMap((type) => LOCALES.map((locale) => ({ type, locale }))))(
-    '$type in $locale renders subject, html and text without remote assets',
+    '$type in $locale renders subject, html and text with only approved remote assets',
     ({ type, locale }) => {
       const email = EMAIL_TEMPLATES[type][locale]({ link });
       // Snapshot per type × locale so copy changes are reviewed deliberately (notifications.md §11).
@@ -15,7 +15,16 @@ describe('critical email templates', () => {
       expect(email.html).toContain('href="https://app.example.test/en/settings/security"');
       expect(email.text).toContain(link);
       expect(email.html).not.toContain('<img');
-      expect(email.html).not.toMatch(/https?:\/\/(?!app\.example\.test)/);
+      // Remote assets: Google Fonts CSS only (user-approved typography);
+      // fonts.gstatic.com is referenced via preconnect, and no other remote
+      // host may appear anywhere in the email.
+      expect(email.html).not.toContain('<script');
+      expect(email.html).toMatch(
+        /^[\s\S]*fonts\.googleapis\.com[\s\S]*$/,
+      );
+      expect(email.html).not.toMatch(
+        /https?:\/\/(?!fonts\.(googleapis|gstatic)\.com|app\.example\.test)/,
+      );
     },
   );
 

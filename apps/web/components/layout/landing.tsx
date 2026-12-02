@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion } from 'framer-motion';
-import { pillButtonClasses } from '@/components/design';
+import { PillLink } from '@/components/design';
+import { useAuthStore } from '@/providers/auth-provider';
 import { FeatureBento } from '@/components/marketing/feature-bento';
 import { FeatureSplit } from '@/components/marketing/feature-split';
 import { LandingAtmosphere } from '@/components/marketing/landing-atmosphere';
-import { Link } from '@/i18n/navigation';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -20,6 +20,9 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function Landing() {
   const t = useTranslations('landing');
+  // Signed-in visitors skip the login: the hero CTA (and the CTA banner below)
+  // turn into a direct jump into the app.
+  const signedIn = useAuthStore((state) => Boolean(state.session));
 
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
@@ -66,17 +69,14 @@ export function Landing() {
                 transition={{ duration: 0.18, ease: 'easeOut' }}
                 className="inline-block"
               >
-                <Link
-                  href={APP_ROUTES.LOGIN}
-                  className={pillButtonClasses({
-                    variant: 'primary',
-                    size: 'lg',
-                    className: 'mt-8 dark:bg-white dark:text-ink dark:hover:bg-white/85',
-                  })}
+                <PillLink
+                  href={signedIn ? APP_ROUTES.DASHBOARD : APP_ROUTES.LOGIN}
+                  size="lg"
+                  className="mt-8"
+                  suffix={<Icon name="arrow-right" className="size-4" />}
                 >
-                  {t('action')}
-                  <Icon name="arrow-right" className="size-4" />
-                </Link>
+                  {signedIn ? t('actionSignedIn') : t('action')}
+                </PillLink>
               </motion.div>
             </motion.div>
           </section>

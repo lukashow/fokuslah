@@ -56,10 +56,9 @@ export function LocaleMenu() {
         className="inline-flex items-center gap-2 rounded-control border border-black/10 bg-white/75 px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-white focus-visible:outline-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
       >
         <Icon name="world" className="size-4" />
-        <span>{t(`names.${current}`)}</span>
         <Icon
           name="chevron-down"
-          className={cn('size-3.5 transition-transform', open && 'rotate-180')}
+          className={cn('size-4 transition-transform', open && 'rotate-180')}
         />
       </button>
 

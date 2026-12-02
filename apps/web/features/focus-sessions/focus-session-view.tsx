@@ -401,7 +401,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               <label className="flex flex-col gap-1 text-sm text-ink/80 dark:text-white/80">
                 {t('abortReason.label')}
                 <textarea
-                  className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
+                  className="rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
                   rows={2}
                   maxLength={SESSION_ABORT_REASON_MAX}
                   placeholder={t('abortReason.placeholder')}

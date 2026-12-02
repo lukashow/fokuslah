@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { motion, useReducedMotion } from 'framer-motion';
-import { pillButtonClasses } from '@/components/design';
+import { PillLink } from '@/components/design';
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
 /**
@@ -78,7 +78,7 @@ function DashboardCard() {
   const t = useTranslations('landingBento.dashboard');
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border bottom-0 border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
+    <article className="relative h-full min-h-86 overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)] sm:min-h-64 lg:min-h-0">
       <h3 className="text-xl font-semibold text-ink dark:text-white">{t('title')}</h3>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink/60 dark:text-white/60">
         {t('body')}
@@ -93,10 +93,10 @@ function DashboardPreview() {
   const t = useTranslations('landingBento.dashboard');
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 sm:bottom=0 overflow-hidden translate-y-30"
+      className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden"
       aria-hidden="true"
     >
-      <div className="flex items-end justify-center gap-3 px-6">
+      <div className="flex items-end justify-center gap-3 px-6 pt-2 translate-y-6">
         {/* Left: peeking bar chart */}
         <div className="w-24 shrink-0 rounded-t-[10px] border border-black/5 bg-mist p-2.5 pb-1 dark:border-white/10 dark:bg-white/5">
           <svg viewBox="0 0 40 34" className="w-full">
@@ -343,17 +343,13 @@ function InvestmentCard() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink/60 dark:text-white/60 sm:text-base">
             {t('body')}
           </p>
-          <a
+          <PillLink
             href="#features-title"
-            className={pillButtonClasses({
-              variant: 'primary',
-              size: 'md',
-              className: 'mt-6 dark:bg-white dark:text-ink dark:hover:bg-white/85',
-            })}
+            className="mt-6"
+            suffix={<Icon name="arrow-right" className="size-4" />}
           >
             {t('cta')}
-            <Icon name="arrow-right" className="size-4" />
-          </a>
+          </PillLink>
         </div>
         <LeadAgentsWidget />
       </div>
@@ -453,11 +449,8 @@ function EcoHomesCard() {
   const reduced = useReducedMotion();
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24]">
+    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-[linear-gradient(135deg,#F4FAF1_0%,#FFFFFF_55%,#E9F5E0_100%)] shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#232622_0%,#1E1F24_55%,#242A22_100%)]">
       <div className="relative z-10 px-6 pt-8 sm:px-8">
-        <span className="inline-flex items-center rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-ink/60 dark:bg-white/10 dark:text-white/60">
-          {t('eyebrow')}
-        </span>
         <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
           {t('title')}
         </h3>
@@ -466,7 +459,7 @@ function EcoHomesCard() {
         </p>
       </div>
       <div className="relative h-56">
-        <EcoCommunityArt />
+        <HabitStreakArt />
         {HABIT_PINS.map((pin, i) => (
           <motion.span
             key={pin.id}
@@ -481,145 +474,116 @@ function EcoHomesCard() {
             <span className="text-xs font-semibold tabular-nums text-ink">{pin.value}</span>
           </motion.span>
         ))}
-        <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(255_255_255/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(244_250_241/0.95)_0%,rgb(244_250_241/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
       </div>
     </article>
   );
 }
 
 /**
- * Stylized aerial eco-community illustration (replaces the photoreal
- * render): curved pathway, solar-paneled villas, green hills, warm light.
+ * Habit-streak illustration: a dotted journey path whose milestones grow
+ * toward a finish flag, above a GitHub-style consistency heatmap (sage
+ * intensity, deterministic pattern with skipped days).
  */
-function EcoCommunityArt() {
+const HEAT_LEVEL_CLASSES = [
+  'fill-black/[0.05] dark:fill-white/[0.08]',
+  'fill-[#E7F4DB]',
+  'fill-[#C9EBAF]',
+  'fill-[#A4DC82]',
+  'fill-[#7ACB5D]',
+] as const;
+
+const HEAT_COLS = 34;
+const HEAT_ROWS = 7;
+const HEAT_CELL = 11;
+const HEAT_GAP = 5;
+const HEAT_X = 10;
+const HEAT_Y = 110;
+
+/** Deterministic pattern: an occasional skipped day (level 0), else 1-4. */
+function heatLevel(col: number, row: number): number {
+  const value = (col * 7 + row * 11 + ((col * row) % 5)) % 9;
+  return value === 0 ? 0 : Math.min(4, Math.ceil(value / 2));
+}
+
+const STREAK_PATH = 'M 14 96 C 90 56, 150 118, 232 84 S 356 22, 428 76 S 508 14, 549 40';
+const STREAK_MILESTONES = [
+  { x: 14, y: 96, r: 4 },
+  { x: 130, y: 90, r: 4.5 },
+  { x: 232, y: 84, r: 5 },
+  { x: 330, y: 48, r: 5.5 },
+  { x: 428, y: 76, r: 6 },
+  { x: 490, y: 42, r: 6.5 },
+] as const;
+
+function HabitStreakArt() {
   return (
     <svg
-      viewBox="0 0 300 320"
-      preserveAspectRatio="xMidYMax slice"
-      className="h-full w-full"
+      viewBox="0 0 580 220"
+      preserveAspectRatio="xMidYMax meet"
+      className="h-full w-full text-ink dark:text-white"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#A7D7A0" />
-          <stop offset="100%" stopColor="#8AC483" />
+        <linearGradient id="habit-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.06" />
         </linearGradient>
-        <linearGradient id="hill-front" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#95CC8E" />
-          <stop offset="100%" stopColor="#6FB868" />
-        </linearGradient>
-        <linearGradient id="villa-roof" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#E2E8F0" />
-        </linearGradient>
-        <linearGradient id="warm-light" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FDE2D2" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#FDE2D2" stopOpacity="0" />
-        </linearGradient>
-        <path
-          id="community-path"
-          d="M -10 290 C 60 250, 90 200, 160 180 S 260 130, 310 60"
-          fill="none"
-        />
       </defs>
 
-      {/* Sky / warm glow */}
-      <rect width="300" height="320" fill="#EAF3E6" />
-      <rect width="300" height="140" fill="url(#warm-light)" />
-
-      {/* Rolling hills */}
-      <ellipse cx="70" cy="120" rx="200" ry="90" fill="url(#hill-back)" />
-      <ellipse cx="260" cy="100" rx="170" ry="80" fill="url(#hill-back)" opacity="0.9" />
-      <ellipse cx="150" cy="240" rx="260" ry="120" fill="url(#hill-front)" />
-
-      {/* Curved pathway */}
-      <use href="#community-path" stroke="#F1E7D6" strokeWidth="26" />
-      <use href="#community-path" stroke="#E7DAC4" strokeWidth="22" />
-
-      {/* Villas along the path */}
-      <g>
-        <Villa x={42} y={238} scale={1.15} />
-        <Villa x={108} y={204} scale={1} flip />
-        <Villa x={196} y={158} scale={1.2} />
-        <Villa x={252} y={98} scale={0.9} flip />
-      </g>
-
-      {/* Trees */}
-      {[
-        [24, 180],
-        [58, 160],
-        [140, 268],
-        [180, 250],
-        [86, 288],
-        [230, 210],
-        [276, 160],
-        [12, 262],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r="9" fill="#5FA857" />
-          <circle cx={x + 7} cy={y + 3} r="6" fill="#4E9447" />
-          <circle cx={x - 6} cy={y + 4} r="5" fill="#4E9447" />
+      {/* Dotted journey path with growing milestones */}
+      <path
+        d={STREAK_PATH}
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+        strokeDasharray="1.5 7"
+        strokeLinecap="round"
+      />
+      {STREAK_MILESTONES.map((milestone) => (
+        <g key={milestone.x}>
+          <circle cx={milestone.x} cy={milestone.y} r={milestone.r + 6} fill="currentColor" opacity="0.08" />
+          <circle
+            cx={milestone.x}
+            cy={milestone.y}
+            r={milestone.r}
+            fill="currentColor"
+            opacity="0.45"
+          />
         </g>
       ))}
-
-      {/* Solar panels on the foreground villa */}
-      <g>
-        <rect
-          x="168"
-          y="176"
-          width="26"
-          height="4"
-          rx="1"
-          fill="#2E5EAA"
-          opacity="0.85"
-          transform="rotate(-14 168 176)"
-        />
+      {/* Finish flag */}
+      <g transform="translate(549 40)">
+        <line x1="0" y1="0" x2="0" y2="-30" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M 0 -30 L 22 -24 L 0 -18 Z" fill="#7ACB5D" />
       </g>
-    </svg>
-  );
-}
 
-function Villa({
-  x,
-  y,
-  scale = 1,
-  flip = false,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-  flip?: boolean;
-}) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}>
-      {/* body */}
+      {/* GitHub-style consistency heatmap (sage) */}
       <rect
-        x="-20"
-        y="-16"
-        width="40"
-        height="20"
-        rx="3"
-        fill="#FDFDFE"
-        stroke="#D7DEE8"
-        strokeWidth="1"
+        x={HEAT_X - 6}
+        y={HEAT_Y - 6}
+        width={HEAT_COLS * (HEAT_CELL + HEAT_GAP) - HEAT_GAP + 12}
+        height={HEAT_ROWS * (HEAT_CELL + HEAT_GAP) - HEAT_GAP + 12}
+        rx="14"
+        fill="url(#habit-fade)"
       />
-      {/* flat solar roof */}
-      <rect
-        x="-24"
-        y="-22"
-        width="48"
-        height="8"
-        rx="3"
-        fill="url(#villa-roof)"
-        stroke="#CBD5E1"
-        strokeWidth="1"
-      />
-      {/* solar panels */}
-      <rect x="-19" y="-20.5" width="14" height="5" rx="1" fill="#3B82F6" opacity="0.75" />
-      <rect x="-3" y="-20.5" width="12" height="5" rx="1" fill="#2563EB" opacity="0.75" />
-      {/* door + window */}
-      <rect x="-6" y="-8" width="9" height="12" rx="1.5" fill="#C7D2FE" />
-      <rect x="6" y="-8" width="7" height="7" rx="1.5" fill="#A5B4FC" opacity="0.8" />
-    </g>
+      {Array.from({ length: HEAT_COLS }, (_, col) =>
+        Array.from({ length: HEAT_ROWS }, (_, row) => {
+          const level = heatLevel(col, row);
+          return (
+            <rect
+              key={`${col}-${row}`}
+              x={HEAT_X + col * (HEAT_CELL + HEAT_GAP)}
+              y={HEAT_Y + row * (HEAT_CELL + HEAT_GAP)}
+              width={HEAT_CELL}
+              height={HEAT_CELL}
+              rx="3"
+              className={HEAT_LEVEL_CLASSES[level]}
+            />
+          );
+        }),
+      )}
+    </svg>
   );
 }

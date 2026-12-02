@@ -27,9 +27,11 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = document.documentElement;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    // "No preference" resolves dark: query light explicitly so dark and
+    // no-preference both fall through to the dark default.
+    const media = window.matchMedia('(prefers-color-scheme: light)');
     const sync = () =>
-      root.classList.toggle('dark', current === 'DARK' || (current === 'SYSTEM' && media.matches));
+      root.classList.toggle('dark', current === 'DARK' || (current === 'SYSTEM' && !media.matches));
     sync();
     if (current === 'SYSTEM') media.addEventListener('change', sync);
     return () => {

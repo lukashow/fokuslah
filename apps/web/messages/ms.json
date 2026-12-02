@@ -297,7 +297,8 @@
       "task": "Pilih satu tugas kecil yang boleh anda siapkan.",
       "space": "Ketepikan apa yang tidak diperlukan.",
       "start": "Tentukan bila anda akan berhenti."
-    }
+    },
+    "actionSignedIn": "Bawa saya!"
   },
   "landingFeatures": {
     "eyebrow": "Mengapa Fokuslah!",
@@ -491,13 +492,15 @@
     "heading": "Jam fokus pertama anda hanya satu tugas lagi.",
     "body": "Pilih satu tugas, mulakan sesi, dan biar pemasa, kalendar dan laporan jujur yang melakukan yang lain. Percuma untuk bermula — kamera anda tidak pernah meninggalkan peranti anda.",
     "primary": "Buat akaun",
-    "secondary": "Log masuk"
+    "secondary": "Log masuk",
+    "primarySignedIn": "Bawa saya!",
+    "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {
       "title": "Selamat kembali",
-      "eyebrow": "01 / Log masuk",
+      "eyebrow": "Log masuk",
       "body": "Log masuk untuk kembali ke studio fokus, matlamat dan analitik anda.",
       "email": "Emel",
       "password": "Kata laluan",
@@ -509,7 +512,7 @@
     },
     "register": {
       "title": "Mula sekarang",
-      "eyebrow": "02 / Cipta akaun",
+      "eyebrow": "Cipta akaun",
       "body": "Cipta akaun Fokuslah! untuk menyegerakkan matlamat, sesi dan pilihan.",
       "email": "Emel",
       "displayName": "Nama paparan",
@@ -518,11 +521,12 @@
       "submit": "Cipta akaun",
       "submitting": "Sedang mencipta akaun…",
       "hasAccount": "Sudah ada akaun?",
-      "loginLink": "Log masuk"
+      "loginLink": "Log masuk",
+      "confirmPassword": "Sahkan kata laluan"
     },
     "verifyEmail": {
       "title": "Sahkan emel anda",
-      "eyebrow": "03 / Pengesahan emel",
+      "eyebrow": "Pengesahan emel",
       "body": "Kami sedang mengaktifkan akaun anda melalui pautan yang anda ikuti.",
       "missingToken": "Pautan ini tiada token.",
       "backToLogin": "Kembali log masuk",
@@ -532,7 +536,7 @@
     },
     "pending": {
       "title": "Semak kotak masuk anda",
-      "eyebrow": "03 / Pengesahan emel",
+      "eyebrow": "Pengesahan emel",
       "instructions": "Kami menghantar pautan pengesahan ke alamat emel anda.",
       "resend": "Hantar semula emel pengesahan",
       "resending": "Sedang menghantar…",
@@ -541,7 +545,7 @@
     },
     "forgot": {
       "title": "Set semula kata laluan",
-      "eyebrow": "04 / Pemulihan akaun",
+      "eyebrow": "Pemulihan akaun",
       "body": "Masukkan emel akaun anda dan kami akan menghantar pautan pemulihan.",
       "email": "Emel",
       "submit": "Hantar pautan set semula",
@@ -551,13 +555,14 @@
     },
     "reset": {
       "title": "Pilih kata laluan baharu",
-      "eyebrow": "05 / Kata laluan baharu",
+      "eyebrow": "Kata laluan baharu",
       "body": "Pilih kata laluan sekurang-kurangnya lapan aksara, termasuk huruf dan nombor.",
       "newPassword": "Kata laluan baharu",
       "submit": "Simpan kata laluan",
       "submitting": "Sedang menyimpan…",
       "missingToken": "Pautan ini tiada token.",
-      "requestNew": "Minta pautan baharu"
+      "requestNew": "Minta pautan baharu",
+      "confirmPassword": "Sahkan kata laluan"
     },
     "onboardingPlaceholder": {
       "title": "Selamat datang ke Fokuslah!",
@@ -567,7 +572,9 @@
     "logout": {
       "submit": "Log keluar",
       "submitting": "Sedang log keluar…"
-    }
+    },
+    "passwordPolicy": "Kata laluan mesti sekurang-kurangnya 8 aksara dan mengandungi huruf dan nombor.",
+    "passwordMismatch": "Kata laluan tidak sepadan."
   },
   "errors": {
     "VALIDATION_FAILED": "Nilai yang dihantar tidak sah.",
@@ -772,7 +779,12 @@
       "monitoringNote": "Pemantauan tumpuan dan penkalibrasian akan datang dalam pencapaian seterusnya.",
       "start": "Mulakan sesi",
       "starting": "Memulakan…",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "ongoingTitle": "Sesi fokus sedang berjalan",
+      "ongoingBody": "\"{name}\" masih sedang berjalan di peranti atau tab lain.",
+      "ongoingContinue": "Teruskan di peranti ini",
+      "ongoingEnd": "Tamatkan sekarang",
+      "ongoingDismissing": "Menamatkan…"
     },
     "session": {
       "title": "Sesi fokus",
@@ -953,7 +965,9 @@
       "metrics": "Fokus {focusMinutes} min · produktif {productiveMinutes} min · {violations} pelanggaran",
       "open": "Buka ringkasan",
       "empty": "Sesi terbaharu anda akan dipaparkan di sini."
-    }
+    },
+    "end": "Tamat",
+    "ending": "Menamatkan…"
   },
   "analytics": {
     "title": "Analitik",

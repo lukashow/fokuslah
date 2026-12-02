@@ -4,13 +4,12 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { BrandLogo } from '@/components/layout/brand-logo';
-import { getThemeStore, useTheme } from '@/stores/theme';
+import { getThemeStore, useIsDark } from '@/stores/theme';
 
 /** Brand, home link and theme switch above the auth forms. */
 export function AuthTopBar() {
   const t = useTranslations('shell');
-  const theme = useTheme();
-  const isDark = theme === 'DARK';
+  const isDark = useIsDark();
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';

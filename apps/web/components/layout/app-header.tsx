@@ -1,16 +1,14 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { BrandLogo } from '@/components/layout/brand-logo';
-import { getThemeStore, useTheme } from '@/stores/theme';
+import { getThemeStore, useIsDark } from '@/stores/theme';
 import { useLogoutMutation } from '@/features/auth';
 import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
-import { useRouter } from '@/i18n/navigation';
 import { APP_NAV, isNavActive } from './nav';
 
 function initialsOf(name: string): string {
@@ -28,27 +26,27 @@ function initialsOf(name: string): string {
 export function AppHeader() {
   const t = useTranslations('shell');
   const pathname = usePathname();
-  const theme = useTheme();
   const router = useRouter();
   const me = useMeQuery();
   const logout = useLogoutMutation();
   const updatePreferences = useUpdatePreferencesMutation();
 
-  const isDark = theme === 'DARK';
+  const isDark = useIsDark();
   const displayName = me.data?.displayName ?? t('brand');
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
     const store = getThemeStore();
+    const previous = store.getState().theme;
     store.getState().setTheme(next);
-    // The preference document is authoritative; revert locally when signed out.
-    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(theme) });
+    // The preference document is authoritative; revert locally when it fails.
+    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(previous) });
   };
 
   return (
     <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <BrandLogo href={APP_ROUTES.HOME} name={t('brand')} size="sm" />
+        <BrandLogo href={APP_ROUTES.DASHBOARD} name={t('brand')} size="sm" />
         <nav
           aria-label={t('nav.label')}
           className="design-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5"

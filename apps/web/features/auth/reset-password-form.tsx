@@ -53,6 +53,11 @@ export function ResetPasswordForm() {
 
       <AuthForm
         labels={{ password: t('reset.newPassword') }}
+        confirmPassword={{
+          label: t('reset.confirmPassword'),
+          policyMessage: t('passwordPolicy'),
+          mismatchMessage: t('passwordMismatch'),
+        }}
         submit={t('reset.submit')}
         submitting={t('reset.submitting')}
         busy={reset.isPending}

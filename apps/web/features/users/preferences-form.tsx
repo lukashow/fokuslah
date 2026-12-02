@@ -83,7 +83,7 @@ export function PreferencesForm() {
             <select
               aria-label={t('language.label')}
               className={controlClass}
-              value={current.locale}
+              value={locale}
               onChange={(event) => {
                 const next = event.target.value as (typeof LOCALES)[number];
                 update.mutate(

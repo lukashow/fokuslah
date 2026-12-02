@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,7 +27,7 @@ import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { ScreenSetup, useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
-import { sessionErrorCode, useStartFocusSessionMutation } from './hooks';
+import { sessionErrorCode, useActiveFocusSessionQuery, useEndFocusSessionMutation, useStartFocusSessionMutation } from './hooks';
 
 /** focus-sessions §11: the browser test build allows a one-minute focus phase. */
 const MIN_FOCUS_MINUTES =
@@ -46,6 +46,8 @@ export function FocusSetupForm() {
   const router = useRouter();
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
+  const active = useActiveFocusSessionQuery();
+  const endSession = useEndFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
   const screen = useScreenSetup(connectionId);
   const { register, handleSubmit, watch, setValue, formState } = useForm<
@@ -65,6 +67,27 @@ export function FocusSetupForm() {
     },
   });
   const initialized = useRef(false);
+
+  // FR-SES-02: entering the tab while a session is already running asks the
+  // visitor to continue it on this device or end it, instead of a dead start.
+  const ongoing = active.data?.session ?? null;
+  const [askedOngoing, setAskedOngoing] = useState(false);
+  const showOngoingDialog =
+    ongoing !== null && !askedOngoing && !start.isPending && !endSession.isPending;
+
+  const continueOngoing = () => {
+    if (!ongoing) return;
+    setAskedOngoing(true);
+    router.push(APP_ROUTES.FOCUS_SESSION(ongoing.id));
+  };
+
+  const endOngoing = () => {
+    if (!ongoing) return;
+    endSession.mutate(
+      { id: ongoing.id, ...(connectionId ? { connectionId } : {}) },
+      { onSuccess: () => setAskedOngoing(true) },
+    );
+  };
 
   const taskIds = watch('taskIds') ?? [];
   const currentTaskId = watch('currentTaskId');
@@ -166,8 +189,7 @@ export function FocusSetupForm() {
 
   if (tasks.isLoading) {
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
-  }
-  if (tasks.isError) {
+  }  if (tasks.isError) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -387,6 +409,46 @@ export function FocusSetupForm() {
           {t('cancel')}
         </button>
       </div>
+
+      {showOngoingDialog && ongoing ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ongoing-session-title"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+        >
+          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
+            <h2
+              id="ongoing-session-title"
+              className="text-lg font-semibold text-ink dark:text-white"
+            >
+              {t('ongoingTitle')}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {t('ongoingBody', { name: ongoing.name })}
+            </p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
+                disabled={endSession.isPending}
+                onClick={endOngoing}
+                data-testid="ongoing-end"
+              >
+                {endSession.isPending ? t('ongoingDismissing') : t('ongoingEnd')}
+              </button>
+              <button
+                type="button"
+                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
+                onClick={continueOngoing}
+                data-testid="ongoing-continue"
+              >
+                {t('ongoingContinue')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </form>
   );
 }

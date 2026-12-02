@@ -297,7 +297,8 @@
       "task": "Name one small task you can finish.",
       "space": "Set aside anything you won’t need.",
       "start": "Decide what a good stopping point looks like."
-    }
+    },
+    "actionSignedIn": "Take me there!"
   },
   "landingFeatures": {
     "eyebrow": "Why Fokuslah!",
@@ -491,13 +492,15 @@
     "heading": "Your first focused hour is one task away.",
     "body": "Pick one task, start a session, and let the timer, your calendar and an honest report do the rest. Free to start — your camera never leaves your device.",
     "primary": "Create an account",
-    "secondary": "Sign in"
+    "secondary": "Sign in",
+    "primarySignedIn": "Take me there!",
+    "secondarySignedIn": "Take me there!"
   },
   "auth": {
     "footer": "Local attention & deep work suite",
     "login": {
       "title": "Welcome back",
-      "eyebrow": "01 / Sign in",
+      "eyebrow": "Sign in",
       "body": "Sign in to return to your focus studio, goals and productivity insights.",
       "email": "Email",
       "password": "Password",
@@ -509,7 +512,7 @@
     },
     "register": {
       "title": "Get started",
-      "eyebrow": "02 / Create account",
+      "eyebrow": "Create account",
       "body": "Create your Fokuslah! account to sync goals, sessions and preferences.",
       "email": "Email",
       "displayName": "Display name",
@@ -518,11 +521,12 @@
       "submit": "Create account",
       "submitting": "Creating account…",
       "hasAccount": "Already have an account?",
-      "loginLink": "Sign in"
+      "loginLink": "Sign in",
+      "confirmPassword": "Confirm password"
     },
     "verifyEmail": {
       "title": "Verify your email",
-      "eyebrow": "03 / Email verification",
+      "eyebrow": "Email verification",
       "body": "We are activating your account with the link you followed.",
       "missingToken": "This link is missing its token.",
       "backToLogin": "Back to sign in",
@@ -532,7 +536,7 @@
     },
     "pending": {
       "title": "Check your inbox",
-      "eyebrow": "03 / Email verification",
+      "eyebrow": "Email verification",
       "instructions": "We sent a verification link to your email address.",
       "resend": "Resend verification email",
       "resending": "Sending…",
@@ -541,7 +545,7 @@
     },
     "forgot": {
       "title": "Reset password",
-      "eyebrow": "04 / Account recovery",
+      "eyebrow": "Account recovery",
       "body": "Enter the email address on your account and we will send a recovery link.",
       "email": "Email",
       "submit": "Send reset link",
@@ -551,13 +555,14 @@
     },
     "reset": {
       "title": "Choose a new password",
-      "eyebrow": "05 / New password",
+      "eyebrow": "New password",
       "body": "Pick a password with at least eight characters, including a letter and a digit.",
       "newPassword": "New password",
       "submit": "Set new password",
       "submitting": "Saving…",
       "missingToken": "This link is missing its token.",
-      "requestNew": "Request a new link"
+      "requestNew": "Request a new link",
+      "confirmPassword": "Confirm password"
     },
     "onboardingPlaceholder": {
       "title": "Welcome to Fokuslah!",
@@ -567,7 +572,9 @@
     "logout": {
       "submit": "Sign out",
       "submitting": "Signing out…"
-    }
+    },
+    "passwordPolicy": "Password must be at least 8 characters and include both a letter and a digit.",
+    "passwordMismatch": "Passwords do not match."
   },
   "errors": {
     "VALIDATION_FAILED": "The submitted values are invalid.",
@@ -772,7 +779,12 @@
       "monitoringNote": "Attention monitoring and calibration arrive in a later milestone.",
       "start": "Start session",
       "starting": "Starting…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "ongoingTitle": "A focus session is already running",
+      "ongoingBody": "\"{name}\" is still in progress on another device or tab.",
+      "ongoingContinue": "Continue on this device",
+      "ongoingEnd": "End it now",
+      "ongoingDismissing": "Ending…"
     },
     "session": {
       "title": "Focus session",
@@ -953,7 +965,9 @@
       "metrics": "Focus {focusMinutes} min · productive {productiveMinutes} min · {violations} violations",
       "open": "Open the summary",
       "empty": "Your most recent session will appear here."
-    }
+    },
+    "end": "End",
+    "ending": "Ending…"
   },
   "analytics": {
     "title": "Analytics",

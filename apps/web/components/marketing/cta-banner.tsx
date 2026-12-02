@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link } from '@/i18n/navigation';
+import { PillLink } from '@/components/design';
+import { useAuthStore } from '@/providers/auth-provider';
 import { Reveal } from '@/components/motion/motion-primitives';
 
 /**
@@ -17,6 +18,8 @@ import { Reveal } from '@/components/motion/motion-primitives';
 export function CtaBanner() {
   const t = useTranslations('landingCta');
   const reduced = useReducedMotion();
+  // Signed-in visitors skip register/login: both buttons jump into the app.
+  const signedIn = useAuthStore((state) => Boolean(state.session));
 
   return (
     <section aria-labelledby="cta-title" className="mt-16 sm:my-24">
@@ -68,20 +71,26 @@ export function CtaBanner() {
           </svg>
         </motion.div>
 
-        <div className="relative p-10 pt-16 pb-16 sm:p-20 shadow-2xl">
-          <div className="max-w-[55%]">
+        <div className="relative p-6 pt-12 pb-12 sm:p-20 shadow-2xl border">
+          <div className="sm:max-w-[55%]">
             <h2
               id="cta-title"
-              className="text-balance text-4xl font-semibold tracking-tight text-ink dark:text-white sm:text-[48px]"
+              className="text-balance text-3xl font-semibold tracking-tight text-ink dark:text-white sm:text-[48px]"
             >
               {t('heading')}
             </h2>
             <p className="mt-3 max-w-[440px] text-base leading-relaxed text-ink/70 dark:text-white/90">
               {t('body')}
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <CtaButton href={APP_ROUTES.REGISTER} label={t('primary')} />
-              <CtaButton href={APP_ROUTES.LOGIN} label={t('secondary')} />
+            <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+              {signedIn ? (
+                <CtaButton href={APP_ROUTES.DASHBOARD} label={t('primarySignedIn')} />
+              ) : (
+                <>
+                  <CtaButton href={APP_ROUTES.REGISTER} label={t('primary')} />
+                  <CtaButton href={APP_ROUTES.LOGIN} label={t('secondary')} />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -91,27 +100,23 @@ export function CtaBanner() {
   );
 }
 
-/** Dark pill button with a metallic sphere knob on the right end. */
+/** CTA buttons on the shared pill recipe, with the same arrow suffix as hero and bento. */
 function CtaButton({ href, label }: { href: string; label: string }) {
   return (
     <motion.span
-      className="inline-block"
+      className="flex sm:inline-block"
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
     >
-      <Link
+      <PillLink
         href={href}
-        className="inline-flex items-center gap-6 rounded-full bg-ink py-2.5 pl-6 pr-3 text-base font-medium text-white transition-all duration-200 hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-aura-dark dark:hover:brightness-125 dark:focus-visible:ring-white dark:focus-visible:ring-offset-[#232226]"
+        size="lg"
+        className="w-full justify-between gap-6 py-2.5 pl-6 pr-3 sm:w-auto sm:justify-center"
+        suffix={<Icon name="arrow-right" className="size-4" />}
       >
-      {label}
-      <span
-        className="grid size-6 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#FFFFFF_0%,#E5E7EB_45%,#9CA3AF_100%)] shadow-[inset_0_-2px_3px_rgb(0_0_0/0.18),0_1px_2px_rgb(0_0_0/0.35)]"
-        aria-hidden="true"
-      >
-        <Icon name="arrow-right" className="size-3.5 text-black/70" />
-      </span>
-      </Link>
+        {label}
+      </PillLink>
     </motion.span>
   );
 }

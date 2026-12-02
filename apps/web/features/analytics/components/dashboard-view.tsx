@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
 import {
   useActiveFocusSessionQuery,
+  useEndFocusSessionMutation,
   useFocusSessionHistoryQuery,
 } from '@/features/focus-sessions/hooks';
 import { usePreferencesQuery } from '@/features/users';
@@ -73,16 +74,7 @@ export function DashboardView() {
       </header>
 
       {active.data?.session ? (
-        <Link
-          href={APP_ROUTES.FOCUS_SESSION(active.data.session.id)}
-          className="flex items-center justify-between gap-3 rounded-card border border-sage/70 bg-sage/70 p-4 text-ink transition hover:brightness-[0.98] shadow-md"
-        >
-          <span className="flex items-center gap-2 text-sm font-medium">
-            <Icon name="player-play" className="size-4" />
-            {t('activeSession', { name: active.data.session.name })}
-          </span>
-          <Icon name="chevron-right" className="size-4" />
-        </Link>
+        <OngoingSessionBanner session={active.data.session} />
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -295,6 +287,47 @@ export function DashboardView() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Active-session reminder bar (FR-SES-02): the banner links to the live
+ * session and carries an inline End action so a running session never
+ * needs a detour through the session page.
+ */
+function OngoingSessionBanner({
+  session,
+}: {
+  session: NonNullable<ReturnType<typeof useActiveFocusSessionQuery>['data']>['session'];
+}) {
+  const t = useTranslations('dashboard');
+  const end = useEndFocusSessionMutation();
+
+  if (!session) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-sage/70 bg-sage/70 p-4 text-ink shadow-md">
+      <Link
+        href={APP_ROUTES.FOCUS_SESSION(session.id)}
+        className="flex min-w-0 items-center gap-2 text-sm font-medium transition hover:brightness-[0.98]"
+      >
+        <Icon name="player-play" className="size-4 shrink-0" />
+        <span className="truncate">{t('activeSession', { name: session.name })}</span>
+        <Icon name="chevron-right" className="size-4 shrink-0" />
+      </Link>
+      <button
+        type="button"
+        data-testid="ongoing-session-end"
+        className="rounded-control border border-black/15 px-3.5 py-1.5 text-xs font-medium transition hover:bg-black/5 disabled:opacity-50"
+        disabled={end.isPending}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          end.mutate({ id: session.id });
+        }}
+      >
+        {end.isPending ? t('ending') : t('end')}
+      </button>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { getThemeStore, useTheme } from '@/stores/theme';
+import { getThemeStore, useIsDark } from '@/stores/theme';
 import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
 
 /**
@@ -14,17 +14,17 @@ import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
  */
 export function ThemeToggle() {
   const t = useTranslations('shell');
-  const theme = useTheme();
   const me = useMeQuery();
   const update = useUpdatePreferencesMutation();
-  const isDark = theme === 'DARK';
+  const isDark = useIsDark();
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
     const store = getThemeStore();
+    const previous = store.getState().theme;
     store.getState().setTheme(next);
     if (me.data)
-      update.mutate({ theme: next }, { onError: () => store.getState().setTheme(theme) });
+      update.mutate({ theme: next }, { onError: () => store.getState().setTheme(previous) });
   };
 
   return (
