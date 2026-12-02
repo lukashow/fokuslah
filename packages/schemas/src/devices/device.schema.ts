@@ -41,3 +41,9 @@ export const DeviceSchema = z
 
 export type RegisterDeviceInput = z.output<typeof RegisterDeviceSchema>;
 export type Device = z.output<typeof DeviceSchema>;
+
+/** Settings shows registrations, not presence, permission, or enforcement readiness. */
+export const BrowserInstallationSchema = DeviceSchema.pick({ id: true, name: true }).extend({
+  platform: RegisterDeviceSchema.shape.platform,
+});
+export const BrowserInstallationsSchema = z.array(BrowserInstallationSchema);
