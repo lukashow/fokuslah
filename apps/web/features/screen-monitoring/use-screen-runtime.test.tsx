@@ -228,11 +228,15 @@ describe('owner, stream and consent boundary at the React host', () => {
         signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }),
       );
     });
-    const host = renderHook(() => useScreenRuntime(state, c, true, 0, undefined), {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={q}>{children}</QueryClientProvider>
-      ),
-    });
+    let catalog = [{ type: 'KEYWORD', value: 'old' }];
+    const host = renderHook(
+      () => useScreenRuntime(state, c, true, 0, undefined, undefined, catalog),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={q}>{children}</QueryClientProvider>
+        ),
+      },
+    );
     await act(async () => {
       await Promise.resolve();
     });
@@ -258,15 +262,22 @@ describe('owner, stream and consent boundary at the React host', () => {
       q.setQueryData(key, grant);
     });
     expect(attempts).toHaveLength(3);
+    catalog = [{ type: 'KEYWORD', value: 'new' }];
+    host.rerender();
+    expect(attempts[2]?.aborted).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6000);
+    });
+    expect(attempts).toHaveLength(4);
     await act(async () => {
       q.setQueryData(key, { screenConsentAt: null });
     });
-    expect(attempts[2]?.aborted).toBe(true);
+    expect(attempts[3]?.aborted).toBe(true);
     expect(share.stop).toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60000);
     });
-    expect(attempts).toHaveLength(3);
+    expect(attempts).toHaveLength(4);
     host.unmount();
     q.clear();
   });

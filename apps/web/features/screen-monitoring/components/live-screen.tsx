@@ -43,6 +43,7 @@ export function LiveScreen({
     offset,
     prefs.data?.notificationSettings,
     domains,
+    targets.data,
   );
   useLayoutEffect(() => {
     registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());
