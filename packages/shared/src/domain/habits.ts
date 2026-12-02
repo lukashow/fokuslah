@@ -1,11 +1,13 @@
 import { getPeriodBounds } from './periods';
-import type { HabitFrequency, Weekday } from '../enums';
+import type { HabitFrequency, HabitScheduleMode, Weekday } from '../enums';
 
 export interface HabitStreakInput {
   frequency: HabitFrequency;
   timesPerWeek?: number | null;
   timesPerMonth?: number | null;
-  /** Check-in local dates, `YYYY-MM-DD`, oldest or unordered. */
+  /** Number of check-ins required for a DAILY day to count (BR-TLS-04). */
+  dailyTarget?: number;
+  /** Check-in local dates, `YYYY-MM-DD`, oldest or unordered. Duplicates count. */
   checkInDates: readonly string[];
   /** Today in the user's timezone. */
   today: string;
@@ -17,11 +19,45 @@ export interface HabitStreak {
   longestStreak: number;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export interface HabitScheduleInput {
+  frequency: HabitFrequency;
+  scheduleMode: HabitScheduleMode;
+  remindersEnabled: boolean;
+  dailyTarget: number;
+  reminderTimes?: readonly string[] | null;
+  intervalMinutes?: number | null;
+  activeFrom?: string | null;
+  activeTo?: string | null;
+}
 
-function addDays(date: string, days: number): string {
+export interface DueHabitContext {
+  /** Check-ins already recorded for the current local date. */
+  checkInsToday: number;
+  /** Current local minute of day, 0–1439. */
+  nowMinute: number;
+  /** Current session phase start in local minutes, 0–1439. */
+  phaseStartMinute: number;
+  /** Current session phase end in local minutes; exceeds 1439 when the phase crosses midnight. */
+  phaseEndMinute: number;
+}
+
+export interface ReminderContext {
+  /** Minute of day to search from, 0–1439. */
+  fromMinute: number;
+  checkInsToday: number;
+}
+
+/** Shift a `YYYY-MM-DD` local date by whole days without time zones. */
+export function addLocalDateDays(date: string, days: number): string {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+
+/** Parse `HH:mm` into a minute of day; invalid values return `null`. */
+export function parseHhMm(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 
 function addMonths(month: string, months: number): string {
@@ -30,14 +66,17 @@ function addMonths(month: string, months: number): string {
 }
 
 /**
- * BR-TLS-04: DAILY = consecutive days ending today or yesterday; WEEKLY =
- * consecutive weeks with >= timesPerWeek check-ins; MONTHLY = consecutive
- * months with >= timesPerMonth. The current incomplete week/month never
- * breaks the streak (it can extend it when already met).
+ * BR-TLS-04: DAILY = consecutive days with >= `dailyTarget` check-ins ending
+ * today or yesterday; WEEKLY = consecutive weeks with >= timesPerWeek
+ * check-ins; MONTHLY = consecutive months with >= timesPerMonth. The current
+ * incomplete day/week/month never breaks the streak (it can extend it when
+ * already met).
  */
 export function computeHabitStreak(input: HabitStreakInput): HabitStreak {
-  const dates = [...new Set(input.checkInDates)].sort();
-  if (input.frequency === 'DAILY') return dailyStreak(dates, input.today);
+  const dates = [...input.checkInDates].sort();
+  if (input.frequency === 'DAILY') {
+    return dailyStreak(dates, input.today, input.dailyTarget ?? 1);
+  }
 
   const periods = new Map<string, number>();
   if (input.frequency === 'WEEKLY') {
@@ -47,7 +86,7 @@ export function computeHabitStreak(input: HabitStreakInput): HabitStreak {
     }
     const target = input.timesPerWeek ?? 1;
     const current = getPeriodBounds('WEEKLY', input.today, input.weekStartsOn).startDate;
-    return periodStreak(periods, target, current, (value) => addDays(value, -7));
+    return periodStreak(periods, target, current, (value) => addLocalDateDays(value, -7));
   }
 
   for (const date of dates) {
@@ -58,19 +97,90 @@ export function computeHabitStreak(input: HabitStreakInput): HabitStreak {
   return periodStreak(periods, target, input.today.slice(0, 7), (value) => addMonths(value, -1));
 }
 
-function dailyStreak(dates: string[], today: string): HabitStreak {
-  const set = new Set(dates);
-  let cursor = set.has(today) ? today : addDays(today, -1);
-  let current = 0;
-  while (set.has(cursor)) {
-    current += 1;
-    cursor = addDays(cursor, -1);
+/**
+ * BR-TLS-11: only DAILY habits with reminders enabled and an unmet target are
+ * due. TIME_OF_DAY habits are due when a reminder minute falls inside the
+ * current phase; INTERVAL habits are due while inside their active window.
+ */
+export function isHabitDue(habit: HabitScheduleInput, context: DueHabitContext): boolean {
+  if (
+    habit.frequency !== 'DAILY' ||
+    !habit.remindersEnabled ||
+    context.checkInsToday >= habit.dailyTarget
+  ) {
+    return false;
   }
+
+  if (habit.scheduleMode === 'INTERVAL') {
+    const start = habit.activeFrom ? parseHhMm(habit.activeFrom) : null;
+    const end = habit.activeTo ? parseHhMm(habit.activeTo) : null;
+    if (start === null || end === null) return false;
+    return context.nowMinute >= start && context.nowMinute < end;
+  }
+
+  const reminderMinutes = (habit.reminderTimes ?? [])
+    .map(parseHhMm)
+    .filter((value): value is number => value !== null);
+  return reminderMinutes.some((minute) => {
+    const shifted = minute < context.phaseStartMinute ? minute + 1440 : minute;
+    return shifted >= context.phaseStartMinute && shifted < context.phaseEndMinute;
+  });
+}
+
+/**
+ * Next reminder minute on the current local day for the client-side reminder
+ * engine (BR-TLS-09). Returns `null` when the habit is not due today or no
+ * occurrence remains.
+ */
+export function nextHabitReminderMinute(
+  habit: HabitScheduleInput,
+  context: ReminderContext,
+): number | null {
+  if (
+    habit.frequency !== 'DAILY' ||
+    !habit.remindersEnabled ||
+    context.checkInsToday >= habit.dailyTarget
+  ) {
+    return null;
+  }
+
+  if (habit.scheduleMode === 'INTERVAL') {
+    const start = habit.activeFrom ? parseHhMm(habit.activeFrom) : null;
+    const end = habit.activeTo ? parseHhMm(habit.activeTo) : null;
+    const interval = habit.intervalMinutes;
+    if (start === null || end === null || !interval || interval <= 0) return null;
+    const from = Math.max(context.fromMinute, start);
+    if (from > end) return null;
+    const steps = Math.ceil((from - start) / interval);
+    const next = start + steps * interval;
+    return next < end ? next : null;
+  }
+
+  const reminderMinutes = (habit.reminderTimes ?? [])
+    .map(parseHhMm)
+    .filter((value): value is number => value !== null)
+    .sort((a, b) => a - b);
+  return reminderMinutes.find((minute) => minute >= context.fromMinute) ?? null;
+}
+
+function dailyStreak(dates: string[], today: string, target: number): HabitStreak {
+  const counts = new Map<string, number>();
+  for (const date of dates) counts.set(date, (counts.get(date) ?? 0) + 1);
+
+  const met = (date: string) => (counts.get(date) ?? 0) >= target;
+  let cursor = met(today) ? today : addLocalDateDays(today, -1);
+  let current = 0;
+  while (met(cursor)) {
+    current += 1;
+    cursor = addLocalDateDays(cursor, -1);
+  }
+
   let longest = 0;
   let run = 0;
   let previous: string | undefined;
-  for (const date of dates) {
-    run = previous && addDays(previous, 1) === date ? run + 1 : 1;
+  for (const date of [...counts.keys()].sort()) {
+    if (!met(date)) continue;
+    run = previous && addLocalDateDays(previous, 1) === date ? run + 1 : 1;
     longest = Math.max(longest, run);
     previous = date;
   }
