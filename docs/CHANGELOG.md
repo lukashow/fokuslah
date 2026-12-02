@@ -20,6 +20,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Screen monitoring (M4-01):** ILMU Vision is approved as an optional server-side provider; implementation, retention verification and the external 30-case evaluation are pending (CR-0017).
+
 - **Screen monitoring (M7-04, unreleased):** SCREEN uses the browser installation bound to the focus tab. A confirmed disconnect freezes the timer until an explicit Resume; sensitive or unclassified pages suspend sampling without a violation. Tab context is a separate opt-in and is omitted without independent document proof. Browser and Android enforcement remain off by default.
 
 - **Roadmap:** M7-02 may deliver shared device registration and its browser caller first. Android registration, presence, revocation and FCM remain in M8-02; no endpoint or feature flag is released by this sequencing change (CR-0015).
