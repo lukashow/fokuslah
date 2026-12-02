@@ -22,7 +22,16 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     ...(browser === 'firefox'
-      ? { browser_specific_settings: { gecko: { id: 'extension@fokuslah.invalid' } } }
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: 'extension@fokuslah.lukas.how',
+              data_collection_permissions: {
+                required: ['authenticationInfo', 'browsingActivity'],
+              },
+            },
+          },
+        }
       : {}),
     name: '__MSG_extensionName__',
     description: '__MSG_extensionDescription__',
