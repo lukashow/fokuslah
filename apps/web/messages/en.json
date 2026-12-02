@@ -968,7 +968,17 @@
       "empty": "Your most recent session will appear here."
     },
     "end": "End",
-    "ending": "Ending…"
+    "ending": "Ending…",
+    "todayPlan": {
+      "title": "Today's plan",
+      "free": "{minutes} min free",
+      "loading": "Loading today…",
+      "empty": "No blocks planned for today.",
+      "start": "Start",
+      "due": "Due today",
+      "noneDue": "Nothing due today.",
+      "openCalendar": "Open calendar"
+    }
   },
   "analytics": {
     "title": "Analytics",

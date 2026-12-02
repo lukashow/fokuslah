@@ -7,6 +7,7 @@ import {
   AnalyticsOverviewQuerySchema,
   AnalyticsOverviewSchema,
   AnalyticsRangeQuerySchema,
+  AnalyticsScheduleSchema,
   AnalyticsTasksSchema,
   AnalyticsTrendSchema,
   AnalyticsTrendsQuerySchema,
@@ -25,3 +26,4 @@ export class AnalyticsDistractionsDto extends createZodDto(AnalyticsDistractions
 export class AnalyticsComparisonDto extends createZodDto(AnalyticsComparisonSchema) {}
 export class AnalyticsInsightDto extends createZodDto(AnalyticsInsightSchema) {}
 export class AnalyticsTasksDto extends createZodDto(AnalyticsTasksSchema) {}
+export class AnalyticsScheduleDto extends createZodDto(AnalyticsScheduleSchema) {}

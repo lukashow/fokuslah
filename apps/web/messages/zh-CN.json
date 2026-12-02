@@ -968,7 +968,17 @@
       "empty": "最近一次会话会显示在这里。"
     },
     "end": "结束",
-    "ending": "正在结束…"
+    "ending": "正在结束…",
+    "todayPlan": {
+      "title": "今日计划",
+      "free": "空闲 {minutes} 分钟",
+      "loading": "正在加载今天…",
+      "empty": "今天没有计划时段。",
+      "start": "开始",
+      "due": "今日到期",
+      "noneDue": "今天没有到期事项。",
+      "openCalendar": "打开日历"
+    }
   },
   "analytics": {
     "title": "分析",

@@ -37,6 +37,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web, api:** Dashboard "Today's plan" lists today's task blocks with status and start links, free focus minutes left and tasks due today; `GET /analytics/schedule` reports schedule adherence split by source with missed minutes (M5-05).
 - **web:** Calendar planning UI: week/day/month views with availability, fixed, event, flexible and task-block layers, free-time summary, drag a task onto the grid, start a session from a block, and a `/calendar/setup` editor for availability and recurring commitments. The onboarding week step opens the setup, and other tabs refresh on `calendar:updated` (M5-04).
 - **Browser settings:** When browser enforcement is enabled, manage focus and daily website rules, site presets, unlocks, and registered browsers in English, Malay, or Simplified Chinese. Tab context and in-page nudges have separate revocable controls; a web preference never grants browser permissions. Both enforcement flags remain off by default (M7-05).
 - **extension:** Rebuilt the browser companion for Chrome and Firefox MV3. The localized popup controls focus sessions, Options separates site access from optional reminders, and the blocked page supports emergency unlock. Changes are behind the existing server flag. Domains are not reported and reminders are not shown without verified eligibility (M7-03).

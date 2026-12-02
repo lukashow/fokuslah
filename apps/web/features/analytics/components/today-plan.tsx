@@ -1,0 +1,98 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { Link } from '@/i18n/navigation';
+import { Badge, Surface, pillButtonClasses } from '@/components/design';
+import { useCalendarViewQuery } from '@/features/calendar';
+import { useTasksQuery } from '@/features/tasks';
+import { usePreferencesQuery } from '@/features/users';
+
+function localDate(timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function localTime(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(instant));
+}
+
+/** analytics §8: today's task blocks in time order, with free minutes and starts. */
+export function TodayPlan() {
+  const t = useTranslations('dashboard.todayPlan');
+  const preferences = usePreferencesQuery();
+  const timeZone = preferences.data?.timezone ?? 'UTC';
+  const today = localDate(timeZone);
+  const calendar = useCalendarViewQuery(today, today);
+  const due = useTasksQuery({ due: 'TODAY' });
+  const blocks = [...(calendar.data?.taskBlocks ?? [])].sort((a, b) =>
+    a.startsAt.localeCompare(b.startsAt),
+  );
+  const free = calendar.data?.freeMinutesByDay[today] ?? null;
+
+  return (
+    <Surface className="flex flex-col gap-3" data-testid="dashboard-today-plan">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
+        {free !== null ? <Badge variant="sage">{t('free', { minutes: free })}</Badge> : null}
+      </div>
+      {calendar.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {!calendar.isLoading && blocks.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+      ) : (
+        <ul className="flex flex-col divide-y rounded-tile border border-black/5 dark:border-white/10">
+          {blocks.map((block) => (
+            <li key={block.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
+              <span className="w-24 text-xs tabular-nums text-muted-foreground">
+                {localTime(block.startsAt, timeZone)}–{localTime(block.endsAt, timeZone)}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
+                {block.title}
+              </span>
+              <Badge variant={block.status === 'DONE' ? 'sage' : 'lavender'}>{block.status}</Badge>
+              {block.status === 'PLANNED' ? (
+                <Link
+                  href={`${APP_ROUTES.FOCUS}?taskBlockId=${block.id}&task=${block.taskId}`}
+                  className="text-xs font-medium text-ink underline-offset-2 hover:underline dark:text-white"
+                >
+                  {t('start')}
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex flex-col gap-1 border-t border-black/5 pt-2 dark:border-white/10">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {t('due')}
+        </h3>
+        {(due.data?.items ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t('noneDue')}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {(due.data?.items ?? []).map((task) => (
+              <li key={task.id}>
+                <Badge variant="sky">{task.title}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <Link
+        href={APP_ROUTES.CALENDAR}
+        className={pillButtonClasses({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
+      >
+        {t('openCalendar')}
+      </Link>
+    </Surface>
+  );
+}

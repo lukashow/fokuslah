@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { GoalPeriod, Weekday } from '@fokuslah/shared';
-import { and, asc, eq, gte, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm';
+import { and, lt, asc, eq, gte, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm';
 import {
   dailyStats,
+  taskBlocks,
   distractionEvents,
   focusSessionEvents,
   focusSessionTasks,
@@ -175,6 +176,31 @@ export class AnalyticsRepository {
 
   async distractionsOf(sessionId: string): Promise<DistractionRow[]> {
     return this.listDistractions(this.db, sessionId);
+  }
+
+  /** FR-ANL-11: task blocks whose end has passed in the requested local range. */
+  async passedTaskBlocks(
+    userId: string,
+    from: string,
+    to: string,
+    now: Date,
+  ): Promise<{ source: 'USER' | 'AUTO'; status: string; startsAt: Date; endsAt: Date }[]> {
+    return this.db
+      .select({
+        source: taskBlocks.source,
+        status: taskBlocks.status,
+        startsAt: taskBlocks.startsAt,
+        endsAt: taskBlocks.endsAt,
+      })
+      .from(taskBlocks)
+      .where(
+        and(
+          eq(taskBlocks.userId, userId),
+          gte(taskBlocks.startsAt, new Date(`${from}T00:00:00.000Z`)),
+          lt(taskBlocks.startsAt, new Date(`${to}T23:59:59.999Z`)),
+          lt(taskBlocks.endsAt, now),
+        ),
+      );
   }
 
   async endedSessions(userId: string, from: string, to: string): Promise<FocusSessionRow[]> {
