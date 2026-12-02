@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                     |
 | ----------------------------- | --------------------------------------------------------- |
-| Status                        | PROPOSED                                                  |
+| Status                        | APPROVED                                                  |
 | Requested by                  | Requester (chat)                                          |
 | Date                          | 2026-11-30                                                |
 | Phase                         | P1                                                        |
@@ -26,21 +26,22 @@
 
 ## 3. Decisions
 
-| #   | Question                            | Decision                                                                                                                                                                      | Decided by                      |
-| --- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| 1   | Phase / milestone                   | Stay in P1; expand M6-01 (habits) and narrow M6-02 (hydration)                                                                                                                | user (recommended option)       |
-| 2   | Schedule model                      | Two modes, `HabitScheduleMode` = `TIME_OF_DAY` \| `INTERVAL`; `frequency` (`DAILY`/`WEEKLY` + `timesPerWeek`) stays orthogonal; `INTERVAL` only with `DAILY`                  | user (recommended option)       |
-| 3   | Multiple check-ins per day          | `HabitCheckIn` rows gain `sequence` (1…n) and `loggedAt`; unique (`habitId`, `localDate`, `sequence`); day met when count ≥ `dailyTarget`                                     | user (recommended option)       |
-| 4   | Hydration overlap                   | One reminder engine: habits own all reminders; seeded water habit writes `HydrationLog`; separate hydration reminder settings/FR-TLS-13/15 deprecated; hydration logging kept | user (recommended option)       |
-| 5   | In-session visibility               | Automatic by schedule (BR-TLS-11); no per-habit or per-session picker                                                                                                         | user (recommended option)       |
-| 6   | Reminder delivery                   | Client-side, local-only, leader tab coordinates; same policy as hydration; no new notification type                                                                           | user (recommended option)       |
-| 7   | Streak wall                         | Per-habit 12-month heatmap + all-habits overview on `/habits`; stats endpoint extended with a check-in range query                                                            | user (recommended option)       |
-| 8   | "Limit 10 times/day"                | Target range 1–30; the target is a goal, **not** a cap on check-ins; 30 is the maximum configurable target                                                                    | user                            |
-| 9   | Backfill                            | BR-TLS-08 unchanged: today and the previous 7 days editable, future dates rejected                                                                                            | user (recommended option)       |
-| 10  | Reminder times per fixed-time habit | 1–3 `HH:mm` values per day                                                                                                                                                    | user (recommended option)       |
-| 11  | WEEKLY habits                       | No timed reminders; weekly habits stay streak-only and appear in the list with a "days left this week" counter                                                                | user (recommended option)       |
-| 12  | Interval active window              | `activeFrom < activeTo`, same local day (no cross-midnight windows); default 09:00–22:00                                                                                      | agent (documented in FR-TLS-21) |
-| 13  | Check-in API shape                  | Append/remove per occurrence (`POST` … `/check-ins`, `DELETE` … `/check-ins/:date`); history via `GET … /check-ins?from&to`; optional `clientRequestId` for retry safety      | agent (documented in §C)        |
+| #   | Question                            | Decision                                                                                                                                                                         | Decided by                      |
+| --- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| 1   | Phase / milestone                   | Stay in P1; expand M6-01 (habits) and narrow M6-02 (hydration)                                                                                                                   | user (recommended option)       |
+| 2   | Schedule model                      | Two modes, `HabitScheduleMode` = `TIME_OF_DAY` \| `INTERVAL`; `frequency` (`DAILY`/`WEEKLY` + `timesPerWeek`) stays orthogonal; `INTERVAL` only with `DAILY`                     | user (recommended option)       |
+| 3   | Multiple check-ins per day          | `HabitCheckIn` rows gain `sequence` (1…n) and `loggedAt`; unique (`habitId`, `localDate`, `sequence`); day met when count ≥ `dailyTarget`                                        | user (recommended option)       |
+| 4   | Hydration overlap                   | One reminder engine: habits own all reminders; seeded water habit writes `HydrationLog`; separate hydration reminder settings/FR-TLS-13/15 deprecated; hydration logging kept    | user (recommended option)       |
+| 5   | In-session visibility               | Automatic by schedule (BR-TLS-11); no per-habit or per-session picker                                                                                                            | user (recommended option)       |
+| 6   | Reminder delivery                   | Client-side, local-only, leader tab coordinates; same policy as hydration; no new notification type                                                                              | user (recommended option)       |
+| 7   | Streak wall                         | Per-habit 12-month heatmap + all-habits overview on `/habits`; stats endpoint extended with a check-in range query                                                               | user (recommended option)       |
+| 8   | "Limit 10 times/day"                | Target range 1–30; the target is a goal, **not** a cap on check-ins; 30 is the maximum configurable target                                                                       | user                            |
+| 9   | Backfill                            | BR-TLS-08 unchanged: today and the previous 7 days editable, future dates rejected                                                                                               | user (recommended option)       |
+| 10  | Reminder times per fixed-time habit | 1–3 `HH:mm` values per day                                                                                                                                                       | user (recommended option)       |
+| 11  | Habit cadence                       | `frequency` gains `MONTHLY` with `timesPerMonth` (1–31); streak = consecutive months with ≥ the target, the incomplete current month does not break it (user request 2026-12-02) | user                            |
+| 11  | WEEKLY habits                       | No timed reminders; weekly habits stay streak-only and appear in the list with a "days left this week" counter                                                                   | user (recommended option)       |
+| 12  | Interval active window              | `activeFrom < activeTo`, same local day (no cross-midnight windows); default 09:00–22:00                                                                                         | agent (documented in FR-TLS-21) |
+| 13  | Check-in API shape                  | Append/remove per occurrence (`POST` … `/check-ins`, `DELETE` … `/check-ins/:date`); history via `GET … /check-ins?from&to`; optional `clientRequestId` for retry safety         | agent (documented in §C)        |
 
 ## 4. Impact Analysis
 
@@ -95,3 +96,22 @@
 | —      | Not applied yet (status `PROPOSED`) |
 
 `pnpm docs:check`: passed at proposal time (2026-11-30); re-run when applied.
+
+## 6. Monthly cadence (added 2026-12-02, user-approved)
+
+`Habit.frequency` becomes `DAILY | WEEKLY | MONTHLY`:
+
+- `DAILY` keeps `dailyTarget` (default 1).
+- `WEEKLY` keeps `timesPerWeek` (1–7).
+- `MONTHLY` adds `timesPerMonth` (1–31); a month is met with that many check-ins. The current incomplete month never breaks a streak (same rule as the current week).
+- AC-TLS-10: a `MONTHLY` habit (4×/month) with 4 check-ins in each of the last 2 completed months and 1 this month has `currentStreak = 2`.
+
+Docs still to edit when this CR is applied (first step of M6-01):
+
+| #   | File & section                             | Edit                                    |
+| --- | ------------------------------------------ | --------------------------------------- |
+| 1   | `docs/business/domain-model.md` §5.3       | frequency enum + `timesPerMonth`        |
+| 2   | `docs/business/feature-rules.md` BR-TLS-04 | monthly streak rule                     |
+| 3   | `docs/features/productivity-tools.md` §C   | monthly fields, endpoints and AC-TLS-10 |
+| 4   | `docs/ROADMAP.md` M6-01                    | done when AC-TLS-04…06, 10              |
+| 5   | `docs/PROJECT_STATE.md` known issues 20/21 | (CR-0012 items, unrelated)              |
