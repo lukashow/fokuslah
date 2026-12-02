@@ -44,7 +44,14 @@ const episode = {
   documentId: 'doc',
   url: 'https://approved.example/study',
 };
-const tab = { id: 3, incognito: false, status: 'complete', url: episode.url };
+const tab = {
+  id: 3,
+  active: true,
+  discarded: false,
+  incognito: false,
+  status: 'complete',
+  url: episode.url,
+};
 const frame = {
   documentId: 'doc',
   url: episode.url,
@@ -53,6 +60,7 @@ const frame = {
   documentLifecycle: 'active',
 };
 beforeEach(() => {
+  vi.unstubAllEnvs();
   b.hooks.forEach((e) => e.reset());
   vi.resetAllMocks();
   api.permissions.contains.mockResolvedValue(true);
@@ -78,6 +86,9 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     expect(api.tabs.query).not.toHaveBeenCalled();
     for (const bad of [
       { id: 9 },
+      { active: false },
+      { discarded: true },
+      { discarded: undefined },
       { status: 'loading' },
       { incognito: true },
       { incognito: undefined },
@@ -97,6 +108,42 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
       expect(await p.present(episode, () => true)).toBe(false);
     }
     expect(api.scripting.executeScript).not.toHaveBeenCalled();
+  });
+  it('only Firefox can replace absent Chromium lifecycle fields with an exact current-document lookup', async () => {
+    const p = createNudgePresenter();
+    const gecko = {
+      ...frame,
+      documentLifecycle: undefined,
+      frameType: undefined,
+      parentFrameId: -1,
+    };
+    api.webNavigation.getFrame.mockResolvedValue(gecko);
+    vi.stubEnv('BROWSER', 'chrome');
+    expect(await p.present(episode, () => true)).toBe(false);
+    vi.stubEnv('BROWSER', 'firefox');
+    for (const bad of [
+      null,
+      { ...gecko, parentFrameId: 0 },
+      { ...gecko, documentId: 'old' },
+      { ...gecko, url: episode.url + '/login' },
+      { ...gecko, frameType: 'sub_frame' },
+      { ...gecko, documentLifecycle: 'cached' },
+      { ...gecko, errorOccurred: true },
+    ]) {
+      api.webNavigation.getFrame.mockResolvedValueOnce(gecko).mockResolvedValueOnce(bad);
+      expect(await p.present(episode, () => true)).toBe(false);
+    }
+    expect(api.scripting.executeScript).not.toHaveBeenCalled();
+    expect(await p.present(episode, () => true)).toBe(true);
+    expect(api.webNavigation.getFrame).toHaveBeenLastCalledWith({
+      tabId: episode.tabId,
+      frameId: 0,
+      documentId: episode.documentId,
+    });
+    expect(api.scripting.executeScript.mock.calls[0]?.[0].target).toEqual({
+      tabId: episode.tabId,
+      documentIds: [episode.documentId],
+    });
   });
   it('a navigation or grant removal during async checking aborts before executeScript', async () => {
     const p = createNudgePresenter();
@@ -130,7 +177,7 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     api.runtime.onConnect.emit(valid);
     expect(valid.postMessage).toHaveBeenCalledWith(['Return to focus', 'Dismiss']);
     api.tabs.onRemoved.emit(73);
-    api.tabs.onUpdated.emit(73, {status: 'loading'});
+    api.tabs.onUpdated.emit(73, { status: 'loading' });
     expect(valid.disconnect).not.toHaveBeenCalled();
     // Dismissing via the isolated script closes the port. A duplicate signal cannot recreate it.
     valid.onDisconnect.emit();

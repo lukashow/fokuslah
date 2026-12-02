@@ -57,6 +57,8 @@ export function createNudgePresenter() {
       if (
         !eligible() ||
         tab?.id !== e.tabId ||
+        tab.active !== true ||
+        tab.discarded !== false ||
         tab.incognito !== false ||
         tab.url !== e.url ||
         tab.status !== 'complete'
@@ -68,11 +70,34 @@ export function createNudgePresenter() {
         !frame ||
         frame.errorOccurred ||
         frame.url !== e.url ||
-        frame.documentId !== e.documentId ||
-        frame.frameType !== 'outermost_frame' ||
-        frame.documentLifecycle !== 'active'
+        frame.documentId !== e.documentId
       )
         return false;
+      const compatible = (f: typeof frame) =>
+        (f.frameType === undefined || f.frameType === 'outermost_frame') &&
+        (f.documentLifecycle === undefined || f.documentLifecycle === 'active');
+      if (!compatible(frame)) return false;
+      if (frame.frameType === undefined || frame.documentLifecycle === undefined) {
+        if (import.meta.env.BROWSER !== 'firefox') return false;
+        // Gecko lacks Chromium lifecycle metadata. A documentId lookup resolves only a CURRENT
+        // WindowGlobal; supplying tabId + frameId additionally requires that same outermost tab.
+        // Never target just frameId:0 for insertion, including on this branch.
+        const live = await browser.webNavigation.getFrame({
+          tabId: e.tabId,
+          frameId: 0,
+          documentId: e.documentId,
+        });
+        if (
+          !eligible() ||
+          !live ||
+          live.errorOccurred ||
+          live.documentId !== e.documentId ||
+          live.url !== e.url ||
+          live.parentFrameId !== -1 ||
+          !compatible(live)
+        )
+          return false;
+      }
       const channel = 'fokuslah:nudge:' + crypto.randomUUID();
       type Port = Parameters<Parameters<typeof browser.runtime.onConnect.addListener>[0]>[0];
       let port: Port | undefined;
