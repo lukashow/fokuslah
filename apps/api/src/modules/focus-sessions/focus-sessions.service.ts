@@ -1,7 +1,7 @@
 import { ScreenBinding, type ScreenLease } from '../screen-monitoring/screen-binding';
 import { ScreenLossRecovery } from '../screen-monitoring/screen-loss-recovery';
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type {
   AdvanceFocusSessionInput,
   EndFocusSessionInput,
@@ -61,6 +61,8 @@ type TransitionExtras = {
 
 @Injectable()
 export class FocusSessionsService {
+  private readonly logger = new Logger(FocusSessionsService.name);
+
   constructor(
     private readonly repository: FocusSessionsRepository,
     private readonly users: UsersService,
@@ -263,7 +265,7 @@ export class FocusSessionsService {
     const state = await this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
       closeViolations: 'SESSION_PAUSED',
     });
-    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    await this.flushDeferredSafe(userId);
     return state;
   }
 
@@ -287,13 +289,15 @@ export class FocusSessionsService {
     distractionEventId: string,
     connectionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(
+    const state = await this.simpleCommand(
       userId,
       id,
       { type: 'auto-pause', violationId: distractionEventId },
       connectionId,
       { hostOnly: true, violationId: distractionEventId },
     );
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   async autoResume(
@@ -341,7 +345,7 @@ export class FocusSessionsService {
       authSessionId,
       closeViolations: 'PHASE_ENDED',
     });
-    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    await this.flushDeferredSafe(userId);
     return state;
   }
 
@@ -376,7 +380,7 @@ export class FocusSessionsService {
       await this.appendEvents(tx, row.id, events, next, now, {});
       return { row: updated, lease };
     });
-    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    await this.flushDeferredSafe(userId);
     return state;
   }
 
@@ -393,7 +397,7 @@ export class FocusSessionsService {
       const finished = await this.finalize(tx, userId, row, next, now, input.abortReasonText);
       return { row: finished.row, ended: true, metrics: finished.metrics };
     });
-    await this.notifications.flushDeferredWhenFocusEnds(userId);
+    await this.flushDeferredSafe(userId);
     return state;
   }
 
@@ -613,6 +617,7 @@ export class FocusSessionsService {
     if (!updated) return;
     this.emitUpdated(userId, await this.stateOf(updated), updated.hostConnectionId);
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
   }
 
   /** BR-SES-14: pause HOST_LOST backdated to the last heartbeat. */
@@ -648,6 +653,7 @@ export class FocusSessionsService {
     });
     if (!changed) return;
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
     const row = await this.repository.findById(userId, id);
     if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
     await this.notifications.notify({
@@ -677,6 +683,7 @@ export class FocusSessionsService {
     });
     if (!finished) return;
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
     this.emitEnded(userId, finished.row, finished.metrics);
     this.emitUpdated(userId, await this.stateOf(finished.row), finished.row.hostConnectionId);
     await this.users.evaluateGoalAchievements(userId);
@@ -1296,5 +1303,14 @@ export class FocusSessionsService {
       insights.push({ code: 'SUGGEST_PHONE_AWAY', params: {}, severity: 'SUGGESTION' });
     }
     return insights;
+  }
+
+  private async flushDeferredSafe(userId: string): Promise<void> {
+    try {
+      await this.notifications.flushDeferredWhenFocusEnds(userId);
+    } catch (error) {
+      // NR-09: a push/Redis failure never rolls back or fails the session command.
+      this.logger.warn(`Deferred notification flush failed: ${String(error)}`);
+    }
   }
 }
