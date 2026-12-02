@@ -6,6 +6,7 @@ export type BindingScope = {
   shareToken?: string;
 };
 export type ScreenBinding = {
+  bindingId?: string;
   readiness: 'READY' | 'MISSING' | 'BUSY' | 'PERMISSION' | 'ERROR';
   privacy: 'ELIGIBLE' | 'UNKNOWN' | 'EXCLUDED';
   generation: number;
@@ -16,6 +17,25 @@ export interface BindingSource {
   read(scope: BindingScope): ScreenBinding;
   subscribe(change: () => void): () => void;
   refresh(scope: BindingScope): void;
+  /** A setup choice was explicitly removed; not a setup-to-session navigation. */
+  release?(scope: BindingScope): void;
+  confirmSample?(
+    scope: BindingScope,
+    generation: number,
+    signal: AbortSignal,
+    tabAt?: string,
+  ): Promise<boolean>;
+  watch?(scope: BindingScope): () => void;
+  onSurfaceRequest?(
+    scope: BindingScope,
+    prove: (requestId: string) => Promise<string | null>,
+  ): () => void;
+  /** Live-only delivery. The trusted adapter checks installation + host + document revision;
+   * the domain never becomes part of a UI/query/store snapshot or a replayable event. */
+  subscribeTab?(
+    scope: BindingScope,
+    receive: (signal: { domain: string; at: number; generation: number }) => void,
+  ): () => void;
 }
 export const unavailable: ScreenBinding = {
   readiness: 'MISSING',

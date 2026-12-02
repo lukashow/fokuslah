@@ -1,0 +1,217 @@
+{
+  "privateSitesTitle": { "message": "Private sites" },
+  "privateSitesInfo": {
+    "message": "Never monitor these domains. Enter one registrable domain per line. Your exclusions stay in this browser for this account."
+  },
+  "privateSitesSave": { "message": "Save private sites" },
+  "privateSitesError": {
+    "message": "Could not read or save exclusions. Check the domains and reopen options."
+  },
+  "catalogLocale": { "message": "en" },
+  "pause": { "message": "Pause" },
+  "resume": { "message": "Resume" },
+  "end": { "message": "Stop session" },
+  "endQuestion": { "message": "End this focus session now?" },
+  "sessionChanged": {
+    "message": "The session has changed. Check its current status before trying again."
+  },
+  "nudgeInfo": {
+    "message": "Optional: show a dismissible Fokuslah! reminder on the active, eligible tab during a confirmed distraction. The extension needs scripting and navigation access to place its own message in the correct document; it does not read page content. Turning reminders off or denying access does not change website blocking."
+  },
+  "nudgeAccountOff": {
+    "message": "In web blocking settings, turn on in-page reminders for your account first. Then choose whether to grant access to this browser."
+  },
+  "nudgeOn": { "message": "Allow in-page reminders" },
+  "nudgeOff": { "message": "Turn off reminders and revoke access" },
+  "nudgeDisabled": { "message": "Reminders are off. Website blocking is unchanged." },
+  "phasePaused": { "message": "Paused" },
+  "phaseAutoPaused": { "message": "Automatically paused" },
+  "accountLanguage": {
+    "message": "Account language"
+  },
+  "extensionName": {
+    "message": "Fokuslah!"
+  },
+  "extensionDescription": {
+    "message": "Your Fokuslah! focus companion for the browser."
+  },
+  "popupTitle": {
+    "message": "Focus companion"
+  },
+  "optionsTitle": {
+    "message": "Browser settings"
+  },
+  "blockedTitle": {
+    "message": "This site is blocked"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "emailLabel": {
+    "message": "Email"
+  },
+  "passwordLabel": {
+    "message": "Password"
+  },
+  "login": {
+    "message": "Sign in"
+  },
+  "register": {
+    "message": "Create an account"
+  },
+  "logout": {
+    "message": "Sign out"
+  },
+  "signedIn": {
+    "message": "Signed in"
+  },
+  "signedOut": {
+    "message": "Signed out"
+  },
+  "connected": {
+    "message": "Connected"
+  },
+  "disconnected": {
+    "message": "Disconnected"
+  },
+  "openWeb": {
+    "message": "Open Fokuslah!"
+  },
+  "openOptions": {
+    "message": "Browser settings"
+  },
+  "openSettings": {
+    "message": "Manage blocking on the web"
+  },
+  "session": {
+    "message": "Current session"
+  },
+  "noSession": {
+    "message": "No active session"
+  },
+  "phaseFocus": {
+    "message": "Focus"
+  },
+  "phaseShort": {
+    "message": "Short break"
+  },
+  "phaseLong": {
+    "message": "Long break"
+  },
+  "unavailable": {
+    "message": "Not available"
+  },
+  "remaining": {
+    "message": "Time remaining"
+  },
+  "enforcement": {
+    "message": "Website blocking"
+  },
+  "focusLock": {
+    "message": "Focus lock"
+  },
+  "dailyLock": {
+    "message": "Daily lock"
+  },
+  "on": {
+    "message": "On"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "override": {
+    "message": "Unlock time remaining"
+  },
+  "dailyProgress": {
+    "message": "Daily productive time"
+  },
+  "dailyProgressValue": {
+    "message": "$DONE$ / $GOAL$ min",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "goal": {
+        "content": "$2"
+      }
+    }
+  },
+  "account": {
+    "message": "Account"
+  },
+  "openPopup": {
+    "message": "Sign in from the toolbar popup."
+  },
+  "access": {
+    "message": "Site access"
+  },
+  "accessInfo": {
+    "message": "Allow site access to redirect blocked sites. Your browser controls whether the extension can run in private windows."
+  },
+  "granted": {
+    "message": "Granted"
+  },
+  "notGranted": {
+    "message": "Not granted"
+  },
+  "grant": {
+    "message": "Allow site access"
+  },
+  "denied": {
+    "message": "Access was not granted. You can change this in your browser settings."
+  },
+  "nudges": {
+    "message": "In-page reminders"
+  },
+  "blockedIntro": {
+    "message": "Website blocking is active for this browser."
+  },
+  "notBlocked": {
+    "message": "There is no current block to show."
+  },
+  "backToFocus": {
+    "message": "Back to focus"
+  },
+  "requestUnlock": {
+    "message": "Request emergency unlock"
+  },
+  "unlockInfo": {
+    "message": "Type the confirmation phrase in your account language to request a five-minute unlock."
+  },
+  "confirmation": {
+    "message": "Confirmation phrase"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "unlockDone": {
+    "message": "Unlock granted. Return to your focus session or reopen the site."
+  },
+  "errorGeneric": {
+    "message": "Something went wrong. Try again."
+  },
+  "errorLogin": {
+    "message": "Incorrect email or password."
+  },
+  "errorVerify": {
+    "message": "Verify your email before signing in."
+  },
+  "errorPhrase": {
+    "message": "The phrase did not match the language of your account."
+  },
+  "errorLimit": {
+    "message": "You have used all emergency unlocks for today."
+  },
+  "errorUnlock": {
+    "message": "Emergency unlock is not available right now."
+  },
+  "nudgeBannerMessage": {
+    "message": "This tab is distracting. Return to focus?"
+  },
+  "nudgeDismiss": {
+    "message": "Dismiss"
+  }
+}

@@ -13,12 +13,19 @@ export function useCatalogList<T>(name: string, read: () => Promise<T>) {
   const owner = useCatalogOwner();
   return useQuery({ queryKey: ['catalog', owner, name], enabled: Boolean(owner), queryFn: read });
 }
-export function useCatalogWrite<TInput, T>(write: (input: TInput) => Promise<T>) {
+export function useCatalogWrite<TInput, T>(write: (input: TInput) => Promise<T>, list?: string) {
   const owner = useCatalogOwner();
   const queries = useQueryClient();
   return useMutation({
     mutationFn: write,
-    onSuccess: () => queries.invalidateQueries({ queryKey: ['catalog', owner] }),
+    // A personal-list edit never changes source presets or the owner's other lists.
+    // Keep the broad default for existing writers that really do touch multiple catalogs.
+    onSuccess: () =>
+      queries.invalidateQueries(
+        list
+          ? { queryKey: ['catalog', owner, list], exact: true }
+          : { queryKey: ['catalog', owner] },
+      ),
   });
 }
 export async function result<T>(call: Promise<{ data?: T; error?: unknown }>) {

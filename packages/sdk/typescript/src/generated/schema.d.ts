@@ -537,6 +537,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register the authenticated browser installation */
+        post: operations["devices_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/browser-installations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your non-revoked browser registrations, not live presence */
+        get: operations["devices_browserInstallations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/distraction-targets": {
         parameters: {
             query?: never;
@@ -588,6 +622,109 @@ export interface paths {
         head?: never;
         /** Update a distraction target */
         patch: operations["distractionTargets_update"];
+        trace?: never;
+    };
+    "/api/v1/enforcement/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge state for your bound browser installation */
+        post: operations["enforcement_ack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/emergency-unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request an audited emergency unlock */
+        post: operations["enforcement_emergencyUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/intercepts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record deduplicated blocked navigations for your active session */
+        post: operations["enforcement_recordIntercepts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your browser enforcement settings */
+        get: operations["enforcement_settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update your browser enforcement settings */
+        patch: operations["enforcement_updateSettings"];
+        trace?: never;
+    };
+    "/api/v1/enforcement/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your versioned enforcement state */
+        get: operations["enforcement_state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enforcement/temporary-unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Temporarily release the focus lock on a user pause or break */
+        post: operations["enforcement_temporaryUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/fixed-blocks": {
@@ -1367,6 +1504,58 @@ export interface paths {
         patch: operations["users_updatePreferences"];
         trace?: never;
     };
+    "/api/v1/web-allowlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your allowed domains */
+        get: operations["webAllowlist_list"];
+        put?: never;
+        /** Allow a domain */
+        post: operations["webAllowlist_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web-allowlist/from-preset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy missing domains from an active allowlist preset */
+        post: operations["webAllowlist_fromPreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/web-allowlist/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove your allowed domain */
+        delete: operations["webAllowlist_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1577,6 +1766,10 @@ export interface components {
             expectedCycle: number;
             /** @enum {string} */
             expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+        };
+        AllowlistPresetDto: {
+            /** Format: uuid */
+            presetId: string;
         };
         AnalyticsComparisonDto_Output: {
             current: {
@@ -1793,6 +1986,50 @@ export interface components {
             updatedAt: string;
             /** @enum {string} */
             weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        }[];
+        BrowserEnforcementStateDto_Output: {
+            android: {
+                active: boolean;
+                allowedPackages: string[];
+                suppressNotifications: boolean;
+            };
+            /** Format: date-time */
+            computedAt: string;
+            dailyLock: {
+                active: boolean;
+                progressMinutes: number;
+                targetMinutes: number | null;
+            };
+            focusLock: {
+                active: boolean;
+                /** Format: date-time */
+                endsAtEstimate?: string;
+                /** Format: uuid */
+                sessionId?: string;
+            };
+            unlock?: {
+                /** Format: date-time */
+                endsAt: string;
+                /** @enum {string} */
+                kind: "TEMPORARY_UNLOCK" | "EMERGENCY_UNLOCK";
+            };
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int64 */
+            version: number;
+            web: {
+                allowedDomains: string[];
+                blockedDomains: string[];
+                /** @enum {string} */
+                mode: "OFF" | "BLOCKLIST" | "ALLOWLIST";
+            };
+        };
+        BrowserInstallationsDto_Output: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX";
         }[];
         CalendarEventDto_Output: {
             allDay: boolean;
@@ -2050,6 +2287,28 @@ export interface components {
             priority?: "LOW" | "MEDIUM" | "HIGH";
             title: string;
         };
+        CreateWebAllowlistEntryDto: {
+            domain: string;
+        };
+        Device_Output: {
+            appVersion: string;
+            capabilities: ("WEB_BLOCKING" | "APP_BLOCKING" | "NOTIFICATION_SUPPRESSION")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            name: string;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX" | "ANDROID";
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION" | "ANDROID";
+            /** Format: date-time */
+            updatedAt: string;
+        };
         DistractionTargetDto_Output: {
             blockInFocusMode: boolean;
             blockUntilDailyGoal: boolean;
@@ -2067,13 +2326,41 @@ export interface components {
             updatedAt: string;
             value: string;
         };
+        EmergencyUnlockDto: {
+            phrase: string;
+        };
         EndFocusSessionDto: {
             abortReasonText?: string;
+        };
+        EnforcementAckDto: {
+            applied: boolean;
+            /** Format: uuid */
+            deviceId: string;
+            error?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        EnforcementInterceptsDto: {
+            events: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                occurredAt: string;
+                /** @enum {string} */
+                platform: "WEB" | "ANDROID";
+                target: string;
+            }[];
+        };
+        EnforcementSettingsDto_Output: {
+            dailyAccountabilityEnabled: boolean;
+            focusModeEnabled: boolean;
+            /** @enum {string} */
+            webStrategy: "BLOCKLIST" | "ALLOWLIST";
         };
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "SCREEN_EXTENSION_NOT_READY" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
                 details?: unknown;
                 message: string;
                 requestId: string;
@@ -2436,6 +2723,9 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        InterceptsAcceptedDto_Output: {
+            accepted: number;
+        };
         LoginDto: {
             email: string;
             password: string;
@@ -2611,10 +2901,86 @@ export interface components {
             sessionId: string | null;
         };
         RealtimeDevicePresence: unknown;
-        RealtimeEnforcementAck: unknown;
-        RealtimeEnforcementDeviceStatus: unknown;
-        RealtimeEnforcementState: unknown;
-        RealtimeExtensionActiveTab: unknown;
+        RealtimeEnforcementAck: {
+            applied: boolean;
+            /** Format: uuid */
+            deviceId: string;
+            error?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        RealtimeEnforcementDeviceStatus: {
+            applied: boolean;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            deviceId: string;
+            /** Format: int64 */
+            version: number;
+        };
+        RealtimeEnforcementState: {
+            android: {
+                active: boolean;
+                allowedPackages: string[];
+                suppressNotifications: boolean;
+            };
+            /** Format: date-time */
+            computedAt: string;
+            dailyLock: {
+                active: boolean;
+                progressMinutes: number;
+                targetMinutes: number | null;
+            };
+            focusLock: {
+                active: boolean;
+                /** Format: date-time */
+                endsAtEstimate?: string;
+                /** Format: uuid */
+                sessionId?: string;
+            };
+            unlock?: {
+                /** Format: date-time */
+                endsAt: string;
+                /** @enum {string} */
+                kind: "TEMPORARY_UNLOCK" | "EMERGENCY_UNLOCK";
+            };
+            /** Format: date-time */
+            validUntil: string;
+            /** Format: int64 */
+            version: number;
+            web: {
+                allowedDomains: string[];
+                blockedDomains: string[];
+                /** @enum {string} */
+                mode: "OFF" | "BLOCKLIST" | "ALLOWLIST";
+            };
+        };
+        RealtimeExtensionActiveTab: {
+            /** Format: date-time */
+            at: string;
+            domain: string;
+            /** Format: uuid */
+            sessionId?: string;
+        };
+        RealtimeExtensionPair: {
+            /** Format: uuid */
+            challenge: string;
+            /** Format: uuid */
+            deviceId: string;
+        };
+        RealtimeExtensionPresence: {
+            /** Format: uuid */
+            deviceId: string;
+        };
+        RealtimeExtensionPrivacy: {
+            /** Format: uuid */
+            bindingId: string;
+            generation: number;
+            /** @enum {string} */
+            privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
+            /** @enum {string} */
+            readiness: "READY" | "PERMISSION" | "ERROR";
+        };
         RealtimeLargeTaskUpdated: unknown;
         RealtimeNotificationCreated: {
             bodyKey: string;
@@ -2639,6 +3005,97 @@ export interface components {
         RealtimeRoomParticipantStatus: unknown;
         RealtimeRoomState: unknown;
         RealtimeRoomTimer: unknown;
+        RealtimeScreenBound: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            challenge: string;
+        };
+        RealtimeScreenContextRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            generation: number;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeScreenObserve: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            sessionId: string | null;
+        };
+        RealtimeScreenPair: {
+            /** Format: uuid */
+            challenge: string;
+        };
+        RealtimeScreenPrivacyRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            generation: number;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            tabAt?: string;
+        };
+        RealtimeScreenReadyRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            requestId: string;
+        };
+        RealtimeScreenRefresh: {
+            /** Format: uuid */
+            bindingId: string;
+        };
+        RealtimeScreenRelease: {
+            /** Format: uuid */
+            bindingId: string;
+        };
+        RealtimeScreenSample: {
+            /** Format: uuid */
+            bindingId: string;
+            generation: number;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            tabAt?: string;
+        };
+        RealtimeScreenShare: {
+            /** Format: uuid */
+            bindingId: string;
+            live: boolean;
+            sequence?: number;
+        };
+        RealtimeScreenStatus: {
+            /** Format: uuid */
+            bindingId: string | null;
+            /** Format: uuid */
+            challenge?: string;
+            generation: number;
+            /** @enum {string} */
+            privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
+            /** @enum {string} */
+            readiness: "READY" | "MISSING" | "BUSY" | "PERMISSION" | "ERROR";
+        };
+        RealtimeScreenSurfaceRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            generation: number;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeScreenTrackRequest: {
+            /** Format: uuid */
+            bindingId: string;
+            /** Format: uuid */
+            requestId: string;
+        };
         RealtimeSessionEnded: {
             metrics: {
                 breakSeconds: number;
@@ -2770,6 +3227,19 @@ export interface components {
         /** @default {} */
         RefreshTokenDto: {
             refreshToken?: string;
+        };
+        RegisterDevice: {
+            appVersion: string;
+            /**
+             * Format: uuid
+             * @description Stable UUID generated and stored by this installation.
+             */
+            installationId: string;
+            name: string;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX";
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION";
         };
         RegisterDto: {
             /** @enum {boolean} */
@@ -3115,6 +3585,9 @@ export interface components {
                 title: string;
             }[];
         };
+        TemporaryUnlockDto: {
+            minutes: number;
+        };
         UnreadCountDto_Output: {
             count: number;
         };
@@ -3135,6 +3608,12 @@ export interface components {
             blockUntilDailyGoal?: boolean;
             /** @enum {string} */
             category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+        };
+        UpdateEnforcementSettingsDto: {
+            dailyAccountabilityEnabled?: boolean;
+            focusModeEnabled?: boolean;
+            /** @enum {string} */
+            webStrategy?: "BLOCKLIST" | "ALLOWLIST";
         };
         UpdateFixedBlockDto: {
             /** @enum {string} */
@@ -3370,6 +3849,17 @@ export interface components {
         };
         VerifyEmailDto: {
             token: string;
+        };
+        WebAllowlistEntryDto_Output: {
+            /** Format: date-time */
+            createdAt: string;
+            domain: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            presetId: string | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
     };
     responses: never;
@@ -4629,6 +5119,120 @@ export interface operations {
             };
         };
     };
+    devices_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterDevice"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DEVICE_LIMIT, CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_browserInstallations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserInstallationsDto_Output"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     distractionTargets_list: {
         parameters: {
             query?: never;
@@ -4810,6 +5414,293 @@ export interface operations {
                 };
             };
             /** @description DISTRACTION_TARGET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_ack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnforcementAckDto"];
+            };
+        };
+        responses: {
+            /** @description Acknowledgment processed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_emergencyUnlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmergencyUnlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description ENFORCEMENT_PHRASE_MISMATCH, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_UNLOCK_LIMIT */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_recordIntercepts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnforcementInterceptsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterceptsAcceptedDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnforcementSettingsDto_Output"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnforcementSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnforcementSettingsDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_DAILY_GOAL_REQUIRED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    enforcement_temporaryUnlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemporaryUnlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserEnforcementStateDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENFORCEMENT_UNLOCK_NOT_ALLOWED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5226,7 +6117,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description SESSION_ALREADY_ACTIVE */
+            /** @description SESSION_ALREADY_ACTIVE, SCREEN_EXTENSION_NOT_READY */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5349,7 +6240,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description SESSION_INVALID_TRANSITION, SESSION_PHASE_NOT_DUE */
+            /** @description SESSION_INVALID_TRANSITION, SESSION_PHASE_NOT_DUE, SCREEN_EXTENSION_NOT_READY */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5471,7 +6362,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description SESSION_INVALID_TRANSITION */
+            /** @description SESSION_INVALID_TRANSITION, SCREEN_EXTENSION_NOT_READY */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5819,7 +6710,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description SESSION_INVALID_TRANSITION */
+            /** @description SESSION_INVALID_TRANSITION, SCREEN_EXTENSION_NOT_READY */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5908,7 +6799,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description SESSION_INVALID_TRANSITION */
+            /** @description SESSION_INVALID_TRANSITION, SCREEN_EXTENSION_NOT_READY */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6914,6 +7805,172 @@ export interface operations {
             };
             /** @description AUTH_EMAIL_NOT_VERIFIED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"][];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWebAllowlistEntryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ALLOWLIST_LIMIT, ALLOWLIST_ENTRY_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_fromPreset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllowlistPresetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebAllowlistEntryDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ALLOWLIST_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    webAllowlist_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

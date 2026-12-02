@@ -1,10 +1,10 @@
 {
-  "extends": "@fokuslah/typescript-config/base.json",
+  "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "lib": ["ES2022", "DOM"],
-    "types": ["chrome"]
-  },
-  "include": ["src/**/*"]
+    "strict": true,
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node", "chrome"]
+  }
 }

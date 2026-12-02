@@ -48,3 +48,7 @@ local.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# WXT generated types and unpacked browser builds
+.wxt/
+.output/

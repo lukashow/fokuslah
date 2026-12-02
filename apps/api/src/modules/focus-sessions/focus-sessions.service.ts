@@ -1,4 +1,5 @@
 import { ScreenBinding, type ScreenLease } from '../screen-monitoring/screen-binding';
+import { ScreenLossRecovery } from '../screen-monitoring/screen-loss-recovery';
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type {
@@ -15,10 +16,12 @@ import type {
 } from '@fokuslah/schemas';
 import {
   CONSENT_VERSION,
+  CLIENT_EVENT_FUTURE_SKEW_MS,
   SESSION_ABORT_RATIO,
   SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
   SESSION_MAX_TASKS,
+  normalizeRegistrableDomain,
   SessionTransitionError,
   transitionSession,
   type FocusSessionEventType,
@@ -27,6 +30,7 @@ import {
 } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { EnforcementStateService } from '../enforcement/enforcement-state.service';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -65,6 +69,8 @@ export class FocusSessionsService {
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
     private readonly screenBinding: ScreenBinding,
+    private readonly enforcement: EnforcementStateService,
+    private readonly losses: ScreenLossRecovery,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -108,6 +114,8 @@ export class FocusSessionsService {
 
     try {
       const row = await this.repository.transaction(async (tx) => {
+        if (input.monitoringConfig.components.includes('SCREEN'))
+          await this.repository.fenceScreenStart(userId, tx);
         const lease = input.monitoringConfig.components.includes('SCREEN')
           ? await this.acquireScreenLease(
               tx,
@@ -161,11 +169,13 @@ export class FocusSessionsService {
           phase: 'FOCUS',
           cycle: 1,
         });
-        this.assertLeaseLive(lease);
+        await lease?.pinSession?.(created.id);
+        await this.assertLeaseLive(lease);
         return created;
       });
       const state = await this.stateOf(row, connectionId);
       this.emitUpdated(userId, state, row.hostConnectionId);
+      await this.enforcement.changed(userId);
       return state;
     } catch (error) {
       if (isUniqueViolation(error, 'focus_sessions_active_user_uq')) {
@@ -177,7 +187,9 @@ export class FocusSessionsService {
   }
 
   async active(userId: string, connectionId?: string): Promise<FocusSessionStateInput | null> {
-    const row = await this.repository.findActive(userId);
+    let row = await this.repository.findActive(userId);
+    if (this.isLiveScreen(row) && (await this.losses.applyOwner(userId)))
+      row = await this.repository.findActive(userId);
     if (!row) return null;
     return this.stateOf(row, connectionId);
   }
@@ -197,7 +209,9 @@ export class FocusSessionsService {
 
   /** GET /focus-sessions/:id: live metrics for an active session (FR-SES-08). */
   async detail(userId: string, id: string, connectionId?: string) {
-    const row = await this.requireSession(userId, id);
+    let row = await this.requireSession(userId, id);
+    if (this.isLiveScreen(row) && (await this.losses.applyOwner(userId)))
+      row = await this.requireSession(userId, id);
     const [tasks, events, distractions] = await Promise.all([
       this.repository.sessionTasks(id),
       this.repository.events(id),
@@ -472,8 +486,23 @@ export class FocusSessionsService {
     id: string,
     input: UpsertDistractionEventsInput,
   ): Promise<{ accepted: number; metrics: SessionMetrics }> {
+    await this.recoverBeforeCommand(userId, id);
     const result = await this.locked(userId, id, async (tx, row) => {
       if (!row.endedAt) this.requireHost(row, input.connectionId);
+      // FR-ENF-08: only the platform-gated enforcement endpoint may record an intercept.
+      if (
+        input.events.some(
+          (event) =>
+            event.kind === 'INTERCEPT' ||
+            event.source === 'BLOCKED_SITE' ||
+            event.source === 'BLOCKED_APP' ||
+            (event.target != null &&
+              (event.source === 'SCREEN_IRRELEVANT' ||
+                (event.source === 'DISTRACTING_SITE' &&
+                  normalizeRegistrableDomain(event.target) !== event.target))),
+        )
+      )
+        throw new AppException('VALIDATION_FAILED');
       const now = this.clock.now();
       if (row.endedAt && now.getTime() - row.endedAt.getTime() > LATE_FLUSH_MS) {
         // FR-SES-07: the late-flush window closed; keep the persisted metrics.
@@ -495,7 +524,20 @@ export class FocusSessionsService {
           platform: event.platform ?? null,
         };
       });
-      const accepted = await this.repository.upsertDistractions(tx, userId, row.id, events);
+      const fromScreen = (e: (typeof events)[number]) =>
+        e.source === 'DISTRACTING_SITE' || e.source === 'SCREEN_IRRELEVANT';
+      const floor =
+        row.runState === 'PAUSED' && row.pauseReason === 'EXTENSION_DISCONNECTED'
+          ? Infinity
+          : events.some(fromScreen)
+            ? await this.repository.screenEventFloor(tx, row.id)
+            : -Infinity;
+      const accepted = await this.repository.upsertDistractions(
+        tx,
+        userId,
+        row.id,
+        events.filter((e) => !fromScreen(e) || +e.startedAt >= floor),
+      );
       if (row.endedAt) {
         const metrics = await this.recomputeFinished(tx, userId, row, now);
         return { accepted, metrics, ended: true };
@@ -507,6 +549,7 @@ export class FocusSessionsService {
       const row = await this.repository.findById(userId, id);
       if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
       // A late flush can change productive time after the session end.
+      await this.enforcement.changed(userId);
       await this.users.evaluateGoalAchievements(userId);
     }
     return { accepted: result.accepted, metrics: result.metrics };
@@ -516,11 +559,61 @@ export class FocusSessionsService {
   // Watchdog entry points (BR-SES-14…16)
   // ---------------------------------------------------------------------------
 
+  /** AC-SCR-11: internal only. The presence authority must confirm the last
+   * socket of this session's bound installation, and supply its server loss
+   * time. A browser command, enforcement ack or arbitrary socket loss is not proof.
+   */
+  async pauseForExtensionLoss(
+    binding: { id?: string; userId: string; sessionId?: string; connectionId: string },
+    at: Date,
+  ): Promise<void> {
+    const { userId, sessionId, connectionId } = binding;
+    const updated = await this.repository.transaction(async (tx) => {
+      let id = sessionId;
+      if (!id) {
+        await this.repository.fenceScreenStart(userId, tx);
+        id = (await this.repository.findActive(userId, tx))?.id;
+      }
+      if (!id) return;
+      const row = await this.repository.lockSession(tx, userId, id);
+      if (
+        !row ||
+        row.status !== 'ACTIVE' ||
+        (row.hostConnectionId !== connectionId && !(sessionId && row.hostConnectionId === null)) ||
+        !row.monitoringConfig.components.includes('SCREEN') ||
+        row.runState === 'PAUSED' ||
+        at < row.runStateChangedAt
+      )
+        return;
+      if (binding.id && (await this.repository.hasPauseReceipt(tx, row.id, binding.id))) return;
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'extension-disconnected' }, at);
+      const paused = await this.persistState(tx, userId, row, next, at);
+      await this.repository.closeOpenViolations(tx, row.id, at, 'SESSION_PAUSED');
+      // Reuse the receipt as the event primary key, not new product metadata.
+      // A duplicate delivery after a same-millisecond resume cannot pause twice.
+      await this.repository.insertEvent(
+        tx,
+        row.id,
+        'PAUSED',
+        at,
+        { pauseReason: 'EXTENSION_DISCONNECTED' },
+        binding.id,
+      );
+      return paused;
+    });
+    if (!updated) return;
+    this.emitUpdated(userId, await this.stateOf(updated), updated.hostConnectionId);
+    await this.enforcement.changed(userId);
+  }
+
   /** BR-SES-14: pause HOST_LOST backdated to the last heartbeat. */
   async applyHostLost(userId: string, id: string, at: Date): Promise<void> {
+    await this.recoverBeforeCommand(userId, id);
     const changed = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row || row.status !== 'ACTIVE' || row.runState === 'PAUSED') return false;
+      await this.assertNoPendingLoss(row);
       const elapsed =
         row.phaseElapsedSeconds +
         Math.max(0, (at.getTime() - row.runStateChangedAt.getTime()) / 1000);
@@ -546,6 +639,7 @@ export class FocusSessionsService {
       return Boolean(updated);
     });
     if (!changed) return;
+    await this.enforcement.changed(userId);
     const row = await this.repository.findById(userId, id);
     if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
     await this.notifications.notify({
@@ -557,9 +651,11 @@ export class FocusSessionsService {
 
   /** BR-SES-15/16: system end with `ABANDONED` (status by BR-SES-12 ratio). */
   async applyAbandoned(userId: string, id: string, now: Date): Promise<void> {
+    await this.recoverBeforeCommand(userId, id);
     const finished = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row || row.status !== 'ACTIVE') return undefined;
+      await this.assertNoPendingLoss(row);
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const state = toSessionState(row, activeTaskIds(tasks));
       let next: SessionState;
@@ -572,6 +668,7 @@ export class FocusSessionsService {
       return this.finalize(tx, userId, row, next, now);
     });
     if (!finished) return;
+    await this.enforcement.changed(userId);
     this.emitEnded(userId, finished.row, finished.metrics);
     this.emitUpdated(userId, await this.stateOf(finished.row), finished.row.hostConnectionId);
     await this.users.evaluateGoalAchievements(userId);
@@ -592,9 +689,11 @@ export class FocusSessionsService {
    * previous socket's disconnect clears the binding (see `releaseHost`).
    */
   async registerHost(userId: string, connectionId: string, sessionId: string): Promise<void> {
+    await this.recoverBeforeCommand(userId, sessionId);
     const result = await this.repository.transaction(async (tx) => {
       const current = await this.repository.lockSession(tx, userId, sessionId);
       if (!current || current.status !== 'ACTIVE') return undefined;
+      await this.assertNoPendingLoss(current);
       const now = this.clock.now();
       const heartbeat = current.lastHeartbeatAt?.getTime() ?? 0;
       const liveHost =
@@ -719,7 +818,9 @@ export class FocusSessionsService {
     return this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row) throw new AppException('SESSION_NOT_FOUND');
-      return run(tx, row);
+      const result = await run(tx, row);
+      await this.assertNoPendingLoss(row);
+      return result;
     });
   }
 
@@ -954,14 +1055,24 @@ export class FocusSessionsService {
       metrics?: SessionMetrics;
     }>,
   ): Promise<FocusSessionStateInput> {
+    await this.recoverBeforeCommand(userId, id);
     const result = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row) throw new AppException('SESSION_NOT_FOUND');
       const command = await run(tx, row);
-      this.assertLeaseLive(command.lease);
-      return command;
+      await this.assertLeaseLive(command.lease);
+      await this.assertNoPendingLoss(row);
+      const next = command.row;
+      const enforcementChanged =
+        row.status !== next.status ||
+        row.currentPhase !== next.currentPhase ||
+        row.currentCycle !== next.currentCycle ||
+        row.runState !== next.runState ||
+        row.pauseReason !== next.pauseReason;
+      return { ...command, enforcementChanged };
     });
     const state = await this.stateOf(result.row, connectionId);
+    if (result.enforcementChanged) await this.enforcement.changed(userId);
     if (result.ended) {
       this.emitEnded(userId, result.row, result.metrics ?? state.liveMetrics);
       await this.users.evaluateGoalAchievements(userId);
@@ -1029,6 +1140,20 @@ export class FocusSessionsService {
     return row;
   }
 
+  private isLiveScreen(row: FocusSessionRow | undefined): boolean {
+    return row?.status === 'ACTIVE' && row.monitoringConfig.components.includes('SCREEN');
+  }
+  private async recoverBeforeCommand(userId: string, id: string): Promise<void> {
+    if (this.isLiveScreen(await this.repository.findById(userId, id)))
+      await this.losses.applyOwner(userId);
+  }
+  // The loss detector may have written a receipt after recovery and before the
+  // row lock. Roll this command back; never apply recovery recursively under a lock.
+  private async assertNoPendingLoss(row: FocusSessionRow): Promise<void> {
+    if (this.isLiveScreen(row) && (await this.losses.pending(row.userId)))
+      throw new AppException('SCREEN_EXTENSION_NOT_READY');
+  }
+
   private requireHost(row: FocusSessionRow, connectionId: string | undefined): void {
     // FR-SES-05: only the socket registered as host may advance or auto-pause.
     if (!connectionId || row.hostConnectionId !== connectionId) {
@@ -1062,8 +1187,9 @@ export class FocusSessionsService {
     }
   }
 
-  private assertLeaseLive(lease?: ScreenLease) {
-    if (lease?.signal.aborted) throw new AppException('FORBIDDEN');
+  private async assertLeaseLive(lease?: ScreenLease) {
+    if (lease && ((lease.recheck && !(await lease.recheck())) || lease.signal.aborted))
+      throw new AppException('SCREEN_EXTENSION_NOT_READY');
   }
 
   private async acquireScreenLease(
@@ -1132,7 +1258,10 @@ export class FocusSessionsService {
   /** BR-GEN-02: clamp client timestamps to the session window. */
   private clamp(row: FocusSessionRow, value: Date, now: Date): Date {
     const lower = row.startedAt.getTime();
-    const upper = Math.min(now.getTime() + 5000, row.endedAt?.getTime() ?? Number.MAX_SAFE_INTEGER);
+    const upper = Math.min(
+      now.getTime() + CLIENT_EVENT_FUTURE_SKEW_MS,
+      row.endedAt?.getTime() ?? Number.MAX_SAFE_INTEGER,
+    );
     return new Date(Math.min(Math.max(value.getTime(), lower), upper));
   }
 

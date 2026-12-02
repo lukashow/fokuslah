@@ -1,0 +1,215 @@
+{
+  "privateSitesTitle": { "message": "Laman peribadi" },
+  "privateSitesInfo": {
+    "message": "Jangan pantau domain ini. Masukkan satu domain berdaftar pada setiap baris. Senarai pengecualian akaun ini kekal dalam pelayar ini."
+  },
+  "privateSitesSave": { "message": "Simpan laman peribadi" },
+  "privateSitesError": {
+    "message": "Senarai pengecualian tidak dapat dibaca atau disimpan. Semak domain dan buka semula pilihan."
+  },
+  "catalogLocale": { "message": "ms" },
+  "pause": { "message": "Jeda" },
+  "resume": { "message": "Sambung" },
+  "end": { "message": "Tamatkan sesi" },
+  "endQuestion": { "message": "Tamatkan sesi fokus ini sekarang?" },
+  "sessionChanged": { "message": "Sesi telah berubah. Semak status semasa sebelum mencuba lagi." },
+  "nudgeInfo": {
+    "message": "Pilihan: paparkan peringatan Fokuslah! yang boleh ditutup pada tab aktif yang layak apabila gangguan disahkan. Sambungan memerlukan akses penskripan dan navigasi untuk meletakkan mesejnya dalam dokumen yang betul; kandungan halaman tidak dibaca. Menolak akses atau mematikan peringatan tidak mengubah sekatan laman."
+  },
+  "nudgeAccountOff": {
+    "message": "Hidupkan peringatan pada halaman untuk akaun anda dalam tetapan sekatan web dahulu. Kemudian pilih sama ada mahu memberikan akses kepada pelayar ini."
+  },
+  "nudgeOn": { "message": "Benarkan peringatan pada halaman" },
+  "nudgeOff": { "message": "Matikan peringatan dan batalkan akses" },
+  "nudgeDisabled": { "message": "Peringatan dimatikan. Sekatan laman web tidak berubah." },
+  "phasePaused": { "message": "Dijeda" },
+  "phaseAutoPaused": { "message": "Dijeda secara automatik" },
+  "accountLanguage": {
+    "message": "Bahasa akaun"
+  },
+  "extensionName": {
+    "message": "Fokuslah!"
+  },
+  "extensionDescription": {
+    "message": "Teman fokus Fokuslah! untuk pelayar anda."
+  },
+  "popupTitle": {
+    "message": "Teman fokus"
+  },
+  "optionsTitle": {
+    "message": "Tetapan pelayar"
+  },
+  "blockedTitle": {
+    "message": "Laman ini disekat"
+  },
+  "loading": {
+    "message": "Memuatkan…"
+  },
+  "retry": {
+    "message": "Cuba lagi"
+  },
+  "emailLabel": {
+    "message": "E-mel"
+  },
+  "passwordLabel": {
+    "message": "Kata laluan"
+  },
+  "login": {
+    "message": "Log masuk"
+  },
+  "register": {
+    "message": "Cipta akaun"
+  },
+  "logout": {
+    "message": "Log keluar"
+  },
+  "signedIn": {
+    "message": "Sudah log masuk"
+  },
+  "signedOut": {
+    "message": "Belum log masuk"
+  },
+  "connected": {
+    "message": "Disambungkan"
+  },
+  "disconnected": {
+    "message": "Terputus"
+  },
+  "openWeb": {
+    "message": "Buka Fokuslah!"
+  },
+  "openOptions": {
+    "message": "Tetapan pelayar"
+  },
+  "openSettings": {
+    "message": "Urus sekatan di web"
+  },
+  "session": {
+    "message": "Sesi semasa"
+  },
+  "noSession": {
+    "message": "Tiada sesi aktif"
+  },
+  "phaseFocus": {
+    "message": "Fokus"
+  },
+  "phaseShort": {
+    "message": "Rehat pendek"
+  },
+  "phaseLong": {
+    "message": "Rehat panjang"
+  },
+  "unavailable": {
+    "message": "Tiada maklumat"
+  },
+  "remaining": {
+    "message": "Masa berbaki"
+  },
+  "enforcement": {
+    "message": "Sekatan laman web"
+  },
+  "focusLock": {
+    "message": "Kunci fokus"
+  },
+  "dailyLock": {
+    "message": "Kunci harian"
+  },
+  "on": {
+    "message": "Hidup"
+  },
+  "off": {
+    "message": "Mati"
+  },
+  "override": {
+    "message": "Baki masa buka kunci"
+  },
+  "dailyProgress": {
+    "message": "Masa produktif harian"
+  },
+  "dailyProgressValue": {
+    "message": "$DONE$ / $GOAL$ min",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "goal": {
+        "content": "$2"
+      }
+    }
+  },
+  "account": {
+    "message": "Akaun"
+  },
+  "openPopup": {
+    "message": "Log masuk melalui pop timbul pada bar alat."
+  },
+  "access": {
+    "message": "Akses laman"
+  },
+  "accessInfo": {
+    "message": "Benarkan akses laman untuk mengubah hala laman yang disekat. Pelayar anda mengawal sama ada sambungan boleh digunakan dalam tetingkap peribadi."
+  },
+  "granted": {
+    "message": "Dibenarkan"
+  },
+  "notGranted": {
+    "message": "Belum dibenarkan"
+  },
+  "grant": {
+    "message": "Benarkan akses laman"
+  },
+  "denied": {
+    "message": "Akses tidak diberikan. Anda boleh menukarnya dalam tetapan pelayar."
+  },
+  "nudges": {
+    "message": "Peringatan pada halaman"
+  },
+  "blockedIntro": {
+    "message": "Sekatan laman web sedang aktif pada pelayar ini."
+  },
+  "notBlocked": {
+    "message": "Tiada sekatan semasa untuk dipaparkan."
+  },
+  "backToFocus": {
+    "message": "Kembali fokus"
+  },
+  "requestUnlock": {
+    "message": "Mohon buka kunci kecemasan"
+  },
+  "unlockInfo": {
+    "message": "Taip frasa pengesahan dalam bahasa akaun anda untuk memohon buka kunci selama lima minit."
+  },
+  "confirmation": {
+    "message": "Frasa pengesahan"
+  },
+  "cancel": {
+    "message": "Batal"
+  },
+  "unlockDone": {
+    "message": "Buka kunci diluluskan. Kembali ke sesi fokus atau buka semula laman."
+  },
+  "errorGeneric": {
+    "message": "Berlaku ralat. Cuba lagi."
+  },
+  "errorLogin": {
+    "message": "E-mel atau kata laluan tidak tepat."
+  },
+  "errorVerify": {
+    "message": "Sahkan e-mel anda sebelum log masuk."
+  },
+  "errorPhrase": {
+    "message": "Frasa tidak sepadan dengan bahasa akaun anda."
+  },
+  "errorLimit": {
+    "message": "Semua buka kunci kecemasan untuk hari ini sudah digunakan."
+  },
+  "errorUnlock": {
+    "message": "Buka kunci kecemasan tidak tersedia sekarang."
+  },
+  "nudgeBannerMessage": {
+    "message": "Tab ini mengganggu tumpuan. Kembali fokus?"
+  },
+  "nudgeDismiss": {
+    "message": "Tutup"
+  }
+}

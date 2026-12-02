@@ -87,6 +87,10 @@ export const ERROR_CODES = {
     defaultMessage: 'A calibration profile with this name already exists.',
   },
   SCREEN_IMAGE_INVALID: { status: 400, defaultMessage: 'The screen image is invalid.' },
+  SCREEN_EXTENSION_NOT_READY: {
+    status: 409,
+    defaultMessage: 'The browser extension is not ready for this screen session.',
+  },
   DISTRACTION_TARGET_NOT_FOUND: {
     status: 404,
     defaultMessage: 'The distraction target was not found.',

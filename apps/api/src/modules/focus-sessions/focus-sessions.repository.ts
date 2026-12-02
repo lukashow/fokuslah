@@ -56,8 +56,8 @@ export class FocusSessionsRepository {
     return this.db.transaction(run);
   }
 
-  async findActive(userId: string): Promise<FocusSessionRow | undefined> {
-    const [row] = await this.db
+  async findActive(userId: string, tx?: SessionTx): Promise<FocusSessionRow | undefined> {
+    const [row] = await (tx ?? this.db)
       .select()
       .from(focusSessions)
       .where(and(eq(focusSessions.userId, userId), eq(focusSessions.status, 'ACTIVE')))
@@ -125,8 +125,25 @@ export class FocusSessionsRepository {
     type: FocusSessionEventType,
     occurredAt: Date,
     payload: SessionEventPayload,
+    eventId?: string,
   ): Promise<void> {
-    await tx.insert(focusSessionEvents).values({ sessionId, type, occurredAt, payload });
+    await tx
+      .insert(focusSessionEvents)
+      .values({ id: eventId, sessionId, type, occurredAt, payload });
+  }
+
+  async hasPauseReceipt(tx: SessionTx, sessionId: string, id: string): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: focusSessionEvents.id })
+      .from(focusSessionEvents)
+      .where(
+        and(
+          eq(focusSessionEvents.sessionId, sessionId),
+          eq(focusSessionEvents.id, id),
+          eq(focusSessionEvents.type, 'PAUSED'),
+        ),
+      );
+    return Boolean(row);
   }
 
   async listSessionTasks(executor: Executor, sessionId: string): Promise<FocusSessionTaskRow[]> {
@@ -263,7 +280,13 @@ export class FocusSessionsRepository {
   ): Promise<void> {
     await tx
       .update(distractionEvents)
-      .set({ endedAt: at, endReason })
+      .set({
+        // An allowed client timestamp can be up to 5s ahead of server time.
+        // A server cutoff must not write a negative interval or delay the pause.
+        startedAt: sql`least(${distractionEvents.startedAt}, ${at.toISOString()}::timestamptz)`,
+        endedAt: at,
+        endReason,
+      })
       .where(
         and(
           eq(distractionEvents.sessionId, sessionId),
@@ -271,6 +294,37 @@ export class FocusSessionsRepository {
           isNull(distractionEvents.endedAt),
         ),
       );
+  }
+
+  /** Once an installation was lost, an older tab/verdict cannot open a new
+   * episode or turn a system closure into recovery after a reconnect. */
+  async screenEventFloor(tx: SessionTx, sessionId: string): Promise<number> {
+    const [loss] = await tx
+      .select({ at: focusSessionEvents.occurredAt })
+      .from(focusSessionEvents)
+      .where(
+        and(
+          eq(focusSessionEvents.sessionId, sessionId),
+          eq(focusSessionEvents.type, 'PAUSED'),
+          sql`${focusSessionEvents.payload}->>'pauseReason' = 'EXTENSION_DISCONNECTED'`,
+        ),
+      )
+      .orderBy(desc(focusSessionEvents.occurredAt))
+      .limit(1);
+    if (!loss) return -Infinity;
+    const [resume] = await tx
+      .select({ at: focusSessionEvents.occurredAt })
+      .from(focusSessionEvents)
+      .where(
+        and(
+          eq(focusSessionEvents.sessionId, sessionId),
+          eq(focusSessionEvents.type, 'RESUMED'),
+          gte(focusSessionEvents.occurredAt, loss.at),
+        ),
+      )
+      .orderBy(asc(focusSessionEvents.occurredAt))
+      .limit(1);
+    return resume ? +resume.at : Infinity;
   }
 
   async countOpenViolations(executor: Executor, sessionId: string): Promise<number> {
@@ -332,6 +386,8 @@ export class FocusSessionsRepository {
                   eq(distractionEvents.id, event.id),
                   eq(distractionEvents.sessionId, sessionId),
                   eq(distractionEvents.userId, userId),
+                  // A retry cannot reclassify an intercept written via the enforcement ingress.
+                  eq(distractionEvents.kind, 'VIOLATION'),
                 ),
               )
               .returning({ id: distractionEvents.id });
@@ -475,6 +531,15 @@ export class FocusSessionsRepository {
       .limit(1);
     const [row] = await (tx ? q.for('share') : q);
     return row;
+  }
+
+  /** Serialize a confirmed loss with creation before a session row exists.
+   * No preference/row lock-order inversion with normal resume or consent writes.
+   */
+  async fenceScreenStart(userId: string, tx: SessionTx): Promise<void> {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${'screen-start:' + userId}, 0))`,
+    );
   }
 
   async ownsCalibrationProfile(userId: string, id: string): Promise<boolean> {

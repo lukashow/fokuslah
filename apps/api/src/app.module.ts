@@ -16,6 +16,7 @@ import { DevicesModule } from '@/modules/devices/devices.module';
 import { CalendarModule } from '@/modules/calendar/calendar.module';
 import { AdminModule } from '@/modules/admin/admin.module';
 import { DistractionTargetsModule } from '@/modules/screen-monitoring/distraction-targets.module';
+import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { DistractionTargetsModule } from '@/modules/screen-monitoring/distractio
     CalendarModule,
     AdminModule,
     DistractionTargetsModule,
+    EnforcementModule,
   ],
 })
 export class AppModule {}

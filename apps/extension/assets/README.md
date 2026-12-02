@@ -1,1 +1,1 @@
-Store extension icons (16, 48, 128px) and graphics here.
+The packaged extension icons live in `../public/icon/` (16, 32, 48 and 128 px), scaled from the self-hosted Fokuslah! app mark. WXT includes them in both browser packages; no remote icon, font or code loader is used.

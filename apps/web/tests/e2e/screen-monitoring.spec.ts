@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import en from '../../messages/en.json';
 import ms from '../../messages/ms.json';
 import zh from '../../messages/zh-CN.json';
@@ -14,6 +15,7 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
       const id = '40000000-0000-4000-8000-000000000001',
         user = { id, role: 'USER', displayName: 'Test' };
       const at = '2026-12-01T08:00:00.000Z';
+      let enrichment = false;
       await page.context().addCookies([{ url: origin, name: 'fk_auth', value: '1' }]);
       await page.addInitScript(() => {
         Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', {
@@ -54,8 +56,20 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
             user,
           });
         if (url === '/users/me') return send(user);
+        if (url === '/users/me/preferences' && method === 'GET')
+          return send({
+            ...DEFAULT_PREFERENCES,
+            screenConsentAt: at,
+            browserEnrichmentConsentAt: enrichment ? at : null,
+          });
         if (url === '/users/me/consents' && method === 'POST') {
-          consent.push(route.request().postDataJSON().type);
+          const type = route.request().postDataJSON().type;
+          consent.push(type);
+          if (type === 'BROWSER_ENRICHMENT') enrichment = true;
+          return route.fulfill({ status: 204 });
+        }
+        if (url === '/users/me/consents/BROWSER_ENRICHMENT' && method === 'DELETE') {
+          enrichment = false;
           return route.fulfill({ status: 204 });
         }
         if (url === '/tasks') return send({ items: [], total: 0 });
@@ -113,6 +127,15 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
       await page.goto('/' + locale + '/focus/session/' + id + '/summary');
       await expect(page.getByRole('heading', { name: m.screen.timeline.title })).toBeVisible();
       await expect(page.getByText(m.screen.verdict.RELEVANT, { exact: true })).toBeVisible();
+      await page.goto('/' + locale + '/settings/monitoring');
+      await expect(page.getByText(m.screen.settings.enrichmentDisclosure)).toBeVisible();
+      await page.getByRole('button', { name: m.screen.settings.enrichmentGrant }).click();
+      await page.getByRole('button', { name: m.screen.settings.enrichmentRevoke }).click();
+      await expect(
+        page.getByRole('button', { name: m.screen.settings.enrichmentGrant }),
+      ).toBeVisible();
+      expect(consent).toEqual(['SCREEN_MONITORING', 'BROWSER_ENRICHMENT']);
+      await expect(page.getByRole('button', { name: m.screen.settings.revoke })).toBeVisible();
       expect(external).toEqual([]);
     },
   );

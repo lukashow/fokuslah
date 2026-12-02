@@ -5,11 +5,13 @@ import { useMeQuery } from '@/features/users';
 import { Link, usePathname } from '@/i18n/navigation';
 import { pillButtonClasses } from '@/components/design/pill-button';
 import { useAuthStore } from '@/providers/auth-provider';
+import { isBrowserEnforcementEnabled } from '@/lib/env';
 
 export function CatalogSettingsLinks() {
   const current = usePathname();
   const t = useTranslations('catalog');
   const settings = useTranslations('screen.settings');
+  const blocking = useTranslations('blocking');
   const me = useMeQuery();
   const owner = useAuthStore((s) => s.session?.userId);
   return (
@@ -17,6 +19,9 @@ export function CatalogSettingsLinks() {
       {[
         [APP_ROUTES.SETTINGS_DISTRACTIONS, t('targets.title')],
         [APP_ROUTES.SETTINGS_MONITORING, settings('title')],
+        ...(isBrowserEnforcementEnabled()
+          ? [[APP_ROUTES.SETTINGS_BLOCKING, blocking('title')]]
+          : []),
         ...(me.data?.id === owner && me.data?.role === 'ADMIN'
           ? [
               [APP_ROUTES.ADMIN_PRESETS, t('presets.title')],

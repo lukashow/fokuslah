@@ -1,0 +1,213 @@
+{
+  "privateSitesTitle": { "message": "私密网站" },
+  "privateSitesInfo": {
+    "message": "不监控这些域名。每行输入一个可注册域名。此账户的排除列表仅保存在当前浏览器中。"
+  },
+  "privateSitesSave": { "message": "保存私密网站" },
+  "privateSitesError": { "message": "无法读取或保存排除列表。请检查域名并重新打开选项。" },
+  "catalogLocale": { "message": "zh-CN" },
+  "pause": { "message": "暂停" },
+  "resume": { "message": "继续" },
+  "end": { "message": "结束专注时段" },
+  "endQuestion": { "message": "现在结束这个专注时段吗？" },
+  "sessionChanged": { "message": "专注时段已发生变化。请检查当前状态后再试。" },
+  "nudgeInfo": {
+    "message": "可选：确认分心时，在符合条件的当前标签页显示可关闭的 Fokuslah! 提醒。扩展需要脚本和导航权限，才能把自己的提示放在正确的文档中；它不会读取网页内容。关闭提醒或拒绝授权不影响网站屏蔽。"
+  },
+  "nudgeAccountOff": {
+    "message": "请先在网页版的屏蔽设置中为账户启用页内提醒，然后选择是否向此浏览器授权。"
+  },
+  "nudgeOn": { "message": "允许页内提醒" },
+  "nudgeOff": { "message": "关闭提醒并撤销权限" },
+  "nudgeDisabled": { "message": "页内提醒已关闭。网站屏蔽不受影响。" },
+  "phasePaused": { "message": "已暂停" },
+  "phaseAutoPaused": { "message": "已自动暂停" },
+  "accountLanguage": {
+    "message": "账号语言"
+  },
+  "extensionName": {
+    "message": "Fokuslah!"
+  },
+  "extensionDescription": {
+    "message": "你的 Fokuslah! 浏览器专注助手。"
+  },
+  "popupTitle": {
+    "message": "专注助手"
+  },
+  "optionsTitle": {
+    "message": "浏览器设置"
+  },
+  "blockedTitle": {
+    "message": "此网站已被屏蔽"
+  },
+  "loading": {
+    "message": "正在加载…"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "emailLabel": {
+    "message": "电子邮箱"
+  },
+  "passwordLabel": {
+    "message": "密码"
+  },
+  "login": {
+    "message": "登录"
+  },
+  "register": {
+    "message": "创建账号"
+  },
+  "logout": {
+    "message": "退出登录"
+  },
+  "signedIn": {
+    "message": "已登录"
+  },
+  "signedOut": {
+    "message": "未登录"
+  },
+  "connected": {
+    "message": "已连接"
+  },
+  "disconnected": {
+    "message": "已断开连接"
+  },
+  "openWeb": {
+    "message": "打开 Fokuslah!"
+  },
+  "openOptions": {
+    "message": "浏览器设置"
+  },
+  "openSettings": {
+    "message": "在网页中管理屏蔽设置"
+  },
+  "session": {
+    "message": "当前专注时段"
+  },
+  "noSession": {
+    "message": "当前无专注时段"
+  },
+  "phaseFocus": {
+    "message": "专注"
+  },
+  "phaseShort": {
+    "message": "短休息"
+  },
+  "phaseLong": {
+    "message": "长休息"
+  },
+  "unavailable": {
+    "message": "暂无数据"
+  },
+  "remaining": {
+    "message": "剩余时间"
+  },
+  "enforcement": {
+    "message": "网站屏蔽"
+  },
+  "focusLock": {
+    "message": "专注锁定"
+  },
+  "dailyLock": {
+    "message": "每日锁定"
+  },
+  "on": {
+    "message": "已启用"
+  },
+  "off": {
+    "message": "已关闭"
+  },
+  "override": {
+    "message": "解锁剩余时间"
+  },
+  "dailyProgress": {
+    "message": "今日有效专注时长"
+  },
+  "dailyProgressValue": {
+    "message": "$DONE$ / $GOAL$ 分钟",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "goal": {
+        "content": "$2"
+      }
+    }
+  },
+  "account": {
+    "message": "账号"
+  },
+  "openPopup": {
+    "message": "请通过工具栏弹窗登录。"
+  },
+  "access": {
+    "message": "网站访问权限"
+  },
+  "accessInfo": {
+    "message": "允许访问网站以重定向被屏蔽的网站。是否允许扩展在隐私窗口运行由浏览器控制。"
+  },
+  "granted": {
+    "message": "已授权"
+  },
+  "notGranted": {
+    "message": "未授权"
+  },
+  "grant": {
+    "message": "允许访问网站"
+  },
+  "denied": {
+    "message": "未获授权。你可以在浏览器设置中更改此选项。"
+  },
+  "nudges": {
+    "message": "页内提醒"
+  },
+  "blockedIntro": {
+    "message": "此浏览器已启用网站屏蔽。"
+  },
+  "notBlocked": {
+    "message": "目前没有可显示的屏蔽记录。"
+  },
+  "backToFocus": {
+    "message": "返回专注"
+  },
+  "requestUnlock": {
+    "message": "申请紧急解锁"
+  },
+  "unlockInfo": {
+    "message": "请使用账号所选语言输入确认短语，申请解锁五分钟。"
+  },
+  "confirmation": {
+    "message": "确认短语"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "unlockDone": {
+    "message": "已解锁。你可以返回专注时段或重新打开网站。"
+  },
+  "errorGeneric": {
+    "message": "出了点问题，请重试。"
+  },
+  "errorLogin": {
+    "message": "邮箱或密码不正确。"
+  },
+  "errorVerify": {
+    "message": "请先验证邮箱再登录。"
+  },
+  "errorPhrase": {
+    "message": "确认短语与账号所选语言不匹配。"
+  },
+  "errorLimit": {
+    "message": "今天的紧急解锁次数已用完。"
+  },
+  "errorUnlock": {
+    "message": "目前无法紧急解锁。"
+  },
+  "nudgeBannerMessage": {
+    "message": "这个标签页可能让你分心。要回到专注吗？"
+  },
+  "nudgeDismiss": {
+    "message": "关闭提醒"
+  }
+}

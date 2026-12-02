@@ -52,6 +52,7 @@ export class FocusSessionsController {
   @ZodResponse({ status: 201, type: FocusSessionStateDto })
   @ApiErrors(
     'SESSION_ALREADY_ACTIVE',
+    'SCREEN_EXTENSION_NOT_READY',
     'MONITORING_CONSENT_REQUIRED',
     'CALIBRATION_REQUIRED',
     'TASK_NOT_FOUND',
@@ -191,6 +192,7 @@ export class FocusSessionsController {
     'SESSION_NOT_FOUND',
     'SESSION_INVALID_TRANSITION',
     'MONITORING_CONSENT_REQUIRED',
+    'SCREEN_EXTENSION_NOT_READY',
     'CALIBRATION_REQUIRED',
   )
   async resume(
@@ -237,6 +239,7 @@ export class FocusSessionsController {
     'SESSION_NOT_FOUND',
     'SESSION_INVALID_TRANSITION',
     'SESSION_NOT_HOST',
+    'SCREEN_EXTENSION_NOT_READY',
     'VALIDATION_FAILED',
   )
   async autoResume(
@@ -283,7 +286,7 @@ export class FocusSessionsController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Skip the break', operationId: 'focusSessions_skipBreak' })
   @ZodResponse({ status: 200, type: FocusSessionStateDto })
-  @ApiErrors('SESSION_NOT_FOUND', 'SESSION_INVALID_TRANSITION')
+  @ApiErrors('SESSION_NOT_FOUND', 'SESSION_INVALID_TRANSITION', 'SCREEN_EXTENSION_NOT_READY')
   async skipBreak(
     @CurrentUser() user: User,
     @Param() params: FocusSessionIdParamDto,
@@ -305,6 +308,7 @@ export class FocusSessionsController {
     'SESSION_NOT_FOUND',
     'SESSION_INVALID_TRANSITION',
     'SESSION_PHASE_NOT_DUE',
+    'SCREEN_EXTENSION_NOT_READY',
     'SESSION_NOT_HOST',
     'VALIDATION_FAILED',
   )

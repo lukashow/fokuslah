@@ -1,0 +1,80 @@
+'use client';
+import { useTranslations } from 'next-intl';
+import { WEB_STRATEGIES } from '@fokuslah/shared';
+import { hasErrorCode } from '@fokuslah/sdk';
+import { Failure, Loading, rowClass } from '@/components/catalog/presentation';
+import { Surface } from '@/components/design';
+import { useGoalsQuery } from '@/features/users/hooks';
+import { useBlockingSettings, useSaveBlockingSettings } from './blocking-api';
+
+export function PolicySettings() {
+  const t = useTranslations('blocking'),
+    settings = useBlockingSettings(),
+    goals = useGoalsQuery(),
+    save = useSaveBlockingSettings();
+  if (settings.isError || goals.isError)
+    return (
+      <Failure
+        error={settings.error ?? goals.error}
+        retry={() => {
+          void settings.refetch();
+          void goals.refetch();
+        }}
+      />
+    );
+  if (!settings.data || !goals.data) return <Loading />;
+  const { focusModeEnabled, dailyAccountabilityEnabled, webStrategy } = settings.data;
+  const missing = goals.data.daily === null;
+  return (
+    <Surface className="grid gap-4">
+      <h2 className="text-xl font-semibold">{t('policy')}</h2>
+      <fieldset disabled={save.isPending} className="grid gap-2">
+        <legend className="sr-only">{t('policy')}</legend>
+        <label className={rowClass}>
+          <span>{t('focus')}</span>
+          <input
+            type="checkbox"
+            checked={focusModeEnabled}
+            onChange={(e) => save.mutate({ focusModeEnabled: e.target.checked })}
+          />
+        </label>
+        <label className={rowClass}>
+          <span>{t('daily')}</span>
+          <input
+            type="checkbox"
+            disabled={missing && !dailyAccountabilityEnabled}
+            aria-describedby={missing ? 'daily-prerequisite' : undefined}
+            checked={dailyAccountabilityEnabled}
+            onChange={(e) => save.mutate({ dailyAccountabilityEnabled: e.target.checked })}
+          />
+        </label>
+        {missing && (
+          <p className="text-sm" id="daily-prerequisite">
+            {t('prerequisite')}
+          </p>
+        )}
+        <fieldset className="mt-2 grid gap-2">
+          <legend className="font-semibold">{t('strategy')}</legend>
+          {WEB_STRATEGIES.map((s) => (
+            <label key={s} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="webStrategy"
+                value={s}
+                checked={webStrategy === s}
+                onChange={() => save.mutate({ webStrategy: s })}
+              />
+              {t(s === 'BLOCKLIST' ? 'blocklist' : 'allowlist')}
+            </label>
+          ))}
+        </fieldset>
+      </fieldset>
+      {save.isError &&
+        (hasErrorCode(save.error, 'ENFORCEMENT_DAILY_GOAL_REQUIRED') ? (
+          <p role="alert">{t('prerequisite')}</p>
+        ) : (
+          <Failure error={save.error} />
+        ))}
+    </Surface>
+  );
+}

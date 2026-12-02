@@ -37,7 +37,12 @@ export function isDevelopment(): boolean {
   return process.env.NODE_ENV === 'development';
 }
 
-/** Public UI mirror only. The API independently enforces FEATURE_ENFORCEMENT. */
+/** Public build-time discovery only; the browser settings API is independently guarded. */
+export function isBrowserEnforcementEnabled(): boolean {
+  const flag = process.env.NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT;
+  return flag === 'true' || flag === '1';
+}
+
 export function isAndroidEnforcementEnabled(): boolean {
   const flag = z
     .enum(['true', 'false', '1', '0'])

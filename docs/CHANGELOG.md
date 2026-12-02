@@ -20,6 +20,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Screen monitoring (M7-04, unreleased):** SCREEN uses the browser installation bound to the focus tab. A confirmed disconnect freezes the timer until an explicit Resume; sensitive or unclassified pages suspend sampling without a violation. Tab context is a separate opt-in and is omitted without independent document proof. Browser and Android enforcement remain off by default.
+
+- **Roadmap:** M7-02 may deliver shared device registration and its browser caller first. Android registration, presence, revocation and FCM remain in M8-02; no endpoint or feature flag is released by this sequencing change (CR-0015).
+
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
 
 ### Fixed
@@ -34,6 +38,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Added
 
 - **web:** Calendar planning UI: week/day/month views with availability, fixed, event, flexible and task-block layers, free-time summary, drag a task onto the grid, start a session from a block, and a `/calendar/setup` editor for availability and recurring commitments. The onboarding week step opens the setup, and other tabs refresh on `calendar:updated` (M5-04).
+- **Browser settings:** When browser enforcement is enabled, manage focus and daily website rules, site presets, unlocks, and registered browsers in English, Malay, or Simplified Chinese. Tab context and in-page nudges have separate revocable controls; a web preference never grants browser permissions. Both enforcement flags remain off by default (M7-05).
+- **extension:** Rebuilt the browser companion for Chrome and Firefox MV3. The localized popup controls focus sessions, Options separates site access from optional reminders, and the blocked page supports emergency unlock. Changes are behind the existing server flag. Domains are not reported and reminders are not shown without verified eligibility (M7-03).
+- **api/extension:** Added browser registration on `POST /devices` behind the disabled browser flag. The post-login SDK helper reuses a locally stored installation ID. A live binding cannot be displaced, and retrying a removed device cannot reactivate it. Extension startup and login UI remain with M7-03 (M7-02; CR-0016).
+- **api:** Added the browser enforcement policy API (M7-01): focus and daily locks, allowlist presets, audited unlocks, deduplicated blocked-site events, and versioned state with expiring acknowledgments. Browser and Android enforcement remain off by default.
 - **api:** Task blocks: schedule a task on the calendar, move/resize or cancel it, see blocks that fall outside availability, get a reminder five minutes before a planned block, and have blocks marked missed after the fact. Completing a task cancels its future blocks, and a completed session started from a block marks it done (M5-03).
 - **api:** Calendar planning endpoints: weekly availability, fixed and flexible blocks, one-off events, locked flexible occurrences, an aggregated calendar view, free focus time and countdowns. Changes re-place flexible time through a debounced background job and invalidate other open clients over `calendar:updated` (M5-02).
 - **api:** Added the pure calendar scheduling core (M5-01): deterministic local-time and DST expansion, default availability, free focus time with per-day totals, cross-midnight availability overlap detection and flexible auto-placement. No endpoints or UI are exposed yet.

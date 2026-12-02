@@ -1,9 +1,10 @@
 'use client';
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
 import { Badge, Surface, PillButton } from '@/components/design';
 import { useScreenPreferences } from '../api/screen-checks';
+import { useDistractionTargetList } from '../api/distractions';
 import { useShareControl } from '../use-share-control';
 import { useScreenRuntime } from '../use-screen-runtime';
 import { ScreenViolationDialog } from './screen-violation-dialog';
@@ -21,7 +22,15 @@ export function LiveScreen({
   const t = useTranslations('screen'),
     category = useTranslations('catalog.category'),
     format = useFormatter(),
-    prefs = useScreenPreferences();
+    prefs = useScreenPreferences(),
+    targets = useDistractionTargetList();
+  const domains = useMemo(
+    () =>
+      targets.isSuccess && !targets.isFetching
+        ? new Set(targets.data.filter((row) => row.type === 'DOMAIN').map((row) => row.value))
+        : undefined,
+    [targets.data, targets.isSuccess, targets.isFetching],
+  );
   const consent =
     prefs.isPending || prefs.isFetching
       ? undefined
@@ -33,6 +42,7 @@ export function LiveScreen({
     c.stoppedByConsent ? false : consent,
     offset,
     prefs.data?.notificationSettings,
+    domains,
   );
   useLayoutEffect(() => {
     registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());
@@ -93,7 +103,10 @@ export function LiveScreen({
           since={violation.since}
           offset={offset}
           acknowledge={acknowledge}
-          message={t('live.violation', { task: activeTask })}
+          message={t(
+            violation.source === 'DISTRACTING_SITE' ? 'live.siteViolation' : 'live.violation',
+            { task: activeTask },
+          )}
           category={
             violation.category
               ? t('live.category', { category: category(violation.category) })

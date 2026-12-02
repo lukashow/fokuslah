@@ -53,7 +53,18 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       const onDisconnect = () => setConnected(false);
       // users.md §7: refresh profile/preferences/goals in every open tab.
       const onUserUpdated = () => {
-        void queries.invalidateQueries();
+        // Preferences/goal changes are not edits to registered installations,
+        // site lists or preset definitions. Their own mutations maintain them.
+        void queries.invalidateQueries({
+          predicate: ({ queryKey: k }) =>
+            !(
+              k[0] === 'blocking' ||
+              (k[0] === 'catalog' &&
+                typeof k[2] === 'string' &&
+                (['distractions', 'web-allowlist'].includes(k[2]) ||
+                  k[2].startsWith('blocking-presets:')))
+            ),
+        });
       };
       // focus-sessions FR-SES-04: the REST query remains the source of truth.
       const onSessionUpdated = () => {

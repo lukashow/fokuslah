@@ -40,3 +40,5 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0013](./CR-0013-android-hand-companion.md)              | Android app as the hand-detection companion, with M8 delivered in Phase 1           | APPLIED  | P1 (M3, M8); P2 extras     | 2026-12-01 |
 | [CR-0014](./CR-0014-android-p1-p2-reconciliation.md)        | Keep the P1 Android companion and restore the P2 extras                             | APPLIED  | P1 (M3, M8); P2 (M14)      | 2026-12-02 |
 | [CR-0015](./CR-0015-correct-ac-cal-02-dst-fixture.md)       | Correct the AC-CAL-02 spring-DST fixture                                            | APPLIED  | P1 (M5)                    | 2026-12-02 |
+| [CR-0015](./CR-0015-browser-registration-foundation.md)     | Bring shared device registration forward for M7-02                                  | APPLIED  | P1 (M7-02, M8-02)          | 2026-12-02 |
+| [CR-0016](./CR-0016-browser-registration-lifecycle.md)      | Preserve a browser installation's live binding and revocation                       | APPLIED  | P1 (M7-02)                 | 2026-12-02 |

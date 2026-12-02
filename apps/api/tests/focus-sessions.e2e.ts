@@ -410,6 +410,24 @@ describe('M2-03 focus sessions', () => {
     const created = await start(user.token);
     const id = randomUUID();
     const startedAt = clock.now().toISOString();
+    // Generic focus ingress is not an alternate path around browser / Android gates.
+    for (const [kind, source] of [
+      ['INTERCEPT', 'FACE_ABSENT'],
+      ['VIOLATION', 'BLOCKED_SITE'],
+      ['VIOLATION', 'BLOCKED_APP'],
+    ]) {
+      const rejected = await command(
+        user.token,
+        created.body.id,
+        'distractions',
+        {
+          connectionId: 'host-1',
+          events: [{ id: randomUUID(), kind, source, startedAt, endedAt: startedAt }],
+        },
+        400,
+      );
+      expect(rejected.body.error.code).toBe('VALIDATION_FAILED');
+    }
     const post = (body: Record<string, unknown>) =>
       command(user.token, created.body.id, 'distractions', {
         connectionId: 'host-1',

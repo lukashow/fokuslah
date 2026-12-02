@@ -69,6 +69,8 @@ Android profile editing (including web), profile APIs and Android policy deliver
 | `POST /enforcement/intercepts`                                                | `RecordInterceptsSchema`                                                                               | `{ accepted }`             | —                                                         |
 | `POST /enforcement/ack`                                                       | `{ deviceId, version, applied, error? }` (REST fallback for `enforcement:ack` when the socket is down) | `204`                      | `DEVICE_NOT_FOUND`                                        |
 
+M7-05 reads [browser registrations](./device-pairing.md#6-api) for the settings panel: a registration is not live presence, an applied policy, or SCREEN readiness. General device management and presence remain in M8-02. The browser setting for nudges controls account consent; it does not grant optional extension permissions. Enrichment consent is separate.
+
 ## 7. Realtime Events
 
 | Event                       | Direction              | Payload                                  |

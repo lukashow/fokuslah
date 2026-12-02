@@ -22,6 +22,7 @@ import {
 } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { EnforcementStateService } from '../enforcement/enforcement-state.service';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { AuthService } from '../auth/auth.service';
@@ -46,6 +47,8 @@ export class UsersService {
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(EnforcementStateService)
+    private readonly enforcement: Pick<EnforcementStateService, 'changed'>,
   ) {}
 
   async me(userId: string): Promise<MeResponse> {
@@ -78,11 +81,18 @@ export class UsersService {
     const merged = mergePreferences(this.toPreferencesDocument(current), patch);
     // Re-validate the whole document: a valid patch must still leave a valid model.
     const next = UserPreferencesSchema.parse(merged);
-    const row = await this.repository.updatePreferences(userId, {
-      ...next,
-      weekStartsOn: next.weekStartsOn,
-    });
+    // An unrelated PATCH that read the old row must not resurrect a revoked nudge.
+    // Keep the validated merged value for each touched JSON column, not the whole stale row.
+    const fields = (Object.keys(patch) as (keyof UpdateUserPreferencesInput)[]).filter(
+      (key) => patch[key] !== undefined,
+    );
+    if (!fields.length) return this.toPreferencesDocument(current);
+    const row = await this.repository.updatePreferences(
+      userId,
+      Object.fromEntries(fields.map((key) => [key, next[key]])),
+    );
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
+    if (current.timezone !== row.timezone) await this.enforcement.changed(userId);
     return this.toPreferencesDocument(row);
   }
 
@@ -95,6 +105,7 @@ export class UsersService {
     const preferences = await this.requirePreferences(userId);
     const goals = GoalsSchema.parse(input);
     await this.repository.replaceGoals(userId, goals);
+    await this.enforcement.changed(userId);
     await this.evaluateAchievements(userId, goals, preferences);
     this.realtime.toUser(userId, 'user:updated', { changed: ['goals'] });
     return goals;
@@ -140,6 +151,8 @@ export class UsersService {
   async clearConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.clearConsent(userId, type);
+    if (type === 'SCREEN_MONITORING' || type === 'BROWSER_ENRICHMENT')
+      await this.realtime.cancelScreenConsent(userId, type === 'BROWSER_ENRICHMENT');
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
   }
 
@@ -293,7 +306,10 @@ export class UsersService {
       monitoringConsentAt: preferences.monitoringConsentAt,
       screenConsentAt:
         preferences.screenConsentVersion === CONSENT_VERSION ? preferences.screenConsentAt : null,
-      browserEnrichmentConsentAt: preferences.browserEnrichmentConsentAt,
+      browserEnrichmentConsentAt:
+        preferences.browserEnrichmentConsentVersion === CONSENT_VERSION
+          ? preferences.browserEnrichmentConsentAt
+          : null,
       browserNudgesEnabled: preferences.browserNudgesEnabled,
       leaderboardOptIn: preferences.leaderboardOptIn,
       publicDisplayName: preferences.publicDisplayName,

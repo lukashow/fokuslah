@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import '@fokuslah/ui/styles/theme.css';
+@source '../../../../packages/ui/src';
+
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #ececfe, #f7f8fa 50%, #e3f4fd);
+}
+body[data-surface='popup'] {
+  width: 23rem;
+  max-width: 100vw;
+}
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 35rem;
+  padding: 1.25rem;
+  margin: auto;
+}
+header,
+form,
+.stack {
+  display: grid;
+  gap: 0.65rem;
+}
+.brand,
+.actions,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+.card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.4rem;
+  background: var(--card);
+}
+.pill {
+  padding: 0.2rem 0.65rem;
+  background: var(--secondary);
+  border-radius: 100vw;
+  width: fit-content;
+}
+.metric {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+input,
+select {
+  border: 1px solid var(--input);
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.55rem;
+  background: var(--background);
+  color: var(--foreground);
+  width: 100%;
+  min-width: 0;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+button[data-slot='button'] {
+  white-space: normal;
+  height: auto;
+  min-height: 2.25rem;
+  border-radius: 100vw;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+p,
+dd {
+  overflow-wrap: anywhere;
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 0.7rem;
+}
+[role='alert'] {
+  border-inline-start: 0.25rem solid var(--destructive);
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+}

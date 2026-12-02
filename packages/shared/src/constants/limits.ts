@@ -66,6 +66,8 @@ export const AI_SCREEN_TIMEOUT_MS = 15000;
 export const CALIBRATION_STALE_DAYS = 14;
 export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
+export const DEVICE_ACTIVE_MAX = 10;
+export const DEVICE_NAME_MAX = 60;
 /** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
 export const COMPANION_OFFER_TTL_SECONDS = 120;
 export const COMPANION_BIND_WINDOW_MINUTES = 10;
@@ -73,6 +75,9 @@ export const COMPANION_MAX_HOURS = 12;
 export const COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS = 5;
 
 export const TEMP_UNLOCK_MAX_MINUTES = 15;
+export const WEB_ALLOWLIST_MAX = 200;
+export const CLIENT_EVENT_FUTURE_SKEW_MS = 5000;
+export const ENFORCEMENT_ACK_MAX_PER_SECOND = 5;
 export const EMERGENCY_UNLOCK_MINUTES = 5;
 export const EMERGENCY_UNLOCK_DAILY_MAX = 3;
 export const ENFORCEMENT_FOCUS_VALIDITY_MINUTES = 15;

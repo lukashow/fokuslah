@@ -5,8 +5,14 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**"],
-      "env": ["PLAYWRIGHT_API_REWRITE", "API_INTERNAL_URL"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**", ".output/chrome-mv3/**"],
+      "env": [
+        "PLAYWRIGHT_API_REWRITE",
+        "API_INTERNAL_URL",
+        "WXT_API_URL",
+        "WXT_REALTIME_URL",
+        "WXT_WEB_APP_URL"
+      ]
     },
     "lint": {
       "dependsOn": ["^lint"]

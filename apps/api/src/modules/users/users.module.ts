@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EnforcementStateModule } from '../enforcement/enforcement-state.module';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
 import { AuthModule } from '../auth/auth.module';
@@ -9,7 +10,13 @@ import { UsersRepository } from './users.repository';
 import { UsersService } from './users.service';
 
 @Module({
-  imports: [DatabaseModule, RealtimeModule, AuthModule, NotificationsModule],
+  imports: [
+    DatabaseModule,
+    RealtimeModule,
+    AuthModule,
+    NotificationsModule,
+    EnforcementStateModule,
+  ],
   controllers: [UsersController],
   providers: [UsersRepository, UsersService, Clock],
   exports: [UsersService],

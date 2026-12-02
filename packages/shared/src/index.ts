@@ -11,3 +11,4 @@ export * from './domain';
 export * from './enums';
 export * from './utils';
 export * from './validators';
+export * from './validators/tab-context';

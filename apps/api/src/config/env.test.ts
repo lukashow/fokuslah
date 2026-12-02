@@ -12,6 +12,18 @@ const prodExtras = {
 };
 
 describe('API configuration', () => {
+  it('keeps browser and Android enforcement independently off by default', () => {
+    expect(parseEnv(local)).toMatchObject({
+      FEATURE_BROWSER_ENFORCEMENT: false,
+      FEATURE_ENFORCEMENT: false,
+    });
+    expect(parseEnv({ ...local, FEATURE_BROWSER_ENFORCEMENT: 'true' }).FEATURE_ENFORCEMENT).toBe(
+      false,
+    );
+    expect(parseEnv({ ...local, FEATURE_ENFORCEMENT: 'true' }).FEATURE_BROWSER_ENFORCEMENT).toBe(
+      false,
+    );
+  });
   it('defaults local origins and disables Swagger in production', () => {
     expect(parseEnv(local).CORS_ORIGINS).toEqual(['http://localhost:3000']);
     const env = parseEnv({

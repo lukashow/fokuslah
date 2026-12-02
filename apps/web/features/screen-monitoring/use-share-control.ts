@@ -54,7 +54,7 @@ export function useShareControl(
     }
   }, [session, consent]);
   useEffect(() => {
-    if (consent === false || (consent === true && binding.readiness !== 'READY')) stop();
+    if (consent === false || (consent === true && source.read(scope).readiness !== 'READY')) stop();
   }, [consent, binding.readiness, stop]);
   const ready = () =>
     Boolean(
@@ -67,9 +67,9 @@ export function useShareControl(
   const pick = async () => {
     if (pending.current || !ready()) return;
     const ticket = ++nonce.current,
-      gen = source.read(scope).generation;
+      before = source.read(scope);
     const allowed = () =>
-      ticket === nonce.current && ready() && source.read(scope).generation === gen;
+      ticket === nonce.current && ready() && source.read(scope).bindingId === before.bindingId;
     pending.current = true;
     setPicking(true);
     setFailure(false);

@@ -1,7 +1,7 @@
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { WebSocketGateway, type OnGatewayConnection, type OnGatewayInit } from '@nestjs/websockets';
-import { COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS } from '@fokuslah/shared';
+import { COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS, type AuthClientType } from '@fokuslah/shared';
 import {
   CompanionCalibrationSchema,
   CompanionCheckResetSchema,
@@ -17,13 +17,20 @@ import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
 import { KeepLatestThrottle } from './keep-latest';
 import { RealtimeEmitter } from './realtime-emitter';
+import { bindEnforcementAck } from './enforcement-ack.handler';
 import {
   REALTIME_COMPANION_HANDLER,
   type RealtimeCompanionHandler,
 } from './realtime-companion.handler';
 import { REALTIME_SESSION_HANDLER, type RealtimeSessionHandler } from './realtime-session.handler';
+import { bindScreenSocket } from './screen-socket.handler';
 
-type SocketUser = { id: string; status: string; authSessionId: string; clientType: string };
+type SocketUser = {
+  id: string;
+  status: string;
+  authSessionId: string;
+  clientType: AuthClientType;
+};
 type AuthenticatedSocket = Socket & { data: { user?: SocketUser } };
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
@@ -116,6 +123,16 @@ export class RealtimeGateway
     // realtime.md §3: user room, plus a per-client-type room for targeted delivery.
     void socket.join(`user:${user.id}`);
     void socket.join(`client:${user.id}:${user.clientType}`);
+    // Use the signed client type, never a client-supplied room/device claim.
+    if (
+      this.env.FEATURE_BROWSER_ENFORCEMENT &&
+      (user.clientType === 'WEB' || user.clientType === 'EXTENSION')
+    ) {
+      void socket.join(`enforcement:browser:${user.id}`);
+      if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
+      bindEnforcementAck(socket, user, this.moduleRef, this.env);
+      bindScreenSocket(socket, user, this.moduleRef);
+    }
     this.bindSessionEvents(socket, user.id);
     // realtime.md §2: hand profiles and check resets come from the user's web sockets only.
     if (user.clientType === 'WEB') this.bindHostCompanionEvents(socket, user.id);

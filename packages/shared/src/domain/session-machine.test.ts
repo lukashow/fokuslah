@@ -64,6 +64,60 @@ describe('transitionSession', () => {
     );
   });
 
+  it.each(['FOCUS', 'SHORT_BREAK', 'LONG_BREAK'] as const)(
+    'AC-SCR-11: confirmed extension loss freezes a running %s until explicit resume',
+    (currentPhase) => {
+      const state = initial({
+        currentPhase,
+        runState: 'RUNNING',
+        pauseReason: null,
+        phasePlannedSeconds: 65,
+      });
+      const loss = transitionSession(state, { type: 'extension-disconnected' }, 64_000);
+      expect(loss.events).toEqual(['PAUSED']);
+      expect(loss.state).toMatchObject({
+        runState: 'PAUSED',
+        pauseReason: 'EXTENSION_DISCONNECTED',
+        phaseElapsedSeconds: 64,
+        runStateChangedAt: 64_000,
+      });
+      expect(getPhaseRemainingSeconds(loss.state, 99_000)).toBe(1);
+      expect(transitionSession(loss.state, { type: 'extension-disconnected' }, 99_000)).toEqual({
+        state: loss.state,
+        events: [],
+      });
+      for (const type of ['start', 'auto-resume', 'skip-break', 'advance'] as const)
+        expect(() => transitionSession(loss.state, { type }, 99_000)).toThrow(
+          SessionTransitionError,
+        );
+      expect(transitionSession(loss.state, { type: 'end' }, 99_000).events).toEqual(['ENDED']);
+      const resume = transitionSession(loss.state, { type: 'resume' }, 99_000);
+      expect(getPhaseRemainingSeconds(resume.state, 99_000)).toBe(1);
+    },
+  );
+
+  it('AC-SCR-11: freezes AUTO_PAUSED without recovery and preserves an existing pause reason', () => {
+    const auto = initial({
+      runState: 'AUTO_PAUSED',
+      pauseReason: null,
+      phaseElapsedSeconds: 30,
+      phasePlannedSeconds: 60,
+    });
+    const loss = transitionSession(auto, { type: 'extension-disconnected' }, 90_000);
+    expect(loss.state).toMatchObject({
+      phaseElapsedSeconds: 30,
+      pauseReason: 'EXTENSION_DISCONNECTED',
+    });
+    expect(loss.events).toEqual(['PAUSED']);
+    for (const pauseReason of ['USER', 'PHASE_BOUNDARY', 'HOST_LOST'] as const) {
+      const state = initial({ pauseReason });
+      expect(transitionSession(state, { type: 'extension-disconnected' }, 90_000)).toEqual({
+        state,
+        events: [],
+      });
+    }
+  });
+
   it('runs FOCUS → SHORT_BREAK → FOCUS → COMPLETED with two cycles (AC-SES-04)', () => {
     let state = transitionSession(
       initial({ timerConfig: { ...config, plannedCycles: 2, cyclesBeforeLongBreak: 2 } }),

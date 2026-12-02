@@ -27,6 +27,7 @@ export type ScreenShare = {
   readonly surface: string | undefined;
   isLive(): boolean;
   capture(signal: AbortSignal): Promise<Blob>;
+  prepareProof?(signal: AbortSignal): ((id: string) => Promise<string | null>) | undefined;
   stop(): void;
 };
 /** A future ADR-approved detector emits only status and already-debounced local change.

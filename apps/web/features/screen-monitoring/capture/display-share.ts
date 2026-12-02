@@ -1,5 +1,6 @@
 import { SCREEN_JPEG_QUALITY, SCREEN_MAX_BYTES, SCREEN_MAX_EDGE_PX } from '@fokuslah/shared';
 import type { ScreenShare } from './types';
+import { prepareSurfaceProof } from './surface-proof';
 
 const stopped = () => new DOMException('Screen sampling stopped', 'AbortError');
 function pending<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -160,6 +161,7 @@ export async function openScreenShare({
     surface,
     isLive,
     stop,
+    prepareProof: (signal) => (isLive() ? prepareSurfaceProof(track, signal) : undefined),
     capture: async (signal) => {
       if (!isLive() || signal.aborted) throw stopped();
       const attempt = new AbortController();
