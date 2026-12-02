@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-Manage the signed-in user's profile, application preferences (theme, language, timezone, notifications, focus and monitoring defaults, hydration, ambience), productivity goals, onboarding progress, privacy consents, account deletion, and data export.
+Manage the signed-in user's profile, application preferences (theme, language, timezone, notifications, focus and monitoring defaults, ambience), productivity goals, onboarding progress, privacy consents, account deletion, and data export.
 
 ## 2. Scope
 
@@ -16,7 +16,7 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 ## 3. User Flows
 
 1. **Onboarding** (see [user-lifecycle.md §2](../business/user-lifecycle.md#2-onboarding-progression)): category → goals → your week (calendar setup, reuses the `/calendar/setup` components) → permissions → pairing → first session.
-2. **Settings** pages: Profile, Preferences (theme, language, timezone, week start), Goals, Notifications, Focus defaults, Monitoring (consents + defaults + calibration profiles link), Hydration, Ambience, Privacy & Data (export, deletion), Security (password, sessions).
+2. **Settings** pages: Profile, Preferences (theme, language, timezone, week start), Goals, Notifications, Focus defaults, Monitoring (consents + defaults + calibration profiles link), Ambience, Privacy & Data (export, deletion), Security (password, sessions). Habit and water reminders live on `/habits`.
 3. **Change language** → UI switches immediately (route locale changes to `/{newLocale}/…`), preference saved.
 
 ## 4. Functional Requirements
@@ -66,19 +66,20 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 
 ## 8. UI
 
-| Route                                       | Notes                                                                                                                                                                                                                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/onboarding`                               | Stepper with 5 steps; back/next; skip on optional steps; progress saved per step.                                                                                                                                    |
-| `/settings/profile`                         | Display name, category, account email (read-only).                                                                                                                                                                   |
-| `/settings/preferences`                     | Theme (applies instantly), language, timezone (searchable select), week start.                                                                                                                                       |
-| `/settings/goals`                           | Three numeric inputs in hours+minutes; shows current progress.                                                                                                                                                       |
-| `/settings/notifications`                   | Per-type channel toggles (critical types shown disabled+checked), sound preview, volume slider, "Enable browser notifications" button.                                                                               |
-| `/settings/focus`                           | Default preset or custom timer config, auto-start toggles.                                                                                                                                                           |
-| `/settings/planning`                        | Scheduler preferences: max planned minutes per day, preferred block length, minimum gap (`UserPreferences.planning`). Link to `/calendar/setup`.                                                                     |
-| `/settings/monitoring`                      | Consents with disclosure text, default components, grace, auto-pause, hand-idle threshold, screen heartbeat, separate browser-enrichment disclosure and nudge preference, alert types; link to calibration profiles. |
-| `/settings/hydration`, `/settings/ambience` | See productivity-tools.                                                                                                                                                                                              |
-| `/settings/privacy`                         | Export (request, list, download), delete account (password confirm dialog, explains 30-day grace).                                                                                                                   |
-| `/settings/security`                        | Change password, active sessions (auth feature).                                                                                                                                                                     |
+| Route                     | Notes                                                                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/onboarding`             | Stepper with 5 steps; back/next; skip on optional steps; progress saved per step.                                                                                                                                    |
+| `/settings/profile`       | Display name, category, account email (read-only).                                                                                                                                                                   |
+| `/settings/preferences`   | Theme (applies instantly), language, timezone (searchable select), week start.                                                                                                                                       |
+| `/settings/goals`         | Three numeric inputs in hours+minutes; shows current progress.                                                                                                                                                       |
+| `/settings/notifications` | Per-type channel toggles (critical types shown disabled+checked), sound preview, volume slider, "Enable browser notifications" button.                                                                               |
+| `/settings/focus`         | Default preset or custom timer config, auto-start toggles.                                                                                                                                                           |
+| `/settings/planning`      | Scheduler preferences: max planned minutes per day, preferred block length, minimum gap (`UserPreferences.planning`). Link to `/calendar/setup`.                                                                     |
+| `/settings/monitoring`    | Consents with disclosure text, default components, grace, auto-pause, hand-idle threshold, screen heartbeat, separate browser-enrichment disclosure and nudge preference, alert types; link to calibration profiles. |
+| `/settings/ambience`      | See productivity-tools.                                                                                                                                                                                              |
+| `/habits`                 | Habit tracker and water reminders; replaces the former hydration settings (see productivity-tools).                                                                                                                  |
+| `/settings/privacy`       | Export (request, list, download), delete account (password confirm dialog, explains 30-day grace).                                                                                                                   |
+| `/settings/security`      | Change password, active sessions (auth feature).                                                                                                                                                                     |
 
 Pending-deletion users see a full-screen banner with "Cancel deletion" on every page.
 

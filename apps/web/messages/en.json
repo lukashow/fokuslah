@@ -241,7 +241,9 @@
       "PRESET_NOT_FOUND": "This preset is no longer available.",
       "PRESET_ACTIVE": "Deactivate the preset before removing it.",
       "VALIDATION_FAILED": "Review your entries and try again."
-    }
+    },
+    "ambience": "Ambience",
+    "privacy": "Privacy & data"
   },
   "presets": {
     "android-allowed-apps": "Suggested Android apps",
@@ -275,7 +277,8 @@
       "analytics": "Analytics",
       "history": "History",
       "settings": "Settings",
-      "calendar": "Calendar"
+      "calendar": "Calendar",
+      "habits": "Habits"
     },
     "actions": {
       "toggleTheme": "Toggle dark mode",
@@ -682,6 +685,36 @@
         "MONDAY": "Monday",
         "SUNDAY": "Sunday"
       }
+    },
+    "privacy": {
+      "eyebrow": "Privacy",
+      "title": "Privacy & data",
+      "body": "Download your data or schedule account deletion.",
+      "exportTitle": "Data export",
+      "exportBody": "Exports are encrypted at rest, limited to one per day and expire after 7 days.",
+      "exportAction": "Request export",
+      "exporting": "Preparing…",
+      "loading": "Loading exports…",
+      "download": "Download",
+      "deleteTitle": "Delete account",
+      "deletePending": "Your account is scheduled for deletion. Cancel before the 30-day grace period ends.",
+      "cancelDeletion": "Cancel deletion",
+      "deleteBody": "Enter your password to schedule deletion. You have 30 days to cancel.",
+      "password": "Password",
+      "deleteAction": "Schedule deletion",
+      "error": "That action could not be completed.",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "The password is incorrect.",
+        "EXPORT_LIMIT_REACHED": "You already requested an export today.",
+        "EXPORT_NOT_FOUND": "That export was not found.",
+        "EXPORT_EXPIRED": "That export has expired.",
+        "ACCOUNT_NOT_PENDING_DELETION": "Deletion is not pending.",
+        "DOWNLOAD_FAILED": "The export could not be downloaded.",
+        "DELETION_FAILED": "Deletion could not be scheduled.",
+        "CANCEL_FAILED": "Deletion could not be cancelled.",
+        "EXPORT_FAILED": "The export could not be created.",
+        "EXPORT_LIST_FAILED": "Exports could not be loaded."
+      }
     }
   },
   "tasks": {
@@ -847,6 +880,10 @@
       "abortReason": {
         "label": "Reason (optional)",
         "placeholder": "Why are you stopping early?"
+      },
+      "habits": {
+        "title": "Due habits",
+        "check": "Check in {name}"
       }
     },
     "summary": {
@@ -978,6 +1015,28 @@
       "due": "Due today",
       "noneDue": "Nothing due today.",
       "openCalendar": "Open calendar"
+    },
+    "todayHabits": {
+      "title": "Today's habits",
+      "open": "Open habits",
+      "loading": "Loading habits…",
+      "error": "Habits could not be loaded.",
+      "empty": "No habits yet.",
+      "create": "Create a habit",
+      "daysLeft": "{count} left this week",
+      "check": "Check in {name}",
+      "uncheck": "Undo check-in for {name}"
+    },
+    "hydration": {
+      "title": "Hydration",
+      "total": "{total} ml today",
+      "count": "{count, plural, one {# glass} other {# glasses}}",
+      "empty": "Log your first glass to see today's total.",
+      "add": "I drank water",
+      "adding": "Saving…",
+      "loading": "Loading hydration…",
+      "error": "Hydration totals could not be loaded.",
+      "addError": "That glass could not be saved."
     }
   },
   "analytics": {
@@ -1274,5 +1333,171 @@
       "violet": "Violet",
       "slate": "Slate"
     }
+  },
+  "habits": {
+    "title": "Habits",
+    "body": "Build routines with daily, weekly or monthly targets.",
+    "newHabit": "New habit",
+    "loading": "Loading habits…",
+    "error": "Habits could not be loaded.",
+    "retry": "Retry",
+    "empty": "No habits yet. Create one to start a streak.",
+    "activeCount": "{count} active habits",
+    "includeArchived": "Show archived",
+    "archived": "Archived",
+    "streak": "Streak: {count}",
+    "daysLeft": "{count} left this week",
+    "todayProgress": "{count} / {target} today",
+    "lastSeven": "Last seven days",
+    "day": "{date}: {count} check-ins",
+    "checkIn": "Check in",
+    "checked": "Checked in",
+    "showHeatmap": "Streak wall",
+    "hideHeatmap": "Hide streak wall",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {name} and all its check-ins?",
+    "summary": {
+      "daily": "{target}× per day",
+      "weekly": "{target}× per week",
+      "monthly": "{target}× per month"
+    },
+    "form": {
+      "editTitle": "Edit habit",
+      "createTitle": "New habit",
+      "cancel": "Cancel",
+      "name": "Name",
+      "icon": "Icon",
+      "frequency": "Cadence",
+      "frequencyValue": {
+        "DAILY": "Daily",
+        "WEEKLY": "Weekly",
+        "MONTHLY": "Monthly"
+      },
+      "timesPerWeek": "Check-ins per week",
+      "timesPerMonth": "Check-ins per month",
+      "dailyTarget": "Check-ins per day",
+      "schedule": "Reminders",
+      "mode": {
+        "TIME_OF_DAY": "Fixed times",
+        "INTERVAL": "Interval"
+      },
+      "remindersEnabled": "Enable reminders",
+      "reminderTime": "Reminder {number}",
+      "addReminder": "Add time",
+      "intervalMinutes": "Every (minutes)",
+      "activeFrom": "From",
+      "activeTo": "To",
+      "noReminders": "Weekly and monthly habits keep streaks only and have no timed reminders.",
+      "saveError": "That habit could not be saved.",
+      "save": "Save",
+      "create": "Create",
+      "iconValue": {
+        "check": "Check",
+        "flame": "Flame",
+        "target": "Target",
+        "coffee": "Coffee",
+        "music": "Music",
+        "eye": "Focus",
+        "clock": "Clock",
+        "calendar": "Calendar",
+        "home": "Home",
+        "folder": "Folder",
+        "list-check": "Checklist",
+        "sparkles": "Sparkles",
+        "droplet": "Water"
+      }
+    },
+    "heatmap": {
+      "loading": "Loading streak wall…",
+      "error": "The streak wall could not be loaded.",
+      "label": "Habit check-in heatmap",
+      "day": "{date}: {count} check-ins",
+      "less": "Less",
+      "more": "More"
+    },
+    "reminders": {
+      "title": "Habit reminder",
+      "body": "Time for {name}.",
+      "action": "Check in",
+      "dismiss": "Not now"
+    },
+    "overview": {
+      "title": "All habits"
+    },
+    "notifications": {
+      "enable": "Enable browser notifications"
+    }
+  },
+  "ambience": {
+    "eyebrow": "Ambience",
+    "title": "Ambience",
+    "body": "Choose focus music and a background for sessions.",
+    "loading": "Loading ambience…",
+    "error": "Ambience settings could not be loaded or saved.",
+    "music": {
+      "title": "Music",
+      "body": "A single player keeps playing while you move between pages.",
+      "none": "No music",
+      "play": "Play {title}",
+      "pause": "Pause",
+      "volume": "Volume"
+    },
+    "background": {
+      "title": "Background",
+      "body": "Shown behind the active session and dashboard.",
+      "none": "None",
+      "video": "Video",
+      "youtubeTitle": "YouTube link",
+      "youtubeBody": "Paste a YouTube link; only the video id is saved.",
+      "youtubePlaceholder": "https://youtu.be/…",
+      "invalid": "Use a supported YouTube link.",
+      "apply": "Apply",
+      "clear": "Clear",
+      "youtubeSaved": "Saved video: {id}",
+      "selected": "Selected: {title}"
+    },
+    "attributions": {
+      "title": "Attributions",
+      "body": "Built-in media and their licenses.",
+      "license": "— {license} ({attribution})",
+      "noAttribution": "no attribution"
+    },
+    "player": {
+      "play": "Play music",
+      "pause": "Pause music",
+      "previous": "Previous track",
+      "next": "Next track",
+      "loop": "Change loop mode",
+      "shuffle": "Toggle shuffle",
+      "volume": "Music volume",
+      "loopOff": "Loop off",
+      "loopAll": "Loop playlist",
+      "loopOne": "Loop one track",
+      "loopOffShort": "Loop",
+      "shuffleShort": "Shuffle"
+    }
+  },
+  "pwa": {
+    "installTitle": "Install Fokuslah",
+    "installBody": "Install the app for a full-screen, offline-ready experience.",
+    "installAction": "Install app",
+    "installHint": "Use your browser menu to install this app.",
+    "installed": "Fokuslah is installed.",
+    "pushTitle": "Browser notifications",
+    "pushBody": "Get focus reminders and goal updates outside the app.",
+    "enable": "Enable notifications",
+    "disable": "Disable notifications",
+    "enabled": "Browser notifications are on for this device.",
+    "saving": "Saving…",
+    "unsupported": "This browser does not support Web Push.",
+    "permissionDenied": "Notifications are blocked in your browser settings.",
+    "error": "Notification settings could not be saved.",
+    "updateAvailable": "A new version is available.",
+    "reload": "Reload",
+    "offlineTitle": "You are offline",
+    "offlineBody": "Reconnect to continue. Your saved work will sync when you return."
   }
 }

@@ -129,6 +129,10 @@ export const ERROR_CODES = {
     status: 400,
     defaultMessage: 'Habit check-ins must be within the last seven days and not in the future.',
   },
+  HABIT_CHECKIN_NOT_FOUND: {
+    status: 404,
+    defaultMessage: 'No habit check-in exists on that date.',
+  },
 
   // Calendar
   CALENDAR_EVENT_NOT_FOUND: { status: 404, defaultMessage: 'The calendar event was not found.' },

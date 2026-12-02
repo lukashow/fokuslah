@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq } from 'drizzle-orm';
+import { focusSessions, type Database } from '@fokuslah/db';
+import { DB } from '../../infrastructure/database/database.module';
 
 export const NOTIFICATION_FOCUS_STATE = Symbol('NOTIFICATION_FOCUS_STATE');
 
@@ -7,10 +10,24 @@ export interface NotificationFocusState {
   isInFocusInterval(userId: string): Promise<boolean>;
 }
 
-/** Sessions arrive in M2-03; until then nothing can put a user into DND. */
+/** NR-03: a running FOCUS phase means normal push waits for the next break/pause/end. */
 @Injectable()
-export class NoActiveFocusState implements NotificationFocusState {
-  async isInFocusInterval(): Promise<boolean> {
-    return false;
+export class DatabaseFocusState implements NotificationFocusState {
+  constructor(@Inject(DB) private readonly db: Database) {}
+
+  async isInFocusInterval(userId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: focusSessions.id })
+      .from(focusSessions)
+      .where(
+        and(
+          eq(focusSessions.userId, userId),
+          eq(focusSessions.status, 'ACTIVE'),
+          eq(focusSessions.currentPhase, 'FOCUS'),
+          eq(focusSessions.runState, 'RUNNING'),
+        ),
+      )
+      .limit(1);
+    return Boolean(row);
   }
 }

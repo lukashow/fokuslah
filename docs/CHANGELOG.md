@@ -16,6 +16,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
+
+- **api, web:** Web Push and PWA install: VAPID push subscriptions, `web-push` delivery with 1 h/24 h TTLs and 410 cleanup, a service worker that handles push/click plus offline fallback, and install/notification controls on preferences (M6-04).
+
+- **api, web:** Ambience is available: a generated built-in music/background catalog, a persistent music player with loop/shuffle/volume, session/dashboard backgrounds, and a YouTube background that stores only the video id (M6-03).
+
+- **api, web:** Every user starts with a seeded water habit (45-minute interval, 09:00–22:00, target 10). Its check-ins write 250 ml hydration logs, the dashboard shows today's total and count, and manual logs remain available (M6-02).
+
 - **web:** The landing page gained a premium motion layer (ADR 0028): scroll-triggered section reveals, staggered card and text entrances, floating background atmosphere, hover micro-interactions on buttons/cards/nav and a page-load hero transition — all GPU-composited (transform/opacity), fast (`once` reveals) and disabled under `prefers-reduced-motion`.
 
 ### Changed
@@ -28,6 +36,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **Roadmap:** M7-02 may deliver shared device registration and its browser caller first. Android registration, presence, revocation and FCM remain in M8-02; no endpoint or feature flag is released by this sequencing change (CR-0015).
 
 - **web:** Rebuilt the web UI on the supplied design language — Plus Jakarta typography, pastel palette and 28px bento surfaces, aura backgrounds, floating pill navigation, a split auth screen, and restyled dashboard, analytics, tasks, focus, history, onboarding and preferences screens. Real data, routes and accessibility landmarks are preserved.
+
+- **web, api:** Habit check-ins are count-based per local date; a day counts as met when it reaches the habit's target (CR-0001).
+
+### Deprecated
+
+- **web:** Separate hydration reminder settings and timers; use the water habit on `/habits` (CR-0001).
 
 ### Fixed
 
@@ -43,6 +57,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web, api:** Habits gain time-of-day and interval schedules, daily/weekly/monthly targets, count-based check-ins with progress, a 12-month streak wall and the habits that are due during a focus session (M6-01; CR-0001).
 - **web, api:** Dashboard "Today's plan" lists today's task blocks with status and start links, free focus minutes left and tasks due today; `GET /analytics/schedule` reports schedule adherence split by source with missed minutes (M5-05).
 - **web:** Calendar planning UI: week/day/month views with availability, fixed, event, flexible and task-block layers, free-time summary, drag a task onto the grid, start a session from a block, and a `/calendar/setup` editor for availability and recurring commitments. The onboarding week step opens the setup, and other tabs refresh on `calendar:updated` (M5-04).
 - **Browser settings:** When browser enforcement is enabled, manage focus and daily website rules, site presets, unlocks, and registered browsers in English, Malay, or Simplified Chinese. Tab context and in-page nudges have separate revocable controls; a web preference never grants browser permissions. Both enforcement flags remain off by default (M7-05).

@@ -1,1 +1,1 @@
-export const NOTIFICATIONS_FEATURE = 'notifications';
+export { PushSettings } from './push-settings';

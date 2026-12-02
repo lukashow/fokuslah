@@ -13,7 +13,12 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
-import { habitFrequencyEnum, mediaKindEnum, mediaSourceEnum } from '../enums';
+import {
+  habitFrequencyEnum,
+  habitScheduleModeEnum,
+  mediaKindEnum,
+  mediaSourceEnum,
+} from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
 import { focusSessions, tasks } from './session-links';
 import { users } from './users';
@@ -31,6 +36,15 @@ export const habits = pgTable(
     icon: text().$type<HabitIconName>().notNull(),
     frequency: habitFrequencyEnum().notNull(),
     timesPerWeek: integer(),
+    timesPerMonth: integer(),
+    scheduleMode: habitScheduleModeEnum().notNull().default('TIME_OF_DAY'),
+    reminderTimes: text().array().notNull().default([]),
+    intervalMinutes: integer(),
+    activeFrom: varchar({ length: 5 }),
+    activeTo: varchar({ length: 5 }),
+    dailyTarget: integer().notNull().default(1),
+    remindersEnabled: boolean().notNull().default(true),
+    hydrationAmountMl: integer(),
     archivedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -46,8 +60,21 @@ export const habits = pgTable(
       )})`.inlineParams(),
     ),
     check(
-      'habits_times_per_week_chk',
-      sql`(${t.frequency} = 'DAILY' AND ${t.timesPerWeek} IS NULL) OR (${t.frequency} = 'WEEKLY' AND ${t.timesPerWeek} IS NOT NULL AND ${t.timesPerWeek} BETWEEN 1 AND 7)`,
+      'habits_frequency_fields_chk',
+      sql`(${t.frequency} = 'DAILY' AND ${t.timesPerWeek} IS NULL AND ${t.timesPerMonth} IS NULL) OR (${t.frequency} = 'WEEKLY' AND ${t.timesPerWeek} IS NOT NULL AND ${t.timesPerWeek} BETWEEN 1 AND 7 AND ${t.timesPerMonth} IS NULL) OR (${t.frequency}::text = 'MONTHLY' AND ${t.timesPerMonth} IS NOT NULL AND ${t.timesPerMonth} BETWEEN 1 AND 31 AND ${t.timesPerWeek} IS NULL)`,
+    ),
+    check(
+      'habits_schedule_chk',
+      sql`(${t.scheduleMode} = 'TIME_OF_DAY' AND ${t.intervalMinutes} IS NULL AND ${t.activeFrom} IS NULL AND ${t.activeTo} IS NULL AND cardinality(${t.reminderTimes}) <= 3 AND (${t.remindersEnabled} = false OR cardinality(${t.reminderTimes}) >= 1)) OR (${t.scheduleMode} = 'INTERVAL' AND ${t.frequency} = 'DAILY' AND ${t.intervalMinutes} IS NOT NULL AND ${t.intervalMinutes} BETWEEN 15 AND 180 AND ${t.activeFrom} IS NOT NULL AND ${t.activeTo} IS NOT NULL AND ${t.activeFrom} < ${t.activeTo} AND cardinality(${t.reminderTimes}) = 0)`,
+    ),
+    check(
+      'habits_non_daily_no_reminders_chk',
+      sql`${t.frequency} = 'DAILY' OR (${t.remindersEnabled} = false AND cardinality(${t.reminderTimes}) = 0 AND ${t.scheduleMode} = 'TIME_OF_DAY')`,
+    ),
+    check('habits_daily_target_chk', sql`${t.dailyTarget} BETWEEN 1 AND 30`),
+    check(
+      'habits_hydration_amount_chk',
+      sql`${t.hydrationAmountMl} IS NULL OR ${t.hydrationAmountMl} BETWEEN 50 AND 2000`,
     ),
   ],
 );
@@ -60,10 +87,22 @@ export const habitCheckIns = pgTable(
       .notNull()
       .references(() => habits.id, { onDelete: 'cascade' }),
     localDate: date().notNull(),
+    sequence: integer().notNull().default(1),
+    loggedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    clientRequestId: varchar({ length: 100 }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex('habit_check_ins_habit_id_local_date_uq').on(t.habitId, t.localDate)],
+  (t) => [
+    uniqueIndex('habit_check_ins_habit_id_local_date_sequence_uq').on(
+      t.habitId,
+      t.localDate,
+      t.sequence,
+    ),
+    uniqueIndex('habit_check_ins_habit_client_request_uq')
+      .on(t.habitId, t.clientRequestId)
+      .where(sql`${t.clientRequestId} is not null`),
+  ],
 );
 
 export const hydrationLogs = pgTable(
@@ -73,6 +112,7 @@ export const hydrationLogs = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    habitCheckInId: uuid().references(() => habitCheckIns.id, { onDelete: 'cascade' }),
     loggedAt: timestamp({ withTimezone: true }).notNull(),
     localDate: date().notNull(),
     amountMl: integer().notNull().default(250),
@@ -80,6 +120,7 @@ export const hydrationLogs = pgTable(
   },
   (t) => [
     index('hydration_logs_user_id_local_date_idx').on(t.userId, t.localDate),
+    uniqueIndex('hydration_logs_habit_check_in_id_uq').on(t.habitCheckInId),
     check('hydration_logs_amount_ml_chk', sql`${t.amountMl} BETWEEN 50 AND 2000`),
   ],
 );

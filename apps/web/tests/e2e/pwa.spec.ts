@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { MetadataRoute } from 'next';
 
-test('the install manifest has real local raster icons and a non-caching worker', async ({
+test('the install manifest, offline cache and service worker stay first-party', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -47,5 +47,15 @@ test('the install manifest has real local raster icons and a non-caching worker'
       () => new URL(navigator.serviceWorker.controller?.scriptURL ?? location.href).pathname,
     ),
   ).toBe('/sw.js');
-  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+  const cached = await page.evaluate(async () => {
+    const cache = await caches.open('fokuslah-shell-v1');
+    return (await cache.keys()).map((request) => new URL(request.url).pathname);
+  });
+  expect(cached).toContain('/en/offline');
+  expect(cached).toContain('/icons/app-192.png');
+
+  await page.context().setOffline(true);
+  await page.goto('/en/dashboard');
+  await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
+  await page.context().setOffline(false);
 });

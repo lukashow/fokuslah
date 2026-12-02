@@ -241,7 +241,9 @@
       "PRESET_NOT_FOUND": "此预设已不可用。",
       "PRESET_ACTIVE": "请先停用预设再移除。",
       "VALIDATION_FAILED": "请检查输入后重试。"
-    }
+    },
+    "ambience": "氛围",
+    "privacy": "隐私与数据"
   },
   "presets": {
     "android-allowed-apps": "推荐的 Android 应用",
@@ -275,7 +277,8 @@
       "analytics": "分析",
       "history": "历史",
       "settings": "设置",
-      "calendar": "日历"
+      "calendar": "日历",
+      "habits": "习惯"
     },
     "actions": {
       "toggleTheme": "切换深色模式",
@@ -682,6 +685,36 @@
         "MONDAY": "星期一",
         "SUNDAY": "星期日"
       }
+    },
+    "privacy": {
+      "eyebrow": "隐私",
+      "title": "隐私与数据",
+      "body": "下载你的数据或安排删除账户。",
+      "exportTitle": "数据导出",
+      "exportBody": "导出文件加密存储，每天限一次，7 天后过期。",
+      "exportAction": "请求导出",
+      "exporting": "准备中…",
+      "loading": "正在加载导出…",
+      "download": "下载",
+      "deleteTitle": "删除账户",
+      "deletePending": "你的账户已安排删除。请在 30 天宽限期结束前取消。",
+      "cancelDeletion": "取消删除",
+      "deleteBody": "输入密码以安排删除。你有 30 天时间取消。",
+      "password": "密码",
+      "deleteAction": "安排删除",
+      "error": "无法完成该操作。",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "密码不正确。",
+        "EXPORT_LIMIT_REACHED": "你今天已经请求过导出。",
+        "EXPORT_NOT_FOUND": "未找到该导出。",
+        "EXPORT_EXPIRED": "该导出已过期。",
+        "ACCOUNT_NOT_PENDING_DELETION": "删除未处于待处理状态。",
+        "DOWNLOAD_FAILED": "无法下载导出。",
+        "DELETION_FAILED": "无法安排删除。",
+        "CANCEL_FAILED": "无法取消删除。",
+        "EXPORT_FAILED": "无法创建导出。",
+        "EXPORT_LIST_FAILED": "无法加载导出。"
+      }
     }
   },
   "tasks": {
@@ -847,6 +880,10 @@
       "abortReason": {
         "label": "原因（可选）",
         "placeholder": "为什么提前结束？"
+      },
+      "habits": {
+        "title": "待完成的习惯",
+        "check": "打卡 {name}"
       }
     },
     "summary": {
@@ -978,6 +1015,28 @@
       "due": "今日到期",
       "noneDue": "今天没有到期事项。",
       "openCalendar": "打开日历"
+    },
+    "todayHabits": {
+      "title": "今天的习惯",
+      "open": "打开习惯",
+      "loading": "正在加载习惯…",
+      "error": "无法加载习惯。",
+      "empty": "还没有习惯。",
+      "create": "创建习惯",
+      "daysLeft": "本周还剩 {count} 次",
+      "check": "打卡 {name}",
+      "uncheck": "取消 {name} 的打卡"
+    },
+    "hydration": {
+      "title": "补水",
+      "total": "今日 {total} 毫升",
+      "count": "{count} 杯",
+      "empty": "记录第一杯水即可查看今日总量。",
+      "add": "我喝水了",
+      "adding": "保存中…",
+      "loading": "正在加载补水数据…",
+      "error": "无法加载补水总量。",
+      "addError": "无法保存这杯水。"
     }
   },
   "analytics": {
@@ -1274,5 +1333,171 @@
       "violet": "紫罗兰",
       "slate": "石板"
     }
+  },
+  "habits": {
+    "title": "习惯",
+    "body": "用每日、每周或每月目标建立规律。",
+    "newHabit": "新习惯",
+    "loading": "正在加载习惯…",
+    "error": "无法加载习惯。",
+    "retry": "重试",
+    "empty": "还没有习惯。创建一个开始连续记录。",
+    "activeCount": "{count} 个进行中的习惯",
+    "includeArchived": "显示已归档",
+    "archived": "已归档",
+    "streak": "连续：{count}",
+    "daysLeft": "本周还剩 {count} 次",
+    "todayProgress": "今天 {count} / {target}",
+    "lastSeven": "最近七天",
+    "day": "{date}：{count} 次打卡",
+    "checkIn": "打卡",
+    "checked": "已打卡",
+    "showHeatmap": "连续记录墙",
+    "hideHeatmap": "隐藏连续记录墙",
+    "edit": "编辑",
+    "archive": "归档",
+    "restore": "恢复",
+    "delete": "删除",
+    "deleteConfirm": "删除 {name} 及其所有打卡记录？",
+    "summary": {
+      "daily": "每天 {target} 次",
+      "weekly": "每周 {target} 次",
+      "monthly": "每月 {target} 次"
+    },
+    "form": {
+      "editTitle": "编辑习惯",
+      "createTitle": "新习惯",
+      "cancel": "取消",
+      "name": "名称",
+      "icon": "图标",
+      "frequency": "周期",
+      "frequencyValue": {
+        "DAILY": "每日",
+        "WEEKLY": "每周",
+        "MONTHLY": "每月"
+      },
+      "timesPerWeek": "每周打卡次数",
+      "timesPerMonth": "每月打卡次数",
+      "dailyTarget": "每天打卡次数",
+      "schedule": "提醒",
+      "mode": {
+        "TIME_OF_DAY": "固定时间",
+        "INTERVAL": "间隔"
+      },
+      "remindersEnabled": "启用提醒",
+      "reminderTime": "提醒 {number}",
+      "addReminder": "添加时间",
+      "intervalMinutes": "每隔（分钟）",
+      "activeFrom": "从",
+      "activeTo": "到",
+      "noReminders": "每周和每月习惯只记录连续天数，没有定时提醒。",
+      "saveError": "无法保存该习惯。",
+      "save": "保存",
+      "create": "创建",
+      "iconValue": {
+        "check": "勾选",
+        "flame": "火焰",
+        "target": "目标",
+        "coffee": "咖啡",
+        "music": "音乐",
+        "eye": "专注",
+        "clock": "时钟",
+        "calendar": "日历",
+        "home": "家",
+        "folder": "文件夹",
+        "list-check": "清单",
+        "sparkles": "闪耀",
+        "droplet": "水"
+      }
+    },
+    "heatmap": {
+      "loading": "正在加载连续记录墙…",
+      "error": "无法加载连续记录墙。",
+      "label": "习惯打卡热力图",
+      "day": "{date}：{count} 次打卡",
+      "less": "少",
+      "more": "多"
+    },
+    "reminders": {
+      "title": "习惯提醒",
+      "body": "该做 {name} 了。",
+      "action": "打卡",
+      "dismiss": "稍后"
+    },
+    "overview": {
+      "title": "所有习惯"
+    },
+    "notifications": {
+      "enable": "启用浏览器通知"
+    }
+  },
+  "ambience": {
+    "eyebrow": "氛围",
+    "title": "氛围",
+    "body": "为专注时段选择音乐和背景。",
+    "loading": "正在加载氛围…",
+    "error": "无法加载或保存氛围设置。",
+    "music": {
+      "title": "音乐",
+      "body": "切换页面时播放器会继续播放。",
+      "none": "无音乐",
+      "play": "播放 {title}",
+      "pause": "暂停",
+      "volume": "音量"
+    },
+    "background": {
+      "title": "背景",
+      "body": "显示在活动专注时段和仪表盘后方。",
+      "none": "无",
+      "video": "视频",
+      "youtubeTitle": "YouTube 链接",
+      "youtubeBody": "粘贴 YouTube 链接；只保存视频 id。",
+      "youtubePlaceholder": "https://youtu.be/…",
+      "invalid": "请使用支持的 YouTube 链接。",
+      "apply": "应用",
+      "clear": "清除",
+      "youtubeSaved": "已保存视频：{id}",
+      "selected": "已选择：{title}"
+    },
+    "attributions": {
+      "title": "署名",
+      "body": "内置媒体及其许可。",
+      "license": "— {license}（{attribution}）",
+      "noAttribution": "无署名"
+    },
+    "player": {
+      "play": "播放音乐",
+      "pause": "暂停音乐",
+      "previous": "上一首",
+      "next": "下一首",
+      "loop": "切换循环模式",
+      "shuffle": "切换随机播放",
+      "volume": "音乐音量",
+      "loopOff": "不循环",
+      "loopAll": "列表循环",
+      "loopOne": "单曲循环",
+      "loopOffShort": "循环",
+      "shuffleShort": "随机"
+    }
+  },
+  "pwa": {
+    "installTitle": "安装 Fokuslah",
+    "installBody": "安装应用以获得全屏、可离线的体验。",
+    "installAction": "安装应用",
+    "installHint": "请使用浏览器菜单安装此应用。",
+    "installed": "Fokuslah 已安装。",
+    "pushTitle": "浏览器通知",
+    "pushBody": "在应用外接收专注提醒和目标更新。",
+    "enable": "启用通知",
+    "disable": "停用通知",
+    "enabled": "此设备的浏览器通知已开启。",
+    "saving": "保存中…",
+    "unsupported": "此浏览器不支持 Web Push。",
+    "permissionDenied": "浏览器设置已阻止通知。",
+    "error": "无法保存通知设置。",
+    "updateAvailable": "有新版本可用。",
+    "reload": "重新加载",
+    "offlineTitle": "你已离线",
+    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。"
   }
 }

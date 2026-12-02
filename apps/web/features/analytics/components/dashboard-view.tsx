@@ -15,6 +15,8 @@ import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
 import { TodayPlan } from './today-plan';
+import { TodayHabits } from '@/features/habits';
+import { HydrationSummary } from '@/features/hydration';
 
 function localDateOf(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -77,6 +79,10 @@ export function DashboardView() {
       {active.data?.session ? <OngoingSessionBanner session={active.data.session} /> : null}
 
       <TodayPlan />
+
+      <TodayHabits />
+
+      <HydrationSummary />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left rail: quick starts, mirroring the pastel preset column in the reference. */}

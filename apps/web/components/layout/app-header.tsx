@@ -40,7 +40,10 @@ export function AppHeader() {
     const previous = store.getState().theme;
     store.getState().setTheme(next);
     // The preference document is authoritative; revert locally when it fails.
-    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(previous) });
+    updatePreferences.mutate(
+      { theme: next },
+      { onError: () => store.getState().setTheme(previous) },
+    );
   };
 
   return (
@@ -99,7 +102,7 @@ export function AppHeader() {
         <div className="flex items-center gap-1.5 rounded-control border border-black/5 bg-white/90 py-1 pl-1.5 pr-1 shadow-sm dark:border-white/10 dark:bg-white/10">
           <Link
             href={APP_ROUTES.SETTINGS_PREFERENCES}
-            aria-label={t('actions.accountSettings')}
+            aria-label={`${initialsOf(displayName)} · ${t('actions.accountSettings')}`}
             className="grid size-8 place-items-center rounded-control bg-lavender text-xs font-semibold text-ink"
           >
             {initialsOf(displayName)}

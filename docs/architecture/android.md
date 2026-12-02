@@ -4,7 +4,7 @@
 
 ## 1. Stack
 
-Kotlin 2.x, Jetpack Compose (Material 3), MVVM with `ViewModel` + `StateFlow`, Hilt (DI), Coroutines/Flow, generated Kotlin SDK (Retrofit 2 + OkHttp + kotlinx.serialization), Room (P5 cache, P1 intercept queue), DataStore (preferences + encrypted tokens via Tink AEAD), WorkManager (periodic sync, hydration in P5), Firebase Cloud Messaging, Socket.IO Java client, CameraX (P1 camera companion; lockdown QR) + ML Kit Barcode Scanning (lockdown QR), MediaPipe Tasks Vision Android (P1 hand and phone detection; P5 face/gaze), Media3 ExoPlayer (P5 music), Vico (P5 charts), LiveKit Android SDK (P5 rooms). All versions in `gradle/libs.versions.toml`.
+Kotlin 2.x, Jetpack Compose (Material 3), MVVM with `ViewModel` + `StateFlow`, Hilt (DI), Coroutines/Flow, generated Kotlin SDK (Retrofit 2 + OkHttp + kotlinx.serialization), Room (P5 cache, P1 intercept queue), DataStore (preferences + encrypted tokens via Tink AEAD), WorkManager (periodic sync, habit reminders in P5), Firebase Cloud Messaging, Socket.IO Java client, CameraX (P1 camera companion; lockdown QR) + ML Kit Barcode Scanning (lockdown QR), MediaPipe Tasks Vision Android (P1 hand and phone detection; P5 face/gaze), Media3 ExoPlayer (P5 music), Vico (P5 charts), LiveKit Android SDK (P5 rooms). All versions in `gradle/libs.versions.toml`.
 
 Icons: Tabler icons as generated VectorDrawables `res/drawable/ic_tabler_<name>.xml` produced by `pnpm generate:icons` from the shared registry (`packages/ui/src/icons/registry.ts`) and the local `@iconify-json/tabler` set ([ADR 0019](../adr/0019-offline-icons-and-assets.md)). Do not hand-edit them and do not add Compose icon libraries or `material-icons-extended`.
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AmbienceSettingsSchema,
   DEFAULT_PREFERENCES,
   NotificationSettingsSchema,
   UserPreferencesSchema,
@@ -34,6 +35,24 @@ describe('NotificationSettingsSchema', () => {
         types: { GOAL_ACHIEVED: { IN_APP: true } },
       }).types.GOAL_ACHIEVED,
     ).toEqual({ IN_APP: true });
+  });
+});
+
+describe('AmbienceSettingsSchema', () => {
+  it('accepts supported YouTube links and rejects lookalike hosts', () => {
+    const base = DEFAULT_PREFERENCES.ambience;
+    expect(
+      AmbienceSettingsSchema.safeParse({
+        ...base,
+        backgroundYoutubeUrl: 'https://youtu.be/dQw4w9WgXcQ?t=10',
+      }).success,
+    ).toBe(true);
+    expect(() =>
+      AmbienceSettingsSchema.parse({
+        ...base,
+        backgroundYoutubeUrl: 'https://evil.com/youtube.com/x',
+      }),
+    ).toThrow();
   });
 });
 

@@ -47,32 +47,39 @@ Moved to [calendar.md](./calendar.md) (day/week/month views, availability, fixed
 
 ## C. Habit Tracker (`habits`)
 
-| ID        | Requirement                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| FR-TLS-10 | CRUD habits (max 30 active). Archive instead of delete when check-ins exist (delete allowed, cascades check-ins, with confirmation). |
-| FR-TLS-11 | Check-in toggle for a local date per BR-TLS-08; idempotent (`PUT` creates, `DELETE` removes).                                        |
-| FR-TLS-12 | Each habit returns `currentStreak`, `longestStreak` (BR-TLS-04), and the last 35 days of check-ins.                                  |
+| ID        | Requirement                                                                                                                                                                                                                                                       |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-TLS-10 | CRUD habits (max `HABIT_ACTIVE_MAX` active). Archive instead of delete when check-ins exist (delete allowed, cascades check-ins, with confirmation).                                                                                                              |
+| FR-TLS-11 | Append and remove check-ins per occurrence (BR-TLS-08). Appending is idempotent by `clientRequestId`; removing deletes the latest occurrence for that local date.                                                                                                 |
+| FR-TLS-12 | Each habit returns `currentStreak`, `longestStreak` (BR-TLS-04), the last `HABIT_STREAK_WINDOW_DAYS` days of check-ins for display, and today's progress.                                                                                                         |
+| FR-TLS-21 | Schedule validation: `TIME_OF_DAY` accepts 1–3 `reminderTimes`; `INTERVAL` accepts `intervalMinutes` 15–180 and `activeFrom < activeTo` on the same local day (default 09:00–22:00) and requires `DAILY`. `WEEKLY` and `MONTHLY` habits carry no timed reminders. |
+| FR-TLS-22 | The seed creates one active water habit per user (`INTERVAL`, every 45 min, 09:00–22:00, target 10, `hydrationAmountMl` 250); each check-in writes a `HydrationLog`, and removing the check-in removes its log.                                                   |
+| FR-TLS-23 | `/habits` shows a per-habit GitHub-style heatmap for the last `HABIT_HEATMAP_MONTHS` months plus an all-habits overview; intensity is `min(checkIns ÷ dailyTarget, 1)` (BR-TLS-10).                                                                               |
+| FR-TLS-24 | The active session shows only due habits (BR-TLS-11) with progress `count / target`; checking one off records it for the session's local date and updates streak and progress without leaving the session.                                                        |
 
-| Method & path                        | Request                                | Response             | Errors                                          |
-| ------------------------------------ | -------------------------------------- | -------------------- | ----------------------------------------------- |
-| `GET /habits`                        | `includeArchived?`                     | `HabitWithStats[]`   | —                                               |
-| `POST /habits`                       | `CreateHabitSchema`                    | `201 HabitWithStats` | `HABIT_LIMIT`                                   |
-| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`                               |
-| `DELETE /habits/:id`                 | —                                      | `204`                | 〃                                              |
-| `PUT /habits/:id/check-ins/:date`    | —                                      | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |
-| `DELETE /habits/:id/check-ins/:date` | —                                      | `HabitWithStats`     | 〃                                              |
+| Method & path                        | Request                                | Response             | Errors                                                                     |
+| ------------------------------------ | -------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| `GET /habits`                        | `includeArchived?`                     | `HabitWithStats[]`   | —                                                                          |
+| `POST /habits`                       | `CreateHabitSchema`                    | `201 HabitWithStats` | `HABIT_LIMIT`                                                              |
+| `PATCH /habits/:id`                  | `UpdateHabitSchema` (incl. `archived`) | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_LIMIT`                                           |
+| `DELETE /habits/:id`                 | —                                      | `204`                | 〃                                                                         |
+| `POST /habits/:id/check-ins`         | `{ localDate?, clientRequestId? }`     | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID`                            |
+| `DELETE /habits/:id/check-ins/:date` | —                                      | `HabitWithStats`     | `HABIT_NOT_FOUND`, `HABIT_CHECKIN_NOT_FOUND`, `HABIT_CHECKIN_DATE_INVALID` |
+| `GET /habits/:id/check-ins`          | `from`, `to`                           | `HabitCheckIn[]`     | `HABIT_NOT_FOUND`, `VALIDATION_FAILED`                                     |
 
-UI: `/habits` grid (habits × last 7 days) with tap-to-toggle; dashboard "Today's habits" list.
+`localDate` defaults to the user's current local date. A local date is met when its check-ins reach the habit's target (BR-TLS-10).
+
+UI: `/habits` page with a habit list, an editor for cadence, target, schedule mode and reminders, a GitHub-style heatmap per habit, an all-habits overview and archived habits on demand. Dashboard "Today's habits" shows progress `n / target` with tap-to-check. WEEKLY habits show a "days left this week" counter. The active focus session shows only due habits (FR-TLS-24).
 
 ---
 
-## D. Hydration Reminder (`hydration`)
+## D. Hydration Logs (`hydration`)
 
-| ID        | Requirement                                                                                                                                                                                                                |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-TLS-13 | Reminder scheduling is client-side per BR-TLS-05 using settings in `UserPreferences.hydration`. Delivery: in-app toast + soft sound; OS notification via the Notification API if permission granted and the tab is hidden. |
-| FR-TLS-14 | "I drank water" action logs `HydrationLog` (default 250 ml); dashboard shows today's total and count.                                                                                                                      |
-| FR-TLS-15 | Reminder timer resets after a log. Multiple open tabs coordinate via `BroadcastChannel('fokuslah-hydration')` so only one tab shows the reminder.                                                                          |
+| ID        | Requirement                                                                                                                                                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-TLS-13 | ~~Reminder scheduling is client-side per BR-TLS-05 using settings in `UserPreferences.hydration`. Delivery: in-app toast + soft sound; OS notification via the Notification API if permission granted and the tab is hidden.~~ **Deprecated by CR-0001** → see FR-TLS-21…24. |
+| FR-TLS-14 | "I drank water" writes a `HydrationLog` (default 250 ml) through the seeded water habit's check-in; the dashboard shows today's total and count.                                                                                                                             |
+| FR-TLS-15 | ~~Reminder timer resets after a log. Multiple open tabs coordinate via `BroadcastChannel('fokuslah-hydration')` so only one tab shows the reminder.~~ **Deprecated by CR-0001** → see BR-TLS-12.                                                                             |
 
 | Method & path                 | Request         | Response             |
 | ----------------------------- | --------------- | -------------------- |
@@ -80,7 +87,7 @@ UI: `/habits` grid (habits × last 7 days) with tap-to-toggle; dashboard "Today'
 | `GET /hydration-logs/summary` | `date`          | `{ totalMl, count }` |
 | `DELETE /hydration-logs/:id`  | —               | `204`                |
 
-Settings UI: `/settings/hydration` (enable, interval, active hours, only during sessions).
+Settings UI: none. Water reminders are configured on the seeded water habit at `/habits` (FR-TLS-21…22); hydration logs stay available for manual entry and dashboard totals. Deleting a log written by a water-habit check-in is rejected (`404`); remove the check-in instead, which cascades to its log.
 
 ---
 
@@ -104,18 +111,24 @@ Admin management of media assets: see [admin.md](./admin.md).
 
 ## Acceptance Criteria
 
-| ID        | Criterion                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| AC-TLS-01 | Creating three tasks then reordering to [3,1,2] persists that order after reload.                                        |
-| AC-TLS-02 | Marking a task DONE sets `completedAt`; reopening clears it.                                                             |
-| AC-TLS-03 | `GET /tasks/panel` for a session with selected task T returns T first, then overdue/today items, without duplicates.     |
-| AC-TLS-04 | A DAILY habit checked today, yesterday and the day before has `currentStreak = 3`; unchecking yesterday sets it to 1.    |
-| AC-TLS-05 | A WEEKLY habit (3×/week) with 3 check-ins in each of the last 2 completed weeks and 1 this week has `currentStreak = 2`. |
-| AC-TLS-06 | Check-in for tomorrow → 400 `HABIT_CHECKIN_DATE_INVALID`.                                                                |
-| AC-TLS-07 | YouTube URL `https://youtu.be/dQw4w9WgXcQ?t=10` stores id `dQw4w9WgXcQ`; `https://evil.com/youtube.com/x` is rejected.   |
-| AC-TLS-08 | Navigating between dashboard and session page does not interrupt music playback.                                         |
-| AC-TLS-09 | With two tabs open, a hydration reminder appears in only one.                                                            |
+| ID        | Criterion                                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-TLS-01 | Creating three tasks then reordering to [3,1,2] persists that order after reload.                                                                               |
+| AC-TLS-02 | Marking a task DONE sets `completedAt`; reopening clears it.                                                                                                    |
+| AC-TLS-03 | `GET /tasks/panel` for a session with selected task T returns T first, then overdue/today items, without duplicates.                                            |
+| AC-TLS-04 | A DAILY habit with `dailyTarget = 1` checked today, yesterday and the day before has `currentStreak = 3`; unchecking yesterday sets it to 1.                    |
+| AC-TLS-05 | A WEEKLY habit (3×/week) with 3 check-ins in each of the last 2 completed weeks and 1 this week has `currentStreak = 2`.                                        |
+| AC-TLS-06 | Check-in for tomorrow → 400 `HABIT_CHECKIN_DATE_INVALID`.                                                                                                       |
+| AC-TLS-07 | YouTube URL `https://youtu.be/dQw4w9WgXcQ?t=10` stores id `dQw4w9WgXcQ`; `https://evil.com/youtube.com/x` is rejected.                                          |
+| AC-TLS-08 | Navigating between dashboard and session page does not interrupt music playback.                                                                                |
+| AC-TLS-09 | With two tabs open, a habit reminder appears in only one.                                                                                                       |
+| AC-TLS-10 | A `MONTHLY` habit (4×/month) with 4 check-ins in each of the last 2 completed months and 1 this month has `currentStreak = 2`.                                  |
+| AC-TLS-11 | A `TIME_OF_DAY` habit with reminders at 07:00 and 19:00 produces two reminders per day; the same habit set to `WEEKLY` produces none.                           |
+| AC-TLS-12 | An `INTERVAL` habit (target 3, every 30 min, 09:00–22:00) reminds at 09:00 and 09:30, stops after the third check-in, and rejects `activeFrom ≥ activeTo`.      |
+| AC-TLS-13 | The `/habits` heatmap renders 12 months; a day with 10 of 10 check-ins and a day with 20 of 10 both render at full intensity, and a zero day renders empty.     |
+| AC-TLS-14 | Checking in the seeded water habit writes one 250 ml `HydrationLog`; removing that check-in removes the log and restores the dashboard total.                   |
+| AC-TLS-15 | In a 14:00 focus session, a 07:00 workout is hidden while a 09:00–22:00 water habit is shown; checking it off updates its progress without leaving the session. |
 
 ## Test Requirements
 
-Unit: habit streak function (shared), YouTube id parser (shared validator), task reorder logic. API e2e: AC-TLS-01…07. Playwright: AC-TLS-08, quick-add task.
+Unit: habit streak function with daily targets (shared), due-habit computation, reminder schedule generator with a fixed clock (AC-TLS-11), YouTube id parser (shared validator), task reorder logic. API e2e: AC-TLS-04…07, 10, 12…15. Playwright: habit CRUD, heatmap render, session panel shows only due habits, AC-TLS-08, AC-TLS-09 (two tabs), quick-add task.
