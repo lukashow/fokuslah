@@ -6,8 +6,13 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { Test as NestTest } from '@nestjs/testing';
 import { io, type Socket } from 'socket.io-client';
-import { COMPANION_OFFER_TTL_SECONDS } from '@fokuslah/shared';
+import {
+  COMPANION_BIND_WINDOW_MINUTES,
+  COMPANION_MAX_HOURS,
+  COMPANION_OFFER_TTL_SECONDS,
+} from '@fokuslah/shared';
 import { createDb, devices } from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
@@ -479,5 +484,145 @@ describe('M3-04 companion protocol', () => {
       sessionId: setup.sessionId,
     });
     await expect.poll(() => resets.length).toBe(1);
+  });
+
+  const channel = { noise: 0.02, noiseHigh: 0.05, work: 0.4 };
+  const calibrationPayload = {
+    handSamples: { translation: channel, articulation: channel, quality: 'GOOD', fps: 15 },
+    deviceLabel: 'android:Pixel 8',
+    algorithmVersion: 1,
+  };
+
+  it('BR-PAIR-03: a bound companion reconnects after the bind window and ends after COMPANION_MAX_HOURS', async () => {
+    const setup = await boundCompanion();
+    clock.advance((COMPANION_BIND_WINDOW_MINUTES + 1) * 60_000);
+    setup.companion.disconnect();
+    const again = await connect(setup.companionToken, 'CAMERA_COMPANION');
+    expect(again.connected).toBe(true);
+    // The sweep (which also cleans up earlier tests' companions) leaves this one alone.
+    await companions.revokeStale();
+    await settle();
+    expect(again.connected).toBe(true);
+
+    const dropped = new Promise<void>((resolve) => again.once('disconnect', () => resolve()));
+    clock.advance(COMPANION_MAX_HOURS * 3_600_000);
+    expect(await companions.revokeStale()).toBeGreaterThanOrEqual(1);
+    await dropped;
+  });
+
+  it('BR-PAIR-03: an unbound companion is revoked once the bind window passes', async () => {
+    const user = await activeUser();
+    const phone = await androidDevice(user);
+    const claim = await accept(phone.token, (await offer(user.token)).body.id as string, 201);
+    const token = claim.body.accessToken as string;
+    const early = await connect(token, 'CAMERA_COMPANION');
+    early.disconnect();
+    clock.advance((COMPANION_BIND_WINDOW_MINUTES + 1) * 60_000);
+    expect(await companions.revokeStale()).toBeGreaterThanOrEqual(1);
+    expect((await connectError(token, 'CAMERA_COMPANION')).code).toBe('FORBIDDEN');
+  });
+
+  it('FR-DEV-09: a re-offer for the active session binds at once; another user session is 404', async () => {
+    const setup = await boundCompanion();
+    const stranger = await activeUser();
+    const foreign = await offer(stranger.token, { focusSessionId: setup.sessionId }, 404);
+    expect(foreign.body.error.code).toBe('SESSION_NOT_FOUND');
+
+    const reOffer = await offer(setup.user.token, { focusSessionId: setup.sessionId });
+    const claim = await accept(setup.phone.token, reOffer.body.id as string, 201);
+    expect(claim.body.sessionId).toBe(setup.sessionId);
+    const status = record<{ connected: boolean; sessionId: string }>(
+      setup.host,
+      'companion:status',
+    );
+    await connect(claim.body.accessToken as string, 'CAMERA_COMPANION');
+    await expect.poll(() => status.length).toBe(1);
+    expect(status[0]).toMatchObject({ connected: true, sessionId: setup.sessionId });
+  });
+
+  it('FR-ATT-15: a bound companion calibration reaches only the session host', async () => {
+    const setup = await boundCompanion();
+    const atHost = record<{ companionId: string }>(setup.host, 'companion:calibration');
+    const other = await connect(setup.user.token, 'WEB');
+    const atOther = record(other, 'companion:calibration');
+    setup.companion.emit('companion:calibration', calibrationPayload);
+    await expect.poll(() => atHost.length).toBe(1);
+    expect(atHost[0]?.companionId).toBe(setup.companionId);
+    await settle();
+    expect(atOther).toHaveLength(0);
+  });
+
+  it('realtime.md §4: more than two signals in one second are dropped', async () => {
+    const setup = await boundCompanion();
+    const atHost = record(setup.host, 'companion:signal');
+    const base = Date.now();
+    for (let index = 0; index < 4; index += 1) {
+      setup.companion.emit('companion:signal', {
+        sessionId: setup.sessionId,
+        at: base + index,
+        handState: index % 2 ? 'IDLE' : 'WORKING',
+        phoneDetected: null,
+        handCheck: 'PASS',
+        fps: 15,
+      });
+    }
+    await expect.poll(() => atHost.length).toBe(2);
+    await settle();
+    expect(atHost).toHaveLength(2);
+  });
+
+  it('FR-DEV-09: a cancelled offer is closed on the phones and the web', async () => {
+    const user = await activeUser();
+    const phone = await androidDevice(user);
+    const host = await connect(user.token, 'WEB');
+    const phoneSocket = await connect(phone.token, 'ANDROID');
+    const closed = [host, phoneSocket].map((socket) =>
+      record<{ reason: string }>(socket, 'companion:offer-closed'),
+    );
+    const created = await offer(user.token);
+    await http
+      .delete(`/api/v1/companion-offers/${created.body.id as string}`)
+      .set(web)
+      .set(auth(user.token))
+      .expect(204);
+    for (const seen of closed) {
+      await expect.poll(() => seen.length).toBe(1);
+      expect(seen[0]?.reason).toBe('CANCELLED');
+    }
+    // Phones cannot cancel offers (permissions.md §4).
+    const another = await offer(user.token);
+    await http
+      .delete(`/api/v1/companion-offers/${another.body.id as string}`)
+      .set(android)
+      .set(auth(phone.token))
+      .expect(403);
+  });
+
+  it('realtime.md §2: hand profiles from a phone socket are dropped', async () => {
+    const user = await activeUser();
+    const phone = await androidDevice(user);
+    const claim = await accept(phone.token, (await offer(user.token)).body.id as string, 201);
+    const companionToken = claim.body.accessToken as string;
+    const companionId = (await me(companionToken)).authSessionId;
+    const companion = await connect(companionToken, 'CAMERA_COMPANION');
+    const profiles = record(companion, 'companion:hand-profile');
+    const phoneSocket = await connect(phone.token, 'ANDROID');
+    phoneSocket.emit('companion:hand-profile', {
+      companionId,
+      profileId: randomUUID(),
+      ...calibrationPayload,
+    });
+    await settle();
+    expect(profiles).toHaveLength(0);
+  });
+
+  it('FR-DEV-07: removing the accepting phone ends its companion', async () => {
+    const setup = await boundCompanion();
+    await connection.db
+      .update(devices)
+      .set({ revokedAt: clock.now() })
+      .where(eq(devices.id, setup.phone.deviceId));
+    setup.companion.disconnect();
+    expect((await connectError(setup.companionToken, 'CAMERA_COMPANION')).code).toBe('FORBIDDEN');
   });
 });
