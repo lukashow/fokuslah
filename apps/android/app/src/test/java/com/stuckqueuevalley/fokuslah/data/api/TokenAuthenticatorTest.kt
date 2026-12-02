@@ -192,9 +192,9 @@ class TokenAuthenticatorTest {
                 return when (request.path) {
                     "/api/v1/auth/refresh" -> {
                         refreshCount.incrementAndGet()
-                        Thread.sleep(50)
                         MockResponse()
                             .setResponseCode(200)
+                            .setBodyDelay(50, TimeUnit.MILLISECONDS)
                             .addHeader("Content-Type", "application/json")
                             .setBody(
                                 AuthRepositoryTest.VALID_AUTH_RESULT_JSON
