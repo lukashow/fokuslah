@@ -251,6 +251,52 @@ describe('M5-02 calendar API', () => {
     ).toBe(true);
   });
 
+  it('clears an AUTO placement that loses its only slot', async () => {
+    const user = await owner();
+    await f()
+      .http.post(`${api}/flexible-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Thursday only',
+        category: 'EXERCISE',
+        durationMinutes: 60,
+        timesPerWeek: 1,
+        allowedWeekdays: ['THURSDAY'],
+        windowStart: '18:00',
+        windowEnd: '19:00',
+        color: 'violet',
+      })
+      .expect(201);
+    const before = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-04`)
+      .set(user.headers)
+      .expect(200);
+    expect(before.body.flexible[0].startsAt).toBe('2026-01-01T18:00:00.000Z');
+
+    await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Busy',
+        startsAt: '2026-01-01T18:00:00.000Z',
+        endsAt: '2026-01-01T19:00:00.000Z',
+        isBusy: true,
+        color: 'rose',
+      })
+      .expect(201);
+    const after = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-04`)
+      .set(user.headers)
+      .expect(200);
+    expect(after.body.flexible).toHaveLength(1);
+    expect(after.body.flexible[0]).toMatchObject({
+      startsAt: null,
+      endsAt: null,
+      placedBy: 'AUTO',
+      warning: 'FLEXIBLE_UNPLACED',
+    });
+  });
+
   it('AC-CAL-06: a busy event re-places an AUTO occurrence and only flags a USER one', async () => {
     const user = await owner();
     await f()
