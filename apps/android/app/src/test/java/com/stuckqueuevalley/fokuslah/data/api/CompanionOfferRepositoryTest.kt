@@ -9,6 +9,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -116,5 +117,28 @@ class CompanionOfferRepositoryTest {
 
         assertEquals(CompanionOfferFailureReason.OFFER_NOT_FOUND, r404.reason)
         assertEquals(CompanionOfferFailureReason.FORBIDDEN, r403.reason)
+    }
+
+    @Test
+    fun acceptSupportsNullSessionIdAndMapsNetworkFailure() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val offerId = UUID.fromString("11111111-1111-4111-8111-111111111111")
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(201)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """{"accessToken":"unbound-jwt","sessionId":null,"expiresAt":"2026-12-03T22:00:00Z"}""",
+                ),
+        )
+
+        val repo = CompanionOfferRepository(createApi(), dispatcher)
+        val claim = repo.accept(offerId).getOrThrow()
+        assertEquals("unbound-jwt", claim.accessToken)
+        assertNull(claim.sessionId)
+
+        server.shutdown()
+        val networkErr = repo.accept(offerId).exceptionOrNull() as CompanionOfferException
+        assertEquals(CompanionOfferFailureReason.NETWORK, networkErr.reason)
     }
 }
