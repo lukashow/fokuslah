@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
-import { useAddHabitCheckInMutation, useHabitsQuery } from '@/features/habits/hooks';
+import { useAddHabitCheckInMutation, useHabitsQuery } from '@/features/habits';
 import { usePreferencesQuery } from '@/features/users';
 import { useCreateHydrationLogMutation, useHydrationSummaryQuery } from './hooks';
 
