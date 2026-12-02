@@ -26,7 +26,7 @@ describe('M1-02 notifications', () => {
   let mailpit: MailpitClient;
   let clientIp = '203.0.113.1';
   const web = { 'x-client-type': 'WEB' };
-  const pushSend = vi.fn().mockResolvedValue(undefined);
+  const pushSend = vi.fn().mockResolvedValue(true);
   let inFocus = false;
   const focusState = { isInFocusInterval: vi.fn(async () => inFocus) };
 

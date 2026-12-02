@@ -26,7 +26,7 @@ export class WebPushSender implements PushSender {
     this.configured = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
     if (this.configured) {
       webpush.setVapidDetails(
-        env.VAPID_SUBJECT,
+        env.VAPID_SUBJECT ?? 'mailto:admin@example.test',
         env.VAPID_PUBLIC_KEY as string,
         env.VAPID_PRIVATE_KEY as string,
       );
@@ -35,13 +35,14 @@ export class WebPushSender implements PushSender {
     }
   }
 
-  async send(userId: string, channel: PushChannel, payload: PushPayload): Promise<void> {
-    if (channel !== 'WEB_PUSH' || !this.configured) return;
+  async send(userId: string, channel: PushChannel, payload: PushPayload): Promise<boolean> {
+    if (channel !== 'WEB_PUSH' || !this.configured) return false;
     const subscriptions = await this.repository.listPushSubscriptions(userId);
-    if (subscriptions.length === 0) return;
+    if (subscriptions.length === 0) return false;
     const critical =
       NOTIFICATION_TYPE_DEFINITIONS[payload.tag as NotificationType]?.critical ?? false;
     const ttl = critical ? WEB_PUSH_TTL_CRITICAL_SECONDS : WEB_PUSH_TTL_NORMAL_SECONDS;
+    let delivered = false;
     await Promise.all(
       subscriptions.map(async (subscription) => {
         try {
@@ -54,6 +55,7 @@ export class WebPushSender implements PushSender {
             { TTL: ttl },
           );
           await this.repository.recordPushSuccess(subscription.id, this.clock.now());
+          delivered = true;
         } catch (error) {
           const status = (error as { statusCode?: number }).statusCode;
           if (status === 404 || status === 410) {
@@ -66,5 +68,6 @@ export class WebPushSender implements PushSender {
         }
       }),
     );
+    return delivered;
   }
 }

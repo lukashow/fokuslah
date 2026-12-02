@@ -13,5 +13,6 @@ export type PushChannel = Extract<NotificationChannel, 'WEB_PUSH' | 'ANDROID_PUS
 export const PUSH_SENDER = Symbol('PUSH_SENDER');
 
 export interface PushSender {
-  send(userId: string, channel: PushChannel, payload: PushPayload): Promise<void>;
+  /** True only when at least one transport accepted the payload. */
+  send(userId: string, channel: PushChannel, payload: PushPayload): Promise<boolean>;
 }

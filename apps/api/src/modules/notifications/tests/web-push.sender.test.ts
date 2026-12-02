@@ -49,7 +49,7 @@ describe('WebPushSender', () => {
 
   it('sends the NR-06 payload with the normal TTL and records success', async () => {
     const { sender, repository } = build();
-    await sender.send('user-1', 'WEB_PUSH', payload);
+    await expect(sender.send('user-1', 'WEB_PUSH', payload)).resolves.toBe(true);
     expect(sendNotification).toHaveBeenCalledWith(
       {
         endpoint: 'https://push.example.test/1',
@@ -63,16 +63,18 @@ describe('WebPushSender', () => {
 
   it('uses the critical TTL for critical notification types', async () => {
     const { sender } = build();
-    await sender.send('user-1', 'WEB_PUSH', { ...payload, tag: 'SESSION_HOST_LOST' });
+    await expect(
+      sender.send('user-1', 'WEB_PUSH', { ...payload, tag: 'SESSION_HOST_LOST' }),
+    ).resolves.toBe(true);
     expect(sendNotification).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
       TTL: WEB_PUSH_TTL_CRITICAL_SECONDS,
     });
   });
 
-  it('deletes a subscription that returns 410 (AC-NTF-05)', async () => {
+  it.each([410, 404])('deletes a subscription that returns %i (AC-NTF-05)', async (statusCode) => {
     const { sender, repository } = build();
-    sendNotification.mockRejectedValue({ statusCode: 410 });
-    await sender.send('user-1', 'WEB_PUSH', payload);
+    sendNotification.mockRejectedValue({ statusCode });
+    await expect(sender.send('user-1', 'WEB_PUSH', payload)).resolves.toBe(false);
     expect(repository.deletePushSubscriptionById).toHaveBeenCalledWith('sub-1');
     expect(repository.recordPushFailure).not.toHaveBeenCalled();
   });
@@ -80,14 +82,14 @@ describe('WebPushSender', () => {
   it('counts other delivery failures without deleting', async () => {
     const { sender, repository } = build();
     sendNotification.mockRejectedValue({ statusCode: 500 });
-    await sender.send('user-1', 'WEB_PUSH', payload);
+    await expect(sender.send('user-1', 'WEB_PUSH', payload)).resolves.toBe(false);
     expect(repository.recordPushFailure).toHaveBeenCalledWith('sub-1');
     expect(repository.deletePushSubscriptionById).not.toHaveBeenCalled();
   });
 
   it('ignores Android push in the web transport', async () => {
     const { sender, repository } = build();
-    await sender.send('user-1', 'ANDROID_PUSH', payload);
+    await expect(sender.send('user-1', 'ANDROID_PUSH', payload)).resolves.toBe(false);
     expect(repository.listPushSubscriptions).not.toHaveBeenCalled();
     expect(sendNotification).not.toHaveBeenCalled();
   });
