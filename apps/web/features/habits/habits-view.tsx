@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { addLocalDateDays, type Weekday } from '@fokuslah/shared';
 import type { HabitWithStats } from '@fokuslah/schemas';
@@ -28,6 +28,27 @@ function localDate(timeZone: string): string {
   }).format(new Date());
 }
 
+function NotificationPermissionButton() {
+  const t = useTranslations('habits.notifications');
+  const [permission, setPermission] = useState<NotificationPermission>('default');
+  useEffect(() => {
+    if (typeof Notification !== 'undefined') setPermission(Notification.permission);
+  }, []);
+  if (typeof Notification === 'undefined' || permission !== 'default') return null;
+  return (
+    <PillButton
+      size="sm"
+      variant="outline"
+      onClick={() => {
+        void Notification.requestPermission().then(setPermission);
+      }}
+    >
+      <Icon name="bell" className="size-4" />
+      {t('enable')}
+    </PillButton>
+  );
+}
+
 function HabitCard({
   habit,
   today,
@@ -49,10 +70,12 @@ function HabitCard({
   const lastSeven = Array.from({ length: 7 }, (_, index) => addLocalDateDays(today, index - 6));
 
   const toggleToday = () => {
-    if (habit.today.count > 0) {
-      removeCheckIn.mutate({ id: habit.id, localDate: today });
-    } else {
+    // FR-TLS-11: append occurrences until the target is met, then remove the
+    // latest one so a count-based habit can still be undone.
+    if (habit.today.count < habit.today.target) {
       addCheckIn.mutate({ id: habit.id });
+    } else {
+      removeCheckIn.mutate({ id: habit.id, localDate: today });
     }
   };
 
@@ -201,10 +224,13 @@ export function HabitsView() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('body')}</p>
         </div>
-        <PillButton onClick={() => setCreating((value) => !value)}>
-          <Icon name="target" className="size-4" />
-          {t('newHabit')}
-        </PillButton>
+        <div className="flex flex-wrap items-center gap-2">
+          <NotificationPermissionButton />
+          <PillButton onClick={() => setCreating((value) => !value)}>
+            <Icon name="target" className="size-4" />
+            {t('newHabit')}
+          </PillButton>
+        </div>
       </header>
 
       {creating ? (
@@ -221,6 +247,29 @@ export function HabitsView() {
           onClose={() => setEditing(null)}
           onSaved={() => setEditing(null)}
         />
+      ) : null}
+
+      {(habits.data ?? []).some((habit) => !habit.archivedAt) ? (
+        <Surface data-testid="habits-overview" className="flex flex-col gap-3">
+          <h2 className="text-lg font-medium tracking-tight">{t('overview.title')}</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {(habits.data ?? [])
+              .filter((habit) => !habit.archivedAt)
+              .map((habit) => (
+                <li
+                  key={habit.id}
+                  className="flex items-center gap-2 rounded-control bg-black/[0.03] px-3 py-2 dark:bg-white/5"
+                >
+                  <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{habit.name}</span>
+                  <Badge variant="sage">{t('streak', { count: habit.currentStreak })}</Badge>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {habit.today.count}/{habit.today.target}
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </Surface>
       ) : null}
 
       <div className="flex items-center justify-between gap-2">

@@ -380,7 +380,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       </section>
 
       <div className="flex w-full flex-col gap-4 lg:w-80">
-        <SessionHabits session={session} />
+        <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />
         <SessionTaskPanel
           sessionId={sessionId}
           connectionId={connectionId}

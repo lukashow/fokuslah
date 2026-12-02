@@ -1350,7 +1350,21 @@
       "noReminders": "Weekly and monthly habits keep streaks only and have no timed reminders.",
       "saveError": "That habit could not be saved.",
       "save": "Save",
-      "create": "Create"
+      "create": "Create",
+      "iconValue": {
+        "check": "Check",
+        "flame": "Flame",
+        "target": "Target",
+        "coffee": "Coffee",
+        "music": "Music",
+        "eye": "Focus",
+        "clock": "Clock",
+        "calendar": "Calendar",
+        "home": "Home",
+        "folder": "Folder",
+        "list-check": "Checklist",
+        "sparkles": "Sparkles"
+      }
     },
     "heatmap": {
       "loading": "Loading streak wall…",
@@ -1365,6 +1379,12 @@
       "body": "Time for {name}.",
       "action": "Check in",
       "dismiss": "Not now"
+    },
+    "overview": {
+      "title": "All habits"
+    },
+    "notifications": {
+      "enable": "Enable browser notifications"
     }
   }
 }

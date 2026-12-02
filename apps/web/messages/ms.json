@@ -1350,7 +1350,21 @@
       "noReminders": "Tabiat mingguan dan bulanan mengekalkan rentetan sahaja tanpa peringatan bermasa.",
       "saveError": "Tabiat itu tidak dapat disimpan.",
       "save": "Simpan",
-      "create": "Cipta"
+      "create": "Cipta",
+      "iconValue": {
+        "check": "Semak",
+        "flame": "Api",
+        "target": "Sasaran",
+        "coffee": "Kopi",
+        "music": "Muzik",
+        "eye": "Fokus",
+        "clock": "Jam",
+        "calendar": "Kalendar",
+        "home": "Rumah",
+        "folder": "Folder",
+        "list-check": "Senarai semak",
+        "sparkles": "Kilauan"
+      }
     },
     "heatmap": {
       "loading": "Memuatkan dinding rentetan…",
@@ -1365,6 +1379,12 @@
       "body": "Masa untuk {name}.",
       "action": "Daftar masuk",
       "dismiss": "Bukan sekarang"
+    },
+    "overview": {
+      "title": "Semua tabiat"
+    },
+    "notifications": {
+      "enable": "Dayakan pemberitahuan pelayar"
     }
   }
 }

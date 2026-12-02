@@ -3,9 +3,19 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  HABIT_ACTIVE_WINDOW_DEFAULT,
+  HABIT_DAILY_TARGET_MAX,
+  HABIT_DAILY_TARGET_MIN,
   HABIT_ICON_NAMES,
   HABIT_INTERVAL_MINUTES_DEFAULT,
+  HABIT_INTERVAL_MINUTES_MAX,
+  HABIT_INTERVAL_MINUTES_MIN,
+  HABIT_REMINDER_TIMES_MAX,
   HABIT_SCHEDULE_MODES,
+  HABIT_TIMES_PER_MONTH_MAX,
+  HABIT_TIMES_PER_MONTH_MIN,
+  HABIT_TIMES_PER_WEEK_MAX,
+  HABIT_TIMES_PER_WEEK_MIN,
 } from '@fokuslah/shared';
 import type { HabitFrequency, HabitScheduleMode, HabitIconName } from '@fokuslah/shared';
 import type { CreateHabitInput, HabitWithStats, UpdateHabitInput } from '@fokuslah/schemas';
@@ -42,13 +52,15 @@ export function HabitForm({
   );
   const [remindersEnabled, setRemindersEnabled] = useState(habit?.remindersEnabled ?? true);
   const [reminderTimes, setReminderTimes] = useState<string[]>(
-    habit?.reminderTimes.length ? habit.reminderTimes : ['09:00'],
+    habit?.reminderTimes.length ? habit.reminderTimes : [HABIT_ACTIVE_WINDOW_DEFAULT.activeFrom],
   );
   const [intervalMinutes, setIntervalMinutes] = useState(
     habit?.intervalMinutes ?? HABIT_INTERVAL_MINUTES_DEFAULT,
   );
-  const [activeFrom, setActiveFrom] = useState(habit?.activeFrom ?? '09:00');
-  const [activeTo, setActiveTo] = useState(habit?.activeTo ?? '22:00');
+  const [activeFrom, setActiveFrom] = useState(
+    habit?.activeFrom ?? HABIT_ACTIVE_WINDOW_DEFAULT.activeFrom,
+  );
+  const [activeTo, setActiveTo] = useState(habit?.activeTo ?? HABIT_ACTIVE_WINDOW_DEFAULT.activeTo);
   const busy = create.isPending || update.isPending;
   const error = create.error ?? update.error;
 
@@ -124,7 +136,7 @@ export function HabitForm({
           >
             {HABIT_ICON_NAMES.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {t(`iconValue.${name}`)}
               </option>
             ))}
           </select>
@@ -150,8 +162,8 @@ export function HabitForm({
           {t('timesPerWeek')}
           <input
             type="number"
-            min={1}
-            max={7}
+            min={HABIT_TIMES_PER_WEEK_MIN}
+            max={HABIT_TIMES_PER_WEEK_MAX}
             value={timesPerWeek}
             onChange={(event) => setTimesPerWeek(Number(event.target.value))}
             className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
@@ -163,8 +175,8 @@ export function HabitForm({
           {t('timesPerMonth')}
           <input
             type="number"
-            min={1}
-            max={31}
+            min={HABIT_TIMES_PER_MONTH_MIN}
+            max={HABIT_TIMES_PER_MONTH_MAX}
             value={timesPerMonth}
             onChange={(event) => setTimesPerMonth(Number(event.target.value))}
             className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
@@ -176,8 +188,8 @@ export function HabitForm({
           {t('dailyTarget')}
           <input
             type="number"
-            min={1}
-            max={30}
+            min={HABIT_DAILY_TARGET_MIN}
+            max={HABIT_DAILY_TARGET_MAX}
             value={dailyTarget}
             onChange={(event) => setDailyTarget(Number(event.target.value))}
             className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
@@ -228,10 +240,15 @@ export function HabitForm({
                       className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"
                     />
                   ))}
-                  {reminderTimes.length < 3 ? (
+                  {reminderTimes.length < HABIT_REMINDER_TIMES_MAX ? (
                     <button
                       type="button"
-                      onClick={() => setReminderTimes((current) => [...current, '19:00'])}
+                      onClick={() =>
+                        setReminderTimes((current) => [
+                          ...current,
+                          HABIT_ACTIVE_WINDOW_DEFAULT.activeTo,
+                        ])
+                      }
                       className="rounded-control border border-black/10 px-2 py-1.5 text-xs dark:border-white/15"
                     >
                       + {t('addReminder')}
@@ -246,8 +263,8 @@ export function HabitForm({
                 {t('intervalMinutes')}
                 <input
                   type="number"
-                  min={15}
-                  max={180}
+                  min={HABIT_INTERVAL_MINUTES_MIN}
+                  max={HABIT_INTERVAL_MINUTES_MAX}
                   value={intervalMinutes}
                   onChange={(event) => setIntervalMinutes(Number(event.target.value))}
                   className="rounded-control border border-black/10 bg-white px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/10"

@@ -90,9 +90,9 @@ export function TodayHabits() {
                   variant={met ? 'outline' : 'primary'}
                   disabled={add.isPending || remove.isPending}
                   onClick={() =>
-                    habit.today.count > 0
-                      ? remove.mutate({ id: habit.id, localDate: today })
-                      : add.mutate({ id: habit.id })
+                    habit.today.count < habit.today.target
+                      ? add.mutate({ id: habit.id })
+                      : remove.mutate({ id: habit.id, localDate: today })
                   }
                   aria-label={
                     met ? t('uncheck', { name: habit.name }) : t('check', { name: habit.name })

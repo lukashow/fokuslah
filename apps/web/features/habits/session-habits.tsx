@@ -26,13 +26,13 @@ function localParts(instant: string, timeZone: string): { date: string; minute: 
 }
 
 /** FR-TLS-24: only habits due in the current phase appear in the active session. */
-export function SessionHabits({ session }: { session: FocusSessionState }) {
+export function SessionHabits({ session, nowMs }: { session: FocusSessionState; nowMs: number }) {
   const t = useTranslations('focus.session.habits');
   const preferences = usePreferencesQuery();
   const timezone = preferences.data?.timezone ?? 'UTC';
   const habits = useHabitsQuery();
   const add = useAddHabitCheckInMutation();
-  const now = localParts(session.serverTime, timezone);
+  const now = localParts(new Date(nowMs).toISOString(), timezone);
   const phaseStart = localParts(session.phaseStartedAt, timezone).minute;
   const phaseEnd = phaseStart + Math.ceil(session.phasePlannedSeconds / 60);
   const due = (habits.data ?? []).filter((habit) =>
@@ -44,7 +44,8 @@ export function SessionHabits({ session }: { session: FocusSessionState }) {
     }),
   );
 
-  if (due.length === 0) return null;
+  if (session.status !== 'ACTIVE' || session.runState !== 'RUNNING' || due.length === 0)
+    return null;
 
   return (
     <aside aria-label={t('title')} className="w-full lg:w-80" data-testid="session-habits">

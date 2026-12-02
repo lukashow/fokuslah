@@ -1350,7 +1350,21 @@
       "noReminders": "每周和每月习惯只记录连续天数，没有定时提醒。",
       "saveError": "无法保存该习惯。",
       "save": "保存",
-      "create": "创建"
+      "create": "创建",
+      "iconValue": {
+        "check": "勾选",
+        "flame": "火焰",
+        "target": "目标",
+        "coffee": "咖啡",
+        "music": "音乐",
+        "eye": "专注",
+        "clock": "时钟",
+        "calendar": "日历",
+        "home": "家",
+        "folder": "文件夹",
+        "list-check": "清单",
+        "sparkles": "闪耀"
+      }
     },
     "heatmap": {
       "loading": "正在加载连续记录墙…",
@@ -1365,6 +1379,12 @@
       "body": "该做 {name} 了。",
       "action": "打卡",
       "dismiss": "稍后"
+    },
+    "overview": {
+      "title": "所有习惯"
+    },
+    "notifications": {
+      "enable": "启用浏览器通知"
     }
   }
 }
