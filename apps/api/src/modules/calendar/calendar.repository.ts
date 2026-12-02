@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, lte, ne, or } from 'drizzle-orm';
 import {
   availabilityWindows,
   calendarEvents,
@@ -452,6 +452,141 @@ export class CalendarRepository {
       .from(flexibleBlocks)
       .leftJoin(userPreferences, eq(userPreferences.userId, flexibleBlocks.userId))
       .where(eq(flexibleBlocks.isActive, true));
+  }
+
+  // ---- Task blocks -------------------------------------------------------
+
+  async findOwnedTask(
+    userId: string,
+    taskId: string,
+  ): Promise<{ id: string; status: string } | undefined> {
+    const [row] = await this.db
+      .select({ id: tasks.id, status: tasks.status })
+      .from(tasks)
+      .where(and(eq(tasks.userId, userId), eq(tasks.id, taskId)))
+      .limit(1);
+    return row;
+  }
+
+  async findTaskBlock(userId: string, id: string): Promise<TaskBlockRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(taskBlocks)
+      .where(and(eq(taskBlocks.userId, userId), eq(taskBlocks.id, id)))
+      .limit(1);
+    return row;
+  }
+
+  async createTaskBlock(
+    userId: string,
+    data: {
+      taskId: string;
+      startsAt: Date;
+      endsAt: Date;
+      outsideAvailability: boolean;
+    },
+  ): Promise<TaskBlockRow> {
+    const [row] = await this.db
+      .insert(taskBlocks)
+      .values({
+        userId,
+        taskId: data.taskId,
+        startsAt: data.startsAt,
+        endsAt: data.endsAt,
+        outsideAvailability: data.outsideAvailability,
+        status: 'PLANNED',
+        source: 'USER',
+        isLocked: true,
+      })
+      .returning();
+    return row;
+  }
+
+  async updateTaskBlock(
+    userId: string,
+    id: string,
+    patch: Partial<
+      Pick<TaskBlockRow, 'startsAt' | 'endsAt' | 'status' | 'outsideAvailability' | 'isLocked'>
+    >,
+  ): Promise<TaskBlockRow | undefined> {
+    const [row] = await this.db
+      .update(taskBlocks)
+      .set({ ...patch, updatedAt: new Date() })
+      .where(and(eq(taskBlocks.userId, userId), eq(taskBlocks.id, id)))
+      .returning();
+    return row;
+  }
+
+  async deleteTaskBlock(userId: string, id: string): Promise<boolean> {
+    const rows = await this.db
+      .delete(taskBlocks)
+      .where(and(eq(taskBlocks.userId, userId), eq(taskBlocks.id, id)))
+      .returning({ id: taskBlocks.id });
+    return rows.length > 0;
+  }
+
+  /** BR-CAL-04: PLANNED blocks of one user never overlap each other. */
+  async findOverlappingPlannedBlock(
+    userId: string,
+    startsAt: Date,
+    endsAt: Date,
+    excludeId?: string,
+  ): Promise<{ id: string } | undefined> {
+    const filters = [
+      eq(taskBlocks.userId, userId),
+      eq(taskBlocks.status, 'PLANNED'),
+      lt(taskBlocks.startsAt, endsAt),
+      gt(taskBlocks.endsAt, startsAt),
+    ];
+    if (excludeId) filters.push(ne(taskBlocks.id, excludeId));
+    const [row] = await this.db
+      .select({ id: taskBlocks.id })
+      .from(taskBlocks)
+      .where(and(...filters))
+      .limit(1);
+    return row;
+  }
+
+  async hasActiveSession(userId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: focusSessions.id })
+      .from(focusSessions)
+      .where(and(eq(focusSessions.userId, userId), eq(focusSessions.status, 'ACTIVE')))
+      .limit(1);
+    return row !== undefined;
+  }
+
+  /** BR-CAL-08: PLANNED blocks that ended more than 60 minutes ago become MISSED. */
+  async markMissedTaskBlocks(cutoff: Date): Promise<number> {
+    const rows = await this.db
+      .update(taskBlocks)
+      .set({ status: 'MISSED', updatedAt: new Date() })
+      .where(and(eq(taskBlocks.status, 'PLANNED'), lt(taskBlocks.endsAt, cutoff)))
+      .returning({ id: taskBlocks.id });
+    return rows.length;
+  }
+
+  /** FR-CAL-07: PLANNED blocks starting in the reminder window, with their task title. */
+  async listTaskBlocksStartingBetween(
+    from: Date,
+    to: Date,
+  ): Promise<{ id: string; userId: string; taskId: string; taskTitle: string }[]> {
+    return this.db
+      .select({
+        id: taskBlocks.id,
+        userId: taskBlocks.userId,
+        taskId: taskBlocks.taskId,
+        taskTitle: tasks.title,
+      })
+      .from(taskBlocks)
+      .innerJoin(tasks, eq(tasks.id, taskBlocks.taskId))
+      .where(
+        and(
+          eq(taskBlocks.status, 'PLANNED'),
+          gte(taskBlocks.startsAt, from),
+          lt(taskBlocks.startsAt, to),
+        ),
+      );
   }
 
   /** Placements for one flexible block that start at or after `localDate` (future). */
