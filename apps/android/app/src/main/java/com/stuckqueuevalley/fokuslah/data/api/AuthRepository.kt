@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah.data.api
 
+import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.di.UnauthenticatedAuthApi
@@ -29,6 +30,8 @@ class AuthRepository @Inject constructor(
     @UnauthenticatedAuthApi private val unauthenticatedAuthApi: AuthApi,
     private val authApi: AuthApi,
     private val tokenStorage: TokenStorage,
+    private val deviceIdStore: DeviceIdStorage,
+    private val deviceRepository: DeviceRepository,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     suspend fun login(email: String, password: String): Result<Unit> = withContext(io) {
@@ -47,6 +50,7 @@ class AuthRepository @Inject constructor(
                 ?: return@withContext Result.failure(AuthFailureException(AuthFailureReason.UNKNOWN))
 
             tokenStorage.save(tokens.accessToken, refreshToken)
+            registerDevice()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -66,8 +70,18 @@ class AuthRepository @Inject constructor(
             // Local session must still clear even if the server cannot be reached.
         } finally {
             withContext(NonCancellable) {
+                deviceIdStore.clear()
                 tokenStorage.clear()
             }
+        }
+    }
+
+    private suspend fun registerDevice() {
+        try {
+            deviceRepository.register()
+                .onSuccess { deviceId -> deviceIdStore.save(deviceId) }
+        } catch (_: Exception) {
+            // Registration is best-effort; the user is already logged in.
         }
     }
 

@@ -2,9 +2,13 @@ package com.stuckqueuevalley.fokuslah.ui.settings
 
 import app.cash.turbine.test
 import com.stuckqueuevalley.fokuslah.data.api.AuthRepository
+import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
+import com.stuckqueuevalley.fokuslah.data.api.FakeDeviceIdStorage
+import com.stuckqueuevalley.fokuslah.data.api.FakeInstallationIdProvider
 import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
+import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -36,9 +40,11 @@ class SettingsViewModelTest {
         server = MockWebServer()
         server.start()
         tokenStorage = FakeTokenStorage()
-        val api = FokuslahSdk.create(server.url("/").toString(), OkHttpClient())
-            .create(AuthApi::class.java)
-        val repo = AuthRepository(api, api, tokenStorage, testDispatcher)
+        val retrofit = FokuslahSdk.create(server.url("/").toString(), OkHttpClient())
+        val api = retrofit.create(AuthApi::class.java)
+        val devicesApi = retrofit.create(DevicesApi::class.java)
+        val deviceRepo = DeviceRepository(devicesApi, FakeInstallationIdProvider(), testDispatcher)
+        val repo = AuthRepository(api, api, tokenStorage, FakeDeviceIdStorage(), deviceRepo, testDispatcher)
         viewModel = SettingsViewModel(repo)
     }
 

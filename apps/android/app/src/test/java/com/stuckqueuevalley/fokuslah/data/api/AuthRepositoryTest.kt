@@ -1,8 +1,12 @@
 package com.stuckqueuevalley.fokuslah.data.api
 
+import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
+import com.stuckqueuevalley.fokuslah.data.local.InstallationIdProvider
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
+import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -39,15 +43,30 @@ class FakeTokenStorage : TokenStorage {
     }
 }
 
+class FakeInstallationIdProvider : InstallationIdProvider {
+    private val id = UUID.randomUUID()
+    override suspend fun get(): UUID = id
+}
+
+class FakeDeviceIdStorage : DeviceIdStorage {
+    var stored: String? = null
+    override val deviceId: Flow<String?> = MutableStateFlow(null)
+    override suspend fun get(): String? = stored
+    override suspend fun save(deviceId: String) { stored = deviceId }
+    override suspend fun clear() { stored = null }
+}
+
 class AuthRepositoryTest {
     private lateinit var server: MockWebServer
     private lateinit var tokenStorage: FakeTokenStorage
+    private lateinit var deviceIdStorage: FakeDeviceIdStorage
 
     @Before
     fun setUp() {
         server = MockWebServer()
         server.start()
         tokenStorage = FakeTokenStorage()
+        deviceIdStorage = FakeDeviceIdStorage()
     }
 
     @After
@@ -76,6 +95,22 @@ class AuthRepositoryTest {
         return FokuslahSdk.create(server.url("/").toString(), client).create(AuthApi::class.java)
     }
 
+    private fun createDevicesApi(): DevicesApi {
+        val client = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(tokenStorage))
+            .build()
+        return FokuslahSdk.create(server.url("/").toString(), client).create(DevicesApi::class.java)
+    }
+
+    private fun createRepo(dispatcher: kotlinx.coroutines.CoroutineDispatcher): AuthRepository {
+        val unauthApi = createUnauthenticatedApi()
+        val deviceRepo = DeviceRepository(createDevicesApi(), FakeInstallationIdProvider(), dispatcher)
+        return AuthRepository(
+            unauthApi, createAuthenticatedApi(unauthApi), tokenStorage,
+            deviceIdStorage, deviceRepo, dispatcher,
+        )
+    }
+
     @Test
     fun loginStoresTokensAndSendsAndroidClientHeaderWithoutBearer() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -87,8 +122,8 @@ class AuthRepositoryTest {
                 .setBody(VALID_AUTH_RESULT_JSON),
         )
 
-        val unauthApi = createUnauthenticatedApi()
-        val repo = AuthRepository(unauthApi, createAuthenticatedApi(unauthApi), tokenStorage, dispatcher)
+        server.enqueue(MockResponse().setResponseCode(500))
+        val repo = createRepo(dispatcher)
         val result = repo.login("  user@example.com ", "secret123")
 
         assertTrue(result.isSuccess)
@@ -115,8 +150,7 @@ class AuthRepositoryTest {
                 ),
         )
 
-        val unauthApi = createUnauthenticatedApi()
-        val repo = AuthRepository(unauthApi, createAuthenticatedApi(unauthApi), tokenStorage, dispatcher)
+        val repo = createRepo(dispatcher)
         val result = repo.login("user@example.com", "wrong")
 
         assertTrue(result.isFailure)
@@ -132,8 +166,7 @@ class AuthRepositoryTest {
         tokenStorage.save("access-1", "refresh-1")
         server.enqueue(MockResponse().setResponseCode(500))
 
-        val unauthApi = createUnauthenticatedApi()
-        val repo = AuthRepository(unauthApi, createAuthenticatedApi(unauthApi), tokenStorage, dispatcher)
+        val repo = createRepo(dispatcher)
         repo.logout()
 
         assertNull(tokenStorage.getAccessToken())
