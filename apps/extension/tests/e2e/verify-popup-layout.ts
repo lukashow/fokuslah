@@ -21,8 +21,22 @@ export async function verifyPopupLayout(
     }, catalog);
     await page.goto(url);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
-    for (const width of [320, 368]) {
+    // A tab with a preset viewport does not exercise the toolbar's intrinsic sizing.
+    await page.evaluate(() => chrome.action.openPopup());
+    try {
+      await expect
+        .poll(() =>
+          page.evaluate(() => chrome.extension.getViews({ type: 'popup' })[0]?.innerWidth ?? 0),
+        )
+        .toBe(400);
+    } finally {
+      await page.evaluate(() => chrome.extension.getViews({ type: 'popup' })[0]?.close());
+    }
+    for (const width of [240, 320, 400, 640]) {
       await page.setViewportSize({ width, height: 600 });
+      expect(
+        await page.locator('body').evaluate((body) => body.getBoundingClientRect().width),
+      ).toBe(Math.min(width, 400));
       for (const key of ['openWeb', 'openSettings', 'openOptions', 'logout'] as const) {
         const button = page.getByRole('button', { name: catalog[key].message, exact: true });
         await expect(button).toBeVisible();
@@ -40,6 +54,20 @@ export async function verifyPopupLayout(
           );
         });
         expect(fits, locale + ' ' + width + 'px: ' + catalog[key].message).toBe(true);
+        if (width >= 400) {
+          const lines = await button.evaluate((el, text) => {
+            // Exclude the settings icon; measure the rendered label, not the button box.
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              if (node.textContent?.trim() !== text) continue;
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+            }
+            return 0;
+          }, catalog[key].message);
+          expect(lines, catalog[key].message).toBe(1);
+        }
       }
     }
   } finally {
