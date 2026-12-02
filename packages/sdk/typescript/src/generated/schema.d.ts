@@ -1743,25 +1743,22 @@ export interface components {
             connectionId?: string;
         };
         AvailabilityWindowsDto_Output: {
-            isDefault: boolean;
-            windows: {
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date */
-                effectiveFrom: string | null;
-                /** Format: date */
-                effectiveTo: string | null;
-                endTime: string;
-                /** Format: uuid */
-                id: string;
-                isPreferred: boolean;
-                startTime: string;
-                /** Format: date-time */
-                updatedAt: string;
-                /** @enum {string} */
-                weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
-            }[];
-        };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            effectiveFrom: string | null;
+            /** Format: date */
+            effectiveTo: string | null;
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            isPreferred: boolean;
+            startTime: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        }[];
         CalendarEventDto_Output: {
             allDay: boolean;
             color: string;
