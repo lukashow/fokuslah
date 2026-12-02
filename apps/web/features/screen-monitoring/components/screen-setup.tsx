@@ -38,6 +38,7 @@ export function useScreenSetup(connection: string | undefined) {
     if (selected) {
       setConsentedOwner(null);
       control.stop();
+      control.source.release?.(control.scope);
     } else {
       setError(false);
       setDialog(true);
