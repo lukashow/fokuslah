@@ -34,7 +34,7 @@ apps/web/
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
 ├── styles/globals.css                 # imports @fokuslah/ui theme + tailwind
 ├── public/{models,media,icons}/       # MediaPipe models + wasm + vision_bundle.js (copied at build), built-in media, PWA icons
-├── media-sources.json                 # licenses for built-in media; pnpm generate:media compiles catalog + seeds
+├── media-sources.json                 # licenses for built-in media; pnpm generate:media compiles the seeds
 └── tests/{e2e,manual}/                # Playwright specs, manual QA checklists
 ```
 
