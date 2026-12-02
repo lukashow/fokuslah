@@ -15,6 +15,7 @@ import { AnalyticsModule } from '@/modules/analytics/analytics.module';
 import { AdminModule } from '@/modules/admin/admin.module';
 import { DistractionTargetsModule } from '@/modules/screen-monitoring/distraction-targets.module';
 import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
+import { DevicesModule } from '@/modules/devices/devices.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
     AdminModule,
     DistractionTargetsModule,
     EnforcementModule,
+    DevicesModule,
   ],
 })
 export class AppModule {}
