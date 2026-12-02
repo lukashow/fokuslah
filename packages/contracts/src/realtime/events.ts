@@ -1,4 +1,5 @@
 import {
+  CalendarUpdatedEventSchema,
   CompanionBoundEventSchema,
   CompanionCalibrationRelaySchema,
   CompanionCalibrationSchema,
@@ -40,7 +41,7 @@ export const serverToClientEvents = {
   'device:presence': z.unknown(),
   'enforcement:state': z.unknown(),
   'enforcement:device-status': z.unknown(),
-  'calendar:updated': z.unknown(),
+  'calendar:updated': CalendarUpdatedEventSchema,
   'ai-job:updated': z.unknown(),
   'large-task:updated': z.unknown(),
   'room:state': z.unknown(),
