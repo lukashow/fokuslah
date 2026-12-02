@@ -13,10 +13,12 @@ import {
   auditLogs,
   authSessionRotations,
   authSessions,
+  habits,
   productivityGoals,
   userActionTokens,
   userPreferences,
   users,
+  waterHabitValues,
 } from '@fokuslah/db';
 
 export interface CreateUserData {
@@ -101,6 +103,8 @@ export class AuthRepository {
         ambience: DEFAULT_PREFERENCES.ambience,
         planning: DEFAULT_PREFERENCES.planning,
       });
+      // FR-TLS-22: every new user starts with the seeded water habit.
+      await tx.insert(habits).values({ ...waterHabitValues(), userId: user.id });
       return user;
     });
   }
