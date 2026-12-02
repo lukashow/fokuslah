@@ -5,6 +5,8 @@ import { seedAdmin, type SeedAdmin, type SeedHash } from './admin';
 import { mediaAssetSeeds } from './media-assets';
 import { presetSeeds } from './presets';
 
+export { WATER_HABIT_ICON, WATER_HABIT_NAME, waterHabitValues } from './water-habit';
+
 /** Seed catalog additions without overwriting administrator edits on repeat runs. */
 export async function seedDatabase(
   db: Database,

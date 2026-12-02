@@ -112,6 +112,7 @@ export const hydrationLogs = pgTable(
     userId: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
+    habitCheckInId: uuid().references(() => habitCheckIns.id, { onDelete: 'cascade' }),
     loggedAt: timestamp({ withTimezone: true }).notNull(),
     localDate: date().notNull(),
     amountMl: integer().notNull().default(250),
@@ -119,6 +120,7 @@ export const hydrationLogs = pgTable(
   },
   (t) => [
     index('hydration_logs_user_id_local_date_idx').on(t.userId, t.localDate),
+    uniqueIndex('hydration_logs_habit_check_in_id_uq').on(t.habitCheckInId),
     check('hydration_logs_amount_ml_chk', sql`${t.amountMl} BETWEEN 50 AND 2000`),
   ],
 );
