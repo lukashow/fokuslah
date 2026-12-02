@@ -242,7 +242,8 @@
       "PRESET_ACTIVE": "Deactivate the preset before removing it.",
       "VALIDATION_FAILED": "Review your entries and try again."
     },
-    "ambience": "Ambience"
+    "ambience": "Ambience",
+    "privacy": "Privacy & data"
   },
   "presets": {
     "android-allowed-apps": "Suggested Android apps",
@@ -683,6 +684,36 @@
         "label": "Week starts on",
         "MONDAY": "Monday",
         "SUNDAY": "Sunday"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Privacy",
+      "title": "Privacy & data",
+      "body": "Download your data or schedule account deletion.",
+      "exportTitle": "Data export",
+      "exportBody": "Exports are encrypted at rest, limited to one per day and expire after 7 days.",
+      "exportAction": "Request export",
+      "exporting": "Preparing…",
+      "loading": "Loading exports…",
+      "download": "Download",
+      "deleteTitle": "Delete account",
+      "deletePending": "Your account is scheduled for deletion. Cancel before the 30-day grace period ends.",
+      "cancelDeletion": "Cancel deletion",
+      "deleteBody": "Enter your password to schedule deletion. You have 30 days to cancel.",
+      "password": "Password",
+      "deleteAction": "Schedule deletion",
+      "error": "That action could not be completed.",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "The password is incorrect.",
+        "EXPORT_LIMIT_REACHED": "You already requested an export today.",
+        "EXPORT_NOT_FOUND": "That export was not found.",
+        "EXPORT_EXPIRED": "That export has expired.",
+        "ACCOUNT_NOT_PENDING_DELETION": "Deletion is not pending.",
+        "DOWNLOAD_FAILED": "The export could not be downloaded.",
+        "DELETION_FAILED": "Deletion could not be scheduled.",
+        "CANCEL_FAILED": "Deletion could not be cancelled.",
+        "EXPORT_FAILED": "The export could not be created.",
+        "EXPORT_LIST_FAILED": "Exports could not be loaded."
       }
     }
   },

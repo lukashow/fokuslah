@@ -242,7 +242,8 @@
       "PRESET_ACTIVE": "Nyahaktifkan pratetap sebelum membuangnya.",
       "VALIDATION_FAILED": "Semak masukan anda dan cuba lagi."
     },
-    "ambience": "Suasana"
+    "ambience": "Suasana",
+    "privacy": "Privasi & data"
   },
   "presets": {
     "android-allowed-apps": "Cadangan aplikasi Android",
@@ -683,6 +684,36 @@
         "label": "Minggu bermula pada",
         "MONDAY": "Isnin",
         "SUNDAY": "Ahad"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Privasi",
+      "title": "Privasi & data",
+      "body": "Muat turun data anda atau jadualkan pemadaman akaun.",
+      "exportTitle": "Eksport data",
+      "exportBody": "Eksport disulitkan semasa rehat, terhad kepada satu sehari dan luput selepas 7 hari.",
+      "exportAction": "Minta eksport",
+      "exporting": "Menyediakan…",
+      "loading": "Memuatkan eksport…",
+      "download": "Muat turun",
+      "deleteTitle": "Padam akaun",
+      "deletePending": "Akaun anda dijadualkan untuk dipadam. Batalkan sebelum tempoh tangguh 30 hari tamat.",
+      "cancelDeletion": "Batalkan pemadaman",
+      "deleteBody": "Masukkan kata laluan untuk menjadualkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
+      "password": "Kata laluan",
+      "deleteAction": "Jadualkan pemadaman",
+      "error": "Tindakan itu tidak dapat diselesaikan.",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "Kata laluan tidak betul.",
+        "EXPORT_LIMIT_REACHED": "Anda sudah meminta eksport hari ini.",
+        "EXPORT_NOT_FOUND": "Eksport itu tidak ditemui.",
+        "EXPORT_EXPIRED": "Eksport itu telah luput.",
+        "ACCOUNT_NOT_PENDING_DELETION": "Pemadaman tidak menunggu.",
+        "DOWNLOAD_FAILED": "Eksport tidak dapat dimuat turun.",
+        "DELETION_FAILED": "Pemadaman tidak dapat dijadualkan.",
+        "CANCEL_FAILED": "Pemadaman tidak dapat dibatalkan.",
+        "EXPORT_FAILED": "Eksport tidak dapat dibuat.",
+        "EXPORT_LIST_FAILED": "Eksport tidak dapat dimuatkan."
       }
     }
   },

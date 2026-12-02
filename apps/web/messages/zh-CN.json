@@ -242,7 +242,8 @@
       "PRESET_ACTIVE": "请先停用预设再移除。",
       "VALIDATION_FAILED": "请检查输入后重试。"
     },
-    "ambience": "氛围"
+    "ambience": "氛围",
+    "privacy": "隐私与数据"
   },
   "presets": {
     "android-allowed-apps": "推荐的 Android 应用",
@@ -683,6 +684,36 @@
         "label": "每周开始于",
         "MONDAY": "星期一",
         "SUNDAY": "星期日"
+      }
+    },
+    "privacy": {
+      "eyebrow": "隐私",
+      "title": "隐私与数据",
+      "body": "下载你的数据或安排删除账户。",
+      "exportTitle": "数据导出",
+      "exportBody": "导出文件加密存储，每天限一次，7 天后过期。",
+      "exportAction": "请求导出",
+      "exporting": "准备中…",
+      "loading": "正在加载导出…",
+      "download": "下载",
+      "deleteTitle": "删除账户",
+      "deletePending": "你的账户已安排删除。请在 30 天宽限期结束前取消。",
+      "cancelDeletion": "取消删除",
+      "deleteBody": "输入密码以安排删除。你有 30 天时间取消。",
+      "password": "密码",
+      "deleteAction": "安排删除",
+      "error": "无法完成该操作。",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "密码不正确。",
+        "EXPORT_LIMIT_REACHED": "你今天已经请求过导出。",
+        "EXPORT_NOT_FOUND": "未找到该导出。",
+        "EXPORT_EXPIRED": "该导出已过期。",
+        "ACCOUNT_NOT_PENDING_DELETION": "删除未处于待处理状态。",
+        "DOWNLOAD_FAILED": "无法下载导出。",
+        "DELETION_FAILED": "无法安排删除。",
+        "CANCEL_FAILED": "无法取消删除。",
+        "EXPORT_FAILED": "无法创建导出。",
+        "EXPORT_LIST_FAILED": "无法加载导出。"
       }
     }
   },
