@@ -30,6 +30,16 @@
     <string name="permissions_battery">Pengoptimuman Bateri</string>
     <string name="permissions_battery_desc">Memastikan pendamping berjalan dengan stabil semasa sesi panjang.</string>
 
+    <!-- Devices -->
+    <string name="devices_title">Peranti</string>
+    <string name="devices_online">Dalam talian</string>
+    <string name="devices_offline">Luar talian</string>
+    <string name="devices_rename">Namakan semula</string>
+    <string name="devices_remove">Alih keluar</string>
+    <string name="devices_rename_title">Namakan semula peranti</string>
+    <string name="devices_error">Tidak dapat memuatkan peranti.</string>
+    <string name="devices_empty">Tiada peranti didaftarkan.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>

@@ -20,6 +20,8 @@ import androidx.navigation.compose.rememberNavController
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
+import com.stuckqueuevalley.fokuslah.ui.devices.DevicesScreen
+import com.stuckqueuevalley.fokuslah.ui.devices.DevicesViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
 
@@ -27,6 +29,7 @@ object Routes {
     const val LOGIN = "login"
     const val HOME = "home"
     const val SETTINGS = "settings"
+    const val DEVICES = "devices"
 }
 
 @Composable
@@ -82,7 +85,6 @@ fun FokuslahNavHost(
             )
         }
         composable(Routes.HOME) {
-            // Placeholder home status screen; built out in M8-02+
             val vm: SettingsViewModel = hiltViewModel()
             val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
             SettingsScreen(
@@ -94,6 +96,7 @@ fun FokuslahNavHost(
                         }
                     }
                 },
+                onDevicesClick = { navController.navigate(Routes.DEVICES) },
             )
         }
         composable(Routes.SETTINGS) {
@@ -108,6 +111,21 @@ fun FokuslahNavHost(
                         }
                     }
                 },
+                onDevicesClick = { navController.navigate(Routes.DEVICES) },
+            )
+        }
+        composable(Routes.DEVICES) {
+            val vm: DevicesViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            DevicesScreen(
+                state = state,
+                onRefresh = vm::load,
+                onStartRename = vm::startRename,
+                onRenameTextChange = vm::onRenameTextChange,
+                onConfirmRename = vm::confirmRename,
+                onCancelRename = vm::cancelRename,
+                onRemove = vm::remove,
+                onBack = { navController.popBackStack() },
             )
         }
     }

@@ -30,6 +30,16 @@
     <string name="permissions_battery">电池优化</string>
     <string name="permissions_battery_desc">确保配套在长时间专注期间稳定运行。</string>
 
+    <!-- Devices -->
+    <string name="devices_title">设备</string>
+    <string name="devices_online">在线</string>
+    <string name="devices_offline">离线</string>
+    <string name="devices_rename">重命名</string>
+    <string name="devices_remove">移除</string>
+    <string name="devices_rename_title">重命名设备</string>
+    <string name="devices_error">无法加载设备。</string>
+    <string name="devices_empty">没有已注册的设备。</string>
+
     <!-- General -->
     <string name="ok">确定</string>
     <string name="cancel">取消</string>

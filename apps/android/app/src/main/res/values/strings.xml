@@ -30,6 +30,16 @@
     <string name="permissions_battery">Battery Optimization</string>
     <string name="permissions_battery_desc">Keeps the companion running reliably during long sessions.</string>
 
+    <!-- Devices -->
+    <string name="devices_title">Devices</string>
+    <string name="devices_online">Online</string>
+    <string name="devices_offline">Offline</string>
+    <string name="devices_rename">Rename</string>
+    <string name="devices_remove">Remove</string>
+    <string name="devices_rename_title">Rename device</string>
+    <string name="devices_error">Could not load devices.</string>
+    <string name="devices_empty">No devices registered.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

@@ -23,6 +23,7 @@ import com.stuckqueuevalley.fokuslah.R
 fun SettingsScreen(
     isLoggingOut: Boolean,
     onLogoutClick: () -> Unit,
+    onDevicesClick: () -> Unit = {},
 ) {
     Scaffold { padding ->
         Column(
@@ -43,6 +44,13 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            OutlinedButton(
+                onClick = onDevicesClick,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.devices_title))
+            }
 
             OutlinedButton(
                 onClick = onLogoutClick,
