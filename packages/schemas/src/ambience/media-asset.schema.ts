@@ -21,6 +21,8 @@ export const MediaAssetSchema = z.object({
   updatedAt: isoDateTime(),
 });
 export const MediaAssetListSchema = z.array(MediaAssetSchema);
+export const MediaAssetQuerySchema = z.strictObject({ kind: z.enum(MEDIA_KINDS).optional() });
+export type MediaAssetQuery = z.infer<typeof MediaAssetQuerySchema>;
 const metadata = {
   title,
   license,
