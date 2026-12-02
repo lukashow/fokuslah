@@ -6,6 +6,7 @@ import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCalibrationHandS
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOfferClosed
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionSignal
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonObject
@@ -161,5 +162,41 @@ class RealtimeCodecTest {
 
         assertNotNull(reset)
         assertEquals(sessionId, reset!!.sessionId)
+    }
+
+    @Test
+    fun serializesNullPhoneDetectedAndClassifiesTransientVsTerminalCompanionErrors() {
+        val sessionId = UUID.fromString("22222222-2222-4222-8222-222222222222")
+        val signalWithNullPhone = RealtimeCompanionSignal(
+            at = 1_796_284_800_500L,
+            fps = BigDecimal("15.0"),
+            handCheck = RealtimeCompanionSignal.HandCheck.PENDING,
+            handState = RealtimeCompanionSignal.HandState.NO_HANDS,
+            phoneDetected = null,
+            sessionId = sessionId,
+        )
+        val obj = Json.parseToJsonElement(RealtimeCodec.encodeSignalJson(signalWithNullPhone)).jsonObject
+        assertEquals(JsonNull, obj["phoneDetected"])
+
+        // Transient transport errors stay Connecting so Socket.IO reconnects; terminal auth errors fail.
+        assertEquals(
+            CompanionConnectionState.Connecting,
+            CompanionSocketClient.classifyConnectError(RuntimeException("xhr poll error")),
+        )
+        assertTrue(
+            CompanionSocketClient.classifyConnectError("""{"data":{"code":"FORBIDDEN"},"message":"Forbidden"}""")
+                is CompanionConnectionState.Failed,
+        )
+        assertTrue(
+            CompanionSocketClient.classifyConnectError("""{"message":"UNAUTHENTICATED"}""")
+                is CompanionConnectionState.Failed,
+        )
+
+        val serverMs = CompanionSocketClient.parseServerDateHeaderMillis(
+            mapOf("Date" to listOf("Thu, 03 Dec 2026 10:00:00 GMT")),
+        )
+        assertNotNull(serverMs)
+        val anchor = CompanionClockAnchor(serverEpochMs = serverMs!!, monotonicMs = 50_000L)
+        assertEquals(serverMs + 400L, anchor.serverEpochFor(50_400L))
     }
 }

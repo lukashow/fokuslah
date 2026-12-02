@@ -5,6 +5,7 @@ import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferAcceptClient
 import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferException
 import com.stuckqueuevalley.fokuslah.data.api.CompanionOfferFailureReason
 import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
+import com.stuckqueuevalley.fokuslah.data.realtime.CompanionClockAnchor
 import com.stuckqueuevalley.fokuslah.data.realtime.CompanionConnectionState
 import com.stuckqueuevalley.fokuslah.data.realtime.CompanionSocket
 import com.stuckqueuevalley.fokuslah.domain.companion.ActiveCompanionOffer
@@ -45,9 +46,12 @@ import java.util.UUID
 private class FakeCompanionSocket : CompanionSocket {
     private val _state = MutableStateFlow<CompanionConnectionState>(CompanionConnectionState.Disconnected)
     override val state: StateFlow<CompanionConnectionState> = _state
+    override val clockAnchor: StateFlow<CompanionClockAnchor?> = MutableStateFlow(null)
     override val handProfiles: SharedFlow<RealtimeCompanionHandProfile> = MutableSharedFlow()
     override val checkResets: SharedFlow<RealtimeCompanionCheckReset> = MutableSharedFlow()
     override val connectedEvents: SharedFlow<Unit> = MutableSharedFlow()
+    override val boundEvents: SharedFlow<UUID> = MutableSharedFlow()
+    override val newBindingEvents: SharedFlow<Unit> = MutableSharedFlow()
 
     var connectedToken: String? = null
     var connectedSessionId: UUID? = null

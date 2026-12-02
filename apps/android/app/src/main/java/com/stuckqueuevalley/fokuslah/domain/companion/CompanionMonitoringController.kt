@@ -104,6 +104,16 @@ class CompanionMonitoringController(
                 onSocketReconnected()
             }
         }
+        scope.launch {
+            companionSocket.boundEvents.collect {
+                onSessionBound()
+            }
+        }
+        scope.launch {
+            companionSocket.newBindingEvents.collect {
+                onNewBindingStarted()
+            }
+        }
     }
 
     fun onHandProfileReceived(profile: RealtimeCompanionHandProfile): Boolean {
@@ -157,6 +167,37 @@ class CompanionMonitoringController(
         _state.update { it.copy(handCheck = HandCheckResult.PENDING) }
     }
 
+    /** BR-MON-23(a): restart the hand session check window when the companion binds to a session. */
+    fun onSessionBound() {
+        synchronized(lock) {
+            engine.resetEmissionHistory()
+            engine.resetSessionCheck()
+        }
+        _state.update { it.copy(handCheck = HandCheckResult.PENDING) }
+    }
+
+    /** BR-MON-15: calibration is scoped per binding; a brand-new offer starts uncalibrated. */
+    fun onNewBindingStarted() {
+        synchronized(lock) {
+            engine.clearCalibration()
+            engine.resetEmissionHistory()
+            calibrator.cancel()
+        }
+        _state.update {
+            it.copy(
+                calibrationQuality = null,
+                handCheck = HandCheckResult.PENDING,
+                calibrationProgress = HandCalibrationProgress(
+                    phase = CalibrationPhase.IDLE,
+                    remainingPhaseSeconds = 0.0,
+                    handsVisible = false,
+                    stillSampleCount = 0,
+                    workingSampleCount = 0,
+                ),
+            )
+        }
+    }
+
     fun onPhoneDetections(
         detections: List<PhoneDetection>,
         hands: List<HandLandmarks>,
@@ -206,8 +247,10 @@ class CompanionMonitoringController(
             val boundSessionId =
                 (companionSocket.state.value as? CompanionConnectionState.Connected)?.boundSessionId
             if (boundSessionId != null && engine.shouldEmitSignal(result, timestampMs)) {
+                val anchor = companionSocket.clockAnchor.value
+                val serverAtMs = anchor?.serverEpochFor(timestampMs) ?: epochClock.nowMillis()
                 signalToEmit = RealtimeCompanionSignal(
-                    at = epochClock.nowMillis(),
+                    at = serverAtMs,
                     fps = toRoundedDecimal(result.fps.coerceIn(0.0, 120.0), scale = 2),
                     handCheck = result.handCheck.toSdk(),
                     handState = result.state.toSdk(),
