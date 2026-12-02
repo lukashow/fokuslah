@@ -19,6 +19,12 @@ function workspaceRoot(): string {
 const flag = z
   .enum(['true', 'false', '1', '0'])
   .transform((value) => value === '1' || value === 'true');
+
+// Treat the override as a credential destination, not an arbitrary URL to repair.
+const ilmuBase = z.string().refine((value) => {
+  if (!/^https:\/\/[^/@?#\\\s]+(?:\/[^?#\\\s]*)?$/.test(value)) return false;
+  return URL.canParse(value) && Boolean(new URL(value).hostname);
+});
 // Express `trust proxy` accepts a boolean, a hop count or an IP/subnet list.
 // Keep the raw string for a list, convert the common scalar forms.
 const trustProxy = z
@@ -71,9 +77,11 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
-    AI_PROVIDER: z.enum(['mock', 'openai']).optional(),
+    AI_PROVIDER: z.enum(['mock', 'openai', 'ilmu']).optional(),
     AI_MODEL_SCREEN: z.string().trim().optional(),
     OPENAI_API_KEY: z.string().trim().optional(),
+    ILMU_API_KEY: z.string().trim().optional(),
+    ILMU_API_BASE_URL: ilmuBase.default('https://api.ilmu.ai/v1'),
     AI_PROVIDER_RETENTION_VERIFIED: flag.default(false),
     AI_TIMEOUT_MS: z.coerce
       .number()
@@ -105,12 +113,12 @@ const schema = z
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
   })
   .superRefine((env, ctx) => {
-    if (env.AI_PROVIDER === 'openai') {
-      for (const field of [
-        'AI_MODEL_SCREEN',
-        'OPENAI_API_KEY',
-        'AI_PROVIDER_RETENTION_VERIFIED',
-      ] as const) {
+    if (env.AI_PROVIDER === 'openai' || env.AI_PROVIDER === 'ilmu') {
+      const fields =
+        env.AI_PROVIDER === 'openai'
+          ? (['OPENAI_API_KEY', 'AI_MODEL_SCREEN', 'AI_PROVIDER_RETENTION_VERIFIED'] as const)
+          : (['ILMU_API_KEY', 'AI_PROVIDER_RETENTION_VERIFIED'] as const);
+      for (const field of fields) {
         if (!env[field])
           ctx.addIssue({
             code: 'custom',
@@ -163,6 +171,8 @@ export function parseEnv(input: Record<string, string | undefined>) {
   const test = env.NODE_ENV === 'test';
   return {
     ...env,
+    AI_MODEL_SCREEN:
+      env.AI_PROVIDER === 'ilmu' ? env.AI_MODEL_SCREEN || 'ilmu-vision-v1.3' : env.AI_MODEL_SCREEN,
     // Deployments not using SCREEN can boot without credentials, but cannot dispatch AI calls.
     AI_PROVIDER:
       env.AI_PROVIDER ??

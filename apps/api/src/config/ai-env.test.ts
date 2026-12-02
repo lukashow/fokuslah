@@ -52,4 +52,52 @@ describe('AI dispatch configuration', () => {
       expect(() => parseEnv({ ...base, [field]: value })).toThrow(field);
     }
   });
+
+  const ilmu = {
+    ...base,
+    AI_PROVIDER: 'ilmu',
+    ILMU_API_KEY: 'fixture',
+    AI_PROVIDER_RETENTION_VERIFIED: 'true',
+  };
+  it('resolves ILMU defaults and explicit model and HTTPS endpoint only from server settings', () => {
+    expect(
+      parseEnv({ ...ilmu, AI_MODEL_SCREEN: '', OPENAI_BASE_URL: 'https://ambient.invalid' }),
+    ).toMatchObject({
+      AI_MODEL_SCREEN: 'ilmu-vision-v1.3',
+      ILMU_API_BASE_URL: 'https://api.ilmu.ai/v1',
+    });
+    expect(
+      parseEnv({
+        ...ilmu,
+        AI_MODEL_SCREEN: 'reviewed',
+        ILMU_API_BASE_URL: 'https://reviewed.invalid/v2',
+      }),
+    ).toMatchObject({
+      AI_MODEL_SCREEN: 'reviewed',
+      ILMU_API_BASE_URL: 'https://reviewed.invalid/v2',
+    });
+    for (const key of [undefined, '  ']) {
+      expect(() => parseEnv({ ...ilmu, ILMU_API_KEY: key, OPENAI_API_KEY: 'other' })).toThrow(
+        'ILMU_API_KEY',
+      );
+    }
+    for (const flag of [undefined, 'false']) {
+      expect(() => parseEnv({ ...ilmu, AI_PROVIDER_RETENTION_VERIFIED: flag })).toThrow(
+        'AI_PROVIDER_RETENTION_VERIFIED',
+      );
+    }
+  });
+
+  it.each([
+    'http://api.example/v1',
+    'https:example.com',
+    'https://user:secret@private.invalid/v1',
+    'https://private.invalid/?',
+    'https://private.invalid/#x',
+    'not-a-url',
+  ])('rejects an unsafe override without echoing its value (%#)', (url) => {
+    expect(() => parseEnv({ ...ilmu, ILMU_API_BASE_URL: url })).toThrow(
+      /^Invalid API environment: ILMU_API_BASE_URL$/,
+    );
+  });
 });
