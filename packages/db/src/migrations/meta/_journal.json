@@ -50,6 +50,20 @@
       "when": 1796210701438,
       "tag": "0006_task_block_job_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796213375438,
+      "tag": "0007_habit_frequency_monthly",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796213402140,
+      "tag": "0008_habit_schedules",
+      "breakpoints": true
     }
   ]
 }
