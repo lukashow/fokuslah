@@ -59,9 +59,7 @@ export const AmbienceSettingsSchema = z.object({
   musicAssetId: z.uuid().nullable(),
   musicVolume: z.number().int().min(0).max(100),
   backgroundAssetId: z.uuid().nullable(),
-  // TODO(BR-TLS-06): store the 11-char video id, not a URL. The docs disagree
-  // between domain-model §2.2 (`backgroundYoutubeUrl`) and BR-TLS-06; resolve
-  // via a change request before ambience ships.
+  // Input accepts a supported URL; the API persists only the 11-char id (BR-TLS-06).
   backgroundYoutubeUrl: z
     .string()
     .max(500)
