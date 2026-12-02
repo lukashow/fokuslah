@@ -768,6 +768,55 @@ describe('M5-02 calendar API', () => {
     f().clock.setNow(new Date('2026-01-01T00:00:00.000Z'));
   });
 
+  it('AC-ANL-09: schedule adherence excludes cancelled and counts missed', async () => {
+    const seed = async (statuses: string[]) => {
+      const user = await owner();
+      const task = await f()
+        .http.post(`${api}/tasks`)
+        .set(user.headers)
+        .send({ title: 'Adherence task' })
+        .expect(201);
+      for (const [index, status] of statuses.entries()) {
+        const hour = 9 + index;
+        const { body: block } = await f()
+          .http.post(`${api}/task-blocks`)
+          .set(user.headers)
+          .send({
+            taskId: task.body.id,
+            startsAt: `2025-12-31T${String(hour).padStart(2, '0')}:00:00.000Z`,
+            endsAt: `2025-12-31T${String(hour).padStart(2, '0')}:30:00.000Z`,
+          })
+          .expect(201);
+        if (status !== 'PLANNED') {
+          await f()
+            .http.patch(`${api}/task-blocks/${block.id}`)
+            .set(user.headers)
+            .send({ status })
+            .expect(200);
+        }
+      }
+      return user;
+    };
+    const clean = await seed(['DONE', 'DONE', 'DONE', 'CANCELLED']);
+    const withMissed = await seed(['DONE', 'DONE', 'DONE', 'MISSED']);
+    const first = await f()
+      .http.get(`${api}/analytics/schedule?from=2025-12-31&to=2025-12-31`)
+      .set(clean.headers)
+      .expect(200);
+    expect(first.body).toMatchObject({
+      totalPassed: 3,
+      done: 3,
+      cancelled: 1,
+      adherencePercent: 100,
+    });
+    const second = await f()
+      .http.get(`${api}/analytics/schedule?from=2025-12-31&to=2025-12-31`)
+      .set(withMissed.headers)
+      .expect(200);
+    expect(second.body).toMatchObject({ totalPassed: 4, done: 3, adherencePercent: 75 });
+    expect(second.body.missedMinutes).toBe(30);
+  });
+
   it('manages events and countdowns', async () => {
     const user = await owner();
     const { body: event } = await f()

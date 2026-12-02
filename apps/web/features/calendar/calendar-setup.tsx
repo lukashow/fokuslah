@@ -230,6 +230,7 @@ export function CalendarSetup() {
             <input
               required
               maxLength={60}
+              data-testid="fixed-title"
               value={fixed.title}
               onChange={(event) => setFixed({ ...fixed, title: event.target.value })}
               className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
@@ -300,7 +301,12 @@ export function CalendarSetup() {
             </select>
           </label>
           <div className="sm:col-span-2">
-            <PillButton type="submit" size="sm" disabled={createFixed.isPending}>
+            <PillButton
+              type="submit"
+              size="sm"
+              data-testid="fixed-submit"
+              disabled={createFixed.isPending}
+            >
               {t('fixed.add')}
             </PillButton>
           </div>
@@ -337,6 +343,7 @@ export function CalendarSetup() {
             <input
               required
               maxLength={60}
+              data-testid="flexible-title"
               value={flexible.title}
               onChange={(event) => setFlexible({ ...flexible, title: event.target.value })}
               className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
@@ -419,7 +426,12 @@ export function CalendarSetup() {
             </select>
           </label>
           <div className="sm:col-span-2">
-            <PillButton type="submit" size="sm" disabled={createFlexible.isPending}>
+            <PillButton
+              type="submit"
+              size="sm"
+              data-testid="flexible-submit"
+              disabled={createFlexible.isPending}
+            >
               {t('flexible.add')}
             </PillButton>
           </div>

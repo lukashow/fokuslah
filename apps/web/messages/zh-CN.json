@@ -640,7 +640,7 @@
       },
       "WEEK": {
         "body": "规划你的一周",
-        "note": "每周规划将随日历推出，在此之前使用默认可用时间。"
+        "note": "设置可以专注的时间，再添加固定安排和灵活时间。"
       },
       "PERMISSIONS": {
         "body": "权限",
@@ -650,7 +650,8 @@
         "body": "准备专注",
         "note": "选择一个任务，然后从仪表板开始专注会话。"
       }
-    }
+    },
+    "openSetup": "打开每周设置"
   },
   "settings": {
     "preferences": {
@@ -967,7 +968,17 @@
       "empty": "最近一次会话会显示在这里。"
     },
     "end": "结束",
-    "ending": "正在结束…"
+    "ending": "正在结束…",
+    "todayPlan": {
+      "title": "今日计划",
+      "free": "空闲 {minutes} 分钟",
+      "loading": "正在加载今天…",
+      "empty": "今天没有计划时段。",
+      "start": "开始",
+      "due": "今日到期",
+      "noneDue": "今天没有到期事项。",
+      "openCalendar": "打开日历"
+    }
   },
   "analytics": {
     "title": "分析",

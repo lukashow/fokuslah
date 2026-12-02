@@ -10,6 +10,7 @@ import type {
 } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { TasksRepository, type TaskRow } from './tasks.repository';
 
 /** Local calendar date in the user's timezone (BR-GEN-03). */
@@ -27,6 +28,7 @@ export class TasksService {
   constructor(
     private readonly repository: TasksRepository,
     private readonly clock: Clock,
+    private readonly realtime: RealtimeEmitter,
   ) {}
 
   async list(userId: string, query: TaskListQuery) {
@@ -94,7 +96,18 @@ export class TasksService {
     if (!row) throw new AppException('TASK_NOT_FOUND');
     // BR-CAL-08: completing a task cancels its future planned blocks.
     if (patch.status === 'DONE' && current.status !== 'DONE') {
-      await this.repository.cancelFutureBlocks(userId, id, now);
+      const cancelled = await this.repository.cancelFutureBlocks(userId, id, now);
+      if (cancelled.length > 0) {
+        // FR-CAL-08: open calendar clients refetch the affected day range.
+        const timeZone = (await this.repository.userTimezone(userId)) ?? 'UTC';
+        const from = new Date(Math.min(...cancelled.map((block) => block.startsAt.getTime())));
+        const to = new Date(Math.max(...cancelled.map((block) => block.endsAt.getTime())));
+        this.realtime.toUser(userId, 'calendar:updated', {
+          from: localDateIn(timeZone, from),
+          to: localDateIn(timeZone, to),
+          reason: 'STATUS',
+        });
+      }
     }
     return this.toTask(row);
   }

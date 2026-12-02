@@ -22,12 +22,18 @@ import {
   createStartFocusSessionSchema,
   type StartFocusSessionInput,
 } from '@fokuslah/schemas';
+import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { ScreenSetup, useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
-import { sessionErrorCode, useActiveFocusSessionQuery, useEndFocusSessionMutation, useStartFocusSessionMutation } from './hooks';
+import {
+  sessionErrorCode,
+  useActiveFocusSessionQuery,
+  useEndFocusSessionMutation,
+  useStartFocusSessionMutation,
+} from './hooks';
 
 /** focus-sessions §11: the browser test build allows a one-minute focus phase. */
 const MIN_FOCUS_MINUTES =
@@ -44,6 +50,9 @@ export function FocusSetupForm() {
   const t = useTranslations('focus.setup');
   const tError = useTranslations('errors');
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const taskBlockId = searchParams.get('taskBlockId');
+  const requestedTaskId = searchParams.get('task');
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
   const active = useActiveFocusSessionQuery();
@@ -115,7 +124,10 @@ export function FocusSetupForm() {
   useEffect(() => {
     if (initialized.current || !tasks.isSuccess) return;
     initialized.current = true;
-    const first = openTasks[0];
+    const requested = requestedTaskId
+      ? openTasks.find((task) => task.id === requestedTaskId)
+      : undefined;
+    const first = requested ?? openTasks[0];
     if (first) {
       setValue('taskIds', [first.id], { shouldValidate: true });
       setValue('currentTaskId', first.id);
@@ -176,6 +188,7 @@ export function FocusSetupForm() {
       },
       currentTaskId: values.taskIds.length > 0 ? (values.currentTaskId ?? null) : null,
       ...(connectionId ? { connectionId } : {}),
+      ...(taskBlockId ? { taskBlockId } : {}),
     };
     start.mutate(input, {
       onSuccess: (session) => {
@@ -189,7 +202,8 @@ export function FocusSetupForm() {
 
   if (tasks.isLoading) {
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
-  }  if (tasks.isError) {
+  }
+  if (tasks.isError) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

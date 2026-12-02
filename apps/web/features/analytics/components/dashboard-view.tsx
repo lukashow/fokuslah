@@ -14,6 +14,7 @@ import { usePreferencesQuery } from '@/features/users';
 import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
+import { TodayPlan } from './today-plan';
 
 function localDateOf(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -73,9 +74,9 @@ export function DashboardView() {
         </div>
       </header>
 
-      {active.data?.session ? (
-        <OngoingSessionBanner session={active.data.session} />
-      ) : null}
+      {active.data?.session ? <OngoingSessionBanner session={active.data.session} /> : null}
+
+      <TodayPlan />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left rail: quick starts, mirroring the pastel preset column in the reference. */}

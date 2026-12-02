@@ -208,7 +208,10 @@ export function CalendarView() {
     const targetDate = String(event.over.id).replace('day:', '');
     const task = (tasks.data?.items ?? []).find((item) => item.id === activeId.slice(5));
     if (!task) return;
-    const duration = Math.min(120, Math.max(25, task.estimatedMinutes ?? 50));
+    // Calendar §3 asks for a 50-minute default, but BR-CAL-04 only allows
+    // 15-minute blocks; snap the default to the grid (CR-0016).
+    const requested = Math.min(120, Math.max(25, task.estimatedMinutes ?? 50));
+    const duration = Math.round(requested / 15) * 15;
     const pointer = event.activatorEvent as PointerEvent;
     const y = pointer.clientY + event.delta.y - event.over.rect.top;
     const minutes = Math.max(0, Math.min(1440 - duration, Math.round(y / PX_PER_MINUTE / 15) * 15));

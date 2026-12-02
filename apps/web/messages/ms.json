@@ -640,7 +640,7 @@
       },
       "WEEK": {
         "body": "Rancang minggu anda",
-        "note": "Perancangan mingguan tiba bersama kalendar. Ketersediaan lalai digunakan sehingga itu."
+        "note": "Tetapkan bila anda boleh fokus, kemudian tambah komitmen tetap dan masa fleksibel."
       },
       "PERMISSIONS": {
         "body": "Kebenaran",
@@ -650,7 +650,8 @@
         "body": "Sedia untuk fokus",
         "note": "Pilih tugasan, kemudian mulakan sesi fokus dari papan pemuka."
       }
-    }
+    },
+    "openSetup": "Buka persediaan mingguan"
   },
   "settings": {
     "preferences": {
@@ -967,7 +968,17 @@
       "empty": "Sesi terbaharu anda akan dipaparkan di sini."
     },
     "end": "Tamat",
-    "ending": "Menamatkan…"
+    "ending": "Menamatkan…",
+    "todayPlan": {
+      "title": "Rancangan hari ini",
+      "free": "{minutes} min bebas",
+      "loading": "Memuatkan hari ini…",
+      "empty": "Tiada blok dirancang hari ini.",
+      "start": "Mula",
+      "due": "Perlu hari ini",
+      "noneDue": "Tiada tugasan hari ini.",
+      "openCalendar": "Buka kalendar"
+    }
   },
   "analytics": {
     "title": "Analitik",

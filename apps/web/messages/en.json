@@ -640,7 +640,7 @@
       },
       "WEEK": {
         "body": "Plan your week",
-        "note": "Weekly planning arrives with the calendar. Your default availability applies until then."
+        "note": "Set when you can focus, then add fixed commitments and flexible time."
       },
       "PERMISSIONS": {
         "body": "Permissions",
@@ -650,7 +650,8 @@
         "body": "Ready to focus",
         "note": "Pick a task, then start a focus session from the dashboard."
       }
-    }
+    },
+    "openSetup": "Open weekly setup"
   },
   "settings": {
     "preferences": {
@@ -967,7 +968,17 @@
       "empty": "Your most recent session will appear here."
     },
     "end": "End",
-    "ending": "Ending…"
+    "ending": "Ending…",
+    "todayPlan": {
+      "title": "Today's plan",
+      "free": "{minutes} min free",
+      "loading": "Loading today…",
+      "empty": "No blocks planned for today.",
+      "start": "Start",
+      "due": "Due today",
+      "noneDue": "Nothing due today.",
+      "openCalendar": "Open calendar"
+    }
   },
   "analytics": {
     "title": "Analytics",

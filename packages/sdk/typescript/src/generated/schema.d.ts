@@ -160,6 +160,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get schedule adherence */
+        get: operations["analytics_schedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analytics/tasks": {
         parameters: {
             query?: never;
@@ -1868,6 +1885,29 @@ export interface components {
             /** Format: date */
             startDate: string;
             targetMinutes: number | null;
+        };
+        AnalyticsScheduleDto_Output: {
+            adherencePercent: number | null;
+            bySource: {
+                AUTO: {
+                    adherencePercent: number | null;
+                    done: number;
+                    total: number;
+                };
+                USER: {
+                    adherencePercent: number | null;
+                    done: number;
+                    total: number;
+                };
+            };
+            cancelled: number;
+            done: number;
+            /** Format: date */
+            from: string;
+            missedMinutes: number;
+            /** Format: date */
+            to: string;
+            totalPassed: number;
         };
         AnalyticsTasksDto_Output: {
             estimateAccuracy: {
@@ -4350,6 +4390,37 @@ export interface operations {
                 };
             };
             /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analytics_schedule: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsScheduleDto_Output"];
+                };
+            };
+            /** @description ANALYTICS_RANGE_TOO_LARGE, VALIDATION_FAILED */
             400: {
                 headers: {
                     [name: string]: unknown;
