@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import {
+  canTemporarilyUnlock,
+  computeEnforcementState,
+  DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+  isFreshEnforcementState,
+  isWebNavigationBlocked,
+  type EnforcementInput,
+} from './enforcement';
+
+const now = new Date('2026-12-01T15:58:00Z');
+const midnight = new Date('2026-12-01T16:00:00Z');
+const until = (minutes: number) => new Date(+now + minutes * 60000);
+const session = { id: 'session-a', phase: 'FOCUS', runState: 'RUNNING' } as const;
+const input: EnforcementInput = {
+  version: 12,
+  settings: {
+    ...DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+    focusModeEnabled: true,
+    dailyAccountabilityEnabled: true,
+  },
+  session,
+  daily: { progressMinutes: 30, targetMinutes: 60, nextMidnight: midnight },
+  targets: [
+    { type: 'DOMAIN', value: 'games.test', blockInFocusMode: true, blockUntilDailyGoal: false },
+    { type: 'DOMAIN', value: 'video.test', blockInFocusMode: false, blockUntilDailyGoal: true },
+    { type: 'APP_NAME', value: 'not-a-domain', blockInFocusMode: true, blockUntilDailyGoal: true },
+  ],
+  allowedDomains: ['video.test', 'school.test'],
+  overrides: [],
+};
+const state = (change: Partial<EnforcementInput> = {}) =>
+  computeEnforcementState({ ...input, ...change }, now);
+const webHit = (s: ReturnType<typeof state>, url: string, frame = true) =>
+  isWebNavigationBlocked(s, now, new URL(url), frame, ['focus.test', 'api.focus.test']);
+
+describe('AC-ENF-01/05/08: policy composition and leases', () => {
+  it('locks all active session phases and run states; no session or disabled focus releases only focus', () => {
+    for (const phase of ['FOCUS', 'SHORT_BREAK', 'LONG_BREAK'] as const) {
+      for (const runState of ['RUNNING', 'PAUSED', 'AUTO_PAUSED'] as const) {
+        expect(state({ session: { ...session, phase, runState } }).focusLock.active).toBe(true);
+      }
+    }
+    expect(state({ session: null }).web.blockedDomains).toEqual(['video.test']);
+    expect(state({ settings: DEFAULT_WEB_ENFORCEMENT_SETTINGS }).web.mode).toBe('OFF');
+  });
+  it('uses persisted progress and never arms daily without the owner goal', () => {
+    for (const targetMinutes of [30, 15, null]) {
+      const s = state({ daily: { ...input.daily, targetMinutes } });
+      expect(s.dailyLock.active).toBe(false);
+      expect(s.web.blockedDomains).toEqual(['games.test']);
+      expect(s.validUntil).toBe(until(15).toISOString());
+    }
+    expect(state().web.blockedDomains).toEqual(['games.test', 'video.test']);
+    expect(state({ session: null }).validUntil).toBe(midnight.toISOString());
+  });
+  it('daily block overrides an ordinary focus allow rule; first party/main-frame boundaries always win', () => {
+    const s = state({ settings: { ...input.settings, webStrategy: 'ALLOWLIST' } });
+    expect(s.web).toEqual({
+      mode: 'ALLOWLIST',
+      blockedDomains: ['video.test'],
+      allowedDomains: ['school.test'],
+    });
+    expect(webHit(s, 'https://child.video.test/watch')).toBe(true);
+    expect(webHit(s, 'https://child.school.test')).toBe(false);
+    expect(webHit(s, 'https://notschool.test')).toBe(true);
+    for (const uri of [
+      'https://api.focus.test/v1',
+      'https://focus.test',
+      'chrome://settings',
+      'moz-extension://id/a',
+    ]) {
+      expect(webHit(s, uri)).toBe(false);
+    }
+    expect(webHit(s, 'https://video.test', false)).toBe(false);
+    expect(webHit(state(), 'https://examplegames.test')).toBe(false);
+  });
+  it('expires at earliest active limit, rejects old versions, never enforces an expired offline state', () => {
+    const s = state();
+    expect(s.validUntil).toBe(midnight.toISOString());
+    expect(isFreshEnforcementState(s, new Date(+midnight - 1), 11)).toBe(true);
+    expect(isFreshEnforcementState(s, now, 12)).toBe(false);
+    expect(isFreshEnforcementState(s, now, 13)).toBe(false);
+    expect(isFreshEnforcementState(s, midnight)).toBe(false);
+    expect(isWebNavigationBlocked(s, midnight, new URL('https://games.test'), true, [])).toBe(
+      false,
+    );
+  });
+});
+
+describe('AC-ENF-06/07: temporary and emergency overrides', () => {
+  const temp = {
+    kind: 'TEMPORARY_UNLOCK',
+    focusSessionId: session.id,
+    startedAt: now,
+    endsAt: until(1),
+  } as const;
+  it('temporary applies only to the bound active break or a user pause, never waives daily', () => {
+    expect(canTemporarilyUnlock(null)).toBe(false);
+    for (const pauseReason of ['EXTENSION_DISCONNECTED', 'HOST_LOST', 'PHASE_BOUNDARY'] as const) {
+      expect(canTemporarilyUnlock({ ...session, runState: 'PAUSED', pauseReason })).toBe(false);
+    }
+    expect(state({ overrides: [temp] }).focusLock.active).toBe(true);
+    const paused = { ...session, runState: 'PAUSED', pauseReason: 'USER' } as const;
+    expect(
+      state({ session: paused, overrides: [{ ...temp, focusSessionId: 'other' }] }).focusLock
+        .active,
+    ).toBe(true);
+    for (const eligible of [paused, { ...session, phase: 'LONG_BREAK' } as const]) {
+      const s = state({ session: eligible, overrides: [temp] });
+      expect(s.focusLock.active).toBe(false);
+      expect(s.dailyLock.active).toBe(true);
+      expect(s.validUntil).toBe(until(1).toISOString());
+    }
+  });
+  it('emergency releases all locks, takes priority over temporary, and expires without grace', () => {
+    const emergency = {
+      kind: 'EMERGENCY_UNLOCK',
+      focusSessionId: null,
+      startedAt: now,
+      endsAt: until(5),
+    } as const;
+    const s = state({
+      session: { ...session, phase: 'SHORT_BREAK' },
+      overrides: [temp, emergency],
+    });
+    expect(s.unlock?.kind).toBe(emergency.kind);
+    expect(s.web.mode).toBe('OFF');
+    expect(s.dailyLock.active).toBe(false);
+    expect(state({ overrides: [{ ...emergency, endsAt: now }] }).focusLock.active).toBe(true);
+    expect(state({ overrides: [{ ...emergency, startedAt: until(1) }] }).dailyLock.active).toBe(
+      true,
+    );
+  });
+});
+
+it('AC-ENF-01: Android unions critical apps with the intersection; hold only under effective focus policy', () => {
+  const android = {
+    focusEnabled: true,
+    dailyEnabled: true,
+    suppressNotifications: true,
+    systemCritical: ['dialer', 'home'],
+    rules: [
+      { packageName: 'editor', allowDuringFocus: true, allowBeforeDailyGoal: true },
+      { packageName: 'notes', allowDuringFocus: true, allowBeforeDailyGoal: false },
+      { packageName: 'game', allowDuringFocus: false, allowBeforeDailyGoal: true },
+    ],
+  };
+  expect(state({ android }).android).toEqual({
+    active: true,
+    allowedPackages: ['dialer', 'editor', 'home'],
+    suppressNotifications: true,
+  });
+  expect(state({ android: { ...android, dailyEnabled: false } }).android.allowedPackages).toEqual([
+    'dialer',
+    'editor',
+    'home',
+    'notes',
+  ]);
+  expect(state({ session: null, android }).android).toEqual({
+    active: true,
+    allowedPackages: ['dialer', 'editor', 'game', 'home'],
+    suppressNotifications: false,
+  });
+  expect(
+    state({ android: { ...android, suppressNotifications: false } }).android.suppressNotifications,
+  ).toBe(false);
+  expect(state().android).toEqual({
+    active: false,
+    allowedPackages: [],
+    suppressNotifications: false,
+  });
+});
