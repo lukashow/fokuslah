@@ -26,7 +26,11 @@ export const ExtensionPrivacySchema = z.strictObject({
   privacy,
   readiness: z.enum(['READY', 'PERMISSION', 'ERROR']),
 });
-export const ScreenShareSchema = z.strictObject({ bindingId: id, live: z.boolean() });
+export const ScreenShareSchema = z.strictObject({
+  bindingId: id,
+  live: z.boolean(),
+  sequence: z.int().positive().optional(),
+});
 export const ScreenReleaseSchema = z.strictObject({ bindingId: id });
 export const ExtensionPresenceSchema = z.strictObject({ deviceId: z.uuid() });
 export const ScreenLiveRequestSchema = z.strictObject({
@@ -39,7 +43,16 @@ export const ScreenSurfaceReplySchema = z.strictObject({
   requestId: id,
   proof: z.string().regex(/^[a-f0-9]{64}$/),
 });
-export const ScreenSampleSchema = ScreenLiveRequestSchema.omit({ requestId: true });
+// Tab decisions must witness the exact last domain event, not just "some eligible tab".
+// No additional domain, URL, or history is sent on the privacy channel.
+export const ScreenPrivacyRequestSchema = ScreenLiveRequestSchema.extend({
+  tabAt: z.iso.datetime().optional(),
+});
+export const ScreenSampleSchema = ScreenPrivacyRequestSchema.omit({ requestId: true });
+export const ScreenReadinessRequestSchema = ScreenLiveRequestSchema.pick({
+  requestId: true,
+  bindingId: true,
+});
 export const ScreenPrivacyReplySchema = z.strictObject({ requestId: id, ok: z.literal(true) });
 export const ScreenContextReplySchema = ScreenSurfaceReplySchema.extend({
   context: z
