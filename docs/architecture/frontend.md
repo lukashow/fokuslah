@@ -114,7 +114,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 - `app/manifest.ts` (name, icons 192/512/maskable, `display: standalone`, theme colors).
 - Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, and `/models/*` (MediaPipe) with cache-first. **Never caches `/api/*` responses.**
 - Monitoring worker: `features/attention-monitoring/worker/*.ts` bundled by esbuild into one classic IIFE script under `public/` (`pnpm --filter @fokuslah/web build:workers`, run before `next build` and `next dev`); the same step copies `@mediapipe/tasks-vision/wasm/*` and `vision_bundle.js` into `public/models/` (architecture/monitoring.md §1; verified in M3-01).
-- Update flow: new SW waits; the app shows "Update available — reload" toast; never `skipWaiting` during an active session.
+- Update flow: new SW waits; the app shows an "Update available — reload" banner that posts `SKIP_WAITING` only on user action and is hidden during an active session. Browser push permission and PWA install are offered from `/settings/preferences` (FR-NTF-03).
 
 ## 12. Security Headers
 

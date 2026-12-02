@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api, web:** Web Push and PWA install: VAPID push subscriptions, `web-push` delivery with 1 h/24 h TTLs and 410 cleanup, a service worker that handles push/click plus offline fallback, and install/notification controls on preferences (M6-04).
+
 - **api, web:** Ambience is available: a generated built-in music/background catalog, a persistent music player with loop/shuffle/volume, session/dashboard backgrounds, and a YouTube background that stores only the video id (M6-03).
 
 - **api, web:** Every user starts with a seeded water habit (45-minute interval, 09:00–22:00, target 10). Its check-ins write 250 ml hydration logs, the dashboard shows today's total and count, and manual logs remain available (M6-02).
