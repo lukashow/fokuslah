@@ -117,7 +117,8 @@ export class RealtimeGateway
     void socket.join(`user:${user.id}`);
     void socket.join(`client:${user.id}:${user.clientType}`);
     this.bindSessionEvents(socket, user.id);
-    this.bindHostCompanionEvents(socket, user.id);
+    // realtime.md §2: hand profiles and check resets come from the user's web sockets only.
+    if (user.clientType === 'WEB') this.bindHostCompanionEvents(socket, user.id);
   }
 
   private bindSessionEvents(socket: AuthenticatedSocket, userId: string): void {
