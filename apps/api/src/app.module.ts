@@ -11,6 +11,7 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
 import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
 import { HabitsModule } from '@/modules/habits/habits.module';
+import { HydrationModule } from '@/modules/hydration/hydration.module';
 import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
 import { DevicesModule } from '@/modules/devices/devices.module';
@@ -33,6 +34,7 @@ import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
     UsersModule,
     TasksModule,
     HabitsModule,
+    HydrationModule,
     FocusSessionsModule,
     AnalyticsModule,
     DevicesModule,
