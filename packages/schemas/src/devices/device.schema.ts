@@ -73,13 +73,11 @@ export const DeviceWithPresenceSchema = DeviceSchema.extend({
   online: z.boolean(),
 }).meta({ id: 'DeviceWithPresence' });
 
-export const DevicePresenceEventSchema = z
-  .strictObject({
-    deviceId: z.uuid(),
-    online: z.boolean(),
-    lastSeenAt: isoDateTime(),
-  })
-  .meta({ id: 'DevicePresenceEvent' });
+export const DevicePresenceEventSchema = z.strictObject({
+  deviceId: z.uuid(),
+  online: z.boolean(),
+  lastSeenAt: isoDateTime(),
+});
 
 export type RegisterDeviceInput = z.output<typeof RegisterDeviceSchema>;
 export type UpdateDeviceInput = z.output<typeof UpdateDeviceSchema>;
