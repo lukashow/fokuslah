@@ -1,0 +1,280 @@
+import { randomUUID } from 'node:crypto';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import {
+  authSessions,
+  dailyStats,
+  devices,
+  distractionTargets,
+  productivityGoals,
+  users,
+  type Database,
+} from '@fokuslah/db';
+import { eq } from 'drizzle-orm';
+import type { AuthClientType } from '@fokuslah/shared';
+import request from 'supertest';
+import type Redis from 'ioredis';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppModule } from '../src/app.module';
+import { Clock, FakeClock } from '../src/common/clock/clock';
+import { API_ENV, type ApiEnv } from '../src/config/env';
+import { configureHttp } from '../src/http';
+import { DB } from '../src/infrastructure/database/database.module';
+import { RealtimeEmitter } from '../src/infrastructure/realtime/realtime-emitter';
+import { REDIS } from '../src/infrastructure/redis/redis.module';
+import { AuthTokenService } from '../src/modules/auth/auth-token.service';
+import { screenFixture } from './fixtures/screen-check';
+
+describe('M7-01 browser-only enforcement HTTP boundary', () => {
+  const now = new Date('2026-01-01T00:00:00Z');
+  let app: NestExpressApplication,
+    db: Database,
+    http: ReturnType<typeof request>,
+    env: ApiEnv,
+    tokens: AuthTokenService,
+    owner: Awaited<ReturnType<typeof screenFixture>>;
+  const created = new Set<string>();
+  const fixture = async () => {
+    const f = await screenFixture(db, tokens, now);
+    created.add(f.id);
+    return f;
+  };
+  const headers = (clientType: AuthClientType = 'WEB', f = owner, sid = f.authSessionId) => ({
+    Authorization:
+      'Bearer ' +
+      tokens.signAccessToken({
+        id: f.id,
+        authSessionId: sid,
+        role: 'USER',
+        status: 'ACTIVE',
+        clientType,
+      }).accessToken,
+  });
+  beforeAll(async () => {
+    const m = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Clock)
+      .useValue(new FakeClock(now))
+      .compile();
+    app = m.createNestApplication<NestExpressApplication>({ logger: false });
+    configureHttp(app);
+    await app.init();
+    db = app.get(DB);
+    tokens = app.get(AuthTokenService);
+    env = app.get(API_ENV);
+    http = request(app.getHttpServer());
+  });
+  beforeEach(async () => {
+    owner = await fixture();
+  });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    env.FEATURE_BROWSER_ENFORCEMENT = false;
+    for (const id of created) await db.delete(users).where(eq(users.id, id));
+    created.clear();
+  });
+  afterAll(async () => app?.close());
+  const base = '/api/v1/enforcement';
+  it('rejects anonymous, off, Android and companion callers; platform comes from the signed token', async () => {
+    await http.get(base + '/state').expect(401);
+    for (const client of ['WEB', 'EXTENSION', 'ANDROID'] as const)
+      expect(
+        (
+          await http
+            .get(base + '/state')
+            .set(headers(client))
+            .expect(404)
+        ).body.error.code,
+      ).toBe('FEATURE_DISABLED');
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    await http
+      .get(base + '/state')
+      .set(headers('ANDROID'))
+      .set('x-client-type', 'EXTENSION')
+      .expect(404);
+    await http
+      .get(base + '/state')
+      .set(headers('CAMERA_COMPANION'))
+      .expect(403);
+    await http
+      .post(base + '/ack')
+      .set(headers('WEB'))
+      .set('x-client-type', 'EXTENSION')
+      .send({})
+      .expect(403);
+    await http
+      .post(base + '/intercepts')
+      .set(headers('EXTENSION'))
+      .send({
+        events: [
+          {
+            id: randomUUID(),
+            occurredAt: now.toISOString(),
+            platform: 'ANDROID',
+            target: 'com.example',
+          },
+        ],
+      })
+      .expect(404);
+  });
+  it('validates goal and unlock gates, commits owner rules, increments version, and masks Android', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const auth = headers(),
+      allow = '/api/v1/web-allowlist';
+    const get = () =>
+      http
+        .get(base + '/state')
+        .set(auth)
+        .expect('Cache-Control', 'no-store')
+        .expect(200);
+    const first = await get();
+    expect(
+      (
+        await http
+          .patch(base + '/settings')
+          .set(auth)
+          .send({ dailyAccountabilityEnabled: true })
+          .expect(422)
+      ).body.error.code,
+    ).toBe('ENFORCEMENT_DAILY_GOAL_REQUIRED');
+    await http
+      .patch(base + '/settings')
+      .set(auth)
+      .send({ focusModeEnabled: true, webStrategy: 'ALLOWLIST' })
+      .expect(200);
+    expect(
+      (
+        await http
+          .post(base + '/temporary-unlock')
+          .set(auth)
+          .send({ minutes: 1 })
+          .expect(403)
+      ).body.error.code,
+    ).toBe('ENFORCEMENT_UNLOCK_NOT_ALLOWED');
+    const row = (
+      await http.post(allow).set(auth).send({ domain: 'https://www.notion.so/private' }).expect(201)
+    ).body;
+    expect(row.domain).toBe('notion.so');
+    const latest = (await get()).body;
+    expect(latest).toMatchObject({
+      focusLock: { active: true },
+      web: { mode: 'ALLOWLIST', allowedDomains: expect.arrayContaining(['notion.so']) },
+      android: { active: false, allowedPackages: [], suppressNotifications: false },
+    });
+    expect(latest.version).toBeGreaterThan(first.body.version);
+    const other = headers('WEB', await fixture());
+    expect((await http.get(allow).set(other).expect(200)).body).toEqual([]);
+    await http
+      .delete(allow + '/' + row.id)
+      .set(other)
+      .expect(404);
+    await http
+      .delete(allow + '/' + row.id)
+      .set(auth)
+      .expect(204);
+  });
+  it('AC-ENF-05: releases daily targets at 60 productive minutes, not at 30', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const userId = owner.id,
+      auth = headers();
+    await db.insert(productivityGoals).values({ userId, period: 'DAILY', targetMinutes: 60 });
+    await db.insert(distractionTargets).values({
+      userId,
+      type: 'DOMAIN',
+      value: 'example.org',
+      category: 'OTHER',
+      blockUntilDailyGoal: true,
+    });
+    await db
+      .insert(dailyStats)
+      .values({ userId, localDate: '2026-01-01', productiveSeconds: 1800, focusSeconds: 1800 });
+    await http
+      .patch(base + '/settings')
+      .set(auth)
+      .send({ dailyAccountabilityEnabled: true })
+      .expect(200);
+    const state = async () =>
+      (
+        await http
+          .get(base + '/state')
+          .set(auth)
+          .expect(200)
+      ).body;
+    const before = await state();
+    expect(before).toMatchObject({
+      dailyLock: { active: true, progressMinutes: 30, targetMinutes: 60 },
+      web: { blockedDomains: ['example.org'] },
+    });
+    await db
+      .update(dailyStats)
+      .set({ productiveSeconds: 3600, focusSeconds: 3600 })
+      .where(eq(dailyStats.userId, userId));
+    const after = await state();
+    expect(after).toMatchObject({
+      dailyLock: { active: false, progressMinutes: 60, targetMinutes: 60 },
+      web: { mode: 'OFF', blockedDomains: [] },
+    });
+    expect(after.version).toBeGreaterThan(before.version);
+  });
+  it('delivers current bound browser ACK once; ignores stale/future and rejects foreign or revoked devices', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const sid = randomUUID(),
+      deviceId = randomUUID(),
+      auth = headers('EXTENSION', owner, sid);
+    await db.insert(authSessions).values({
+      id: sid,
+      userId: owner.id,
+      clientType: 'EXTENSION',
+      familyId: randomUUID(),
+      refreshTokenHash: randomUUID(),
+      expiresAt: new Date(+now + 86400000),
+      lastUsedAt: now,
+    });
+    await db.insert(devices).values({
+      id: deviceId,
+      userId: owner.id,
+      type: 'BROWSER_EXTENSION',
+      platform: 'CHROME',
+      installationId: randomUUID(),
+      name: 'Test',
+      appVersion: 'test',
+      lastSeenAt: now,
+      authSessionId: sid,
+      capabilities: [],
+    });
+    const notify = vi.spyOn(app.get(RealtimeEmitter), 'toEnforcementHost');
+    const { version } = (
+      await http
+        .get(base + '/state')
+        .set(auth)
+        .expect(200)
+    ).body;
+    const ack = (v: number, h = auth) =>
+      http
+        .post(base + '/ack')
+        .set(h)
+        .send({ deviceId, version: v, applied: true, error: 'discarded-private-canary' });
+    await ack(version - 1).expect(204);
+    await ack(version + 1).expect(204);
+    await ack(version, headers('EXTENSION', await fixture())).expect(404);
+    await ack(version, headers('EXTENSION')).expect(404);
+    expect(notify).not.toHaveBeenCalled();
+    await ack(version).expect(204);
+    await ack(version).expect(204);
+    expect(notify.mock.calls).toEqual([
+      [owner.id, { deviceId, version, applied: true, at: now.toISOString() }],
+    ]);
+    const redis = app.get<Redis>(REDIS);
+    const key = `fokuslah:enforcement:ack:${owner.id}:${deviceId}`;
+    expect(await redis.hgetall(key)).toEqual({
+      version: String(version),
+      applied: 'true',
+      at: now.toISOString(),
+    });
+    expect(await redis.pttl(key)).toBeGreaterThan(0);
+    await db.update(authSessions).set({ revokedAt: now }).where(eq(authSessions.id, sid));
+    await ack(version).expect(404);
+    await db.update(authSessions).set({ revokedAt: null }).where(eq(authSessions.id, sid));
+    await db.update(devices).set({ revokedAt: now }).where(eq(devices.id, deviceId));
+    await ack(version).expect(404);
+  });
+});
