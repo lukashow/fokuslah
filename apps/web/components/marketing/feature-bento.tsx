@@ -1,35 +1,72 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
+import { m, useReducedMotion } from 'framer-motion';
 import { pillButtonClasses } from '@/components/design';
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/motion-primitives';
 
 /**
  * Bento grid below the feature split: two light cards, one dark
  * collaborative card and one tall illustrative card. Card copy is
  * translated; chart figures and names are presentational demo data.
+ * Cards reveal in a staggered cascade and lift on hover (ADR 0028).
  */
 export function FeatureBento() {
   const t = useTranslations('landingBento');
 
   return (
     <section aria-labelledby="bento-title" className="mt-16 sm:mt-24">
-      <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-ink/60 dark:text-white/60">
-        <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
-        {t('eyebrow')}
-      </p>
-      <h2
-        id="bento-title"
-        className="text-balance text-3xl font-medium tracking-tight text-ink dark:text-white sm:text-4xl"
-      >
-        {t('heading')}
-      </h2>
+      <Reveal>
+        <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-ink/60 dark:text-white/60">
+          <span className="h-px w-8 bg-ink dark:bg-white" aria-hidden="true" />
+          {t('eyebrow')}
+        </p>
+        <h2
+          id="bento-title"
+          className="text-balance text-3xl font-medium tracking-tight text-ink dark:text-white sm:text-4xl"
+        >
+          {t('heading')}
+        </h2>
+      </Reveal>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-[auto_auto]">
-        <DashboardCard />
-        <InvestmentCard />
-        <EcoHomesCard />
-        <CollaborativeCard />
-      </div>
+      <Stagger className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-[auto_auto]" gap={0.1}>
+        <StaggerItem className="lg:row-start-1">
+          <BentoCardShell>
+            <DashboardCard />
+          </BentoCardShell>
+        </StaggerItem>
+        <StaggerItem className="lg:col-span-2 lg:col-start-2 lg:row-start-1">
+          <BentoCardShell>
+            <InvestmentCard />
+          </BentoCardShell>
+        </StaggerItem>
+        <StaggerItem className="lg:col-span-2 lg:row-start-2">
+          <BentoCardShell>
+            <EcoHomesCard />
+          </BentoCardShell>
+        </StaggerItem>
+        <StaggerItem className="lg:row-start-2">
+          <BentoCardShell>
+            <CollaborativeCard />
+          </BentoCardShell>
+        </StaggerItem>
+      </Stagger>
     </section>
+  );
+}
+
+/** Wraps a bento card with the shared hover-lift micro-interaction. */
+function BentoCardShell({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <m.div
+      className="h-full"
+      whileHover={reduced ? undefined : { y: -4 }}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+    >
+      {children}
+    </m.div>
   );
 }
 
@@ -154,22 +191,27 @@ const GLOBE_PEOPLE = [
 
 function CollaborativeCard() {
   const t = useTranslations('landingBento.collaborative');
+  const reduced = useReducedMotion();
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
-      <div
+    <article className="relative h-full overflow-hidden rounded-[20px] bg-[linear-gradient(180deg,#25262B_0%,#1C1D21_100%)] p-6 shadow-[0_12px_40px_rgb(28_29_33/0.35)] ring-1 ring-inset ring-white/10">
+      <m.div
         className="pointer-events-none absolute -bottom-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(99_102_241/0.35)_0%,rgb(139_92_246/0.12)_55%,transparent_70%)]"
         aria-hidden="true"
+        animate={reduced ? undefined : { scale: [1, 1.12, 1], opacity: [0.85, 1, 0.85] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
       />
       <h3 className="relative text-xl font-semibold text-white">{t('title')}</h3>
       <p className="relative mt-2 max-w-xs text-sm leading-relaxed text-[#B0B3B8]">{t('body')}</p>
       <div className="relative mt-4 h-44">
         <WireframeGlobe />
-        {GLOBE_PEOPLE.map((person) => (
-          <span
+        {GLOBE_PEOPLE.map((person, i) => (
+          <m.span
             key={person.id}
             className="absolute inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 py-1 pl-1 pr-3 backdrop-blur-[12px]"
             style={person.style}
+            animate={reduced ? undefined : { y: [0, -5, 0] }}
+            transition={{ duration: 5 + i * 1.2, repeat: Infinity, ease: 'easeInOut' }}
           >
             <span className="grid size-6 place-items-center rounded-full bg-lavender text-[9px] font-bold text-ink">
               {t(`people.${person.id}.initials`)}
@@ -177,7 +219,7 @@ function CollaborativeCard() {
             <span className="whitespace-nowrap text-[11px] font-medium text-white">
               {t(`people.${person.id}.name`)}
             </span>
-          </span>
+          </m.span>
         ))}
       </div>
     </article>
@@ -292,7 +334,7 @@ function InvestmentCard() {
   const t = useTranslations('landingBento.investment');
 
   return (
-    <article className="bg-mesh-warm relative overflow-hidden rounded-[20px] p-6 sm:p-8 lg:col-span-2 lg:col-start-2">
+    <article className="bg-mesh-warm relative overflow-hidden rounded-[20px] p-6 sm:p-8">
       <div className="grid items-end gap-8 sm:grid-cols-2">
         <div className="relative z-10 pb-2">
           <h3 className="max-w-xs text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
@@ -408,9 +450,10 @@ const HABIT_PINS = [
 
 function EcoHomesCard() {
   const t = useTranslations('landingBento.ecoHomes');
+  const reduced = useReducedMotion();
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24] lg:col-span-2">
+    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24]">
       <div className="relative z-10 px-6 pt-8 sm:px-8">
         <span className="inline-flex items-center rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-ink/60 dark:bg-white/10 dark:text-white/60">
           {t('eyebrow')}
@@ -424,17 +467,19 @@ function EcoHomesCard() {
       </div>
       <div className="relative h-56">
         <EcoCommunityArt />
-        {HABIT_PINS.map((pin) => (
-          <span
+        {HABIT_PINS.map((pin, i) => (
+          <m.span
             key={pin.id}
             className="absolute inline-flex items-center gap-1.5 rounded-full border border-white bg-white/80 py-1 pl-1.5 pr-3 shadow-[0_8px_20px_rgb(0_0_0/0.15)] backdrop-blur-[12px]"
             style={pin.style}
+            animate={reduced ? undefined : { y: [0, -4, 0] }}
+            transition={{ duration: 4.5 + i, repeat: Infinity, ease: 'easeInOut' }}
           >
             <span className="grid size-5 place-items-center rounded-full bg-sage">
               <Icon name="circle-check" className="size-3 text-ink" aria-hidden="true" />
             </span>
             <span className="text-xs font-semibold tabular-nums text-ink">{pin.value}</span>
-          </span>
+          </m.span>
         ))}
         <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(255_255_255/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
       </div>
