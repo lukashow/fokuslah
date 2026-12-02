@@ -449,7 +449,7 @@ function EcoHomesCard() {
   const reduced = useReducedMotion();
 
   return (
-    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-white shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[#1E1F24]">
+    <article className="relative overflow-hidden rounded-[20px] border border-black/5 bg-[linear-gradient(135deg,#F4FAF1_0%,#FFFFFF_55%,#E9F5E0_100%)] shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-[linear-gradient(135deg,#232622_0%,#1E1F24_55%,#242A22_100%)]">
       <div className="relative z-10 px-6 pt-8 sm:px-8">
         <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight text-ink dark:text-white sm:text-3xl">
           {t('title')}
@@ -474,7 +474,7 @@ function EcoHomesCard() {
             <span className="text-xs font-semibold tabular-nums text-ink">{pin.value}</span>
           </motion.span>
         ))}
-        <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(255_255_255/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-[linear-gradient(180deg,rgb(244_250_241/0.95)_0%,rgb(244_250_241/0)_100%)] dark:bg-[linear-gradient(180deg,rgb(30_31_36/0.95)_0%,rgb(30_31_36/0)_100%)]" />
       </div>
     </article>
   );
