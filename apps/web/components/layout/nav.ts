@@ -4,7 +4,7 @@ import type { IconName } from '@fokuslah/ui';
 export interface AppNavItem {
   href: string;
   /** Key relative to the `shell.nav` message namespace. */
-  labelKey: 'dashboard' | 'focus' | 'tasks' | 'analytics' | 'history' | 'settings';
+  labelKey: 'dashboard' | 'focus' | 'tasks' | 'calendar' | 'analytics' | 'history' | 'settings';
   icon: IconName;
 }
 
@@ -16,6 +16,7 @@ export const APP_NAV: AppNavItem[] = [
   { href: APP_ROUTES.DASHBOARD, labelKey: 'dashboard', icon: 'dashboard' },
   { href: APP_ROUTES.FOCUS, labelKey: 'focus', icon: 'player-play' },
   { href: APP_ROUTES.TASKS, labelKey: 'tasks', icon: 'list-check' },
+  { href: APP_ROUTES.CALENDAR, labelKey: 'calendar', icon: 'calendar' },
   { href: APP_ROUTES.ANALYTICS, labelKey: 'analytics', icon: 'chart-line' },
   { href: APP_ROUTES.HISTORY, labelKey: 'history', icon: 'clock' },
   { href: APP_ROUTES.SETTINGS_PREFERENCES, labelKey: 'settings', icon: 'settings' },

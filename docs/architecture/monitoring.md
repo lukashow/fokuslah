@@ -140,10 +140,16 @@ Model budget (web): FaceLandmarker ≈ 3.7 MB (not measured), within the 15 MB b
 - No frame or landmark is written to IndexedDB, localStorage, Cache Storage, or logs.
 - MediaStreams are stopped (`track.stop()`) when the session ends, the user disables monitoring, or the page unloads.
 
-## 8. Spike Results (to be filled in M3-01)
+## 8. Spike Results (partially filled in M3-01)
 
-| Browser | Visible fps | Hidden-tab fps | Minimized fps | PiP fps | Notes |
-| ------- | ----------- | -------------- | ------------- | ------- | ----- |
-| Chrome  | —           | —              | —             | —       | —     |
-| Edge    | —           | —              | —             | —       | —     |
-| Firefox | —           | —              | —             | n/a     | —     |
+Measured on the [SPIKE-0003](../spikes/SPIKE-0003-hidden-tab-monitoring.md) harness (10 s per
+state, Face Landmarker float16, worker-owned tick vs page `rAF`). The host was a Wayland
+desktop where `document.visibilityState` stayed `visible` after tab switches and CDP
+minimize; Chromium still throttled `rAF`, Firefox did not. Edge has no binary on that host,
+so its row is still empty.
+
+| Browser | Visible fps | Hidden-tab fps               | Minimized fps               | PiP fps   | Notes                                                                                 |
+| ------- | ----------- | ---------------------------- | --------------------------- | --------- | ------------------------------------------------------------------------------------- |
+| Chrome  | 9.5–11.2    | 1.7 (`rAF`) / 10.0 (worker)  | 2.8 (`rAF`) / 10.0 (worker) | 10.4–11.1 | Chromium 159; worker tick ignores throttling, `rAF` collapses, PiP restores `rAF`     |
+| Edge    | —           | —                            | —                           | —         | Not installed on the measurement host; still to confirm                               |
+| Firefox | 9.4–11.5    | 10.0 (worker) / 11.3 (`rAF`) | n/a                         | n/a       | Firefox 159; `rAF` was not throttled in this setup, so the hidden row is inconclusive |

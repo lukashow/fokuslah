@@ -261,6 +261,7 @@
     "brand": "Fokuslah!",
     "languages": "Language",
     "skip": "Skip to content",
+    "restoring": "Restoring your session…",
     "names": {
       "en": "English",
       "ms": "Bahasa Melayu",
@@ -273,7 +274,8 @@
       "tasks": "Tasks",
       "analytics": "Analytics",
       "history": "History",
-      "settings": "Settings"
+      "settings": "Settings",
+      "calendar": "Calendar"
     },
     "actions": {
       "toggleTheme": "Toggle dark mode",
@@ -296,6 +298,200 @@
       "space": "Set aside anything you won’t need.",
       "start": "Decide what a good stopping point looks like."
     }
+  },
+  "landingFeatures": {
+    "eyebrow": "Why Fokuslah!",
+    "heading": "Focus on what matters",
+    "features": {
+      "real-analytics": {
+        "title": "Real focus analytics",
+        "body": "Pomodoro time is one number; time you were actually working is another. Fokuslah! measures the gap, so your reports show real productive hours — not just time spent at the desk."
+      },
+      "attention-signals": {
+        "title": "Attention that stays honest",
+        "body": "On-device attention monitoring keeps your face, gaze and hands in the picture — and your camera data on your machine. When focus drifts, the timer knows before you do."
+      },
+      "distraction-blocking": {
+        "title": "Distractions, blocked",
+        "body": "Distracting sites are blocked while you focus and until your daily goal is met — on your browser and your phone, with the same rules on both."
+      }
+    },
+    "preview": {
+      "title": "Productive time",
+      "metric": "31.5h",
+      "trend": "18.4%",
+      "trendLabel": "vs last week",
+      "trendAriaLabel": "Up 18.4 percent versus last week",
+      "callout": "+20%",
+      "calloutAriaLabel": "Friday productive time up 20 percent",
+      "selectedDayLabel": "Fri",
+      "days": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "chartAriaLabel": "Daily productive hours bar chart, Monday through Sunday, with Friday highlighted",
+      "chartSummary": "Daily productive hours for the week. Friday is the strongest day at 20% above the weekly trend."
+    }
+  },
+  "landingBento": {
+    "eyebrow": "Built for deep work",
+    "heading": "Everything your focus practice needs",
+    "dashboard": {
+      "title": "Unified dashboard",
+      "body": "Sessions, streaks, goals and habit metrics in one place — so your weekly review takes minutes, not spreadsheets.",
+      "preview": {
+        "trends": "Focus trends",
+        "trendCallout": "+31h",
+        "monthStart": "Jan",
+        "monthEnd": "Mar"
+      }
+    },
+    "collaborative": {
+      "title": "Study rooms",
+      "body": "Join a shared room and focus alongside others who are working on their own tasks. Seeing other people focus is the cheapest accountability there is.",
+      "people": {
+        "robert": {
+          "name": "Robert Wilson",
+          "initials": "RW"
+        },
+        "jennifer": {
+          "name": "Jennifer Davis",
+          "initials": "JD"
+        },
+        "elizabeth": {
+          "name": "Elizabeth Taylor",
+          "initials": "ET"
+        }
+      }
+    },
+    "investment": {
+      "title": "From single tasks to a focus streak",
+      "body": "Start with one small task. Sessions, streaks and completed Pomodoros compound week over week into a practice that holds — even on the days motivation doesn't.",
+      "cta": "Start focusing",
+      "agents": {
+        "title": "This week's streak leaders",
+        "emily": {
+          "name": "Emily Gray",
+          "badge": "2.5x",
+          "initials": "EG"
+        },
+        "bruce": {
+          "name": "Bruce Walker",
+          "initials": "BW"
+        },
+        "closed": "Done",
+        "projected": "Remaining",
+        "closedCount": "19",
+        "projectedCount": "28"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "Habits",
+      "title": "Small habits. Streaks that stick.",
+      "body": "Track the habits around your focus — water, sleep, revision — and let streak analytics show which routines actually hold up. No streak shaming: skip a day, keep the pattern."
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "From first session",
+      "tagline2": "to lasting focus habits."
+    },
+    "taglineAriaLabel": "Fokuslah! tagline: from first session to lasting focus habits.",
+    "columns": {
+      "products": {
+        "title": "Features",
+        "links": {
+          "focusSessions": "Focus sessions",
+          "analytics": "Analytics",
+          "calendar": "Calendar",
+          "tasks": "Tasks & habits",
+          "blocking": "Distraction blocking"
+        }
+      },
+      "customers": {
+        "title": "Learn",
+        "links": {
+          "successStories": "Success stories",
+          "guide": "Getting started guide",
+          "pomodoro": "Pomodoro primer",
+          "deepWork": "Deep-work reading"
+        }
+      },
+      "company": {
+        "title": "Company",
+        "links": {
+          "about": "About us",
+          "privacy": "Privacy approach",
+          "careers": "Careers",
+          "contact": "Contact us"
+        }
+      }
+    },
+    "legal": {
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "copyright": "© {year} Fokuslah! All Rights Reserved"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
+  "landingTestimonials": {
+    "sectionLabel": "Testimonials",
+    "counterOf": "OF",
+    "previous": "Previous",
+    "next": "Next",
+    "items": {
+      "0": {
+        "initials": "DF",
+        "quote": "I used to run a timer, a blocker and a spreadsheet to guess how much I actually worked. Fokuslah! measures it instead of guessing — my weekly report is the first one I trust.",
+        "name": "Dan Farrelly",
+        "role": "CTO at {company}",
+        "company": "Framer"
+      },
+      "1": {
+        "initials": "AM",
+        "quote": "The on-device monitoring is what convinced me. Nothing from my camera leaves my laptop, yet the session summary still tells me exactly when my attention dropped — and to what.",
+        "name": "Alicia Moreno",
+        "role": "Staff Engineer at {company}",
+        "company": "Linear"
+      },
+      "2": {
+        "initials": "JK",
+        "quote": "I planned my whole thesis on the calendar: two focus blocks a day, five months straight. Starting sessions straight from the task blocks removed every excuse to skip one.",
+        "name": "Jonas Keller",
+        "role": "PhD candidate at {company}",
+        "company": "TU Munich"
+      },
+      "3": {
+        "initials": "PR",
+        "quote": "Site blocking that actually holds. My browser and my phone follow the same rules, so the two-minute scroll habit just… stopped. That alone was worth it.",
+        "name": "Priya Raman",
+        "role": "Product Designer at {company}",
+        "company": "Notion"
+      },
+      "4": {
+        "initials": "TS",
+        "quote": "The hand-detection warnings feel like a coach who only speaks when it matters. Fewer interruptions, better timing — my morning deep-work block is sacred now.",
+        "name": "Tomás Silva",
+        "role": "Freelance Developer at {company}",
+        "company": "Independent"
+      }
+    }
+  },
+  "landingCta": {
+    "heading": "Your first focused hour is one task away.",
+    "body": "Pick one task, start a session, and let the timer, your calendar and an honest report do the rest. Free to start — your camera never leaves your device.",
+    "primary": "Create an account",
+    "secondary": "Sign in"
   },
   "auth": {
     "footer": "Local attention & deep work suite",
@@ -402,7 +598,9 @@
     "SESSION_TASK_INVALID": "One of the selected tasks cannot be used in a session.",
     "SESSION_EXTENSION_LIMIT": "This phase cannot be extended further.",
     "SESSION_NOT_HOST": "Only the timer device can do that.",
-    "TASK_NOT_FOUND": "This task no longer exists."
+    "TASK_NOT_FOUND": "This task no longer exists.",
+    "COMPANION_OFFER_NOT_FOUND": "That phone request no longer exists.",
+    "COMPANION_OFFER_CLOSED": "That phone request has already closed."
   },
   "onboarding": {
     "title": "Set up Fokuslah!",
@@ -923,6 +1121,133 @@
       "SUGGEST_SCHEDULE_BEST_HOUR": "Schedule more focus time around {hour}:00.",
       "SCHEDULE_ADHERENCE_LOW": "You completed only {adherencePercent}% of planned blocks.",
       "ESTIMATES_TOO_LOW": "Tasks take about {medianRatio}× your estimate; add more time."
+    }
+  },
+  "companion": {
+    "title": "Phone camera",
+    "intro": "Use your Android phone as the camera for hand detection.",
+    "use": "Use phone camera",
+    "waitingStatus": "Waiting for your phone…",
+    "waiting": "{seconds} s left",
+    "instructions": "On your phone, open the Fokuslah! app and tap “Use this phone as hand detection”.",
+    "accepted": "Your phone accepted. Connecting…",
+    "connected": "Phone camera connected.",
+    "disconnected": "The phone camera disconnected.",
+    "expired": "No phone answered in time.",
+    "askAgain": "Ask again",
+    "cancel": "Cancel",
+    "continueWithout": "Continue without hand detection"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Plan focus time, block commitments and let flexible time place itself.",
+    "previous": "Previous period",
+    "next": "Next period",
+    "today": "Today",
+    "viewLabel": "Calendar view",
+    "views": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "setup": "Set up my week",
+    "loading": "Loading your calendar…",
+    "error": "The calendar could not be loaded.",
+    "retry": "Try again",
+    "legend": {
+      "available": "Available",
+      "fixed": "Fixed block",
+      "event": "Event",
+      "flexible": "Flexible",
+      "taskBlock": "Task block"
+    },
+    "badges": {
+      "auto": "auto",
+      "conflict": "conflict",
+      "outside": "outside availability",
+      "unplaced": "not placed"
+    },
+    "month": {
+      "summary": "{date}: {blocks} task blocks, {minutes} planned minutes",
+      "list": "Month as a list"
+    },
+    "panel": {
+      "free": "Free focus time",
+      "start": "Start focus session",
+      "done": "Mark done",
+      "cancel": "Cancel block",
+      "delete": "Delete",
+      "close": "Close",
+      "tasks": "Tasks",
+      "dragHint": "Drag a task onto the calendar to plan it.",
+      "unplaced": "Could not be placed",
+      "weekOf": "week of {week}"
+    }
+  },
+  "calendarSetup": {
+    "title": "Set up your week",
+    "subtitle": "Paint when you can focus, then block the times you cannot move.",
+    "back": "Back to calendar",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "remove": "Remove",
+    "days": "Days",
+    "color": "Color",
+    "save": "Save availability",
+    "saved": "Saved",
+    "availability": {
+      "title": "Available focus time",
+      "default": "Default 08:00–22:00",
+      "hint": "Add one or more windows per day. Preferred windows are highlighted in the calendar.",
+      "preferred": "Preferred",
+      "add": "Add window"
+    },
+    "fixed": {
+      "title": "Fixed commitments",
+      "name": "Title",
+      "category": "Category",
+      "add": "Add fixed block"
+    },
+    "flexible": {
+      "title": "Flexible time",
+      "name": "Title",
+      "category": "Category",
+      "duration": "Minutes",
+      "times": "Times per week",
+      "add": "Add flexible block"
+    },
+    "weekdays": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    },
+    "categories": {
+      "CLASS": "Class",
+      "SLEEP": "Sleep",
+      "WORK": "Work",
+      "MEAL": "Meal",
+      "COMMUTE": "Commute",
+      "OTHER": "Other",
+      "ENTERTAINMENT": "Entertainment",
+      "EXERCISE": "Exercise",
+      "SOCIAL": "Social",
+      "REST": "Rest",
+      "HOBBY": "Hobby"
+    },
+    "colors": {
+      "lavender": "Lavender",
+      "sky": "Sky",
+      "sage": "Sage",
+      "peach": "Peach",
+      "rose": "Rose",
+      "amber": "Amber",
+      "violet": "Violet",
+      "slate": "Slate"
     }
   }
 }

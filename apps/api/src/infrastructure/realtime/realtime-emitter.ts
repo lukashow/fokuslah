@@ -112,6 +112,51 @@ export class RealtimeEmitter implements OnApplicationShutdown {
       .catch(() => Logger.warn('Realtime personal broadcast failed', 'Realtime'));
   }
 
+  /**
+   * Deliver to the user's sockets of the given client types only (realtime.md §2,
+   * e.g. `companion:offer` to ANDROID sockets). Sockets join `client:{userId}:{clientType}`.
+   */
+  toUserClients<K extends ServerToClientEventName>(
+    userId: string,
+    clientTypes: readonly string[],
+    event: K,
+    ...args: Parameters<ServerToClientEvents[K]>
+  ): void {
+    const server = this.server;
+    if (!server || clientTypes.length === 0) return;
+    server.to(clientTypes.map((type) => `client:${userId}:${type}`)).emit(event, ...args);
+  }
+
+  /** One camera companion socket (`companion:{authSessionId}`, realtime.md §3). */
+  toCompanion<K extends ServerToClientEventName>(
+    companionId: string,
+    event: K,
+    ...args: Parameters<ServerToClientEvents[K]>
+  ): void {
+    this.server?.to(`companion:${companionId}`).emit(event, ...args);
+  }
+
+  /** Whether a camera companion currently has a connected socket (any instance). */
+  async companionConnected(companionId: string): Promise<boolean> {
+    const server = this.server;
+    if (!server) return false;
+    try {
+      return (await server.in(`companion:${companionId}`).fetchSockets()).length > 0;
+    } catch {
+      Logger.warn('Realtime presence lookup failed', 'Realtime');
+      return false;
+    }
+  }
+
+  /** One socket by id, e.g. the session host recorded in `hostConnectionId`. */
+  toConnection<K extends ServerToClientEventName>(
+    connectionId: string,
+    event: K,
+    ...args: Parameters<ServerToClientEvents[K]>
+  ): void {
+    this.server?.to(connectionId).emit(event, ...args);
+  }
+
   /** realtime.md §2: revoking an auth session ends its sockets immediately. */
   disconnectSession(authSessionId: string): void {
     this.server?.in(`auth:${authSessionId}`).disconnectSockets(true);

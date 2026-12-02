@@ -28,7 +28,7 @@
 - HTTPS everywhere in production (Caddy); HSTS.
 - API: `helmet` defaults, CORS allowlist from `CORS_ORIGINS` (no `*` with credentials), cookies `httpOnly`, `Secure`, `SameSite=Lax`.
 - Web: CSP and headers per architecture/frontend.md §12.
-- Rate limiting via `@nestjs/throttler` with Redis storage. Defaults: 120 req/min per user (authenticated), 60/min per IP (anonymous); stricter per-route limits in feature specs.
+- Rate limiting via `@nestjs/throttler` with Redis storage. Defaults: 120 req/min per user (authenticated), 60/min per IP (anonymous); stricter per-route limits in feature specs. Per-IP limits resolve the client through `TRUST_PROXY` (default `loopback`): trust `X-Forwarded-For` only from the known reverse proxy, never from the public edge.
 
 ## 5. Privacy of Monitoring Data (product-critical)
 

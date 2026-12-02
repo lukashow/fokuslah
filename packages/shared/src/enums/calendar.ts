@@ -26,3 +26,11 @@ export type TaskBlockSource = (typeof TASK_BLOCK_SOURCES)[number];
 
 export const FLEXIBLE_PLACEMENT_SOURCES = ['USER', 'AUTO'] as const;
 export type FlexiblePlacementSource = (typeof FLEXIBLE_PLACEMENT_SOURCES)[number];
+
+export const CALENDAR_UPDATE_REASONS = [
+  'INPUT_CHANGED',
+  'PLACEMENT',
+  'REBALANCE',
+  'STATUS',
+] as const;
+export type CalendarUpdateReason = (typeof CALENDAR_UPDATE_REASONS)[number];

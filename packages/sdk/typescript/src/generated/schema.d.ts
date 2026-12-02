@@ -381,6 +381,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/availability-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get availability windows */
+        get: operations["availability_list"];
+        /** Replace availability windows */
+        put: operations["availability_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the aggregated calendar view */
+        get: operations["calendar_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List calendar events */
+        get: operations["calendar_events_list"];
+        put?: never;
+        /** Create a calendar event */
+        post: operations["calendar_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a calendar event */
+        delete: operations["calendar_events_delete"];
+        options?: never;
+        head?: never;
+        /** Update a calendar event */
+        patch: operations["calendar_events_update"];
+        trace?: never;
+    };
+    "/api/v1/calendar/countdowns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Upcoming countdown events */
+        get: operations["calendar_countdowns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/free-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get free focus time */
+        get: operations["calendar_free_time"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companion-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer the phone camera to Android devices */
+        post: operations["companionOffers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companion-offers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an open offer */
+        delete: operations["companionOffers_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companion-offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an offer as the camera companion */
+        post: operations["companionOffers_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices": {
         parameters: {
             query?: never;
@@ -566,6 +722,112 @@ export interface paths {
         /** Temporarily release the focus lock on a user pause or break */
         post: operations["enforcement_temporaryUnlock"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fixed-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List fixed blocks */
+        get: operations["fixed_blocks_list"];
+        put?: never;
+        /** Create a fixed block */
+        post: operations["fixed_blocks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fixed-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a fixed block */
+        delete: operations["fixed_blocks_delete"];
+        options?: never;
+        head?: never;
+        /** Update a fixed block */
+        patch: operations["fixed_blocks_update"];
+        trace?: never;
+    };
+    "/api/v1/flexible-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List flexible blocks */
+        get: operations["flexible_blocks_list"];
+        put?: never;
+        /** Create a flexible block */
+        post: operations["flexible_blocks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flexible-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a flexible block */
+        delete: operations["flexible_blocks_delete"];
+        options?: never;
+        head?: never;
+        /** Update a flexible block */
+        patch: operations["flexible_blocks_update"];
+        trace?: never;
+    };
+    "/api/v1/flexible-placements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lock an occurrence to a slot */
+        put: operations["flexible_placements_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flexible-placements/{id}/user-placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Return an occurrence to automatic placement */
+        delete: operations["flexible_placements_clear"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1012,6 +1274,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a task block */
+        post: operations["task_blocks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a task block */
+        delete: operations["task_blocks_delete"];
+        options?: never;
+        head?: never;
+        /** Update a task block */
+        patch: operations["task_blocks_update"];
         trace?: never;
     };
     "/api/v1/tasks": {
@@ -1673,6 +1970,23 @@ export interface components {
         AutoResumeFocusSessionDto: {
             connectionId?: string;
         };
+        AvailabilityWindowsDto_Output: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            effectiveFrom: string | null;
+            /** Format: date */
+            effectiveTo: string | null;
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            isPreferred: boolean;
+            startTime: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        }[];
         BrowserEnforcementStateDto_Output: {
             android: {
                 active: boolean;
@@ -1717,6 +2031,136 @@ export interface components {
             /** @enum {string} */
             platform: "CHROME" | "FIREFOX";
         }[];
+        CalendarEventDto_Output: {
+            allDay: boolean;
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: uuid */
+            id: string;
+            isBusy: boolean;
+            isCountdown: boolean;
+            /** Format: date-time */
+            startsAt: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CalendarEventListDto_Output: {
+            allDay: boolean;
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: uuid */
+            id: string;
+            isBusy: boolean;
+            isCountdown: boolean;
+            /** Format: date-time */
+            startsAt: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        }[];
+        CalendarViewDto_Output: {
+            availability: {
+                /** Format: date-time */
+                endsAt: string;
+                isDefault: boolean;
+                isPreferred: boolean;
+                /** Format: date-time */
+                startsAt: string;
+            }[];
+            events: {
+                allDay: boolean;
+                color: string;
+                /** Format: date-time */
+                createdAt: string;
+                description: string | null;
+                /** Format: date-time */
+                endsAt: string | null;
+                /** Format: uuid */
+                id: string;
+                isBusy: boolean;
+                isCountdown: boolean;
+                /** Format: date-time */
+                startsAt: string;
+                title: string;
+                /** Format: date-time */
+                updatedAt: string;
+            }[];
+            fixed: {
+                /** @enum {string} */
+                category: "CLASS" | "SLEEP" | "WORK" | "MEAL" | "COMMUTE" | "OTHER";
+                color: string;
+                /** Format: date-time */
+                endsAt: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                startsAt: string;
+                title: string;
+            }[];
+            flexible: {
+                /** @enum {string} */
+                category: "ENTERTAINMENT" | "EXERCISE" | "SOCIAL" | "REST" | "HOBBY" | "OTHER";
+                color: string;
+                /** Format: date-time */
+                endsAt: string | null;
+                /** Format: uuid */
+                flexibleBlockId: string;
+                hasConflict: boolean;
+                /** Format: uuid */
+                id: string;
+                occurrence: number;
+                /** @enum {string|null} */
+                placedBy: "USER" | "AUTO" | null;
+                /** Format: date-time */
+                startsAt: string | null;
+                title: string;
+                /** @enum {string|null} */
+                warning: "FLEXIBLE_UNPLACED" | null;
+                /** Format: date */
+                weekStart: string;
+            }[];
+            freeMinutesByDay: {
+                [key: string]: number;
+            };
+            /** Format: date */
+            from: string;
+            sessions: {
+                /** Format: date-time */
+                endsAt: string;
+                /** Format: uuid */
+                id: string;
+                productiveMinutes: number;
+                productivityPercent: number | null;
+                /** Format: date-time */
+                startsAt: string;
+            }[];
+            taskBlocks: {
+                /** Format: date-time */
+                endsAt: string;
+                /** Format: uuid */
+                id: string;
+                isLocked: boolean;
+                outsideAvailability: boolean;
+                /** Format: date-time */
+                startsAt: string;
+                /** @enum {string} */
+                status: "PLANNED" | "DONE" | "MISSED" | "CANCELLED";
+                /** Format: uuid */
+                taskId: string;
+                title: string;
+            }[];
+            /** Format: date */
+            to: string;
+        };
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: unknown & unknown;
@@ -1724,9 +2168,57 @@ export interface components {
         ClaimHostDto: {
             connectionId: string;
         };
+        CompanionClaimResultDto_Output: {
+            accessToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            sessionId: string | null;
+        };
+        CompanionOfferDto_Output: {
+            /** Format: date-time */
+            acceptedAt: string | null;
+            /** Format: uuid */
+            acceptedByDeviceId: string | null;
+            /** @enum {string|null} */
+            closedReason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            id: string;
+        };
         ConsentDto: {
             /** @enum {string} */
             type: "CAMERA_MONITORING" | "SCREEN_MONITORING" | "BROWSER_ENRICHMENT";
+        };
+        CountdownListDto_Output: {
+            /** Format: uuid */
+            eventId: string;
+            /** Format: date-time */
+            startsAt: string;
+            title: string;
+        }[];
+        CreateCalendarEventDto: {
+            /** @default false */
+            allDay: boolean;
+            color: string;
+            description?: string | null;
+            /** Format: date-time */
+            endsAt?: string | null;
+            isBusy?: boolean;
+            /** @default false */
+            isCountdown: boolean;
+            /** Format: date-time */
+            startsAt: string;
+            title: string;
+        };
+        CreateCompanionOfferDto: {
+            /** Format: uuid */
+            focusSessionId?: string;
         };
         CreateDistractionTargetDto: {
             blockInFocusMode?: boolean;
@@ -1736,6 +2228,53 @@ export interface components {
             /** @enum {string} */
             type: "DOMAIN" | "APP_NAME";
             value: string;
+        };
+        CreateFixedBlockDto: {
+            /** @enum {string} */
+            category: "CLASS" | "SLEEP" | "WORK" | "MEAL" | "COMMUTE" | "OTHER";
+            color: string;
+            /** Format: date */
+            effectiveFrom?: string | null;
+            /** Format: date */
+            effectiveTo?: string | null;
+            endTime: string;
+            startTime: string;
+            title: string;
+            weekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+        };
+        CreateFlexibleBlockDto: {
+            /**
+             * @default [
+             *       "MONDAY",
+             *       "TUESDAY",
+             *       "WEDNESDAY",
+             *       "THURSDAY",
+             *       "FRIDAY",
+             *       "SATURDAY",
+             *       "SUNDAY"
+             *     ]
+             */
+            allowedWeekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** @enum {string} */
+            category: "ENTERTAINMENT" | "EXERCISE" | "SOCIAL" | "REST" | "HOBBY" | "OTHER";
+            color: string;
+            durationMinutes: number;
+            /** @default true */
+            isActive: boolean;
+            timesPerWeek: number;
+            title: string;
+            /** @default 23:00 */
+            windowEnd: string;
+            /** @default 08:00 */
+            windowStart: string;
+        };
+        CreateTaskBlockDto: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            taskId: string;
         };
         CreateTaskDto: {
             /** Format: uuid */
@@ -1821,7 +2360,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "SCREEN_EXTENSION_NOT_READY" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "SCREEN_EXTENSION_NOT_READY" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
                 details?: unknown;
                 message: string;
                 requestId: string;
@@ -1829,6 +2368,96 @@ export interface components {
         };
         ExtendFocusSessionDto: {
             minutes: 5 | 10 | 15;
+        };
+        FixedBlockDto_Output: {
+            /** @enum {string} */
+            category: "CLASS" | "SLEEP" | "WORK" | "MEAL" | "COMMUTE" | "OTHER";
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            effectiveFrom: string | null;
+            /** Format: date */
+            effectiveTo: string | null;
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            startTime: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            weekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+        };
+        FixedBlockListDto_Output: {
+            /** @enum {string} */
+            category: "CLASS" | "SLEEP" | "WORK" | "MEAL" | "COMMUTE" | "OTHER";
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            effectiveFrom: string | null;
+            /** Format: date */
+            effectiveTo: string | null;
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            startTime: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            weekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+        }[];
+        FlexibleBlockDto_Output: {
+            allowedWeekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** @enum {string} */
+            category: "ENTERTAINMENT" | "EXERCISE" | "SOCIAL" | "REST" | "HOBBY" | "OTHER";
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            durationMinutes: number;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            timesPerWeek: number;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            windowEnd: string;
+            windowStart: string;
+        };
+        FlexibleBlockListDto_Output: {
+            allowedWeekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** @enum {string} */
+            category: "ENTERTAINMENT" | "EXERCISE" | "SOCIAL" | "REST" | "HOBBY" | "OTHER";
+            color: string;
+            /** Format: date-time */
+            createdAt: string;
+            durationMinutes: number;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            timesPerWeek: number;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            windowEnd: string;
+            windowStart: string;
+        }[];
+        FlexiblePlacementDto_Output: {
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: uuid */
+            flexibleBlockId: string;
+            hasConflict: boolean;
+            /** Format: uuid */
+            id: string;
+            occurrence: number;
+            /** @enum {string} */
+            placedBy: "USER" | "AUTO";
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date */
+            weekStart: string;
         };
         FocusSessionDetailDto_Output: {
             distractions: {
@@ -2067,6 +2696,20 @@ export interface components {
         ForgotPasswordDto: {
             email: string;
         };
+        FreeTimeDto_Output: {
+            /** Format: date */
+            from: string;
+            intervals: {
+                /** Format: date-time */
+                endsAt: string;
+                isPreferred: boolean;
+                /** Format: date-time */
+                startsAt: string;
+            }[];
+            /** Format: date */
+            to: string;
+            totalMinutes: number;
+        };
         FromPresetDto: {
             /** Format: uuid */
             presetId: string;
@@ -2163,10 +2806,100 @@ export interface components {
             updatedAt: string;
         };
         RealtimeAiJobUpdated: unknown;
-        RealtimeCalendarUpdated: unknown;
-        RealtimeCompanionBound: unknown;
-        RealtimeCompanionSignal: unknown;
-        RealtimeCompanionStatus: unknown;
+        RealtimeCalendarUpdated: {
+            /** Format: date */
+            from: string;
+            /** @enum {string} */
+            reason: "INPUT_CHANGED" | "PLACEMENT" | "REBALANCE" | "STATUS";
+            /** Format: date */
+            to: string;
+        };
+        RealtimeCompanionBound: {
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionCalibration: {
+            algorithmVersion: number;
+            deviceLabel: string;
+            handSamples: {
+                articulation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+                fps: number;
+                /** @enum {string} */
+                quality: "GOOD" | "WEAK";
+                translation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+            };
+        };
+        RealtimeCompanionCheckReset: {
+            /** Format: uuid */
+            companionId: string;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionHandProfile: {
+            algorithmVersion: number;
+            /** Format: uuid */
+            companionId: string;
+            deviceLabel: string;
+            handSamples: {
+                articulation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+                fps: number;
+                /** @enum {string} */
+                quality: "GOOD" | "WEAK";
+                translation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+            };
+            /** Format: uuid */
+            profileId: string;
+        };
+        RealtimeCompanionOffer: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            offerId: string;
+        };
+        RealtimeCompanionOfferClosed: {
+            /** Format: uuid */
+            deviceId: string | null;
+            /** Format: uuid */
+            offerId: string;
+            /** @enum {string} */
+            reason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED";
+        };
+        RealtimeCompanionSignal: {
+            at: number;
+            fps: number;
+            /** @enum {string} */
+            handCheck: "PENDING" | "PASS" | "NO_HANDS" | "NOISY";
+            /** @enum {string} */
+            handState: "WORKING" | "IDLE" | "NO_HANDS" | "PHONE" | "UNCALIBRATED";
+            phoneDetected: boolean | null;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionStatus: {
+            /** Format: uuid */
+            companionId: string;
+            connected: boolean;
+            /** Format: uuid */
+            sessionId: string | null;
+        };
         RealtimeDevicePresence: unknown;
         RealtimeEnforcementAck: {
             applied: boolean;
@@ -2522,6 +3255,19 @@ export interface components {
         ReorderTasksDto: {
             ids: string[];
         };
+        ReplaceAvailabilityWindowsDto: {
+            windows: {
+                /** Format: date */
+                effectiveFrom?: string | null;
+                /** Format: date */
+                effectiveTo?: string | null;
+                endTime: string;
+                isPreferred: boolean;
+                startTime: string;
+                /** @enum {string} */
+                weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            }[];
+        };
         ResetPasswordDto: {
             password: unknown & unknown;
             token: string;
@@ -2689,6 +3435,28 @@ export interface components {
                 shortBreakMinutes: number;
             };
         };
+        TaskBlockDto_Output: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            id: string;
+            isLocked: boolean;
+            outsideAvailability: boolean;
+            /** @enum {string} */
+            source: "USER" | "AUTO";
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            status: "PLANNED" | "DONE" | "MISSED" | "CANCELLED";
+            /** Format: uuid */
+            taskId: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         TaskDetailDto_Output: {
             sessions: {
                 focusSeconds: number;
@@ -2823,6 +3591,18 @@ export interface components {
         UnreadCountDto_Output: {
             count: number;
         };
+        UpdateCalendarEventDto: {
+            allDay?: boolean;
+            color?: string;
+            description?: string | null;
+            /** Format: date-time */
+            endsAt?: string | null;
+            isBusy?: boolean;
+            isCountdown?: boolean;
+            /** Format: date-time */
+            startsAt?: string;
+            title?: string;
+        };
         UpdateDistractionTargetDto: {
             blockInFocusMode?: boolean;
             blockUntilDailyGoal?: boolean;
@@ -2834,6 +3614,35 @@ export interface components {
             focusModeEnabled?: boolean;
             /** @enum {string} */
             webStrategy?: "BLOCKLIST" | "ALLOWLIST";
+        };
+        UpdateFixedBlockDto: {
+            /** @enum {string} */
+            category?: "CLASS" | "SLEEP" | "WORK" | "MEAL" | "COMMUTE" | "OTHER";
+            color?: string;
+            /** Format: date */
+            effectiveFrom?: string | null;
+            /** Format: date */
+            effectiveTo?: string | null;
+            endTime?: string;
+            startTime?: string;
+            title?: string;
+            weekdays?: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+        };
+        UpdateFlexibleBlockDto: {
+            allowedWeekdays?: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            /** @enum {string} */
+            category?: "ENTERTAINMENT" | "EXERCISE" | "SOCIAL" | "REST" | "HOBBY" | "OTHER";
+            color?: string;
+            durationMinutes?: number;
+            isActive?: boolean;
+            timesPerWeek?: number;
+            title?: string;
+            windowEnd?: string;
+            windowStart?: string;
+        };
+        UpdateFlexiblePlacementDto: {
+            /** Format: date-time */
+            startsAt: string;
         };
         UpdateGoalsDto: {
             daily: number | null;
@@ -2904,6 +3713,14 @@ export interface components {
             timezone?: string;
             /** @enum {string} */
             weekStartsOn?: "MONDAY" | "SUNDAY";
+        };
+        UpdateTaskBlockDto: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            status?: "PLANNED" | "DONE" | "MISSED" | "CANCELLED";
         };
         UpdateTaskDto: {
             /** Format: date */
@@ -3904,6 +4721,404 @@ export interface operations {
             };
         };
     };
+    availability_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindowsDto_Output"];
+                };
+            };
+        };
+    };
+    availability_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceAvailabilityWindowsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindowsDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AVAILABILITY_LIMIT, AVAILABILITY_OVERLAP */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_view: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarViewDto_Output"];
+                };
+            };
+            /** @description CALENDAR_RANGE_TOO_LARGE, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_events_list: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEventListDto_Output"];
+                };
+            };
+            /** @description CALENDAR_RANGE_TOO_LARGE, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCalendarEventDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEventDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_events_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CALENDAR_EVENT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_events_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCalendarEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEventDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CALENDAR_EVENT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_countdowns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountdownListDto_Output"];
+                };
+            };
+        };
+    };
+    calendar_free_time: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeTimeDto_Output"];
+                };
+            };
+            /** @description CALENDAR_RANGE_TOO_LARGE, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCompanionOfferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanionOfferDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description COMPANION_OFFER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanionClaimResultDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description COMPANION_OFFER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description COMPANION_OFFER_CLOSED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     devices_register: {
         parameters: {
             query?: never;
@@ -4486,6 +5701,338 @@ export interface operations {
                 };
             };
             /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    fixed_blocks_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedBlockListDto_Output"];
+                };
+            };
+        };
+    };
+    fixed_blocks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFixedBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FIXED_BLOCK_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    fixed_blocks_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FIXED_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    fixed_blocks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFixedBlockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FIXED_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flexible_blocks_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexibleBlockListDto_Output"];
+                };
+            };
+        };
+    };
+    flexible_blocks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFlexibleBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexibleBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FLEXIBLE_BLOCK_LIMIT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flexible_blocks_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FLEXIBLE_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flexible_blocks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFlexibleBlockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexibleBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FLEXIBLE_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flexible_placements_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFlexiblePlacementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexiblePlacementDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FLEXIBLE_PLACEMENT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description CALENDAR_SLOT_CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flexible_placements_clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexiblePlacementDto_Output"];
+                };
+            };
+            /** @description FLEXIBLE_PLACEMENT_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5629,6 +7176,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScreenStatusDto_Output"];
+                };
+            };
+        };
+    };
+    task_blocks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_OVERLAP */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    task_blocks_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TASK_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    task_blocks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskBlockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_OVERLAP, TASK_BLOCK_INVALID_STATUS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

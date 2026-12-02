@@ -74,7 +74,7 @@ describe('RealtimeGateway authentication', () => {
     );
   });
 
-  it('rejects companion tokens from the user room (realtime.md §3)', () => {
+  it('rejects companion tokens when no companion handler can authorize them', () => {
     const { next } = authorizeWith(
       'token',
       vi.fn().mockReturnValue({ ...activeUser, clientType: 'CAMERA_COMPANION' }),

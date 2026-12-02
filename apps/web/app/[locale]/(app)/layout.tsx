@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { AppShell } from '@/components/layout/app-shell';
+import { AuthGate } from '@/components/layout/auth-gate';
 import { routing } from '@/i18n/routing';
 
-// M1 supplies AuthGate when there is a real authenticated route and refresh contract.
+// AuthGate currently only waits for the session restore; the §8 redirects come later.
 export default async function AuthenticatedLayout({
   children,
   params,
@@ -14,5 +15,9 @@ export default async function AuthenticatedLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <AuthGate>{children}</AuthGate>
+    </AppShell>
+  );
 }

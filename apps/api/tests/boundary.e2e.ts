@@ -62,6 +62,23 @@ describe('global HTTP boundary', () => {
       .expect(200);
   });
 
+  it('keys per-IP limits by the forwarded client IP behind a trusted proxy', async () => {
+    // The test socket is loopback, so the proxy hop is trusted and X-Forwarded-For
+    // supplies the real client. Without it every anonymous caller shares one bucket.
+    await fixture()
+      .http.get(prefix + '/limited')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .expect(200);
+    await fixture()
+      .http.get(prefix + '/limited')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .expect(429);
+    await fixture()
+      .http.get(prefix + '/limited')
+      .set('X-Forwarded-For', '203.0.113.11')
+      .expect(200);
+  });
+
   it('validates input and strips undeclared output fields', async () => {
     const invalid = await fixture()
       .http.post(prefix + '/roundtrip')

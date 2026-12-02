@@ -68,6 +68,11 @@ export const PAIRING_CODE_TTL_SECONDS = 120;
 export const PAIRING_CODE_LENGTH = 8;
 export const DEVICE_ACTIVE_MAX = 10;
 export const DEVICE_NAME_MAX = 60;
+/** Camera companion (BR-PAIR-03, BR-PAIR-06, realtime.md §4). */
+export const COMPANION_OFFER_TTL_SECONDS = 120;
+export const COMPANION_BIND_WINDOW_MINUTES = 10;
+export const COMPANION_MAX_HOURS = 12;
+export const COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS = 5;
 
 export const TEMP_UNLOCK_MAX_MINUTES = 15;
 export const WEB_ALLOWLIST_MAX = 200;
@@ -119,6 +124,12 @@ export const DEFAULT_AVAILABILITY = {
 } as const;
 
 export const CALENDAR_MAX_RANGE_DAYS = 62;
+export const AVAILABILITY_WINDOW_MAX = 50;
+export const FIXED_BLOCK_MAX = 100;
+export const FLEXIBLE_BLOCK_MAX = 20;
+export const FLEXIBLE_DURATION_MIN_MINUTES = 15;
+export const FLEXIBLE_DURATION_MAX_MINUTES = 480;
+export const FLEXIBLE_TIMES_PER_WEEK_MAX = 14;
 /** FR-TLS-05: maximum non-done tasks per user. */
 export const TASK_ACTIVE_MAX = 2000;
 

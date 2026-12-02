@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
+import { BrandLogo } from '@/components/layout/brand-logo';
 import { getThemeStore, useTheme } from '@/stores/theme';
 import { useLogoutMutation } from '@/features/auth';
 import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
@@ -46,29 +47,32 @@ export function AppHeader() {
 
   return (
     <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
-      <nav
-        aria-label={t('nav.label')}
-        className="design-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5"
-      >
-        {APP_NAV.map((item) => {
-          const active = isNavActive(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'whitespace-nowrap rounded-control px-3.5 py-2 text-xs font-medium transition-colors sm:px-4 sm:text-sm',
-                active
-                  ? 'bg-ink text-white shadow-sm'
-                  : 'text-muted-foreground hover:text-ink dark:hover:text-white',
-              )}
-            >
-              {t(`nav.${item.labelKey}`)}
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <BrandLogo href={APP_ROUTES.HOME} name={t('brand')} size="sm" />
+        <nav
+          aria-label={t('nav.label')}
+          className="design-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5"
+        >
+          {APP_NAV.map((item) => {
+            const active = isNavActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'whitespace-nowrap rounded-control px-3.5 py-2 text-xs font-medium transition-colors sm:px-4 sm:text-sm',
+                  active
+                    ? 'bg-ink text-white shadow-sm'
+                    : 'text-muted-foreground hover:text-ink dark:hover:text-white',
+                )}
+              >
+                {t(`nav.${item.labelKey}`)}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
       <div className="flex items-center gap-2.5">
         <button

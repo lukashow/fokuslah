@@ -261,6 +261,7 @@
     "brand": "Fokuslah!",
     "languages": "语言",
     "skip": "跳至正文",
+    "restoring": "正在恢复您的会话…",
     "names": {
       "en": "English",
       "ms": "Bahasa Melayu",
@@ -273,7 +274,8 @@
       "tasks": "任务",
       "analytics": "分析",
       "history": "历史",
-      "settings": "设置"
+      "settings": "设置",
+      "calendar": "日历"
     },
     "actions": {
       "toggleTheme": "切换深色模式",
@@ -296,6 +298,200 @@
       "space": "把暂时用不到的东西放到一旁。",
       "start": "想好做到哪一步就可以停下来。"
     }
+  },
+  "landingFeatures": {
+    "eyebrow": "为何选择 Fokuslah！",
+    "heading": "专注重要之事",
+    "features": {
+      "real-analytics": {
+        "title": "真实的专注分析",
+        "body": "番茄钟时长是一个数字，你真正在工作的时长是另一个。Fokuslah! 度量这之间的差距，让报告呈现真实的高效时长——而不是只在桌前坐了多久。"
+      },
+      "attention-signals": {
+        "title": "始终诚实的注意力",
+        "body": "设备端注意力监测始终关注你的面部、视线和双手——而摄像头数据永远留在你的设备上。当注意力涣散时，计时器比你更早察觉。"
+      },
+      "distraction-blocking": {
+        "title": "干扰，已被屏蔽",
+        "body": "专注期间以及达成每日目标之前，干扰网站一律屏蔽——浏览器和手机执行同一套规则。"
+      }
+    },
+    "preview": {
+      "title": "高效时长",
+      "metric": "31.5小时",
+      "trend": "18.4%",
+      "trendLabel": "对比上周",
+      "trendAriaLabel": "较上周增长 18.4%",
+      "callout": "+20%",
+      "calloutAriaLabel": "周五高效时长增长 20%",
+      "selectedDayLabel": "周五",
+      "days": {
+        "mon": "周一",
+        "tue": "周二",
+        "wed": "周三",
+        "thu": "周四",
+        "fri": "周五",
+        "sat": "周六",
+        "sun": "周日"
+      },
+      "chartAriaLabel": "每日高效时长柱状图，周一至周日，周五高亮",
+      "chartSummary": "一周每日高效时长。周五表现最强，高于周趋势 20%。"
+    }
+  },
+  "landingBento": {
+    "eyebrow": "为深度工作而生",
+    "heading": "专注练习所需的一切",
+    "dashboard": {
+      "title": "统一仪表盘",
+      "body": "专注时段、连续记录、目标和习惯指标尽在一处——每周回顾几分钟就能完成，无需电子表格。",
+      "preview": {
+        "trends": "专注趋势",
+        "trendCallout": "+31小时",
+        "monthStart": "1月",
+        "monthEnd": "3月"
+      }
+    },
+    "collaborative": {
+      "title": "自习室",
+      "body": "加入共享自习室，和正在各自任务上专注的人一起学习。看到别人在专注，就是成本最低的自律监督。",
+      "people": {
+        "robert": {
+          "name": "Robert Wilson",
+          "initials": "RW"
+        },
+        "jennifer": {
+          "name": "Jennifer Davis",
+          "initials": "JD"
+        },
+        "elizabeth": {
+          "name": "Elizabeth Taylor",
+          "initials": "ET"
+        }
+      }
+    },
+    "investment": {
+      "title": "从一个任务到专注连续记录",
+      "body": "从一个小任务开始。专注时段、连续记录和完成的番茄钟周复一周地累积，形成即使在动力缺席的日子也依然稳固的习惯。",
+      "cta": "开始专注",
+      "agents": {
+        "title": "本周连续记录榜",
+        "emily": {
+          "name": "Emily Gray",
+          "badge": "2.5x",
+          "initials": "EG"
+        },
+        "bruce": {
+          "name": "Bruce Walker",
+          "initials": "BW"
+        },
+        "closed": "已完成",
+        "projected": "剩余",
+        "closedCount": "19",
+        "projectedCount": "28"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "习惯",
+      "title": "小习惯。能坚持的连续记录。",
+      "body": "追踪专注周边的习惯——喝水、睡眠、复习——让连续记录分析告诉你哪些例行安排真的站得住脚。没有记录羞辱：跳过一天，保留规律。"
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "从第一次专注时段",
+      "tagline2": "到长久的专注习惯。"
+    },
+    "taglineAriaLabel": "Fokuslah! 标语：从第一次专注时段到长久的专注习惯。",
+    "columns": {
+      "products": {
+        "title": "功能",
+        "links": {
+          "focusSessions": "专注时段",
+          "analytics": "数据分析",
+          "calendar": "日历",
+          "tasks": "任务与习惯",
+          "blocking": "干扰屏蔽"
+        }
+      },
+      "customers": {
+        "title": "学习",
+        "links": {
+          "successStories": "成功故事",
+          "guide": "入门指南",
+          "pomodoro": "番茄工作法入门",
+          "deepWork": "深度工作阅读"
+        }
+      },
+      "company": {
+        "title": "公司",
+        "links": {
+          "about": "关于我们",
+          "privacy": "隐私理念",
+          "careers": "加入我们",
+          "contact": "联系我们"
+        }
+      }
+    },
+    "legal": {
+      "terms": "使用条款",
+      "privacy": "隐私政策",
+      "copyright": "© {year} Fokuslah! 版权所有"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
+  "landingTestimonials": {
+    "sectionLabel": "用户评价",
+    "counterOf": "OF",
+    "previous": "上一条",
+    "next": "下一条",
+    "items": {
+      "0": {
+        "initials": "DF",
+        "quote": "过去我要同时开着计时器、屏蔽器和一张电子表格，来猜自己到底工作了多久。Fokuslah! 直接测量而不是猜测——这是我第一份真正信得过的周报。",
+        "name": "Dan Farrelly",
+        "role": "{company} 的 CTO",
+        "company": "Framer"
+      },
+      "1": {
+        "initials": "AM",
+        "quote": "让我下定决心的是设备端监测。摄像头的数据从不离开我的笔记本，但会话总结依然精确告诉我注意力何时下滑——以及因为什么。",
+        "name": "Alicia Moreno",
+        "role": "{company} 的高级工程师",
+        "company": "Linear"
+      },
+      "2": {
+        "initials": "JK",
+        "quote": "我整个论文都在日历上规划：每天两个专注区块，连续五个月。直接从任务区块开始会话，让我再也没有借口跳过一次。",
+        "name": "Jonas Keller",
+        "role": "{company} 的博士生",
+        "company": "慕尼黑工业大学"
+      },
+      "3": {
+        "initials": "PR",
+        "quote": "真正管得住的网站屏蔽。浏览器和手机执行同一套规则，两分钟刷屏的习惯就这么……停了。仅此一点就值了。",
+        "name": "Priya Raman",
+        "role": "{company} 的产品设计师",
+        "company": "Notion"
+      },
+      "4": {
+        "initials": "TS",
+        "quote": "手部检测的提醒，就像一位只在关键时刻开口的教练。干扰更少、时机更准——我早上的深度工作时段如今神圣不可侵犯。",
+        "name": "Tomás Silva",
+        "role": "{company} 的独立开发者",
+        "company": "独立工作"
+      }
+    }
+  },
+  "landingCta": {
+    "heading": "你的第一个专注小时，只差一个任务。",
+    "body": "选一个任务，开始一次专注，剩下的交给计时器、日历和一份诚实的报告。免费开始——你的摄像头数据永不离开设备。",
+    "primary": "创建账户",
+    "secondary": "登录"
   },
   "auth": {
     "footer": "本地注意力与深度工作套件",
@@ -402,7 +598,9 @@
     "SESSION_TASK_INVALID": "所选任务之一无法用于会话。",
     "SESSION_EXTENSION_LIMIT": "该阶段无法继续延长。",
     "SESSION_NOT_HOST": "只有计时设备可以执行该操作。",
-    "TASK_NOT_FOUND": "该任务已不存在。"
+    "TASK_NOT_FOUND": "该任务已不存在。",
+    "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
+    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。"
   },
   "onboarding": {
     "title": "设置 Fokuslah!",
@@ -923,6 +1121,133 @@
       "SUGGEST_SCHEDULE_BEST_HOUR": "在 {hour}:00 前后安排更多专注时间。",
       "SCHEDULE_ADHERENCE_LOW": "你只完成了 {adherencePercent}% 的计划时段。",
       "ESTIMATES_TOO_LOW": "任务耗时约为预估的 {medianRatio} 倍，请增加时间。"
+    }
+  },
+  "companion": {
+    "title": "手机摄像头",
+    "intro": "使用你的 Android 手机作为手部检测的摄像头。",
+    "use": "使用手机摄像头",
+    "waitingStatus": "正在等待你的手机…",
+    "waiting": "剩余 {seconds} 秒",
+    "instructions": "在手机上打开 Fokuslah! 应用，然后点按“将此手机用于手部检测”。",
+    "accepted": "手机已接受，正在连接…",
+    "connected": "手机摄像头已连接。",
+    "disconnected": "手机摄像头已断开。",
+    "expired": "没有手机及时响应。",
+    "askAgain": "再次请求",
+    "cancel": "取消",
+    "continueWithout": "不使用手部检测继续"
+  },
+  "calendar": {
+    "title": "日历",
+    "subtitle": "规划专注时间、固定安排，并让灵活时间自动落位。",
+    "previous": "上一时段",
+    "next": "下一时段",
+    "today": "今天",
+    "viewLabel": "日历视图",
+    "views": {
+      "day": "日",
+      "week": "周",
+      "month": "月"
+    },
+    "setup": "设置我的一周",
+    "loading": "正在加载日历…",
+    "error": "无法加载日历。",
+    "retry": "重试",
+    "legend": {
+      "available": "可用",
+      "fixed": "固定安排",
+      "event": "事件",
+      "flexible": "灵活安排",
+      "taskBlock": "任务时段"
+    },
+    "badges": {
+      "auto": "自动",
+      "conflict": "冲突",
+      "outside": "超出可用时间",
+      "unplaced": "未安排"
+    },
+    "month": {
+      "summary": "{date}：{blocks} 个任务时段，{minutes} 分钟计划",
+      "list": "以列表查看月份"
+    },
+    "panel": {
+      "free": "空闲专注时间",
+      "start": "开始专注",
+      "done": "标记完成",
+      "cancel": "取消时段",
+      "delete": "删除",
+      "close": "关闭",
+      "tasks": "任务",
+      "dragHint": "将任务拖到日历上即可安排。",
+      "unplaced": "无法安排",
+      "weekOf": "{week} 当周"
+    }
+  },
+  "calendarSetup": {
+    "title": "设置你的一周",
+    "subtitle": "标出可以专注的时间，再把无法调整的安排固定下来。",
+    "back": "返回日历",
+    "day": "星期",
+    "from": "从",
+    "to": "到",
+    "remove": "删除",
+    "days": "日期",
+    "color": "颜色",
+    "save": "保存可用时间",
+    "saved": "已保存",
+    "availability": {
+      "title": "可用专注时间",
+      "default": "默认 08:00–22:00",
+      "hint": "每天可添加一个或多个时间段，首选时间段会在日历中突出显示。",
+      "preferred": "首选",
+      "add": "添加时间段"
+    },
+    "fixed": {
+      "title": "固定安排",
+      "name": "标题",
+      "category": "类别",
+      "add": "添加固定安排"
+    },
+    "flexible": {
+      "title": "灵活时间",
+      "name": "标题",
+      "category": "类别",
+      "duration": "分钟",
+      "times": "每周次数",
+      "add": "添加灵活安排"
+    },
+    "weekdays": {
+      "MONDAY": "周一",
+      "TUESDAY": "周二",
+      "WEDNESDAY": "周三",
+      "THURSDAY": "周四",
+      "FRIDAY": "周五",
+      "SATURDAY": "周六",
+      "SUNDAY": "周日"
+    },
+    "categories": {
+      "CLASS": "课程",
+      "SLEEP": "睡眠",
+      "WORK": "工作",
+      "MEAL": "用餐",
+      "COMMUTE": "通勤",
+      "OTHER": "其他",
+      "ENTERTAINMENT": "娱乐",
+      "EXERCISE": "运动",
+      "SOCIAL": "社交",
+      "REST": "休息",
+      "HOBBY": "爱好"
+    },
+    "colors": {
+      "lavender": "薰衣草",
+      "sky": "天蓝",
+      "sage": "鼠尾草",
+      "peach": "蜜桃",
+      "rose": "玫瑰",
+      "amber": "琥珀",
+      "violet": "紫罗兰",
+      "slate": "石板"
     }
   }
 }

@@ -69,6 +69,18 @@ describe('JwtAuthGuard', () => {
     expect(request).toMatchObject({ user: { clientType: 'ANDROID' } });
   });
 
+  it('denies camera companion tokens on routes without an explicit allowance', () => {
+    const companion: CurrentUser = { ...webUser, clientType: 'CAMERA_COMPANION' };
+    expect(() =>
+      guardFor(undefined, companion).guard.canActivate(context({ authorization: 'Bearer c' })),
+    ).toThrow(expect.objectContaining({ code: 'FORBIDDEN' }));
+    expect(
+      guardFor(['CAMERA_COMPANION'], companion).guard.canActivate(
+        context({ authorization: 'Bearer c' }),
+      ),
+    ).toBe(true);
+  });
+
   it('requires a bearer token and a verifiable signature', () => {
     const { guard } = guardFor(undefined);
     expect(() => guard.canActivate(context({}))).toThrow(

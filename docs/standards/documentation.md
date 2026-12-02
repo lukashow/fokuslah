@@ -4,17 +4,17 @@
 
 ## 1. Ownership of Each Document Type
 
-| Folder / file                                                   | Contains                                                                                                    | Never contains                                     |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `docs/product/`                                                 | Why and what (scope per phase, personas, journeys, KPIs)                                                    | Numbers/limits, APIs, tech                         |
-| `docs/business/`                                                | Behavior: entities, rules (`BR-*`), permissions, lifecycle (`UL-*`), notification policy (`NR-*`), glossary | UI layout, endpoints, libraries                    |
-| `docs/features/`                                                | Requirements (`FR-*`), API tables, realtime events, UI routes/states, acceptance criteria (`AC-*`)          | Restated business rules (reference `BR-*` instead) |
-| `docs/adr/`                                                     | One decision each: context, decision, consequences, alternatives                                            | Implementation detail that changes often           |
-| `docs/architecture/`                                            | Structure, data flow, integration, environments                                                             | Product requirements                               |
-| `docs/standards/`                                               | Conventions for code, tests, docs, security (`PRV-*`)                                                       | Feature behavior                                   |
-| `docs/change-requests/`                                         | History of requirement changes (CR records)                                                                 | Authority — the applied docs are authoritative     |
-| `docs/spikes/`                                                  | Time-boxed investigation results                                                                            | Decisions (promote to an ADR)                      |
-| `docs/ROADMAP.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md` | Order, status + active work, history                                                                        | Requirements                                       |
+| Folder / file                                                                              | Contains                                                                                                    | Never contains                                     |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `docs/product/`                                                                            | Why and what (scope per phase, personas, journeys, KPIs)                                                    | Numbers/limits, APIs, tech                         |
+| `docs/business/`                                                                           | Behavior: entities, rules (`BR-*`), permissions, lifecycle (`UL-*`), notification policy (`NR-*`), glossary | UI layout, endpoints, libraries                    |
+| `docs/features/`                                                                           | Requirements (`FR-*`), API tables, realtime events, UI routes/states, acceptance criteria (`AC-*`)          | Restated business rules (reference `BR-*` instead) |
+| `docs/adr/`                                                                                | One decision each: context, decision, consequences, alternatives                                            | Implementation detail that changes often           |
+| `docs/architecture/`                                                                       | Structure, data flow, integration, environments                                                             | Product requirements                               |
+| `docs/standards/`                                                                          | Conventions for code, tests, docs, security (`PRV-*`)                                                       | Feature behavior                                   |
+| `docs/change-requests/`                                                                    | History of requirement changes (CR records)                                                                 | Authority — the applied docs are authoritative     |
+| `docs/spikes/`                                                                             | Time-boxed investigation results                                                                            | Decisions (promote to an ADR)                      |
+| `docs/ROADMAP.md`, `docs/PROJECT_STATE.md`, `docs/CHANGELOG.md`, `docs/COMPLETED_TASKS.md` | Order, status + active work, history, archived history                                                      | Requirements                                       |
 
 ## 2. Identifiers
 
@@ -52,13 +52,13 @@ Rules:
 
 ## 4. Change Process
 
-| Change kind                                                               | Process                                                       | Approval                                    |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- |
-| Typo, broken link, formatting, clarifying wording without behavior change | Edit directly, `docs(docs): …` commit                         | None                                        |
-| New or changed requirement, rule, limit, UI behavior, scope, phase        | Change request (`docs/change-requests/README.md`)             | User approves the CR before docs are edited |
-| Technology or architecture decision                                       | New ADR (status in PR description) + doc updates              | User approves before code depends on it     |
-| Implementation reveals a spec gap                                         | Ask the user; record the answer via a CR (small CRs are fine) | User                                        |
-| WP status                                                                 | `PROJECT_STATE.md` update with evidence                       | None                                        |
+| Change kind                                                               | Process                                                                                  | Approval                                    |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Typo, broken link, formatting, clarifying wording without behavior change | Edit directly, `docs(docs): …` commit                                                    | None                                        |
+| New or changed requirement, rule, limit, UI behavior, scope, phase        | Change request (`docs/change-requests/README.md`)                                        | User approves the CR before docs are edited |
+| Technology or architecture decision                                       | New ADR (status in PR description) + doc updates                                         | User approves before code depends on it     |
+| Implementation reveals a spec gap                                         | Ask the user; record the answer via a CR (small CRs are fine)                            | User                                        |
+| WP status                                                                 | `PROJECT_STATE.md` update with evidence; archive old log entries in `COMPLETED_TASKS.md` | None                                        |
 
 ### 4.1 Edit order when applying a CR
 

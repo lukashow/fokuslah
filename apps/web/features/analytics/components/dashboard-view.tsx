@@ -75,7 +75,7 @@ export function DashboardView() {
       {active.data?.session ? (
         <Link
           href={APP_ROUTES.FOCUS_SESSION(active.data.session.id)}
-          className="flex items-center justify-between gap-3 rounded-card border border-sage/70 bg-sage/70 p-4 text-ink transition hover:brightness-[0.98]"
+          className="flex items-center justify-between gap-3 rounded-card border border-sage/70 bg-sage/70 p-4 text-ink transition hover:brightness-[0.98] shadow-md"
         >
           <span className="flex items-center gap-2 text-sm font-medium">
             <Icon name="player-play" className="size-4" />

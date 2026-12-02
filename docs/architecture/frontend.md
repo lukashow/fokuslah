@@ -4,7 +4,7 @@
 
 ## 1. Stack
 
-Next.js 16 (App Router, React 19), TypeScript strict, Tailwind CSS 4, shadcn/ui (primitives in `packages/ui`), Tabler icons via Iconify Tailwind plugin, TanStack Query 5 (server state), Zustand 5 (client state), react-hook-form + `@hookform/resolvers/zod`, next-intl (i18n), Recharts (charts), date-fns v4 + `@date-fns/tz` (`TZDate` for user-timezone math; no `date-fns-tz`, no moment/dayjs), `socket.io-client`, `@fokuslah/sdk` (typed API client), `@mediapipe/tasks-vision`, `qrcode`, `livekit-client` (P4).
+Next.js 16 (App Router, React 19), TypeScript strict, Tailwind CSS 4, shadcn/ui (primitives in `packages/ui`), Tabler icons via Iconify Tailwind plugin, TanStack Query 5 (server state), Zustand 5 (client state), react-hook-form + `@hookform/resolvers/zod`, next-intl (i18n), Recharts (charts), date-fns v4 + `@date-fns/tz` (`TZDate` for user-timezone math; no `date-fns-tz`, no moment/dayjs), `socket.io-client`, `@fokuslah/sdk` (typed API client), `@mediapipe/tasks-vision`, `qrcode`, `livekit-client` (P4), framer-motion (landing motion only — ADR 0028; transform/opacity only, `MotionConfig reducedMotion="user"` at the marketing root).
 
 ## 2. Directory Layout (`apps/web`)
 

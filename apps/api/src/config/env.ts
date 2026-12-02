@@ -19,6 +19,19 @@ function workspaceRoot(): string {
 const flag = z
   .enum(['true', 'false', '1', '0'])
   .transform((value) => value === '1' || value === 'true');
+// Express `trust proxy` accepts a boolean, a hop count or an IP/subnet list.
+// Keep the raw string for a list, convert the common scalar forms.
+const trustProxy = z
+  .string()
+  .trim()
+  .min(1)
+  .default('loopback')
+  .transform((value): boolean | number | string => {
+    if (value === 'true' || value === '1') return true;
+    if (value === 'false' || value === '0') return false;
+    if (/^\d+$/.test(value)) return Number(value);
+    return value;
+  });
 const origin = z.string().refine((value) => {
   try {
     const url = new URL(value);
@@ -42,6 +55,9 @@ const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    // Reverse-proxy hops trusted for X-Forwarded-For. Per-IP rate limits key on
+    // `req.ip`, so an untrusted proxy silently collapses every client into one bucket.
+    TRUST_PROXY: trustProxy,
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/, hostname: /.+/ }),
     FILE_STORAGE_DIR: z.string().trim().min(1).default('./fokuslah-data'),

@@ -63,6 +63,11 @@
     background: linear-gradient(135deg, #ebe3df 0%, #dce5eb 100%);
   }
 
+  /* The light aura flips to the dark aura under the dark theme. */
+  .dark .bg-aura-light {
+    background: linear-gradient(125deg, #16161a 0%, #121316 50%, #171923 100%);
+  }
+
   .bg-aura-dark {
     background: linear-gradient(125deg, #16161a 0%, #121316 50%, #171923 100%);
   }
@@ -73,6 +78,43 @@
 
   .bg-minimal-mist {
     background-color: #f6f7f9;
+  }
+
+  /* Pastel mesh gradient for the landing feature preview (feature-split). */
+  .bg-mesh-pastel {
+    background:
+      radial-gradient(80% 90% at 12% 14%, rgb(244 226 233 / 85%) 0%, rgb(244 226 233 / 0%) 55%),
+      radial-gradient(75% 80% at 88% 12%, rgb(224 231 255 / 80%) 0%, rgb(224 231 255 / 0%) 55%),
+      radial-gradient(90% 90% at 85% 88%, rgb(198 228 248 / 85%) 0%, rgb(198 228 248 / 0%) 60%),
+      radial-gradient(60% 60% at 50% 50%, rgb(255 255 255 / 92%) 0%, rgb(255 255 255 / 0%) 65%),
+      linear-gradient(180deg, #fbfaff 0%, #f4f9fd 100%);
+  }
+
+  /* Dark mode: same composition, muted violet/blue glows over near-black. */
+  .dark .bg-mesh-pastel {
+    background:
+      radial-gradient(80% 90% at 12% 14%, rgb(82 60 102 / 45%) 0%, rgb(82 60 102 / 0%) 55%),
+      radial-gradient(75% 80% at 88% 12%, rgb(52 63 116 / 45%) 0%, rgb(52 63 116 / 0%) 55%),
+      radial-gradient(90% 90% at 85% 88%, rgb(26 58 92 / 40%) 0%, rgb(26 58 92 / 0%) 60%),
+      radial-gradient(60% 60% at 50% 50%, rgb(40 41 47 / 85%) 0%, rgb(40 41 47 / 0%) 65%),
+      linear-gradient(180deg, #191a1f 0%, #131418 100%);
+  }
+
+  /* Warm peach-to-lavender mesh for the wide bento card (feature-bento). */
+  .bg-mesh-warm {
+    background:
+      radial-gradient(70% 80% at 8% 20%, rgb(253 226 210 / 90%) 0%, rgb(253 226 210 / 0%) 60%),
+      radial-gradient(70% 80% at 45% 50%, rgb(255 244 230 / 90%) 0%, rgb(255 244 230 / 0%) 55%),
+      radial-gradient(80% 90% at 95% 80%, rgb(211 213 253 / 80%) 0%, rgb(211 213 253 / 0%) 60%),
+      linear-gradient(105deg, #fdf1e7 0%, #f6f1fa 100%);
+  }
+
+  .dark .bg-mesh-warm {
+    background:
+      radial-gradient(70% 80% at 8% 20%, rgb(92 62 48 / 40%) 0%, rgb(92 62 48 / 0%) 60%),
+      radial-gradient(70% 80% at 45% 50%, rgb(64 50 46 / 50%) 0%, rgb(64 50 46 / 0%) 55%),
+      radial-gradient(80% 90% at 95% 80%, rgb(58 58 96 / 45%) 0%, rgb(58 58 96 / 0%) 60%),
+      linear-gradient(105deg, #191713 0%, #15161c 100%);
   }
 
   /* Subtle scrollbars (globals.css in the reference). */

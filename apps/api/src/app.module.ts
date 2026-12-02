@@ -12,10 +12,11 @@ import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
 import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
+import { DevicesModule } from '@/modules/devices/devices.module';
+import { CalendarModule } from '@/modules/calendar/calendar.module';
 import { AdminModule } from '@/modules/admin/admin.module';
 import { DistractionTargetsModule } from '@/modules/screen-monitoring/distraction-targets.module';
 import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
-import { DevicesModule } from '@/modules/devices/devices.module';
 
 @Module({
   imports: [
@@ -32,10 +33,11 @@ import { DevicesModule } from '@/modules/devices/devices.module';
     TasksModule,
     FocusSessionsModule,
     AnalyticsModule,
+    DevicesModule,
+    CalendarModule,
     AdminModule,
     DistractionTargetsModule,
     EnforcementModule,
-    DevicesModule,
   ],
 })
 export class AppModule {}

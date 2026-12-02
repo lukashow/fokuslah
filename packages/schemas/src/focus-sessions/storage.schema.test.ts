@@ -13,12 +13,15 @@ describe('database JSON snapshots', () => {
     expect(SessionEventPayloadSchemas.RESUMED.safeParse({}).success).toBe(true);
   });
 
-  it('requires numeric calibration summaries, not frames or mismatched variances', () => {
-    const summary = { mean: [0.2, 0.6], variance: [0.05, 0.03] };
-    const samples = { IDLE: summary, PHONE: summary, WORKING: summary };
+  it('requires per-channel motion levels, not frames, and never a BAD calibration', () => {
+    const channel = { noise: 0.02, noiseHigh: 0.05, work: 0.4 };
+    const samples = { translation: channel, articulation: channel, quality: 'GOOD', fps: 17 };
     expect(CalibrationHandSamplesSchema.safeParse(samples).success).toBe(true);
+    expect(CalibrationHandSamplesSchema.safeParse({ ...samples, quality: 'BAD' }).success).toBe(
+      false,
+    );
     expect(
-      CalibrationHandSamplesSchema.safeParse({ ...samples, PHONE: { ...summary, variance: [0.1] } })
+      CalibrationHandSamplesSchema.safeParse({ ...samples, articulation: { ...channel, work: -1 } })
         .success,
     ).toBe(false);
     expect(CalibrationHandSamplesSchema.safeParse({ ...samples, image: 'base64' }).success).toBe(

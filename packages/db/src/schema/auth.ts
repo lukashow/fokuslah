@@ -1,5 +1,6 @@
 import { relations, sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   check,
   foreignKey,
   index,
@@ -13,6 +14,11 @@ import { authClientTypeEnum, userActionTokenPurposeEnum } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
 import { users } from './users';
 import { focusSessions } from './session-links';
+// `auth_sessions.device_id` and `devices.auth_session_id` reference each other
+// (CR-0013, domain-model §4.4). Drizzle resolves both sides lazily at DDL build
+// time, so the mutual import is safe; the cycle rule cannot see the callbacks.
+// eslint-disable-next-line import-x/no-cycle
+import { devices } from './devices';
 
 export const authSessions = pgTable(
   'auth_sessions',
@@ -23,6 +29,8 @@ export const authSessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     clientType: authClientTypeEnum().notNull(),
     focusSessionId: uuid(),
+    /** Camera companion only: the Android device whose accepted offer created it (CR-0013). */
+    deviceId: uuid().references((): AnyPgColumn => devices.id, { onDelete: 'set null' }),
     deviceLabel: text(),
     familyId: uuid().notNull(),
     refreshTokenHash: text().notNull(),
@@ -48,6 +56,11 @@ export const authSessions = pgTable(
     check(
       'auth_sessions_companion_scope_chk',
       sql`${table.focusSessionId} IS NULL OR ${table.clientType} = 'CAMERA_COMPANION'`,
+    ),
+    index('auth_sessions_device_id_idx').on(table.deviceId),
+    check(
+      'auth_sessions_device_scope_chk',
+      sql`${table.deviceId} IS NULL OR ${table.clientType} = 'CAMERA_COMPANION'`,
     ),
   ],
 );

@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- **web:** The landing page gained a premium motion layer (ADR 0028): scroll-triggered section reveals, staggered card and text entrances, floating background atmosphere, hover micro-interactions on buttons/cards/nav and a page-load hero transition — all GPU-composited (transform/opacity), fast (`once` reveals) and disabled under `prefers-reduced-motion`.
+
 ### Changed
 
 - **Screen monitoring (M7-04, unreleased):** SCREEN uses the browser installation bound to the focus tab. A confirmed disconnect freezes the timer until an explicit Resume; sensitive or unclassified pages suspend sampling without a violation. Tab context is a separate opt-in and is omitted without independent document proof. Browser and Android enforcement remain off by default.
@@ -24,6 +28,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **api:** Per-IP rate limits now resolve the real client behind the Next/Caddy reverse proxy (`TRUST_PROXY`, default `loopback`), so anonymous and auth budgets no longer collapse into one shared proxy bucket that returned `429` far too easily.
 - **shared/api:** Focus metrics plan the remaining Pomodoro cycles and every focus extension (BR-PRD-07); auto-paused time still counts as focus while the countdown freezes (§3.1/V3); a removed current task stops attribution.
 - **api:** Analytics hourly buckets keep minutes that spill past local midnight, goal progress shows the live session, past/future daily goal windows use the requested date, unmonitored hours cannot win best/worst, recomputation upserts safely under concurrency, and weekly trend points stay inside the requested range.
 - **api:** `session:updated` now carries a per-recipient `isHost`, task search treats `%`/`_` literally, and reordering a filtered task list no longer collides with hidden tasks.
@@ -33,19 +38,20 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Added
 
 - **Browser settings:** When browser enforcement is enabled, manage focus and daily website rules, site presets, unlocks, and registered browsers in English, Malay, or Simplified Chinese. Tab context and in-page nudges have separate revocable controls; a web preference never grants browser permissions. Both enforcement flags remain off by default (M7-05).
-
 - **extension:** Rebuilt the browser companion for Chrome and Firefox MV3. The localized popup controls focus sessions, Options separates site access from optional reminders, and the blocked page supports emergency unlock. Changes are behind the existing server flag. Domains are not reported and reminders are not shown without verified eligibility (M7-03).
-
 - **api/extension:** Added browser registration on `POST /devices` behind the disabled browser flag. The post-login SDK helper reuses a locally stored installation ID. A live binding cannot be displaced, and retrying a removed device cannot reactivate it. Extension startup and login UI remain with M7-03 (M7-02; CR-0016).
-
 - **api:** Added the browser enforcement policy API (M7-01): focus and daily locks, allowlist presets, audited unlocks, deduplicated blocked-site events, and versioned state with expiring acknowledgments. Browser and Android enforcement remain off by default.
-
-- **web, api:** SCREEN sessions gain a consent dialog, sharing and quota status, and a verdict-only timeline in English, Malay and Simplified Chinese. Eligible hosts can send bounded, memory-only JPEG checks to the configured server provider. The host uses a heartbeat and one fresh confirmation; two qualifying results feed the existing violation engine. SCREEN stays unavailable without a trusted browser binding (M7). No production SigLIP runtime or model assets are included (M4-03; ADR 0021 is proposed).
-
+- **api:** Task blocks: schedule a task on the calendar, move/resize or cancel it, see blocks that fall outside availability, get a reminder five minutes before a planned block, and have blocks marked missed after the fact. Completing a task cancels its future blocks, and a completed session started from a block marks it done (M5-03).
+- **api:** Calendar planning endpoints: weekly availability, fixed and flexible blocks, one-off events, locked flexible occurrences, an aggregated calendar view, free focus time and countdowns. Changes re-place flexible time through a debounced background job and invalidate other open clients over `calendar:updated` (M5-02).
+- **api:** Added the pure calendar scheduling core (M5-01): deterministic local-time and DST expansion, default availability, free focus time with per-day totals, cross-midnight availability overlap detection and flexible auto-placement. No endpoints or UI are exposed yet.
+- **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
+- **api:** Companion Offers: the web asks the user's signed-in Android phones to become the hand-detection camera; the first phone to accept gets a companion token, and its signals and calibration are relayed to the session host only (M3-04).
+- **web:** "Use phone camera" panel on the focus setup page with a waiting countdown, ask-again and continue-without-hand-detection (M3-04).
+- **api:** Added the M4-01 screen-classification infrastructure: a deterministic mock, a server-configured OpenAI adapter, structured verdicts and a default 600 successful checks per owner's local day. Failures do not consume quota. This does not enable screen capture or add a screen-check endpoint.
 - **web, api:** Manage personal distraction targets and copy active presets at `/settings/distractions`. Administrators can maintain presets and media metadata at `/admin/presets` and `/admin/media`; each successful write has an audit entry. All three screens support English, Malay and Simplified Chinese (M4-02).
 - **shared:** Normalize website targets offline with a pinned Public Suffix List, including IDNs and separate tenants on private hosting domains ([ADR 0027](./adr/0027-offline-registrable-domains.md)).
-- **api:** Added the M4-01 screen-classification infrastructure: a deterministic mock, a server-configured OpenAI adapter, structured verdicts and a default 600 successful checks per owner's local day. Failures do not consume quota. This does not enable screen capture or add a screen-check endpoint.
-- **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
+- **web, api:** SCREEN sessions gain a consent dialog, sharing and quota status, and a verdict-only timeline in English, Malay and Simplified Chinese. Eligible hosts can send bounded, memory-only JPEG checks to the configured server provider. The host uses a heartbeat and one fresh confirmation; two qualifying results feed the existing violation engine. SCREEN stays unavailable without a trusted browser binding (M7). No production SigLIP runtime or model assets are included (M4-03; ADR 0021 is proposed).
+
 - **api:** Analytics endpoints for goal-period overview, zero-filled day/week trends, hour-of-day buckets, distraction breakdowns, previous-period comparison, rules-based insights and per-task time, with owner-scoped queries and BR-GOAL-03 on-track state (M2-05).
 - **db:** `daily_stats` and `hourly_stats` now record monitored focus time, and are recomputed idempotently from real focus intervals when a session ends or receives late distractions (M2-05).
 - **web:** Dashboard with daily/weekly/monthly goal rings, on-track badges, active-session banner, today's sessions and last-session summary, plus an analytics page with a day/week/month switcher, trend chart, 24-hour heatmap, distraction breakdown, comparison and insights in English, Malay and Simplified Chinese (M2-05).

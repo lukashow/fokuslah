@@ -34,3 +34,24 @@ export const STORED_OBJECT_PURPOSES = [
   'DATA_EXPORT',
 ] as const;
 export const AI_FEATURES = ['SCREEN_CHECK', 'LARGE_TASK_ANALYSIS'] as const;
+
+/** Camera companion (BR-MON-20…23, BR-PAIR-06). */
+export const HAND_ACTIVITY_STATES = [
+  'WORKING',
+  'IDLE',
+  'NO_HANDS',
+  'PHONE',
+  'UNCALIBRATED',
+] as const;
+export type HandActivityState = (typeof HAND_ACTIVITY_STATES)[number];
+export const HAND_CHECK_RESULTS = ['PENDING', 'PASS', 'NO_HANDS', 'NOISY'] as const;
+export type HandCheckResult = (typeof HAND_CHECK_RESULTS)[number];
+export const HAND_CALIBRATION_QUALITIES = ['GOOD', 'WEAK'] as const;
+export type HandCalibrationQuality = (typeof HAND_CALIBRATION_QUALITIES)[number];
+export const COMPANION_OFFER_CLOSE_REASONS = [
+  'ACCEPTED',
+  'CANCELLED',
+  'EXPIRED',
+  'SUPERSEDED',
+] as const;
+export type CompanionOfferCloseReason = (typeof COMPANION_OFFER_CLOSE_REASONS)[number];

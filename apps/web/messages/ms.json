@@ -261,6 +261,7 @@
     "brand": "Fokuslah!",
     "languages": "Bahasa",
     "skip": "Langkau ke kandungan",
+    "restoring": "Memulihkan sesi anda…",
     "names": {
       "en": "English",
       "ms": "Bahasa Melayu",
@@ -273,7 +274,8 @@
       "tasks": "Tugasan",
       "analytics": "Analitik",
       "history": "Sejarah",
-      "settings": "Tetapan"
+      "settings": "Tetapan",
+      "calendar": "Kalendar"
     },
     "actions": {
       "toggleTheme": "Tukar mod gelap",
@@ -296,6 +298,200 @@
       "space": "Ketepikan apa yang tidak diperlukan.",
       "start": "Tentukan bila anda akan berhenti."
     }
+  },
+  "landingFeatures": {
+    "eyebrow": "Mengapa Fokuslah!",
+    "heading": "Fokus pada yang penting",
+    "features": {
+      "real-analytics": {
+        "title": "Analitik fokus sebenar",
+        "body": "Masa Pomodoro satu angka; masa anda benar-benar bekerja ialah angka lain. Fokuslah! mengukur jurang itu, jadi laporan anda menunjukkan jam produktif sebenar — bukan sekadar masa di meja."
+      },
+      "attention-signals": {
+        "title": "Tumpuan yang kekal jujur",
+        "body": "Pemantauan tumpuan pada peranti memastikan wajah, pandangan dan tangan anda sentiasa diperhatikan — dan data kamera kekal di komputer anda. Apabila fokus melencong, pemasa tahu lebih awal daripada anda."
+      },
+      "distraction-blocking": {
+        "title": "Gangguan, disekat",
+        "body": "Laman yang mengganggu disekat semasa anda fokus dan sehingga sasaran harian tercapai — pada pelayar dan telefon anda, dengan peraturan yang sama di kedua-duanya."
+      }
+    },
+    "preview": {
+      "title": "Masa produktif",
+      "metric": "31.5j",
+      "trend": "18.4%",
+      "trendLabel": "berbanding minggu lepas",
+      "trendAriaLabel": "Naik 18.4 peratus berbanding minggu lepas",
+      "callout": "+20%",
+      "calloutAriaLabel": "Masa produktif Jumaat naik 20 peratus",
+      "selectedDayLabel": "Jum",
+      "days": {
+        "mon": "Isn",
+        "tue": "Sel",
+        "wed": "Rab",
+        "thu": "Kha",
+        "fri": "Jum",
+        "sat": "Sab",
+        "sun": "Ahd"
+      },
+      "chartAriaLabel": "Carta bar jam produktif harian, Isnin hingga Ahad, dengan Jumaat diserlahkan",
+      "chartSummary": "Jam produktif harian sepanjang minggu. Jumaat ialah hari terkuat, 20% melebihi trend mingguan."
+    }
+  },
+  "landingBento": {
+    "eyebrow": "Dibina untuk kerja mendalam",
+    "heading": "Semua yang amalan fokus anda perlukan",
+    "dashboard": {
+      "title": "Papan pemuka bersepadu",
+      "body": "Sesi, rentak, sasaran dan metrik tabiat dalam satu tempat — ulasan mingguan anda selesai dalam beberapa minit, tanpa hamparan helaian.",
+      "preview": {
+        "trends": "Trend fokus",
+        "trendCallout": "+31j",
+        "monthStart": "Jan",
+        "monthEnd": "Mac"
+      }
+    },
+    "collaborative": {
+      "title": "Bilik belajar",
+      "body": "Sertai bilik kongsi dan fokus bersama orang lain yang sedang menyiapkan tugas masing-masing. Melihat orang lain fokus ialah akauntabiliti paling murah yang ada.",
+      "people": {
+        "robert": {
+          "name": "Robert Wilson",
+          "initials": "RW"
+        },
+        "jennifer": {
+          "name": "Jennifer Davis",
+          "initials": "JD"
+        },
+        "elizabeth": {
+          "name": "Elizabeth Taylor",
+          "initials": "ET"
+        }
+      }
+    },
+    "investment": {
+      "title": "Daripada satu tugas kepada rentak fokus",
+      "body": "Mulakan dengan satu tugas kecil. Sesi, rentak dan Pomodoro yang selesai bertimbun minggu demi minggu menjadi amalan yang kekal — walaupun pada hari motivasi tidak datang.",
+      "cta": "Mula fokus",
+      "agents": {
+        "title": "Pemimpin rentak minggu ini",
+        "emily": {
+          "name": "Emily Gray",
+          "badge": "2.5x",
+          "initials": "EG"
+        },
+        "bruce": {
+          "name": "Bruce Walker",
+          "initials": "BW"
+        },
+        "closed": "Selesai",
+        "projected": "Berbaki",
+        "closedCount": "19",
+        "projectedCount": "28"
+      }
+    },
+    "ecoHomes": {
+      "eyebrow": "Tabiat",
+      "title": "Tabiat kecil. Rentak yang kekal.",
+      "body": "Jejaki tabiat sekitar fokus anda — air, tidur, ulang kaji — dan biar analitik rentak menunjukkan rutin mana yang benar-benar bertahan. Tiada tekanan: langkau sehari, kekalkan coraknya."
+    }
+  },
+  "landingFooter": {
+    "brand": {
+      "name": "Fokuslah!",
+      "tagline1": "Daripada sesi pertama",
+      "tagline2": "kepada tabiat fokus kekal."
+    },
+    "taglineAriaLabel": "Slogan Fokuslah!: daripada sesi pertama kepada tabiat fokus kekal.",
+    "columns": {
+      "products": {
+        "title": "Ciri",
+        "links": {
+          "focusSessions": "Sesi fokus",
+          "analytics": "Analitik",
+          "calendar": "Kalendar",
+          "tasks": "Tugas & tabiat",
+          "blocking": "Sekatan gangguan"
+        }
+      },
+      "customers": {
+        "title": "Belajar",
+        "links": {
+          "successStories": "Kisah kejayaan",
+          "guide": "Panduan permulaan",
+          "pomodoro": "Pengenalan Pomodoro",
+          "deepWork": "Bacaan kerja mendalam"
+        }
+      },
+      "company": {
+        "title": "Syarikat",
+        "links": {
+          "about": "Tentang kami",
+          "privacy": "Pendekatan privasi",
+          "careers": "Kerjaya",
+          "contact": "Hubungi kami"
+        }
+      }
+    },
+    "legal": {
+      "terms": "Terma Penggunaan",
+      "privacy": "Polisi Privasi",
+      "copyright": "© {year} Fokuslah! Hak Cipta Terpelihara"
+    },
+    "socials": {
+      "brand-x": "X",
+      "brand-instagram": "Instagram",
+      "brand-facebook": "Facebook"
+    }
+  },
+  "landingTestimonials": {
+    "sectionLabel": "Testimoni",
+    "counterOf": "DARI",
+    "previous": "Sebelum",
+    "next": "Seterusnya",
+    "items": {
+      "0": {
+        "initials": "DF",
+        "quote": "Dulu saya guna pemasa, penyekat laman dan hamparan helaian untuk meneka berapa lama saya benar-benar bekerja. Fokuslah! mengukurnya, bukan meneka — laporan mingguan saya yang pertama yang saya percayai.",
+        "name": "Dan Farrelly",
+        "role": "CTO di {company}",
+        "company": "Framer"
+      },
+      "1": {
+        "initials": "AM",
+        "quote": "Pemantauan pada peranti yang meyakinkan saya. Tiada apa-apa daripada kamera saya meninggalkan komputer riba saya, namun ringkasan sesi tetap memberitahu tepat bila tumpuan saya jatuh — dan disebabkan apa.",
+        "name": "Alicia Moreno",
+        "role": "Jurutera Kanan di {company}",
+        "company": "Linear"
+      },
+      "2": {
+        "initials": "JK",
+        "quote": "Saya merancang keseluruhan tesis saya pada kalendar: dua blok fokus sehari, lima bulan berturut-turut. Memulakan sesi terus daripada blok tugas menghapuskan semua alasan untuk melangkau.",
+        "name": "Jonas Keller",
+        "role": "Calon PhD di {company}",
+        "company": "TU Munich"
+      },
+      "3": {
+        "initials": "PR",
+        "quote": "Sekatan laman yang benar-benar melekat. Pelayar dan telefon saya mengikut peraturan yang sama, jadi tabiat tatal dua minit itu… berhenti. Itu sahaja sudah berbaloi.",
+        "name": "Priya Raman",
+        "role": "Pereka Produk di {company}",
+        "company": "Notion"
+      },
+      "4": {
+        "initials": "TS",
+        "quote": "Amaran deteksi tangan terasa seperti jurulatih yang hanya bersuara ketika penting. Lebih kurang gangguan, pemasaan lebih baik — blok kerja mendalam pagi saya kini suci.",
+        "name": "Tomás Silva",
+        "role": "Pembangun Bebas di {company}",
+        "company": "Bebas"
+      }
+    }
+  },
+  "landingCta": {
+    "heading": "Jam fokus pertama anda hanya satu tugas lagi.",
+    "body": "Pilih satu tugas, mulakan sesi, dan biar pemasa, kalendar dan laporan jujur yang melakukan yang lain. Percuma untuk bermula — kamera anda tidak pernah meninggalkan peranti anda.",
+    "primary": "Buat akaun",
+    "secondary": "Log masuk"
   },
   "auth": {
     "footer": "Suite tumpuan setempat & kerja mendalam",
@@ -402,7 +598,9 @@
     "SESSION_TASK_INVALID": "Salah satu tugasan yang dipilih tidak boleh digunakan dalam sesi.",
     "SESSION_EXTENSION_LIMIT": "Fasa ini tidak boleh dipanjangkan lagi.",
     "SESSION_NOT_HOST": "Hanya peranti pemasa boleh melakukan itu.",
-    "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud."
+    "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud.",
+    "COMPANION_OFFER_NOT_FOUND": "Permintaan telefon itu tidak lagi wujud.",
+    "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup."
   },
   "onboarding": {
     "title": "Sediakan Fokuslah!",
@@ -923,6 +1121,133 @@
       "SUGGEST_SCHEDULE_BEST_HOUR": "Jadualkan lebih banyak masa fokus sekitar {hour}:00.",
       "SCHEDULE_ADHERENCE_LOW": "Anda hanya menyelesaikan {adherencePercent}% blok yang dirancang.",
       "ESTIMATES_TOO_LOW": "Tugasan mengambil kira-kira {medianRatio}× anggaran anda; tambah lebih masa."
+    }
+  },
+  "companion": {
+    "title": "Kamera telefon",
+    "intro": "Gunakan telefon Android anda sebagai kamera untuk pengesanan tangan.",
+    "use": "Gunakan kamera telefon",
+    "waitingStatus": "Menunggu telefon anda…",
+    "waiting": "{seconds} s lagi",
+    "instructions": "Di telefon anda, buka aplikasi Fokuslah! dan ketik “Gunakan telefon ini untuk pengesanan tangan”.",
+    "accepted": "Telefon anda telah menerima. Menyambung…",
+    "connected": "Kamera telefon disambungkan.",
+    "disconnected": "Kamera telefon terputus.",
+    "expired": "Tiada telefon menjawab tepat pada masanya.",
+    "askAgain": "Minta semula",
+    "cancel": "Batal",
+    "continueWithout": "Teruskan tanpa pengesanan tangan"
+  },
+  "calendar": {
+    "title": "Kalendar",
+    "subtitle": "Rancang masa fokus, blok komitmen dan biarkan masa fleksibel mengatur dirinya.",
+    "previous": "Tempoh sebelumnya",
+    "next": "Tempoh seterusnya",
+    "today": "Hari ini",
+    "viewLabel": "Paparan kalendar",
+    "views": {
+      "day": "Hari",
+      "week": "Minggu",
+      "month": "Bulan"
+    },
+    "setup": "Sediakan minggu saya",
+    "loading": "Memuatkan kalendar anda…",
+    "error": "Kalendar tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "legend": {
+      "available": "Tersedia",
+      "fixed": "Blok tetap",
+      "event": "Acara",
+      "flexible": "Fleksibel",
+      "taskBlock": "Blok tugasan"
+    },
+    "badges": {
+      "auto": "auto",
+      "conflict": "konflik",
+      "outside": "di luar ketersediaan",
+      "unplaced": "tidak ditempatkan"
+    },
+    "month": {
+      "summary": "{date}: {blocks} blok tugasan, {minutes} minit dirancang",
+      "list": "Bulan sebagai senarai"
+    },
+    "panel": {
+      "free": "Masa fokus bebas",
+      "start": "Mulakan sesi fokus",
+      "done": "Tanda selesai",
+      "cancel": "Batal blok",
+      "delete": "Padam",
+      "close": "Tutup",
+      "tasks": "Tugasan",
+      "dragHint": "Seret tugasan ke kalendar untuk merancangnya.",
+      "unplaced": "Tidak dapat ditempatkan",
+      "weekOf": "minggu {week}"
+    }
+  },
+  "calendarSetup": {
+    "title": "Sediakan minggu anda",
+    "subtitle": "Tandakan bila anda boleh fokus, kemudian blok masa yang tidak boleh diubah.",
+    "back": "Kembali ke kalendar",
+    "day": "Hari",
+    "from": "Dari",
+    "to": "Hingga",
+    "remove": "Buang",
+    "days": "Hari",
+    "color": "Warna",
+    "save": "Simpan ketersediaan",
+    "saved": "Disimpan",
+    "availability": {
+      "title": "Masa fokus tersedia",
+      "default": "Lalai 08:00–22:00",
+      "hint": "Tambah satu atau lebih tetingkap setiap hari. Tetingkap pilihan diserlahkan dalam kalendar.",
+      "preferred": "Pilihan",
+      "add": "Tambah tetingkap"
+    },
+    "fixed": {
+      "title": "Komitmen tetap",
+      "name": "Tajuk",
+      "category": "Kategori",
+      "add": "Tambah blok tetap"
+    },
+    "flexible": {
+      "title": "Masa fleksibel",
+      "name": "Tajuk",
+      "category": "Kategori",
+      "duration": "Minit",
+      "times": "Kali seminggu",
+      "add": "Tambah blok fleksibel"
+    },
+    "weekdays": {
+      "MONDAY": "Isnin",
+      "TUESDAY": "Selasa",
+      "WEDNESDAY": "Rabu",
+      "THURSDAY": "Khamis",
+      "FRIDAY": "Jumaat",
+      "SATURDAY": "Sabtu",
+      "SUNDAY": "Ahad"
+    },
+    "categories": {
+      "CLASS": "Kelas",
+      "SLEEP": "Tidur",
+      "WORK": "Kerja",
+      "MEAL": "Makan",
+      "COMMUTE": "Perjalanan",
+      "OTHER": "Lain-lain",
+      "ENTERTAINMENT": "Hiburan",
+      "EXERCISE": "Senaman",
+      "SOCIAL": "Sosial",
+      "REST": "Rehat",
+      "HOBBY": "Hobi"
+    },
+    "colors": {
+      "lavender": "Lavender",
+      "sky": "Langit",
+      "sage": "Sage",
+      "peach": "Pic",
+      "rose": "Rose",
+      "amber": "Amber",
+      "violet": "Violet",
+      "slate": "Slate"
     }
   }
 }

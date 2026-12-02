@@ -39,6 +39,11 @@ export class JwtAuthGuard implements CanActivate {
     if (allowed && !allowed.includes(user.clientType)) {
       throw new AppException('FORBIDDEN');
     }
+    // permissions.md §4 / AC-DEV-04: a camera companion token reaches no REST route unless
+    // the route lists CAMERA_COMPANION explicitly; it talks to the server over its socket.
+    if (user.clientType === 'CAMERA_COMPANION' && !allowed?.includes('CAMERA_COMPANION')) {
+      throw new AppException('FORBIDDEN');
+    }
     request.user = user;
     return true;
   }
