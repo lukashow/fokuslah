@@ -706,7 +706,12 @@
       "monitoringNote": "Pemantauan tumpuan dan penkalibrasian akan datang dalam pencapaian seterusnya.",
       "start": "Mulakan sesi",
       "starting": "Memulakan…",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "ongoingTitle": "Sesi fokus sedang berjalan",
+      "ongoingBody": "\"{name}\" masih sedang berjalan di peranti atau tab lain.",
+      "ongoingContinue": "Teruskan di peranti ini",
+      "ongoingEnd": "Tamatkan sekarang",
+      "ongoingDismissing": "Menamatkan…"
     },
     "session": {
       "title": "Sesi fokus",
@@ -887,7 +892,9 @@
       "metrics": "Fokus {focusMinutes} min · produktif {productiveMinutes} min · {violations} pelanggaran",
       "open": "Buka ringkasan",
       "empty": "Sesi terbaharu anda akan dipaparkan di sini."
-    }
+    },
+    "end": "Tamat",
+    "ending": "Menamatkan…"
   },
   "analytics": {
     "title": "Analitik",

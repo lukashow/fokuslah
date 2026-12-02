@@ -706,7 +706,12 @@
       "monitoringNote": "注意力监测和校准将在后续里程碑提供。",
       "start": "开始会话",
       "starting": "正在开始…",
-      "cancel": "取消"
+      "cancel": "取消",
+      "ongoingTitle": "已有专注会话正在进行",
+      "ongoingBody": "\"{name}\" 仍在其他设备或标签页中进行。",
+      "ongoingContinue": "在此设备继续",
+      "ongoingEnd": "立即结束",
+      "ongoingDismissing": "正在结束…"
     },
     "session": {
       "title": "专注会话",
@@ -887,7 +892,9 @@
       "metrics": "专注 {focusMinutes} 分钟 · 高效 {productiveMinutes} 分钟 · {violations} 次违规",
       "open": "打开总结",
       "empty": "最近一次会话会显示在这里。"
-    }
+    },
+    "end": "结束",
+    "ending": "正在结束…"
   },
   "analytics": {
     "title": "分析",

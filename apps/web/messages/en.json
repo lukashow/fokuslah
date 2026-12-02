@@ -706,7 +706,12 @@
       "monitoringNote": "Attention monitoring and calibration arrive in a later milestone.",
       "start": "Start session",
       "starting": "Starting…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "ongoingTitle": "A focus session is already running",
+      "ongoingBody": "\"{name}\" is still in progress on another device or tab.",
+      "ongoingContinue": "Continue on this device",
+      "ongoingEnd": "End it now",
+      "ongoingDismissing": "Ending…"
     },
     "session": {
       "title": "Focus session",
@@ -887,7 +892,9 @@
       "metrics": "Focus {focusMinutes} min · productive {productiveMinutes} min · {violations} violations",
       "open": "Open the summary",
       "empty": "Your most recent session will appear here."
-    }
+    },
+    "end": "End",
+    "ending": "Ending…"
   },
   "analytics": {
     "title": "Analytics",
