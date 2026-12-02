@@ -75,6 +75,13 @@ describe('habit schemas', () => {
         hydrationAmountMl: 250,
       }).success,
     ).toBe(false);
+    expect(
+      UpdateHabitSchema.safeParse({
+        frequency: 'WEEKLY',
+        timesPerWeek: 3,
+        hydrationAmountMl: 250,
+      }).success,
+    ).toBe(false);
   });
 
   it('rejects reminders on a weekly habit and an empty update', () => {

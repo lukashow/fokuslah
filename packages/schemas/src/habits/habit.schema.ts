@@ -225,7 +225,20 @@ export const UpdateHabitSchema = z
       .optional(),
     archived: z.boolean().optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' });
+  .refine((value) => Object.keys(value).length > 0, { message: 'At least one field is required' })
+  .superRefine((value, ctx) => {
+    if (
+      value.frequency !== undefined &&
+      value.frequency !== 'DAILY' &&
+      value.hydrationAmountMl != null
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['hydrationAmountMl'],
+        message: 'Only DAILY habits can write hydration logs',
+      });
+    }
+  });
 
 export type UpdateHabitInput = z.infer<typeof UpdateHabitSchema>;
 
