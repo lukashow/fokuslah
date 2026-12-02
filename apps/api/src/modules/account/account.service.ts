@@ -3,6 +3,7 @@ import type Redis from 'ioredis';
 import { compare } from 'bcrypt';
 import type { z } from 'zod';
 import { DataExportSchema, type Me, type RequestDeletionInput } from '@fokuslah/schemas';
+import { DATA_EXPORT_DAILY_MAX, DATA_EXPORT_TTL_DAYS } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { REDIS } from '../../infrastructure/redis/redis.module';
 import { Clock } from '../../common/clock/clock';
@@ -14,7 +15,6 @@ import { UsersService } from '../users/users.service';
 import { localDateIn } from '../users/users.rules';
 import { AccountRepository } from './account.repository';
 
-const EXPORT_TTL_DAYS = 7;
 type DataExportInput = z.input<typeof DataExportSchema>;
 
 @Injectable()
@@ -86,8 +86,10 @@ export class AccountService {
     const timezone = (await this.repository.timezone(userId)) ?? 'UTC';
     const today = localDateIn(timezone, this.clock.now());
     const existing = await this.repository.listExports(userId);
-    if (existing.some((row) => localDateIn(timezone, row.createdAt) === today))
-      throw new AppException('EXPORT_LIMIT_REACHED');
+    const todayCount = existing.filter(
+      (row) => localDateIn(timezone, row.createdAt) === today,
+    ).length;
+    if (todayCount >= DATA_EXPORT_DAILY_MAX) throw new AppException('EXPORT_LIMIT_REACHED');
     const record = await this.repository.createExport(userId);
     try {
       const data = await this.repository.exportData(userId);
@@ -95,7 +97,7 @@ export class AccountService {
         JSON.stringify({ exportedAt: this.clock.now(), ...data }, null, 2),
       );
       const object = await this.storage.put(userId, 'DATA_EXPORT', 'application/json', buffer);
-      const expiresAt = new Date(this.clock.now().getTime() + EXPORT_TTL_DAYS * 86_400_000);
+      const expiresAt = new Date(this.clock.now().getTime() + DATA_EXPORT_TTL_DAYS * 86_400_000);
       const ready = await this.repository.markExportReady(record.id, object.id, expiresAt);
       if (!ready) throw new Error('Data export could not be marked ready');
       await this.notifications.notify({ userId, type: 'DATA_EXPORT_READY' });

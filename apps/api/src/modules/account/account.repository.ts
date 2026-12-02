@@ -42,6 +42,7 @@ import {
   type Database,
 } from '@fokuslah/db';
 import { DB } from '../../infrastructure/database/database.module';
+import { ACCOUNT_DELETION_GRACE_DAYS, UNVERIFIED_ACCOUNT_PURGE_DAYS } from '@fokuslah/shared';
 
 type OwnedTable = PgTable & { userId: PgColumn };
 export type AccountUserRow = typeof users.$inferSelect;
@@ -408,7 +409,7 @@ export class AccountRepository {
   }
 
   async dueForPurge(now: Date): Promise<string[]> {
-    const cutoff = new Date(now.getTime() - 30 * 86_400_000);
+    const cutoff = new Date(now.getTime() - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000);
     const rows = await this.db
       .select({ id: users.id })
       .from(users)
@@ -423,7 +424,7 @@ export class AccountRepository {
   }
 
   async unverifiedBefore(now: Date): Promise<string[]> {
-    const cutoff = new Date(now.getTime() - 7 * 86_400_000);
+    const cutoff = new Date(now.getTime() - UNVERIFIED_ACCOUNT_PURGE_DAYS * 86_400_000);
     const rows = await this.db
       .select({ id: users.id })
       .from(users)
