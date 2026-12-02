@@ -1,6 +1,7 @@
 import { type EnforcementState } from '@fokuslah/schemas';
 import { describe, expect, it, vi } from 'vitest';
 import { createPolicyLease } from '../src/shared/policy-lease';
+import { createEnforcementRules } from '../src/shared/enforcement/apply';
 import { memoryArea } from './fixtures/memory-store';
 const lease = (version: number, until: number): EnforcementState => ({
   version,
@@ -12,6 +13,37 @@ const lease = (version: number, until: number): EnforcementState => ({
   android: { active: false, allowedPackages: [], suppressNotifications: false },
 });
 describe('dynamic rule lease across worker suspension', () => {
+  it('regression: retries expired DNR cleanup offline until the browser removes its rules (AC-ENF-08)', async () => {
+    let now = 0;
+    const installed = new Map<number, { id: number }>([[7, { id: 7 }]]);
+    const read = vi.fn(async () => [...installed.values()]);
+    const engine = createEnforcementRules({
+      now: () => now,
+      webOrigin: 'https://example.test',
+      apiOrigin: 'https://api.example.test',
+      blockedPageUrl: 'moz-extension://fixture/blocked.html',
+      dnr: {
+        getDynamicRules: read,
+        async updateDynamicRules({ removeRuleIds, addRules }) {
+          removeRuleIds.forEach((id) => installed.delete(id));
+          addRules.forEach((rule) => installed.set(rule.id, rule));
+        },
+      },
+    });
+    const machine = createPolicyLease(memoryArea(), engine.reconcile, () => now);
+    await machine.apply('owner', 'device', lease(1, 100));
+    expect(installed.size).toBeGreaterThan(1);
+    now = 101;
+    read.mockRejectedValueOnce(new Error('DNR unavailable'));
+    await expect(machine.expire()).rejects.toThrow('DNR unavailable');
+    expect(machine.current()).toBeNull();
+    expect(installed.size).toBeGreaterThan(1);
+    await machine.expire();
+    expect([...installed.keys()]).toEqual([7]);
+    read.mockClear();
+    await machine.expire();
+    expect(read).not.toHaveBeenCalled();
+  });
   it('restores only same-owner live policy and expires without network', async () => {
     let now = 1000;
     const area = memoryArea(),

@@ -15,6 +15,7 @@ export function createPolicyLease(
   now: () => number,
 ) {
   let lease: Lease | null = null;
+  let cleanupPending = false;
   let tail = Promise.resolve();
   let watermark = -1;
   function enqueue<T>(job: () => Promise<T>): Promise<T> {
@@ -28,11 +29,13 @@ export function createPolicyLease(
   const valid = (state: EnforcementState) => Date.parse(state.validUntil) > now();
   async function drop() {
     lease = null;
+    cleanupPending = true;
     try {
       await reconcile(null);
     } finally {
       await storage.remove(key);
     }
+    cleanupPending = false;
   }
   return {
     current: () => (lease && valid(lease.state) ? lease : null),
@@ -43,7 +46,7 @@ export function createPolicyLease(
       }),
     expire: () =>
       enqueue(async () => {
-        if (lease && !valid(lease.state)) await drop();
+        if (cleanupPending || (lease && !valid(lease.state))) await drop();
       }),
     restore: (owner: string | null) =>
       enqueue(async () => {
@@ -61,6 +64,7 @@ export function createPolicyLease(
           const parsed = EnforcementStateSchema.safeParse(saved.state);
           if (parsed.success && valid(parsed.data)) {
             await reconcile(parsed.data);
+            cleanupPending = false;
             lease = { owner, deviceId: saved.deviceId, state: parsed.data };
             watermark = parsed.data.version;
             return;
@@ -80,6 +84,7 @@ export function createPolicyLease(
           await reconcile(state);
           const next = { owner, deviceId, state };
           await storage.set({ [key]: next });
+          cleanupPending = false;
           watermark = state.version;
           lease = next;
           return true;
