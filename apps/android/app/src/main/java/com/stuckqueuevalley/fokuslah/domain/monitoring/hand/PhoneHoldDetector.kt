@@ -55,6 +55,7 @@ class PhoneHoldDetector(
                     pendingFirstHeldAtMs = timestampMs
                 } else if (timestampMs - first >= confirmMs) {
                     isHeld = true
+                    pendingFirstHeldAtMs = null
                 }
             }
         } else {
@@ -71,11 +72,17 @@ class PhoneHoldDetector(
     fun advanceTime(timestampMs: Long, handsPresent: Boolean): Boolean {
         if (!handsPresent) {
             rawPhoneDetected = null
+            pendingFirstHeldAtMs = null
+        }
+        val pending = pendingFirstHeldAtMs
+        if (pending != null && timestampMs - pending >= releaseMs) {
+            pendingFirstHeldAtMs = null
         }
         val last = lastHeldAtMs
         if (isHeld && last != null && timestampMs - last >= releaseMs) {
             isHeld = false
             lastHeldAtMs = null
+            pendingFirstHeldAtMs = null
         }
         return isHeld
     }

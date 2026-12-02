@@ -73,4 +73,26 @@ class PhoneHoldDetectorTest {
         detector.advanceTime(timestampMs = 2_000L, handsPresent = false)
         assertNull(detector.rawPhoneDetected)
     }
+
+    @Test
+    fun stalePendingTimestampClearedAfterReleaseAndAfterHandAbsenceGap() {
+        val detector = PhoneHoldDetector()
+        val hand = SyntheticHandFixtures.neutralHand(cx = 0.5, cy = 0.5, scale = 0.12)
+        val heldBox = NormalizedBox(left = 0.44, top = 0.40, right = 0.56, bottom = 0.60)
+        val det = PhoneDetection(box = heldBox, score = 0.65)
+
+        // Scenario 1: confirm held -> hands vanish -> release after 1.5 s -> single sighting must NOT confirm.
+        assertFalse(detector.onDetections(listOf(det), listOf(hand), timestampMs = 1_000L))
+        assertTrue(detector.onDetections(listOf(det), listOf(hand), timestampMs = 1_500L))
+        assertFalse(detector.advanceTime(timestampMs = 3_500L, handsPresent = false))
+        assertFalse(detector.onDetections(listOf(det), listOf(hand), timestampMs = 5_000L))
+
+        // Scenario 2: single sighting -> hand-absence gap -> isolated sighting later must NOT confirm.
+        val detector2 = PhoneHoldDetector()
+        assertFalse(detector2.onDetections(listOf(det), listOf(hand), timestampMs = 1_000L))
+        detector2.advanceTime(timestampMs = 1_300L, handsPresent = false)
+        assertFalse(detector2.onDetections(listOf(det), listOf(hand), timestampMs = 2_000L))
+        // Second consecutive sighting >= 400 ms after 2_000L now confirms cleanly.
+        assertTrue(detector2.onDetections(listOf(det), listOf(hand), timestampMs = 2_500L))
+    }
 }
