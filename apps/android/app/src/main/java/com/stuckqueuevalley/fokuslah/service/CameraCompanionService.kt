@@ -163,6 +163,11 @@ class CameraCompanionService : LifecycleService() {
         private const val REQUEST_STOP = 8602
 
         fun start(context: Context) {
+            val hasCamera = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!hasCamera) return
             val intent = Intent(context, CameraCompanionService::class.java).apply {
                 action = ACTION_START
             }

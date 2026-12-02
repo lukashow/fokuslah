@@ -3,6 +3,7 @@ package com.stuckqueuevalley.fokuslah.camera
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.camera.core.CameraSelector
@@ -27,7 +28,8 @@ import javax.inject.Singleton
  * Binds CameraX [ImageAnalysis] (and optional [Preview]) to [MediaPipeHandDetector] and
  * [CompanionMonitoringController] (FR-AND-10, FR-ATT-13, ADR 0022).
  *
- * Phone object detection runs on a dedicated single-thread CPU executor at most once per
+ * Model initialization runs off the UI thread on the analysis executor; phone object detection
+ * runs on a dedicated single-thread CPU executor at most once per
  * [HandConstants.PHONE_DETECT_INTERVAL_MS], only while a hand is visible, and skips while a
  * previous call is still running so it never blocks frame analysis.
  */
@@ -50,50 +52,69 @@ class CameraCompanionPipeline @Inject constructor(
     private val phoneBusy = AtomicBoolean(false)
     @Volatile private var lastPhoneDispatchMs: Long = 0L
     @Volatile private var running: Boolean = false
+    @Volatile private var sessionGeneration: Long = 0L
 
     fun start(owner: LifecycleOwner) {
+        val generation: Long
+        val initExecutor: ExecutorService
         synchronized(lock) {
             if (running && lifecycleOwner === owner) return
             stopLocked()
             lifecycleOwner = owner
             running = true
-            analysisExecutor = Executors.newSingleThreadExecutor { r ->
+            generation = ++sessionGeneration
+            initExecutor = Executors.newSingleThreadExecutor { r ->
                 Thread(r, "fokuslah-hand-analysis")
             }
+            analysisExecutor = initExecutor
             phoneExecutor = Executors.newSingleThreadExecutor { r ->
                 Thread(r, "fokuslah-phone-detect")
             }
         }
 
         controller.setCameraError(null)
-        val future = ProcessCameraProvider.getInstance(context)
-        future.addListener(
-            {
-                try {
-                    val provider = future.get()
-                    val createdDetector = try {
-                        MediaPipeHandDetector(context)
-                    } catch (e: Throwable) {
-                        Log.w(TAG, "Failed to initialize MediaPipe detectors", e)
-                        controller.setCameraError(CameraCompanionError.DETECTOR_INIT_FAILED)
-                        return@addListener
-                    }
-                    synchronized(lock) {
-                        if (!running || lifecycleOwner !== owner) {
-                            createdDetector.close()
-                            return@addListener
-                        }
-                        cameraProvider = provider
-                        detector = createdDetector
-                        bindUseCasesLocked(provider, owner)
-                    }
-                } catch (e: Throwable) {
-                    Log.w(TAG, "Failed to bind CameraX", e)
-                    controller.setCameraError(CameraCompanionError.CAMERA_UNAVAILABLE)
+        // Load MediaPipe models off the main thread before binding CameraX on MainExecutor.
+        initExecutor.execute {
+            val createdDetector = try {
+                MediaPipeHandDetector(context)
+            } catch (e: Throwable) {
+                Log.w(TAG, "Failed to initialize MediaPipe detectors", e)
+                if (running && sessionGeneration == generation) {
+                    controller.setCameraError(CameraCompanionError.DETECTOR_INIT_FAILED)
                 }
-            },
-            ContextCompat.getMainExecutor(context),
-        )
+                return@execute
+            }
+
+            if (!running || sessionGeneration != generation) {
+                createdDetector.close()
+                return@execute
+            }
+
+            val future = ProcessCameraProvider.getInstance(context)
+            future.addListener(
+                {
+                    try {
+                        val provider = future.get()
+                        synchronized(lock) {
+                            if (!running || sessionGeneration != generation || lifecycleOwner !== owner) {
+                                createdDetector.close()
+                                return@addListener
+                            }
+                            cameraProvider = provider
+                            detector = createdDetector
+                            bindUseCasesLocked(provider, owner, generation)
+                        }
+                    } catch (e: Throwable) {
+                        Log.w(TAG, "Failed to bind CameraX", e)
+                        createdDetector.close()
+                        if (running && sessionGeneration == generation) {
+                            controller.setCameraError(CameraCompanionError.CAMERA_UNAVAILABLE)
+                        }
+                    }
+                },
+                ContextCompat.getMainExecutor(context),
+            )
+        }
     }
 
     fun setPreviewSurfaceProvider(provider: Preview.SurfaceProvider?) {
@@ -106,7 +127,7 @@ class CameraCompanionPipeline @Inject constructor(
                 val owner = lifecycleOwner
                 if (running && camProvider != null && owner != null) {
                     if (hadProvider != hasProvider) {
-                        bindUseCasesLocked(camProvider, owner)
+                        bindUseCasesLocked(camProvider, owner, sessionGeneration)
                     } else {
                         previewUseCase?.surfaceProvider = provider
                     }
@@ -121,7 +142,11 @@ class CameraCompanionPipeline @Inject constructor(
         }
     }
 
-    private fun bindUseCasesLocked(provider: ProcessCameraProvider, owner: LifecycleOwner) {
+    private fun bindUseCasesLocked(
+        provider: ProcessCameraProvider,
+        owner: LifecycleOwner,
+        generation: Long,
+    ) {
         val executor = analysisExecutor ?: return
         val analysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -129,7 +154,7 @@ class CameraCompanionPipeline @Inject constructor(
             .build()
             .also { useCase ->
                 useCase.setAnalyzer(executor) { imageProxy ->
-                    analyzeFrame(imageProxy)
+                    analyzeFrame(imageProxy, generation)
                 }
             }
 
@@ -155,11 +180,13 @@ class CameraCompanionPipeline @Inject constructor(
         }
     }
 
-    private fun analyzeFrame(imageProxy: ImageProxy) {
+    private fun analyzeFrame(imageProxy: ImageProxy, generation: Long) {
         var rotated: Bitmap? = null
         var rawBitmap: Bitmap? = null
         try {
-            val activeDetector = synchronized(lock) { if (running) detector else null } ?: return
+            val activeDetector = synchronized(lock) {
+                if (running && sessionGeneration == generation) detector else null
+            } ?: return
             rawBitmap = imageProxy.toBitmap()
             val rotation = imageProxy.imageInfo.rotationDegrees
             rotated = if (rotation != 0) {
@@ -171,22 +198,35 @@ class CameraCompanionPipeline @Inject constructor(
 
             val timestampMs = SystemClock.elapsedRealtime()
             val hands = synchronized(handDetectorLock) {
-                if (!running) return
-                activeDetector.detectHands(rotated)
+                if (!running || sessionGeneration != generation) return
+                val detected = activeDetector.detectHands(rotated, timestampMs)
+                if (!running || sessionGeneration != generation) return
+                controller.onCameraFrame(detected, timestampMs)
+                detected
             }
-            controller.onCameraFrame(hands, timestampMs)
 
             // FR-ATT-13: Run object detector at most once per PHONE_DETECT_INTERVAL_MS,
             // only while a hand is visible, and never block the camera pipeline.
             if (hands.isNotEmpty() &&
+                running &&
+                sessionGeneration == generation &&
                 timestampMs - lastPhoneDispatchMs >= HandConstants.PHONE_DETECT_INTERVAL_MS &&
                 phoneBusy.compareAndSet(false, true)
             ) {
                 lastPhoneDispatchMs = timestampMs
                 val copyForPhone = rotated.copy(Bitmap.Config.ARGB_8888, false)
-                val executor = synchronized(lock) { phoneExecutor }
+                val executor = synchronized(lock) {
+                    if (running && sessionGeneration == generation) phoneExecutor else null
+                }
                 if (copyForPhone != null && executor != null) {
-                    dispatchPhoneDetection(executor, activeDetector, copyForPhone, hands, timestampMs)
+                    dispatchPhoneDetection(
+                        executor = executor,
+                        activeDetector = activeDetector,
+                        bitmap = copyForPhone,
+                        handsSnapshot = hands,
+                        timestampMs = timestampMs,
+                        generation = generation,
+                    )
                 } else {
                     copyForPhone?.recycle()
                     phoneBusy.set(false)
@@ -209,15 +249,17 @@ class CameraCompanionPipeline @Inject constructor(
         bitmap: Bitmap,
         handsSnapshot: List<HandLandmarks>,
         timestampMs: Long,
+        generation: Long,
     ) {
         try {
             executor.execute {
                 try {
-                    val detections = synchronized(phoneDetectorLock) {
-                        if (!running) return@execute
-                        activeDetector.detectPhones(bitmap)
+                    synchronized(phoneDetectorLock) {
+                        if (!running || sessionGeneration != generation) return@execute
+                        val detections = activeDetector.detectPhones(bitmap)
+                        if (!running || sessionGeneration != generation) return@execute
+                        controller.onPhoneDetections(detections, handsSnapshot, timestampMs)
                     }
-                    controller.onPhoneDetections(detections, handsSnapshot, timestampMs)
                 } catch (e: Throwable) {
                     Log.w(TAG, "Phone detector error", e)
                 } finally {
@@ -233,13 +275,22 @@ class CameraCompanionPipeline @Inject constructor(
 
     private fun stopLocked() {
         running = false
+        val stoppedGen = ++sessionGeneration
         lifecycleOwner = null
         previewUseCase = null
         val provider = cameraProvider
         cameraProvider = null
         if (provider != null) {
-            ContextCompat.getMainExecutor(context).execute {
+            if (Looper.myLooper() == Looper.getMainLooper()) {
                 runCatching { provider.unbindAll() }
+            } else {
+                ContextCompat.getMainExecutor(context).execute {
+                    synchronized(lock) {
+                        if (sessionGeneration == stoppedGen) {
+                            runCatching { provider.unbindAll() }
+                        }
+                    }
+                }
             }
         }
         analysisExecutor?.shutdownNow()

@@ -13,25 +13,35 @@ import com.stuckqueuevalley.fokuslah.domain.monitoring.hand.HandLandmarks
 import com.stuckqueuevalley.fokuslah.domain.monitoring.hand.NormalizedBox
 import com.stuckqueuevalley.fokuslah.domain.monitoring.hand.PhoneDetection
 import com.stuckqueuevalley.fokuslah.domain.monitoring.hand.Point2D
+import kotlin.math.max
 
 /**
  * On-device MediaPipe Tasks Vision runner (ADR 0022, FR-AND-10, FR-ATT-13).
  *
  * Loads bundled APK model assets only (zero network requests):
- * - Hand Landmarker (float16, up to [HandConstants.HAND_NUM_HANDS] hands, GPU with CPU fallback)
- * - Object Detector (int8 EfficientDet-Lite0, CPU delegate mandatory per SPIKE-0002 §3.3)
+ * - Hand Landmarker (float16, [RunningMode.VIDEO], up to [HandConstants.HAND_NUM_HANDS] hands,
+ *   GPU with CPU fallback) so MediaPipe's inter-frame landmark tracker stays active.
+ * - Object Detector (int8 EfficientDet-Lite0, [RunningMode.IMAGE], CPU delegate mandatory
+ *   per SPIKE-0002 §3.3).
  */
 class MediaPipeHandDetector(context: Context) : AutoCloseable {
 
     private val handLandmarker: HandLandmarker = createHandLandmarker(context)
     private val objectDetector: ObjectDetector = createObjectDetector(context)
+    private var lastVideoTimestampMs: Long = 0L
 
-    fun detectHands(bitmap: Bitmap): List<HandLandmarks> {
+    fun detectHands(bitmap: Bitmap, timestampMs: Long): List<HandLandmarks> {
+        val videoTs = max(timestampMs, lastVideoTimestampMs + 1L)
+        lastVideoTimestampMs = videoTs
         val mpImage = BitmapImageBuilder(bitmap).build()
-        val result = handLandmarker.detect(mpImage)
-        return result.landmarks().mapNotNull { hand ->
-            if (hand.size != HandLandmarks.LANDMARK_COUNT) return@mapNotNull null
-            HandLandmarks(hand.map { lm -> Point2D(lm.x().toDouble(), lm.y().toDouble()) })
+        return try {
+            val result = handLandmarker.detectForVideo(mpImage, videoTs)
+            result.landmarks().mapNotNull { hand ->
+                if (hand.size != HandLandmarks.LANDMARK_COUNT) return@mapNotNull null
+                HandLandmarks(hand.map { lm -> Point2D(lm.x().toDouble(), lm.y().toDouble()) })
+            }
+        } finally {
+            mpImage.close()
         }
     }
 
@@ -41,20 +51,24 @@ class MediaPipeHandDetector(context: Context) : AutoCloseable {
         if (width <= 0.0 || height <= 0.0) return emptyList()
 
         val mpImage = BitmapImageBuilder(bitmap).build()
-        val result = objectDetector.detect(mpImage)
-        return result.detections().mapNotNull { det ->
-            val category = det.categories().maxByOrNull { it.score() } ?: return@mapNotNull null
-            val rect = det.boundingBox()
-            PhoneDetection(
-                box = NormalizedBox(
-                    left = (rect.left / width).coerceIn(0.0, 1.0),
-                    top = (rect.top / height).coerceIn(0.0, 1.0),
-                    right = (rect.right / width).coerceIn(0.0, 1.0),
-                    bottom = (rect.bottom / height).coerceIn(0.0, 1.0),
-                ),
-                score = category.score().toDouble(),
-                label = category.categoryName() ?: PhoneDetection.CELL_PHONE_LABEL,
-            )
+        return try {
+            val result = objectDetector.detect(mpImage)
+            result.detections().mapNotNull { det ->
+                val category = det.categories().maxByOrNull { it.score() } ?: return@mapNotNull null
+                val rect = det.boundingBox()
+                PhoneDetection(
+                    box = NormalizedBox(
+                        left = (rect.left / width).coerceIn(0.0, 1.0),
+                        top = (rect.top / height).coerceIn(0.0, 1.0),
+                        right = (rect.right / width).coerceIn(0.0, 1.0),
+                        bottom = (rect.bottom / height).coerceIn(0.0, 1.0),
+                    ),
+                    score = category.score().toDouble(),
+                    label = category.categoryName() ?: PhoneDetection.CELL_PHONE_LABEL,
+                )
+            }
+        } finally {
+            mpImage.close()
         }
     }
 
@@ -71,7 +85,7 @@ class MediaPipeHandDetector(context: Context) : AutoCloseable {
                 .build()
             val options = HandLandmarker.HandLandmarkerOptions.builder()
                 .setBaseOptions(baseOptions)
-                .setRunningMode(RunningMode.IMAGE)
+                .setRunningMode(RunningMode.VIDEO)
                 .setNumHands(HandConstants.HAND_NUM_HANDS)
                 .setMinHandDetectionConfidence(HandConstants.HAND_MIN_DETECTION_CONFIDENCE)
                 .setMinHandPresenceConfidence(HandConstants.HAND_MIN_PRESENCE_CONFIDENCE)

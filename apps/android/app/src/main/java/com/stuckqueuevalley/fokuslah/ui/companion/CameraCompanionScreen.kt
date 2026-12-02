@@ -465,6 +465,13 @@ private fun CalibrationWizardCard(
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.testTag(TAG_CALIBRATE_ERROR),
                         )
+                        if (result.lowFpsWarning) {
+                            Text(
+                                text = stringResource(R.string.companion_calibration_low_fps),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Button(
                             onClick = onStartCalibration,
                             modifier = Modifier
