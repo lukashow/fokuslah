@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import type { GoalProgress } from '@fokuslah/schemas';
 import { Link } from '@/i18n/navigation';
+import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
 import { formatClock } from './timer';
 import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
 
@@ -159,6 +160,10 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
           tasks={data.tasksAdded.map((task) => task.title)}
         />
       </section>
+
+      {detail.data?.session.monitoringConfig.components.includes('SCREEN') && (
+        <ScreenTimeline sessionId={sessionId} />
+      )}
 
       <div className="flex flex-wrap gap-3">
         <Link

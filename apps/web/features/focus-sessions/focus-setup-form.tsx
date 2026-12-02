@@ -26,6 +26,7 @@ import { useRouter } from '@/i18n/navigation';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
+import { ScreenSetup, useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { sessionErrorCode, useStartFocusSessionMutation } from './hooks';
 
 /** focus-sessions §11: the browser test build allows a one-minute focus phase. */
@@ -46,6 +47,7 @@ export function FocusSetupForm() {
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
+  const screen = useScreenSetup(connectionId);
   const { register, handleSubmit, watch, setValue, formState } = useForm<
     SetupValues,
     unknown,
@@ -132,17 +134,29 @@ export function FocusSetupForm() {
   };
 
   const submit = handleSubmit((values) => {
+    if (
+      screen.selected &&
+      (!screen.control.ready() || !screen.control.lease.for(screen.control.owner, null))
+    )
+      return;
     const intended = values.intendedActivity?.trim();
     const input: StartFocusSessionInput = {
       ...values,
       name: values.name.trim(),
       intendedActivity: intended ? intended : null,
-      monitoringConfig: { ...DEFAULT_PREFERENCES.monitoringDefaults, components: [] },
+      monitoringConfig: {
+        ...values.monitoringConfig,
+        components: [
+          ...values.monitoringConfig.components.filter((component) => component !== 'SCREEN'),
+          ...(screen.selected ? ['SCREEN' as const] : []),
+        ],
+      },
       currentTaskId: values.taskIds.length > 0 ? (values.currentTaskId ?? null) : null,
       ...(connectionId ? { connectionId } : {}),
     };
     start.mutate(input, {
       onSuccess: (session) => {
+        if (screen.selected) screen.control.lease.transfer(screen.control.owner, session.id);
         // FR-SES-11: this tab is the host; a reload resumes hosting from here.
         rememberHostSession(session.id);
         router.push(APP_ROUTES.FOCUS_SESSION(session.id));
@@ -345,9 +359,7 @@ export function FocusSetupForm() {
         )}
       </fieldset>
 
-      <p className="rounded-tile bg-black/5 dark:bg-white/5 px-3 py-2 text-xs text-muted-foreground">
-        {t('monitoringNote')}
-      </p>
+      <ScreenSetup setup={screen} />
 
       {errorCode ? (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -359,7 +371,11 @@ export function FocusSetupForm() {
         <button
           type="submit"
           className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-          disabled={start.isPending}
+          disabled={
+            start.isPending ||
+            screen.dialog ||
+            (screen.selected && (!screen.control.share || !screen.control.ready()))
+          }
         >
           {start.isPending ? t('starting') : t('start')}
         </button>

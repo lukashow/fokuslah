@@ -6,6 +6,7 @@ import {
   PresetSchema,
 } from '@fokuslah/schemas';
 import { api } from '@/lib/api-client';
+import { notifyTargetChange } from '../screen-consent';
 import { useCatalogList, useCatalogWrite, result, wireDates } from '@/lib/catalog-query';
 
 export function useDistractionTargetList() {
@@ -15,24 +16,29 @@ export function useDistractionTargetList() {
       .parse(await result(api.GET('/distraction-targets', {}))),
   );
 }
+async function targetWrite<T>(request: Promise<T>) {
+  const result = await request;
+  notifyTargetChange();
+  return result;
+}
 export function useCreateDistractionTarget() {
   return useCatalogWrite((body: CreateDistractionTargetInput) =>
-    result(api.POST('/distraction-targets', { body })),
+    targetWrite(result(api.POST('/distraction-targets', { body }))),
   );
 }
 export function useUpdateDistractionTarget() {
   return useCatalogWrite(({ id, body }: { id: string; body: UpdateDistractionTargetInput }) =>
-    result(api.PATCH('/distraction-targets/{id}', { params: { path: { id } }, body })),
+    targetWrite(result(api.PATCH('/distraction-targets/{id}', { params: { path: { id } }, body }))),
   );
 }
 export function useDeleteDistractionTarget() {
   return useCatalogWrite((id: string) =>
-    result(api.DELETE('/distraction-targets/{id}', { params: { path: { id } } })),
+    targetWrite(result(api.DELETE('/distraction-targets/{id}', { params: { path: { id } } }))),
   );
 }
 export function useCopyPreset() {
   return useCatalogWrite((presetId: string) =>
-    result(api.POST('/distraction-targets/from-preset', { body: { presetId } })),
+    targetWrite(result(api.POST('/distraction-targets/from-preset', { body: { presetId } }))),
   );
 }
 export function useTargetPresets() {

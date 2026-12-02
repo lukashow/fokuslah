@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { CONSENT_VERSION } from '@fokuslah/shared';
 import { FakeClock } from '../../../common/clock/clock';
 import { parseEnv } from '../../../config/env';
 import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
@@ -45,6 +46,22 @@ function build(options: { productiveSeconds?: number; achievementCreated?: boole
   );
   return { service, repository, notifications, realtime };
 }
+
+describe('UsersService.preferences', () => {
+  it.each([
+    [null, null],
+    ['retired-version', null],
+    [CONSENT_VERSION, NOW],
+  ])('publishes only current SCREEN consent (version %s)', async (version, expected) => {
+    const { service, repository } = build();
+    repository.findPreferences.mockResolvedValue({
+      ...preferences,
+      screenConsentVersion: version,
+      screenConsentAt: NOW,
+    });
+    expect((await service.preferences('user-1')).screenConsentAt).toEqual(expected);
+  });
+});
 
 describe('UsersService.replaceGoals', () => {
   it('creates the achievement and one notification when the new target is already met (BR-GOAL-05)', async () => {

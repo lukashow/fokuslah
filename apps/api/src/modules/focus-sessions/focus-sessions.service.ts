@@ -1,3 +1,4 @@
+import { ScreenBinding, type ScreenLease } from '../screen-monitoring/screen-binding';
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type {
@@ -13,6 +14,7 @@ import type {
   UpsertDistractionEventsInput,
 } from '@fokuslah/schemas';
 import {
+  CONSENT_VERSION,
   SESSION_ABORT_RATIO,
   SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
@@ -62,6 +64,7 @@ export class FocusSessionsService {
     private readonly analytics: AnalyticsStatsService,
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
+    private readonly screenBinding: ScreenBinding,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -69,7 +72,11 @@ export class FocusSessionsService {
   // ---------------------------------------------------------------------------
 
   /** BR-SES-01/17/18, FR-SES-01/02: one ACTIVE session per user, validated setup. */
-  async start(userId: string, input: StartFocusSessionInput): Promise<FocusSessionStateInput> {
+  async start(
+    userId: string,
+    input: StartFocusSessionInput,
+    authSessionId?: string,
+  ): Promise<FocusSessionStateInput> {
     const now = this.clock.now();
     const preferences = await this.repository.preferences(userId);
     if (!preferences) throw new AppException('UNAUTHENTICATED');
@@ -101,6 +108,16 @@ export class FocusSessionsService {
 
     try {
       const row = await this.repository.transaction(async (tx) => {
+        const lease = input.monitoringConfig.components.includes('SCREEN')
+          ? await this.acquireScreenLease(
+              tx,
+              userId,
+              authSessionId,
+              input.connectionId,
+              undefined,
+              'start',
+            )
+          : undefined;
         const created = await this.repository.insertSession(tx, {
           userId,
           name: input.name,
@@ -144,6 +161,7 @@ export class FocusSessionsService {
           phase: 'FOCUS',
           cycle: 1,
         });
+        this.assertLeaseLive(lease);
         return created;
       });
       const state = await this.stateOf(row, connectionId);
@@ -233,13 +251,18 @@ export class FocusSessionsService {
     });
   }
 
-  async resume(userId: string, id: string, connectionId?: string): Promise<FocusSessionStateInput> {
+  async resume(
+    userId: string,
+    id: string,
+    connectionId?: string,
+    authSessionId?: string,
+  ): Promise<FocusSessionStateInput> {
     const row = await this.requireSession(userId, id);
     await this.validateMonitoring(userId, {
       monitoringConfig: row.monitoringConfig,
       calibrationProfileId: row.calibrationProfileId ?? undefined,
     });
-    return this.simpleCommand(userId, id, { type: 'resume' }, connectionId);
+    return this.simpleCommand(userId, id, { type: 'resume' }, connectionId, { authSessionId });
   }
 
   async autoPause(
@@ -261,6 +284,7 @@ export class FocusSessionsService {
     userId: string,
     id: string,
     connectionId?: string,
+    authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
     return this.execute(userId, id, connectionId, async (tx, row) => {
       this.requireHost(row, connectionId);
@@ -271,9 +295,10 @@ export class FocusSessionsService {
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const { next } = this.transition(row, tasks, { type: 'auto-resume' }, now);
+      const lease = await this.confirmScreenRestart(tx, row, connectionId, authSessionId);
       const updated = await this.persistState(tx, userId, row, next, now);
       await this.appendEvents(tx, row.id, ['AUTO_RESUMED'], next, now, {});
-      return { row: updated };
+      return { row: updated, lease };
     });
   }
 
@@ -282,16 +307,22 @@ export class FocusSessionsService {
     id: string,
     minutes: 5 | 10 | 15,
     connectionId?: string,
+    authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(userId, id, { type: 'extend', minutes }, connectionId, { minutes });
+    return this.simpleCommand(userId, id, { type: 'extend', minutes }, connectionId, {
+      minutes,
+      authSessionId,
+    });
   }
 
   async skipBreak(
     userId: string,
     id: string,
     connectionId?: string,
+    authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
     return this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
+      authSessionId,
       closeViolations: 'PHASE_ENDED',
     });
   }
@@ -301,6 +332,7 @@ export class FocusSessionsService {
     userId: string,
     id: string,
     input: AdvanceFocusSessionInput,
+    authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
     return this.execute(userId, id, input.connectionId, async (tx, row) => {
       this.requireHost(row, input.connectionId);
@@ -314,13 +346,17 @@ export class FocusSessionsService {
         const finished = await this.finalize(tx, userId, row, next, now);
         return { row: finished.row, ended: true, metrics: finished.metrics };
       }
+      const lease =
+        next.runState === 'RUNNING'
+          ? await this.confirmScreenRestart(tx, row, input.connectionId, authSessionId)
+          : undefined;
       await this.repository.closeOpenViolations(tx, row.id, now, 'PHASE_ENDED');
       const updated = await this.persistState(tx, userId, row, next, now);
       // BR-SES-11: a boundary pause starts later on resume, so record PAUSED now.
       const events: FocusSessionEventType[] =
         next.runState === 'PAUSED' ? ['PAUSED'] : ['PHASE_STARTED'];
       await this.appendEvents(tx, row.id, events, next, now, {});
-      return { row: updated };
+      return { row: updated, lease };
     });
   }
 
@@ -630,6 +666,7 @@ export class FocusSessionsService {
     command: Parameters<typeof transitionSession>[1],
     connectionId: string | undefined,
     options: {
+      authSessionId?: string;
       hostOnly?: boolean;
       violationId?: string;
       minutes?: number;
@@ -650,6 +687,13 @@ export class FocusSessionsService {
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const { next } = this.transition(row, tasks, command, now);
+      let lease: ScreenLease | undefined;
+      if (
+        next.runState === 'RUNNING' &&
+        (row.runState !== 'RUNNING' || next.currentPhase !== row.currentPhase)
+      ) {
+        lease = await this.confirmScreenRestart(tx, row, connectionId, options.authSessionId);
+      }
       if (options.closeViolations) {
         await this.repository.closeOpenViolations(tx, row.id, now, options.closeViolations);
       }
@@ -663,7 +707,7 @@ export class FocusSessionsService {
         violationId: options.violationId,
         minutes: options.minutes,
       });
-      return { row: updated };
+      return { row: updated, lease };
     });
   }
 
@@ -897,12 +941,19 @@ export class FocusSessionsService {
     run: (
       tx: SessionTx,
       row: FocusSessionRow,
-    ) => Promise<{ row: FocusSessionRow; ended?: boolean; metrics?: SessionMetrics }>,
+    ) => Promise<{
+      row: FocusSessionRow;
+      lease?: ScreenLease;
+      ended?: boolean;
+      metrics?: SessionMetrics;
+    }>,
   ): Promise<FocusSessionStateInput> {
     const result = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row) throw new AppException('SESSION_NOT_FOUND');
-      return run(tx, row);
+      const command = await run(tx, row);
+      this.assertLeaseLive(command.lease);
+      return command;
     });
     const state = await this.stateOf(result.row, connectionId);
     if (result.ended) {
@@ -1005,6 +1056,37 @@ export class FocusSessionsService {
     }
   }
 
+  private assertLeaseLive(lease?: ScreenLease) {
+    if (lease?.signal.aborted) throw new AppException('FORBIDDEN');
+  }
+
+  private async acquireScreenLease(
+    tx: SessionTx,
+    userId: string,
+    authSessionId: string | undefined,
+    connectionId: string | undefined,
+    sessionId: string | undefined,
+    purpose: 'start' | 'resume',
+  ) {
+    // Serialize consent writes with the commit. A readiness/share generation can still
+    // be revoked while async state/event writes run: return its live signal to the committer.
+    const prefs = await this.repository.preferences(userId, tx);
+    if (!prefs?.screenConsentAt || prefs.screenConsentVersion !== CONSENT_VERSION)
+      throw new AppException('MONITORING_CONSENT_REQUIRED');
+    return this.screenBinding.require(userId, authSessionId, connectionId, sessionId, purpose);
+  }
+
+  private async confirmScreenRestart(
+    tx: SessionTx,
+    row: FocusSessionRow,
+    connectionId?: string,
+    authSessionId?: string,
+  ) {
+    if (!row.monitoringConfig.components.includes('SCREEN')) return;
+    this.requireHost(row, connectionId);
+    return this.acquireScreenLease(tx, row.userId, authSessionId, connectionId, row.id, 'resume');
+  }
+
   /** BR-MON-14/15: consent for selected components and an owned calibration profile. */
   private async validateMonitoring(
     userId: string,
@@ -1019,7 +1101,10 @@ export class FocusSessionsService {
     if (camera && !preferences.monitoringConsentAt) {
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     }
-    if (components.includes('SCREEN') && !preferences.screenConsentAt) {
+    if (
+      components.includes('SCREEN') &&
+      (!preferences.screenConsentAt || preferences.screenConsentVersion !== CONSENT_VERSION)
+    ) {
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     }
     const phoneHand =

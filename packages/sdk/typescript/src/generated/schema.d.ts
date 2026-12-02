@@ -707,6 +707,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus-sessions/{id}/screen-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List screen verdict metadata for your session */
+        get: operations["screenChecks_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions/{id}/skip-break": {
         parameters: {
             query?: never;
@@ -869,6 +886,40 @@ export interface paths {
         };
         /** List active presets */
         get: operations["presets_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/screen-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classify a fresh eligible host screen check */
+        post: operations["screenChecks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/screen-monitoring/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your screen check quota for today */
+        get: operations["screenMonitoring_status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2165,6 +2216,53 @@ export interface components {
         ResetPasswordDto: {
             password: unknown & unknown;
             token: string;
+        };
+        ScreenHistoryDto_Output: {
+            /** @enum {string|null} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            /** Format: date-time */
+            checkedAt: string;
+            confidence: number;
+            /** Format: uuid */
+            id: string;
+            latencyMs: number;
+            model: string;
+            provider: string;
+            /** @enum {string} */
+            reasonCode: "MATCHES_ACTIVITY" | "DISTRACTION_TARGET_VISIBLE" | "ENTERTAINMENT_CONTENT" | "SOCIAL_FEED" | "UNRELATED_DOCUMENT" | "BLANK_OR_LOCKED" | "AMBIGUOUS";
+            /** @enum {string} */
+            relevance: "RELEVANT" | "IRRELEVANT" | "UNCERTAIN";
+            /** Format: uuid */
+            sessionId: string;
+        }[];
+        ScreenMultipartDto: {
+            /** Format: date-time */
+            capturedAt: string;
+            /** Format: binary */
+            image: Blob;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        ScreenResultDto_Output: {
+            /** @enum {string|null} */
+            category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
+            /** Format: date-time */
+            checkedAt: string;
+            confidence: number;
+            /** Format: uuid */
+            id: string;
+            quota: {
+                limit: number;
+                used: number;
+            };
+            /** @enum {string} */
+            relevance: "RELEVANT" | "IRRELEVANT" | "UNCERTAIN";
+        };
+        ScreenStatusDto_Output: {
+            limit: number;
+            /** Format: date-time */
+            resetsAt: string;
+            usedToday: number;
         };
         SessionSummaryDto_Output: {
             /** @enum {string} */
@@ -4484,6 +4582,45 @@ export interface operations {
             };
         };
     };
+    screenChecks_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenHistoryDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     focusSessions_skipBreak: {
         parameters: {
             query?: {
@@ -4782,6 +4919,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    screenChecks_create: {
+        parameters: {
+            query: {
+                connectionId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ScreenMultipartDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    /** @description Opaque evidence generation: only matching revisions can confirm a violation. */
+                    "X-Screen-Evidence-Revision"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenResultDto_Output"];
+                };
+            };
+            /** @description SCREEN_IMAGE_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_HOST, FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_IN_FOCUS, SESSION_INVALID_TRANSITION */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description MONITORING_CONSENT_REQUIRED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_QUOTA_EXCEEDED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    screenMonitoring_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScreenStatusDto_Output"];
                 };
             };
         };

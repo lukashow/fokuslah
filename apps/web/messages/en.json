@@ -1,4 +1,68 @@
 {
+  "screen": {
+    "eyebrow": "Screen monitoring",
+    "loading": "Loading…",
+    "error": "We couldn’t complete that request.",
+    "retry": "Check again",
+    "share": "Share screen",
+    "shared": "Your entire screen is shared.",
+    "limited": "Only the selected window or tab is shared.",
+    "resumeShare": "Resume screen sharing",
+    "pickerError": "Screen sharing didn’t start. Choose a screen to try again.",
+    "consent": {
+      "title": "Allow screen checks?",
+      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and configured vision-language AI provider to check relevance to your tasks. Frames are not stored or logged.",
+      "quota": "Up to {limit} successful checks per local day. Failed checks do not use your quota.",
+      "optional": "This is optional. It does not allow collecting browser titles or page content. You can revoke screen consent in monitoring settings.",
+      "accept": "Allow screen checks",
+      "cancel": "Not now"
+    },
+    "setup": {
+      "select": "Monitor my screen",
+      "hint": "Screen monitoring needs a ready, paired browser extension. Leave it off to start a timer without sharing."
+    },
+    "binding": {
+      "MISSING": "No ready extension is bound to this host. Connect it or turn off screen monitoring.",
+      "BUSY": "The extension is busy with another tab.",
+      "PERMISSION": "The extension needs site permission.",
+      "ERROR": "The extension reported a rules error.",
+      "READY": "Extension ready."
+    },
+    "live": {
+      "returnTitle": "Let’s get back to focus",
+      "duration": "{seconds} seconds",
+      "imBack": "I’m back",
+      "title": "Screen status",
+      "disconnect": "Your extension disconnected. The timer is paused with no distraction penalty. Reconnect and share, then choose Resume, or end the session.",
+      "noConsent": "Screen consent is not active. No frames are sampled.",
+      "stopped": "Screen sharing is stopped. This is not a violation.",
+      "fallback": "Local change detection is unavailable. Checks use the heartbeat only.",
+      "last": "{at} · {result}",
+      "used": "{used} of {limit} checks used today",
+      "violation": "Your screen looks unrelated to {task}.",
+      "category": "Category: {category}",
+      "SUSPENDED": "Screen checks are paused.",
+      "SUPPRESSED": "Private or unverified surface. No frames are sampled.",
+      "ACTIVE": "Screen checks active",
+      "DEGRADED": "Screen checks are temporarily degraded.",
+      "QUOTA_EXHAUSTED": "No screen checks remain today."
+    },
+    "settings": {
+      "title": "Monitoring permissions",
+      "revoke": "Revoke screen consent",
+      "off": "Screen monitoring is not authorized.",
+      "revokeError": "Sharing was stopped locally, but revocation was not confirmed by the server. Try again."
+    },
+    "timeline": {
+      "title": "Screen checks",
+      "empty": "No screen checks were recorded."
+    },
+    "verdict": {
+      "RELEVANT": "Relevant",
+      "IRRELEVANT": "Unrelated",
+      "UNCERTAIN": "Uncertain"
+    }
+  },
   "catalog": {
     "eyebrow": "Focus settings",
     "admin": "Admin tools",
