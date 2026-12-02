@@ -1,7 +1,5 @@
 import type { Weekday } from '@fokuslah/shared';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /** Local `YYYY-MM-DD` for an instant in the user's timezone (BR-GEN-03). */
 export function localDateIn(timeZone: string, instant: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
