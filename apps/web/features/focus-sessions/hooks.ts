@@ -272,6 +272,38 @@ export function useSetCurrentTaskMutation() {
   });
 }
 
+export function useAutoPauseMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      distractionEventId,
+      connectionId,
+    }: SessionCommandVars & { distractionEventId: string }) => {
+      const { data, error } = await api.POST('/focus-sessions/{id}/auto-pause', {
+        params: { path: { id } },
+        body: { distractionEventId, ...(connectionId ? { connectionId } : {}) },
+      });
+      return unwrap(data, error) as unknown as FocusSessionState;
+    },
+    onSuccess: (state) => publishState(queries, state),
+  });
+}
+
+export function useAutoResumeMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, connectionId }: SessionCommandVars) => {
+      const { data, error } = await api.POST('/focus-sessions/{id}/auto-resume', {
+        params: { path: { id } },
+        body: { ...(connectionId ? { connectionId } : {}) },
+      });
+      return unwrap(data, error) as unknown as FocusSessionState;
+    },
+    onSuccess: (state) => publishState(queries, state),
+  });
+}
+
 export function useClaimHostMutation() {
   const queries = useQueryClient();
   return useMutation({
