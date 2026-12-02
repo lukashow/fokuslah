@@ -13,6 +13,7 @@
     "build:sw": "esbuild app/sw.ts --bundle --format=iife --platform=browser --target=es2022 --minify --outfile=public/sw.js"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "@fokuslah/contracts": "workspace:*",
     "@fokuslah/schemas": "workspace:*",
     "@fokuslah/sdk": "workspace:*",
