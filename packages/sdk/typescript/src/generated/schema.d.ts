@@ -1296,6 +1296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the active media catalog */
+        get: operations["media_assets_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -3016,6 +3033,24 @@ export interface components {
             status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
             /** @enum {string|null} */
             userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+        };
+        MediaAssetDto_Output: {
+            attribution: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @enum {string} */
+            kind: "MUSIC" | "BACKGROUND_IMAGE" | "BACKGROUND_VIDEO";
+            license: string;
+            sortOrder: number;
+            /** @enum {string} */
+            source: "STATIC" | "YOUTUBE";
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+            url: string;
         };
         NotificationListDto_Output: {
             items: {
@@ -7596,6 +7631,36 @@ export interface operations {
         responses: {
             /** @description NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    media_assets_list: {
+        parameters: {
+            query?: {
+                kind?: "MUSIC" | "BACKGROUND_IMAGE" | "BACKGROUND_VIDEO";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
