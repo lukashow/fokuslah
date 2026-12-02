@@ -130,6 +130,23 @@ for (const browserEnabled of [true, false]) {
               });
               await test.step('M7-04: a real bound browser reports privacy without page identity', () =>
                 verifyScreenPair(ctx, token));
+              await test.step('M7-05: account nudge opt-in and repeal reach this installation without granting scripting', async () => {
+                const snapshot = () =>
+                  popup.evaluate(async () => {
+                    const reply = await chrome.runtime.sendMessage({ type: 'SNAPSHOT' });
+                    return {
+                      account: reply.snapshot?.nudgeAccountEnabled,
+                      effective: reply.snapshot?.nudge,
+                    };
+                  });
+                const toggle = (enabled: boolean) =>
+                  request('/users/me/preferences', { browserNudgesEnabled: enabled }, 'PATCH');
+                await expect.poll(snapshot).toEqual({ account: false, effective: false });
+                await toggle(true);
+                await expect.poll(snapshot).toEqual({ account: true, effective: false });
+                await toggle(false);
+                await expect.poll(snapshot).toEqual({ account: false, effective: false });
+              });
               expect(
                 await worker.evaluate(() =>
                   chrome.permissions.contains({ permissions: ['scripting', 'webNavigation'] }),
