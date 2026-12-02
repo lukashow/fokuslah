@@ -1,5 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gt, gte, inArray, isNull, lt, lte, ne, or } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import {
   availabilityWindows,
   calendarEvents,
@@ -578,13 +593,29 @@ export class CalendarRepository {
   }
 
   /** BR-CAL-08: PLANNED blocks that ended more than 60 minutes ago become MISSED. */
-  async markMissedTaskBlocks(cutoff: Date): Promise<number> {
-    const rows = await this.db
+  async markMissedTaskBlocks(
+    cutoff: Date,
+  ): Promise<{ id: string; userId: string; startsAt: Date; endsAt: Date }[]> {
+    return this.db
       .update(taskBlocks)
       .set({ status: 'MISSED', updatedAt: new Date() })
-      .where(and(eq(taskBlocks.status, 'PLANNED'), lt(taskBlocks.endsAt, cutoff)))
-      .returning({ id: taskBlocks.id });
-    return rows.length;
+      .where(
+        and(
+          eq(taskBlocks.status, 'PLANNED'),
+          lt(taskBlocks.endsAt, cutoff),
+          // A session still running from the block must not lose it to the sweep.
+          sql`NOT EXISTS (
+            SELECT 1 FROM focus_sessions fs
+            WHERE fs.id = ${taskBlocks.focusSessionId} AND fs.status = 'ACTIVE'
+          )`,
+        ),
+      )
+      .returning({
+        id: taskBlocks.id,
+        userId: taskBlocks.userId,
+        startsAt: taskBlocks.startsAt,
+        endsAt: taskBlocks.endsAt,
+      });
   }
 
   /** FR-CAL-07: PLANNED blocks starting in the reminder window, with their task title. */

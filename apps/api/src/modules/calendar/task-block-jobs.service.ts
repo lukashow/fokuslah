@@ -7,9 +7,12 @@ import {
 } from '@nestjs/common';
 import { TASK_BLOCK_MISSED_AFTER_MINUTES } from '@fokuslah/shared';
 import { API_ENV, type ApiEnv } from '../../config/env';
+import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { Clock } from '../../common/clock/clock';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CalendarRepository } from './calendar.repository';
+import { CalendarScheduleQueue } from './calendar-schedule.queue';
+import { localDateOf } from './scheduling/time';
 
 export const TASK_BLOCK_MISSED_INTERVAL_MS = 15 * 60 * 1000;
 export const TASK_BLOCK_REMINDER_INTERVAL_MS = 60 * 1000;
@@ -31,6 +34,8 @@ export class TaskBlockJobsService implements OnApplicationBootstrap, OnApplicati
   constructor(
     private readonly repository: CalendarRepository,
     private readonly notifications: NotificationsService,
+    private readonly realtime: RealtimeEmitter,
+    private readonly schedule: CalendarScheduleQueue,
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
@@ -55,7 +60,25 @@ export class TaskBlockJobsService implements OnApplicationBootstrap, OnApplicati
   /** BR-CAL-08: a PLANNED block whose end is more than 60 minutes past becomes MISSED. */
   async runMissed(now: Date = this.clock.now()): Promise<number> {
     const cutoff = new Date(now.getTime() - TASK_BLOCK_MISSED_AFTER_MINUTES * 60_000);
-    return this.repository.markMissedTaskBlocks(cutoff);
+    const rows = await this.repository.markMissedTaskBlocks(cutoff);
+    const byUser = new Map<string, { from: Date; to: Date }>();
+    for (const row of rows) {
+      const current = byUser.get(row.userId);
+      byUser.set(row.userId, {
+        from: current && current.from < row.startsAt ? current.from : row.startsAt,
+        to: current && current.to > row.endsAt ? current.to : row.endsAt,
+      });
+    }
+    for (const [userId, range] of byUser) {
+      const timezone = (await this.repository.preferences(userId))?.timezone ?? 'UTC';
+      this.realtime.toUser(userId, 'calendar:updated', {
+        from: localDateOf(range.from, timezone),
+        to: localDateOf(range.to, timezone),
+        reason: 'STATUS',
+      });
+      await this.schedule.schedule(userId);
+    }
+    return rows.length;
   }
 
   /** FR-CAL-07: notify five minutes before a PLANNED block when no session is active. */
