@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
+
 - **api, web:** Web Push and PWA install: VAPID push subscriptions, `web-push` delivery with 1 h/24 h TTLs and 410 cleanup, a service worker that handles push/click plus offline fallback, and install/notification controls on preferences (M6-04).
 
 - **api, web:** Ambience is available: a generated built-in music/background catalog, a persistent music player with loop/shuffle/volume, session/dashboard backgrounds, and a YouTube background that stores only the video id (M6-03).

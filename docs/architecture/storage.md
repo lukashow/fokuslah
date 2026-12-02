@@ -20,7 +20,9 @@ Layout: `objects/<first 2 hex chars of uuid>/<uuid>.enc` (sharded to avoid huge 
 - Additional authenticated data (AAD): the object UUID (prevents swapping files between records).
 - Streaming encrypt/decrypt with `createCipheriv`/`createDecipheriv` and `pipeline`; writes go to `<uuid>.enc.tmp` then `rename` (atomic).
 
-## 3. `StorageService` API (`apps/api/src/infrastructure/storage/`)
+## 3. `StorageService` API
+
+Implemented in `apps/api/src/infrastructure/storage/`; data exports use the same encrypted format. (`apps/api/src/infrastructure/storage/`)
 
 ```ts
 put(input: { userId: string; purpose: StoredObjectPurpose; mimeType: string; stream: Readable }): Promise<StoredObject>
