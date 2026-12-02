@@ -1104,5 +1104,37 @@
       "nameLabel": "配置文件名称",
       "namePlaceholder": "我的摄像头"
     }
+  },
+  "monitoring": {
+    "overlay": {
+      "title": "回到专注状态吧",
+      "source": {
+        "FACE_ABSENT": "未检测到您的面部",
+        "HEAD_OUT_OF_RANGE": "您的头部超出范围",
+        "GAZE_OUT_OF_RANGE": "您正在看其他地方",
+        "HAND_IDLE": "未检测到手部",
+        "PHONE_IN_HAND": "检测到手持手机",
+        "SCREEN_IRRELEVANT": "屏幕内容似乎与任务无关",
+        "DISTRACTING_SITE": "您正在浏览干扰网站",
+        "MOBILE_DISCONNECTED": "移动设备已断开连接",
+        "BLOCKED_SITE": "您正在浏览被屏蔽的网站",
+        "BLOCKED_APP": "您正在使用被屏蔽的应用"
+      },
+      "duration": "{seconds}秒",
+      "imBack": "我回来了"
+    },
+    "status": {
+      "FACE": "面部",
+      "GAZE": "视线",
+      "HAND": "手部",
+      "SCREEN": "屏幕",
+      "MOBILE_PRESENCE": "手机",
+      "OK": "正常",
+      "LOST": "丢失",
+      "DEGRADED": "较弱",
+      "LOW_FPS": "缓慢"
+    },
+    "autoPause": "因分心已自动暂停",
+    "autoResume": "恢复专注后已自动继续"
   }
 }

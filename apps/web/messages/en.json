@@ -1104,5 +1104,37 @@
       "nameLabel": "Profile name",
       "namePlaceholder": "My webcam"
     }
+  },
+  "monitoring": {
+    "overlay": {
+      "title": "Let's get back to focus",
+      "source": {
+        "FACE_ABSENT": "Your face is not visible",
+        "HEAD_OUT_OF_RANGE": "Your head is out of range",
+        "GAZE_OUT_OF_RANGE": "You're looking away",
+        "HAND_IDLE": "Hands not detected",
+        "PHONE_IN_HAND": "Phone detected in hand",
+        "SCREEN_IRRELEVANT": "Screen looks unrelated to your task",
+        "DISTRACTING_SITE": "You're on a distracting site",
+        "MOBILE_DISCONNECTED": "Mobile companion disconnected",
+        "BLOCKED_SITE": "You're on a blocked site",
+        "BLOCKED_APP": "You're using a blocked app"
+      },
+      "duration": "{seconds}s",
+      "imBack": "I'm back"
+    },
+    "status": {
+      "FACE": "Face",
+      "GAZE": "Gaze",
+      "HAND": "Hands",
+      "SCREEN": "Screen",
+      "MOBILE_PRESENCE": "Mobile",
+      "OK": "OK",
+      "LOST": "Lost",
+      "DEGRADED": "Weak",
+      "LOW_FPS": "Slow"
+    },
+    "autoPause": "Auto-paused due to distraction",
+    "autoResume": "Resumed after recovery"
   }
 }

@@ -1104,5 +1104,37 @@
       "nameLabel": "Nama profil",
       "namePlaceholder": "Kamera web saya"
     }
+  },
+  "monitoring": {
+    "overlay": {
+      "title": "Jom kembali fokus",
+      "source": {
+        "FACE_ABSENT": "Wajah anda tidak kelihatan",
+        "HEAD_OUT_OF_RANGE": "Kepala anda di luar jangkauan",
+        "GAZE_OUT_OF_RANGE": "Anda sedang memandang ke tempat lain",
+        "HAND_IDLE": "Tangan tidak dikesan",
+        "PHONE_IN_HAND": "Telefon dikesan di tangan",
+        "SCREEN_IRRELEVANT": "Skrin kelihatan tidak berkaitan dengan tugas anda",
+        "DISTRACTING_SITE": "Anda di laman web yang mengganggu",
+        "MOBILE_DISCONNECTED": "Peranti mudah alih terputus",
+        "BLOCKED_SITE": "Anda di laman web yang disekat",
+        "BLOCKED_APP": "Anda menggunakan aplikasi yang disekat"
+      },
+      "duration": "{seconds}s",
+      "imBack": "Saya kembali"
+    },
+    "status": {
+      "FACE": "Wajah",
+      "GAZE": "Pandangan",
+      "HAND": "Tangan",
+      "SCREEN": "Skrin",
+      "MOBILE_PRESENCE": "Mudah alih",
+      "OK": "OK",
+      "LOST": "Hilang",
+      "DEGRADED": "Lemah",
+      "LOW_FPS": "Perlahan"
+    },
+    "autoPause": "Dijeda automatik kerana gangguan",
+    "autoResume": "Disambung semula selepas pemulihan"
   }
 }
