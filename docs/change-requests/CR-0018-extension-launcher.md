@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                                                |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Status                        | PROPOSED                                                                                             |
+| Status                        | APPROVED                                                                                             |
 | Requested by                  | Project owner                                                                                        |
 | Date                          | 2026-12-02                                                                                           |
 | Phase                         | P1 · M7-03 follow-up                                                                                 |
@@ -91,4 +91,4 @@
 
 ## 5. Application log
 
-Proposal only. No product specifications, extension code, tests, checklist results or feature flags changed. Awaiting approval.
+2026-12-02: The project owner approved CR-0018 as proposed. Approval covers specifications only; implementation and release verification remain open.
