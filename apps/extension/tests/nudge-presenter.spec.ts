@@ -77,8 +77,14 @@ function port(name: string, doc = 'doc') {
   };
 }
 describe('AC-ENF-11 opt-in is checked before injection into a specific live document', () => {
+  it('account revocation denies injection even with a positively matched episode and browser grants', async () => {
+    const p = createNudgePresenter(() => false);
+    expect(await p.present(episode, () => true)).toBe(false);
+    expect(api.permissions.contains).not.toHaveBeenCalled();
+    expect(api.scripting.executeScript).not.toHaveBeenCalled();
+  });
   it('denies absent confirmation, permission, active top frame, private certainty or current document', async () => {
-    const p = createNudgePresenter();
+    const p = createNudgePresenter(() => true);
     expect(await p.present(episode, () => false)).toBe(false);
     expect(api.permissions.contains).not.toHaveBeenCalled();
     api.permissions.contains.mockResolvedValueOnce(false);
@@ -110,7 +116,7 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     expect(api.scripting.executeScript).not.toHaveBeenCalled();
   });
   it('only Firefox can replace absent Chromium lifecycle fields with an exact current-document lookup', async () => {
-    const p = createNudgePresenter();
+    const p = createNudgePresenter(() => true);
     const gecko = {
       ...frame,
       documentLifecycle: undefined,
@@ -146,7 +152,7 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     });
   });
   it('a navigation or grant removal during async checking aborts before executeScript', async () => {
-    const p = createNudgePresenter();
+    const p = createNudgePresenter(() => true);
     for (const invalidate of [
       () => api.permissions.onRemoved.emit({ permissions: ['scripting'] }),
       () => api.tabs.onUpdated.emit(3, { status: 'loading' }),
@@ -161,7 +167,7 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     expect(api.scripting.executeScript).not.toHaveBeenCalled();
   });
   it('binds the isolated message port to one actual document; only fixed copy enters the page', async () => {
-    const p = createNudgePresenter();
+    const p = createNudgePresenter(() => true);
     expect(await p.present(episode, () => true)).toBe(true);
     const injection = api.scripting.executeScript.mock.calls[0]?.[0];
     expect(injection).toEqual({
@@ -186,7 +192,7 @@ describe('AC-ENF-11 opt-in is checked before injection into a specific live docu
     expect(api.scripting.executeScript).toHaveBeenCalledOnce();
   });
   it('removes presentation/listeners on navigation, revocation, disconnect or end', async () => {
-    const p = createNudgePresenter();
+    const p = createNudgePresenter(() => true);
     const actions = [
       () => api.webNavigation.onBeforeNavigate.emit({ tabId: 3, frameId: 0 }),
       () => api.webNavigation.onHistoryStateUpdated.emit({ tabId: 3, frameId: 0 }),

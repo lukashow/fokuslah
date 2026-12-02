@@ -14,7 +14,7 @@ export interface ConfirmedEpisode {
  * M7-04 owns this source; without it the production default is no injection. */
 export type IsStillEligible = (episode: ConfirmedEpisode) => boolean;
 
-export function createNudgePresenter() {
+export function createNudgePresenter(consented: () => boolean) {
   let generation = 0;
   let targetTab: number | undefined;
   let lastEpisode: string | undefined;
@@ -36,11 +36,12 @@ export function createNudgePresenter() {
   browser.permissions.onRemoved.addListener(clear);
 
   async function present(e: ConfirmedEpisode, current: IsStillEligible): Promise<boolean> {
-    if (!current(e) || !e.documentId || !e.episodeId || e.episodeId === lastEpisode) return false;
+    if (!consented() || !current(e) || !e.documentId || !e.episodeId || e.episodeId === lastEpisode)
+      return false;
     clear();
     targetTab = e.tabId;
     const revision = generation;
-    const eligible = () => revision === generation && current(e);
+    const eligible = () => revision === generation && consented() && current(e);
     try {
       const url = new URL(e.url);
       if (

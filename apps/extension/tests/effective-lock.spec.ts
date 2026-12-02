@@ -24,6 +24,7 @@ it('BR-ENF-07: temporary focus relief does not hide a still-active daily web loc
     enforcementAvailable: true,
     connected: true,
     optedIn: false,
+    nudgeAccountEnabled: false,
     session: null,
     remainingSeconds: null,
   };

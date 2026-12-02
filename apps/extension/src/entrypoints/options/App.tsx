@@ -20,6 +20,7 @@ export function Options() {
   const [nudgeGranted, setNudgeGranted] = useState(false);
   const [nudgeDeclined, setNudgeDeclined] = useState(false);
   const available = ui.snapshot?.enforcementAvailable === true;
+  const accountNudges = ui.snapshot?.nudgeAccountEnabled === true;
   const canRequestHost = mayRequestSiteAccess(import.meta.env.BROWSER, access, available);
   useEffect(() => {
     let mounted = true;
@@ -116,7 +117,8 @@ export function Options() {
         <h2>{message('nudges')}</h2>
         <p>{message('nudgeInfo')}</p>
         <p className="pill">{message(nudgeGranted && ui.snapshot?.nudge ? 'on' : 'off')}</p>
-        {available && !(nudgeGranted && ui.snapshot?.nudge) && (
+        {available && !accountNudges && <p>{message('nudgeAccountOff')}</p>}
+        {available && accountNudges && !(nudgeGranted && ui.snapshot?.nudge) && (
           <Button
             disabled={requesting || ui.busy || !access}
             onClick={() => void changeNudge(true)}

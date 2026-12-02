@@ -54,6 +54,10 @@ describe('extension pages', () => {
     expect(html).toContain(en.nudgeInfo.message);
     expect(html).toContain(en.openSettings.message);
     expect(html).toContain(en.accessInfo.message);
+    expect(html).toContain(en.nudgeAccountOff.message);
+    expect(html).not.toContain('>' + en.nudgeOn.message + '</button>');
+    fixture.state = { signedIn: true, enforcementAvailable: true, nudgeAccountEnabled: true };
+    expect(renderToStaticMarkup(<Options />)).toContain('>' + en.nudgeOn.message + '</button>');
   });
   it('signed in with the browser feature disabled: no settings link, host grant, or nudge opt-in', () => {
     fixture.state = { signedIn: true, enforcementAvailable: false };

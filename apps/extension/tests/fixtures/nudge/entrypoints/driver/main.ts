@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { createNudgePresenter } from '../../../../../src/shared/nudge/presenter';
 
-const presenter = createNudgePresenter();
+const presenter = createNudgePresenter(() => true);
 // A private test extension page, not web-accessible. No page-supplied or external messages.
 export const testDriver = {
   clear: presenter.clear,
