@@ -17,6 +17,7 @@ type Ports = {
   nextId: () => string;
   /** Supplied by the host, after owner scoping and registrable-domain normalization. */
   isTargetDomain?: (domain: string) => boolean;
+  mayDecideTab?: () => boolean;
   enforcementEnabled?: boolean;
 };
 type StopReason = Extract<ViolationEndReason, 'SESSION_PAUSED' | 'SESSION_ENDED' | 'PHASE_ENDED'>;
@@ -39,6 +40,9 @@ export class ViolationEngine {
   private screen = new ScreenMonitor();
   private tabMatches = false;
   private lastTab = -Infinity;
+  // A browser host can attest eligible tab evidence independently of an AI quota/worker.
+  // Before the first explicit gate, pure SCREEN callers retain their common eligibility gate.
+  private tabGate?: { eligible: boolean; since: number };
 
   constructor(private readonly ports: Ports) {
     this.episodes = new EpisodeTracker(ports.nextId);
@@ -65,13 +69,21 @@ export class ViolationEngine {
   get pendingScreenConfirmationAt(): number | undefined {
     return this.screen.pendingConfirmationAt;
   }
+  get pendingTabDecisionAt(): number | undefined {
+    return this.config
+      ? this.episodes.decisionAt('DISTRACTING_SITE', this.config.violationGraceSeconds * 1000)
+      : undefined;
+  }
   get screenEvidenceRevision(): number {
     return this.screen.revision;
   }
   private resetScreen(): void {
     this.generation++;
-    this.eligible = this.tabMatches = false;
-    this.lastTab = -Infinity;
+    this.eligible = false;
+    if (!this.tabGate) {
+      this.tabMatches = false;
+      this.lastTab = -Infinity;
+    }
     this.screenSince = Infinity;
     this.screenEvidenceSince = Infinity;
     this.screen = new ScreenMonitor();
@@ -92,11 +104,27 @@ export class ViolationEngine {
     this.active = active;
     this.latest = Math.max(t, this.latest);
     if (active) this.focusSince = t;
+    this.tabGate = undefined;
     this.resetScreen();
     this.statuses.clear();
     this.sampleTimes.clear();
     this.inputs.reset();
     return active ? this.evaluate(t) : this.episodes.stop(t, reason);
+  }
+
+  /** Losing tab evidence is technical suspension, not evidence of a non-target domain. */
+  setTabEligible(eligible: boolean, t = this.ports.now()): EngineOutput[] {
+    if (
+      !this.hasActiveScreenFocus ||
+      !Number.isFinite(t) ||
+      t < this.focusSince ||
+      (this.tabGate && (t < this.tabGate.since || this.tabGate.eligible === eligible))
+    )
+      return [];
+    this.tabGate = { eligible, since: t };
+    this.tabMatches = false;
+    this.lastTab = -Infinity;
+    return this.evaluate(Math.max(t, this.latest), [], t);
   }
 
   /** The host supplies eligibility after consent, live share and bound tab/privacy checks.
@@ -185,10 +213,10 @@ export class ViolationEngine {
 
   pushTab(signal: TabSignal): EngineOutput[] {
     if (
-      !this.eligible ||
+      !(this.tabGate?.eligible ?? this.eligible) ||
       signal.generation !== this.generation ||
       !Number.isFinite(signal.t) ||
-      signal.t < this.screenSince ||
+      signal.t < (this.tabGate?.since ?? this.screenSince) ||
       signal.t <= this.lastTab
     )
       return [];
@@ -253,9 +281,16 @@ export class ViolationEngine {
         },
         {
           source: 'DISTRACTING_SITE',
-          state: !this.eligible ? 'suspended' : this.tabMatches ? 'active' : 'clear',
+          mayDecide: this.ports.mayDecideTab?.() ?? true,
+          state: !(this.tabGate?.eligible ?? this.eligible)
+            ? 'suspended'
+            : this.tabMatches
+              ? 'active'
+              : 'clear',
           graceMs: this.config.violationGraceSeconds * 1000,
-          ...(!this.eligible && checkedAt !== undefined ? { since: checkedAt } : {}),
+          ...(!(this.tabGate?.eligible ?? this.eligible) && checkedAt !== undefined
+            ? { since: checkedAt }
+            : {}),
         },
       );
       statuses.push({
