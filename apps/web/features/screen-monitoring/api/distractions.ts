@@ -22,23 +22,33 @@ async function targetWrite<T>(request: Promise<T>) {
   return result;
 }
 export function useCreateDistractionTarget() {
-  return useCatalogWrite((body: CreateDistractionTargetInput) =>
-    targetWrite(result(api.POST('/distraction-targets', { body }))),
+  return useCatalogWrite(
+    (body: CreateDistractionTargetInput) =>
+      targetWrite(result(api.POST('/distraction-targets', { body }))),
+    'distractions',
   );
 }
 export function useUpdateDistractionTarget() {
-  return useCatalogWrite(({ id, body }: { id: string; body: UpdateDistractionTargetInput }) =>
-    targetWrite(result(api.PATCH('/distraction-targets/{id}', { params: { path: { id } }, body }))),
+  return useCatalogWrite(
+    ({ id, body }: { id: string; body: UpdateDistractionTargetInput }) =>
+      targetWrite(
+        result(api.PATCH('/distraction-targets/{id}', { params: { path: { id } }, body })),
+      ),
+    'distractions',
   );
 }
 export function useDeleteDistractionTarget() {
-  return useCatalogWrite((id: string) =>
-    targetWrite(result(api.DELETE('/distraction-targets/{id}', { params: { path: { id } } }))),
+  return useCatalogWrite(
+    (id: string) =>
+      targetWrite(result(api.DELETE('/distraction-targets/{id}', { params: { path: { id } } }))),
+    'distractions',
   );
 }
 export function useCopyPreset() {
-  return useCatalogWrite((presetId: string) =>
-    targetWrite(result(api.POST('/distraction-targets/from-preset', { body: { presetId } }))),
+  return useCatalogWrite(
+    (presetId: string) =>
+      targetWrite(result(api.POST('/distraction-targets/from-preset', { body: { presetId } }))),
+    'distractions',
   );
 }
 export function useTargetPresets() {
