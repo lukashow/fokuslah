@@ -310,6 +310,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companion-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer the phone camera to Android devices */
+        post: operations["companionOffers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companion-offers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an open offer */
+        delete: operations["companionOffers_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companion-offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept an offer as the camera companion */
+        post: operations["companionOffers_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions": {
         parameters: {
             query?: never;
@@ -1187,9 +1238,36 @@ export interface components {
         ClaimHostDto: {
             connectionId: string;
         };
+        CompanionClaimResultDto_Output: {
+            accessToken: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            sessionId: string | null;
+        };
+        CompanionOfferDto_Output: {
+            /** Format: date-time */
+            acceptedAt: string | null;
+            /** Format: uuid */
+            acceptedByDeviceId: string | null;
+            /** @enum {string|null} */
+            closedReason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED" | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            id: string;
+        };
         ConsentDto: {
             /** @enum {string} */
             type: "CAMERA_MONITORING" | "SCREEN_MONITORING" | "BROWSER_ENRICHMENT";
+        };
+        CreateCompanionOfferDto: {
+            /** Format: uuid */
+            focusSessionId?: string;
         };
         CreateTaskDto: {
             /** Format: uuid */
@@ -1208,7 +1286,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
                 details?: unknown;
                 message: string;
                 requestId: string;
@@ -1527,9 +1605,92 @@ export interface components {
         };
         RealtimeAiJobUpdated: unknown;
         RealtimeCalendarUpdated: unknown;
-        RealtimeCompanionBound: unknown;
-        RealtimeCompanionSignal: unknown;
-        RealtimeCompanionStatus: unknown;
+        RealtimeCompanionBound: {
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionCalibration: {
+            algorithmVersion: number;
+            deviceLabel: string;
+            handSamples: {
+                articulation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+                fps: number;
+                /** @enum {string} */
+                quality: "GOOD" | "WEAK";
+                translation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+            };
+        };
+        RealtimeCompanionCheckReset: {
+            /** Format: uuid */
+            companionId: string;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionHandProfile: {
+            algorithmVersion: number;
+            /** Format: uuid */
+            companionId: string;
+            deviceLabel: string;
+            handSamples: {
+                articulation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+                fps: number;
+                /** @enum {string} */
+                quality: "GOOD" | "WEAK";
+                translation: {
+                    noise: number;
+                    noiseHigh: number;
+                    work: number;
+                };
+            };
+            /** Format: uuid */
+            profileId: string;
+        };
+        RealtimeCompanionOffer: {
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            offerId: string;
+        };
+        RealtimeCompanionOfferClosed: {
+            /** Format: uuid */
+            deviceId: string | null;
+            /** Format: uuid */
+            offerId: string;
+            /** @enum {string} */
+            reason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED";
+        };
+        RealtimeCompanionSignal: {
+            at: number;
+            fps: number;
+            /** @enum {string} */
+            handCheck: "PENDING" | "PASS" | "NO_HANDS" | "NOISY";
+            /** @enum {string} */
+            handState: "WORKING" | "IDLE" | "NO_HANDS" | "PHONE" | "UNCALIBRATED";
+            phoneDetected: boolean | null;
+            /** Format: uuid */
+            sessionId: string;
+        };
+        RealtimeCompanionStatus: {
+            /** Format: uuid */
+            companionId: string;
+            connected: boolean;
+            /** Format: uuid */
+            sessionId: string | null;
+        };
         RealtimeDevicePresence: unknown;
         RealtimeEnforcementAck: unknown;
         RealtimeEnforcementDeviceStatus: unknown;
@@ -2670,6 +2831,126 @@ export interface operations {
             };
             /** @description AUTH_TOKEN_INVALID */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCompanionOfferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanionOfferDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description COMPANION_OFFER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    companionOffers_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanionClaimResultDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description COMPANION_OFFER_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description COMPANION_OFFER_CLOSED */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
