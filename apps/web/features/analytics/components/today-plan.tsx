@@ -40,7 +40,7 @@ export function TodayPlan() {
   const free = calendar.data?.freeMinutesByDay[today] ?? null;
 
   return (
-    <Surface className="flex flex-col gap-3" data-testid="dashboard-today-plan">
+    <Surface className="flex h-full flex-col gap-3" data-testid="dashboard-today-plan">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
         {free !== null ? <Badge variant="sage">{t('free', { minutes: free })}</Badge> : null}

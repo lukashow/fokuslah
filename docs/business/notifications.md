@@ -40,7 +40,7 @@ Criticality: **C** = critical (cannot be disabled, bypasses DND and throttle), *
 | `STREAK_FREEZE_USED`         | P4                                        | N     | IN_APP                         | BR-SOC-06                                                                | `STREAK_FREEZE:{localDate}`              |
 | `ROOM_HOST_TRANSFERRED`      | P4                                        | N     | IN_APP                         | BR-SOC-08                                                                | `ROOM_HOST:{roomId}:{userId}`            |
 
-**Local-only signals** (never stored, never sent by server): attention alert chime and overlay (BR-MON-05), phase-end chime and OS notification, hydration reminder (BR-TLS-05), pre-session countdown, screen-monitoring `DEGRADED` banner, and the Android "Use this phone as hand detection" prompt the app raises from a Companion Offer (BR-PAIR-06; not subject to NR-03 because it belongs to session setup).
+**Local-only signals** (never stored, never sent by server): attention alert chime and overlay (BR-MON-05), phase-end chime and OS notification, habit reminders (BR-TLS-09, BR-TLS-12), pre-session countdown, screen-monitoring `DEGRADED` banner, and the Android "Use this phone as hand detection" prompt the app raises from a Companion Offer (BR-PAIR-06; not subject to NR-03 because it belongs to session setup).
 
 ## 3. Delivery Policy
 

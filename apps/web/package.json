@@ -41,6 +41,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
+    "@fokuslah/db": "workspace:*",
     "@fokuslah/eslint-config": "workspace:*",
     "@fokuslah/typescript-config": "workspace:*",
     "@iconify-json/tabler": "^1.2.48",

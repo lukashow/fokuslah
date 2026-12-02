@@ -162,6 +162,32 @@ export const FLEXIBLE_DEFAULT_WINDOW = {
   windowEnd: '23:00',
 } as const;
 
+export const HABIT_ACTIVE_MAX = 30;
+export const HABIT_STREAK_WINDOW_DAYS = 35;
+export const HABIT_DAILY_TARGET_MIN = 1;
+export const HABIT_DAILY_TARGET_MAX = 30;
+export const HABIT_REMINDER_TIMES_MAX = 3;
+export const HABIT_INTERVAL_MINUTES_MIN = 15;
+export const HABIT_INTERVAL_MINUTES_MAX = 180;
+export const HABIT_INTERVAL_MINUTES_DEFAULT = 30;
+export const HABIT_ACTIVE_WINDOW_DEFAULT = { activeFrom: '09:00', activeTo: '22:00' } as const;
+export const HABIT_CHECKIN_BACKFILL_DAYS = 7;
+export const HABIT_HEATMAP_MONTHS = 12;
+export const HABIT_TIMES_PER_WEEK_MIN = 1;
+export const HABIT_TIMES_PER_WEEK_MAX = 7;
+export const HABIT_TIMES_PER_MONTH_MIN = 1;
+export const HABIT_TIMES_PER_MONTH_MAX = 31;
+export const HYDRATION_AMOUNT_MIN_ML = 50;
+export const HYDRATION_AMOUNT_MAX_ML = 2000;
+export const HYDRATION_DEFAULT_AMOUNT_ML = 250;
+export const STORAGE_USER_QUOTA_BYTES = 200 * 1024 * 1024;
+export const DATA_EXPORT_TTL_DAYS = 7;
+export const DATA_EXPORT_DAILY_MAX = 1;
+export const ACCOUNT_DELETION_GRACE_DAYS = 30;
+export const UNVERIFIED_ACCOUNT_PURGE_DAYS = 7;
+export const HYDRATION_WATER_INTERVAL_MINUTES = 45;
+export const HYDRATION_WATER_DAILY_TARGET = 10;
+
 export const STREAK_MIN_PRODUCTIVE_MINUTES = 25;
 export const STREAK_FREEZE_EVERY_DAYS = 7;
 export const STREAK_FREEZE_MAX = 2;
@@ -173,14 +199,20 @@ export const NOTIFICATION_THROTTLE_MAX = 3;
 export const NOTIFICATION_THROTTLE_WINDOW_HOURS = 4;
 /** Redis claim lifetime for a catalog dedupe key (NR-02); the row stays durable. */
 export const NOTIFICATION_DEDUPE_TTL_HOURS = 24;
+export const WEB_PUSH_TTL_NORMAL_SECONDS = 3600;
+export const WEB_PUSH_TTL_CRITICAL_SECONDS = 86400;
 /** Deferred pushes older than this are dropped; the in-app record stays (FR-NTF-07). */
 export const NOTIFICATION_DEFERRAL_MAX_HOURS = 12;
 /** Email jobs: retries after the first attempt and the exponential backoff base (NR-09). */
 export const NOTIFICATION_EMAIL_MAX_RETRIES = 5;
 export const NOTIFICATION_EMAIL_BACKOFF_MS = 1000;
 
-export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const EVENT_RETENTION_MONTHS = 12;
+export const NOTIFICATION_RETENTION_DAYS = 90;
+export const PAIRING_RETENTION_DAYS = 1;
+export const TOKEN_RETENTION_DAYS = 7;
+export const AUTH_SESSION_RETENTION_DAYS = 30;
+export const AUDIT_LOG_RETENTION_MONTHS = 24;
 
 /**
  * Analytics limits and insight thresholds (features/analytics.md §4, §4.1).

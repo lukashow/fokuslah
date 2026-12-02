@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
+import { NOTIFICATION_FOCUS_STATE } from '../src/modules/notifications/focus-state';
 import { PUSH_SENDER } from '../src/modules/notifications/push-sender';
 import { MailpitClient } from './fixtures/mailpit';
 
@@ -25,7 +26,9 @@ describe('M1-02 notifications', () => {
   let mailpit: MailpitClient;
   let clientIp = '203.0.113.1';
   const web = { 'x-client-type': 'WEB' };
-  const pushSend = vi.fn().mockResolvedValue(undefined);
+  const pushSend = vi.fn().mockResolvedValue(true);
+  let inFocus = false;
+  const focusState = { isInFocusInterval: vi.fn(async () => inFocus) };
 
   const uniqueEmail = () => `m1-02-${randomUUID()}@example.test`;
 
@@ -80,6 +83,8 @@ describe('M1-02 notifications', () => {
       .useValue(clock)
       .overrideProvider(PUSH_SENDER)
       .useValue({ send: pushSend })
+      .overrideProvider(NOTIFICATION_FOCUS_STATE)
+      .useValue(focusState)
       .compile();
     app = module.createNestApplication<NestExpressApplication>({ logger: false });
     configureHttp(app);
@@ -113,6 +118,60 @@ describe('M1-02 notifications', () => {
       .set('Authorization', `Bearer ${user.accessToken}`)
       .expect(200);
     expect(unread.body).toEqual({ count: 0 });
+  });
+
+  beforeEach(() => {
+    inFocus = false;
+    pushSend.mockClear();
+  });
+
+  it('AC-NTF-02: a goal during a focus interval defers push but keeps the in-app row', async () => {
+    const user = await activeUser();
+    const notifications = app.get(NotificationsService);
+    inFocus = true;
+    await notifications.notify({
+      userId: user.id,
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-01' },
+    });
+    expect(pushSend).not.toHaveBeenCalled();
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(listed.body.items).toHaveLength(1);
+
+    inFocus = false;
+    await notifications.flushDeferred(user.id);
+    expect(pushSend).toHaveBeenCalledTimes(2); // WEB_PUSH and ANDROID_PUSH
+  });
+
+  it('AC-NTF-04: disabling WEB_PUSH keeps the in-app notification', async () => {
+    const user = await activeUser();
+    await http
+      .patch('/api/v1/users/me/preferences')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({
+        notificationSettings: {
+          types: { GOAL_ACHIEVED: { IN_APP: true, WEB_PUSH: false, ANDROID_PUSH: false } },
+        },
+      })
+      .expect(200);
+    const notifications = app.get(NotificationsService);
+    await notifications.notify({
+      userId: user.id,
+      type: 'GOAL_ACHIEVED',
+      params: { period: 'DAILY', periodStart: '2026-12-02' },
+    });
+    expect(pushSend).not.toHaveBeenCalled();
+    const listed = await http
+      .get('/api/v1/notifications')
+      .set(web)
+      .set(auth(user.accessToken))
+      .expect(200);
+    expect(listed.body.items).toHaveLength(1);
   });
 
   it('AC-NTF-01: achieving the same goal twice creates one notification', async () => {
@@ -297,7 +356,9 @@ describe('M1-02 notifications', () => {
     const raw = await mailpit.readRaw(ids[0]!);
     const subject = raw.match(/^Subject: (.+)$/m)?.[1] ?? '';
     expect(subject).toContain('Sahkan emel anda');
-    expect(raw).toContain('/ms/verify-email?token=');
+    // Quoted-printable soft breaks split the verification URL across lines.
+    const decoded = raw.replaceAll(/=\r?\n/g, '').replaceAll('=3D', '=');
+    expect(decoded).toContain('/ms/verify-email?token=');
   });
 
   it('gates the notification center on a verified account (permissions §2)', async () => {

@@ -7,6 +7,7 @@ import { APP_ROUTES, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
+import { SessionHabits } from '@/features/habits';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
@@ -378,11 +379,14 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         ) : null}
       </section>
 
-      <SessionTaskPanel
-        sessionId={sessionId}
-        connectionId={connectionId}
-        currentTaskId={session.currentTaskId}
-      />
+      <div className="flex w-full flex-col gap-4 lg:w-80">
+        <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />
+        <SessionTaskPanel
+          sessionId={sessionId}
+          connectionId={connectionId}
+          currentTaskId={session.currentTaskId}
+        />
+      </div>
 
       {confirmingStop ? (
         <div

@@ -8,5 +8,11 @@ export function isUniqueViolation(error: unknown, constraint?: string): boolean 
   const code: unknown = error.code;
   if (code !== '23505') return false;
   if (constraint === undefined) return true;
-  return 'constraint' in error && error.constraint === constraint;
+  const text = [
+    'constraint' in error ? String(error.constraint) : '',
+    'constraint_name' in error ? String(error.constraint_name) : '',
+    'detail' in error ? String(error.detail) : '',
+    'message' in error ? String(error.message) : '',
+  ].join(' ');
+  return text.includes(constraint);
 }

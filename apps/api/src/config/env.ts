@@ -67,6 +67,8 @@ const schema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /.+/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/, hostname: /.+/ }),
     FILE_STORAGE_DIR: z.string().trim().min(1).default('./fokuslah-data'),
+    FILE_ENCRYPTION_KEYS: z.string().trim().optional(),
+    FILE_ENCRYPTION_ACTIVE_KEY_VERSION: z.coerce.number().int().min(0).max(255).default(1),
     CORS_ORIGINS: z
       .string()
       .transform((raw) => raw.split(',').map((item) => item.trim()))
@@ -111,6 +113,9 @@ const schema = z
     SMTP_URL: z.url({ protocol: /^smtps?$/, hostname: /.+/ }).optional(),
     MAIL_FROM: z.string().trim().min(3).optional(),
     WEB_APP_URL: z.url({ protocol: /^https?$/, hostname: /.+/ }).default('http://localhost:3000'),
+    VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
+    VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
+    VAPID_SUBJECT: z.string().trim().min(3).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.AI_PROVIDER === 'openai' || env.AI_PROVIDER === 'ilmu') {
@@ -136,6 +141,46 @@ const schema = z
       });
     if (env.CORS_ORIGINS === undefined)
       ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'required in production' });
+    if (!env.VAPID_PUBLIC_KEY)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VAPID_PUBLIC_KEY'],
+        message: 'required in production',
+      });
+    if (!env.VAPID_PRIVATE_KEY)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VAPID_PRIVATE_KEY'],
+        message: 'required in production',
+      });
+    if (!env.VAPID_SUBJECT)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VAPID_SUBJECT'],
+        message: 'required in production',
+      });
+    if (!env.FILE_ENCRYPTION_KEYS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FILE_ENCRYPTION_KEYS'],
+        message: 'required in production',
+      });
+    } else {
+      const keys = new Map<number, Buffer>();
+      for (const entry of env.FILE_ENCRYPTION_KEYS.split(',')) {
+        const [version, encoded] = entry.includes(':')
+          ? entry.split(':')
+          : [String(env.FILE_ENCRYPTION_ACTIVE_KEY_VERSION), entry];
+        if (version && encoded) keys.set(Number(version), Buffer.from(encoded, 'base64'));
+      }
+      const active = keys.get(env.FILE_ENCRYPTION_ACTIVE_KEY_VERSION);
+      if (!active || active.length !== 32)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FILE_ENCRYPTION_KEYS'],
+          message: 'active 32-byte key required',
+        });
+    }
     if (env.E2E_SHORT_TIMERS)
       ctx.addIssue({
         code: 'custom',

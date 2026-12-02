@@ -1,0 +1,39 @@
+# Build context hygiene for the production Docker images (apps/api/Dockerfile,
+# apps/web/Dockerfile). The builder stage copies the whole repo; secrets and
+# local data must never enter an image. Compose reads deploy/.env on the host.
+
+# Version control and local tooling
+.git
+.github
+.agents
+.opencode
+*.log
+
+# Local user data (encrypted files, exports) - never in an image
+fokuslah-data
+
+# Private configuration at any depth; only templates are tracked
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Installed dependencies and build outputs (rebuilt inside the image)
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/.output
+**/build
+**/*.tsbuildinfo
+coverage
+test-results
+playwright-report
+
+# Clients not part of the server images (built by CI / Android tooling)
+apps/android
+apps/extension
+
+# Documentation is not needed to build the images
+docs

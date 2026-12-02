@@ -10,6 +10,10 @@ import { AuthModule } from '@/modules/auth/auth.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
+import { HabitsModule } from '@/modules/habits/habits.module';
+import { HydrationModule } from '@/modules/hydration/hydration.module';
+import { AmbienceModule } from '@/modules/ambience/ambience.module';
+import { AccountModule } from '@/modules/account/account.module';
 import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
 import { DevicesModule } from '@/modules/devices/devices.module';
@@ -31,6 +35,10 @@ import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
     NotificationsModule,
     UsersModule,
     TasksModule,
+    HabitsModule,
+    HydrationModule,
+    AmbienceModule,
+    AccountModule,
     FocusSessionsModule,
     AnalyticsModule,
     DevicesModule,

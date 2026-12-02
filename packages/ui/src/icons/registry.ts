@@ -29,6 +29,7 @@ export const ICONS = {
   'device-desktop': 'icon-[tabler--device-desktop]',
   'device-mobile': 'icon-[tabler--device-mobile]',
   download: 'icon-[tabler--download]',
+  droplet: 'icon-[tabler--droplet]',
   'external-link': 'icon-[tabler--external-link]',
   'eye-off': 'icon-[tabler--eye-off]',
   eye: 'icon-[tabler--eye]',

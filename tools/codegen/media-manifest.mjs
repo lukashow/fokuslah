@@ -9,7 +9,12 @@ const manifest = join(directory, 'manifest.json');
 function list(directory, prefix) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const url = prefix + '/' + entry.name;
-    if (entry.name.startsWith('.') || url === '/media/manifest.json') return [];
+    if (
+      entry.name.startsWith('.') ||
+      url === '/media/manifest.json' ||
+      url === '/media/catalog.json'
+    )
+      return [];
     if (entry.isDirectory()) return list(join(directory, entry.name), url);
     // Never allow a symlink or a path outside the built-in self-hosted catalog.
     return entry.isFile() ? [url] : [];

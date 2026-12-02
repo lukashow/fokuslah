@@ -54,9 +54,9 @@ export function OnboardingWizard() {
           </p>
           <Badge variant="lavender">{progress}%</Badge>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-control bg-black/5 dark:bg-white/10">
+        <div className="h-1.5 overflow-hidden rounded-lg bg-black/5 dark:bg-white/10">
           <div
-            className="h-full rounded-control bg-ink dark:bg-white"
+            className="h-full rounded-lg bg-ink dark:bg-white"
             style={{ width: `${progress}%` }}
           />
         </div>

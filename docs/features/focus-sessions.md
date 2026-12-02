@@ -10,7 +10,7 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 
 ## 2. Scope
 
-**In:** session setup, presets and custom timers, task selection (0–5 tasks, one current), starting from a calendar task block, start/pause/resume/extend/skip-break/advance/end, switching tasks during a session, session task panel, session host and heartbeats, multi-device observation, distraction-event ingestion, metrics including per-task attribution, session history and detail, session summary page.
+**In:** session setup, presets and custom timers, task selection (0–5 tasks, one current), starting from a calendar task block, start/pause/resume/extend/skip-break/advance/end, switching tasks during a session, session task panel, due-habits panel, session host and heartbeats, multi-device observation, distraction-event ingestion, metrics including per-task attribution, session history and detail, session summary page.
 **Out (other specs):** detection logic (attention-monitoring), screen classification (screen-monitoring), analytics aggregation (analytics), calendar blocks (calendar), enforcement (web and Android), rooms (P4, `roomId`).
 
 ## 3. User Flows
@@ -22,6 +22,7 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
    - **Up next** (P3): next items of the same large task grouped by ordered stage, with "Focus on this".
    - **To-do:** items due today/overdue and top undated items; check off; "Focus on this" adds to selection.
    - **Quick add:** input that creates a task (BR-SES-23), with a toggle "Add to <large task>" when applicable. In P3 inheriting the current project also inherits its stage, if any; clearing the project clears both. Grouping never changes task IDs, session selection or productive-time attribution.
+   - **Habits:** only habits due during the session (BR-TLS-11, FR-TLS-24), with progress `n / target`; checking one off updates it without leaving the session.
 4. **Phase end:** host plays chime, shows OS notification if tab hidden, calls `advance`.
 5. **Stop:** confirmation dialog; if completion ratio < 50% → ask optional reason → `end` → summary page.
 6. **Summary** (`/focus/session/[id]/summary`): metrics (journey 5.1), goal progress (5.3), insights (5.4), next actions (5.5).
@@ -114,6 +115,7 @@ A SCREEN start or restart without a ready authenticated installation bound to th
 - Required states: loading, no active session, active (focus/break/paused/auto-paused/host lost), ended, network offline banner (commands disabled, timer keeps displaying from last state).
 - Charts on summary use Recharts (focus vs violation timeline bar). The summary lists per-task focus and productive time, tasks completed during the session, and tasks quick-added.
 - Task panel data comes from `GET /tasks/panel?sessionId=` (productivity-tools FR-TLS-05a) and is invalidated on `session:updated` and task mutations.
+- The due-habits section (FR-TLS-24) reuses the habits queries and check-in mutation; a check-in is optimistic and reconciled with the response.
 
 ## 9. Platform Notes
 

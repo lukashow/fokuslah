@@ -5,7 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import { userKeys } from '@/features/users/hooks';
 import { useScreenPreferences } from '../api/screen-checks';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { PillButton, Surface } from '@/components/design';
+import { SettingsSection } from '@/components/layout/settings-section';
 import { notifyScreenStop } from '../screen-consent';
 import { EnrichmentSettings } from './enrichment-settings';
 export function ScreenSettings() {
@@ -31,25 +32,24 @@ export function ScreenSettings() {
     }
   };
   return (
-    <Surface className="grid max-w-2xl justify-items-start gap-3">
-      <Badge variant="ink">{t('eyebrow')}</Badge>
-      <h1 className="text-3xl font-semibold">{t('settings.title')}</h1>
-      <p>{t('consent.explain')}</p>
-      {prefs.isPending ? (
-        <p role="status">{t('loading')}</p>
-      ) : prefs.isError ? (
-        <PillButton onClick={() => void prefs.refetch()}>{t('retry')}</PillButton>
-      ) : prefs.data.screenConsentAt ? (
-        <PillButton disabled={busy} variant="outline" onClick={() => void revoke()}>
-          {t('settings.revoke')}
-        </PillButton>
-      ) : (
-        <p>{t('settings.off')}</p>
-      )}
-      {failed && <p role="alert">{t('settings.revokeError')}</p>}
-      {prefs.isSuccess && (
-        <EnrichmentSettings granted={Boolean(prefs.data.browserEnrichmentConsentAt)} />
-      )}
-    </Surface>
+    <SettingsSection title={t('settings.title')} description={t('consent.explain')}>
+      <Surface className="grid justify-items-start gap-3">
+        {prefs.isPending ? (
+          <p role="status">{t('loading')}</p>
+        ) : prefs.isError ? (
+          <PillButton onClick={() => void prefs.refetch()}>{t('retry')}</PillButton>
+        ) : prefs.data.screenConsentAt ? (
+          <PillButton disabled={busy} variant="outline" onClick={() => void revoke()}>
+            {t('settings.revoke')}
+          </PillButton>
+        ) : (
+          <p>{t('settings.off')}</p>
+        )}
+        {failed && <p role="alert">{t('settings.revokeError')}</p>}
+        {prefs.isSuccess && (
+          <EnrichmentSettings granted={Boolean(prefs.data.browserEnrichmentConsentAt)} />
+        )}
+      </Surface>
+    </SettingsSection>
   );
 }

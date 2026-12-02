@@ -13,6 +13,10 @@ const prod = {
   CORS_ORIGINS: 'https://app.example',
   SMTP_URL: 'smtp://localhost',
   MAIL_FROM: 'team@app.example',
+  VAPID_PUBLIC_KEY: 'public-fixture',
+  VAPID_PRIVATE_KEY: 'private-fixture',
+  FILE_ENCRYPTION_KEYS: '1:BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=',
+  VAPID_SUBJECT: 'mailto:team@example.test',
 };
 const selected = {
   ...base,

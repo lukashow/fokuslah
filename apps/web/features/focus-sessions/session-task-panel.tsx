@@ -147,7 +147,7 @@ export function SessionTaskPanel({
                 return (
                   <li
                     key={task.id}
-                    className={`flex flex-wrap items-center gap-2 rounded-control px-2 py-1 ${current ? 'bg-black/5 dark:bg-white/10' : ''}`}
+                    className={`flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 ${current ? 'bg-black/5 dark:bg-white/10' : ''}`}
                   >
                     <button
                       type="button"
@@ -225,7 +225,7 @@ export function SessionTaskPanel({
             </label>
             <input
               id="session-quick-add"
-              className="flex-1 rounded-control border border-black/10 dark:border-white/15 px-2 py-1 text-sm"
+              className="flex-1 rounded-lg border border-black/10 dark:border-white/15 px-2 py-1 text-sm"
               placeholder={t('quickAdd.placeholder')}
               value={quickTitle}
               onChange={(event) => setQuickTitle(event.target.value)}

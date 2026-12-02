@@ -15,7 +15,14 @@ import {
 } from '@fokuslah/shared';
 import { Badge, Surface, PillButton } from '@/components/design';
 import {
-  CatalogHeading,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
+import { SettingsSection } from '@/components/layout/settings-section';
+import {
   Failure,
   Field,
   fieldClass,
@@ -23,7 +30,7 @@ import {
   rowClass,
   SessionPending,
 } from '@/components/catalog/presentation';
-import { CategoryOptions, Invalid, PresetName } from '@/components/catalog/form-fields';
+import { Invalid, PresetName } from '@/components/catalog/form-fields';
 import { useCatalogOwner } from '@/lib/catalog-query';
 import { invalidFields } from '@/lib/catalog-validation';
 import {
@@ -42,6 +49,8 @@ function AddTarget({ full }: { full: boolean }) {
     resolver: zodResolver(CreateDistractionTargetSchema),
     defaultValues: { type: 'DOMAIN', category: 'OTHER', value: '' },
   });
+  const typeValue = form.watch('type');
+  const categoryValue = form.watch('category');
   return (
     <Surface className="grid content-start gap-4">
       <h2 className="text-xl font-semibold">{t('targets.add')}</h2>
@@ -58,13 +67,18 @@ function AddTarget({ full }: { full: boolean }) {
         )}
       >
         <Field label={t('targets.type')}>
-          <select className={fieldClass} {...form.register('type')}>
-            {DISTRACTION_TARGET_TYPES.map((k) => (
-              <option key={k} value={k}>
-                {t('type.' + k)}
-              </option>
-            ))}
-          </select>
+          <Select value={typeValue} onValueChange={(value) => form.setValue('type', value as CreateDistractionTargetInput['type'])}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DISTRACTION_TARGET_TYPES.map((k) => (
+                <SelectItem key={k} value={k}>
+                  {t('type.' + k)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
         <Field label={t('targets.value')}>
           <input
@@ -77,9 +91,23 @@ function AddTarget({ full }: { full: boolean }) {
         </Field>
         <Invalid show={form.formState.errors.value} />
         <Field label={t('categoryLabel')}>
-          <select className={fieldClass} {...form.register('category')}>
-            <CategoryOptions />
-          </select>
+          <Select
+            value={categoryValue}
+            onValueChange={(value) =>
+              form.setValue('category', value as CreateDistractionTargetInput['category'])
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DISTRACTION_CATEGORIES.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {t('category.' + c)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
         <Failure error={add.error} />
         <PillButton className="justify-self-start" type="submit" disabled={full || add.isPending}>
@@ -102,18 +130,25 @@ function TargetRow({ target }: { target: DistractionTarget }) {
         </Badge>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t('targets.editCategory', { value: target.value })}
-          className={fieldClass + ' w-auto'}
+        <Select
           value={target.category}
           disabled={update.isPending || remove.isPending}
-          onChange={(e) => {
-            const category = DISTRACTION_CATEGORIES.find((k) => k === e.target.value);
+          onValueChange={(value) => {
+            const category = DISTRACTION_CATEGORIES.find((k) => k === value);
             if (category) update.mutate({ id: target.id, body: { category } });
           }}
         >
-          <CategoryOptions />
-        </select>
+          <SelectTrigger className="w-auto" aria-label={t('targets.editCategory', { value: target.value })}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {DISTRACTION_CATEGORIES.map((c) => (
+              <SelectItem key={c} value={c}>
+                {t('category.' + c)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <PillButton
           variant="outline"
           size="sm"
@@ -147,21 +182,24 @@ function PresetChoices({ full }: { full: boolean }) {
       ) : (
         <>
           <Field label={t('targets.preset')}>
-            <select
-              className={fieldClass}
+            <Select
               value={selected}
-              onChange={(e) => {
+              onValueChange={(value) => {
                 copy.reset();
-                setSelected(e.target.value);
+                setSelected(value);
               }}
             >
-              <option value="">{t('choose')}</option>
-              {presets.data.map((p) => (
-                <option key={p.id} value={p.id}>
-                  <PresetName preset={p} />
-                </option>
-              ))}
-            </select>
+              <SelectTrigger>
+                <SelectValue placeholder={t('choose')} />
+              </SelectTrigger>
+              <SelectContent>
+                {presets.data.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    <PresetName preset={p} />
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           {chosen && (
             <p className="max-h-24 overflow-auto break-words text-sm text-muted-foreground">
@@ -189,14 +227,7 @@ export function Distractions() {
     t = useTranslations('catalog');
   const full = (targets.data?.length ?? 0) >= DISTRACTION_TARGET_MAX;
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-5">
-      <CatalogHeading
-        eyebrow={t('eyebrow')}
-        title={t('targets.title')}
-        description={t('targets.description')}
-        icon="target"
-        variant="lavender"
-      />
+    <SettingsSection title={t('targets.title')} description={t('targets.description')}>
       {!owner ? (
         <SessionPending />
       ) : targets.isPending ? (
@@ -228,6 +259,6 @@ export function Distractions() {
           </Surface>
         </>
       )}
-    </div>
+    </SettingsSection>
   );
 }

@@ -241,7 +241,9 @@
       "PRESET_NOT_FOUND": "Pratetap ini sudah tiada.",
       "PRESET_ACTIVE": "Nyahaktifkan pratetap sebelum membuangnya.",
       "VALIDATION_FAILED": "Semak masukan anda dan cuba lagi."
-    }
+    },
+    "ambience": "Suasana",
+    "privacy": "Privasi & data"
   },
   "presets": {
     "android-allowed-apps": "Cadangan aplikasi Android",
@@ -275,7 +277,8 @@
       "analytics": "Analitik",
       "history": "Sejarah",
       "settings": "Tetapan",
-      "calendar": "Kalendar"
+      "calendar": "Kalendar",
+      "habits": "Tabiat"
     },
     "actions": {
       "toggleTheme": "Tukar mod gelap",
@@ -661,7 +664,6 @@
       "calendar": "Kalendar",
       "loading": "Memuatkan keutamaan…",
       "error": "Keutamaan tidak dapat dimuatkan atau disimpan.",
-      "save": "Simpan zon waktu",
       "theme": {
         "label": "Tema",
         "LIGHT": "Cerah",
@@ -675,12 +677,52 @@
         "zhCN": "简体中文"
       },
       "timezone": {
-        "label": "Zon waktu"
+        "label": "Zon waktu",
+        "search": "Cari zon waktu",
+        "noResults": "Tiada zon waktu sepadan."
       },
       "weekStart": {
         "label": "Minggu bermula pada",
         "MONDAY": "Isnin",
         "SUNDAY": "Ahad"
+      }
+    },
+    "nav": {
+      "label": "Bahagian tetapan",
+      "general": "Umum",
+      "distractions": "Sasaran gangguan",
+      "monitoring": "Kebenaran pemantauan",
+      "ambience": "Suasana",
+      "privacy": "Privasi & data"
+    },
+    "privacy": {
+      "eyebrow": "Privasi",
+      "title": "Privasi & data",
+      "body": "Muat turun data anda atau jadualkan pemadaman akaun.",
+      "exportTitle": "Eksport data",
+      "exportBody": "Eksport disulitkan semasa rehat, terhad kepada satu sehari dan luput selepas 7 hari.",
+      "exportAction": "Minta eksport",
+      "exporting": "Menyediakan…",
+      "loading": "Memuatkan eksport…",
+      "download": "Muat turun",
+      "deleteTitle": "Padam akaun",
+      "deletePending": "Akaun anda dijadualkan untuk dipadam. Batalkan sebelum tempoh tangguh 30 hari tamat.",
+      "cancelDeletion": "Batalkan pemadaman",
+      "deleteBody": "Masukkan kata laluan untuk menjadualkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
+      "password": "Kata laluan",
+      "deleteAction": "Jadualkan pemadaman",
+      "error": "Tindakan itu tidak dapat diselesaikan.",
+      "errors": {
+        "AUTH_INVALID_CREDENTIALS": "Kata laluan tidak betul.",
+        "EXPORT_LIMIT_REACHED": "Anda sudah meminta eksport hari ini.",
+        "EXPORT_NOT_FOUND": "Eksport itu tidak ditemui.",
+        "EXPORT_EXPIRED": "Eksport itu telah luput.",
+        "ACCOUNT_NOT_PENDING_DELETION": "Pemadaman tidak menunggu.",
+        "DOWNLOAD_FAILED": "Eksport tidak dapat dimuat turun.",
+        "DELETION_FAILED": "Pemadaman tidak dapat dijadualkan.",
+        "CANCEL_FAILED": "Pemadaman tidak dapat dibatalkan.",
+        "EXPORT_FAILED": "Eksport tidak dapat dibuat.",
+        "EXPORT_LIST_FAILED": "Eksport tidak dapat dimuatkan."
       }
     }
   },
@@ -847,6 +889,10 @@
       "abortReason": {
         "label": "Sebab (pilihan)",
         "placeholder": "Mengapa anda berhenti awal?"
+      },
+      "habits": {
+        "title": "Tabiat yang perlu",
+        "check": "Daftar masuk {name}"
       }
     },
     "summary": {
@@ -930,6 +976,11 @@
     "presets": {
       "title": "Sesi fokus",
       "subtitle": "Pilih pratetap atau rancang langkah seterusnya.",
+      "classicTitle": "Klasik",
+      "extendedTitle": "Lanjutan",
+      "classicRatio": "25/5",
+      "extendedRatio": "50/10",
+      "tasksRatio": "To-do",
       "open": "Buka persediaan fokus",
       "classicBody": "Selang Pomodoro pendek untuk bacaan, tiket dan kerja harian.",
       "classicDuration": "25m fokus / 5m rehat",
@@ -978,6 +1029,31 @@
       "due": "Perlu hari ini",
       "noneDue": "Tiada tugasan hari ini.",
       "openCalendar": "Buka kalendar"
+    },
+    "todayHabits": {
+      "title": "Tabiat hari ini",
+      "open": "Buka tabiat",
+      "loading": "Memuatkan tabiat…",
+      "error": "Tabiat tidak dapat dimuatkan.",
+      "empty": "Belum ada tabiat.",
+      "create": "Cipta tabiat",
+      "daysLeft": "{count} lagi minggu ini",
+      "check": "Daftar masuk {name}",
+      "uncheck": "Batal daftar masuk {name}"
+    },
+    "hydration": {
+      "title": "Hidrasi",
+      "goal": "daripada {target} ml",
+      "editTarget": "Edit sasaran air",
+      "addGlass": "Saya minum air",
+      "total": "{total} ml hari ini",
+      "count": "{count} gelas",
+      "empty": "Log gelas pertama anda untuk melihat jumlah hari ini.",
+      "add": "Saya minum air",
+      "adding": "Menyimpan…",
+      "loading": "Memuatkan hidrasi…",
+      "error": "Jumlah hidrasi tidak dapat dimuatkan.",
+      "addError": "Gelas itu tidak dapat disimpan."
     }
   },
   "analytics": {
@@ -1274,5 +1350,171 @@
       "violet": "Violet",
       "slate": "Slate"
     }
+  },
+  "habits": {
+    "title": "Tabiat",
+    "body": "Bina rutin dengan sasaran harian, mingguan atau bulanan.",
+    "newHabit": "Tabiat baharu",
+    "loading": "Memuatkan tabiat…",
+    "error": "Tabiat tidak dapat dimuatkan.",
+    "retry": "Cuba lagi",
+    "empty": "Belum ada tabiat. Cipta satu untuk memulakan rentetan.",
+    "activeCount": "{count} tabiat aktif",
+    "includeArchived": "Tunjukkan yang diarkibkan",
+    "archived": "Diarkibkan",
+    "streak": "Rentetan: {count}",
+    "daysLeft": "{count} lagi minggu ini",
+    "todayProgress": "{count} / {target} hari ini",
+    "lastSeven": "Tujuh hari terakhir",
+    "day": "{date}: {count} daftar masuk",
+    "checkIn": "Daftar masuk",
+    "checked": "Sudah daftar",
+    "showHeatmap": "Dinding rentetan",
+    "hideHeatmap": "Sembunyikan dinding rentetan",
+    "edit": "Sunting",
+    "archive": "Arkibkan",
+    "restore": "Pulihkan",
+    "delete": "Padam",
+    "deleteConfirm": "Padam {name} dan semua daftar masuknya?",
+    "summary": {
+      "daily": "{target}× sehari",
+      "weekly": "{target}× seminggu",
+      "monthly": "{target}× sebulan"
+    },
+    "form": {
+      "editTitle": "Sunting tabiat",
+      "createTitle": "Tabiat baharu",
+      "cancel": "Batal",
+      "name": "Nama",
+      "icon": "Ikon",
+      "frequency": "Kekerapan",
+      "frequencyValue": {
+        "DAILY": "Harian",
+        "WEEKLY": "Mingguan",
+        "MONTHLY": "Bulanan"
+      },
+      "timesPerWeek": "Daftar masuk seminggu",
+      "timesPerMonth": "Daftar masuk sebulan",
+      "dailyTarget": "Daftar masuk sehari",
+      "schedule": "Peringatan",
+      "mode": {
+        "TIME_OF_DAY": "Masa tetap",
+        "INTERVAL": "Selang"
+      },
+      "remindersEnabled": "Dayakan peringatan",
+      "reminderTime": "Peringatan {number}",
+      "addReminder": "Tambah masa",
+      "intervalMinutes": "Setiap (minit)",
+      "activeFrom": "Dari",
+      "activeTo": "Hingga",
+      "noReminders": "Tabiat mingguan dan bulanan mengekalkan rentetan sahaja tanpa peringatan bermasa.",
+      "saveError": "Tabiat itu tidak dapat disimpan.",
+      "save": "Simpan",
+      "create": "Cipta",
+      "iconValue": {
+        "check": "Semak",
+        "flame": "Api",
+        "target": "Sasaran",
+        "coffee": "Kopi",
+        "music": "Muzik",
+        "eye": "Fokus",
+        "clock": "Jam",
+        "calendar": "Kalendar",
+        "home": "Rumah",
+        "folder": "Folder",
+        "list-check": "Senarai semak",
+        "sparkles": "Kilauan",
+        "droplet": "Air"
+      }
+    },
+    "heatmap": {
+      "loading": "Memuatkan dinding rentetan…",
+      "error": "Dinding rentetan tidak dapat dimuatkan.",
+      "label": "Peta haba daftar masuk tabiat",
+      "day": "{date}: {count} daftar masuk",
+      "less": "Kurang",
+      "more": "Lebih"
+    },
+    "reminders": {
+      "title": "Peringatan tabiat",
+      "body": "Masa untuk {name}.",
+      "action": "Daftar masuk",
+      "dismiss": "Bukan sekarang"
+    },
+    "overview": {
+      "title": "Semua tabiat"
+    },
+    "notifications": {
+      "enable": "Dayakan pemberitahuan pelayar"
+    }
+  },
+  "ambience": {
+    "eyebrow": "Suasana",
+    "title": "Suasana",
+    "body": "Pilih muzik fokus dan latar untuk sesi.",
+    "loading": "Memuatkan suasana…",
+    "error": "Tetapan suasana tidak dapat dimuatkan atau disimpan.",
+    "music": {
+      "title": "Muzik",
+      "body": "Satu pemain terus berbunyi apabila anda bertukar halaman.",
+      "none": "Tiada muzik",
+      "play": "Mainkan {title}",
+      "pause": "Jeda",
+      "volume": "Kelantangan"
+    },
+    "background": {
+      "title": "Latar",
+      "body": "Dipaparkan di belakang sesi aktif dan papan pemuka.",
+      "none": "Tiada",
+      "video": "Video",
+      "youtubeTitle": "Pautan YouTube",
+      "youtubeBody": "Tampal pautan YouTube; hanya id video disimpan.",
+      "youtubePlaceholder": "https://youtu.be/…",
+      "invalid": "Gunakan pautan YouTube yang disokong.",
+      "apply": "Guna",
+      "clear": "Kosongkan",
+      "youtubeSaved": "Video disimpan: {id}",
+      "selected": "Dipilih: {title}"
+    },
+    "attributions": {
+      "title": "Atribusi",
+      "body": "Media terbina dalam dan lesennya.",
+      "license": "— {license} ({attribution})",
+      "noAttribution": "tiada atribusi"
+    },
+    "player": {
+      "play": "Mainkan muzik",
+      "pause": "Jeda muzik",
+      "previous": "Lagu sebelumnya",
+      "next": "Lagu seterusnya",
+      "loop": "Tukar mod ulangan",
+      "shuffle": "Tukar rawak",
+      "volume": "Kelantangan muzik",
+      "loopOff": "Ulangan mati",
+      "loopAll": "Ulangan senarai",
+      "loopOne": "Ulangan satu lagu",
+      "loopOffShort": "Ulang",
+      "shuffleShort": "Rawak"
+    }
+  },
+  "pwa": {
+    "installTitle": "Pasang Fokuslah",
+    "installBody": "Pasang aplikasi untuk pengalaman skrin penuh yang sedia luar talian.",
+    "installAction": "Pasang aplikasi",
+    "installHint": "Gunakan menu pelayar anda untuk memasang aplikasi ini.",
+    "installed": "Fokuslah telah dipasang.",
+    "pushTitle": "Pemberitahuan pelayar",
+    "pushBody": "Dapatkan peringatan fokus dan kemas kini matlamat di luar aplikasi.",
+    "enable": "Dayakan pemberitahuan",
+    "disable": "Matikan pemberitahuan",
+    "enabled": "Pemberitahuan pelayar dihidupkan untuk peranti ini.",
+    "saving": "Menyimpan…",
+    "unsupported": "Pelayar ini tidak menyokong Web Push.",
+    "permissionDenied": "Pemberitahuan disekat dalam tetapan pelayar anda.",
+    "error": "Tetapan pemberitahuan tidak dapat disimpan.",
+    "updateAvailable": "Versi baharu tersedia.",
+    "reload": "Muat semula",
+    "offlineTitle": "Anda di luar talian",
+    "offlineBody": "Sambung semula untuk meneruskan. Kerja yang disimpan akan disegerakkan apabila anda kembali."
   }
 }

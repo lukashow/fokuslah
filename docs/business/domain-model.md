@@ -87,7 +87,6 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 | notificationSettings       | object                | see [`notifications.md`](./notifications.md)                                                                                                                                   | Per-type channel toggles, sound id, volume 0–100.                                                                                   |
 | focusDefaults              | `TimerConfig` + flags | `CLASSIC` preset, `autoStartBreaks=true`, `autoStartFocus=false`                                                                                                               | Used to pre-fill new sessions.                                                                                                      |
 | monitoringDefaults         | object                | components `[]`, `violationGraceSeconds=10`, `autoPauseOnViolation=true`, `handIdleThresholdSeconds=120`, `screenHeartbeatSeconds` (BR-SCR-01), alert types `[SOUND, OVERLAY]` | Used to pre-fill new sessions.                                                                                                      |
-| hydration                  | object                | `enabled=false`, `intervalMinutes=45`, `activeFrom=09:00`, `activeTo=22:00`, `onlyDuringSessions=false`                                                                        | Interval 15–180.                                                                                                                    |
 | ambience                   | object                | `musicAssetId=null`, `musicVolume=50`, `backgroundAssetId=null`, `backgroundYoutubeUrl=null`                                                                                   | YouTube URL validated (BR-TLS-06).                                                                                                  |
 | monitoringConsentAt        | instant?              | null                                                                                                                                                                           | Set when the user accepts the camera monitoring disclosure.                                                                         |
 | browserEnrichmentConsentAt | instant?              | null                                                                                                                                                                           | Separate opt-in with disclosure version; stale or missing consent is off. No browser context or derivative is user data to persist. |
@@ -271,15 +270,15 @@ A confirmed import records an owner-scoped, opaque key derived from the source U
 
 ### 5.3 Habit (owned)
 
-`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`), `timesPerWeek` (1–7, WEEKLY only), `archivedAt?`.
+`name` (1–60), `icon` (icon registry key from `HABIT_ICON_NAMES` in `packages/shared/src/constants/icons.ts`), `frequency` (`DAILY`, `WEEKLY`, `MONTHLY`), `timesPerWeek` (1–7, WEEKLY only), `timesPerMonth` (1–31, MONTHLY only), `scheduleMode` (`TIME_OF_DAY`, `INTERVAL`; default `TIME_OF_DAY`), `reminderTimes` (1–3 local `HH:mm` values, TIME_OF_DAY only), `intervalMinutes` (15–180, INTERVAL only), `activeFrom`/`activeTo` (local `HH:mm`, same day, `activeFrom < activeTo`, default 09:00–22:00, INTERVAL only), `dailyTarget` (1–30, default 1), `remindersEnabled` (default true), `hydrationAmountMl` (50–2000, default 250; DAILY habits only, seeded water habit by default), `archivedAt?`. `INTERVAL` requires `DAILY`; `WEEKLY` and `MONTHLY` habits carry no timed reminders (FR-TLS-21).
 
 ### 5.4 HabitCheckIn (owned)
 
-`habitId`, `localDate`. Unique per (habitId, localDate). Cannot be in the future (user local date).
+`habitId`, `localDate`, `sequence` (1…n), `loggedAt`, `clientRequestId?` (unique per habit when present; idempotent retry). Unique per (`habitId`, `localDate`, `sequence`). Cannot be in the future or older than `HABIT_CHECKIN_BACKFILL_DAYS` (BR-TLS-08). A local date counts as met when its check-ins reach the habit's target (BR-TLS-10).
 
-### 5.5 HydrationLog (owned, append-only)
+### 5.5 HydrationLog (owned, append-only; deleted with its check-in)
 
-`loggedAt`, `localDate`, `amountMl` (50–2000, default 250).
+`loggedAt`, `localDate`, `amountMl` (50–2000, default 250), `habitCheckInId` (unique; set when the log was written by a water-habit check-in; deleting the check-in removes the log). A log with a `habitCheckInId` cannot be deleted directly through `/hydration-logs/:id`.
 
 ### 5.6 MediaAsset (global, admin-managed)
 

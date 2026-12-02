@@ -3,6 +3,12 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import postgres from 'postgres';
 
+import { loadWorkspaceDotEnv } from '../env';
+
+// `pnpm --filter @fokuslah/db test:integration` runs tsx with cwd packages/db;
+// load the workspace .env so the test database is reachable without exporting it.
+loadWorkspaceDotEnv();
+
 void test('P1 database isolates session evidence and enforces session and goal invariants', async () => {
   const url = process.env.DATABASE_URL_TEST;
   assert.ok(url && new URL(url).pathname.endsWith('_test') && url !== process.env.DATABASE_URL);

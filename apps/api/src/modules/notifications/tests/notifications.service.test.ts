@@ -73,7 +73,7 @@ function build(
     defer: vi.fn().mockResolvedValue(undefined),
     takeDeferred: vi.fn().mockResolvedValue([]),
   };
-  const push = { send: vi.fn().mockResolvedValue(undefined) };
+  const push = { send: vi.fn().mockResolvedValue(true) };
   const focus = { isInFocusInterval: vi.fn().mockResolvedValue(options.inFocus ?? false) };
   const realtime = { toUser: vi.fn() };
   const redis = {
@@ -175,7 +175,9 @@ describe('NotificationsService.notify', () => {
     const { service, repository, push } = build();
     (push.send as unknown as ReturnType<typeof vi.fn>).mockImplementation(
       (_userId: string, channel: string) =>
-        channel === 'WEB_PUSH' ? Promise.reject(new Error('push service 410')) : Promise.resolve(),
+        channel === 'WEB_PUSH'
+          ? Promise.reject(new Error('push service 410'))
+          : Promise.resolve(true),
     );
 
     await expect(

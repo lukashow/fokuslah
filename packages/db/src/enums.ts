@@ -22,6 +22,7 @@ import {
   FOCUS_SESSION_EVENT_TYPES,
   GOAL_PERIODS,
   HABIT_FREQUENCIES,
+  HABIT_SCHEDULE_MODES,
   HAND_SOURCES,
   LOCALES,
   MEDIA_KINDS,
@@ -111,6 +112,7 @@ export const taskStatusEnum = pgEnum('task_status', TASK_STATUSES);
 export const taskPriorityEnum = pgEnum('task_priority', TASK_PRIORITIES);
 export const taskSourceEnum = pgEnum('task_source', TASK_SOURCES);
 export const habitFrequencyEnum = pgEnum('habit_frequency', HABIT_FREQUENCIES);
+export const habitScheduleModeEnum = pgEnum('habit_schedule_mode', HABIT_SCHEDULE_MODES);
 export const mediaKindEnum = pgEnum('media_kind', MEDIA_KINDS);
 export const mediaSourceEnum = pgEnum('media_source', MEDIA_SOURCES);
 

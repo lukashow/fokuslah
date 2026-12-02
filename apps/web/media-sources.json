@@ -1,0 +1,31 @@
+{
+  "assets": [
+    {
+      "id": "c2036e2d-6ff4-4b94-a680-0982c085332c",
+      "url": "/media/backgrounds/quiet-horizon.svg",
+      "kind": "BACKGROUND_IMAGE",
+      "title": "Quiet horizon",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "sortOrder": 0
+    },
+    {
+      "id": "32d24a7c-0cc4-4c1e-9852-2272787123bd",
+      "url": "/media/backgrounds/mountain-sunset.png",
+      "kind": "BACKGROUND_IMAGE",
+      "title": "Mountain sunset",
+      "license": "CC BY 4.0",
+      "attribution": "LukasHow",
+      "sortOrder": 1
+    },
+    {
+      "id": "02c63ed5-5515-4360-8e95-679787053eae",
+      "url": "/media/music/guitar-inspiration.mp3",
+      "kind": "MUSIC",
+      "title": "Guitar inspiration",
+      "license": "Pixabay Content License",
+      "attribution": "danyvin",
+      "sortOrder": 10
+    }
+  ]
+}

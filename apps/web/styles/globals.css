@@ -23,6 +23,7 @@
   --color-ink: #141414;
   --color-lavender: #d3d5fd;
   --color-sky: #c6e4f8;
+  --color-water: #8fd0f2;
   --color-sage: #d1f2c4;
   --color-peach: #fde2d2;
   --color-mist: #f8f8f9;
@@ -32,6 +33,11 @@
   --radius-panel: 32px;
   --radius-tile: 22px;
   --radius-control: 9999px;
+}
+
+/* Dark theme: the hydration card deepens its blues (see hydration-summary). */
+.dark {
+  --color-water: #5da7dd;
 }
 
 @layer base {

@@ -30,6 +30,29 @@ export function createApiDocument(app: INestApplication) {
       }
     }
   }
+  // z.union([z.literal(5), z.literal(10), z.literal(15)]) emits anyOf of single-value
+  // number enums. The Kotlin generator turns that into a BigDecimal-backed enum with
+  // mismatched String arguments (PROJECT_STATE issue 23), while OpenAPI 3.0 permits a
+  // plain integer enum for the same values. Compact only that exact shape; branches
+  // with mixed types or non-integer values keep the anyOf.
+  for (const schema of Object.values(schemas)) {
+    if (!('properties' in schema)) continue;
+    for (const part of Object.values(schema.properties ?? {})) {
+      if (!('anyOf' in part) || !Array.isArray(part.anyOf) || part.anyOf.length < 2) continue;
+      const branches: unknown[] = part.anyOf;
+      const isSingleIntegerEnum = (branch: unknown): branch is { type: string; enum: unknown[] } =>
+        typeof branch === 'object' &&
+        branch !== null &&
+        (branch as { type?: unknown }).type === 'number' &&
+        Array.isArray((branch as { enum?: unknown }).enum) &&
+        ((branch as { enum?: unknown }).enum as unknown[]).length === 1 &&
+        Number.isInteger(((branch as { enum?: unknown }).enum as unknown[])[0]);
+      if (!branches.every(isSingleIntegerEnum)) continue;
+      part.type = 'integer';
+      part.enum = branches.map((branch) => isSingleIntegerEnum(branch) && branch.enum[0]);
+      delete part.anyOf;
+    }
+  }
   for (const [event, payload] of Object.entries({
     ...serverToClientEvents,
     ...clientToServerEvents,

@@ -195,6 +195,11 @@ export class NotificationsService {
    * NR-03/FR-NTF-07: delivered when the focus interval ends (called by the
    * session module in M2-03), in creation order and still throttled.
    */
+  /** FR-NTF-07: flush only when the user is no longer inside a focus interval. */
+  async flushDeferredWhenFocusEnds(userId: string): Promise<void> {
+    if (!(await this.focus.isInFocusInterval(userId))) await this.flushDeferred(userId);
+  }
+
   async flushDeferred(userId: string): Promise<void> {
     const now = this.clock.now().getTime();
     const items = await this.delivery.takeDeferred(userId, now);
@@ -219,8 +224,7 @@ export class NotificationsService {
       const delivered: PushChannel[] = [];
       for (const channel of channels) {
         try {
-          await this.push.send(userId, channel, payload);
-          delivered.push(channel);
+          if (await this.push.send(userId, channel, payload)) delivered.push(channel);
         } catch (error) {
           this.logger.error(`Push delivery failed (${channel}): ${String(error)}`);
         }
@@ -265,8 +269,7 @@ export class NotificationsService {
     const delivered: PushChannel[] = [];
     for (const channel of channels) {
       try {
-        await this.push.send(userId, channel, payload);
-        delivered.push(channel);
+        if (await this.push.send(userId, channel, payload)) delivered.push(channel);
       } catch (error) {
         // NR-09 applies to push too: a failed transport never breaks the caller.
         this.logger.error(`Push delivery failed (${channel}): ${String(error)}`);

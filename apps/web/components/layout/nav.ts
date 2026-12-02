@@ -4,18 +4,20 @@ import type { IconName } from '@fokuslah/ui';
 export interface AppNavItem {
   href: string;
   /** Key relative to the `shell.nav` message namespace. */
-  labelKey: 'dashboard' | 'focus' | 'tasks' | 'calendar' | 'analytics' | 'history' | 'settings';
+  labelKey:
+    'dashboard' | 'focus' | 'tasks' | 'habits' | 'calendar' | 'analytics' | 'history' | 'settings';
   icon: IconName;
 }
 
 /**
- * Primary navigation for the authenticated shell. Kept in one place so the
- * header pill and the sidebar rail never drift apart.
+ * Primary navigation for the authenticated shell. Kept in one place so every
+ * navigation surface never drifts apart.
  */
 export const APP_NAV: AppNavItem[] = [
   { href: APP_ROUTES.DASHBOARD, labelKey: 'dashboard', icon: 'dashboard' },
   { href: APP_ROUTES.FOCUS, labelKey: 'focus', icon: 'player-play' },
   { href: APP_ROUTES.TASKS, labelKey: 'tasks', icon: 'list-check' },
+  { href: APP_ROUTES.HABITS, labelKey: 'habits', icon: 'flame' },
   { href: APP_ROUTES.CALENDAR, labelKey: 'calendar', icon: 'calendar' },
   { href: APP_ROUTES.ANALYTICS, labelKey: 'analytics', icon: 'chart-line' },
   { href: APP_ROUTES.HISTORY, labelKey: 'history', icon: 'clock' },

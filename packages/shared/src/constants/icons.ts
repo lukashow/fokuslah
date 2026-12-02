@@ -15,6 +15,7 @@ export const HABIT_ICON_NAMES = [
   'folder',
   'list-check',
   'sparkles',
+  'droplet',
 ] as const;
 
 export type HabitIconName = (typeof HABIT_ICON_NAMES)[number];

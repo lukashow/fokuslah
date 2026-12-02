@@ -5,6 +5,7 @@ import {
   HAND_IDLE_MIN,
   HAND_SOURCES,
   MONITORING_COMPONENTS,
+  normalizeYoutubeVideoId,
   NOTIFICATION_CHANNELS,
   NOTIFICATION_TYPES,
   PLAN_MAX_DAILY_MINUTES_MAX,
@@ -58,10 +59,14 @@ export const AmbienceSettingsSchema = z.object({
   musicAssetId: z.uuid().nullable(),
   musicVolume: z.number().int().min(0).max(100),
   backgroundAssetId: z.uuid().nullable(),
-  // TODO(BR-TLS-06): store the 11-char video id, not a URL. The docs disagree
-  // between domain-model §2.2 (`backgroundYoutubeUrl`) and BR-TLS-06; resolve
-  // via a change request before ambience ships.
-  backgroundYoutubeUrl: z.string().max(500).nullable(),
+  // Input accepts a supported URL; the API persists only the 11-char id (BR-TLS-06).
+  backgroundYoutubeUrl: z
+    .string()
+    .max(500)
+    .nullable()
+    .refine((value) => value === null || normalizeYoutubeVideoId(value) !== null, {
+      message: 'Use a supported YouTube link',
+    }),
 });
 
 export const PlanningSettingsSchema = z.object({

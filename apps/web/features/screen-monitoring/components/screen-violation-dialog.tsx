@@ -30,6 +30,7 @@ export function ScreenViolationDialog({
   return (
     <dialog
       ref={dialog}
+      data-confirmed-violation="true"
       role="alertdialog"
       aria-labelledby="screen-alert-heading"
       aria-describedby="screen-alert-message"

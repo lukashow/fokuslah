@@ -28,12 +28,13 @@ apps/web/
 ├── messages/{en,ms,zh-CN}.json        # UI strings
 ├── features/<domain-key>/             # feature slices (see §4)
 ├── components/{layout,forms,feedback,shared}/   # app-specific shared components
-├── providers/                         # AppProviders: QueryProvider, AuthProvider, RealtimeProvider, ThemeProvider, AmbienceProvider
+├── providers/                         # AppProviders: QueryProvider, AuthProvider, RealtimeProvider, ThemeProvider, AmbienceProvider, HabitReminderProvider
 ├── hooks/                             # cross-feature hooks (use-media-query, use-wake-lock, use-server-clock)
 ├── lib/                               # api-client.ts (SDK instance), realtime.ts, query-client.ts, env.ts, utils.ts (cn)
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
 ├── styles/globals.css                 # imports @fokuslah/ui theme + tailwind
 ├── public/{models,media,icons}/       # MediaPipe models + wasm + vision_bundle.js (copied at build), built-in media, PWA icons
+├── media-sources.json                 # licenses for built-in media; pnpm generate:media compiles the seeds
 └── tests/{e2e,manual}/                # Playwright specs, manual QA checklists
 ```
 
@@ -82,7 +83,9 @@ Cross-feature imports go through `features/<key>/index.ts` only. Features never 
 | `useScreenMonitorStore` | `features/screen-monitoring/stores`    | capture status, last result, degraded state                |
 | `useAmbienceStore`      | `features/ambience/stores`             | playlist, current track, volume, background                |
 
-Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`).
+Server data is never copied into Zustand (use Query cache). Stores persist only UI preferences via `persist` middleware where explicitly listed (`useUiStore`). Exception: `useAmbienceStore` mirrors the selected music/background/volume so the single player and backdrop survive route changes; `UserPreferences.ambience` stays authoritative and the provider re-syncs on every preference update.
+
+`HabitReminderProvider` runs the client-side habit reminder schedule (BR-TLS-09) and tab leader election (BR-TLS-12); it is not a Zustand store. The `habits` feature slice owns the tracker, heatmap, editor and reminder provider.
 
 ## 7. API & Realtime Clients
 
@@ -111,7 +114,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 - `app/manifest.ts` (name, icons 192/512/maskable, `display: standalone`, theme colors).
 - Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, and `/models/*` (MediaPipe) with cache-first. **Never caches `/api/*` responses.**
 - Monitoring worker: `features/attention-monitoring/worker/*.ts` bundled by esbuild into one classic IIFE script under `public/` (`pnpm --filter @fokuslah/web build:workers`, run before `next build` and `next dev`); the same step copies `@mediapipe/tasks-vision/wasm/*` and `vision_bundle.js` into `public/models/` (architecture/monitoring.md §1; verified in M3-01).
-- Update flow: new SW waits; the app shows "Update available — reload" toast; never `skipWaiting` during an active session.
+- Update flow: new SW waits; the app shows an "Update available — reload" banner that posts `SKIP_WAITING` only on user action and is hidden during an active session. Browser push permission and PWA install are offered from `/settings/preferences` (FR-NTF-03).
 
 ## 12. Security Headers
 
@@ -121,14 +124,13 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 
 ## 13. Environment Variables (web)
 
-| Variable                       | Exposure    | Purpose                                                        |
-| ------------------------------ | ----------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`          | public      | Absolute app URL (QR links)                                    |
-| `NEXT_PUBLIC_REALTIME_URL`     | public      | Socket.IO origin                                               |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public      | Web Push                                                       |
-| `NEXT_PUBLIC_LIVEKIT_URL`      | public      | P4                                                             |
-| `NEXT_PUBLIC_FEATURE_*`        | public      | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT`) |
-| `NEXT_PUBLIC_ENABLE_DEBUG`     | public      | Debug panels (false in prod)                                   |
-| `API_INTERNAL_URL`             | server only | Rewrite target                                                 |
+| Variable                   | Exposure    | Purpose                                                        |
+| -------------------------- | ----------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`      | public      | Absolute app URL (QR links)                                    |
+| `NEXT_PUBLIC_REALTIME_URL` | public      | Socket.IO origin                                               |
+| `NEXT_PUBLIC_LIVEKIT_URL`  | public      | P4                                                             |
+| `NEXT_PUBLIC_FEATURE_*`    | public      | Feature flags (e.g. `NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT`) |
+| `NEXT_PUBLIC_ENABLE_DEBUG` | public      | Debug panels (false in prod)                                   |
+| `API_INTERNAL_URL`         | server only | Rewrite target                                                 |
 
 All env access goes through `lib/env.ts` (Zod-validated). Secrets never use the `NEXT_PUBLIC_` prefix.

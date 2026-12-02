@@ -1,7 +1,7 @@
 import { ScreenBinding, type ScreenLease } from '../screen-monitoring/screen-binding';
 import { ScreenLossRecovery } from '../screen-monitoring/screen-loss-recovery';
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type {
   AdvanceFocusSessionInput,
   EndFocusSessionInput,
@@ -61,6 +61,8 @@ type TransitionExtras = {
 
 @Injectable()
 export class FocusSessionsService {
+  private readonly logger = new Logger(FocusSessionsService.name);
+
   constructor(
     private readonly repository: FocusSessionsRepository,
     private readonly users: UsersService,
@@ -260,9 +262,11 @@ export class FocusSessionsService {
   // ---------------------------------------------------------------------------
 
   async pause(userId: string, id: string, connectionId?: string): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
+    const state = await this.simpleCommand(userId, id, { type: 'pause' }, connectionId, {
       closeViolations: 'SESSION_PAUSED',
     });
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   async resume(
@@ -285,13 +289,15 @@ export class FocusSessionsService {
     distractionEventId: string,
     connectionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(
+    const state = await this.simpleCommand(
       userId,
       id,
       { type: 'auto-pause', violationId: distractionEventId },
       connectionId,
       { hostOnly: true, violationId: distractionEventId },
     );
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   async autoResume(
@@ -335,10 +341,12 @@ export class FocusSessionsService {
     connectionId?: string,
     authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
+    const state = await this.simpleCommand(userId, id, { type: 'skip-break' }, connectionId, {
       authSessionId,
       closeViolations: 'PHASE_ENDED',
     });
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   /** BR-SES-08/11: host-only, due-gated; a stale expected pair is an idempotent no-op. */
@@ -348,7 +356,7 @@ export class FocusSessionsService {
     input: AdvanceFocusSessionInput,
     authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.execute(userId, id, input.connectionId, async (tx, row) => {
+    const state = await this.execute(userId, id, input.connectionId, async (tx, row) => {
       this.requireHost(row, input.connectionId);
       if (row.currentPhase !== input.expectedPhase || row.currentCycle !== input.expectedCycle) {
         return { row };
@@ -372,6 +380,8 @@ export class FocusSessionsService {
       await this.appendEvents(tx, row.id, events, next, now, {});
       return { row: updated, lease };
     });
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   async end(
@@ -380,13 +390,34 @@ export class FocusSessionsService {
     input: EndFocusSessionInput,
     connectionId?: string,
   ): Promise<FocusSessionStateInput> {
-    return this.execute(userId, id, connectionId, async (tx, row) => {
+    const state = await this.execute(userId, id, connectionId, async (tx, row) => {
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const { next } = this.transition(row, tasks, { type: 'end' }, now);
       const finished = await this.finalize(tx, userId, row, next, now, input.abortReasonText);
       return { row: finished.row, ended: true, metrics: finished.metrics };
     });
+    await this.flushDeferredSafe(userId);
+    return state;
+  }
+
+  /** UL-04: account deletion ends the session with the ACCOUNT_DELETED reason. */
+  async endForDeletion(userId: string, id: string): Promise<FocusSessionStateInput> {
+    const state = await this.execute(userId, id, undefined, async (tx, row) => {
+      const now = this.clock.now();
+      const tasks = await this.repository.listSessionTasks(tx, row.id);
+      const { next } = this.transition(row, tasks, { type: 'end' }, now);
+      const finished = await this.finalize(
+        tx,
+        userId,
+        row,
+        { ...next, endReason: 'ACCOUNT_DELETED' },
+        now,
+      );
+      return { row: finished.row, ended: true, metrics: finished.metrics };
+    });
+    await this.flushDeferredSafe(userId);
+    return state;
   }
 
   async claimHost(
@@ -605,6 +636,7 @@ export class FocusSessionsService {
     if (!updated) return;
     this.emitUpdated(userId, await this.stateOf(updated), updated.hostConnectionId);
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
   }
 
   /** BR-SES-14: pause HOST_LOST backdated to the last heartbeat. */
@@ -640,6 +672,7 @@ export class FocusSessionsService {
     });
     if (!changed) return;
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
     const row = await this.repository.findById(userId, id);
     if (row) this.emitUpdated(userId, await this.stateOf(row), row.hostConnectionId);
     await this.notifications.notify({
@@ -669,6 +702,7 @@ export class FocusSessionsService {
     });
     if (!finished) return;
     await this.enforcement.changed(userId);
+    await this.flushDeferredSafe(userId);
     this.emitEnded(userId, finished.row, finished.metrics);
     this.emitUpdated(userId, await this.stateOf(finished.row), finished.row.hostConnectionId);
     await this.users.evaluateGoalAchievements(userId);
@@ -1284,5 +1318,14 @@ export class FocusSessionsService {
       insights.push({ code: 'SUGGEST_PHONE_AWAY', params: {}, severity: 'SUGGESTION' });
     }
     return insights;
+  }
+
+  private async flushDeferredSafe(userId: string): Promise<void> {
+    try {
+      await this.notifications.flushDeferredWhenFocusEnds(userId);
+    } catch (error) {
+      // NR-09: a push/Redis failure never rolls back or fails the session command.
+      this.logger.warn(`Deferred notification flush failed: ${String(error)}`);
+    }
   }
 }
