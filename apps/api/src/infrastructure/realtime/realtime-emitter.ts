@@ -16,6 +16,20 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server = server;
   }
 
+  toEnforcementBrowser(
+    userId: string,
+    payload: Parameters<ServerToClientEvents['enforcement:state']>[0],
+  ) {
+    this.server?.to(`enforcement:browser:${userId}`).emit('enforcement:state', payload);
+  }
+
+  toEnforcementHost(
+    userId: string,
+    payload: Parameters<ServerToClientEvents['enforcement:device-status']>[0],
+  ) {
+    this.server?.to(`enforcement:host:${userId}`).emit('enforcement:device-status', payload);
+  }
+
   /**
    * Register Redis pub/sub once. Must run in `afterInit`, before the first socket
    * is constructed: a Socket snapshots the namespace adapter, so swapping it later

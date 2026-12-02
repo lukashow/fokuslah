@@ -39,6 +39,33 @@ function authorizeWith(token: unknown, verify = vi.fn()) {
 }
 
 describe('RealtimeGateway authentication', () => {
+  it.each([
+    [true, 'WEB', ['enforcement:browser:user-1', 'enforcement:host:user-1']],
+    [true, 'EXTENSION', ['enforcement:browser:user-1']],
+    [true, 'ANDROID', []],
+    [false, 'EXTENSION', []],
+    [false, 'WEB', []],
+  ] as const)(
+    'separates authenticated rooms: browser flag %s, client %s',
+    (enabled, clientType, rooms) => {
+      const gateway = new RealtimeGateway(
+        { ...env, FEATURE_BROWSER_ENFORCEMENT: enabled },
+        {} as RealtimeEmitter,
+        {} as AuthTokenService,
+      );
+      const join = vi.fn();
+      const socket = {
+        join,
+        data: { user: { ...activeUser, clientType } },
+      } as unknown as Parameters<RealtimeGateway['handleConnection']>[0];
+      gateway.handleConnection(socket);
+      expect(join.mock.calls.map(([room]) => room)).toEqual([
+        'user:user-1',
+        'auth:session-1',
+        ...rooms,
+      ]);
+    },
+  );
   it('rejects an invalid or missing token with UNAUTHENTICATED', () => {
     const verify = vi.fn().mockReturnValue(null);
     const { next } = authorizeWith('not-a-jwt', verify);
@@ -80,6 +107,7 @@ describe('RealtimeGateway authentication', () => {
       id: 'user-1',
       status: 'ACTIVE',
       authSessionId: 'session-1',
+      clientType: 'WEB',
     });
   });
 });
