@@ -132,7 +132,11 @@ const schema = z
     if (env.CORS_ORIGINS === undefined)
       ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'required in production' });
     if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY)
-      ctx.addIssue({ code: 'custom', path: ['VAPID_PUBLIC_KEY'], message: 'required in production' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VAPID_PUBLIC_KEY'],
+        message: 'required in production',
+      });
     if (env.E2E_SHORT_TIMERS)
       ctx.addIssue({
         code: 'custom',
