@@ -12,7 +12,8 @@ const VARIANTS: Record<SurfaceVariant, string> = {
   sky: 'border-transparent bg-sky text-ink',
   sage: 'border-transparent bg-sage text-ink',
   peach: 'border-transparent bg-peach text-ink',
-  plain: 'border border-black/5 bg-white text-ink dark:border-white/10 dark:bg-white/5 dark:text-white',
+  plain:
+    'border border-black/5 bg-white text-ink dark:border-white/10 dark:bg-white/5 dark:text-white',
 };
 
 export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {

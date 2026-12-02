@@ -6,13 +6,13 @@ what was rebuilt, and what was deliberately left behind.
 
 ## Foundation
 
-| Reference | Where it now lives |
-| --- | --- |
-| `styles/tokens.css` (palette, radii, font) | `styles/globals.css` → `@theme inline` tokens (`bg-lavender`, `bg-sky`, `bg-sage`, `bg-peach`, `bg-ink`, `rounded-card`, `rounded-panel`, `rounded-tile`, `rounded-control`) |
-| `styles/themes.css` (aura backgrounds) | `styles/globals.css` utilities: `bg-aura-light`, `bg-aura-dark`, `bg-aurora-wave`, `bg-minimal-mist` |
-| `styles/animations.css` | `animate-float` (disabled under `prefers-reduced-motion`) |
-| Plus Jakarta Sans | Already self-hosted (`@fontsource-variable/plus-jakarta-sans`); now the primary `--font-sans` **without** the Google Fonts import, keeping the no-third-party-request rule (PRV-09) |
-| `components/ui/{Button,Card,Badge}` | `components/design/{pill-button,surface,badge}.tsx` — one shared recipe, no per-screen class duplication |
+| Reference                                  | Where it now lives                                                                                                                                                                  |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/tokens.css` (palette, radii, font) | `styles/globals.css` → `@theme inline` tokens (`bg-lavender`, `bg-sky`, `bg-sage`, `bg-peach`, `bg-ink`, `rounded-card`, `rounded-panel`, `rounded-tile`, `rounded-control`)        |
+| `styles/themes.css` (aura backgrounds)     | `styles/globals.css` utilities: `bg-aura-light`, `bg-aura-dark`, `bg-aurora-wave`, `bg-minimal-mist`                                                                                |
+| `styles/animations.css`                    | `animate-float` (disabled under `prefers-reduced-motion`)                                                                                                                           |
+| Plus Jakarta Sans                          | Already self-hosted (`@fontsource-variable/plus-jakarta-sans`); now the primary `--font-sans` **without** the Google Fonts import, keeping the no-third-party-request rule (PRV-09) |
+| `components/ui/{Button,Card,Badge}`        | `components/design/{pill-button,surface,badge}.tsx` — one shared recipe, no per-screen class duplication                                                                            |
 
 ## Migrated screens (real data preserved)
 

@@ -4,8 +4,7 @@ import { cn } from '@fokuslah/ui/lib/utils';
 export type BadgeVariant = 'neutral' | 'lavender' | 'sky' | 'sage' | 'peach' | 'ink';
 
 const VARIANTS: Record<BadgeVariant, string> = {
-  neutral:
-    'bg-white/60 text-ink dark:bg-white/10 dark:text-white',
+  neutral: 'bg-white/60 text-ink dark:bg-white/10 dark:text-white',
   lavender: 'bg-lavender text-ink',
   sky: 'bg-sky text-ink',
   sage: 'bg-sage text-ink',

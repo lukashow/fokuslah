@@ -16,8 +16,7 @@ const VARIANTS: Record<PillButtonVariant, string> = {
     'bg-[#f5f5f7] text-ink hover:bg-[#eaeaef] dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
   outline:
     'border border-black/15 bg-transparent text-ink hover:bg-black/5 dark:border-white/15 dark:text-white dark:hover:bg-white/10',
-  ghost:
-    'bg-transparent text-ink hover:bg-black/5 dark:text-white dark:hover:bg-white/10',
+  ghost: 'bg-transparent text-ink hover:bg-black/5 dark:text-white dark:hover:bg-white/10',
   sage: 'bg-sage text-ink hover:brightness-95',
   danger: 'bg-[#b42318] text-white hover:bg-[#912018]',
 };
