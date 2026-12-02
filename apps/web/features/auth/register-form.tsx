@@ -37,6 +37,11 @@ export function RegisterForm() {
           displayName: t('register.displayName'),
           password: t('register.password'),
         }}
+        confirmPassword={{
+          label: t('register.confirmPassword'),
+          policyMessage: t('passwordPolicy'),
+          mismatchMessage: t('passwordMismatch'),
+        }}
         submit={t('register.submit')}
         submitting={t('register.submitting')}
         busy={register.isPending}
