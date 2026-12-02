@@ -14,6 +14,7 @@ import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.mod
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
 import { AdminModule } from '@/modules/admin/admin.module';
 import { DistractionTargetsModule } from '@/modules/screen-monitoring/distraction-targets.module';
+import { EnforcementModule } from '@/modules/enforcement/enforcement.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { DistractionTargetsModule } from '@/modules/screen-monitoring/distractio
     AnalyticsModule,
     AdminModule,
     DistractionTargetsModule,
+    EnforcementModule,
   ],
 })
 export class AppModule {}
