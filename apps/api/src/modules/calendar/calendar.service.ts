@@ -502,7 +502,9 @@ export class CalendarService {
       from,
       to,
       timeZone: preferences.timezone,
-      now: this.clock.now(),
+      // BR-CAL-04 is about availability, not the wall clock: a block earlier
+      // today is not "outside availability" just because it already started.
+      now: resolveLocalMinutes(from, 0, preferences.timezone),
     });
     return !isCoveredByIntervals({ startsAt, endsAt }, free.intervals);
   }

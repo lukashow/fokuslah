@@ -583,6 +583,18 @@ describe('M5-02 calendar API', () => {
       .expect(201);
     expect(outside.body.outsideAvailability).toBe(true);
 
+    // A past block inside availability is not flagged just because it started.
+    const earlier = await f()
+      .http.post(`${api}/task-blocks`)
+      .set(user.headers)
+      .send({
+        taskId: task.body.id,
+        startsAt: '2025-12-31T09:00:00.000Z',
+        endsAt: '2025-12-31T09:30:00.000Z',
+      })
+      .expect(201);
+    expect(earlier.body.outsideAvailability).toBe(false);
+
     const view = await f()
       .http.get(`${api}/calendar?from=2026-01-05&to=2026-01-05`)
       .set(user.headers)
