@@ -5,7 +5,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {
@@ -107,9 +110,12 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
-    // Network
+    // Network & Realtime
     implementation(libs.okhttp)
     implementation(libs.serialization.json)
+    implementation(libs.socketio) {
+        exclude(group = "org.json", module = "json")
+    }
 
     // Local storage
     implementation(libs.datastore)
@@ -126,4 +132,7 @@ dependencies {
     testImplementation(libs.turbine)
     androidTestImplementation(libs.test.ext.junit)
     androidTestImplementation(libs.test.espresso)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
