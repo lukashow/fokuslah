@@ -11,6 +11,7 @@ import { UsersModule } from '@/modules/users/users.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
 import { FocusSessionsModule } from '@/modules/focus-sessions/focus-sessions.module';
 import { AnalyticsModule } from '@/modules/analytics/analytics.module';
+import { DevicesModule } from '@/modules/devices/devices.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AnalyticsModule } from '@/modules/analytics/analytics.module';
     TasksModule,
     FocusSessionsModule,
     AnalyticsModule,
+    DevicesModule,
   ],
 })
 export class AppModule {}
