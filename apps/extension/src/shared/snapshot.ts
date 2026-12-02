@@ -11,6 +11,7 @@ export function projectSnapshot(input: {
   registered: boolean;
   connected: boolean;
   optedIn: boolean;
+  nudgeAccountEnabled: boolean;
   enforcementAvailable: boolean;
   session: ExtensionSessionDisplay | null;
   remainingSeconds: number | null;
@@ -39,6 +40,8 @@ export function projectSnapshot(input: {
     domainCount: blocked ? 0 : (s?.web.blockedDomains.length ?? 0),
     blockedDomains: blocked ? [] : (s?.web.blockedDomains ?? []),
     nudge: !blocked && optedIn,
+    nudgeAccountEnabled:
+      !blocked && signedIn && registered && input.enforcementAvailable && input.nudgeAccountEnabled,
     unlockAvailable: active && registered,
     focusLock: !blocked && !!s?.focusLock.active,
     dailyLock: !blocked && !!s?.dailyLock.active,

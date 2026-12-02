@@ -81,10 +81,16 @@ export class UsersService {
     const merged = mergePreferences(this.toPreferencesDocument(current), patch);
     // Re-validate the whole document: a valid patch must still leave a valid model.
     const next = UserPreferencesSchema.parse(merged);
-    const row = await this.repository.updatePreferences(userId, {
-      ...next,
-      weekStartsOn: next.weekStartsOn,
-    });
+    // An unrelated PATCH that read the old row must not resurrect a revoked nudge.
+    // Keep the validated merged value for each touched JSON column, not the whole stale row.
+    const fields = (Object.keys(patch) as (keyof UpdateUserPreferencesInput)[]).filter(
+      (key) => patch[key] !== undefined,
+    );
+    if (!fields.length) return this.toPreferencesDocument(current);
+    const row = await this.repository.updatePreferences(
+      userId,
+      Object.fromEntries(fields.map((key) => [key, next[key]])),
+    );
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
     if (current.timezone !== row.timezone) await this.enforcement.changed(userId);
     return this.toPreferencesDocument(row);

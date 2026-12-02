@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CONSENT_VERSION } from '@fokuslah/shared';
+import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
 import { FakeClock } from '../../../common/clock/clock';
 import { parseEnv } from '../../../config/env';
 import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
@@ -27,6 +28,7 @@ const preferences = {
 function build(options: { productiveSeconds?: number; achievementCreated?: boolean } = {}) {
   const repository = {
     clearConsent: vi.fn().mockResolvedValue(undefined),
+    updatePreferences: vi.fn(),
     replaceGoals: vi.fn().mockResolvedValue(undefined),
     findPreferences: vi.fn().mockResolvedValue(preferences),
     sumProductiveSeconds: vi.fn().mockResolvedValue(options.productiveSeconds ?? 0),
@@ -50,6 +52,35 @@ function build(options: { productiveSeconds?: number; achievementCreated?: boole
 }
 
 describe('UsersService.preferences', () => {
+  it('a concurrent unrelated PATCH cannot restore revoked nudges or change enrichment consent', async () => {
+    const { service, repository, realtime } = build();
+    const before = {
+      ...DEFAULT_PREFERENCES,
+      ...preferences,
+      browserNudgesEnabled: true,
+      monitoringConsentAt: null,
+    };
+    // Both requests already read the opt-in before either write was issued.
+    repository.findPreferences.mockResolvedValue(before);
+    let stored = { ...before };
+    repository.updatePreferences.mockImplementation((_owner, columns) => {
+      stored = { ...stored, ...columns };
+      return Promise.resolve(stored);
+    });
+    await Promise.all([
+      service.updatePreferences('user-1', { browserNudgesEnabled: false }),
+      service.updatePreferences('user-1', { theme: 'DARK' }),
+    ]);
+    expect(repository.updatePreferences.mock.calls).toEqual([
+      ['user-1', { browserNudgesEnabled: false }],
+      ['user-1', { theme: 'DARK' }],
+    ]);
+    expect(stored.browserNudgesEnabled).toBe(false);
+    expect(realtime.toUser).toHaveBeenCalledWith('user-1', 'user:updated', {
+      changed: ['preferences'],
+    });
+    expect(repository.clearConsent).not.toHaveBeenCalled();
+  });
   it.each(['SCREEN_MONITORING', 'BROWSER_ENRICHMENT'] as const)(
     'aborts corresponding in-flight leases after clearing %s',
     async (type) => {

@@ -16,6 +16,9 @@
   "nudgeInfo": {
     "message": "Pilihan: paparkan peringatan Fokuslah! yang boleh ditutup pada tab aktif yang layak apabila gangguan disahkan. Sambungan memerlukan akses penskripan dan navigasi untuk meletakkan mesejnya dalam dokumen yang betul; kandungan halaman tidak dibaca. Menolak akses atau mematikan peringatan tidak mengubah sekatan laman."
   },
+  "nudgeAccountOff": {
+    "message": "Hidupkan peringatan pada halaman untuk akaun anda dalam tetapan sekatan web dahulu. Kemudian pilih sama ada mahu memberikan akses kepada pelayar ini."
+  },
   "nudgeOn": { "message": "Benarkan peringatan pada halaman" },
   "nudgeOff": { "message": "Matikan peringatan dan batalkan akses" },
   "nudgeDisabled": { "message": "Peringatan dimatikan. Sekatan laman web tidak berubah." },

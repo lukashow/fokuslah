@@ -18,6 +18,9 @@
   "nudgeInfo": {
     "message": "Optional: show a dismissible Fokuslah! reminder on the active, eligible tab during a confirmed distraction. The extension needs scripting and navigation access to place its own message in the correct document; it does not read page content. Turning reminders off or denying access does not change website blocking."
   },
+  "nudgeAccountOff": {
+    "message": "In web blocking settings, turn on in-page reminders for your account first. Then choose whether to grant access to this browser."
+  },
   "nudgeOn": { "message": "Allow in-page reminders" },
   "nudgeOff": { "message": "Turn off reminders and revoke access" },
   "nudgeDisabled": { "message": "Reminders are off. Website blocking is unchanged." },

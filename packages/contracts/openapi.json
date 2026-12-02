@@ -2108,6 +2108,37 @@
         ],
         "type": "object"
       },
+      "BrowserInstallationsDto_Output": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 60,
+              "minLength": 1,
+              "type": "string"
+            },
+            "platform": {
+              "enum": [
+                "CHROME",
+                "FIREFOX"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "platform"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
       "ChangePasswordDto": {
         "properties": {
           "currentPassword": {
@@ -9550,6 +9581,58 @@
           }
         },
         "summary": "Register the authenticated browser installation",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/api/v1/devices/browser-installations": {
+      "get": {
+        "operationId": "devices_browserInstallations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserInstallationsDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "UNAUTHENTICATED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "List your non-revoked browser registrations, not live presence",
         "tags": [
           "Devices"
         ]

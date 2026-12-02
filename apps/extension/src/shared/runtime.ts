@@ -1,8 +1,10 @@
 import { projectSnapshot } from './snapshot';
 import { createNudgeConsent } from './nudge/consent';
+import { createAccountNudgeAccess } from './nudge/account-access';
 import {
   EnforcementStateSchema,
   ExtensionCommandSchema,
+  UserUpdatedSchema,
   type ExtensionCommand,
   type EnforcementAckInput,
 } from '@fokuslah/schemas';
@@ -52,12 +54,22 @@ export function startBackground(config: {
   });
   const lease = createPolicyLease(local, rules.reconcile, Date.now);
   const intercepts = createInterceptQueue({ now: Date.now, uuid: () => crypto.randomUUID() });
-  const nudge = createNudgePresenter();
   let socket: ReturnType<typeof io> | null = null;
   let socketToken: string | null = null;
   let deviceId: string | null = null;
   const timer = createSessionDisplay(Date.now);
   const consent = createNudgeConsent(local, Date.now);
+  const nudge = createNudgePresenter(
+    (): boolean => consent.enabled(api.owner()) && accountNudges.allowed(),
+  );
+  const accountNudges = createAccountNudgeAccess(
+    () => (socket?.connected && deviceId && consent.available(api.owner()) ? api.owner() : null),
+    async () => {
+      const { data } = await api.client.GET('/users/me/preferences', { cache: 'no-store' });
+      return data?.browserNudgesEnabled === true;
+    },
+    () => nudge.clear(),
+  );
   const hasNudgeAccess = () =>
     browser.permissions.contains({
       permissions: ['scripting', 'webNavigation'],
@@ -130,6 +142,7 @@ export function startBackground(config: {
     return next;
   }
   async function reset() {
+    accountNudges.invalidate();
     screen.reset();
     rulesReady = false;
     privateSites.clear();
@@ -155,7 +168,7 @@ export function startBackground(config: {
     await lease.expire();
     if (!lease.current()) {
       lastAck = null;
-      await nudge.clear();
+      accountNudges.invalidate();
     }
   }
   async function scheduleExpiry() {
@@ -216,6 +229,7 @@ export function startBackground(config: {
       invalidateTab();
       lastAck = null;
       consent.unavailable();
+      accountNudges.invalidate();
       await ack({ ...payload, applied: false, error: 'RULES_ERROR' });
       throw error;
     }
@@ -243,6 +257,7 @@ export function startBackground(config: {
       if (!socket.connected) socket.connect();
       return;
     }
+    accountNudges.invalidate();
     socket?.disconnect();
     socketToken = token;
     const live = io(config.realtimeUrl, {
@@ -253,6 +268,17 @@ export function startBackground(config: {
       tryAllTransports: true,
     });
     socket = live;
+    live.on('user:updated', (raw: unknown) => {
+      if (socket !== live || !live.connected) return;
+      const update = UserUpdatedSchema.safeParse(raw);
+      if (update.success && !update.data.changed.includes('preferences')) return;
+      // Clear an already presented document synchronously, before waiting for the
+      // first-party preferences request; a stale success cannot re-enable it.
+      accountNudges.invalidate();
+      event(async () => {
+        await accountNudges.refresh();
+      });
+    });
     live.on('screen:bound', (raw: unknown) => {
       if (socket === live) screen.bound(raw);
     });
@@ -313,12 +339,14 @@ export function startBackground(config: {
       event(async () => {
         screen.connect();
         await fetchState();
+        await accountNudges.refresh();
         await flush();
       }),
     );
     live.on('disconnect', (reason) => {
       void nudge.clear();
       if (socket === live) {
+        accountNudges.invalidate();
         consent.unavailable();
         screen.reset();
       }
@@ -334,7 +362,7 @@ export function startBackground(config: {
       await apply(data);
     } catch (error) {
       consent.unavailable();
-      nudge.clear();
+      accountNudges.invalidate();
       throw error;
     }
   }
@@ -358,12 +386,13 @@ export function startBackground(config: {
       await privateSites.read();
       await fetchState();
       connect();
+      if (socket?.connected) await accountNudges.refresh();
       const { data } = await api.client.GET('/focus-sessions/active');
       if (data) display(data.session);
       await flush();
     } catch (error) {
       consent.unavailable();
-      nudge.clear();
+      accountNudges.invalidate();
       if (!api.owner() || denied.has(codeOf(error))) await reset();
       throw error;
     }
@@ -378,7 +407,8 @@ export function startBackground(config: {
       registered: !!deviceId,
       connected: !!socket?.connected,
       enforcementAvailable: consent.available(api.owner()),
-      optedIn: consent.enabled(api.owner()),
+      optedIn: consent.enabled(api.owner()) && accountNudges.allowed(),
+      nudgeAccountEnabled: accountNudges.allowed(),
       session: timer.read(),
       remainingSeconds: timer.remaining(),
     });
@@ -478,6 +508,7 @@ export function startBackground(config: {
         // Permission dialogs can outlive the visible settings snapshot. Confirm that the
         // server still offers browser policy before recording this owner's new consent.
         if (msg.nudge) await fetchState();
+        if (msg.nudge && !(await accountNudges.refresh())) return { ok: false, code: 'FORBIDDEN' };
         if (msg.nudge && !(await consent.enable(api.owner(), await hasNudgeAccess())))
           return { ok: false, code: 'FORBIDDEN' };
         if (!msg.nudge) {

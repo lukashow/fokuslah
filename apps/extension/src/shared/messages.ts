@@ -16,6 +16,7 @@ export interface Snapshot {
   domainCount: number;
   blockedDomains: string[];
   nudge: boolean;
+  nudgeAccountEnabled: boolean;
   unlockAvailable: boolean;
   focusLock: boolean;
   dailyLock: boolean;

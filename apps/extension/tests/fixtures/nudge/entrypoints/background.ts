@@ -7,7 +7,7 @@ export default defineBackground(() => {
   // Playwright Firefox cannot navigate privileged moz-extension: documents. Drive only this
   // fixture's synthetic episodes from its own background, using Firefox's real document IDs.
   if (import.meta.env.BROWSER !== 'firefox') return;
-  const presenter = createNudgePresenter();
+  const presenter = createNudgePresenter(() => true);
   let sequence = 0;
   let previousDocument: string | undefined;
   // Disposable capability diagnostics, never a browsing identifier. The test reads this
