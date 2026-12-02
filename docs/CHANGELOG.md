@@ -29,6 +29,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Violation overlay shown on confirmed violations with live timer, distraction source label and "I'm back" acknowledge button; alert chime via Web Audio API; monitoring status chips (Face/Gaze/Hands/Screen/Mobile) below the timer; auto-pause/resume wired to the focus session API; distraction events posted with retry queue; Document PiP mini window shows timer and status chips (M3-05).
 - **shared:** Added CR-0012 hand detection constants, hand calibration constants, phone detection constants, monitoring constants and the `CALIBRATION_PROFILE_SOURCE_MISMATCH` error code (M3-03).
 - **schemas:** Added calibration profile CRUD Zod schemas with camera source separation and component constraints (M3-03).
 - **db:** Migration 0006 adds `camera_source` to `calibration_profiles` with per-source default unique index and WEBCAM/PHONE_CAMERA check constraints (M3-03).
