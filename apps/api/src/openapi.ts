@@ -58,6 +58,14 @@ export function createApiDocument(app: INestApplication) {
       Record<string, unknown>
     >;
     for (const [key, prop] of Object.entries(props)) {
+      if (
+        prop.type === 'integer' &&
+        !prop.format &&
+        ((typeof prop.maximum === 'number' && prop.maximum > 2147483647) ||
+          (typeof prop.minimum === 'number' && prop.minimum < -2147483648))
+      ) {
+        prop.format = 'int64';
+      }
       const anyOf = prop.anyOf;
       if (!Array.isArray(anyOf)) continue;
       const items = anyOf as Record<string, unknown>[];

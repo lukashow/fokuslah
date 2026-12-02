@@ -40,3 +40,10 @@ it('flattens integer literal anyOf unions to integer enums for Kotlin SDK compil
   });
   expect(extend).not.toHaveProperty('properties.minutes.anyOf');
 });
+
+it('marks 64-bit integer timestamps as int64 so Kotlin SDK emits Long', async () => {
+  const signal = (await offlineDocument()).components?.schemas?.RealtimeCompanionSignal;
+  expect(signal).toMatchObject({
+    properties: { at: { type: 'integer', format: 'int64' } },
+  });
+});
