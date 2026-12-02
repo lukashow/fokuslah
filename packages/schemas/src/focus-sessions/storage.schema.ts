@@ -1,5 +1,4 @@
 import {
-  HAND_CALIBRATION_QUALITIES,
   PAUSE_REASONS,
   SESSION_END_REASONS,
   SESSION_MAX_TASKS,
@@ -68,18 +67,16 @@ export const CalibrationGazeBoundsSchema = z.strictObject({
   BL: point,
   BR: point,
 });
-/** One hand motion channel in palm widths per second (BR-MON-21): still p90/p99, working p50. */
-const handChannel = z.strictObject({
-  noise: z.number().nonnegative(),
-  noiseHigh: z.number().nonnegative(),
-  work: z.number().nonnegative(),
-});
-/** Hand calibration levels (domain-model §4.1); a `BAD` calibration is never stored or sent. */
+const handClass = z
+  .strictObject({
+    mean: z.array(z.number()).nonempty(),
+    variance: z.array(z.number().nonnegative()).nonempty(),
+  })
+  .refine((data) => data.mean.length === data.variance.length, 'Mismatched feature dimensions');
 export const CalibrationHandSamplesSchema = z.strictObject({
-  translation: handChannel,
-  articulation: handChannel,
-  quality: z.enum(HAND_CALIBRATION_QUALITIES),
-  fps: z.number().positive(),
+  IDLE: handClass,
+  PHONE: handClass,
+  WORKING: handClass,
 });
 export type CalibrationHeadBounds = z.infer<typeof CalibrationHeadBoundsSchema>;
 export type CalibrationGazeBounds = z.infer<typeof CalibrationGazeBoundsSchema>;
