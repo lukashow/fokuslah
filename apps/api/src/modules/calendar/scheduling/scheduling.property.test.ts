@@ -5,7 +5,15 @@ import { expandAvailabilityWindows, expandFixedBlocks } from './expand';
 import { computeFreeTime } from './free-time';
 import { isCoveredByIntervals, overlaps } from './intervals';
 import { autoPlaceFlexibleOccurrences } from './placement';
-import { addLocalDays, localDateOf, localTimeOf, resolveLocalInstant } from './time';
+import {
+  addLocalDays,
+  eachLocalDate,
+  localDateOf,
+  localTimeOf,
+  localTimeToMinutes,
+  resolveLocalInstant,
+  weekdayOfLocalDate,
+} from './time';
 import type { AvailabilityRule, FixedBlockRule, Interval } from './types';
 
 const ZONES = ['Europe/Berlin', 'America/New_York', 'Asia/Kuala_Lumpur'] as const;
@@ -43,12 +51,73 @@ function randomWindow(next: () => number): AvailabilityRule {
   const start = Math.floor(next() * 88) * 15; // 00:00 … 21:45
   const duration = (1 + Math.floor(next() * 16)) * 15; // 15 … 240 min
   const end = start + duration;
+  const effectiveFrom = Math.floor(next() * 180);
+  const effective =
+    next() < 0.5
+      ? {}
+      : {
+          effectiveFrom: addLocalDays('2026-01-01', effectiveFrom),
+          effectiveTo: addLocalDays('2026-01-01', effectiveFrom + 30 + Math.floor(next() * 150)),
+        };
   return {
     weekday: pick(next, WEEKDAYS),
     startTime: `${pad(Math.floor(start / 60))}:${pad(start % 60)}`,
     endTime: `${pad(Math.floor((end % 1440) / 60))}:${pad(end % 60)}`,
     isPreferred: next() < 0.4,
+    ...effective,
   };
+}
+
+function wallDuration(window: AvailabilityRule): number {
+  const start = localTimeToMinutes(window.startTime);
+  const end = localTimeToMinutes(window.endTime);
+  return (end - start + 1440) % 1440 || 1440;
+}
+
+function applies(window: AvailabilityRule, localDate: string): boolean {
+  if (weekdayOfLocalDate(localDate) !== window.weekday) return false;
+  if (window.effectiveFrom && localDate < window.effectiveFrom) return false;
+  if (window.effectiveTo && localDate > window.effectiveTo) return false;
+  return true;
+}
+
+/**
+ * Independent wall-clock oracle: compare the minute spans of every possible
+ * start day pair, including a night window spilling into the next day, inside
+ * the shared effective range. Never calls the expansion under test.
+ */
+function wallOracleOverlaps(left: AvailabilityRule, right: AvailabilityRule): boolean {
+  const start =
+    (left.effectiveFrom ?? '2000-01-01') > (right.effectiveFrom ?? '2000-01-01')
+      ? (left.effectiveFrom ?? '2000-01-01')
+      : (right.effectiveFrom ?? '2000-01-01');
+  const end =
+    (left.effectiveTo ?? '2100-12-31') < (right.effectiveTo ?? '2100-12-31')
+      ? (left.effectiveTo ?? '2100-12-31')
+      : (right.effectiveTo ?? '2100-12-31');
+  if (start > end && start !== addLocalDays(end, 1)) return false;
+  const first = addLocalDays(start, -1);
+  const horizonEnd = addLocalDays(end, 1);
+  const cap = addLocalDays(first, 9);
+  const last = horizonEnd < cap ? horizonEnd : cap;
+
+  const leftStart = localTimeToMinutes(left.startTime);
+  const rightStart = localTimeToMinutes(right.startTime);
+  const leftEnd = leftStart + wallDuration(left);
+  const rightEnd = rightStart + wallDuration(right);
+  for (const day of eachLocalDate(first, last)) {
+    if (!applies(left, day)) continue;
+    for (const offset of [-1, 0, 1]) {
+      const otherDay = addLocalDays(day, offset);
+      if (!applies(right, otherDay)) continue;
+      const aStart = leftStart;
+      const aEnd = leftEnd;
+      const bStart = offset * 1440 + rightStart;
+      const bEnd = offset * 1440 + rightEnd;
+      if (aStart < bEnd && bStart < aEnd) return true;
+    }
+  }
+  return false;
 }
 
 function weekdayOf(date: string): Weekday {
@@ -61,25 +130,20 @@ describe('calendar scheduling properties across random weeks', () => {
     for (let seed = 1; seed <= 60; seed += 1) {
       const next = random(seed);
       const windows = Array.from({ length: 1 + Math.floor(next() * 5) }, () => randomWindow(next));
-      for (const timeZone of ZONES) {
-        const weekStart = pick(next, WEEK_STARTS);
-        const range = { from: weekStart, to: addLocalDays(weekStart, 7), timeZone };
-        const expanded = windows.map((window) => expandAvailabilityWindows([window], range));
-        const expectedPairs = new Set<string>();
-        for (let left = 0; left < windows.length; left += 1) {
-          for (let right = left + 1; right < windows.length; right += 1) {
-            if (expanded[left].some((a) => expanded[right].some((b) => overlaps(a, b)))) {
-              expectedPairs.add(`${left}:${right}`);
-            }
+      const expectedPairs = new Set<string>();
+      for (let left = 0; left < windows.length; left += 1) {
+        for (let right = left + 1; right < windows.length; right += 1) {
+          if (wallOracleOverlaps(windows[left], windows[right])) {
+            expectedPairs.add(`${left}:${right}`);
           }
         }
-        const detectedPairs = new Set(
-          findAvailabilityOverlaps(windows).map(
-            (overlap) => `${overlap.firstIndex}:${overlap.secondIndex}`,
-          ),
-        );
-        expect(detectedPairs).toEqual(expectedPairs);
       }
+      const detectedPairs = new Set(
+        findAvailabilityOverlaps(windows).map(
+          (overlap) => `${overlap.firstIndex}:${overlap.secondIndex}`,
+        ),
+      );
+      expect(detectedPairs, `seed ${seed}`).toEqual(expectedPairs);
     }
   });
 
