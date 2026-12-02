@@ -421,6 +421,27 @@ export class CalendarRepository {
     return rows.map((row) => ({ ...row.block, taskTitle: row.taskTitle }));
   }
 
+  /** Every task block in the range for the calendar view (any status). */
+  async listTaskBlocksBetween(
+    userId: string,
+    from: Date,
+    to: Date,
+  ): Promise<(TaskBlockRow & { taskTitle: string })[]> {
+    const rows = await this.db
+      .select({ block: taskBlocks, taskTitle: tasks.title })
+      .from(taskBlocks)
+      .innerJoin(tasks, eq(tasks.id, taskBlocks.taskId))
+      .where(
+        and(
+          eq(taskBlocks.userId, userId),
+          lt(taskBlocks.startsAt, to),
+          gte(taskBlocks.endsAt, from),
+        ),
+      )
+      .orderBy(asc(taskBlocks.startsAt));
+    return rows.map((row) => ({ ...row.block, taskTitle: row.taskTitle }));
+  }
+
   async listEndedSessions(userId: string, from: Date, to: Date): Promise<EndedSessionRow[]> {
     return this.db
       .select()

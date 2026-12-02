@@ -521,7 +521,7 @@ export class CalendarService {
         this.expandAvailability(userId, preferences.timezone, query.from, query.to),
         this.repository.listFixedBlocks(userId),
         this.repository.listEventsBetween(userId, fromInstant, toInstant),
-        this.repository.listPlannedTaskBlocks(userId, fromInstant, toInstant),
+        this.repository.listTaskBlocksBetween(userId, fromInstant, toInstant),
         this.repository.listEndedSessions(userId, fromInstant, toInstant),
         this.repository.listPlacementsBetween(
           userId,
@@ -542,7 +542,9 @@ export class CalendarService {
         .filter((event) => event.isBusy)
         .map((event) => ({ startsAt: event.startsAt, endsAt: event.endsAt ?? event.startsAt }))
         .filter((interval) => interval.endsAt > interval.startsAt),
-      ...taskBlocks.map((block) => ({ startsAt: block.startsAt, endsAt: block.endsAt })),
+      ...taskBlocks
+        .filter((block) => block.status === 'PLANNED')
+        .map((block) => ({ startsAt: block.startsAt, endsAt: block.endsAt })),
     ];
     const busy: Interval[] = [
       ...busyWithoutPlacements,
