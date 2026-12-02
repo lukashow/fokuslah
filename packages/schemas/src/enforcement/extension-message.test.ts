@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ExtensionCommandSchema, ExtensionSessionDisplaySchema } from './extension-message.schema';
 
 describe('privileged browser commands are closed and content-free', () => {
-  it('requires owner-action intent and rejects caller-selected navigation, hosts and targets', () => {
+  it('rejects retired session actions and rejects caller-selected navigation, hosts and targets', () => {
     const session = {
       type: 'SESSION',
       action: 'pause',
       expectedSessionId: 'd9efde41-2432-46d9-9725-244dc86cb332',
     };
-    expect(ExtensionCommandSchema.parse(session)).toEqual(session);
+    for (const action of ['pause', 'resume', 'end'])
+      expect(ExtensionCommandSchema.safeParse({ ...session, action }).success).toBe(false);
     for (const raw of [
       { ...session, connectionId: 'other' },
       { ...session, action: 'claim-host' },
@@ -17,7 +18,7 @@ describe('privileged browser commands are closed and content-free', () => {
     ])
       expect(ExtensionCommandSchema.safeParse(raw).success).toBe(false);
   });
-  it('the popup timer projection strips task context', () => {
+  it('the background timer projection strips task context', () => {
     const now = '2026-12-02T00:00:00.000Z';
     const display = ExtensionSessionDisplaySchema.parse({
       id: 'd9efde41-2432-46d9-9725-244dc86cb332',
