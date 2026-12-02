@@ -78,7 +78,7 @@ function DashboardCard() {
   const t = useTranslations('landingBento.dashboard');
 
   return (
-    <article className="relative h-full overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)]">
+    <article className="relative h-full min-h-86 overflow-hidden rounded-[20px] border border-black/5 bg-white p-6 shadow-[0_8px_30px_rgb(0_0_0/0.03)] dark:border-white/10 dark:bg-white/5 dark:shadow-[0_8px_30px_rgb(0_0_0/0.2)] sm:min-h-64 lg:min-h-0">
       <h3 className="text-xl font-semibold text-ink dark:text-white">{t('title')}</h3>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink/60 dark:text-white/60">
         {t('body')}
