@@ -29,6 +29,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **api:** Task blocks: schedule a task on the calendar, move/resize or cancel it, see blocks that fall outside availability, get a reminder five minutes before a planned block, and have blocks marked missed after the fact. Completing a task cancels its future blocks, and a completed session started from a block marks it done (M5-03).
 - **api:** Calendar planning endpoints: weekly availability, fixed and flexible blocks, one-off events, locked flexible occurrences, an aggregated calendar view, free focus time and countdowns. Changes re-place flexible time through a debounced background job and invalidate other open clients over `calendar:updated` (M5-02).
 - **api:** Added the pure calendar scheduling core (M5-01): deterministic local-time and DST expansion, default availability, free focus time with per-day totals, cross-midnight availability overlap detection and flexible auto-placement. No endpoints or UI are exposed yet.
 - **web:** Added the pure host attention engine (M3-02). Synthetic observations now exercise face, gaze and companion-hand violations, alerts, pause/resume requests, and the screen and tab hooks without starting a camera or sending data. Browser monitoring is not enabled by this change.
