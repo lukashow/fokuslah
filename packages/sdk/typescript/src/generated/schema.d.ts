@@ -1139,6 +1139,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/task-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a task block */
+        post: operations["task_blocks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a task block */
+        delete: operations["task_blocks_delete"];
+        options?: never;
+        head?: never;
+        /** Update a task block */
+        patch: operations["task_blocks_update"];
+        trace?: never;
+    };
     "/api/v1/tasks": {
         parameters: {
             query?: never;
@@ -1995,6 +2030,14 @@ export interface components {
             windowEnd: string;
             /** @default 08:00 */
             windowStart: string;
+        };
+        CreateTaskBlockDto: {
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: uuid */
+            taskId: string;
         };
         CreateTaskDto: {
             /** Format: uuid */
@@ -2922,6 +2965,28 @@ export interface components {
                 shortBreakMinutes: number;
             };
         };
+        TaskBlockDto_Output: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            focusSessionId: string | null;
+            /** Format: uuid */
+            id: string;
+            isLocked: boolean;
+            outsideAvailability: boolean;
+            /** @enum {string} */
+            source: "USER" | "AUTO";
+            /** Format: date-time */
+            startsAt: string;
+            /** @enum {string} */
+            status: "PLANNED" | "DONE" | "MISSED" | "CANCELLED";
+            /** Format: uuid */
+            taskId: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         TaskDetailDto_Output: {
             sessions: {
                 focusSeconds: number;
@@ -3169,6 +3234,14 @@ export interface components {
             timezone?: string;
             /** @enum {string} */
             weekStartsOn?: "MONDAY" | "SUNDAY";
+        };
+        UpdateTaskBlockDto: {
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @enum {string} */
+            status?: "PLANNED" | "DONE" | "MISSED" | "CANCELLED";
         };
         UpdateTaskDto: {
             /** Format: date */
@@ -6212,6 +6285,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScreenStatusDto_Output"];
+                };
+            };
+        };
+    };
+    task_blocks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskBlockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_OVERLAP */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    task_blocks_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description TASK_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    task_blocks_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskBlockDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskBlockDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_BLOCK_OVERLAP, TASK_BLOCK_INVALID_STATUS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
