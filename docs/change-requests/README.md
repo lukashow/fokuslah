@@ -25,7 +25,7 @@ A change request records **why and how a requirement changed**. It is the bridge
 
 | CR                                                          | Title                                                                               | Status   | Phase                      | Date       |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | -------------------------- | ---------- |
-| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits (incl. monthly cadence)         | APPROVED | P1                         | 2026-11-30 |
+| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits (incl. monthly cadence)         | APPLIED  | P1                         | 2026-11-30 |
 | [CR-0002](./CR-0002-joint-screen-and-browser-delivery.md)   | Joint screen monitoring and browser enforcement delivery for v1.0                   | APPLIED  | P1 (browser); P2 (Android) | 2026-12-01 |
 | [CR-0003](./CR-0003-adaptive-screen-monitoring.md)          | Change-driven screen checks and consented browser assistance                        | APPLIED  | P1 (joint M4/M7)           | 2026-12-01 |
 | [CR-0004](./CR-0004-study-room-voting-breakouts-chooser.md) | Study room voting, polls, breakout groups, random chooser                           | PROPOSED | P4                         | 2026-12-01 |

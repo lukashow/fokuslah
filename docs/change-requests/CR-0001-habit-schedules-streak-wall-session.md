@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                     |
 | ----------------------------- | --------------------------------------------------------- |
-| Status                        | APPROVED                                                  |
+| Status                        | APPLIED                                                   |
 | Requested by                  | Requester (chat)                                          |
 | Date                          | 2026-11-30                                                |
 | Phase                         | P1                                                        |
@@ -91,11 +91,18 @@
 
 ## 5. Application Log
 
-| Commit | Summary                             |
-| ------ | ----------------------------------- |
-| —      | Not applied yet (status `PROPOSED`) |
+| Commit    | Summary                                                                   |
+| --------- | ------------------------------------------------------------------------- |
+| `c6afea7` | Applied the monthly habit cadence (frequency, `timesPerMonth`, AC-TLS-10) |
+| `eb69a66` | Product scope: habit schedules, streak wall and in-session habits         |
+| `d4cd4cd` | Business rules, glossary, domain model and the habit API requirements     |
+| `0cc53a5` | Feature specs: due habits in sessions, dashboard progress, users settings |
+| `5514c87` | Architecture: database columns, frontend reminder provider, Android stack |
+| `aa9f7d6` | Roadmap: M6-01 expanded, M6-02 narrowed                                   |
+| `456f806` | PROJECT_STATE: M6-01 note and status log                                  |
+| `42d6c4d` | CHANGELOG entries                                                         |
 
-`pnpm docs:check`: passed at proposal time (2026-11-30); re-run when applied.
+`pnpm docs:check`: passed (2026-12-02, 174 files, 582 IDs, 1306 references).
 
 ## 6. Monthly cadence (added 2026-12-02, user-approved)
 
@@ -106,7 +113,7 @@
 - `MONTHLY` adds `timesPerMonth` (1–31); a month is met with that many check-ins. The current incomplete month never breaks a streak (same rule as the current week).
 - AC-TLS-10: a `MONTHLY` habit (4×/month) with 4 check-ins in each of the last 2 completed months and 1 this month has `currentStreak = 2`.
 
-Docs still to edit when this CR is applied (first step of M6-01):
+The monthly cadence was applied first; the remaining edits below are included in the 2026-12-02 application:
 
 | #   | File & section                             | Edit                                    |
 | --- | ------------------------------------------ | --------------------------------------- |
