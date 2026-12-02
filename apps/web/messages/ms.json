@@ -664,7 +664,6 @@
       "calendar": "Kalendar",
       "loading": "Memuatkan keutamaan…",
       "error": "Keutamaan tidak dapat dimuatkan atau disimpan.",
-      "save": "Simpan zon waktu",
       "theme": {
         "label": "Tema",
         "LIGHT": "Cerah",
@@ -678,13 +677,23 @@
         "zhCN": "简体中文"
       },
       "timezone": {
-        "label": "Zon waktu"
+        "label": "Zon waktu",
+        "search": "Cari zon waktu",
+        "noResults": "Tiada zon waktu sepadan."
       },
       "weekStart": {
         "label": "Minggu bermula pada",
         "MONDAY": "Isnin",
         "SUNDAY": "Ahad"
       }
+    },
+    "nav": {
+      "label": "Bahagian tetapan",
+      "general": "Umum",
+      "distractions": "Sasaran gangguan",
+      "monitoring": "Kebenaran pemantauan",
+      "ambience": "Suasana",
+      "privacy": "Privasi & data"
     },
     "privacy": {
       "eyebrow": "Privasi",

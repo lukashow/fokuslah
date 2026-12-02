@@ -73,7 +73,7 @@ export function TodayHabits() {
             return (
               <li
                 key={habit.id}
-                className="flex flex-wrap items-center gap-2 rounded-control px-2 py-2"
+                className="flex flex-wrap items-center gap-2 rounded-lg px-2 py-2"
               >
                 <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">

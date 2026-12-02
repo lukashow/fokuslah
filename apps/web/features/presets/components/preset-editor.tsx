@@ -3,10 +3,17 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CreatePresetSchema, type CreatePresetInput, type Preset } from '@fokuslah/schemas';
-import type { PresetKind } from '@fokuslah/shared';
+import { DISTRACTION_CATEGORIES, type PresetKind } from '@fokuslah/shared';
 import { PillButton, Surface } from '@/components/design';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { Field, Failure, fieldClass } from '@/components/catalog/presentation';
-import { CategoryOptions, Invalid } from '@/components/catalog/form-fields';
+import { Invalid } from '@/components/catalog/form-fields';
 import { invalidFields } from '@/lib/catalog-validation';
 import { useCreatePreset, useUpdatePreset } from '../api/presets';
 export function PresetEditor({
@@ -80,14 +87,25 @@ export function PresetEditor({
             />
           </Field>
           <Field label={t('categoryLabel')}>
-            <select
-              className={fieldClass}
-              {...register('category', { setValueAs: (v) => v || null })}
-              defaultValue={preset?.category ?? ''}
+            <Select
+              value={preset?.category ?? ''}
+              onValueChange={(value) =>
+                setValue('category', (value || null) as CreatePresetInput['category'], {
+                  shouldDirty: true,
+                })
+              }
             >
-              <option value="">{t('none')}</option>
-              <CategoryOptions />
-            </select>
+              <SelectTrigger>
+                <SelectValue placeholder={t('none')} />
+              </SelectTrigger>
+              <SelectContent>
+                {DISTRACTION_CATEGORIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {t(`category.${c}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field label={t('order')}>
             <input

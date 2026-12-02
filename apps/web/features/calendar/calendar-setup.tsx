@@ -11,6 +11,13 @@ import {
   type Weekday,
 } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { APP_ROUTES } from '@fokuslah/shared';
 import {
@@ -116,25 +123,27 @@ export function CalendarSetup() {
             >
               <label className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground">
                 {t('day')}
-                <select
-                  className="rounded-control border border-black/10 bg-white/80 px-2 py-1.5 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+                <Select
                   value={window.weekday}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setWindows(
                       drafts.map((item, position) =>
-                        position === index
-                          ? { ...item, weekday: event.target.value as Weekday }
-                          : item,
+                        position === index ? { ...item, weekday: value as Weekday } : item,
                       ),
                     )
                   }
                 >
-                  {WEEKDAYS.map((day) => (
-                    <option key={day} value={day}>
-                      {t(`weekdays.${day}`)}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-auto px-2 py-1.5">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {WEEKDAYS.map((day) => (
+                      <SelectItem key={day} value={day}>
+                        {t(`weekdays.${day}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </label>
               {(['startTime', 'endTime'] as const).map((field) => (
                 <label
@@ -142,23 +151,27 @@ export function CalendarSetup() {
                   className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground"
                 >
                   {t(field === 'startTime' ? 'from' : 'to')}
-                  <select
-                    className="rounded-control border border-black/10 bg-white/80 px-2 py-1.5 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white"
+                  <Select
                     value={window[field]}
-                    onChange={(event) =>
+                    onValueChange={(value) =>
                       setWindows(
                         drafts.map((item, position) =>
-                          position === index ? { ...item, [field]: event.target.value } : item,
+                          position === index ? { ...item, [field]: value } : item,
                         ),
                       )
                     }
                   >
-                    {TIMES.map((time) => (
-                      <option key={time} value={time}>
-                        {time}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className="w-auto px-2 py-1.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TIMES.map((time) => (
+                        <SelectItem key={time} value={time}>
+                          {time}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </label>
               ))}
               <label className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -238,19 +251,23 @@ export function CalendarSetup() {
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('fixed.category')}
-            <select
+            <Select
               value={fixed.category}
-              onChange={(event) =>
-                setFixed({ ...fixed, category: event.target.value as FixedBlockCategory })
+              onValueChange={(value) =>
+                setFixed({ ...fixed, category: value as FixedBlockCategory })
               }
-              className="rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm text-ink dark:border-white/15 dark:bg-white/10 dark:text-white shadow-sm"
             >
-              {FIXED_BLOCK_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {t(`categories.${category}`)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger className="px-3 py-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FIXED_BLOCK_CATEGORIES.map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {t(`categories.${category}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
           <fieldset className="sm:col-span-2">
             <legend className="text-xs font-medium text-muted-foreground">{t('days')}</legend>

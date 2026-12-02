@@ -32,7 +32,7 @@ export function ServiceWorkerRegistration() {
     <div
       role="status"
       data-testid="pwa-update"
-      className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-control border border-white/80 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur dark:border-white/10 dark:bg-[#1d1e24]/95"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-lg border border-white/80 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur dark:border-white/10 dark:bg-[#1d1e24]/95"
     >
       <span>{t('updateAvailable')}</span>
       <button

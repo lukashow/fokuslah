@@ -169,7 +169,7 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
       {track ? (
         <div
           data-testid="ambience-player"
-          className="fixed bottom-4 right-4 z-30 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-control border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur dark:border-white/10 dark:bg-[#1d1e24]/95"
+          className="fixed bottom-4 right-4 z-30 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur dark:border-white/10 dark:bg-[#1d1e24]/95"
         >
           <button
             type="button"

@@ -4,6 +4,13 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { canTemporarilyUnlock, EMERGENCY_UNLOCK_PHRASES } from '@fokuslah/shared';
 import { hasErrorCode } from '@fokuslah/sdk';
 import { Surface, PillButton } from '@/components/design';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { Failure, Field, fieldClass, Loading } from '@/components/catalog/presentation';
 import { useActiveFocusSessionQuery } from '@/features/focus-sessions/hooks';
 import { usePreferencesQuery } from '@/features/users/hooks';
@@ -76,17 +83,18 @@ export function UnlockSettings() {
         </p>
       )}
       <Field label={t('minutes')}>
-        <select
-          className={fieldClass}
-          value={minutes}
-          onChange={(e) => setMinutes(Number(e.target.value))}
-        >
-          {[5, 10, 15].map((n) => (
-            <option key={n} value={n}>
-              {t('minuteValue', { n })}
-            </option>
-          ))}
-        </select>
+        <Select value={String(minutes)} onValueChange={(value) => setMinutes(Number(value))}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {[5, 10, 15].map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {t('minuteValue', { n })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       <p id="temporary-hint" className="text-sm text-muted-foreground">
         {t('tempHint')}

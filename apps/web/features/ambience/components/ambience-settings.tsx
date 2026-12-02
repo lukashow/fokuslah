@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Badge, PillButton, Surface } from '@/components/design';
+import { SettingsSection } from '@/components/layout/settings-section';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { useMediaAssetsQuery } from '../api/catalog';
 import { useAmbienceStore } from '../stores/ambience';
@@ -78,17 +79,7 @@ export function AmbienceSettings() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-5">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {t('eyebrow')}
-        </p>
-        <h1 className="mt-1 text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white">
-          {t('title')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('body')}</p>
-      </header>
-
+    <SettingsSection title={t('title')} description={t('body')}>
       {assets.isLoading || preferences.isLoading ? (
         <Surface className="text-sm text-muted-foreground">{t('loading')}</Surface>
       ) : null}
@@ -256,6 +247,6 @@ export function AmbienceSettings() {
           ))}
         </ul>
       </Surface>
-    </div>
+    </SettingsSection>
   );
 }

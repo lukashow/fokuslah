@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { DataExport } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
+import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
 import { useMeQuery, userKeys } from './hooks';
@@ -81,17 +82,7 @@ export function PrivacySettings() {
   const pending = me.data?.status === 'PENDING_DELETION';
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-5">
-      <header>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {t('eyebrow')}
-        </p>
-        <h1 className="mt-1 text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white">
-          {t('title')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('body')}</p>
-      </header>
-
+    <SettingsSection title={t('title')} description={t('body')}>
       <Surface className="flex flex-col gap-3" data-testid="privacy-export">
         <h2 className="text-lg font-medium tracking-tight">{t('exportTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('exportBody')}</p>
@@ -173,6 +164,6 @@ export function PrivacySettings() {
           </p>
         ) : null}
       </Surface>
-    </div>
+    </SettingsSection>
   );
 }

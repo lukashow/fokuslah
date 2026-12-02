@@ -93,7 +93,7 @@ function HabitCard({
     <Surface className="flex flex-col gap-3" data-testid={`habit-${habit.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-control bg-lavender text-ink">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-lavender text-ink">
             <Icon name={habit.icon} className="size-5" />
           </span>
           <div className="min-w-0">
@@ -260,7 +260,7 @@ export function HabitsView() {
               .map((habit) => (
                 <li
                   key={habit.id}
-                  className="flex items-center gap-2 rounded-control bg-black/[0.03] px-3 py-2 dark:bg-white/5"
+                  className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-2 dark:bg-white/5"
                 >
                   <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{habit.name}</span>

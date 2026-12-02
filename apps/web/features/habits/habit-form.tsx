@@ -19,7 +19,14 @@ import {
 } from '@fokuslah/shared';
 import type { HabitFrequency, HabitScheduleMode, HabitIconName } from '@fokuslah/shared';
 import type { CreateHabitInput, HabitWithStats, UpdateHabitInput } from '@fokuslah/schemas';
-import { Icon } from '@fokuslah/ui';
+import {
+  Icon,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { useCreateHabitMutation, useUpdateHabitMutation } from './hooks';
 
@@ -129,31 +136,39 @@ export function HabitForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('icon')}
-          <select
+          <Select
             value={icon}
-            onChange={(event) => setIcon(event.target.value as HabitIconName)}
-            className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
+            onValueChange={(value) => setIcon(value as HabitIconName)}
           >
-            {HABIT_ICON_NAMES.map((name) => (
-              <option key={name} value={name}>
-                {t(`iconValue.${name}`)}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {HABIT_ICON_NAMES.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {t(`iconValue.${name}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('frequency')}
-          <select
+          <Select
             value={frequency}
-            onChange={(event) => setFrequency(event.target.value as HabitFrequency)}
-            className="rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/15 dark:bg-white/10"
+            onValueChange={(value) => setFrequency(value as HabitFrequency)}
           >
-            {FREQUENCIES.map((value) => (
-              <option key={value} value={value}>
-                {t(`frequencyValue.${value}`)}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FREQUENCIES.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(`frequencyValue.${value}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </label>
       </div>
 
@@ -198,7 +213,7 @@ export function HabitForm({
       ) : null}
 
       {frequency === 'DAILY' ? (
-        <fieldset className="flex flex-col gap-3 rounded-control border border-black/10 p-3 dark:border-white/10">
+        <fieldset className="flex flex-col gap-3 rounded-lg border border-black/10 p-3 dark:border-white/10">
           <legend className="px-1 text-xs font-medium">{t('schedule')}</legend>
           <div className="flex flex-wrap gap-2">
             {HABIT_SCHEDULE_MODES.map((mode) => (
@@ -287,7 +302,7 @@ export function HabitForm({
           )}
         </fieldset>
       ) : (
-        <p className="rounded-control bg-black/5 px-3 py-2 text-xs text-muted-foreground dark:bg-white/10">
+        <p className="rounded-lg bg-black/5 px-3 py-2 text-xs text-muted-foreground dark:bg-white/10">
           {t('noReminders')}
         </p>
       )}

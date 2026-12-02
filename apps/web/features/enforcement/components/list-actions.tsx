@@ -10,6 +10,13 @@ import {
 import { isApiError } from '@fokuslah/sdk';
 import { normalizeRegistrableDomain } from '@fokuslah/shared';
 import { PillButton } from '@/components/design';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { Failure, Field, fieldClass, Loading } from '@/components/catalog/presentation';
 import { PresetName } from '@/components/catalog/form-fields';
 import { invalidFields } from '@/lib/catalog-validation';
@@ -105,22 +112,25 @@ export function SitePresetPicker({
   return (
     <div className="grid content-start gap-2">
       <Field label={t('targets.preset')}>
-        <select
-          className={fieldClass}
+        <Select
           value={preset?.id ?? ''}
           disabled={pending || full}
-          onChange={(e) => {
-            select(e.target.value);
+          onValueChange={(value) => {
+            select(value);
             setSaved(false);
           }}
         >
-          <option value="">{t('choose')}</option>
-          {presets.data.map((p) => (
-            <option key={p.id} value={p.id}>
-              <PresetName preset={p} />
-            </option>
-          ))}
-        </select>
+          <SelectTrigger>
+            <SelectValue placeholder={t('choose')} />
+          </SelectTrigger>
+          <SelectContent>
+            {presets.data.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                <PresetName preset={p} />
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
       {preset && (
         <p className="max-h-24 overflow-auto break-words text-sm text-muted-foreground">

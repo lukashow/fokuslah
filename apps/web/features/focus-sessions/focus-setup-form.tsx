@@ -24,6 +24,13 @@ import {
 } from '@fokuslah/schemas';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
@@ -101,6 +108,7 @@ export function FocusSetupForm() {
   const taskIds = watch('taskIds') ?? [];
   const currentTaskId = watch('currentTaskId');
   const timerConfig = watch('timerConfig');
+  const categoryValue = watch('category');
   const preset = timerConfig.preset ?? 'CUSTOM';
 
   const openTasks = tasks.data?.items ?? [];
@@ -299,28 +307,23 @@ export function FocusSetupForm() {
 
       <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
         {t('category')}
-        <div className="relative">
-          <select
-            className="w-full rounded-control appearance-none border border-black/10 bg-white/80 py-2.5 pl-4 pr-10 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-            {...register('category')}
-          >
+        <Select
+          value={categoryValue}
+          onValueChange={(value) =>
+            setValue('category', value as (typeof SESSION_CATEGORIES)[number])
+          }
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
             {SESSION_CATEGORIES.map((category) => (
-              <option key={category} value={category} className="text-ink dark:text-white">
+              <SelectItem key={category} value={category}>
                 {t(`categories.${category}`)}
-              </option>
+              </SelectItem>
             ))}
-          </select>
-
-          <svg
-            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/60 dark:text-white/60"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </div>
+          </SelectContent>
+        </Select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
@@ -337,18 +340,19 @@ export function FocusSetupForm() {
         </legend>
         <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
           {t('timer.preset')}
-          <select
-            className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-            value={preset}
-            onChange={(event) => pickPreset(event.target.value as TimerPreset | 'CUSTOM')}
-          >
-            {TIMER_PRESETS.map((value) => (
-              <option key={value} value={value}>
-                {t(`timer.presets.${value}`)}
-              </option>
-            ))}
-            <option value="CUSTOM">{t('timer.custom')}</option>
-          </select>
+          <Select value={preset} onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {TIMER_PRESETS.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(`timer.presets.${value}`)}
+                </SelectItem>
+              ))}
+              <SelectItem value="CUSTOM">{t('timer.custom')}</SelectItem>
+            </SelectContent>
+          </Select>
         </label>
 
         {preset === 'CUSTOM' ? (

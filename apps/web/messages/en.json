@@ -664,7 +664,6 @@
       "calendar": "Calendar",
       "loading": "Loading preferences…",
       "error": "Preferences could not be loaded or saved.",
-      "save": "Save timezone",
       "theme": {
         "label": "Theme",
         "LIGHT": "Light",
@@ -678,13 +677,23 @@
         "zhCN": "简体中文"
       },
       "timezone": {
-        "label": "Timezone"
+        "label": "Timezone",
+        "search": "Search time zone",
+        "noResults": "No matching time zone."
       },
       "weekStart": {
         "label": "Week starts on",
         "MONDAY": "Monday",
         "SUNDAY": "Sunday"
       }
+    },
+    "nav": {
+      "label": "Settings sections",
+      "general": "General",
+      "distractions": "Distraction targets",
+      "monitoring": "Monitoring permissions",
+      "ambience": "Ambience",
+      "privacy": "Privacy & data"
     },
     "privacy": {
       "eyebrow": "Privacy",

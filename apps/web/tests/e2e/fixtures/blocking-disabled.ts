@@ -6,7 +6,9 @@ import { networkChecks } from './blocking-network';
 export async function verifyBlockingDisabled(page: Page, baseURL: string, accessToken: string) {
   const net = networkChecks(page, new URL(baseURL).origin);
   await page.goto('/en/settings/preferences');
-  const navigation = page.getByRole('navigation', { name: en.catalog.links });
+  // The settings sidebar replaced the old catalog pill links; same semantics:
+  // distraction targets reachable, website blocking absent when the feature is off.
+  const navigation = page.getByRole('navigation', { name: en.settings.nav.label });
   await expect(navigation.getByRole('link', { name: en.catalog.targets.title })).toBeVisible();
   await expect(navigation.getByRole('link', { name: en.blocking.title })).toHaveCount(0);
   const direct = await page.goto('/en/settings/blocking');

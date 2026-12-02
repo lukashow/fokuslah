@@ -271,7 +271,7 @@ export function DashboardView() {
                   <li key={session.id}>
                     <Link
                       href={APP_ROUTES.FOCUS_SESSION_SUMMARY(session.id)}
-                      className="flex items-center justify-between gap-2 rounded-control px-2 py-2 transition hover:bg-black/5 dark:hover:bg-white/10"
+                      className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 transition hover:bg-black/5 dark:hover:bg-white/10"
                     >
                       <span className="min-w-0 truncate text-sm font-medium text-ink dark:text-white">
                         {session.name}

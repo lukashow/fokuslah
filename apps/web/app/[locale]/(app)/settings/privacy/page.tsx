@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PrivacySettings } from '@/features/users';
-import { CatalogSettingsLinks } from '@/components/catalog/settings-links';
+import { SettingsShell } from '@/components/layout/settings-shell';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings.privacy');
@@ -10,9 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function PrivacySettingsPage() {
   return (
-    <>
-      <CatalogSettingsLinks />
+    <SettingsShell>
       <PrivacySettings />
-    </>
+    </SettingsShell>
   );
 }
