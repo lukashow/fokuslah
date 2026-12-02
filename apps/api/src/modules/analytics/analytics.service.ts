@@ -18,6 +18,7 @@ import type {
   AnalyticsHourBucket as AnalyticsHourBucketResponse,
   AnalyticsHours,
   AnalyticsInsight,
+  AnalyticsSchedule,
   AnalyticsInsights,
   AnalyticsOverview,
   AnalyticsOverviewQuery,
@@ -378,6 +379,40 @@ export class AnalyticsService {
         currentPercent === null || previousPercent === null
           ? null
           : Math.round((currentPercent - previousPercent) * 10) / 10,
+    };
+  }
+
+  /** FR-ANL-11 / AC-ANL-09: DONE / passed blocks, excluding CANCELLED. */
+  async schedule(userId: string, query: AnalyticsRangeQuery): Promise<AnalyticsSchedule> {
+    this.assertRange(query);
+    const now = this.clock.now();
+    const rows = await this.repository.passedTaskBlocks(userId, query.from, query.to, now);
+    const counted = rows.filter((row) => row.status !== 'CANCELLED');
+    const done = counted.filter((row) => row.status === 'DONE');
+    const missed = counted.filter((row) => row.status === 'MISSED');
+    const percent = (doneCount: number, total: number) =>
+      total === 0 ? null : Math.round((doneCount / total) * 100);
+    const bySource = (source: 'USER' | 'AUTO') => {
+      const sourceRows = counted.filter((row) => row.source === source);
+      const sourceDone = sourceRows.filter((row) => row.status === 'DONE');
+      return {
+        total: sourceRows.length,
+        done: sourceDone.length,
+        adherencePercent: percent(sourceDone.length, sourceRows.length),
+      };
+    };
+    return {
+      from: query.from,
+      to: query.to,
+      totalPassed: counted.length,
+      done: done.length,
+      cancelled: rows.length - counted.length,
+      adherencePercent: percent(done.length, counted.length),
+      missedMinutes: Math.round(
+        missed.reduce((sum, row) => sum + (row.endsAt.getTime() - row.startsAt.getTime()), 0) /
+          60_000,
+      ),
+      bySource: { USER: bySource('USER'), AUTO: bySource('AUTO') },
     };
   }
 

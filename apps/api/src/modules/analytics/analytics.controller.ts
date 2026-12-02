@@ -13,6 +13,7 @@ import {
   AnalyticsOverviewDto,
   AnalyticsOverviewQueryDto,
   AnalyticsRangeQueryDto,
+  AnalyticsScheduleDto,
   AnalyticsTasksDto,
   AnalyticsTrendDto,
   AnalyticsTrendsQueryDto,
@@ -73,6 +74,14 @@ export class AnalyticsController {
   @ApiErrors('VALIDATION_FAILED', 'ANALYTICS_RANGE_TOO_LARGE')
   insights(@CurrentUser() user: User, @Query() query: AnalyticsRangeQueryDto) {
     return this.analytics.insights(user.id, query);
+  }
+
+  @Get('schedule')
+  @ApiOperation({ summary: 'Get schedule adherence', operationId: 'analytics_schedule' })
+  @ZodResponse({ status: 200, type: AnalyticsScheduleDto })
+  @ApiErrors('ANALYTICS_RANGE_TOO_LARGE', 'VALIDATION_FAILED')
+  schedule(@CurrentUser() user: User, @Query() query: AnalyticsRangeQueryDto) {
+    return this.analytics.schedule(user.id, query);
   }
 
   @Get('tasks')
