@@ -47,6 +47,8 @@ Only the restricted WXT entrypoint for FR-ENF-13 is permitted. Gate eligibility 
 
 Before M7-03 choose and test an opt-in injection mechanism on both browsers that checks eligibility **before code enters the page**. A static all-pages script that merely hides a banner does not qualify. The permission table does not grant new permissions: if dynamic injection needs an additional permission, seek approval and document the exact optional grant, disclosure and denial behavior before implementation.
 
+**M7-03 approved optional grants:** Only an explicit nudge opt-in in Options requests `scripting` and `webNavigation` together, separately from baseline host access. Disclose that the extension verifies the current top-level document and shows a fixed, dismissible message; it does not read page contents. A denied or revoked grant leaves normal blocking and settings usable. Target only the verified document ID, never a tab/frame fallback. Missing browser support, missing host binding, unknown eligibility or stale evidence means no injection. M7-04 supplies confirmed episode and binding evidence; M7-03 does not infer it from a blocked navigation.
+
 No `notifications`, `cookies`, `history`, `webRequest` permissions.
 
 ## 4. Background Lifecycle
