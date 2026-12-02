@@ -3,6 +3,12 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import postgres from 'postgres';
 
+import { loadWorkspaceDotEnv } from '../env';
+
+// `pnpm --filter @fokuslah/db test:integration` runs tsx with cwd packages/db;
+// load the workspace .env so the test database is reachable without exporting it.
+loadWorkspaceDotEnv();
+
 // Run explicitly against the migrated test database. Nothing in this test commits.
 void test('BR-CAL-04: planned ranges exclude only same-owner overlap', async () => {
   const url = process.env.DATABASE_URL_TEST;
