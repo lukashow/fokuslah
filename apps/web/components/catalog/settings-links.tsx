@@ -19,6 +19,7 @@ export function CatalogSettingsLinks() {
       {[
         [APP_ROUTES.SETTINGS_DISTRACTIONS, t('targets.title')],
         [APP_ROUTES.SETTINGS_MONITORING, settings('title')],
+        [APP_ROUTES.SETTINGS_AMBIENCE, t('ambience')],
         ...(isBrowserEnforcementEnabled()
           ? [[APP_ROUTES.SETTINGS_BLOCKING, blocking('title')]]
           : []),
