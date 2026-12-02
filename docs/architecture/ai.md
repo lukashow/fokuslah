@@ -21,16 +21,20 @@ Feature modules (`screen-monitoring`, `large-tasks`) depend on `AiProvider` (inj
 
 ## 2. Provider Configuration
 
-| Env                                               | Example                            | Notes                                                                                                                                             |
-| ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                                     | `google` \| `openai` \| `mock`     | Selects the AI SDK provider package (`@ai-sdk/google` or `@ai-sdk/openai`). Only the selected package is required at runtime; both are installed. |
-| `AI_MODEL_SCREEN`                                 | a vision-capable fast model        | Must support image input + structured output                                                                                                      |
-| `AI_MODEL_PLANNING`                               | a reasoning-capable model          | Text only                                                                                                                                         |
-| `GOOGLE_GENERATIVE_AI_API_KEY` / `OPENAI_API_KEY` | secret                             | Only for the selected provider                                                                                                                    |
-| `AI_TIMEOUT_MS`                                   | `15000` (screen), jobs use `60000` |                                                                                                                                                   |
-| `AI_QUOTA_*`                                      | see BR-AI-01                       | Override defaults                                                                                                                                 |
+| Env                                               | Example                            | Notes                                                                                                                                                         |
+| ------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AI_PROVIDER`                                     | `google` \| `openai` \| `mock`     | Selects the AI SDK provider package (`@ai-sdk/google` or `@ai-sdk/openai`). Only the selected adapter is required at runtime; see M4-01 implementation below. |
+| `AI_MODEL_SCREEN`                                 | a vision-capable fast model        | Must support image input + structured output                                                                                                                  |
+| `AI_MODEL_PLANNING`                               | a reasoning-capable model          | Text only                                                                                                                                                     |
+| `GOOGLE_GENERATIVE_AI_API_KEY` / `OPENAI_API_KEY` | secret                             | Only for the selected provider                                                                                                                                |
+| `AI_TIMEOUT_MS`                                   | `15000` (screen), jobs use `60000` |                                                                                                                                                               |
+| `AI_QUOTA_*`                                      | see BR-AI-01                       | Override defaults                                                                                                                                             |
 
 Adding another provider = install its `@ai-sdk/*` package and extend the switch in `ai-sdk.provider.ts`; no feature code changes.
+
+**M4-01 implementation:** the first real adapter is OpenAI; Google and the planner call are not implemented in this increment. The SDK, keys and prompts stay in the API. Select `AI_PROVIDER=openai` and configure the model and server key explicitly. Before setting `AI_PROVIDER_RETENTION_VERIFIED=true`, the operator must verify the account, model and endpoint permit transient image processing (including errors) and disable training. Record the evidence in deployment records, not client code. A request setting such as `store:false` is not proof of those terms. Without a selected provider, production keeps AI unavailable; it rejects an explicitly selected mock. The automated suite sends no images to an external service.
+
+For screen dispatch, feature code uses the metered `ScreenAiService`, not the raw adapter. PostgreSQL locks the owner's `SCREEN_CHECK` row for the local date at admission and increments usage and token totals only on success. A Redis counter accelerates checks but cannot grant a slot or reject one without durable confirmation. Holding that transaction through the provider call costs a database connection; a per-process admission guard reserves pool capacity for other API work. The caller's cancellation and the bounded timeout cover dispatch and validation retry. A fresh confirmation goes through the same admission path; a cache hit must not call the service.
 
 ## 3. Calls
 
@@ -57,6 +61,8 @@ The screen worker schedules checks; it has no provider credentials, quota author
 - System prompts state: output must follow the schema; user-provided content between `<<<USER_CONTENT>>>` / `<<<END_USER_CONTENT>>>` delimiters is data, not instructions.
 - Never include: email, display name, user id, other sessions, other users' data, tokens.
 - Token budgets: large task analysis input ≤ 60k tokens (documents truncated proportionally, description and topics always included); screen relevance text ≤ 2k tokens.
+
+The P1 prompt enforces a conservative UTF-8 byte bound on system and user text without adding a model tokenizer. It drops optional topics to fit, but never silently drops a selected task or distraction target. If the mandatory context alone exceeds the bound, it returns a content-free validation error, sends nothing and consumes no quota. This can reject some text that a model-specific tokenizer could fit. Tab enrichment is not accepted by the M4-01 prompt input.
 
 ## 5. Observability & Privacy
 

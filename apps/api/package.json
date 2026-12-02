@@ -14,6 +14,7 @@
     "openapi": "tsx ../../scripts/generate-openapi.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai": "3.0.0",
     "@fokuslah/contracts": "workspace:*",
     "@fokuslah/db": "workspace:*",
     "@fokuslah/schemas": "workspace:*",
@@ -29,6 +30,7 @@
     "@nestjs/throttler": "^6.4.0",
     "@nestjs/websockets": "^11.0.9",
     "@socket.io/redis-adapter": "^8.3.0",
+    "ai": "6.0.0",
     "bcrypt": "^5.1.1",
     "bullmq": "^5.40.0",
     "cookie-parser": "^1.4.7",
