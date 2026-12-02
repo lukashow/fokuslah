@@ -131,17 +131,12 @@ export function isOnSchedulingGrid(minutes: number): boolean {
  *   instant: the transition instant (e.g. Berlin 02:30 → 03:00 local).
  * - An ambiguous local time (autumn overlap) resolves to its first occurrence.
  */
-export function resolveLocalMinutes(
-  localDate: LocalDate,
-  minutes: number,
-  timeZone: string,
-): Date {
+export function resolveLocalMinutes(localDate: LocalDate, minutes: number, timeZone: string): Date {
   const days = Math.floor(minutes / DAY_MINUTES);
   const dayMinutes = minutes - days * DAY_MINUTES;
   const date = days === 0 ? localDate : addLocalDays(localDate, days);
   const parts = parseLocalDate(date);
-  const wallMs =
-    Date.UTC(parts.year, parts.month - 1, parts.day, 0, 0, 0) + dayMinutes * 60 * 1000;
+  const wallMs = Date.UTC(parts.year, parts.month - 1, parts.day, 0, 0, 0) + dayMinutes * 60 * 1000;
   return resolveWallMs(wallMs, timeZone);
 }
 

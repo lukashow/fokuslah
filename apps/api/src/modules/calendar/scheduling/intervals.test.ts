@@ -25,10 +25,12 @@ describe('calendar interval algebra', () => {
   });
 
   it('treats touching endpoints as non-overlapping', () => {
-    expect(overlaps(range('2026-03-02T09:00:00Z', '2026-03-02T10:00:00Z'), {
-      startsAt: at('2026-03-02T10:00:00Z'),
-      endsAt: at('2026-03-02T11:00:00Z'),
-    })).toBe(false);
+    expect(
+      overlaps(range('2026-03-02T09:00:00Z', '2026-03-02T10:00:00Z'), {
+        startsAt: at('2026-03-02T10:00:00Z'),
+        endsAt: at('2026-03-02T11:00:00Z'),
+      }),
+    ).toBe(false);
   });
 
   it('subtracts busy ranges and keeps the gaps', () => {
