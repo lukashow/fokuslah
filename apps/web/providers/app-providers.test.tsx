@@ -81,19 +81,24 @@ describe('application providers', () => {
   it('updates the root theme for system changes and detaches the listener on unmount', () => {
     const changes = new EventTarget();
     let matches = false;
-    vi.stubGlobal('matchMedia', () => ({
+    vi.stubGlobal('matchMedia', (query: string) => ({
       get matches() {
-        return matches;
+        // The provider queries light: light-preference reports matches=true.
+        return query.includes('light') && matches;
       },
       addEventListener: changes.addEventListener.bind(changes),
       removeEventListener: changes.removeEventListener.bind(changes),
     }));
     const view = render(<ThemeProvider>test</ThemeProvider>);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    // SYSTEM with no/other preference (not light) resolves dark by default.
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
     matches = true;
     act(() => {
       changes.dispatchEvent(new Event('change'));
     });
+    // An explicit light preference turns SYSTEM light.
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    view.rerender(<ThemeProvider theme="DARK">test</ThemeProvider>);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     view.rerender(<ThemeProvider theme="LIGHT">test</ThemeProvider>);
     expect(document.documentElement.classList.contains('dark')).toBe(false);

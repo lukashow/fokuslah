@@ -7,7 +7,7 @@ import { APP_ROUTES, type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { BrandLogo } from '@/components/layout/brand-logo';
-import { getThemeStore, useTheme } from '@/stores/theme';
+import { getThemeStore, useIsDark } from '@/stores/theme';
 import { useLogoutMutation } from '@/features/auth';
 import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { useRouter } from '@/i18n/navigation';
@@ -28,21 +28,21 @@ function initialsOf(name: string): string {
 export function AppHeader() {
   const t = useTranslations('shell');
   const pathname = usePathname();
-  const theme = useTheme();
   const router = useRouter();
   const me = useMeQuery();
   const logout = useLogoutMutation();
   const updatePreferences = useUpdatePreferencesMutation();
 
-  const isDark = theme === 'DARK';
+  const isDark = useIsDark();
   const displayName = me.data?.displayName ?? t('brand');
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
     const store = getThemeStore();
+    const previous = store.getState().theme;
     store.getState().setTheme(next);
-    // The preference document is authoritative; revert locally when signed out.
-    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(theme) });
+    // The preference document is authoritative; revert locally when it fails.
+    updatePreferences.mutate({ theme: next }, { onError: () => store.getState().setTheme(previous) });
   };
 
   return (

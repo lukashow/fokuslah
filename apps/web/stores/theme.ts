@@ -28,18 +28,26 @@ export function useTheme(): Theme {
   return useStore(getThemeStore(), (state) => state.theme);
 }
 
-/** Resolves SYSTEM against the OS preference so atmosphere backgrounds match. */
+/**
+ * Resolves SYSTEM against the OS preference so atmosphere backgrounds match.
+ * "No preference" resolves dark: the system is queried for light explicitly,
+ * so dark and no-preference both fall through to the dark default.
+ */
 export function useIsDark(): boolean {
   const theme = useTheme();
-  const [systemDark, setSystemDark] = useState(false);
+  const [systemLight, setSystemLight] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const sync = () => setSystemDark(media.matches);
+    // Resolves SYSTEM so atmosphere backgrounds match. "No preference"
+    // is indistinguishable from light via prefers-color-scheme: dark,
+    // so we query light explicitly: not-light (dark or no-preference)
+    // resolves dark, per the product default.
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const sync = () => setSystemLight(media.matches);
     sync();
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
   }, []);
 
-  return theme === 'DARK' || (theme === 'SYSTEM' && systemDark);
+  return theme === 'DARK' || (theme === 'SYSTEM' && !systemLight);
 }
