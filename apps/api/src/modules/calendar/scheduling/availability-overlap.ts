@@ -1,65 +1,93 @@
-import { WEEKDAYS, type Weekday } from '@fokuslah/shared';
-import { localTimeToMinutes, minutesToLocalTime, type LocalTime } from './time';
+import { type Weekday } from '@fokuslah/shared';
+import { expandAvailabilityWindows } from './expand';
+import { overlaps } from './intervals';
+import { addLocalDays, localDateOf, localTimeOf, weekdayOfLocalDate, type LocalDate } from './time';
 import type { AvailabilityRule } from './types';
 
-const WEEK_MINUTES = 7 * 24 * 60;
+const FAR_START = '2000-01-01';
+const FAR_END = '2100-12-31';
 
 export interface AvailabilityOverlap {
   firstIndex: number;
   secondIndex: number;
   startsOn: Weekday;
-  startsAt: LocalTime;
-  endsAt: LocalTime;
-}
-
-interface WallSpan {
-  start: number;
-  end: number;
+  startsAt: string;
+  endsAt: string;
 }
 
 /**
- * FR-CAL-03 / domain-model §5.7: windows of the same weekday must not overlap,
- * and a cross-midnight window must not run into the next day's windows.
- * Validation compares the recurring weekly template (wall-clock minutes), so
- * `effectiveFrom/To` do not hide a structural conflict.
+ * FR-CAL-03: validates the weekly template *after expansion*, including
+ * cross-midnight spill into the next weekday. Two windows only conflict where
+ * both are effective (`effectiveFrom/To`), so disjoint semester ranges are
+ * allowed; a one-day adjacency still counts because a night window can spill
+ * into the other window's first day.
  */
 export function findAvailabilityOverlaps(
   windows: readonly AvailabilityRule[],
 ): AvailabilityOverlap[] {
-  const spans = windows.map(spanOf);
-  const overlaps: AvailabilityOverlap[] = [];
+  const conflicts: AvailabilityOverlap[] = [];
   for (let firstIndex = 0; firstIndex < windows.length; firstIndex += 1) {
     for (let secondIndex = firstIndex + 1; secondIndex < windows.length; secondIndex += 1) {
-      const overlap = findPairOverlap(spans[firstIndex], spans[secondIndex]);
-      if (!overlap) continue;
-      const normalizedStart = ((overlap.start % WEEK_MINUTES) + WEEK_MINUTES) % WEEK_MINUTES;
-      const normalizedEnd = normalizedStart + (overlap.end - overlap.start);
-      overlaps.push({
+      const range = comparisonRange(windows[firstIndex], windows[secondIndex]);
+      if (!range) continue;
+      // UTC keeps the comparison on wall-clock time and free of DST offsets.
+      const left = expandAvailabilityWindows([windows[firstIndex]], {
+        ...range,
+        timeZone: 'UTC',
+      });
+      const right = expandAvailabilityWindows([windows[secondIndex]], {
+        ...range,
+        timeZone: 'UTC',
+      });
+      const hit = firstOverlap(left, right);
+      if (!hit) continue;
+      conflicts.push({
         firstIndex,
         secondIndex,
-        startsOn: WEEKDAYS[Math.floor(normalizedStart / (24 * 60))],
-        startsAt: minutesToLocalTime(normalizedStart % (24 * 60)),
-        endsAt: minutesToLocalTime(normalizedEnd % (24 * 60)),
+        startsOn: weekdayOfLocalDate(localDateOf(hit.startsAt, 'UTC')),
+        startsAt: localTimeOf(hit.startsAt, 'UTC'),
+        endsAt: localTimeOf(hit.endsAt, 'UTC'),
       });
     }
   }
-  return overlaps;
+  return conflicts;
 }
 
-function spanOf(window: AvailabilityRule): WallSpan {
-  const weekdayIndex = WEEKDAYS.indexOf(window.weekday);
-  const startMinutes = localTimeToMinutes(window.startTime);
-  const endMinutes = localTimeToMinutes(window.endTime);
-  const duration = (endMinutes - startMinutes + 24 * 60) % (24 * 60) || 24 * 60;
-  const start = weekdayIndex * 24 * 60 + startMinutes;
-  return { start, end: start + duration };
+interface DateRange {
+  from: LocalDate;
+  to: LocalDate;
 }
 
-function findPairOverlap(a: WallSpan, b: WallSpan): WallSpan | null {
-  for (const shift of [-WEEK_MINUTES, 0, WEEK_MINUTES]) {
-    const start = Math.max(a.start, b.start + shift);
-    const end = Math.min(a.end, b.end + shift);
-    if (start < end) return { start, end };
+/** The days on which both windows can be active, widened for night spill. */
+function comparisonRange(left: AvailabilityRule, right: AvailabilityRule): DateRange | null {
+  const start =
+    (left.effectiveFrom ?? FAR_START) > (right.effectiveFrom ?? FAR_START)
+      ? (left.effectiveFrom ?? FAR_START)
+      : (right.effectiveFrom ?? FAR_START);
+  const end =
+    (left.effectiveTo ?? FAR_END) < (right.effectiveTo ?? FAR_END)
+      ? (left.effectiveTo ?? FAR_END)
+      : (right.effectiveTo ?? FAR_END);
+
+  if (start > end && start !== addLocalDays(end, 1)) return null;
+  const from = addLocalDays(start, -1);
+  const twoWeeks = addLocalDays(from, 13);
+  const to = addLocalDays(end, 1);
+  return { from, to: to < twoWeeks ? to : twoWeeks };
+}
+
+function firstOverlap(
+  left: readonly { startsAt: Date; endsAt: Date }[],
+  right: readonly { startsAt: Date; endsAt: Date }[],
+): { startsAt: Date; endsAt: Date } | null {
+  for (const a of left) {
+    for (const b of right) {
+      if (!overlaps(a, b)) continue;
+      return {
+        startsAt: a.startsAt > b.startsAt ? a.startsAt : b.startsAt,
+        endsAt: a.endsAt < b.endsAt ? a.endsAt : b.endsAt,
+      };
+    }
   }
   return null;
 }
