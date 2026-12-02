@@ -8,6 +8,9 @@ import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
 
+// Deterministic local encryption key for this suite (production requires its own).
+process.env.FILE_ENCRYPTION_KEYS ??= `1:${Buffer.alloc(32, 7).toString('base64')}`;
+
 /** M6-05: account deletion and data export (AC-USR-06…08). */
 describe('M6-05 account data', () => {
   let app: NestExpressApplication;
