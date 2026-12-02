@@ -243,12 +243,7 @@ export function HabitForm({
                   {reminderTimes.length < HABIT_REMINDER_TIMES_MAX ? (
                     <button
                       type="button"
-                      onClick={() =>
-                        setReminderTimes((current) => [
-                          ...current,
-                          HABIT_ACTIVE_WINDOW_DEFAULT.activeTo,
-                        ])
-                      }
+                      onClick={() => setReminderTimes((current) => [...current, '19:00'])}
                       className="rounded-control border border-black/10 px-2 py-1.5 text-xs dark:border-white/15"
                     >
                       + {t('addReminder')}

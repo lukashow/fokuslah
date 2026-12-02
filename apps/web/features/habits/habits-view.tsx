@@ -40,7 +40,9 @@ function NotificationPermissionButton() {
       size="sm"
       variant="outline"
       onClick={() => {
-        void Notification.requestPermission().then(setPermission);
+        void Notification.requestPermission()
+          .then(setPermission)
+          .catch(() => setPermission('denied'));
       }}
     >
       <Icon name="bell" className="size-4" />

@@ -112,6 +112,17 @@ export function HabitReminderProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback(() => setReminder(null), []);
 
+  // Followers also track fired occurrences so a new leader does not repeat a
+  // reminder that another tab already delivered (BR-TLS-12).
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('fokuslah-habits');
+    channel.addEventListener('message', (event: MessageEvent<{ type?: string; key?: string }>) => {
+      if (event.data?.type === 'fired' && event.data.key) fired.current.add(event.data.key);
+    });
+    return () => channel.close();
+  }, []);
+
   useEffect(() => {
     if (!reminder) return;
     const timer = window.setTimeout(() => setReminder(null), 10_000);
@@ -122,9 +133,6 @@ export function HabitReminderProvider({ children }: { children: ReactNode }) {
     if (!leader || !habits.data) return;
     const channel =
       typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('fokuslah-habits');
-    channel?.addEventListener('message', (event: MessageEvent<{ type?: string; key?: string }>) => {
-      if (event.data?.type === 'fired' && event.data.key) fired.current.add(event.data.key);
-    });
     const tick = () => {
       // BR-TLS-09: never deliver over a confirmed-violation overlay. The
       // attribute is provided by the monitoring overlay when it is present.
