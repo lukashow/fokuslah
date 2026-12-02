@@ -36,8 +36,8 @@ Provide commonly used productivity tools:
 - **Background Customization:** Set static backgrounds or animations.
 - **Pomodoro Timer:** Manage focus and break intervals.
 - **Calendar:** Day, week, and month views of events, countdowns, and time planning (see §2.1).
-- **Habit Tracker:** Track recurring habits and maintain streaks.
-- **Hydration Reminder:** Send periodic water intake reminders.
+- **Habit Tracker:** Track recurring habits with daily, weekly or monthly targets, time-of-day or interval reminders, and a GitHub-style streak wall.
+- **Hydration Tracking:** Record water intake through a preset water habit; its reminders and daily totals are shown alongside other habits.
 
 ### 2.1 Calendar & Time Planning
 
@@ -66,6 +66,7 @@ Allow users to create and manage structured productivity sessions.
 - Select the task the session is for (recommended: exactly one task). Optionally select several tasks (up to 5, not recommended) and switch the "current" task during the session; focus time is attributed to the current task.
 - Proctoring (attention and screen monitoring) evaluates relevance against the selected task(s).
 - Show a session task panel with the selected task(s), the next items of the same large task, and the user's to-do list; allow quick-adding custom to-do items during the session (they are kept in the to-do list) and checking items off.
+- Show habits that are due during the session and allow checking them off without leaving the session.
 - Categorize sessions:
   - Study.
   - Work.
