@@ -1,0 +1,398 @@
+import { randomUUID } from 'node:crypto';
+import { users, type Database } from '@fokuslah/db';
+import type { AuthClientType } from '@fokuslah/shared';
+import { describe, expect, it } from 'vitest';
+import { DB } from '../src/infrastructure/database/database.module';
+import { AuthTokenService } from '../src/modules/auth/auth-token.service';
+import { useApiFixture } from './fixtures/app';
+
+describe('M5-02 calendar API', () => {
+  const f = useApiFixture();
+  const api = '/api/v1';
+  const db = () => f().app.get<Database>(DB);
+  const token = (id: string, clientType: AuthClientType = 'WEB') => ({
+    authorization:
+      'Bearer ' +
+      f().app.get(AuthTokenService).signAccessToken({
+        id,
+        clientType,
+        status: 'ACTIVE',
+        role: 'USER',
+        authSessionId: randomUUID(),
+      }).accessToken,
+  });
+  const owner = async () => {
+    const id = randomUUID();
+    await db()
+      .insert(users)
+      .values({
+        id,
+        email: id + '@example.test',
+        passwordHash: 'fixture-not-for-login',
+        displayName: 'M5 fixture',
+        status: 'ACTIVE',
+        termsVersion: 'e2e',
+        termsAcceptedAt: f().clock.now(),
+        emailVerifiedAt: f().clock.now(),
+      });
+    return { id, headers: token(id) };
+  };
+
+  const mondayWindow = {
+    weekday: 'MONDAY',
+    startTime: '09:00',
+    endTime: '12:00',
+    isPreferred: false,
+  };
+
+  it('requires an active account and denies companion tokens', async () => {
+    const user = await owner();
+    await f().http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`).expect(401);
+    await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(token(user.id, 'CAMERA_COMPANION'))
+      .expect(403);
+    await f().http.get(`${api}/availability-windows`).set(user.headers).expect(200);
+  });
+
+  it('AC-CAL-09: rejects ranges longer than 62 days', async () => {
+    const user = await owner();
+    const allowed = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-03-03`)
+      .set(user.headers)
+      .expect(200);
+    expect(allowed.body.from).toBe('2026-01-01');
+    expect(allowed.body.to).toBe('2026-03-03');
+    const error = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-03-04`)
+      .set(user.headers)
+      .expect(400);
+    expect(error.body.error.code).toBe('CALENDAR_RANGE_TOO_LARGE');
+    const freeTime = await f()
+      .http.get(`${api}/calendar/free-time?from=2026-01-01&to=2026-03-04`)
+      .set(user.headers)
+      .expect(400);
+    expect(freeTime.body.error.code).toBe('CALENDAR_RANGE_TOO_LARGE');
+  });
+
+  it('AC-CAL-03: rejects overlapping availability and stores a valid replacement', async () => {
+    const user = await owner();
+    const overlap = await f()
+      .http.put(`${api}/availability-windows`)
+      .set(user.headers)
+      .send({ windows: [mondayWindow, { ...mondayWindow, startTime: '11:00', endTime: '13:00' }] })
+      .expect(409);
+    expect(overlap.body.error.code).toBe('AVAILABILITY_OVERLAP');
+
+    const saved = await f()
+      .http.put(`${api}/availability-windows`)
+      .set(user.headers)
+      .send({ windows: [mondayWindow] })
+      .expect(200);
+    expect(saved.body).toMatchObject({ isDefault: false });
+    expect(saved.body.windows[0]).toMatchObject({ startTime: '09:00', endTime: '12:00' });
+
+    const fallback = await f()
+      .http.put(`${api}/availability-windows`)
+      .set(user.headers)
+      .send({ windows: [] })
+      .expect(200);
+    expect(fallback.body).toEqual({ isDefault: true, windows: [] });
+  });
+
+  it('enforces the availability cap', async () => {
+    const user = await owner();
+    const error = await f()
+      .http.put(`${api}/availability-windows`)
+      .set(user.headers)
+      .send({
+        windows: Array.from({ length: 51 }, () => ({
+          weekday: 'TUESDAY',
+          startTime: '09:00',
+          endTime: '10:00',
+          isPreferred: false,
+        })),
+      })
+      .expect(409);
+    expect(error.body.error.code).toBe('AVAILABILITY_LIMIT');
+  });
+
+  it('manages fixed blocks with owner isolation', async () => {
+    const user = await owner();
+    const other = await owner();
+    const { body: block } = await f()
+      .http.post(`${api}/fixed-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Sleep',
+        category: 'SLEEP',
+        weekdays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'],
+        startTime: '23:30',
+        endTime: '07:00',
+        color: 'slate',
+      })
+      .expect(201);
+    expect(block).toMatchObject({ title: 'Sleep', startTime: '23:30', endTime: '07:00' });
+    const list = await f().http.get(`${api}/fixed-blocks`).set(user.headers).expect(200);
+    expect(list.body).toHaveLength(1);
+    await f()
+      .http.patch(`${api}/fixed-blocks/${block.id}`)
+      .set(other.headers)
+      .send({ title: 'x' })
+      .expect(404);
+    const updated = await f()
+      .http.patch(`${api}/fixed-blocks/${block.id}`)
+      .set(user.headers)
+      .send({ title: 'Night sleep' })
+      .expect(200);
+    expect(updated.body.title).toBe('Night sleep');
+    await f().http.delete(`${api}/fixed-blocks/${block.id}`).set(user.headers).expect(204);
+    await f().http.get(`${api}/fixed-blocks`).set(user.headers).expect(200, []);
+  });
+
+  it('AC-CAL-04/09: free time uses the default availability and honors fixed blocks', async () => {
+    const user = await owner();
+    const free = await f()
+      .http.get(`${api}/calendar/free-time?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(free.body.totalMinutes).toBe(14 * 60);
+    expect(free.body.intervals).toHaveLength(1);
+    expect(free.body.intervals[0]).toMatchObject({ isPreferred: false });
+
+    await f()
+      .http.post(`${api}/fixed-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Class',
+        category: 'CLASS',
+        weekdays: ['MONDAY'],
+        startTime: '09:00',
+        endTime: '10:00',
+        color: 'sky',
+      })
+      .expect(201);
+    const withClass = await f()
+      .http.get(`${api}/calendar/free-time?from=2026-01-05&to=2026-01-05`)
+      .set(user.headers)
+      .expect(200);
+    expect(withClass.body.totalMinutes).toBe(13 * 60);
+    expect(withClass.body.intervals).toHaveLength(2);
+  });
+
+  it('AC-CAL-05: the calendar view returns auto-placed flexible occurrences', async () => {
+    const user = await owner();
+    const { body: block } = await f()
+      .http.post(`${api}/flexible-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Gym',
+        category: 'EXERCISE',
+        durationMinutes: 120,
+        timesPerWeek: 3,
+        windowStart: '18:00',
+        windowEnd: '23:00',
+        color: 'violet',
+      })
+      .expect(201);
+    expect(block).toMatchObject({ durationMinutes: 120, timesPerWeek: 3 });
+
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-04`)
+      .set(user.headers)
+      .expect(200);
+    const placed = view.body.flexible.filter(
+      (item: { startsAt: string | null }) => item.startsAt !== null,
+    );
+    expect(placed).toHaveLength(3);
+    expect(placed.map((item: { startsAt: string }) => item.startsAt)).toEqual([
+      '2026-01-01T21:00:00.000Z',
+      '2026-01-02T21:00:00.000Z',
+      '2026-01-03T21:00:00.000Z',
+    ]);
+    expect(
+      view.body.flexible.every(
+        (item: { placedBy: string; warning: string | null }) =>
+          item.placedBy === 'AUTO' && item.warning === null,
+      ),
+    ).toBe(true);
+  });
+
+  it('AC-CAL-06: a busy event re-places an AUTO occurrence and only flags a USER one', async () => {
+    const user = await owner();
+    await f()
+      .http.post(`${api}/flexible-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Gym',
+        category: 'EXERCISE',
+        durationMinutes: 120,
+        timesPerWeek: 3,
+        windowStart: '18:00',
+        windowEnd: '23:00',
+        color: 'violet',
+      })
+      .expect(201);
+    const before = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(user.headers)
+      .expect(200);
+    const thursday = before.body.flexible.find(
+      (item: { startsAt: string | null }) => item.startsAt === '2026-01-01T21:00:00.000Z',
+    );
+    expect(thursday).toBeDefined();
+
+    await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Call',
+        startsAt: '2026-01-01T21:00:00.000Z',
+        endsAt: '2026-01-01T23:00:00.000Z',
+        isBusy: true,
+        color: 'rose',
+      })
+      .expect(201);
+    const after = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(user.headers)
+      .expect(200);
+    const moved = after.body.flexible.find(
+      (item: { flexibleBlockId: string; startsAt: string | null }) =>
+        item.startsAt !== null && item.startsAt.startsWith('2026-01-01'),
+    );
+    expect(moved.startsAt).toBe('2026-01-01T19:00:00.000Z');
+
+    // Lock Friday at 20:00 and then put a busy event over it.
+    const friday = after.body.flexible.find(
+      (item: { startsAt: string | null }) => item.startsAt === '2026-01-02T21:00:00.000Z',
+    );
+    const locked = await f()
+      .http.put(`${api}/flexible-placements/${friday.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-02T20:00:00.000Z' })
+      .expect(200);
+    expect(locked.body).toMatchObject({
+      startsAt: '2026-01-02T20:00:00.000Z',
+      placedBy: 'USER',
+      hasConflict: false,
+    });
+    await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Overlap',
+        startsAt: '2026-01-02T20:00:00.000Z',
+        endsAt: '2026-01-02T21:00:00.000Z',
+        isBusy: true,
+        color: 'rose',
+      })
+      .expect(201);
+    const conflicted = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(user.headers)
+      .expect(200);
+    const kept = conflicted.body.flexible.find(
+      (item: { id: string }) => item.id === locked.body.id,
+    );
+    expect(kept).toMatchObject({
+      startsAt: '2026-01-02T20:00:00.000Z',
+      placedBy: 'USER',
+      hasConflict: true,
+    });
+  });
+
+  it('rejects a conflicting user placement and one outside its week', async () => {
+    const user = await owner();
+    await f()
+      .http.post(`${api}/flexible-blocks`)
+      .set(user.headers)
+      .send({
+        title: 'Gym',
+        category: 'EXERCISE',
+        durationMinutes: 60,
+        timesPerWeek: 1,
+        windowStart: '18:00',
+        windowEnd: '23:00',
+        color: 'violet',
+      })
+      .expect(201);
+    const view = await f()
+      .http.get(`${api}/calendar?from=2026-01-01&to=2026-01-07`)
+      .set(user.headers)
+      .expect(200);
+    const placement = view.body.flexible[0];
+    await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Busy',
+        startsAt: '2026-01-02T18:00:00.000Z',
+        endsAt: '2026-01-02T19:00:00.000Z',
+        isBusy: true,
+        color: 'rose',
+      })
+      .expect(201);
+    const conflict = await f()
+      .http.put(`${api}/flexible-placements/${placement.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-02T18:30:00.000Z' })
+      .expect(409);
+    expect(conflict.body.error.code).toBe('CALENDAR_SLOT_CONFLICT');
+    const outsideWeek = await f()
+      .http.put(`${api}/flexible-placements/${placement.id}`)
+      .set(user.headers)
+      .send({ startsAt: '2026-01-12T18:00:00.000Z' })
+      .expect(400);
+    expect(outsideWeek.body.error.code).toBe('VALIDATION_FAILED');
+  });
+
+  it('manages events and countdowns', async () => {
+    const user = await owner();
+    const { body: event } = await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Exam',
+        startsAt: '2026-01-02T09:00:00.000Z',
+        endsAt: '2026-01-02T11:00:00.000Z',
+        isCountdown: true,
+        color: 'amber',
+      })
+      .expect(201);
+    expect(event).toMatchObject({ isBusy: true, isCountdown: true });
+
+    const countdowns = await f()
+      .http.get(`${api}/calendar/countdowns`)
+      .set(user.headers)
+      .expect(200);
+    expect(countdowns.body).toEqual([
+      { eventId: event.id, title: 'Exam', startsAt: '2026-01-02T09:00:00.000Z' },
+    ]);
+
+    const invalid = await f()
+      .http.post(`${api}/calendar-events`)
+      .set(user.headers)
+      .send({
+        title: 'Backwards',
+        startsAt: '2026-01-02T10:00:00.000Z',
+        endsAt: '2026-01-02T09:00:00.000Z',
+        color: 'amber',
+      })
+      .expect(400);
+    expect(invalid.body.error.code).toBe('VALIDATION_FAILED');
+
+    const other = await owner();
+    await f()
+      .http.patch(`${api}/calendar-events/${event.id}`)
+      .set(other.headers)
+      .send({ title: 'x' })
+      .expect(404);
+    await f()
+      .http.patch(`${api}/calendar-events/${event.id}`)
+      .set(user.headers)
+      .send({ title: 'Final exam', isBusy: false })
+      .expect(200);
+    await f().http.delete(`${api}/calendar-events/${event.id}`).set(user.headers).expect(204);
+  });
+});
