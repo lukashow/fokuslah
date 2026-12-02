@@ -50,7 +50,7 @@ function build(locale: 'en' | 'ms' | 'zh-CN' = 'en') {
     recordPushDelivery: vi.fn().mockResolvedValue(undefined),
     defer: vi.fn().mockResolvedValue(undefined),
   };
-  const push = { send: vi.fn().mockResolvedValue(undefined) };
+  const push = { send: vi.fn().mockResolvedValue(true) };
   const service = new NotificationsService(
     repository as unknown as NotificationsRepository,
     emailQueue as unknown as NotificationEmailQueue,

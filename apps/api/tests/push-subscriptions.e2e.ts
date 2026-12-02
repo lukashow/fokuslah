@@ -8,6 +8,8 @@ import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
 
+process.env.VAPID_PUBLIC_KEY ??= 'deterministic-public-key';
+
 /** M6-04: Web Push subscription management. */
 describe('M6-04 push subscriptions', () => {
   let app: NestExpressApplication;
@@ -77,14 +79,8 @@ describe('M6-04 push subscriptions', () => {
   });
 
   it('returns the VAPID public key without authentication', async () => {
-    const response = await http.get('/api/v1/push-subscriptions/vapid-public-key').expect((res) => {
-      expect([200, 404]).toContain(res.status);
-    });
-    if (process.env.VAPID_PUBLIC_KEY) {
-      expect(response.body.key).toBe(process.env.VAPID_PUBLIC_KEY);
-    } else {
-      expect(response.body.error.code).toBe('FEATURE_DISABLED');
-    }
+    const response = await http.get('/api/v1/push-subscriptions/vapid-public-key').expect(200);
+    expect(response.body.key).toBe(process.env.VAPID_PUBLIC_KEY);
   });
 
   it('upserts a subscription by endpoint and scopes deletion by owner', async () => {
