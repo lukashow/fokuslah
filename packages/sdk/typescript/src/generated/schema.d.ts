@@ -1799,6 +1799,7 @@ export interface components {
         };
         AdvanceFocusSessionDto: {
             connectionId?: string;
+            /** Format: int64 */
             expectedCycle: number;
             /** @enum {string} */
             expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -1828,6 +1829,7 @@ export interface components {
                 /** Format: date */
                 startDate: string;
             };
+            /** Format: int64 */
             productiveSecondsDelta: number;
             productivityPointsDelta: number | null;
         };
@@ -1854,6 +1856,7 @@ export interface components {
                 intercepts: number;
                 target: string;
             }[];
+            /** Format: int64 */
             totalViolations: number;
             violationsPerFocusHour: number;
         };
@@ -1888,6 +1891,7 @@ export interface components {
             completionPercentCapped: number | null;
             /** Format: date */
             endDate: string;
+            /** Format: int64 */
             focusSeconds: number;
             live: {
                 focusSeconds: number;
@@ -1899,10 +1903,12 @@ export interface components {
             onTrack: boolean | null;
             /** @enum {string} */
             period: "DAILY" | "WEEKLY" | "MONTHLY";
+            /** Format: int64 */
             productiveSeconds: number;
             productivityPercent: number | null;
             /** Format: date */
             startDate: string;
+            /** Format: int64 */
             targetMinutes: number | null;
         };
         AnalyticsScheduleDto_Output: {
@@ -1919,13 +1925,17 @@ export interface components {
                     total: number;
                 };
             };
+            /** Format: int64 */
             cancelled: number;
+            /** Format: int64 */
             done: number;
             /** Format: date */
             from: string;
+            /** Format: int64 */
             missedMinutes: number;
             /** Format: date */
             to: string;
+            /** Format: int64 */
             totalPassed: number;
         };
         AnalyticsTasksDto_Output: {
@@ -2495,10 +2505,12 @@ export interface components {
             color: string;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int64 */
             durationMinutes: number;
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            /** Format: int64 */
             timesPerWeek: number;
             title: string;
             /** Format: date-time */
@@ -2688,6 +2700,7 @@ export interface components {
             calibrationProfileId: string | null;
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            /** Format: int64 */
             currentCycle: number;
             /** @enum {string} */
             currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -2736,10 +2749,13 @@ export interface components {
             name: string;
             /** @enum {string|null} */
             pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            /** Format: int64 */
             phaseElapsedSeconds: number;
+            /** Format: int64 */
             phasePlannedSeconds: number;
             /** Format: date-time */
             phaseStartedAt: string;
+            /** Format: int64 */
             plannedCycles: number;
             /** @enum {string} */
             runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
@@ -2789,6 +2805,7 @@ export interface components {
             }[];
             /** Format: date */
             to: string;
+            /** Format: int64 */
             totalMinutes: number;
         };
         FromPresetDto: {
@@ -2805,6 +2822,7 @@ export interface components {
             status: "ok";
         };
         InterceptsAcceptedDto_Output: {
+            /** Format: int64 */
             accepted: number;
         };
         LoginDto: {
@@ -2900,6 +2918,7 @@ export interface components {
             sessionId: string;
         };
         RealtimeCompanionCalibration: {
+            /** Format: int64 */
             algorithmVersion: number;
             deviceLabel: string;
             handSamples: {
@@ -2925,6 +2944,7 @@ export interface components {
             sessionId: string;
         };
         RealtimeCompanionHandProfile: {
+            /** Format: int64 */
             algorithmVersion: number;
             /** Format: uuid */
             companionId: string;
@@ -2964,6 +2984,7 @@ export interface components {
             reason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED";
         };
         RealtimeCompanionSignal: {
+            /** Format: int64 */
             at: number;
             fps: number;
             /** @enum {string} */
@@ -3062,6 +3083,7 @@ export interface components {
         RealtimeExtensionPrivacy: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** @enum {string} */
             privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
@@ -3101,6 +3123,7 @@ export interface components {
         RealtimeScreenContextRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3120,6 +3143,7 @@ export interface components {
         RealtimeScreenPrivacyRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3145,6 +3169,7 @@ export interface components {
         RealtimeScreenSample: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             sessionId: string;
@@ -3155,6 +3180,7 @@ export interface components {
             /** Format: uuid */
             bindingId: string;
             live: boolean;
+            /** Format: int64 */
             sequence?: number;
         };
         RealtimeScreenStatus: {
@@ -3162,6 +3188,7 @@ export interface components {
             bindingId: string | null;
             /** Format: uuid */
             challenge?: string;
+            /** Format: int64 */
             generation: number;
             /** @enum {string} */
             privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
@@ -3171,6 +3198,7 @@ export interface components {
         RealtimeScreenSurfaceRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3222,6 +3250,7 @@ export interface components {
             calibrationProfileId: string | null;
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            /** Format: int64 */
             currentCycle: number;
             /** @enum {string} */
             currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -3270,10 +3299,13 @@ export interface components {
             name: string;
             /** @enum {string|null} */
             pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            /** Format: int64 */
             phaseElapsedSeconds: number;
+            /** Format: int64 */
             phasePlannedSeconds: number;
             /** Format: date-time */
             phaseStartedAt: string;
+            /** Format: int64 */
             plannedCycles: number;
             /** @enum {string} */
             runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
@@ -3389,9 +3421,11 @@ export interface components {
             relevance: "RELEVANT" | "IRRELEVANT" | "UNCERTAIN";
         };
         ScreenStatusDto_Output: {
+            /** Format: int64 */
             limit: number;
             /** Format: date-time */
             resetsAt: string;
+            /** Format: int64 */
             usedToday: number;
         };
         SessionSummaryDto_Output: {
@@ -3587,7 +3621,9 @@ export interface components {
             notes: string | null;
             /** @enum {string} */
             priority: "LOW" | "MEDIUM" | "HIGH";
+            /** Format: int64 */
             productiveSecondsTotal: number;
+            /** Format: int64 */
             sortOrder: number;
             /** @enum {string} */
             status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
@@ -3664,6 +3700,7 @@ export interface components {
             minutes: number;
         };
         UnreadCountDto_Output: {
+            /** Format: int64 */
             count: number;
         };
         UpdateCalendarEventDto: {
@@ -3836,6 +3873,7 @@ export interface components {
             }[];
         };
         UpsertDistractionEventsResultDto_Output: {
+            /** Format: int64 */
             accepted: number;
             metrics: {
                 breakSeconds: number;

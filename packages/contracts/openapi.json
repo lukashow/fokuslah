@@ -964,6 +964,7 @@
           },
           "expectedCycle": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1087,6 +1088,7 @@
             "type": "object"
           },
           "productiveSecondsDelta": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
@@ -1231,6 +1233,7 @@
             "type": "array"
           },
           "totalViolations": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1411,6 +1414,7 @@
             "type": "string"
           },
           "focusSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1460,6 +1464,7 @@
             "type": "string"
           },
           "productiveSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1477,6 +1482,7 @@
           },
           "targetMinutes": {
             "exclusiveMinimum": 0,
+            "format": "int64",
             "maximum": 9007199254740991,
             "nullable": true,
             "type": "integer"
@@ -1572,11 +1578,13 @@
             "type": "object"
           },
           "cancelled": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
           "done": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1587,6 +1595,7 @@
             "type": "string"
           },
           "missedMinutes": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -1597,6 +1606,7 @@
             "type": "string"
           },
           "totalPassed": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -4084,6 +4094,7 @@
             "type": "string"
           },
           "durationMinutes": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
@@ -4097,6 +4108,7 @@
             "type": "boolean"
           },
           "timesPerWeek": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
@@ -5023,6 +5035,7 @@
           },
           "currentCycle": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -5270,11 +5283,13 @@
             "type": "string"
           },
           "phaseElapsedSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
           "phasePlannedSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -5286,6 +5301,7 @@
           },
           "plannedCycles": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -5505,6 +5521,7 @@
             "type": "string"
           },
           "totalMinutes": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -5580,6 +5597,7 @@
         "additionalProperties": false,
         "properties": {
           "accepted": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6024,6 +6042,7 @@
         "properties": {
           "algorithmVersion": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6138,6 +6157,7 @@
         "properties": {
           "algorithmVersion": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6303,6 +6323,7 @@
         "properties": {
           "at": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6690,6 +6711,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6867,6 +6889,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -6937,6 +6960,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7026,6 +7050,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7062,6 +7087,7 @@
           },
           "sequence": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7089,6 +7115,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7130,6 +7157,7 @@
             "type": "string"
           },
           "generation": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7360,6 +7388,7 @@
           },
           "currentCycle": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7605,11 +7634,13 @@
             "type": "string"
           },
           "phaseElapsedSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
           "phasePlannedSeconds": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -7621,6 +7652,7 @@
           },
           "plannedCycles": {
             "exclusiveMinimum": true,
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -8174,6 +8206,7 @@
         "additionalProperties": false,
         "properties": {
           "limit": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -8184,6 +8217,7 @@
             "type": "string"
           },
           "usedToday": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -9067,11 +9101,13 @@
             "type": "string"
           },
           "productiveSecondsTotal": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
           },
           "sortOrder": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
@@ -9425,6 +9461,7 @@
         "additionalProperties": false,
         "properties": {
           "count": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
@@ -10149,6 +10186,7 @@
         "additionalProperties": false,
         "properties": {
           "accepted": {
+            "format": "int64",
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
