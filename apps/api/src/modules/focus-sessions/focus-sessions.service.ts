@@ -113,6 +113,7 @@ export class FocusSessionsService {
     const connectionId = input.connectionId ?? randomUUID();
     const focusSeconds = input.timerConfig.focusMinutes * 60;
     const localDate = localDateIn(preferences.timezone, now);
+    let rollbackPin: (() => Promise<void>) | undefined;
 
     try {
       const row = await this.repository.transaction(async (tx) => {
@@ -126,6 +127,7 @@ export class FocusSessionsService {
               input.connectionId,
               undefined,
               'start',
+              !!input.monitoringConfig.browserOnlyConsentVersion,
             )
           : undefined;
         const created = await this.repository.insertSession(tx, {
@@ -171,15 +173,18 @@ export class FocusSessionsService {
           phase: 'FOCUS',
           cycle: 1,
         });
+        rollbackPin = lease?.rollbackPin;
         await lease?.pinSession?.(created.id);
         await this.assertLeaseLive(lease);
         return created;
       });
+      rollbackPin = undefined; // SQL committed: a subsequent notification error must not release the live pin.
       const state = await this.stateOf(row, connectionId);
       this.emitUpdated(userId, state, row.hostConnectionId);
       await this.enforcement.changed(userId);
       return state;
     } catch (error) {
+      await rollbackPin?.();
       if (isUniqueViolation(error, 'focus_sessions_active_user_uq')) {
         const raced = await this.repository.findActive(userId);
         throw new AppException('SESSION_ALREADY_ACTIVE', raced ? { sessionId: raced.id } : {});
@@ -1229,12 +1234,15 @@ export class FocusSessionsService {
     connectionId: string | undefined,
     sessionId: string | undefined,
     purpose: 'start' | 'resume',
+    browserOnly = false,
   ) {
     // Serialize consent writes with the commit. A readiness/share generation can still
     // be revoked while async state/event writes run: return its live signal to the committer.
     const prefs = await this.repository.preferences(userId, tx);
     if (!prefs?.screenConsentAt || prefs.screenConsentVersion !== CONSENT_VERSION)
       throw new AppException('MONITORING_CONSENT_REQUIRED');
+    if (browserOnly)
+      return this.screenBinding.requireBrowserOnly(userId, authSessionId, connectionId, sessionId);
     return this.screenBinding.require(userId, authSessionId, connectionId, sessionId, purpose);
   }
 
@@ -1246,7 +1254,15 @@ export class FocusSessionsService {
   ) {
     if (!row.monitoringConfig.components.includes('SCREEN')) return;
     this.requireHost(row, connectionId);
-    return this.acquireScreenLease(tx, row.userId, authSessionId, connectionId, row.id, 'resume');
+    return this.acquireScreenLease(
+      tx,
+      row.userId,
+      authSessionId,
+      connectionId,
+      row.id,
+      'resume',
+      !!row.monitoringConfig.browserOnlyConsentVersion,
+    );
   }
 
   /** BR-MON-14/15: consent for selected components and an owned calibration profile. */
