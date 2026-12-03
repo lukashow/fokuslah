@@ -46,7 +46,11 @@ export class DevicesService {
         if (row.authSessionId === authSessionId) return row.device;
         if (row.authSessionId !== null) {
           const old = await this.repo.authSession(userId, row.authSessionId, clientType, tx);
-          if (!old || isLive(old, now)) throw new AppException('CONFLICT');
+          if (old && isLive(old, now) && !isAndroid) throw new AppException('CONFLICT');
+          // Android: allow rebind even when old session is live (re-login on same device)
+          if (old && isLive(old, now) && isAndroid) {
+            this.realtime.disconnectSession(row.authSessionId);
+          }
         }
         return this.repo.bind(userId, row.device, row.authSessionId, authSessionId, now, tx);
       }
