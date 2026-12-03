@@ -153,3 +153,5 @@ The seed command uses an API-owned CLI solely to supply the approved bcrypt adap
 | Local dev  | `fokuslah_db` in Docker Compose                                                                                         |
 | Tests      | `fokuslah_test` (created by `scripts/test-db.ts`; migrated in Vitest global setup; tables truncated between test files) |
 | Production | Postgres container on the VPS with a persistent volume and nightly `pg_dump` backups (deployment.md)                    |
+
+**M4-04 compatibility:** The owned session's validated monitoring configuration records the server-accepted SCREEN mode and consent version. Read missing mode as bound for existing SCREEN records. Use an additive schema change if required; no row per veto or Privacy Pause, and no frame, score or embedding columns.

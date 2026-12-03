@@ -173,3 +173,5 @@ Planner document routes may receive sniffed PNG/JPEG and scanned PDFs as well as
 `openapi.ts` must build the document **without connecting** to Postgres or Redis (providers connect lazily; `OPENAPI_GENERATE=1` disables workers and gateway listeners).
 
 Realtime payload schemas are injected into `components.schemas` of the document with the vendor extension `x-fokuslah-realtime: "<event-name>"` so the Kotlin generator emits models for them (see [realtime.md](./realtime.md) §6).
+
+**SCREEN mode authority (M4-04):** At start validate additive mode-specific consent, host ownership and readiness; store the accepted mode, defaulting legacy SCREEN to bound. For upload and resume use that authoritative mode, never a per-request override. Reject stale host/generation evidence; no browser-only enrichment. No new job or provider route.
