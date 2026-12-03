@@ -36,6 +36,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **android, web, api:** Hardened real-device enforcement reliability: detect crashed/unbound `FokuslahAccessibilityService` with a localized home warning card, exempt OEM screenshot/security packages and delay `BlockActivity` launch after `GLOBAL_ACTION_HOME`, allow Android device rebind on re-login without loosening browser session guards, and fix Web `LockdownWarningBanner` JSON wire parsing with a 5 s dismissible confirmation banner when lockdown is acknowledged (M8-03).
 - **android:** Pre-copy camera frame bitmap before hand detection to prevent `IllegalStateException: Can't copy a recycled bitmap` in the phone object detector — `detectHands()` closes the MpImage which recycles the underlying bitmap, so the subsequent copy for the phone detector crashed silently (M8-06).
 - **android:** Allow cleartext HTTP traffic and configurable API/realtime/web URLs for debug builds, bypass Retrofit for device register/update calls, and fetch FCM token at login for device registration (M8-02, M8-05).
 - **api, sdk:** Flattened integer literal `anyOf` unions in OpenAPI output to `type: "integer"` so the generated Kotlin SDK (`ExtendFocusSessionDto`) compiles cleanly (M8-01).

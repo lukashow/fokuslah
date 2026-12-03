@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **M4-02 distraction targets and admin catalogs merged.** `feat/m4-02-distractions-admin` (42 commits) adds owner target management with offline domain normalization (ADR 0027, `tldts`), atomic preset copies, the admin role guard and audited preset/media catalogs, plus `/settings/distractions` and `/admin/{presets,media}` in three locales. Branch record: API e2e 97/97, AC-SCR-07, AC-ADM-01…05, 4 Chromium catalog journeys with axe. No migration.
+
 - 2026-12-02 — **M4-01 screen AI infrastructure merged.** `feat/m4-01-ai-infrastructure` (15 commits) adds the server-only AI port (deterministic mock + OpenAI adapter), versioned minimized prompt, strict verdicts and the owner-local-date quota with no charge on failure. Branch record: 155/155 API units, 88/88 API e2e incl. 5 quota cases. `AI_PROVIDER` defaults to mock; real-provider retention verification and the external 30-case evaluation stay open. No capture, endpoint or flag change.
 
 - 2026-12-02 — **M3-04 companion protocol merged.** `feat/m3-04-companion-protocol` (44 commits) brings Companion Offers, companion tokens/sockets, binding on `session:host`, host-only relay, web-only hand profiles and check resets, the "Use phone camera" panel, migration `0005_companion_offers` and the realtime/database docs. Branch record: API e2e 98/98 with 15 companion cases, AC-DEV-04/08/09 and AC-ATT-16/17. Known issues 19 and 22 are resolved by this branch; 20/21 stay in M3-03. Web Playwright rerun pending.
