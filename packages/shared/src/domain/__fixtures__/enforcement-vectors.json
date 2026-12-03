@@ -1,0 +1,135 @@
+{
+  "description": "Shared Android enforcement vectors (BR-ENF-05, BR-ENF-06, BR-ENF-09, FR-AND-05). Consumed by packages/shared Vitest and apps/android JVM tests.",
+  "cases": [
+    {
+      "name": "focus_only_allows_focus_rules_and_system_critical",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": true,
+      "dailyActive": false,
+      "androidFocusEnabled": true,
+      "androidDailyEnabled": true,
+      "suppressNotifications": true,
+      "systemCritical": ["com.android.settings", "com.google.android.dialer"],
+      "rules": [
+        { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
+        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
+        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true },
+        { "packageName": "com.instagram.android", "allowDuringFocus": false, "allowBeforeDailyGoal": false }
+      ],
+      "expected": {
+        "active": true,
+        "allowedPackages": [
+          "com.android.settings",
+          "com.google.android.calendar",
+          "com.google.android.dialer",
+          "com.notion.id"
+        ],
+        "suppressNotifications": true
+      }
+    },
+    {
+      "name": "daily_only_allows_daily_rules_and_never_suppresses_notifications",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": false,
+      "dailyActive": true,
+      "androidFocusEnabled": true,
+      "androidDailyEnabled": true,
+      "suppressNotifications": true,
+      "systemCritical": ["com.android.settings"],
+      "rules": [
+        { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
+        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
+        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true }
+      ],
+      "expected": {
+        "active": true,
+        "allowedPackages": [
+          "com.android.settings",
+          "com.google.android.calendar",
+          "com.spotify.music"
+        ],
+        "suppressNotifications": false
+      }
+    },
+    {
+      "name": "both_focus_and_daily_takes_intersection_plus_system_critical",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": true,
+      "dailyActive": true,
+      "androidFocusEnabled": true,
+      "androidDailyEnabled": true,
+      "suppressNotifications": true,
+      "systemCritical": ["com.android.settings", "com.android.systemui"],
+      "rules": [
+        { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
+        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
+        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true }
+      ],
+      "expected": {
+        "active": true,
+        "allowedPackages": [
+          "com.android.settings",
+          "com.android.systemui",
+          "com.google.android.calendar"
+        ],
+        "suppressNotifications": true
+      }
+    },
+    {
+      "name": "android_focus_disabled_with_daily_active_only_enforces_daily",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": true,
+      "dailyActive": true,
+      "androidFocusEnabled": false,
+      "androidDailyEnabled": true,
+      "suppressNotifications": true,
+      "systemCritical": ["com.android.settings"],
+      "rules": [
+        { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
+        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true }
+      ],
+      "expected": {
+        "active": true,
+        "allowedPackages": [
+          "com.android.settings",
+          "com.spotify.music"
+        ],
+        "suppressNotifications": false
+      }
+    },
+    {
+      "name": "both_android_switches_off_is_inactive",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": true,
+      "dailyActive": true,
+      "androidFocusEnabled": false,
+      "androidDailyEnabled": false,
+      "suppressNotifications": true,
+      "systemCritical": ["com.android.settings"],
+      "rules": [
+        { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": true }
+      ],
+      "expected": {
+        "active": false,
+        "allowedPackages": [],
+        "suppressNotifications": false
+      }
+    },
+    {
+      "name": "focus_active_with_suppress_notifications_false_keeps_notifications",
+      "nowIso": "2026-12-01T10:00:00.000Z",
+      "focusActive": true,
+      "dailyActive": false,
+      "androidFocusEnabled": true,
+      "androidDailyEnabled": false,
+      "suppressNotifications": false,
+      "systemCritical": ["com.google.android.dialer"],
+      "rules": [],
+      "expected": {
+        "active": true,
+        "allowedPackages": ["com.google.android.dialer"],
+        "suppressNotifications": false
+      }
+    }
+  ]
+}

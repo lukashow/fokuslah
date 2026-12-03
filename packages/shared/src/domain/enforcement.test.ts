@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import enforcementVectors from './__fixtures__/enforcement-vectors.json';
 import {
   canTemporarilyUnlock,
   computeEnforcementState,
@@ -170,4 +171,41 @@ it('AC-ENF-01: Android unions critical apps with the intersection; hold only und
     allowedPackages: [],
     suppressNotifications: false,
   });
+});
+
+describe('FR-AND-05 shared Android enforcement JSON vectors', () => {
+  for (const vector of enforcementVectors.cases) {
+    it(vector.name, () => {
+      const nowDate = new Date(vector.nowIso);
+      const nextMidnight = new Date(nowDate.getTime() + 6 * 3600_000);
+      const computed = computeEnforcementState(
+        {
+          version: 1,
+          settings: {
+            focusModeEnabled: vector.focusActive,
+            webStrategy: 'BLOCKLIST',
+            dailyAccountabilityEnabled: vector.dailyActive,
+          },
+          session: vector.focusActive ? { id: 'session-vec', phase: 'FOCUS', runState: 'RUNNING' } : null,
+          daily: {
+            progressMinutes: 0,
+            targetMinutes: vector.dailyActive ? 60 : null,
+            nextMidnight,
+          },
+          targets: [],
+          allowedDomains: [],
+          overrides: [],
+          android: {
+            focusEnabled: vector.androidFocusEnabled,
+            dailyEnabled: vector.androidDailyEnabled,
+            suppressNotifications: vector.suppressNotifications,
+            systemCritical: vector.systemCritical,
+            rules: vector.rules,
+          },
+        },
+        nowDate,
+      );
+      expect(computed.android).toEqual(vector.expected);
+    });
+  }
 });
