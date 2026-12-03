@@ -36,6 +36,7 @@ export interface LossReceipt {
 }
 export interface OwnerBindings {
   revision: string;
+  browserOnly?: { id: string; host: string; auth: string; sessionId?: string }[];
   pending: { host: string; auth: string; digest: string; expires: number }[];
   bindings: BoundBrowser[];
   losses?: LossReceipt[];

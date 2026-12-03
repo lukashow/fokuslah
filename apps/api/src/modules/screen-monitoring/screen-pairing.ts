@@ -30,10 +30,61 @@ export class ScreenPairing {
     await this.loss.applyOwner(owner);
   }
 
+  /** A missing SQL row can be an uncommitted start. Only an observed terminal row may be reaped here. */
+  private async reapEndedPin(p: Party) {
+    const old = (await this.store.read(p.id)).browserOnly?.find(
+      (x) => x.host === p.socket && x.auth === p.authSessionId,
+    );
+    if (!old?.sessionId || !(await this.access.ended(p.id, old.sessionId))) return;
+    await this.store.change(p.id, (s) => {
+      s.browserOnly = s.browserOnly?.filter(
+        (x) => x.id !== old.id || x.sessionId !== old.sessionId,
+      );
+    });
+  }
+
+  async issueBrowserOnly(p: Party, sessionId?: string) {
+    if (
+      p.clientType !== 'WEB' ||
+      !(await this.io.hasScreenSocket('auth:' + p.authSessionId, p.socket))
+    )
+      return null;
+    await this.reapEndedPin(p);
+    const active = await this.access.activeScreen(p.id);
+    if (
+      sessionId
+        ? !active?.browserOnly || active.sessionId !== sessionId || active.host !== p.socket
+        : active
+    )
+      return null;
+    const id = randomUUID();
+    return this.store.change(p.id, (s) => {
+      const now = +this.time.now();
+      if (
+        s.losses?.length ||
+        s.browserOnly?.some(
+          (x) => x.host === p.socket && x.sessionId && x.sessionId !== sessionId,
+        ) ||
+        s.bindings.some((b) => b.host === p.socket) ||
+        s.pending.some((c) => c.host === p.socket && c.expires > now)
+      )
+        return null;
+      const others = (s.browserOnly ?? []).filter((row) => row.host !== p.socket);
+      if (others.length >= 32) return null;
+      s.browserOnly = [...others, { id, host: p.socket, auth: p.authSessionId, sessionId }];
+      return { leaseId: id };
+    });
+  }
   async begin(p: Party, challenge: string) {
     if (p.clientType !== 'WEB') return false;
+    await this.reapEndedPin(p);
     const now = +this.time.now();
     return this.store.change(p.id, (s) => {
+      // Recover a lost fallback ack/release on a fresh setup, but never downgrade a pinned session.
+      if (s.browserOnly?.some((x) => x.host === p.socket && x.sessionId)) return false;
+      s.browserOnly = s.browserOnly?.filter(
+        (x) => x.host !== p.socket || x.auth !== p.authSessionId,
+      );
       s.pending = s.pending.filter((c) => c.expires > now && c.host !== p.socket);
       if (s.pending.length >= 32) return false;
       s.pending.push({
@@ -78,7 +129,14 @@ export class ScreenPairing {
       const now = +this.time.now();
       const c = s.pending.find((row) => row.digest === digest && row.expires > now);
       s.pending = s.pending.filter((row) => row.expires > now && row.digest !== digest);
-      if (!c || c.host !== pending.host || c.auth !== pending.auth || s.losses?.length) return null;
+      if (
+        !c ||
+        s.browserOnly?.some((x) => x.host === c.host) ||
+        c.host !== pending.host ||
+        c.auth !== pending.auth ||
+        s.losses?.length
+      )
+        return null;
       const prior = s.bindings.find((b) => b.device === device);
       const pinned = active && s.bindings.find((b) => b.sessionId === active.sessionId);
       // An active session may not silently switch to a new installation, even
