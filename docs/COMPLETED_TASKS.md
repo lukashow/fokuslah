@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **M3-04 companion protocol merged.** `feat/m3-04-companion-protocol` (44 commits) brings Companion Offers, companion tokens/sockets, binding on `session:host`, host-only relay, web-only hand profiles and check resets, the "Use phone camera" panel, migration `0005_companion_offers` and the realtime/database docs. Branch record: API e2e 98/98 with 15 companion cases, AC-DEV-04/08/09 and AC-ATT-16/17. Known issues 19 and 22 are resolved by this branch; 20/21 stay in M3-03. Web Playwright rerun pending.
+
 - 2026-12-02 — **M3-02 pure engine merged.** `feat/m3-02-violation-engine` (13 commits) adds the pure host-side BR-MON engine in `apps/web/features/attention-monitoring/engine` with synthetic tests for face, hand, screen, episodes and alerts (branch record: 46/46 tests, AC-ATT-01…03, reviewer APPROVE). `fix/baseline-gates` (merged first) removes the Quick Add/session-restore, Prettier and Android drawable blockers; final repository verification is part of this merge series.
 
 - 2026-12-02 — **M2 merge reconciled in state.** `fix/m2-review-findings` (`426c367`) is an ancestor of `master` (`git merge-base --is-ancestor`), so M2-01…M2-05 now record the merge and the Active Work row is cleared. `master` also carries the supplied design-language web rebuild and the rewritten landing marketing sections (29 commits since `b9913ae`), which no WP currently owns. Documentation only; `pnpm docs:check` passes.
