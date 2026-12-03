@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah.constants
 
+import com.stuckqueuevalley.fokuslah.domain.enforcement.EnforcementConstants
 import com.stuckqueuevalley.fokuslah.domain.monitoring.hand.HandConstants
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
@@ -63,5 +64,17 @@ class LimitsGeneratedTest {
         assertEquals(limits["COMPANION_DISCONNECT_SECONDS"]!!.jsonPrimitive.int, HandConstants.COMPANION_DISCONNECT_SECONDS)
         assertEquals(limits["MONITORING_MIN_FPS"]!!.jsonPrimitive.double, HandConstants.MONITORING_MIN_FPS, 1e-9)
         assertEquals(limits["MONITORING_LOW_FPS_SECONDS"]!!.jsonPrimitive.int, HandConstants.MONITORING_LOW_FPS_SECONDS)
+
+        // M8-03: EnforcementConstants must match packages/shared/src/constants/limits.ts.
+        assertEquals(limits["ANDROID_APP_RULE_MAX"]!!.jsonPrimitive.int, EnforcementConstants.ANDROID_APP_RULE_MAX)
+        assertEquals(limits["TEMP_UNLOCK_MAX_MINUTES"]!!.jsonPrimitive.int, EnforcementConstants.TEMP_UNLOCK_MAX_MINUTES)
+        assertEquals(limits["EMERGENCY_UNLOCK_MINUTES"]!!.jsonPrimitive.int, EnforcementConstants.EMERGENCY_UNLOCK_MINUTES)
+        assertEquals(limits["EMERGENCY_UNLOCK_DAILY_MAX"]!!.jsonPrimitive.int, EnforcementConstants.EMERGENCY_UNLOCK_DAILY_MAX)
+        assertEquals(limits["ENFORCEMENT_FOCUS_VALIDITY_MINUTES"]!!.jsonPrimitive.int, EnforcementConstants.ENFORCEMENT_FOCUS_VALIDITY_MINUTES)
+        assertEquals(limits["ENFORCEMENT_REFRESH_MINUTES"]!!.jsonPrimitive.int, EnforcementConstants.ENFORCEMENT_REFRESH_MINUTES)
+        assertEquals(limits["ENFORCEMENT_ACK_TIMEOUT_SECONDS"]!!.jsonPrimitive.int, EnforcementConstants.ENFORCEMENT_ACK_TIMEOUT_SECONDS)
+        assertEquals(limits["INTERCEPT_DEDUPE_SECONDS"]!!.jsonPrimitive.int, EnforcementConstants.INTERCEPT_DEDUPE_SECONDS)
+        assertEquals(limits["PAIRING_CODE_LENGTH"]!!.jsonPrimitive.int, EnforcementConstants.PAIRING_CODE_LENGTH)
+        assertEquals(limits["PAIRING_CODE_TTL_SECONDS"]!!.jsonPrimitive.int, EnforcementConstants.PAIRING_CODE_TTL_SECONDS)
     }
 }
