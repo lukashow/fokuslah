@@ -12,9 +12,21 @@
       "systemCritical": ["com.android.settings", "com.google.android.dialer"],
       "rules": [
         { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
-        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
-        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true },
-        { "packageName": "com.instagram.android", "allowDuringFocus": false, "allowBeforeDailyGoal": false }
+        {
+          "packageName": "com.spotify.music",
+          "allowDuringFocus": false,
+          "allowBeforeDailyGoal": true
+        },
+        {
+          "packageName": "com.google.android.calendar",
+          "allowDuringFocus": true,
+          "allowBeforeDailyGoal": true
+        },
+        {
+          "packageName": "com.instagram.android",
+          "allowDuringFocus": false,
+          "allowBeforeDailyGoal": false
+        }
       ],
       "expected": {
         "active": true,
@@ -38,8 +50,16 @@
       "systemCritical": ["com.android.settings"],
       "rules": [
         { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
-        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
-        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true }
+        {
+          "packageName": "com.spotify.music",
+          "allowDuringFocus": false,
+          "allowBeforeDailyGoal": true
+        },
+        {
+          "packageName": "com.google.android.calendar",
+          "allowDuringFocus": true,
+          "allowBeforeDailyGoal": true
+        }
       ],
       "expected": {
         "active": true,
@@ -62,8 +82,16 @@
       "systemCritical": ["com.android.settings", "com.android.systemui"],
       "rules": [
         { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
-        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true },
-        { "packageName": "com.google.android.calendar", "allowDuringFocus": true, "allowBeforeDailyGoal": true }
+        {
+          "packageName": "com.spotify.music",
+          "allowDuringFocus": false,
+          "allowBeforeDailyGoal": true
+        },
+        {
+          "packageName": "com.google.android.calendar",
+          "allowDuringFocus": true,
+          "allowBeforeDailyGoal": true
+        }
       ],
       "expected": {
         "active": true,
@@ -86,14 +114,15 @@
       "systemCritical": ["com.android.settings"],
       "rules": [
         { "packageName": "com.notion.id", "allowDuringFocus": true, "allowBeforeDailyGoal": false },
-        { "packageName": "com.spotify.music", "allowDuringFocus": false, "allowBeforeDailyGoal": true }
+        {
+          "packageName": "com.spotify.music",
+          "allowDuringFocus": false,
+          "allowBeforeDailyGoal": true
+        }
       ],
       "expected": {
         "active": true,
-        "allowedPackages": [
-          "com.android.settings",
-          "com.spotify.music"
-        ],
+        "allowedPackages": ["com.android.settings", "com.spotify.music"],
         "suppressNotifications": false
       }
     },

@@ -186,7 +186,9 @@ describe('FR-AND-05 shared Android enforcement JSON vectors', () => {
             webStrategy: 'BLOCKLIST',
             dailyAccountabilityEnabled: vector.dailyActive,
           },
-          session: vector.focusActive ? { id: 'session-vec', phase: 'FOCUS', runState: 'RUNNING' } : null,
+          session: vector.focusActive
+            ? { id: 'session-vec', phase: 'FOCUS', runState: 'RUNNING' }
+            : null,
           daily: {
             progressMinutes: 0,
             targetMinutes: vector.dailyActive ? 60 : null,

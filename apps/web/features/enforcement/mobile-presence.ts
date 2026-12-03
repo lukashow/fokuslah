@@ -107,7 +107,8 @@ export function evaluateMobileLockdown(
   const androidPresent = list.some((d) => d.online);
   const lockdownAcked = list.every((d) => d.acked);
   const unackedDeviceIds = list.filter((d) => !d.acked).map((d) => d.deviceId);
-  const timeoutElapsed = nowMs - snapshot.sessionStartedAtMs >= ENFORCEMENT_ACK_TIMEOUT_SECONDS * 1000;
+  const timeoutElapsed =
+    nowMs - snapshot.sessionStartedAtMs >= ENFORCEMENT_ACK_TIMEOUT_SECONDS * 1000;
   const explicitFailure = list.some((d) => !d.acked && d.lastVersion > 0);
   const showLockdownWarning = unackedDeviceIds.length > 0 && (explicitFailure || timeoutElapsed);
   return {

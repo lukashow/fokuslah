@@ -114,12 +114,8 @@
           "name": "audit_logs_user_id_users_id_fk",
           "tableFrom": "audit_logs",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -198,12 +194,8 @@
           "name": "auth_session_rotations_auth_session_id_auth_sessions_id_fk",
           "tableFrom": "auth_session_rotations",
           "tableTo": "auth_sessions",
-          "columnsFrom": [
-            "auth_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["auth_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -407,12 +399,8 @@
           "name": "auth_sessions_user_id_users_id_fk",
           "tableFrom": "auth_sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -420,12 +408,8 @@
           "name": "auth_sessions_device_id_devices_id_fk",
           "tableFrom": "auth_sessions",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -433,14 +417,8 @@
           "name": "auth_sessions_focus_session_owner_fk",
           "tableFrom": "auth_sessions",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "focus_session_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "id",
-            "user_id"
-          ],
+          "columnsFrom": ["focus_session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -560,12 +538,8 @@
           "name": "user_action_tokens_user_id_users_id_fk",
           "tableFrom": "user_action_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -675,12 +649,8 @@
           "name": "goal_achievements_user_id_users_id_fk",
           "tableFrom": "goal_achievements",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -784,12 +754,8 @@
           "name": "productivity_goals_user_id_users_id_fk",
           "tableFrom": "productivity_goals",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -982,12 +948,8 @@
           "name": "user_preferences_user_id_users_id_fk",
           "tableFrom": "user_preferences",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1278,12 +1240,8 @@
           "name": "distraction_events_user_id_users_id_fk",
           "tableFrom": "distraction_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1291,14 +1249,8 @@
           "name": "distraction_events_session_owner_fk",
           "tableFrom": "distraction_events",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "session_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "id",
-            "user_id"
-          ],
+          "columnsFrom": ["session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1405,12 +1357,8 @@
           "name": "focus_session_events_session_id_focus_sessions_id_fk",
           "tableFrom": "focus_session_events",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1534,12 +1482,8 @@
           "name": "focus_session_tasks_session_id_focus_sessions_id_fk",
           "tableFrom": "focus_session_tasks",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1547,12 +1491,8 @@
           "name": "focus_session_tasks_task_id_tasks_id_fk",
           "tableFrom": "focus_session_tasks",
           "tableTo": "tasks",
-          "columnsFrom": [
-            "task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["task_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1883,12 +1823,8 @@
           "name": "focus_sessions_user_id_users_id_fk",
           "tableFrom": "focus_sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1896,12 +1832,8 @@
           "name": "focus_sessions_calibration_profile_id_calibration_profiles_id_fk",
           "tableFrom": "focus_sessions",
           "tableTo": "calibration_profiles",
-          "columnsFrom": [
-            "calibration_profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["calibration_profile_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1909,12 +1841,8 @@
           "name": "focus_sessions_current_task_id_tasks_id_fk",
           "tableFrom": "focus_sessions",
           "tableTo": "tasks",
-          "columnsFrom": [
-            "current_task_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["current_task_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1922,12 +1850,8 @@
           "name": "focus_sessions_task_block_id_task_blocks_id_fk",
           "tableFrom": "focus_sessions",
           "tableTo": "task_blocks",
-          "columnsFrom": [
-            "task_block_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["task_block_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1937,10 +1861,7 @@
         "focus_sessions_id_user_id_uq": {
           "name": "focus_sessions_id_user_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "user_id"
-          ]
+          "columns": ["id", "user_id"]
         }
       },
       "policies": {},
@@ -2093,12 +2014,8 @@
           "name": "screen_checks_user_id_users_id_fk",
           "tableFrom": "screen_checks",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2106,14 +2023,8 @@
           "name": "screen_checks_session_owner_fk",
           "tableFrom": "screen_checks",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "session_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "id",
-            "user_id"
-          ],
+          "columnsFrom": ["session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2264,12 +2175,8 @@
           "name": "calibration_profiles_user_id_users_id_fk",
           "tableFrom": "calibration_profiles",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2406,12 +2313,8 @@
           "name": "distraction_targets_user_id_users_id_fk",
           "tableFrom": "distraction_targets",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2419,12 +2322,8 @@
           "name": "distraction_targets_preset_id_presets_id_fk",
           "tableFrom": "distraction_targets",
           "tableTo": "presets",
-          "columnsFrom": [
-            "preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2562,12 +2461,8 @@
           "name": "daily_stats_user_id_users_id_fk",
           "tableFrom": "daily_stats",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2696,12 +2591,8 @@
           "name": "hourly_stats_user_id_users_id_fk",
           "tableFrom": "hourly_stats",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2871,12 +2762,8 @@
           "name": "companion_offers_user_id_users_id_fk",
           "tableFrom": "companion_offers",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2884,12 +2771,8 @@
           "name": "companion_offers_focus_session_id_focus_sessions_id_fk",
           "tableFrom": "companion_offers",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "focus_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["focus_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2897,12 +2780,8 @@
           "name": "companion_offers_accepted_by_device_id_devices_id_fk",
           "tableFrom": "companion_offers",
           "tableTo": "devices",
-          "columnsFrom": [
-            "accepted_by_device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["accepted_by_device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3065,12 +2944,8 @@
           "name": "devices_user_id_users_id_fk",
           "tableFrom": "devices",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3078,12 +2953,8 @@
           "name": "devices_auth_session_id_auth_sessions_id_fk",
           "tableFrom": "devices",
           "tableTo": "auth_sessions",
-          "columnsFrom": [
-            "auth_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["auth_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3250,12 +3121,8 @@
           "name": "pairing_codes_user_id_users_id_fk",
           "tableFrom": "pairing_codes",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3263,12 +3130,8 @@
           "name": "pairing_codes_focus_session_id_focus_sessions_id_fk",
           "tableFrom": "pairing_codes",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "focus_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["focus_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3276,12 +3139,8 @@
           "name": "pairing_codes_consumed_by_device_id_devices_id_fk",
           "tableFrom": "pairing_codes",
           "tableTo": "devices",
-          "columnsFrom": [
-            "consumed_by_device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["consumed_by_device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3404,12 +3263,8 @@
           "name": "android_app_rules_user_id_users_id_fk",
           "tableFrom": "android_app_rules",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3417,12 +3272,8 @@
           "name": "android_app_rules_preset_id_presets_id_fk",
           "tableFrom": "android_app_rules",
           "tableTo": "presets",
-          "columnsFrom": [
-            "preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3556,12 +3407,8 @@
           "name": "enforcement_overrides_user_id_users_id_fk",
           "tableFrom": "enforcement_overrides",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3569,12 +3416,8 @@
           "name": "enforcement_overrides_focus_session_id_focus_sessions_id_fk",
           "tableFrom": "enforcement_overrides",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "focus_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["focus_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3582,12 +3425,8 @@
           "name": "enforcement_overrides_device_id_devices_id_fk",
           "tableFrom": "enforcement_overrides",
           "tableTo": "devices",
-          "columnsFrom": [
-            "device_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["device_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3677,12 +3516,8 @@
           "name": "enforcement_settings_user_id_users_id_fk",
           "tableFrom": "enforcement_settings",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3780,12 +3615,8 @@
           "name": "web_allowlist_entries_user_id_users_id_fk",
           "tableFrom": "web_allowlist_entries",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3793,12 +3624,8 @@
           "name": "web_allowlist_entries_preset_id_presets_id_fk",
           "tableFrom": "web_allowlist_entries",
           "tableTo": "presets",
-          "columnsFrom": [
-            "preset_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["preset_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3875,12 +3702,8 @@
           "name": "habit_check_ins_habit_id_habits_id_fk",
           "tableFrom": "habit_check_ins",
           "tableTo": "habits",
-          "columnsFrom": [
-            "habit_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["habit_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3976,12 +3799,8 @@
           "name": "habits_user_id_users_id_fk",
           "tableFrom": "habits",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4077,12 +3896,8 @@
           "name": "hydration_logs_user_id_users_id_fk",
           "tableFrom": "hydration_logs",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4391,12 +4206,8 @@
           "name": "tasks_user_id_users_id_fk",
           "tableFrom": "tasks",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4404,12 +4215,8 @@
           "name": "tasks_created_in_session_id_focus_sessions_id_fk",
           "tableFrom": "tasks",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "created_in_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_in_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4419,10 +4226,7 @@
         "tasks_id_user_id_uq": {
           "name": "tasks_id_user_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "user_id"
-          ]
+          "columns": ["id", "user_id"]
         }
       },
       "policies": {},
@@ -4548,12 +4352,8 @@
           "name": "availability_windows_user_id_users_id_fk",
           "tableFrom": "availability_windows",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4681,12 +4481,8 @@
           "name": "calendar_events_user_id_users_id_fk",
           "tableFrom": "calendar_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4809,12 +4605,8 @@
           "name": "fixed_blocks_user_id_users_id_fk",
           "tableFrom": "fixed_blocks",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4957,12 +4749,8 @@
           "name": "flexible_blocks_user_id_users_id_fk",
           "tableFrom": "flexible_blocks",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4972,10 +4760,7 @@
         "flexible_blocks_id_user_id_uq": {
           "name": "flexible_blocks_id_user_id_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "user_id"
-          ]
+          "columns": ["id", "user_id"]
         }
       },
       "policies": {},
@@ -5123,12 +4908,8 @@
           "name": "flexible_placements_user_id_users_id_fk",
           "tableFrom": "flexible_placements",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5136,14 +4917,8 @@
           "name": "flexible_placements_block_owner_fk",
           "tableFrom": "flexible_placements",
           "tableTo": "flexible_blocks",
-          "columnsFrom": [
-            "flexible_block_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "id",
-            "user_id"
-          ],
+          "columnsFrom": ["flexible_block_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5354,12 +5129,8 @@
           "name": "task_blocks_user_id_users_id_fk",
           "tableFrom": "task_blocks",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5367,12 +5138,8 @@
           "name": "task_blocks_focus_session_id_focus_sessions_id_fk",
           "tableFrom": "task_blocks",
           "tableTo": "focus_sessions",
-          "columnsFrom": [
-            "focus_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["focus_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -5380,14 +5147,8 @@
           "name": "task_blocks_task_owner_fk",
           "tableFrom": "task_blocks",
           "tableTo": "tasks",
-          "columnsFrom": [
-            "task_id",
-            "user_id"
-          ],
-          "columnsTo": [
-            "id",
-            "user_id"
-          ],
+          "columnsFrom": ["task_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5544,12 +5305,8 @@
           "name": "notifications_user_id_users_id_fk",
           "tableFrom": "notifications",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5666,12 +5423,8 @@
           "name": "push_subscriptions_user_id_users_id_fk",
           "tableFrom": "push_subscriptions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5908,12 +5661,8 @@
           "name": "data_exports_user_id_users_id_fk",
           "tableFrom": "data_exports",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5921,12 +5670,8 @@
           "name": "data_exports_stored_object_id_stored_objects_id_fk",
           "tableFrom": "data_exports",
           "tableTo": "stored_objects",
-          "columnsFrom": [
-            "stored_object_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["stored_object_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -6043,12 +5788,8 @@
           "name": "stored_objects_user_id_users_id_fk",
           "tableFrom": "stored_objects",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6172,12 +5913,8 @@
           "name": "ai_usage_user_id_users_id_fk",
           "tableFrom": "ai_usage",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6198,74 +5935,42 @@
     "public.ai_feature": {
       "name": "ai_feature",
       "schema": "public",
-      "values": [
-        "SCREEN_CHECK",
-        "LARGE_TASK_ANALYSIS"
-      ]
+      "values": ["SCREEN_CHECK", "LARGE_TASK_ANALYSIS"]
     },
     "public.alert_type": {
       "name": "alert_type",
       "schema": "public",
-      "values": [
-        "SOUND",
-        "OVERLAY"
-      ]
+      "values": ["SOUND", "OVERLAY"]
     },
     "public.auth_client_type": {
       "name": "auth_client_type",
       "schema": "public",
-      "values": [
-        "WEB",
-        "EXTENSION",
-        "ANDROID",
-        "CAMERA_COMPANION"
-      ]
+      "values": ["WEB", "EXTENSION", "ANDROID", "CAMERA_COMPANION"]
     },
     "public.companion_offer_close_reason": {
       "name": "companion_offer_close_reason",
       "schema": "public",
-      "values": [
-        "ACCEPTED",
-        "CANCELLED",
-        "EXPIRED",
-        "SUPERSEDED"
-      ]
+      "values": ["ACCEPTED", "CANCELLED", "EXPIRED", "SUPERSEDED"]
     },
     "public.data_export_status": {
       "name": "data_export_status",
       "schema": "public",
-      "values": [
-        "QUEUED",
-        "READY",
-        "EXPIRED",
-        "FAILED"
-      ]
+      "values": ["QUEUED", "READY", "EXPIRED", "FAILED"]
     },
     "public.device_capability": {
       "name": "device_capability",
       "schema": "public",
-      "values": [
-        "WEB_BLOCKING",
-        "APP_BLOCKING",
-        "NOTIFICATION_SUPPRESSION"
-      ]
+      "values": ["WEB_BLOCKING", "APP_BLOCKING", "NOTIFICATION_SUPPRESSION"]
     },
     "public.device_platform": {
       "name": "device_platform",
       "schema": "public",
-      "values": [
-        "CHROME",
-        "FIREFOX",
-        "ANDROID"
-      ]
+      "values": ["CHROME", "FIREFOX", "ANDROID"]
     },
     "public.device_type": {
       "name": "device_type",
       "schema": "public",
-      "values": [
-        "BROWSER_EXTENSION",
-        "ANDROID"
-      ]
+      "values": ["BROWSER_EXTENSION", "ANDROID"]
     },
     "public.distraction_category": {
       "name": "distraction_category",
@@ -6285,10 +5990,7 @@
     "public.distraction_kind": {
       "name": "distraction_kind",
       "schema": "public",
-      "values": [
-        "VIOLATION",
-        "INTERCEPT"
-      ]
+      "values": ["VIOLATION", "INTERCEPT"]
     },
     "public.distraction_source": {
       "name": "distraction_source",
@@ -6309,50 +6011,27 @@
     "public.distraction_target_type": {
       "name": "distraction_target_type",
       "schema": "public",
-      "values": [
-        "DOMAIN",
-        "APP_NAME"
-      ]
+      "values": ["DOMAIN", "APP_NAME"]
     },
     "public.enforcement_override_kind": {
       "name": "enforcement_override_kind",
       "schema": "public",
-      "values": [
-        "TEMPORARY_UNLOCK",
-        "EMERGENCY_UNLOCK"
-      ]
+      "values": ["TEMPORARY_UNLOCK", "EMERGENCY_UNLOCK"]
     },
     "public.fixed_block_category": {
       "name": "fixed_block_category",
       "schema": "public",
-      "values": [
-        "CLASS",
-        "SLEEP",
-        "WORK",
-        "MEAL",
-        "COMMUTE",
-        "OTHER"
-      ]
+      "values": ["CLASS", "SLEEP", "WORK", "MEAL", "COMMUTE", "OTHER"]
     },
     "public.flexible_block_category": {
       "name": "flexible_block_category",
       "schema": "public",
-      "values": [
-        "ENTERTAINMENT",
-        "EXERCISE",
-        "SOCIAL",
-        "REST",
-        "HOBBY",
-        "OTHER"
-      ]
+      "values": ["ENTERTAINMENT", "EXERCISE", "SOCIAL", "REST", "HOBBY", "OTHER"]
     },
     "public.flexible_placement_source": {
       "name": "flexible_placement_source",
       "schema": "public",
-      "values": [
-        "USER",
-        "AUTO"
-      ]
+      "values": ["USER", "AUTO"]
     },
     "public.focus_session_event_type": {
       "name": "focus_session_event_type",
@@ -6375,75 +6054,42 @@
     "public.goal_period": {
       "name": "goal_period",
       "schema": "public",
-      "values": [
-        "DAILY",
-        "WEEKLY",
-        "MONTHLY"
-      ]
+      "values": ["DAILY", "WEEKLY", "MONTHLY"]
     },
     "public.habit_frequency": {
       "name": "habit_frequency",
       "schema": "public",
-      "values": [
-        "DAILY",
-        "WEEKLY"
-      ]
+      "values": ["DAILY", "WEEKLY"]
     },
     "public.hand_source": {
       "name": "hand_source",
       "schema": "public",
-      "values": [
-        "WEBCAM",
-        "PHONE_CAMERA"
-      ]
+      "values": ["WEBCAM", "PHONE_CAMERA"]
     },
     "public.locale": {
       "name": "locale",
       "schema": "public",
-      "values": [
-        "en",
-        "ms",
-        "zh-CN"
-      ]
+      "values": ["en", "ms", "zh-CN"]
     },
     "public.media_kind": {
       "name": "media_kind",
       "schema": "public",
-      "values": [
-        "MUSIC",
-        "BACKGROUND_IMAGE",
-        "BACKGROUND_VIDEO"
-      ]
+      "values": ["MUSIC", "BACKGROUND_IMAGE", "BACKGROUND_VIDEO"]
     },
     "public.media_source": {
       "name": "media_source",
       "schema": "public",
-      "values": [
-        "STATIC",
-        "YOUTUBE"
-      ]
+      "values": ["STATIC", "YOUTUBE"]
     },
     "public.monitoring_component": {
       "name": "monitoring_component",
       "schema": "public",
-      "values": [
-        "FACE",
-        "GAZE",
-        "HAND",
-        "SCREEN",
-        "MOBILE_PRESENCE"
-      ]
+      "values": ["FACE", "GAZE", "HAND", "SCREEN", "MOBILE_PRESENCE"]
     },
     "public.notification_channel": {
       "name": "notification_channel",
       "schema": "public",
-      "values": [
-        "IN_APP",
-        "WEB_PUSH",
-        "ANDROID_PUSH",
-        "EMAIL",
-        "LOCAL"
-      ]
+      "values": ["IN_APP", "WEB_PUSH", "ANDROID_PUSH", "EMAIL", "LOCAL"]
     },
     "public.notification_type": {
       "name": "notification_type",
@@ -6475,29 +6121,17 @@
     "public.pairing_purpose": {
       "name": "pairing_purpose",
       "schema": "public",
-      "values": [
-        "CAMERA_COMPANION",
-        "ANDROID_PAIRING",
-        "ANDROID_LOCKDOWN"
-      ]
+      "values": ["CAMERA_COMPANION", "ANDROID_PAIRING", "ANDROID_LOCKDOWN"]
     },
     "public.pause_reason": {
       "name": "pause_reason",
       "schema": "public",
-      "values": [
-        "USER",
-        "PHASE_BOUNDARY",
-        "HOST_LOST",
-        "EXTENSION_DISCONNECTED"
-      ]
+      "values": ["USER", "PHASE_BOUNDARY", "HOST_LOST", "EXTENSION_DISCONNECTED"]
     },
     "public.platform": {
       "name": "platform",
       "schema": "public",
-      "values": [
-        "WEB",
-        "ANDROID"
-      ]
+      "values": ["WEB", "ANDROID"]
     },
     "public.preset_kind": {
       "name": "preset_kind",
@@ -6513,11 +6147,7 @@
     "public.run_state": {
       "name": "run_state",
       "schema": "public",
-      "values": [
-        "RUNNING",
-        "PAUSED",
-        "AUTO_PAUSED"
-      ]
+      "values": ["RUNNING", "PAUSED", "AUTO_PAUSED"]
     },
     "public.screen_reason_code": {
       "name": "screen_reason_code",
@@ -6535,185 +6165,102 @@
     "public.screen_relevance": {
       "name": "screen_relevance",
       "schema": "public",
-      "values": [
-        "RELEVANT",
-        "IRRELEVANT",
-        "UNCERTAIN"
-      ]
+      "values": ["RELEVANT", "IRRELEVANT", "UNCERTAIN"]
     },
     "public.session_category": {
       "name": "session_category",
       "schema": "public",
-      "values": [
-        "STUDY",
-        "WORK",
-        "PERSONAL_PROJECT"
-      ]
+      "values": ["STUDY", "WORK", "PERSONAL_PROJECT"]
     },
     "public.session_end_reason": {
       "name": "session_end_reason",
       "schema": "public",
-      "values": [
-        "USER_STOPPED",
-        "PLANNED_CYCLES_DONE",
-        "ABANDONED",
-        "ACCOUNT_DELETED"
-      ]
+      "values": ["USER_STOPPED", "PLANNED_CYCLES_DONE", "ABANDONED", "ACCOUNT_DELETED"]
     },
     "public.session_phase": {
       "name": "session_phase",
       "schema": "public",
-      "values": [
-        "FOCUS",
-        "SHORT_BREAK",
-        "LONG_BREAK"
-      ]
+      "values": ["FOCUS", "SHORT_BREAK", "LONG_BREAK"]
     },
     "public.session_status": {
       "name": "session_status",
       "schema": "public",
-      "values": [
-        "ACTIVE",
-        "COMPLETED",
-        "ABORTED"
-      ]
+      "values": ["ACTIVE", "COMPLETED", "ABORTED"]
     },
     "public.stored_object_purpose": {
       "name": "stored_object_purpose",
       "schema": "public",
-      "values": [
-        "LARGE_TASK_DOCUMENT",
-        "EXTRACTED_TEXT",
-        "DATA_EXPORT"
-      ]
+      "values": ["LARGE_TASK_DOCUMENT", "EXTRACTED_TEXT", "DATA_EXPORT"]
     },
     "public.task_block_source": {
       "name": "task_block_source",
       "schema": "public",
-      "values": [
-        "USER",
-        "AUTO"
-      ]
+      "values": ["USER", "AUTO"]
     },
     "public.task_block_status": {
       "name": "task_block_status",
       "schema": "public",
-      "values": [
-        "PLANNED",
-        "DONE",
-        "MISSED",
-        "CANCELLED"
-      ]
+      "values": ["PLANNED", "DONE", "MISSED", "CANCELLED"]
     },
     "public.task_priority": {
       "name": "task_priority",
       "schema": "public",
-      "values": [
-        "LOW",
-        "MEDIUM",
-        "HIGH"
-      ]
+      "values": ["LOW", "MEDIUM", "HIGH"]
     },
     "public.task_source": {
       "name": "task_source",
       "schema": "public",
-      "values": [
-        "USER",
-        "AI"
-      ]
+      "values": ["USER", "AI"]
     },
     "public.task_status": {
       "name": "task_status",
       "schema": "public",
-      "values": [
-        "DRAFT",
-        "TODO",
-        "IN_PROGRESS",
-        "DONE"
-      ]
+      "values": ["DRAFT", "TODO", "IN_PROGRESS", "DONE"]
     },
     "public.theme": {
       "name": "theme",
       "schema": "public",
-      "values": [
-        "LIGHT",
-        "DARK",
-        "SYSTEM"
-      ]
+      "values": ["LIGHT", "DARK", "SYSTEM"]
     },
     "public.timer_preset": {
       "name": "timer_preset",
       "schema": "public",
-      "values": [
-        "CLASSIC",
-        "EXTENDED"
-      ]
+      "values": ["CLASSIC", "EXTENDED"]
     },
     "public.user_action_token_purpose": {
       "name": "user_action_token_purpose",
       "schema": "public",
-      "values": [
-        "EMAIL_VERIFICATION",
-        "PASSWORD_RESET"
-      ]
+      "values": ["EMAIL_VERIFICATION", "PASSWORD_RESET"]
     },
     "public.user_category": {
       "name": "user_category",
       "schema": "public",
-      "values": [
-        "STUDENT",
-        "PROFESSIONAL",
-        "WORKER"
-      ]
+      "values": ["STUDENT", "PROFESSIONAL", "WORKER"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "USER",
-        "ADMIN"
-      ]
+      "values": ["USER", "ADMIN"]
     },
     "public.user_status": {
       "name": "user_status",
       "schema": "public",
-      "values": [
-        "PENDING_VERIFICATION",
-        "ACTIVE",
-        "PENDING_DELETION"
-      ]
+      "values": ["PENDING_VERIFICATION", "ACTIVE", "PENDING_DELETION"]
     },
     "public.violation_end_reason": {
       "name": "violation_end_reason",
       "schema": "public",
-      "values": [
-        "RECOVERED",
-        "ACKNOWLEDGED",
-        "SESSION_PAUSED",
-        "PHASE_ENDED",
-        "SESSION_ENDED"
-      ]
+      "values": ["RECOVERED", "ACKNOWLEDGED", "SESSION_PAUSED", "PHASE_ENDED", "SESSION_ENDED"]
     },
     "public.web_strategy": {
       "name": "web_strategy",
       "schema": "public",
-      "values": [
-        "BLOCKLIST",
-        "ALLOWLIST"
-      ]
+      "values": ["BLOCKLIST", "ALLOWLIST"]
     },
     "public.weekday": {
       "name": "weekday",
       "schema": "public",
-      "values": [
-        "MONDAY",
-        "TUESDAY",
-        "WEDNESDAY",
-        "THURSDAY",
-        "FRIDAY",
-        "SATURDAY",
-        "SUNDAY"
-      ]
+      "values": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
     }
   },
   "schemas": {},

@@ -79,9 +79,7 @@ export function LockdownWarningBanner({
     const onState = (raw: unknown) => {
       const parsed = EnforcementStateSchema.safeParse(raw);
       if (parsed.success) {
-        setAndroidLockActive(
-          Boolean(parsed.data.android.active && parsed.data.focusLock.active),
-        );
+        setAndroidLockActive(Boolean(parsed.data.android.active && parsed.data.focusLock.active));
       }
     };
     const onClaimed = () => {
@@ -104,36 +102,35 @@ export function LockdownWarningBanner({
     if (!enabled || !isHost || !active) return;
     let cancelled = false;
     earlyBufferRef.current = [];
-    void Promise.all([
-      api.GET('/devices', {}),
-      api.GET('/enforcement/state', {}),
-    ]).then(([devicesRes, stateRes]: [{ data?: unknown }, { data?: unknown }]) => {
-      if (cancelled) return;
-      const parsedState = EnforcementStateSchema.safeParse(stateRes.data);
-      if (parsedState.success) {
-        setAndroidLockActive(
-          Boolean(parsedState.data.android.active && parsedState.data.focusLock.active),
-        );
-      }
-      const parsedDevices = DeviceWithPresenceSchema.array().safeParse(devicesRes.data);
-      if (!parsedDevices.success) return;
-      const androidDevices = parsedDevices.data
-        .filter((d) => d.type === 'ANDROID' && !d.revokedAt)
-        .map((d) => ({ id: d.id, online: d.online }));
-      if (androidDevices.length === 0) {
-        setSnapshot(null);
-        return;
-      }
-      let next = createMobilePresenceSnapshot(androidDevices, Date.now());
-      for (const buffered of earlyBufferRef.current) {
-        next =
-          buffered.kind === 'presence'
-            ? applyDevicePresence(next, buffered.event, buffered.atMs)
-            : applyDeviceAckStatus(next, buffered.event, buffered.atMs);
-      }
-      earlyBufferRef.current = [];
-      setSnapshot(next);
-    });
+    void Promise.all([api.GET('/devices', {}), api.GET('/enforcement/state', {})]).then(
+      ([devicesRes, stateRes]: [{ data?: unknown }, { data?: unknown }]) => {
+        if (cancelled) return;
+        const parsedState = EnforcementStateSchema.safeParse(stateRes.data);
+        if (parsedState.success) {
+          setAndroidLockActive(
+            Boolean(parsedState.data.android.active && parsedState.data.focusLock.active),
+          );
+        }
+        const parsedDevices = DeviceWithPresenceSchema.array().safeParse(devicesRes.data);
+        if (!parsedDevices.success) return;
+        const androidDevices = parsedDevices.data
+          .filter((d) => d.type === 'ANDROID' && !d.revokedAt)
+          .map((d) => ({ id: d.id, online: d.online }));
+        if (androidDevices.length === 0) {
+          setSnapshot(null);
+          return;
+        }
+        let next = createMobilePresenceSnapshot(androidDevices, Date.now());
+        for (const buffered of earlyBufferRef.current) {
+          next =
+            buffered.kind === 'presence'
+              ? applyDevicePresence(next, buffered.event, buffered.atMs)
+              : applyDeviceAckStatus(next, buffered.event, buffered.atMs);
+        }
+        earlyBufferRef.current = [];
+        setSnapshot(next);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -217,7 +214,10 @@ export function LockdownWarningBanner({
               />
             ) : null}
             <div className="flex flex-col gap-1.5">
-              <p className="font-mono text-lg font-bold tracking-widest" data-testid="lockdown-code">
+              <p
+                className="font-mono text-lg font-bold tracking-widest"
+                data-testid="lockdown-code"
+              >
                 {codeResult.code}
               </p>
               <p className="break-all font-mono text-xs opacity-80">{codeResult.url}</p>

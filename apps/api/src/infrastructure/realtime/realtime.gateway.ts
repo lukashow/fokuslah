@@ -1,10 +1,6 @@
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import {
-  WebSocketGateway,
-  type OnGatewayConnection,
-  type OnGatewayInit,
-} from '@nestjs/websockets';
+import { WebSocketGateway, type OnGatewayConnection, type OnGatewayInit } from '@nestjs/websockets';
 import { COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS, type AuthClientType } from '@fokuslah/shared';
 import {
   CompanionCalibrationSchema,
@@ -311,9 +307,7 @@ export class RealtimeGateway
     void socket.join(`device:${device.id}`);
     await handler.deviceConnected(user.id, device.id);
     socket.on('disconnect', () => {
-      void this.dispatch('device:disconnect', () =>
-        handler.deviceDisconnected(user.id, device.id),
-      );
+      void this.dispatch('device:disconnect', () => handler.deviceDisconnected(user.id, device.id));
     });
   }
 

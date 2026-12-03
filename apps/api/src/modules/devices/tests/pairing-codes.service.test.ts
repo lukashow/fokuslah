@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ModuleRef } from '@nestjs/core';
-import { CROCKFORD_BASE32_ALPHABET, PAIRING_CODE_LENGTH, PAIRING_CODE_TTL_SECONDS } from '@fokuslah/shared';
+import {
+  CROCKFORD_BASE32_ALPHABET,
+  PAIRING_CODE_LENGTH,
+  PAIRING_CODE_TTL_SECONDS,
+} from '@fokuslah/shared';
 import { FakeClock } from '../../../common/clock/clock';
 import type { CurrentUser } from '../../../common/auth/current-user.decorator';
 import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';

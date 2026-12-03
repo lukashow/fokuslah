@@ -111,7 +111,11 @@ describe('AC-ENF-10 & AC-ENF-12 mobile presence and lockdown warning state', () 
       0,
     );
     const ok = evaluateMobileLockdown(snap, 0);
-    engine.pushPresence({ t: 0, androidPresent: ok.androidPresent, lockdownAcked: ok.lockdownAcked });
+    engine.pushPresence({
+      t: 0,
+      androidPresent: ok.androidPresent,
+      lockdownAcked: ok.lockdownAcked,
+    });
     expect(tick(30_000)).toEqual([]);
 
     // Phone goes offline at t = 30 s.
@@ -130,7 +134,9 @@ describe('AC-ENF-10 & AC-ENF-12 mobile presence and lockdown warning state', () 
     expect(tick(30_000 + timeoutMs - 1)).toEqual([]);
     const raised = tick(30_000 + timeoutMs);
     expect(
-      raised.some((e) => e.type === 'VIOLATION_STARTED' && e.event.source === 'MOBILE_DISCONNECTED'),
+      raised.some(
+        (e) => e.type === 'VIOLATION_STARTED' && e.event.source === 'MOBILE_DISCONNECTED',
+      ),
     ).toBe(true);
 
     // Phone comes back online AND re-acks → recovers after RECOVERY_STABLE_SECONDS (2 s).

@@ -32,8 +32,7 @@ export function PolicySettings() {
     androidDailyEnabled,
     suppressNotifications,
   } = settings.data;
-  const showAndroidPolicy =
-    isAndroidEnforcementEnabled() && androidFocusEnabled !== undefined;
+  const showAndroidPolicy = isAndroidEnforcementEnabled() && androidFocusEnabled !== undefined;
   const missing = goals.data.daily === null;
   return (
     <Surface className="grid gap-4">

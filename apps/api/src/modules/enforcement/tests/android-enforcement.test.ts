@@ -92,7 +92,9 @@ describe('Android enforcement state push, FCM ENFORCEMENT_SYNC, and 10 s ack wat
         focusEnabled: true,
         dailyEnabled: false,
         suppressNotifications: true,
-        rules: [{ packageName: 'com.notion.id', allowDuringFocus: true, allowBeforeDailyGoal: false }],
+        rules: [
+          { packageName: 'com.notion.id', allowDuringFocus: true, allowBeforeDailyGoal: false },
+        ],
         systemCritical: ['com.google.android.dialer'],
       },
     };

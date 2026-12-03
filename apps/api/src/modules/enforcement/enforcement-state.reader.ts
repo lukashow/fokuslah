@@ -47,7 +47,11 @@ export class EnforcementStateReader {
   }
 
   /** One consistent owner snapshot, including local-day arithmetic in the user's IANA zone. */
-  read(userId: string, now: Date, includeAndroid = false): Promise<Omit<EnforcementInput, 'version'>> {
+  read(
+    userId: string,
+    now: Date,
+    includeAndroid = false,
+  ): Promise<Omit<EnforcementInput, 'version'>> {
     return this.db.transaction(
       async (tx) => {
         const local = sql`timezone(${pref.timezone}, ${now.toISOString()}::timestamptz)`;
@@ -152,9 +156,11 @@ export class EnforcementStateReader {
           const systemCritical = criticalPresets.flatMap((row) => row.items);
           android = {
             focusEnabled:
-              policy?.androidFocusEnabled ?? DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidFocusEnabled,
+              policy?.androidFocusEnabled ??
+              DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidFocusEnabled,
             dailyEnabled:
-              policy?.androidDailyEnabled ?? DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidDailyEnabled,
+              policy?.androidDailyEnabled ??
+              DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidDailyEnabled,
             suppressNotifications:
               policy?.suppressNotifications ??
               DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.suppressNotifications,

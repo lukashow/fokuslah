@@ -43,10 +43,10 @@ export const ReplaceAndroidAppRulesSchema = z
   .strictObject({
     rules: z.array(ReplaceAndroidAppRuleItemSchema),
   })
-  .refine(
-    (v) => new Set(v.rules.map((r) => r.packageName)).size === v.rules.length,
-    { path: ['rules'], message: 'Duplicate Android package names are not allowed' },
-  );
+  .refine((v) => new Set(v.rules.map((r) => r.packageName)).size === v.rules.length, {
+    path: ['rules'],
+    message: 'Duplicate Android package names are not allowed',
+  });
 export const WebAllowlistEntrySchema = z.strictObject({
   id: z.uuid(),
   domain: z.string(),
