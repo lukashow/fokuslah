@@ -56,7 +56,9 @@ export const SCREEN_CHECK_INTERVAL_MAX = 120;
 export const SCREEN_IRRELEVANT_MIN_CONFIDENCE = 0.7;
 export const SCREEN_IRRELEVANT_CONSECUTIVE = 2;
 export const SCREEN_DEGRADED_FAILURES = 3;
-export const SCREEN_MAX_EDGE_PX = 1024;
+export const SCREEN_MAX_EDGE_PX = 960;
+/** Temporary ingress ceiling for installed clients that predate the 960 px encoder. */
+export const SCREEN_LEGACY_API_MAX_EDGE_PX = 1024;
 export const SCREEN_JPEG_QUALITY = 0.6;
 export const SCREEN_MAX_BYTES = 409600;
 export const SCREEN_PROMPT_TEXT_TOKEN_BUDGET = 2000;

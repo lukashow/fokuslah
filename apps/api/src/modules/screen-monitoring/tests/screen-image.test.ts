@@ -20,6 +20,11 @@ describe('PRV-02 JPEG boundary', () => {
     expect(bytes.buffer).toBe(data.buffer);
     expect(data.includes(text)).toBe(false);
   });
+  it.each([960, 961, 1024])('keeps %i px legacy JPEGs admissible', (edge) => {
+    const input = Buffer.from(syntheticJpeg);
+    input.writeUInt16BE(edge, input.indexOf(Buffer.from([0xff, 0xc0])) + 7);
+    expect(() => parse(input)).not.toThrow();
+  });
   it('rejects dimension overflow, malformed lengths, truncated scans and trailing data', () => {
     const wide = Buffer.from(syntheticJpeg),
       sof = wide.indexOf(Buffer.from([0xff, 0xc0]));

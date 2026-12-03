@@ -1,5 +1,5 @@
 import { AppException } from '../../common/errors/app.exception';
-import { SCREEN_MAX_BYTES, SCREEN_MAX_EDGE_PX } from '@fokuslah/shared';
+import { SCREEN_MAX_BYTES, SCREEN_LEGACY_API_MAX_EDGE_PX } from '@fokuslah/shared';
 
 export interface ScreenFile {
   mimetype: string;
@@ -58,7 +58,7 @@ export function checkedImage(file?: ScreenFile): Buffer {
       if (dimensions || len < 11) return invalid();
       const h = b.readUInt16BE(p + 3),
         w = b.readUInt16BE(p + 5);
-      if (!w || !h || Math.max(w, h) > SCREEN_MAX_EDGE_PX) return invalid();
+      if (!w || !h || Math.max(w, h) > SCREEN_LEGACY_API_MAX_EDGE_PX) return invalid();
       dimensions = true;
     } else if (marker === 0xda) {
       if (!dimensions || len < 8) return invalid();
