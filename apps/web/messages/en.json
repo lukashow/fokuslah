@@ -52,6 +52,8 @@
       "regenerate": "Generate new code",
       "codeLabel": "Manual lockdown code (valid 2 min)",
       "qrAlt": "Manual Android lockdown QR code",
+      "confirmed": "Phone lockdown confirmed.",
+      "dismiss": "Dismiss",
       "error": "Could not create a lockdown code. Try again."
     },
     "androidPolicy": "Android phone blocking",

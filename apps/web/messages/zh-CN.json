@@ -52,6 +52,8 @@
       "regenerate": "重新生成锁定码",
       "codeLabel": "手动锁定码（2 分钟内有效）",
       "qrAlt": "手动 Android 锁定二维码",
+      "confirmed": "手机锁定已确认。",
+      "dismiss": "关闭",
       "error": "无法生成锁定码，请重试。"
     },
     "androidPolicy": "Android 手机屏蔽",

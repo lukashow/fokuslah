@@ -52,6 +52,8 @@
       "regenerate": "Jana kod baharu",
       "codeLabel": "Kod kunci manual (sah 2 min)",
       "qrAlt": "Kod QR kunci manual Android",
+      "confirmed": "Kunci telefon telah disahkan.",
+      "dismiss": "Tutup",
       "error": "Tidak dapat menjana kod kunci. Cuba lagi."
     },
     "androidPolicy": "Sekatan telefon Android",

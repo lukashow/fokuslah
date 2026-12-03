@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toDataURL } from 'qrcode';
+import { z } from 'zod';
 import { Icon } from '@fokuslah/ui';
 import {
-  DeviceWithPresenceSchema,
   EnforcementStateSchema,
   type EnforcementDeviceStatus,
   type PairingCodeResult,
@@ -21,6 +21,15 @@ import {
   type MobilePresenceSnapshot,
   type MobilePresenceWireEvent,
 } from './mobile-presence';
+
+const DeviceListWireSchema = z.array(
+  z.object({
+    id: z.string(),
+    type: z.string(),
+    revokedAt: z.string().nullable().optional(),
+    online: z.boolean(),
+  }),
+);
 
 type BufferedEvent =
   | { kind: 'presence'; event: MobilePresenceWireEvent; atMs: number }
@@ -50,7 +59,9 @@ export function LockdownWarningBanner({
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(false);
+  const [confirmedBanner, setConfirmedBanner] = useState(false);
   const earlyBufferRef = useRef<BufferedEvent[]>([]);
+  const wasWarningRef = useRef(false);
 
   // Attach socket listeners immediately on mount so acks/presence arriving during initial
   // REST fetches are buffered and replayed rather than lost.
@@ -111,7 +122,7 @@ export function LockdownWarningBanner({
             Boolean(parsedState.data.android.active && parsedState.data.focusLock.active),
           );
         }
-        const parsedDevices = DeviceWithPresenceSchema.array().safeParse(devicesRes.data);
+        const parsedDevices = DeviceListWireSchema.safeParse(devicesRes.data);
         if (!parsedDevices.success) return;
         const androidDevices = parsedDevices.data
           .filter((d) => d.type === 'ANDROID' && !d.revokedAt)
@@ -160,10 +171,62 @@ export function LockdownWarningBanner({
     };
   }, [codeResult?.url]);
 
-  if (!enabled || !isHost || !active || !androidLockActive || !snapshot) return null;
+  const status = snapshot ? evaluateMobileLockdown(snapshot, nowMs) : null;
+  const showWarning = Boolean(
+    enabled && isHost && active && androidLockActive && status?.showLockdownWarning,
+  );
+  const lockdownAcked = Boolean(status?.lockdownAcked);
 
-  const status = evaluateMobileLockdown(snapshot, nowMs);
-  if (!status.showLockdownWarning) return null;
+  useEffect(() => {
+    if (showWarning) {
+      wasWarningRef.current = true;
+      setConfirmedBanner(false);
+    } else if (
+      wasWarningRef.current &&
+      enabled &&
+      isHost &&
+      active &&
+      androidLockActive &&
+      lockdownAcked
+    ) {
+      wasWarningRef.current = false;
+      setCodeResult(null);
+      setQrDataUrl(null);
+      setConfirmedBanner(true);
+    }
+  }, [showWarning, lockdownAcked, enabled, isHost, active, androidLockActive]);
+
+  useEffect(() => {
+    if (!confirmedBanner) return;
+    const timer = window.setTimeout(() => setConfirmedBanner(false), 5_000);
+    return () => window.clearTimeout(timer);
+  }, [confirmedBanner]);
+
+  if (!enabled || !isHost || !active) return null;
+
+  if (!showWarning) {
+    if (!confirmedBanner) return null;
+    return (
+      <section
+        role="status"
+        data-testid="lockdown-confirmed-banner"
+        className="flex items-center justify-between gap-3 rounded-tile border border-emerald-300 bg-emerald-50/90 px-4 py-3 text-sm text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-100"
+      >
+        <div className="flex items-center gap-2">
+          <Icon name="circle-check" className="size-5 shrink-0 text-emerald-600" />
+          <p className="font-medium">{t('confirmed')}</p>
+        </div>
+        <button
+          type="button"
+          aria-label={t('dismiss')}
+          onClick={() => setConfirmedBanner(false)}
+          className="rounded-control p-1 text-emerald-800 hover:bg-emerald-200/60 dark:text-emerald-200 dark:hover:bg-emerald-800/60"
+        >
+          <Icon name="x" className="size-4" />
+        </button>
+      </section>
+    );
+  }
 
   const generateCode = async () => {
     if (creating) return;
