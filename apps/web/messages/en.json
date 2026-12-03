@@ -779,6 +779,37 @@
     }
   },
   "focus": {
+    "proctoring": {
+      "title": "Focus Proctoring",
+      "body": "Choose how Fokuslah keeps you accountable during this session. Enabled methods run their setup now.",
+      "methods": {
+        "browserBlocking": "Browser blocking",
+        "browserBlockingBody": "Your distraction list is blocked by the browser extension.",
+        "mobileAppBlocking": "Mobile app blocking",
+        "mobileAppBlockingBody": "Android apps on your paired phone are blocked while you focus.",
+        "faceGaze": "Face and eye tracking",
+        "faceGazeBody": "Webcam checks that you are present and looking at the screen.",
+        "hand": "Hand tracking",
+        "handBody": "Detects when your hands leave the desk, using the phone camera.",
+        "screen": "Screen monitoring",
+        "screenBody": "AI checks whether what is on screen matches your stated activity."
+      },
+      "status": {
+        "extensionReady": "Extension connected",
+        "extensionMissing": "Extension not connected",
+        "unavailable": "Not available yet",
+        "calibrateFirst": "Calibration needed",
+        "pairFirst": "Phone not paired",
+        "screenReady": "Screen sharing ready",
+        "screenPending": "Setup pending"
+      },
+      "setup": {
+        "extensionHint": "Install and sign in to the browser extension to enable blocking during focus.",
+        "comingSoon": "Android app blocking arrives with the companion app release.",
+        "calibrationHint": "Calibrate your webcam first: a short guided flow positions your head and gaze.",
+        "calibrate": "Open calibration"
+      }
+    },
     "setup": {
       "title": "Start a focus session",
       "body": "Pick what you are working on, set the timer and start.",
@@ -893,7 +924,16 @@
       "habits": {
         "title": "Due habits",
         "check": "Check in {name}"
-      }
+      },
+      "etaRest": "{time} to rest",
+      "etaFocus": "{time} to focus",
+      "skip": "Skip",
+      "skipTitle": "Skip this phase?",
+      "skipBodyFocus": "You are {time} away from the break. Are you sure to skip now?",
+      "skipBodyBreak": "You are {time} away from focusing. Are you sure to skip now?",
+      "skipCancel": "Keep going",
+      "skipConfirm": "Skip now",
+      "skipNotDue": "Skip unlocks in the last 5 minutes of focus."
     },
     "summary": {
       "title": "Session summary",
@@ -955,6 +995,39 @@
         "COMPLETED": "Completed",
         "ABORTED": "Stopped",
         "ACTIVE": "Active"
+      }
+    },
+    "scene": {
+      "title": "Focus",
+      "remainingLabel": "Time remaining",
+      "phase": {
+        "FOCUS": "Focus timer",
+        "SHORT_BREAK": "Short break",
+        "LONG_BREAK": "Long break"
+      },
+      "goals": "Session goals",
+      "host": "This device is the timer",
+      "observer": "Observing session",
+      "drawer": {
+        "background": "Scene background",
+        "music": "Focus soundscapes",
+        "stats": "Focus stats",
+        "tasks": "Session tasks"
+      },
+      "stats": {
+        "title": "Focus stats",
+        "focusToday": "Focus time today",
+        "dailyGoal": "Daily goal progress",
+        "dailyGoalValue": "{pct}% completed",
+        "sessionGoals": "Session goals",
+        "openTasks": "Open tasks",
+        "completed": "Completed"
+      },
+      "drawerClose": "Close drawer",
+      "shortcutsHint": {
+        "pause": "pause/resume",
+        "extend": "extend 5 min",
+        "skip": "skip break"
       }
     }
   },
@@ -1494,7 +1567,24 @@
       "loopAll": "Loop playlist",
       "loopOne": "Loop one track",
       "loopOffShort": "Loop",
-      "shuffleShort": "Shuffle"
+      "shuffleShort": "Shuffle",
+      "drawerTitle": "Focus soundscapes",
+      "close": "Close",
+      "empty": "No tracks available yet.",
+      "builtIn": "Built-in track",
+      "youtubeVolume": "Video volume",
+      "youtubeVolumeHint": "The ambience video plays muted by default."
+    },
+    "scene": {
+      "drawerTitle": "Scene background",
+      "close": "Close",
+      "default": "Soft default",
+      "defaultBody": "The calm gradient scene",
+      "video": "Looping video",
+      "image": "Image",
+      "youtubeSaved": "Your YouTube video",
+      "hint": "Saved backgrounds from ambience settings appear here. Change the YouTube video there.",
+      "noVideo": "No ambience video yet — set one under Scene background."
     }
   },
   "pwa": {

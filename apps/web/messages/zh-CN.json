@@ -779,6 +779,37 @@
     }
   },
   "focus": {
+    "proctoring": {
+      "title": "专注监考",
+      "body": "选择 Fokuslah 在本次会话中的监督方式。启用的项目现在就会进行设置。",
+      "methods": {
+        "browserBlocking": "浏览器拦截",
+        "browserBlockingBody": "浏览器扩展会拦截你的干扰网站列表。",
+        "mobileAppBlocking": "手机应用拦截",
+        "mobileAppBlockingBody": "专注期间拦截已配对手机上的 Android 应用。",
+        "faceGaze": "面部与眼部追踪",
+        "faceGazeBody": "通过摄像头确认你在场并注视屏幕。",
+        "hand": "手部追踪",
+        "handBody": "使用手机摄像头检测双手是否离开桌面。",
+        "screen": "屏幕监控",
+        "screenBody": "AI 检查屏幕内容是否与你填写的活动一致。"
+      },
+      "status": {
+        "extensionReady": "扩展已连接",
+        "extensionMissing": "扩展未连接",
+        "unavailable": "暂不可用",
+        "calibrateFirst": "需要校准",
+        "pairFirst": "手机未配对",
+        "screenReady": "屏幕共享就绪",
+        "screenPending": "设置未完成"
+      },
+      "setup": {
+        "extensionHint": "安装并登录浏览器扩展，以在专注时启用拦截。",
+        "comingSoon": "Android 应用拦截将随配套应用发布推出。",
+        "calibrationHint": "请先校准摄像头：一个简短的引导流程会定位你的头部和视线。",
+        "calibrate": "打开校准"
+      }
+    },
     "setup": {
       "title": "开始专注会话",
       "body": "选择要处理的任务，设置计时器并开始。",
@@ -893,7 +924,16 @@
       "habits": {
         "title": "待完成的习惯",
         "check": "打卡 {name}"
-      }
+      },
+      "etaRest": "{time} 后休息",
+      "etaFocus": "{time} 后专注",
+      "skip": "跳过",
+      "skipTitle": "跳过此阶段？",
+      "skipBodyFocus": "距离休息还有 {time}。确定要现在跳过吗？",
+      "skipBodyBreak": "距离专注还有 {time}。确定要现在跳过吗？",
+      "skipCancel": "继续当前阶段",
+      "skipConfirm": "现在跳过",
+      "skipNotDue": "专注阶段最后 5 分钟才能跳过。"
     },
     "summary": {
       "title": "会话总结",
@@ -955,6 +995,39 @@
         "COMPLETED": "已完成",
         "ABORTED": "已停止",
         "ACTIVE": "进行中"
+      }
+    },
+    "scene": {
+      "title": "专注",
+      "remainingLabel": "剩余时间",
+      "phase": {
+        "FOCUS": "专注计时",
+        "SHORT_BREAK": "短休息",
+        "LONG_BREAK": "长休息"
+      },
+      "goals": "会话目标",
+      "host": "此设备为计时器",
+      "observer": "正在旁观会话",
+      "drawer": {
+        "background": "场景背景",
+        "music": "专注音景",
+        "stats": "专注统计",
+        "tasks": "会话任务"
+      },
+      "stats": {
+        "title": "专注统计",
+        "focusToday": "今日专注时长",
+        "dailyGoal": "每日目标进度",
+        "dailyGoalValue": "已完成 {pct}%",
+        "sessionGoals": "会话目标",
+        "openTasks": "未完成任务",
+        "completed": "已完成"
+      },
+      "drawerClose": "关闭抽屉",
+      "shortcutsHint": {
+        "pause": "暂停/继续",
+        "extend": "延长 5 分钟",
+        "skip": "跳过休息"
       }
     }
   },
@@ -1494,7 +1567,24 @@
       "loopAll": "列表循环",
       "loopOne": "单曲循环",
       "loopOffShort": "循环",
-      "shuffleShort": "随机"
+      "shuffleShort": "随机",
+      "drawerTitle": "专注音景",
+      "close": "关闭",
+      "empty": "暂无可用曲目。",
+      "builtIn": "内置曲目",
+      "youtubeVolume": "视频音量",
+      "youtubeVolumeHint": "氛围视频默认静音播放。"
+    },
+    "scene": {
+      "drawerTitle": "场景背景",
+      "close": "关闭",
+      "default": "柔和默认",
+      "defaultBody": "平静的渐变场景",
+      "video": "循环视频",
+      "image": "图片",
+      "youtubeSaved": "你的 YouTube 视频",
+      "hint": "氛围设置中保存的背景会显示在这里。请在氛围设置中更改 YouTube 视频。",
+      "noVideo": "还没有氛围视频 —— 请在场景背景中设置。"
     }
   },
   "pwa": {

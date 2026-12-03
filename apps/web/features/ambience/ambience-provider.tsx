@@ -1,37 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
-import { usePathname } from '@/i18n/navigation';
 import { useMediaAssetsQuery } from './api/catalog';
 import { useAmbienceStore } from './stores/ambience';
 
-const YOUTUBE_EMBED = 'https://www.youtube-nocookie.com/embed';
 const LOOP_LABEL = { off: 'loopOff', all: 'loopAll', one: 'loopOne' } as const;
 
 /** Single root audio element and the session/dashboard backdrop (FR-TLS-17/19). */
 export function AmbienceProvider({ children }: { children: ReactNode }) {
   const assets = useMediaAssetsQuery();
   const preferences = usePreferencesQuery();
-  const pathname = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const store = useAmbienceStore();
   const syncPreferences = useAmbienceStore((state) => state.syncPreferences);
   const updatePreferences = useUpdatePreferencesMutation();
   const t = useTranslations('ambience.player');
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
   useEffect(() => {
     if (!preferences.data) return;
     const ambience = preferences.data.ambience;
@@ -49,12 +36,6 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
   const track = music.find((asset) => asset.id === (store.currentId ?? store.musicAssetId)) ?? null;
-  const background = (assets.data ?? []).find(
-    (asset) =>
-      asset.id === store.backgroundAssetId &&
-      (asset.kind === 'BACKGROUND_IMAGE' || asset.kind === 'BACKGROUND_VIDEO'),
-  );
-  const poster = (assets.data ?? []).find((asset) => asset.kind === 'BACKGROUND_IMAGE');
 
   useEffect(() => {
     const element = audio.current;
@@ -106,55 +87,8 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
     move(1);
   };
 
-  const inAmbienceRoute = pathname.includes('/focus/session') || pathname.endsWith('/dashboard');
-
   return (
     <>
-      {inAmbienceRoute && (background || store.youtubeVideoId) ? (
-        <div
-          aria-hidden="true"
-          data-testid="ambience-background"
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-60"
-        >
-          {store.youtubeVideoId ? (
-            reducedMotion ? (
-              poster ? (
-                <img src={poster.url} alt="" className="size-full object-cover" />
-              ) : (
-                <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
-              )
-            ) : (
-              <iframe
-                title=""
-                src={`${YOUTUBE_EMBED}/${store.youtubeVideoId}?autoplay=1&mute=1&loop=1&playlist=${store.youtubeVideoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
-                allow="autoplay; encrypted-media"
-                className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-              />
-            )
-          ) : background?.kind === 'BACKGROUND_VIDEO' ? (
-            reducedMotion ? (
-              poster ? (
-                <img src={poster.url} alt="" className="size-full object-cover" />
-              ) : (
-                <div className="size-full bg-gradient-to-b from-slate-500 to-slate-900" />
-              )
-            ) : (
-              <video
-                src={background.url}
-                poster={poster?.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="size-full object-cover"
-              />
-            )
-          ) : (
-            <img src={background?.url} alt="" className="size-full object-cover" />
-          )}
-        </div>
-      ) : null}
-
       <div className="relative z-10">{children}</div>
 
       <audio

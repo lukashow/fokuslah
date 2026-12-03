@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { TaskListQuery } from '@fokuslah/schemas';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, CheckboxItem, PillButton, Surface } from '@/components/design';
 import {
   useCreateTaskMutation,
   useReorderTasksMutation,
@@ -207,60 +207,58 @@ export function TaskList() {
             onDragEnd={() => setDraggingId(null)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => dropOn(task.id)}
-            className={cn(
-              'flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]',
-              draggingId === task.id && 'opacity-60',
-            )}
+            className={cn(draggingId === task.id && 'opacity-60')}
           >
-            <span
-              aria-hidden="true"
-              className="cursor-grab text-muted-foreground"
-              title={t('drag')}
-            >
-              ⠿
-            </span>
-            <input
-              type="checkbox"
-              className="accent-ink dark:accent-white"
-              aria-label={t('complete', { title: task.title })}
+            <CheckboxItem
               checked={task.status === 'DONE'}
-              onChange={() =>
+              ariaLabel={t('complete', { title: task.title })}
+              onCheckedChange={() =>
                 update.mutate({
                   id: task.id,
                   patch: { status: task.status === 'DONE' ? 'TODO' : 'DONE' },
                 })
               }
-            />
-            <button
-              type="button"
-              className="min-w-0 flex-1 truncate text-left text-sm font-medium text-ink underline-offset-2 hover:underline dark:text-white"
-              aria-label={t('openDetail', { title: task.title })}
-              onClick={() => setDetailId(task.id)}
+              label={
+                <button
+                  type="button"
+                  className="flex-1 truncate text-left underline-offset-2 hover:underline"
+                  aria-label={t('openDetail', { title: task.title })}
+                  onClick={() => setDetailId(task.id)}
+                >
+                  {task.title}
+                </button>
+              }
             >
-              {task.title}
-            </button>
-            <Badge variant={task.priority === 'HIGH' ? 'peach' : 'neutral'}>{task.priority}</Badge>
-            {task.dueDate ? (
-              <span className="hidden text-xs text-muted-foreground sm:inline">{task.dueDate}</span>
-            ) : null}
-            <button
-              type="button"
-              aria-label={t('moveUp', { title: task.title })}
-              className="grid size-6 place-items-center rounded-control text-xs text-muted-foreground hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
-              disabled={index === 0 || reorder.isPending}
-              onClick={() => move(index, -1)}
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              aria-label={t('moveDown', { title: task.title })}
-              className="grid size-6 place-items-center rounded-control text-xs text-muted-foreground hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
-              disabled={index === items.length - 1 || reorder.isPending}
-              onClick={() => move(index, 1)}
-            >
-              ↓
-            </button>
+              <span
+                aria-hidden="true"
+                className="cursor-grab text-muted-foreground"
+                title={t('drag')}
+              >
+                ⠿
+              </span>
+              <Badge variant={task.priority === 'HIGH' ? 'peach' : 'neutral'}>{task.priority}</Badge>
+              {task.dueDate ? (
+                <span className="hidden text-xs text-muted-foreground sm:inline">{task.dueDate}</span>
+              ) : null}
+              <button
+                type="button"
+                aria-label={t('moveUp', { title: task.title })}
+                className="grid size-6 place-items-center rounded-control text-xs text-muted-foreground hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
+                disabled={index === 0 || reorder.isPending}
+                onClick={() => move(index, -1)}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                aria-label={t('moveDown', { title: task.title })}
+                className="grid size-6 place-items-center rounded-control text-xs text-muted-foreground hover:bg-black/5 disabled:opacity-30 dark:hover:bg-white/10"
+                disabled={index === items.length - 1 || reorder.isPending}
+                onClick={() => move(index, 1)}
+              >
+                ↓
+              </button>
+            </CheckboxItem>
           </li>
         ))}
       </ul>

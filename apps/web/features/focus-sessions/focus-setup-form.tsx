@@ -25,10 +25,12 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
+import { CheckboxItem } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
-import { ScreenSetup, useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
+import { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
+import { FocusProctoringPanel, type ProctoringSelection } from './components/focus-proctoring-panel';
 import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
@@ -104,6 +106,12 @@ export function FocusSetupForm() {
   const timerConfig = watch('timerConfig');
   const categoryValue = watch('category');
   const preset = timerConfig.preset ?? 'CUSTOM';
+
+  const [proctoring, setProctoring] = useState<ProctoringSelection>({
+    browserBlocking: false,
+    mobileAppBlocking: false,
+    components: [],
+  });
 
   const openTasks = tasks.data?.items ?? [];
 
@@ -184,7 +192,7 @@ export function FocusSetupForm() {
       monitoringConfig: {
         ...values.monitoringConfig,
         components: [
-          ...values.monitoringConfig.components.filter((component) => component !== 'SCREEN'),
+          ...proctoring.components.filter((component) => component !== 'SCREEN'),
           ...(screen.selected ? ['SCREEN' as const] : []),
         ],
       },
@@ -225,11 +233,12 @@ export function FocusSetupForm() {
   const errorCode = start.isError ? sessionErrorCode(start.error) : null;
 
   return (
-    <form
-      className="flex w-full max-w-2xl flex-col gap-6 rounded-card border border-white/80 bg-white/90 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 sm:p-6"
-      onSubmit={submit}
-      noValidate
-    >
+    <div className="grid w-full items-start gap-6 xl:grid-cols-2">
+      <form
+        className="flex w-full flex-col gap-6 rounded-card border border-white/80 bg-white/90 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 sm:p-6"
+        onSubmit={submit}
+        noValidate
+      >
       <header>
         <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
           {t('title')}
@@ -245,35 +254,34 @@ export function FocusSetupForm() {
         {openTasks.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
         ) : (
-          <ul className="flex flex-col divide-y rounded-tile border border-black/10 dark:border-white/10">
+          <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
             {openTasks.map((task) => {
               const checked = taskIds.includes(task.id);
               return (
-                <li key={task.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
-                  <input
+                <li key={task.id}>
+                  <CheckboxItem
                     id={`task-${task.id}`}
-                    type="checkbox"
                     checked={checked}
                     disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
-                    onChange={(event) => toggleTask(task.id, event.target.checked)}
-                  />
-                  <label
-                    htmlFor={`task-${task.id}`}
-                    className="flex-1 text-sm text-ink dark:text-white"
+                    onCheckedChange={(next) => toggleTask(task.id, next)}
+                    label={
+                      <label htmlFor={`task-${task.id}`} className="truncate">
+                        {task.title}
+                      </label>
+                    }
                   >
-                    {task.title}
-                  </label>
-                  {checked ? (
-                    <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <input
-                        type="radio"
-                        name="current-task"
-                        checked={currentTaskId === task.id}
-                        onChange={() => chooseCurrent(task.id)}
-                      />
-                      {t('tasks.current')}
-                    </label>
-                  ) : null}
+                    {checked ? (
+                      <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <input
+                          type="radio"
+                          name="current-task"
+                          checked={currentTaskId === task.id}
+                          onChange={() => chooseCurrent(task.id)}
+                        />
+                        {t('tasks.current')}
+                      </label>
+                    ) : null}
+                  </CheckboxItem>
                 </li>
               );
             })}
@@ -390,8 +398,6 @@ export function FocusSetupForm() {
         )}
       </fieldset>
 
-      <ScreenSetup setup={screen} />
-
       {errorCode ? (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
@@ -458,7 +464,14 @@ export function FocusSetupForm() {
           </div>
         </div>
       ) : null}
-    </form>
+      </form>
+
+      <FocusProctoringPanel
+        selection={proctoring}
+        onSelectionChange={setProctoring}
+        screen={screen}
+      />
+    </div>
   );
 }
 

@@ -779,6 +779,37 @@
     }
   },
   "focus": {
+    "proctoring": {
+      "title": "Pemantauan Fokus",
+      "body": "Pilih cara Fokuslah memantau anda sepanjang sesi ini. Kaedah yang diaktifkan akan disediakan sekarang.",
+      "methods": {
+        "browserBlocking": "Sekatan pelayar",
+        "browserBlockingBody": "Senarai gangguan anda disekat oleh sambungan pelayar.",
+        "mobileAppBlocking": "Sekatan apl mudah alih",
+        "mobileAppBlockingBody": "Apl Android pada telefon berpasangan disekat semasa anda fokus.",
+        "faceGaze": "Penjejakan wajah dan mata",
+        "faceGazeBody": "Kamera web memastikan anda hadir dan melihat skrin.",
+        "hand": "Penjejakan tangan",
+        "handBody": "Mengesan apabila tangan anda meninggalkan meja, menggunakan kamera telefon.",
+        "screen": "Pemantauan skrin",
+        "screenBody": "AI menyemak sama ada kandungan skrin sepadan dengan aktiviti anda."
+      },
+      "status": {
+        "extensionReady": "Sambungan bersambung",
+        "extensionMissing": "Sambungan tidak bersambung",
+        "unavailable": "Belum tersedia",
+        "calibrateFirst": "Kalibrasi diperlukan",
+        "pairFirst": "Telefon belum berpasangan",
+        "screenReady": "Perkongsian skrin sedia",
+        "screenPending": "Persediaan belum selesai"
+      },
+      "setup": {
+        "extensionHint": "Pasang dan log masuk ke sambungan pelayar untuk mengaktifkan sekatan semasa fokus.",
+        "comingSoon": "Sekatan apl Android akan tiba bersama keluaran apl teman.",
+        "calibrationHint": "Kalibrasi kamera web anda dahulu: aliran singkat memandu kedudukan kepala dan pandangan anda.",
+        "calibrate": "Buka kalibrasi"
+      }
+    },
     "setup": {
       "title": "Mulakan sesi fokus",
       "body": "Pilih apa yang anda kerjakan, tetapkan pemasa dan mulakan.",
@@ -893,7 +924,16 @@
       "habits": {
         "title": "Tabiat yang perlu",
         "check": "Daftar masuk {name}"
-      }
+      },
+      "etaRest": "{time} untuk rehat",
+      "etaFocus": "{time} untuk fokus",
+      "skip": "Langkau",
+      "skipTitle": "Langkau fasa ini?",
+      "skipBodyFocus": "Anda {time} lagi sebelum rehat. Pasti untuk langkau sekarang?",
+      "skipBodyBreak": "Anda {time} lagi sebelum fokus. Pasti untuk langkau sekarang?",
+      "skipCancel": "Teruskan",
+      "skipConfirm": "Langkau sekarang",
+      "skipNotDue": "Langkau terbuka dalam 5 minit terakhir fokus."
     },
     "summary": {
       "title": "Ringkasan sesi",
@@ -955,6 +995,39 @@
         "COMPLETED": "Selesai",
         "ABORTED": "Dihentikan",
         "ACTIVE": "Aktif"
+      }
+    },
+    "scene": {
+      "title": "Fokus",
+      "remainingLabel": "Masa berbaki",
+      "phase": {
+        "FOCUS": "Pemasa fokus",
+        "SHORT_BREAK": "Rehat pendek",
+        "LONG_BREAK": "Rehat panjang"
+      },
+      "goals": "Matlamat sesi",
+      "host": "Peranti ini pemasa",
+      "observer": "Memerhati sesi",
+      "drawer": {
+        "background": "Latar belakang suasana",
+        "music": "Landskap bunyi fokus",
+        "stats": "Statistik fokus",
+        "tasks": "Tugas sesi"
+      },
+      "stats": {
+        "title": "Statistik fokus",
+        "focusToday": "Masa fokus hari ini",
+        "dailyGoal": "Kemajuan matlamat harian",
+        "dailyGoalValue": "{pct}% selesai",
+        "sessionGoals": "Matlamat sesi",
+        "openTasks": "Tugas terbuka",
+        "completed": "Selesai"
+      },
+      "drawerClose": "Tutup laci",
+      "shortcutsHint": {
+        "pause": "jeda/sambung",
+        "extend": "panjangkan 5 min",
+        "skip": "langkau rehat"
       }
     }
   },
@@ -1494,7 +1567,24 @@
       "loopAll": "Ulangan senarai",
       "loopOne": "Ulangan satu lagu",
       "loopOffShort": "Ulang",
-      "shuffleShort": "Rawak"
+      "shuffleShort": "Rawak",
+      "drawerTitle": "Landskap bunyi fokus",
+      "close": "Tutup",
+      "empty": "Belum ada trek tersedia.",
+      "builtIn": "Trek terbina dalam",
+      "youtubeVolume": "Kelantangan video",
+      "youtubeVolumeHint": "Video suasana dimainkan senyap secara lalai."
+    },
+    "scene": {
+      "drawerTitle": "Latar belakang suasana",
+      "close": "Tutup",
+      "default": "Lalai lembut",
+      "defaultBody": "Adegan gradien tenang",
+      "video": "Video berulang",
+      "image": "Imej",
+      "youtubeSaved": "Video YouTube anda",
+      "hint": "Latar belakang tersimpan dari tetapan suasana muncul di sini. Tukar video YouTube di sana.",
+      "noVideo": "Belum ada video suasana — tetapkan di Latar belakang suasana."
     }
   },
   "pwa": {
