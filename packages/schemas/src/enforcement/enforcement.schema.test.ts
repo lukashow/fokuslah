@@ -17,19 +17,29 @@ import {
 const id = '5145ac7d-bcc9-4d85-bfd5-f83fe1d08a86';
 const at = new Date('2026-12-01T00:00:00Z');
 describe('M7-01 enforcement contracts', () => {
-  it('public browser settings reject empty, unsupported or Android patches', () => {
+  it('settings reject empty, unknown or malformed fields while accepting browser and Android flags', () => {
     for (const v of [
       {},
       { focusModeEnabled: 1 },
       { webStrategy: 'OFF' },
-      { androidFocusEnabled: true },
-      { suppressNotifications: false },
+      { androidFocusEnabled: 'yes' },
       { userId: id, focusModeEnabled: true },
     ]) {
       expect(UpdateEnforcementSettingsSchema.safeParse(v).success).toBe(false);
     }
     expect(UpdateEnforcementSettingsSchema.parse({ webStrategy: 'ALLOWLIST' })).toEqual({
       webStrategy: 'ALLOWLIST',
+    });
+    expect(
+      UpdateEnforcementSettingsSchema.parse({
+        androidFocusEnabled: true,
+        androidDailyEnabled: false,
+        suppressNotifications: true,
+      }),
+    ).toEqual({
+      androidFocusEnabled: true,
+      androidDailyEnabled: false,
+      suppressNotifications: true,
     });
   });
   it('accepts user-authored allowlist entries and serializes server dates', () => {

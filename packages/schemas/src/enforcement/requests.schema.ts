@@ -7,15 +7,46 @@ import {
 import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
 
-/** Browser settings are not a back door into disabled Android policy. */
+const ANDROID_PACKAGE_RE = /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/;
+
+/** Enforcement settings (domain-model §7.2). Android fields are only populated/writable when FEATURE_ENFORCEMENT is enabled. */
 export const EnforcementSettingsSchema = z.strictObject({
   focusModeEnabled: z.boolean(),
   webStrategy: z.enum(WEB_STRATEGIES),
   dailyAccountabilityEnabled: z.boolean(),
+  androidFocusEnabled: z.boolean().optional(),
+  androidDailyEnabled: z.boolean().optional(),
+  suppressNotifications: z.boolean().optional(),
 });
 export const UpdateEnforcementSettingsSchema = EnforcementSettingsSchema.partial().refine(
   (v) => Object.keys(v).length > 0,
 );
+export const AndroidAppRuleSchema = z.strictObject({
+  id: z.uuid(),
+  packageName: z.string(),
+  label: z.string(),
+  allowDuringFocus: z.boolean(),
+  allowBeforeDailyGoal: z.boolean(),
+  presetId: z.uuid().nullable(),
+  createdAt: isoDateTime(),
+  updatedAt: isoDateTime(),
+});
+export const AndroidAppRuleListSchema = z.array(AndroidAppRuleSchema);
+export const ReplaceAndroidAppRuleItemSchema = z.strictObject({
+  packageName: z.string().trim().min(1).max(200).regex(ANDROID_PACKAGE_RE),
+  label: z.string().trim().min(1).max(120),
+  allowDuringFocus: z.boolean(),
+  allowBeforeDailyGoal: z.boolean(),
+  presetId: z.uuid().nullable().optional(),
+});
+export const ReplaceAndroidAppRulesSchema = z
+  .strictObject({
+    rules: z.array(ReplaceAndroidAppRuleItemSchema),
+  })
+  .refine(
+    (v) => new Set(v.rules.map((r) => r.packageName)).size === v.rules.length,
+    { path: ['rules'], message: 'Duplicate Android package names are not allowed' },
+  );
 export const WebAllowlistEntrySchema = z.strictObject({
   id: z.uuid(),
   domain: z.string(),
@@ -55,6 +86,9 @@ export const RecordInterceptsSchema = z.strictObject({ events: z.array(event) })
 export const InterceptsAcceptedSchema = z.strictObject({ accepted: z.int().nonnegative() });
 export type EnforcementSettings = z.output<typeof EnforcementSettingsSchema>;
 export type UpdateEnforcementSettingsInput = z.output<typeof UpdateEnforcementSettingsSchema>;
+export type AndroidAppRule = z.output<typeof AndroidAppRuleSchema>;
+export type ReplaceAndroidAppRuleItem = z.output<typeof ReplaceAndroidAppRuleItemSchema>;
+export type ReplaceAndroidAppRulesInput = z.output<typeof ReplaceAndroidAppRulesSchema>;
 export type WebAllowlistEntry = z.output<typeof WebAllowlistEntrySchema>;
 export type CreateWebAllowlistEntryInput = z.output<typeof CreateWebAllowlistEntrySchema>;
 export type TemporaryUnlockInput = z.output<typeof TemporaryUnlockSchema>;
