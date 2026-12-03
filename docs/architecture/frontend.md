@@ -136,3 +136,5 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 All env access goes through `lib/env.ts` (Zod-validated). Secrets never use the `NEXT_PUBLIC_` prefix.
 
 **SCREEN controls:** Session page and interactive Mini/PiP share the host's visual pause state. Use one accessible, localized toggle, retain focus and announce its changed state. The shortcut is scoped to the focused session surface, not global. Keep a page control when interactive PiP is unavailable (FR-SCR-17).
+
+The SCREEN picker treats cancellation as a retryable status and real capture failures as alerts. The summary uses the existing SDK history hook; format checked times and map shared verdict/category/reason codes using next-intl in all three locales. Successful empty history renders no card.

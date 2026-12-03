@@ -118,3 +118,5 @@ Do not expose timetable import, OCR or milestones separately before v3.0.0. At M
 ### Release gate: screen-change worker and enrichment
 
 When the runtime is separately approved, serve pinned worker/loader, model, processor/config, ONNX shards and WASM exclusively from the app origin, with local models enabled and `allowRemoteModels = false` or equivalent. Verify checksums, redistribution rights, CSP, clean-profile cold/warm and absent-asset behavior without a hub/CDN request. Only static assets are cacheable; do not cache user observations. Verify the configured provider's retention terms/settings before enabling enrichment and review browser permission disclosures on both stores.
+
+CR-0021 adds no deployment flag or model. Default production contains no SigLIP evaluation assets; without separate non-image signature clearance, bound scheduling remains heartbeat-only. Browser-only remains governed by its own closed gates.

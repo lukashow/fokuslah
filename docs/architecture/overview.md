@@ -91,7 +91,7 @@ Changing an API shape = change the Zod schema → run `pnpm generate` → commit
 
 1. Web `/focus/prepare`: loads calibration profile (REST), runs benchmark locally, optional screen share + Companion Offer accepted on the user's Android phone (hand detection).
 2. Countdown ends → `POST /focus-sessions` → API transaction (state + events) → `session:updated` to `user:{id}`.
-3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe face/gaze in a worker, screen checks on significant local change, eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), the Android camera companion streams `companion:signal`.
+3. Web registers as host (`session:host`), heartbeats every 15 s, runs MediaPipe face/gaze in a worker, screen checks on reviewed significant local change (bound production remains heartbeat-only until clearance), eligible-time heartbeat or fresh confirmation (`POST /screen-checks` → AI provider), the Android camera companion streams `companion:signal`.
 4. Violation engine (pure TS) confirms violations → `POST /focus-sessions/:id/distractions` (+ `auto-pause`).
 5. Timer reaches 0 → `advance`. Stop → `end` → metrics (shared function) → `daily_stats`/`hourly_stats` → goals → notifications → `session:ended`.
 
@@ -141,6 +141,7 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | Icons & static assets      | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019                                                                              |
 | Landing-page motion        | framer-motion, marketing surface only, transform/opacity only, reduced-motion aware                                                                     | ADR 0028                                                                              |
 | SCREEN privacy veto | Fixed first-party text projections, transient on-device comparison; fallback requires a working filter | [ADR 0029](../adr/0029-browser-only-screen-veto.md) |
+| Bound visual change scheduling | Pure JS non-image candidate, exact comparison only on synthetic pairs | [ADR 0031](../adr/0031-model-free-screen-change.md) |
 
 ## 7. Technology Versions (major versions pinned at Milestone M0)
 
