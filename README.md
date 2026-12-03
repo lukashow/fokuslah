@@ -32,6 +32,81 @@ Open [the landing page](http://localhost:3000/en), [API readiness](http://localh
 docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-entrypoint-initdb.d/01-create-test-db.sql
 ```
 
+## Deploy with Docker
+
+[`docker-compose-prod.yaml`](docker-compose-prod.yaml) builds the API and web images from this repository (no pre-built images), starts PostgreSQL and Redis on an internal-only network, applies database migrations, and publishes **exactly two** host ports:
+
+| Host port | Service                                                       |
+| --------- | ------------------------------------------------------------- |
+| `51245`   | Web app (Next.js) — browser entry point                       |
+| `51246`   | API (NestJS) — REST, `/api/v1/health`, and Socket.IO realtime |
+
+The browser loads the app on `51245` and reaches the API through Next's same-origin `/api/*` rewrite; only Socket.IO connects directly to `51246`. Postgres, Redis and the migration job never publish a host port.
+
+**Prerequisites:** Docker Engine with Compose v2.24+ (for `--env-file`), a checkout of this repository, and roughly 4 GB of RAM for the two builds.
+
+1. **Create the environment file.** It is git-ignored and is the only place secrets live:
+
+   ```sh
+   cp .env.prod.example .env.prod
+   ```
+
+2. **Fill every required value in `.env.prod`.** The template documents each one; the required set is:
+
+   | Variable                                                 | What to put there                                                                                       |
+   | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+   | `POSTGRES_PASSWORD`                                      | A URL-safe password (avoid `@ : / ? # %`): `openssl rand -hex 24`                                       |
+   | `JWT_ACCESS_SECRET`                                      | At least 32 bytes: `openssl rand -hex 32`                                                               |
+   | `SMTP_URL`, `MAIL_FROM`                                  | Your provider's SMTP credentials and sender address (verification, password reset, notifications)       |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `pnpm --filter @fokuslah/api vapid:generate` (or `npx web-push generate-vapid-keys`) |
+   | `FILE_ENCRYPTION_KEYS`                                   | One 32-byte base64 key, version-prefixed: `echo "1:$(openssl rand -base64 32)"`                         |
+   | `APP_URL`, `REALTIME_URL`                                | Browser-facing origins; keep the defaults for local use, or set your host/domain                        |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD`                          | Optional first-run admin account (8–72 characters)                                                      |
+
+   Everything else (AI provider, LiveKit, FCM, feature flags, tuning) is optional and already commented or defaulted in the template. `COOKIE_SECURE` is forced to `true` in production by the compose file.
+
+3. **Build and start the stack** (the first build takes several minutes):
+
+   ```sh
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
+   ```
+
+4. **Verify it is healthy:**
+
+   ```sh
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml ps
+   curl -fsS http://localhost:51246/api/v1/health/ready
+   ```
+
+   Then open http://localhost:51245/en.
+
+5. **Seed the admin account once (optional, idempotent):**
+
+   ```sh
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml --profile tools run --rm seed
+   ```
+
+6. **Operate it:**
+
+   ```sh
+   # Follow logs
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml logs -f api web
+   # Apply new code / migrations
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
+   # Stop containers (keeps data volumes)
+   docker compose --env-file .env.prod -f docker-compose-prod.yaml down
+   ```
+
+   `docker compose ... down -v` also deletes the database, Redis and encrypted-file volumes — only do that deliberately.
+
+**Important notes**
+
+- **Change `APP_URL`/`REALTIME_URL` before building.** `NEXT_PUBLIC_*` values are baked into the web image; after editing them rebuild at least the web service with `up -d --build web`.
+- **TLS and cookies.** Production requires `Secure` cookies, which browsers accept only over HTTPS or on `localhost`. This stack serves plain HTTP, so signing in works on the machine itself; for any other host, terminate TLS in front of both ports (forward WebSocket upgrades for `51246`) and set `APP_URL`/`REALTIME_URL` to the HTTPS origins. Never lower `COOKIE_SECURE` to work around this.
+- **Only two ports are exposed.** Do not add host ports for Postgres or Redis; use `docker compose exec postgres psql ...` for maintenance instead.
+- **AI stays disabled** unless you deliberately configure a provider in `.env.prod` (see the template and `docs/architecture/ai.md`).
+- The production images require repo-root build context, which the compose file supplies; the older [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) remains the pre-built-image/Caddy setup documented in [`docs/architecture/deployment.md`](docs/architecture/deployment.md).
+
 ## Run the checks
 
 | Check                                                    | From the repo root                                                                                                  |
