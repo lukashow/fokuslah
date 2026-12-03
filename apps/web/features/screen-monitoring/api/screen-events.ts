@@ -75,6 +75,7 @@ export class ScreenEvents {
     outputs: EngineOutput[],
     category?: UpsertDistractionEventInput['category'],
     generationCurrent: () => boolean = this.live,
+    tabCurrent: () => boolean = generationCurrent,
   ) {
     const rows: UpsertDistractionEventInput[] = [];
     let pause: string | undefined,
@@ -103,14 +104,18 @@ export class ScreenEvents {
         if (this.pendingAction?.id === o.id) this.pendingAction = undefined;
         rows.push({ ...row, endedAt: new Date(o.endedAt).toISOString(), endReason: o.endReason });
         if (o.endReason === 'RECOVERED' || o.endReason === 'ACKNOWLEDGED') recovered = o.id;
-        else this.pausedFor = undefined;
+        else if (this.pausedFor === o.id) this.pausedFor = undefined;
       } else if (o.type === 'REQUEST_AUTO_PAUSE') pause = o.distractionEventId;
       else if (o.type === 'REQUEST_AUTO_RESUME') resume = true;
     }
     if (!rows.length && !pause && !(resume && recovered)) return this.queue;
-    if (pause) this.pendingAction = { type: 'pause', id: pause, current: generationCurrent };
+    const guard = (id: string) =>
+      rows.find((row) => row.id === id)?.source === 'DISTRACTING_SITE'
+        ? tabCurrent
+        : generationCurrent;
+    if (pause) this.pendingAction = { type: 'pause', id: pause, current: guard(pause) };
     else if (resume && recovered)
-      this.pendingAction = { type: 'resume', id: recovered, current: generationCurrent };
+      this.pendingAction = { type: 'resume', id: recovered, current: guard(recovered) };
     this.queue = this.queue
       .then(async () => {
         if (!this.ownerMatches()) return;
