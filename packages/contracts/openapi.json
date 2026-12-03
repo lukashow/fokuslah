@@ -206,6 +206,12 @@
                   "autoPauseOnViolation": {
                     "type": "boolean"
                   },
+                  "browserOnlyConsentVersion": {
+                    "enum": [
+                      "2026-12-03"
+                    ],
+                    "type": "string"
+                  },
                   "components": {
                     "items": {
                       "enum": [
@@ -4704,6 +4710,12 @@
                   "autoPauseOnViolation": {
                     "type": "boolean"
                   },
+                  "browserOnlyConsentVersion": {
+                    "enum": [
+                      "2026-12-03"
+                    ],
+                    "type": "string"
+                  },
                   "components": {
                     "items": {
                       "enum": [
@@ -5316,6 +5328,12 @@
               },
               "autoPauseOnViolation": {
                 "type": "boolean"
+              },
+              "browserOnlyConsentVersion": {
+                "enum": [
+                  "2026-12-03"
+                ],
+                "type": "string"
               },
               "components": {
                 "items": {
@@ -7367,6 +7385,27 @@
         "type": "object",
         "x-fokuslah-realtime": "screen:context-request"
       },
+      "RealtimeScreenFallbackLease": {
+        "additionalProperties": false,
+        "properties": {
+          "consentVersion": {
+            "enum": [
+              "2026-12-03"
+            ],
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consentVersion"
+        ],
+        "type": "object",
+        "x-fokuslah-realtime": "screen:fallback-lease"
+      },
       "RealtimeScreenObserve": {
         "additionalProperties": false,
         "properties": {
@@ -8016,6 +8055,12 @@
               },
               "autoPauseOnViolation": {
                 "type": "boolean"
+              },
+              "browserOnlyConsentVersion": {
+                "enum": [
+                  "2026-12-03"
+                ],
+                "type": "string"
               },
               "components": {
                 "items": {
@@ -9163,6 +9208,12 @@
               },
               "autoPauseOnViolation": {
                 "type": "boolean"
+              },
+              "browserOnlyConsentVersion": {
+                "enum": [
+                  "2026-12-03"
+                ],
+                "type": "string"
               },
               "components": {
                 "items": {
