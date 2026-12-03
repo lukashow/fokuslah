@@ -3,6 +3,7 @@ import {
   AUTH_FORGOT_EMAIL_PER_HOUR,
   AUTH_LOGIN_IP_EMAIL_PER_MINUTE,
   AUTH_LOGIN_IP_PER_MINUTE,
+  AUTH_RATE_AUTHENTICATED_MULTIPLIER,
   AUTH_REFRESH_PER_MINUTE,
   AUTH_REGISTER_IP_PER_HOUR,
 } from '@fokuslah/shared';
@@ -79,11 +80,12 @@ export const ForgotPasswordRateLimit = (): MethodDecorator & ClassDecorator =>
     },
   } as Record<string, ThrottlerOptions>);
 
-/** Refresh: 30/min per token (web cookie or body token). */
+/** Refresh: 30/min per token (web cookie or body token); 60/min while the presented
+ * token maps to a live auth session (CR-0021: a valid session is a logged-in user). */
 export const RefreshRateLimit = (): MethodDecorator & ClassDecorator =>
   Throttle({
     'refresh-token': {
-      limit: AUTH_REFRESH_PER_MINUTE,
+      limit: (context: ExecutionContext): Promise<number> => refreshLimitFor(context),
       ttl: minute,
       getTracker: (req: Record<string, unknown>) => {
         const cookies = (req as { cookies?: Record<string, unknown> }).cookies;
@@ -111,6 +113,41 @@ const skipUndecorated =
       Reflect.getMetadata(metadataKey, context.getClass()) === undefined
     );
   };
+
+/**
+ * Plugged in by the auth module at bootstrap (the decorator runs at import time,
+ * before DI exists). Returns the doubled refresh budget while the presented
+ * token belongs to a live, unrevoked, unexpired auth session (CR-0021).
+ */
+let refreshSessionProbe: ((token: string) => Promise<boolean>) | undefined;
+
+export function setRefreshSessionProbe(probe: (token: string) => Promise<boolean>): void {
+  refreshSessionProbe = probe;
+}
+
+const rawRefreshToken = (req: Record<string, unknown>): string => {
+  const cookies = (req as { cookies?: Record<string, unknown> }).cookies;
+  const cookie = cookies?.fk_rt;
+  const body = (req as { body?: { refreshToken?: unknown } }).body;
+  return typeof body?.refreshToken === 'string'
+    ? body.refreshToken
+    : typeof cookie === 'string'
+      ? cookie
+      : '';
+};
+
+async function refreshLimitFor(_context: ExecutionContext): Promise<number> {
+  const req = _context.switchToHttp().getRequest<Record<string, unknown>>();
+  const token = rawRefreshToken(req);
+  if (!token || !refreshSessionProbe) return AUTH_REFRESH_PER_MINUTE;
+  try {
+    return (await refreshSessionProbe(token))
+      ? AUTH_REFRESH_PER_MINUTE * AUTH_RATE_AUTHENTICATED_MULTIPLIER
+      : AUTH_REFRESH_PER_MINUTE;
+  } catch {
+    return AUTH_REFRESH_PER_MINUTE; // fail closed to the anonymous budget
+  }
+}
 
 /**
  * The named auth throttlers declared in `HttpModule`. The fallback limit/ttl
