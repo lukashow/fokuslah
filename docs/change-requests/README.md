@@ -45,3 +45,6 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0017](./CR-0017-ilmu-vision-provider.md)                | Add server-side ILMU Vision for screen relevance                                    | APPLIED  | P1 (M4-01)                 | 2026-12-02 |
 | [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPLIED  | P1 (M7-03)                 | 2026-12-02 |
 | [CR-0019](./CR-0019-browser-only-screen.md) | Optional browser-only SCREEN and Privacy Pause | APPLIED | P1 (M4/M7) | 2026-12-03 |
+| [CR-0021](./CR-0021-visual-change-picker-timeline.md) | Model-free visual change checks, quieter sharing, and an explainable Focus Timeline | PROPOSED | P1 (M4) | 2026-12-03 |
+
+Numbering note: CR-0020 was reverted in `d2ebf0c`; its number is not reused and it is not current policy.
