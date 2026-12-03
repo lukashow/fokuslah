@@ -44,6 +44,14 @@
       "on": "已开启",
       "off": "已关闭",
       "nudgeError": "未能保存提醒设置，请重试。"
+    },
+    "lockdownWarning": {
+      "title": "手机锁定尚未确认",
+      "body": "你的 Android 手机尚未确认本次专注锁定。请生成手动锁定码，并在 Fokuslah! Android 应用中扫码或输入。",
+      "generate": "显示手动锁定码",
+      "regenerate": "重新生成锁定码",
+      "codeLabel": "手动锁定码（2 分钟内有效）",
+      "error": "无法生成锁定码，请重试。"
     }
   },
   "blockingLists": {

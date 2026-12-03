@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { SessionTaskPanel } from './session-task-panel';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
+import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
@@ -377,6 +378,12 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           </p>
         ) : null}
       </section>
+
+      <LockdownWarningBanner
+        sessionId={sessionId}
+        isHost={session.isHost}
+        active={session.status === 'ACTIVE'}
+      />
 
       <SessionTaskPanel
         sessionId={sessionId}
