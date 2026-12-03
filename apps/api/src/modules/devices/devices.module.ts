@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AndroidEnforcementGuard } from '../../common/auth/android-enforcement.guard';
 import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
 import { Clock } from '../../common/clock/clock';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
@@ -14,12 +15,16 @@ import { DevicePresenceService } from './device-presence.service';
 import { DevicesController } from './devices.controller';
 import { DevicesRepository } from './devices.repository';
 import { DevicesService } from './devices.service';
+import { PairingCodesController } from './pairing-codes.controller';
+import { PairingCodesRepository } from './pairing-codes.repository';
+import { PairingCodesService } from './pairing-codes.service';
 
-/** Device pairing and registration domain (`devices`): browser devices and camera companions in P1. */
+/** Device pairing and registration domain (`devices`): browser devices, Android registration, lockdown codes and camera companions in P1. */
 @Module({
   imports: [DatabaseModule, RealtimeModule, AuthTokensModule],
-  controllers: [DevicesController, CompanionOffersController],
+  controllers: [DevicesController, CompanionOffersController, PairingCodesController],
   providers: [
+    AndroidEnforcementGuard,
     BrowserEnforcementGuard,
     DevicesRepository,
     DevicesService,
@@ -27,6 +32,8 @@ import { DevicesService } from './devices.service';
     CompanionRepository,
     CompanionService,
     CompanionSweepService,
+    PairingCodesRepository,
+    PairingCodesService,
     Clock,
     { provide: REALTIME_COMPANION_HANDLER, useExisting: CompanionService },
     { provide: REALTIME_DEVICE_PRESENCE_HANDLER, useExisting: DevicePresenceService },
