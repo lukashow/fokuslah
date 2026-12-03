@@ -37,7 +37,7 @@
 - Pagination via `limit/offset` plus `count(*)` in the same transaction; always deterministic `orderBy` (tie-breaker `id`).
 - Avoid N+1: use relational queries (`db.query.x.findMany({ with: … })`) or joins.
 - Bulk writes use multi-row `insert … values` with `onConflict…` for idempotency.
-- Use `for('update')` row locks for state machines (focus sessions, large tasks during scheduling, rooms). Scheduling writes for one user are serialized with a Postgres advisory lock keyed by user id (`pg_advisory_xact_lock`).
+- Use `for('update')` row locks for state machines (focus sessions, planning projects during scheduling, rooms). Scheduling writes for one user are serialized with a Postgres advisory lock keyed by user id (`pg_advisory_xact_lock`).
 
 ## 4. Migrations
 

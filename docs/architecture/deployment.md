@@ -101,7 +101,7 @@ Before the human v2.0.0 release, attach the [M8 test evidence](../standards/test
 
 ### P3 planner and calendar release gate
 
-Do not expose timetable import, OCR or milestones separately before v3.0.0. At M10-04 verify the single human-controlled `FEATURE_AI_PLANNING` gate covers their UI and protected routes, while the MVP calendar still works with the flag off. Before rollout, obtain separate parser and OCR decisions, supported recurrence/language and resource envelopes, quality evidence from licensed fixtures, and a repeatable offline build of approved binaries/data. Exercise timeout/cancellation under representative VPS load, encrypted-file deletion and no content in logs, backups outside the encrypted object/DB regime, or unexpected network calls. No cloud OCR credentials, client download origin or new flag is introduced here.
+Do not expose timetable import, OCR or stages separately before v3.0.0. At M10-04 verify the single human-controlled `FEATURE_AI_PLANNING` gate covers their UI and protected routes, while the MVP calendar still works with the flag off. Before rollout, obtain separate parser and OCR decisions, supported recurrence/language and resource envelopes, quality evidence from licensed fixtures, and a repeatable offline build of approved binaries/data. Exercise timeout/cancellation under representative VPS load, encrypted-file deletion and no content in logs, backups outside the encrypted object/DB regime, or unexpected network calls. No cloud OCR credentials, client download origin or new flag is introduced here.
 
 ## 6. Operations
 
