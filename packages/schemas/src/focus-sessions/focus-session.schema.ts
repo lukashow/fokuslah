@@ -16,7 +16,7 @@ import { z } from 'zod';
 import { isoDateTime } from '../common/iso-datetime';
 import { createTimerConfigSchema } from '../common/timer-config.schema';
 import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
-import { MonitoringDefaultsSchema } from '../users/preferences.schema';
+import { SessionMonitoringConfigSchema } from './start.schema';
 import { SessionMetricsSnapshotSchema } from './storage.schema';
 
 /** One selected task of a session (domain-model §3.2a). Removed tasks stay visible. */
@@ -54,7 +54,7 @@ export function createFocusSessionStateSchema(
     phaseElapsedSeconds: z.int().nonnegative(),
     runStateChangedAt: isoDateTime(),
     timerConfig: createTimerConfigSchema(minFocusMinutes),
-    monitoringConfig: MonitoringDefaultsSchema,
+    monitoringConfig: SessionMonitoringConfigSchema,
     isMonitored: z.boolean(),
     calibrationProfileId: z.uuid().nullable(),
     hostConnected: z.boolean(),
