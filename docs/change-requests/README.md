@@ -46,3 +46,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPLIED  | P1 (M7-03)                 | 2026-12-02 |
 | [CR-0019](./CR-0019-browser-only-screen.md) | Optional browser-only SCREEN and Privacy Pause | APPLIED | P1 (M4/M7) | 2026-12-03 |
 | [CR-0020](./CR-0020-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model           | APPLIED  | P1 (M6-07); P3 re-spec     | 2026-12-03 |
+| [CR-0021](./CR-0021-authenticated-rate-limit-tuning.md)     | Authenticated rate limit tuning (refresh 60/min, global budget 480/min)            | PROPOSED | P1                          | 2026-12-03 |
