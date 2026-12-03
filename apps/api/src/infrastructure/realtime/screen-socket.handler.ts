@@ -18,6 +18,7 @@ import {
   ScreenPairing,
   type Party,
 } from '../../modules/screen-monitoring/screen-pairing';
+import { REALTIME_RATE_AUTHENTICATED_MULTIPLIER } from '@fokuslah/shared';
 import type { AckPrincipal } from './enforcement-ack.handler';
 
 /** No raw payload logging, room broadcasts or buffered browsing events. Identity
@@ -98,7 +99,8 @@ export function bindScreenSocket(
       ordered(async () => {
         const now = performance.now();
         while (recent.length && recent[0] <= now - 1000) recent.shift();
-        if (recent.length >= 2) return;
+        // realtime.md §3 (CR-0021): doubled budget for the authenticated socket.
+        if (recent.length >= 2 * REALTIME_RATE_AUTHENTICATED_MULTIPLIER) return;
         recent.push(now);
         const event = ExtensionActiveTabSchema.safeParse(raw);
         if (!event.success || !device || disconnected) return;
