@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah.data.api
 
+import com.google.firebase.messaging.FirebaseMessaging
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
@@ -12,6 +13,7 @@ import com.stuckqueuevalley.fokuslah.sdk.model.LoginDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
@@ -78,7 +80,10 @@ class AuthRepository @Inject constructor(
 
     private suspend fun registerDevice() {
         try {
-            deviceRepository.register()
+            val fcmToken = runCatching {
+                FirebaseMessaging.getInstance().token.await()
+            }.getOrNull()
+            deviceRepository.register(fcmToken)
                 .onSuccess { deviceId -> deviceIdStore.save(deviceId) }
         } catch (_: Exception) {
             // Registration is best-effort; the user is already logged in.
