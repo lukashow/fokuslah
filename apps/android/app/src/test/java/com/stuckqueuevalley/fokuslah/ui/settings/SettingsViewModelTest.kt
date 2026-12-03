@@ -43,7 +43,7 @@ class SettingsViewModelTest {
         val retrofit = FokuslahSdk.create(server.url("/").toString(), OkHttpClient())
         val api = retrofit.create(AuthApi::class.java)
         val devicesApi = retrofit.create(DevicesApi::class.java)
-        val deviceRepo = DeviceRepository(devicesApi, FakeInstallationIdProvider(), testDispatcher)
+        val deviceRepo = DeviceRepository(devicesApi, FakeInstallationIdProvider(), OkHttpClient(), server.url("/").toString(), testDispatcher)
         val repo = AuthRepository(api, api, tokenStorage, FakeDeviceIdStorage(), deviceRepo, testDispatcher)
         viewModel = SettingsViewModel(repo)
     }

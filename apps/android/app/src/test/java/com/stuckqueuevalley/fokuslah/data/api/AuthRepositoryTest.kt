@@ -106,7 +106,7 @@ class AuthRepositoryTest {
 
     private fun createRepo(dispatcher: kotlinx.coroutines.CoroutineDispatcher): AuthRepository {
         val unauthApi = createUnauthenticatedApi()
-        val deviceRepo = DeviceRepository(createDevicesApi(), FakeInstallationIdProvider(), dispatcher)
+        val deviceRepo = DeviceRepository(createDevicesApi(), FakeInstallationIdProvider(), OkHttpClient(), server.url("/").toString(), dispatcher)
         return AuthRepository(
             unauthApi, createAuthenticatedApi(unauthApi), tokenStorage,
             deviceIdStorage, deviceRepo, dispatcher,

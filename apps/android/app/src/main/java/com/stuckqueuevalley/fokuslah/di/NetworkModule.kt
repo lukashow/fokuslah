@@ -13,6 +13,7 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import java.util.UUID
+import javax.inject.Named
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -23,6 +24,10 @@ annotation class UnauthenticatedAuthApi
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    @Provides
+    @Named("apiBaseUrl")
+    fun provideApiBaseUrl(): String = BuildConfig.API_URL
 
     @Provides
     @Singleton

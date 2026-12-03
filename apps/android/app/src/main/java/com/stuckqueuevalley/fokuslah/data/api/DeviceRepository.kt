@@ -18,6 +18,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Singleton
@@ -25,6 +26,7 @@ class DeviceRepository @Inject constructor(
     private val devicesApi: DevicesApi,
     private val installationId: InstallationIdProvider,
     private val httpClient: OkHttpClient,
+    @Named("apiBaseUrl") private val baseUrl: String,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
 
@@ -43,17 +45,18 @@ class DeviceRepository @Inject constructor(
             val json = JsonObject(body).toString()
             val requestBody = json.toRequestBody("application/json".toMediaType())
             val request = Request.Builder()
-                .url("${BuildConfig.API_URL}/api/v1/devices")
+                .url("$baseUrl/api/v1/devices")
                 .post(requestBody)
                 .build()
-            val response = httpClient.newCall(request).execute()
-            if (!response.isSuccessful) {
-                return@withContext Result.failure(DeviceRegistrationException(response.code))
+            httpClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(DeviceRegistrationException(response.code))
+                }
+                val responseBody = response.body?.string()
+                    ?: return@withContext Result.failure(DeviceRegistrationException(0))
+                val device = Serializer.kotlinxSerializationJson.decodeFromString<DeviceOutput>(responseBody)
+                Result.success(device.id.toString())
             }
-            val responseBody = response.body?.string()
-                ?: return@withContext Result.failure(DeviceRegistrationException(0))
-            val device = Serializer.kotlinxSerializationJson.decodeFromString<DeviceOutput>(responseBody)
-            Result.success(device.id.toString())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -100,14 +103,15 @@ class DeviceRepository @Inject constructor(
             try {
                 val body = JsonObject(fields.mapValues { JsonPrimitive(it.value) })
                 val request = Request.Builder()
-                    .url("${BuildConfig.API_URL}/api/v1/devices/$deviceId")
+                    .url("$baseUrl/api/v1/devices/$deviceId")
                     .patch(body.toString().toRequestBody("application/json".toMediaType()))
                     .build()
-                val response = httpClient.newCall(request).execute()
-                if (!response.isSuccessful) {
-                    return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                httpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                    }
+                    Result.success(Unit)
                 }
-                Result.success(Unit)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
