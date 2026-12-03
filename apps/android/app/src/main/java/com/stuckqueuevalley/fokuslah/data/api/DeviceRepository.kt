@@ -49,6 +49,9 @@ class DeviceRepository @Inject constructor(
                 .post(requestBody)
                 .build()
             httpClient.newCall(request).execute().use { response ->
+                if (response.code == 409) {
+                    return@withContext recoverFromConflict(id)
+                }
                 if (!response.isSuccessful) {
                     return@withContext Result.failure(DeviceRegistrationException(response.code))
                 }
@@ -62,6 +65,14 @@ class DeviceRepository @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private suspend fun recoverFromConflict(installId: java.util.UUID): Result<String> {
+        val devices = list().getOrNull() ?: return Result.failure(DeviceRegistrationException(409))
+        val match = devices.firstOrNull {
+            it.type == DeviceWithPresenceOutput.Type.ANDROID && it.revokedAt == null
+        } ?: return Result.failure(DeviceRegistrationException(409))
+        return Result.success(match.id.toString())
     }
 
     suspend fun list(): Result<List<DeviceWithPresenceOutput>> = withContext(io) {
