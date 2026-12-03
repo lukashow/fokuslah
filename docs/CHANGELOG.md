@@ -33,8 +33,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- **Specification:** Bound model-free change scheduling remains behind privacy and quality review; new clients target 960 px with legacy ingress compatibility. (CR-0021)
-- **Specification:** The share picker distinguishes cancellation from faults and the Focus Timeline explains discrete verdicts in all three locales. (CR-0021)
+- **Screen monitoring:** New web captures use a 960 px maximum edge; the API still accepts 1024 px captures from older clients. The model-free detector is available for synthetic testing only. Production remains heartbeat-only. (CR-0021)
+- **Web:** Dismissing the screen picker leaves a neutral retry status. Session summaries explain individual screen verdicts in English, Malay and Simplified Chinese; an empty history shows no timeline. (CR-0021)
 
 - **Browser companion:** Add or remove one private domain at a time in Options; changes save immediately in this browser for the signed-in account. Options distinguishes the read-only account reminder setting from local permission grants. Popup buttons wrap in English, Malay and Simplified Chinese.
 
