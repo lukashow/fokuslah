@@ -1,23 +1,54 @@
-# Fokuslah! production stack (ADR 0017, deployment.md §3), adapted to a server
-# whose edge is a host-level cloudflared daemon instead of a Caddy container:
-# cloudflared terminates TLS at the Cloudflare edge and forwards to this
-# compose network. Build the images first:
-#   docker build -t fokuslah-api:latest -f apps/api/Dockerfile .
-#   docker build -t fokuslah-web:latest -f apps/web/Dockerfile .
+# Fokuslah! production stack (ADR 0017, deployment.md §3). The Caddy service is
+# the edge: it terminates TLS (automatic Let's Encrypt) for the domains in
+# deploy/Caddyfile and routes them to web/api on the internal network.
+# Alternatively, a host-level cloudflared daemon can forward to web/api on
+# published ports instead (see README.md §"Alternative: cloudflared edge").
+# Build the images first:
+#   docker build -t fokuslah-api:latest -f apps/api/Dockerfile \
+#     --build-arg PLAYWRIGHT_API_REWRITE=0 \
+#     --build-arg NEXT_PUBLIC_APP_URL=https://fokuslah.lukas.how \
+#     --build-arg NEXT_PUBLIC_REALTIME_URL=https://fokuslah-api.lukas.how .
+#   docker build -t fokuslah-web:latest -f apps/web/Dockerfile \
+#     --build-arg PLAYWRIGHT_API_REWRITE=0 \
+#     --build-arg NEXT_PUBLIC_APP_URL=https://fokuslah.lukas.how \
+#     --build-arg NEXT_PUBLIC_REALTIME_URL=https://fokuslah-api.lukas.how .
 # Configuration is injected from deploy/.env (see .env.production.example).
 
 name: fokuslah
 
 services:
+  caddy:
+    # Edge: TLS (Let's Encrypt), HSTS, gzip/zstd; routes the two domains in
+    # deploy/Caddyfile. Ports 80/443 must be open to the internet.
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp' # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    networks:
+      - internal
+
   api:
     image: fokuslah-api:latest
     restart: unless-stopped
     env_file: .env
     environment:
       NODE_ENV: production
-      PORT: "4000"
-      # cloudflared (the only proxy hop) runs on the host, not in this network.
-      TRUST_PROXY: "1"
+      PORT: '4000'
+      # Caddy is the only proxy hop, inside this compose network. Trust only
+      # the Docker bridge ranges so `req.ip` is the real client (the
+      # per-IP rate limits key on it), never arbitrary forwarding headers.
+      TRUST_PROXY: ${TRUST_PROXY:-172.16.0.0/12}
       FILE_STORAGE_DIR: /data/fokuslah-data
     volumes:
       - fokuslah_data:/data/fokuslah-data
@@ -38,6 +69,12 @@ services:
       NODE_ENV: production
     # Build-time NEXT_PUBLIC_* values are baked into the image (frontend.md
     # §13); they are set via --build-arg in the build commands, not here.
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/en']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     depends_on:
       api:
         condition: service_healthy
@@ -46,12 +83,12 @@ services:
 
   migrate:
     image: fokuslah-api:latest
-    restart: "no"
+    restart: 'no'
     env_file: .env
     environment:
       NODE_ENV: production
     # One-shot: runs Drizzle migrations and exits; api waits for success.
-    command: ["node", "apps/api/dist/migrate.js"]
+    command: ['node', 'apps/api/dist/migrate.js']
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,13 +99,13 @@ services:
     # Optional one-shot admin bootstrap. Run explicitly:
     #   docker compose run --rm seed
     image: fokuslah-api:latest
-    restart: "no"
+    restart: 'no'
     env_file: .env
     environment:
       NODE_ENV: production
     # apps/api/scripts/seed.ts is compiled into dist/scripts by tsconfig.build.
-    command: ["node", "apps/api/dist/scripts/seed.js"]
-    profiles: ["tools"]
+    command: ['node', 'apps/api/dist/scripts/seed.js']
+    profiles: ['tools']
     networks:
       - internal
 
@@ -82,7 +119,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fokuslah_user} -d ${POSTGRES_DB:-fokuslah_db}"]
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-fokuslah_user} -d ${POSTGRES_DB:-fokuslah_db}',
+        ]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -93,11 +134,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 5s
       retries: 12
@@ -109,6 +150,8 @@ volumes:
   postgres_data:
   redis_data:
   fokuslah_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   internal:
