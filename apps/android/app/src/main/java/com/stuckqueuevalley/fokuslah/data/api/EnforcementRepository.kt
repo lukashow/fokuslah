@@ -281,7 +281,7 @@ class EnforcementRepository @Inject constructor(
                 return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
             }
             interceptDao.deleteByIds(batch.map { it.id })
-            Result.success(response.body()?.accepted ?: events.size)
+            Result.success(response.body()?.accepted?.toInt() ?: events.size)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
