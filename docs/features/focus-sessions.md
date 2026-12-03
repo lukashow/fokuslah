@@ -150,3 +150,5 @@ An extension-bound SCREEN start or restart without a ready authenticated install
 - Unit (shared): `computeSessionMetrics` with vectors V1–V9; remaining-time function; phase-advancement function (pure, in `packages/shared/src/domain/session-machine.ts`); `buildSessionDefaults`.
 - API e2e: AC-SES-01…16 (use a controllable clock: inject `Clock` provider; tests set time).
 - Playwright: full 1-cycle session with 1-minute focus (test-only config allowed via `E2E_SHORT_TIMERS=1` env flag that lowers min focus to 1 minute in test builds only), pause/resume, summary page.
+
+The setup and re-share picker follow FR-SCR-19. On the session summary, render the Focus Timeline per FR-SCR-20 only for SCREEN sessions with observations; a fetch failure is not empty history.
