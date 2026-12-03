@@ -84,7 +84,7 @@ Coalesce the same camera/phone episode in either arrival order. Confirmed bound 
 
 ### Screen worker (separate from camera feature extraction)
 
-Use only the consented screen stream. The host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. If local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. [ADR 0021](../adr/0021-local-screen-change-worker.md) selects Transformers.js for loopback evaluation; production model staging requires privacy, redistribution and device review.
+Use only the consented screen stream. In bound mode the host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. Only in bound mode, if local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. [ADR 0021](../adr/0021-local-screen-change-worker.md) selects Transformers.js for loopback evaluation; production model staging requires privacy, redistribution and device review.
 
 ## 3. Feature Extraction (web worker: face; Android companion: hands and phone)
 
@@ -153,3 +153,5 @@ so its row is still empty.
 | Chrome  | 9.5–11.2    | 1.7 (`rAF`) / 10.0 (worker)  | 2.8 (`rAF`) / 10.0 (worker) | 10.4–11.1 | Chromium 159; worker tick ignores throttling, `rAF` collapses, PiP restores `rAF`     |
 | Edge    | —           | —                            | —                           | —         | Not installed on the measurement host; still to confirm                               |
 | Firefox | 9.4–11.5    | 10.0 (worker) / 11.3 (`rAF`) | n/a                         | n/a       | Firefox 159; `rAF` was not throttled in this setup, so the hidden row is inconclusive |
+
+**Browser-only pipeline:** mode and versioned consent → live share and eligible focus → local sensitive-screen veto → encode/dispatch only if allowed. Recheck generation at worker completion, dispatch and result application. Privacy Pause invalidates pending work before the next sample; retain only the native track, not stale visual evidence (ADR 0029).
