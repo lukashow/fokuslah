@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **M3-02 pure engine merged.** `feat/m3-02-violation-engine` (13 commits) adds the pure host-side BR-MON engine in `apps/web/features/attention-monitoring/engine` with synthetic tests for face, hand, screen, episodes and alerts (branch record: 46/46 tests, AC-ATT-01…03, reviewer APPROVE). `fix/baseline-gates` (merged first) removes the Quick Add/session-restore, Prettier and Android drawable blockers; final repository verification is part of this merge series.
+
 - 2026-12-02 — **M2 merge reconciled in state.** `fix/m2-review-findings` (`426c367`) is an ancestor of `master` (`git merge-base --is-ancestor`), so M2-01…M2-05 now record the merge and the Active Work row is cleared. `master` also carries the supplied design-language web rebuild and the rewritten landing marketing sections (29 commits since `b9913ae`), which no WP currently owns. Documentation only; `pnpm docs:check` passes.
 
 - 2026-12-02 — **Four incoming branches merged; Android P1 companion and P2 extras reconciled (CR-0010…CR-0014).** Merged the renumbered Android-companion, calendar/planner and hand-companion branches; kept the P1 camera/enforcement companion (M8) and restored the P2 app-profile, pickup and widget extras as M14 (CR-0014). Consolidated the colliding requirement IDs and moved the proposed ADRs to 0023–0026. Documentation only; `pnpm docs:check` passes.

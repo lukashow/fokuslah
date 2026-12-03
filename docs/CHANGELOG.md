@@ -34,6 +34,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **android:** Pre-copy camera frame bitmap before hand detection to prevent `IllegalStateException: Can't copy a recycled bitmap` in the phone object detector — `detectHands()` closes the MpImage which recycles the underlying bitmap, so the subsequent copy for the phone detector crashed silently (M8-06).
+- **android:** Allow cleartext HTTP traffic and configurable API/realtime/web URLs for debug builds, bypass Retrofit for device register/update calls, and fetch FCM token at login for device registration (M8-02, M8-05).
 - **api, sdk:** Flattened integer literal `anyOf` unions in OpenAPI output to `type: "integer"` so the generated Kotlin SDK (`ExtendFocusSessionDto`) compiles cleanly (M8-01).
 - **api:** Per-IP rate limits now resolve the real client behind the Next/Caddy reverse proxy (`TRUST_PROXY`, default `loopback`), so anonymous and auth budgets no longer collapse into one shared proxy bucket that returned `429` far too easily.
 - **shared/api:** Focus metrics plan the remaining Pomodoro cycles and every focus extension (BR-PRD-07); auto-paused time still counts as focus while the countdown freezes (§3.1/V3); a removed current task stops attribution.
