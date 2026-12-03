@@ -1,6 +1,8 @@
 package com.stuckqueuevalley.fokuslah.service
 
 import android.accessibilityservice.AccessibilityService
+import android.os.Handler
+import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStorage
@@ -46,14 +48,16 @@ class FokuslahAccessibilityService : AccessibilityService() {
 
         if (!AllowedApps.shouldBlockPackage(pkg, state, exempt, nowMs)) return
 
-        performGlobalAction(GLOBAL_ACTION_HOME)
         val blockIntent = BlockActivity.createIntent(
             context = this,
             blockedPackage = pkg,
             focusEndsAtEpochMs = state.focusEndsAtEpochMs,
             dailyLockOnly = !state.focusLockActive && state.dailyLockActive,
         )
-        runCatching { startActivity(blockIntent) }
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        Handler(Looper.getMainLooper()).postDelayed({
+            runCatching { startActivity(blockIntent) }
+        }, 200L)
 
         scope.launch {
             val queued = enforcementRepository.enqueueIntercept(pkg, nowMs)

@@ -134,6 +134,10 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
             "com.google.android.dialer",
             "com.android.mms",
             "com.google.android.apps.messaging",
+            "com.miui.screenshot",
+            "com.miui.securitycenter",
+            "com.android.screenshot",
+            "com.samsung.android.capture",
         )
     }
 }
