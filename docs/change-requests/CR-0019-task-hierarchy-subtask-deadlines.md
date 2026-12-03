@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                            |
 | ----------------------------- | -------------------------------------------------------------------------------- |
-| Status                        | PROPOSED                                                                         |
+| Status                        | APPLIED                                                                          |
 | Requested by                  | User (chat)                                                                      |
 | Date                          | 2026-12-03                                                                       |
 | Phase                         | P1 (subtasks + deadlines); P3 re-spec (planner unification)                      |
@@ -95,6 +95,19 @@ Follow-up (same chat, when asked how this interacts with the P3 planner):
 
 | Commit | Summary |
 | ------ | ------- |
-| …      | …       |
+| 8bc67d8 | propose CR-0019 |
+| 8149f23 | product scope: hierarchy bullets + Phase 3 planner reframe |
+| bf2068e | glossary terms + BR-TLS-13…16 and `TASK_SUBTASKS_PER_PARENT_MAX` |
+| 63f2e2c | BR-PLN rules restated on the task hierarchy |
+| 000d9d7 | date-only deadline cutoff in the work-window rule |
+| 6f5e91c | domain model: `parentId`, §8 planning attributes on root Task |
+| 920d78a / 3ecd194 | productivity-tools FR-TLS-01…03/05a amendments, FR-TLS-25…27, API/UI/AC-TLS-16…19 |
+| 245f16a | planner.md re-specified on the hierarchy (`/planner/*` routes) |
+| b01ec99 | feature-spec vocabulary sweep (sessions, calendar, analytics, android, README) |
+| f6223eb | architecture/product sweep (database, api, ai, realtime, overview, storage, standards) |
+| 9600861 | user journeys step 6 rewrite |
+| 4592af4 | ROADMAP: M6-07 added, M9/M10 reworded |
+| 20e1849 | PROJECT_STATE: M6-07 row, known issue 31, status log |
+| (final) | CHANGELOG [Unreleased] entries; CR set APPLIED |
 
-`pnpm docs:check`: pass (2026-12-03, proposal commit)
+`pnpm docs:check`: pass (after every commit; 1388 IDs, 0 errors)

@@ -44,4 +44,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0016](./CR-0016-browser-registration-lifecycle.md)      | Preserve a browser installation's live binding and revocation                       | APPLIED  | P1 (M7-02)                 | 2026-12-02 |
 | [CR-0017](./CR-0017-ilmu-vision-provider.md)                | Add server-side ILMU Vision for screen relevance                                    | APPLIED  | P1 (M4-01)                 | 2026-12-02 |
 | [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPLIED  | P1 (M7-03)                 | 2026-12-02 |
-| [CR-0019](./CR-0019-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model           | PROPOSED | P1 (M6-07); P3 re-spec     | 2026-12-03 |
+| [CR-0019](./CR-0019-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model           | APPLIED  | P1 (M6-07); P3 re-spec     | 2026-12-03 |
