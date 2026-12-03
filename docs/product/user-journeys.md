@@ -143,7 +143,7 @@ Before configuring monitoring, the user chooses what the session is for:
 
 - Start from a task block in the calendar (the task is pre-selected), or pick a task from the to-do list.
 - One task is recommended. The user may select up to 5 tasks; the app explains that proctoring is more accurate with a single task.
-- The session name and intended activity are pre-filled from the selected task(s) (and their large task and topics) and can be edited.
+- The session name and intended activity are pre-filled from the selected task(s) (and their project and topics) and can be edited.
 - Sessions without a task are allowed (a plain Pomodoro timer or free study).
 
 ### 3.1 Calibration Requirement Check
@@ -329,7 +329,7 @@ When the monitoring system detects potential lack of attention:
 During the session, a side panel shows:
 
 - The selected task(s), with the current task highlighted. With several tasks, the user switches the current task; focus time is attributed to the current task.
-- The next items of the same large task (Phase 3).
+- The next subtasks of the same project (Phase 3).
 - The user's to-do list (due today, overdue, and top undated items).
 - A quick-add field for custom to-do items; added items are kept in the to-do list and linked to the session.
 
@@ -402,40 +402,40 @@ Allow users to:
 
 ---
 
-## Step 6 — Planning a Large Task (Phase 3)
+## Step 6 — Planning a Project (Phase 3)
 
 **Objective:** Turn a large piece of work into scheduled focus blocks that finish before the deadline.
 
 **Optional Phase 3 calendar setup:** From the calendar, select a timetable file and term. Compare the proposed fixed blocks and individual events against existing commitments; check time zones, holidays, moved classes, duplicates and skipped entries. Select which rows to save. Cancelling leaves the calendar unchanged. If the calendar changed since preview, review the affected conflicts again.
 
-### 6.1 Submit the Large Task
+### 6.1 Submit the Planning Task
 
-- Enter title, type, description, importance, optional start date and deadline.
+- Enter title, type, description, importance, optional start date and deadline (date only). This creates a root task in the unified task hierarchy.
 - Attach PDF, DOCX, Markdown, plain text or a PNG/JPEG photo of a printed brief. Scanned pages are processed on Fokuslah!’s server. Photos do not go to the planning model.
 
 ### 6.2 AI Analysis
 
-- The AI reads the description and extracted text, shows evidence for a detected deadline, and proposes items and optional stages. If a scan is still processing, retry later; if it is unreadable, replace it, paste text or explicitly continue without it.
+- The AI reads the description and extracted text, shows evidence for a detected deadline, and proposes subtasks and optional stages. If a scan is still processing, retry later; if it is unreadable, replace it, paste text or explicitly continue without it.
 - If no deadline is found, the system suggests one based on the estimated work and the user's available focus time.
 
 ### 6.3 Review
 
 - The user confirms or edits the deadline.
-- The user edits, reorders, removes, or adds items and stages, then accepts. Stage dates are optional and must precede the final deadline; the AI cannot commit its own suggestions.
+- The user edits, reorders, removes, or adds subtasks and stages, then accepts. Stage dates are optional and must precede the final deadline; the AI cannot commit its own suggestions.
 
 ### 6.4 Scheduling
 
-- Items are spread across the period up to the deadline as task blocks in the calendar, within available focus time and around fixed, busy, and flexible time.
+- Subtasks are spread across the period up to the deadline as task blocks in the calendar, within available focus time and around fixed, busy, and flexible time.
 - Preview shows any stage that cannot finish by its target, the minutes that do not fit and ways to adjust the plan. The scheduler does not silently schedule late or move protected blocks.
 
 ### 6.5 Execution & Re-balancing
 
 - The user starts focus sessions from task blocks; the task is pre-selected.
-- The task list and session panel group the same tasks by large task and milestone. Dated stages appear in all three calendar views without taking up time.
-- Missed blocks, completed items, stage edits and calendar changes rebalance remaining work. A nearer stage target can outrank a competing project's final deadline; user, locked and other protected blocks stay in place.
-- The user receives reminders before the deadline and sees progress (items done, focus time vs estimate, on track or behind).
+- The task list and session panel group the same tasks by project and stage. Dated stages appear in all three calendar views without taking up time.
+- Missed blocks, completed subtasks, stage edits and calendar changes rebalance remaining work. A nearer stage target can outrank a competing project's final deadline; user, locked and other protected blocks stay in place.
+- The user receives reminders before the deadline and sees progress (subtasks done, focus time vs estimate, on track or behind).
 
-**Expected Outcome:** The user knows exactly what to work on each day to finish the large task on time.
+**Expected Outcome:** The user knows exactly what to work on each day to finish the project on time.
 
 ---
 
@@ -454,4 +454,4 @@ A successful end-to-end journey should satisfy the following conditions:
 9. Productivity records contribute to daily, weekly, and monthly goal tracking.
 10. User can describe their week in the calendar and reserve focus time for tasks.
 11. User can run a session for a selected task and manage to-dos from the session task panel.
-12. (Phase 3) User can submit a large task and receive a confirmed deadline and a scheduled breakdown in the calendar.
+12. (Phase 3) User can submit a planning task and receive a confirmed deadline and a scheduled breakdown in the calendar.
