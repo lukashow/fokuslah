@@ -653,7 +653,13 @@
     "goals": {
       "daily": "Daily goal (minutes)",
       "weekly": "Weekly goal (minutes)",
-      "monthly": "Monthly goal (minutes)"
+      "monthly": "Monthly goal (minutes)",
+      "dailyDecrease": "Decrease daily goal",
+      "dailyIncrease": "Increase daily goal",
+      "weeklyDecrease": "Decrease weekly goal",
+      "weeklyIncrease": "Increase weekly goal",
+      "monthlyDecrease": "Decrease monthly goal",
+      "monthlyIncrease": "Increase monthly goal"
     },
     "step": {
       "CATEGORY": {
@@ -783,6 +789,25 @@
   "tasks": {
     "title": "Tasks",
     "body": "Your to-do list, ordered by priority.",
+    "listSection": "Task list",
+    "addSection": "Add a task",
+    "addForm": {
+      "title": "Add task",
+      "titleField": "Title",
+      "titlePlaceholder": "What needs doing?",
+      "priority": "Priority",
+      "priorityValues": {
+        "LOW": "Low",
+        "MEDIUM": "Medium",
+        "HIGH": "High"
+      },
+      "dueDate": "Due date",
+      "estimate": "Estimate (minutes)",
+      "estimatePlaceholder": "5–600, optional",
+      "estimateError": "Enter a number of minutes between 5 and 600.",
+      "submit": "Add task",
+      "saveError": "That change could not be saved."
+    },
     "quickAdd": {
       "label": "New task",
       "placeholder": "Add a task and press Enter",
@@ -1552,7 +1577,8 @@
         "list-check": "Checklist",
         "sparkles": "Sparkles",
         "droplet": "Water"
-      }
+      },
+      "iconGrid": "Choose an icon"
     },
     "heatmap": {
       "loading": "Loading streak wall…",

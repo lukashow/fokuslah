@@ -653,7 +653,13 @@
     "goals": {
       "daily": "每日目标（分钟）",
       "weekly": "每周目标（分钟）",
-      "monthly": "每月目标（分钟）"
+      "monthly": "每月目标（分钟）",
+      "dailyDecrease": "减少每日目标",
+      "dailyIncrease": "增加每日目标",
+      "weeklyDecrease": "减少每周目标",
+      "weeklyIncrease": "增加每周目标",
+      "monthlyDecrease": "减少每月目标",
+      "monthlyIncrease": "增加每月目标"
     },
     "step": {
       "CATEGORY": {
@@ -783,6 +789,25 @@
   "tasks": {
     "title": "任务",
     "body": "你的待办清单，按优先级排序。",
+    "listSection": "任务列表",
+    "addSection": "添加任务",
+    "addForm": {
+      "title": "添加任务",
+      "titleField": "标题",
+      "titlePlaceholder": "要做什么？",
+      "priority": "优先级",
+      "priorityValues": {
+        "LOW": "低",
+        "MEDIUM": "中",
+        "HIGH": "高"
+      },
+      "dueDate": "截止日期",
+      "estimate": "预估（分钟）",
+      "estimatePlaceholder": "5–600，可选",
+      "estimateError": "请输入 5 到 600 之间的分钟数。",
+      "submit": "添加任务",
+      "saveError": "无法保存该更改。"
+    },
     "quickAdd": {
       "label": "新任务",
       "placeholder": "添加任务并按回车",
@@ -1552,7 +1577,8 @@
         "list-check": "清单",
         "sparkles": "闪耀",
         "droplet": "水"
-      }
+      },
+      "iconGrid": "选择图标"
     },
     "heatmap": {
       "loading": "正在加载连续记录墙…",

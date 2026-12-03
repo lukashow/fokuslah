@@ -61,17 +61,18 @@ test('tasks: quick-add, complete and reorder persist after reload', async ({ pag
   await page.goto('/en/tasks');
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
 
-  const quickAdd = page.getByLabel('New task');
+  // FR-TLS-01: the right-column add form creates tasks with optional fields.
+  const quickAdd = page.getByLabel('Title', { exact: true });
   await quickAdd.fill('Alpha task');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText('Alpha task')).toBeVisible();
 
   await quickAdd.fill('Beta task');
-  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText('Beta task')).toBeVisible();
   for (const title of ['100% literal', '100x wildcard']) {
     await quickAdd.fill(title);
-    await page.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('button', { name: 'Add task' }).click();
     await expect(page.getByText(title)).toBeVisible();
   }
 

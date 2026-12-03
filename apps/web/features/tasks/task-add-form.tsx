@@ -1,0 +1,134 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { TASK_PRIORITIES, type TaskPriority } from '@fokuslah/shared';
+import type { CreateTaskInput } from '@fokuslah/schemas';
+import { PillButton, Surface } from '@/components/design';
+import { useCreateTaskMutation } from './hooks';
+
+const ESTIMATE_MIN = 5;
+const ESTIMATE_MAX = 600;
+
+const inputClasses =
+  'rounded-control border border-black/10 bg-white/80 px-4 py-2 text-sm text-ink outline-none transition ' +
+  'placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white ' +
+  'dark:focus:border-white';
+
+const fieldClasses = 'flex flex-col gap-1.5 text-xs font-medium text-muted-foreground';
+
+/** FR-TLS-01: the right-column form that creates a task with optional fields. */
+export function TaskAddForm() {
+  const t = useTranslations('tasks.addForm');
+  const [title, setTitle] = useState('');
+  const [priority, setPriority] = useState<TaskPriority>('MEDIUM');
+  const [dueDate, setDueDate] = useState('');
+  const [estimate, setEstimate] = useState('');
+  const create = useCreateTaskMutation();
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    const parsed = Number.parseInt(estimate, 10);
+    const input: CreateTaskInput = {
+      title: trimmed,
+      priority,
+      ...(dueDate ? { dueDate } : {}),
+      ...(Number.isFinite(parsed) ? { estimatedMinutes: parsed } : {}),
+    };
+    create.mutate(input, {
+      onSuccess: () => {
+        setTitle('');
+        setPriority('MEDIUM');
+        setDueDate('');
+        setEstimate('');
+      },
+    });
+  };
+
+  const parsedEstimate = Number.parseInt(estimate, 10);
+  const estimateValid =
+    estimate.trim().length === 0 ||
+    (Number.isFinite(parsedEstimate) && parsedEstimate >= ESTIMATE_MIN && parsedEstimate <= ESTIMATE_MAX);
+
+  return (
+    <Surface className="flex flex-col gap-4">
+      <h2 className="text-lg font-medium text-ink dark:text-white">{t('title')}</h2>
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <label className={fieldClasses} htmlFor="add-title">
+          {t('titleField')}
+          <input
+            id="add-title"
+            className={inputClasses}
+            placeholder={t('titlePlaceholder')}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            disabled={create.isPending}
+            required
+            maxLength={200}
+          />
+        </label>
+
+        <fieldset className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+          <legend>{t('priority')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {TASK_PRIORITIES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={priority === value}
+                onClick={() => setPriority(value)}
+                className={
+                  priority === value
+                    ? 'rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors'
+                    : 'rounded-control bg-white/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-ink dark:bg-white/10 dark:hover:text-white'
+                }
+              >
+                {t(`priorityValues.${value}`)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className={fieldClasses} htmlFor="add-due-date">
+          {t('dueDate')}
+          <input
+            id="add-due-date"
+            type="date"
+            className={inputClasses}
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+            disabled={create.isPending}
+          />
+        </label>
+
+        <label className={fieldClasses} htmlFor="add-estimate">
+          {t('estimate')}
+          <input
+            id="add-estimate"
+            type="number"
+            className={inputClasses}
+            placeholder={t('estimatePlaceholder')}
+            value={estimate}
+            min={ESTIMATE_MIN}
+            max={ESTIMATE_MAX}
+            onChange={(event) => setEstimate(event.target.value)}
+            disabled={create.isPending}
+            aria-invalid={!estimateValid}
+          />
+          {!estimateValid ? <span className="text-red-600 dark:text-red-400">{t('estimateError')}</span> : null}
+        </label>
+
+        <PillButton type="submit" disabled={create.isPending || title.trim().length === 0 || !estimateValid}>
+          {t('submit')}
+        </PillButton>
+        {create.isError ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {t('saveError')}
+          </p>
+        ) : null}
+      </form>
+    </Surface>
+  );
+}

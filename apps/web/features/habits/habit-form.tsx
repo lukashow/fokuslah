@@ -6,7 +6,6 @@ import {
   HABIT_ACTIVE_WINDOW_DEFAULT,
   HABIT_DAILY_TARGET_MAX,
   HABIT_DAILY_TARGET_MIN,
-  HABIT_ICON_NAMES,
   HABIT_INTERVAL_MINUTES_DEFAULT,
   HABIT_INTERVAL_MINUTES_MAX,
   HABIT_INTERVAL_MINUTES_MIN,
@@ -30,6 +29,7 @@ import {
 } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { useCreateHabitMutation, useUpdateHabitMutation } from './hooks';
+import { HabitIconPicker } from './habit-icon-picker';
 
 const FREQUENCIES: HabitFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY'];
 
@@ -134,24 +134,10 @@ export function HabitForm({
       </label>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs font-medium">
-          {t('icon')}
-          <Select
-            value={icon}
-            onValueChange={(value) => setIcon(value as HabitIconName)}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {HABIT_ICON_NAMES.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {t(`iconValue.${name}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </label>
+        <div className="flex flex-col gap-1 text-xs font-medium">
+          <label htmlFor="habit-icon">{t('icon')}</label>
+          <HabitIconPicker id="habit-icon" value={icon} onChange={setIcon} />
+        </div>
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('frequency')}
           <Select
