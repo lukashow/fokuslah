@@ -4,7 +4,6 @@ import { ENFORCEMENT_ACK_MAX_PER_SECOND } from '@fokuslah/shared';
 import type { Socket } from 'socket.io';
 import type { z } from 'zod';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
-import type { ApiEnv } from '../../config/env';
 
 export const ENFORCEMENT_ACK_HANDLER = Symbol('ENFORCEMENT_ACK_HANDLER');
 export type AckPrincipal = Pick<CurrentUser, 'id' | 'authSessionId' | 'clientType'>;
