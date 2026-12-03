@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **repo:** Add `docker-compose-prod.yaml`: builds the API and web images from this repository, starts Postgres/Redis on an internal network, runs migrations, and publishes only web (`51245`) and API (`51246`), with a documented `.env.prod` template and README deployment guide.
 - **repo:** Root build scripts: `pnpm android:build` (debug APK), `pnpm android:run` (install + launch on the connected adb device), `pnpm build:extension:chrome` / `pnpm build:extension:firefox` (MV3 packages); `pnpm build` now builds web, API, packages, both extension targets and the Android debug APK.
 - **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
 
@@ -48,6 +49,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **repo:** The production Dockerfiles build again (turbo prune syntax, runtime workspace modules, compiled web config) and the migration entry point resolves the migrations folder from `apps/api/dist`.
 - **db:** `pnpm db:migrate`, `pnpm db:migrate:test` and the db integration tests now load the workspace-root `.env` when run from the repo root, so `DATABASE_URL` / `DATABASE_URL_TEST` no longer need to be shell-exported (shell settings still take precedence).
 - **api, android:** The OpenAPI generator compacts integer-literal unions (e.g. `ExtendFocusSessionDto.minutes` 5/10/15) to plain integer enums, so the generated Kotlin SDK compiles and Android `:app:assembleDebug` succeeds (PROJECT_STATE issue 23).
 - **Browser companion:** The toolbar popup now opens at a comfortable width rather than squeezing launcher labels into a narrow column. It still fits narrower windows without horizontal scrolling.

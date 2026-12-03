@@ -13,7 +13,7 @@
 **Team:** Stuck Queue Valley
 **Current phase:** Phase 1 — MVP foundation in progress
 **Current milestone:** M3 — On-device Attention Monitoring
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 ## 1. Summary
 
@@ -131,6 +131,7 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-03 — **Source-built production Docker stack runnable.** Added root `docker-compose-prod.yaml` (web `51245`, API `51246`, Postgres/Redis/migrate internal-only) plus `.env.prod.example` and a README deployment guide. Fixed the production Dockerfiles (turbo prune scope syntax, runtime workspace `node_modules`, web config loading at `next start`) and the compiled migration folder path. Verified: both images build; `migrate` exits 0; API and web healthy; `/api/v1/health/ready` via both ports returns 200; seed runs; login and a Socket.IO handshake return 200. Compose is plain HTTP, so production sign-in still needs TLS in front (`COOKIE_SECURE=true`).
 - 2026-12-02 — **M7 extension UI polish (branch only).** Private-site edits save individually through the existing revision check. Options separates the web reminder setting from browser grants; the launcher fits narrow widths. Enforcement flags and the manual Firefox and Redis release gates are unchanged.
 - 2026-12-02 — **M6 branches merged into `master`.** M6-01…M6-06 are now on `master` (merge `b3afd04`), with conflicts resolved in `PROJECT_STATE.md` (kept `master` rows/known issues and added the M6 rows, status entries and hydration-preferences issue 30) and `realtime.gateway.test.ts` (kept the enforcement-room assertions). Merged-tree verification: lint/typecheck/unit pass (API 334, web 181, schemas 127, shared 118, extension 91, sdk 14, ui 2), API e2e 208/208, targeted M6 Playwright 10/10, `generate:check` no drift, i18n 1149 keys × 3 locales and docs checks green. M6-06 remains In progress pending M8-03/04, both joint gates and the release/deploy pipeline; the full web suite still has unrelated failures.
 
