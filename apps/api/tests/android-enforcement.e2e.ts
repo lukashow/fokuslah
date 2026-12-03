@@ -101,20 +101,39 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
       .post('/api/v1/focus-sessions')
       .set({ ...web, ...auth(webToken) })
       .send({
+        name: 'M8-03 Study',
         category: 'STUDY',
-        timerPreset: 'CLASSIC',
-        monitoringEnabled: false,
+        timerConfig: {
+          preset: 'CLASSIC',
+          focusMinutes: 25,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          cyclesBeforeLongBreak: 4,
+          plannedCycles: 1,
+          autoStartBreaks: true,
+          autoStartFocus: true,
+        },
+        monitoringConfig: {
+          components: [],
+          handSource: 'WEBCAM',
+          violationGraceSeconds: 10,
+          autoPauseOnViolation: true,
+          handIdleThresholdSeconds: 120,
+          screenHeartbeatSeconds: 60,
+          alertTypes: [],
+        },
+        connectionId: 'host-1',
       })
       .expect(201);
     return res.body.id as string;
   };
 
-  const connectSocket = (token: string): Promise<Socket> =>
+  const connectSocket = (token: string, clientType = 'WEB'): Promise<Socket> =>
     new Promise((resolve, reject) => {
       const s = io(origin, {
         path: '/socket.io',
         transports: ['websocket'],
-        auth: { token },
+        auth: { token, clientType },
       });
       sockets.push(s);
       s.once('connect', () => resolve(s));
