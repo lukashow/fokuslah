@@ -94,6 +94,8 @@ M0-01 through M0-08 are complete and merged (`f14a5ba`). M1-01 Auth is **Done** 
 
 Delivery order, specs and completion criteria are authoritative in [ROADMAP.md](./ROADMAP.md). M3 and M8 share a joint P1 gate before M4 + M7 (M8-03 follows M4 + M7); M4 and M7 share a joint P1 gate before M5 (complete every M4/M7 row, the provider/privacy test sets and the browser-on/Android-enforcement-off isolation before v1.0); both gates are re-checked at M6-06. Phase 2 is empty; M9 onward is Phase 3+.
 
+**CR-0021:** M4-03 original scope completed; new picker, client cap, timeline and scheduling evaluation are an active follow-up. M4-04's upload gate is unchanged.
+
 ## 2a. Active Work
 
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
@@ -131,6 +133,8 @@ One row per work item currently in progress or paused (written by agents via the
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-03 — CR-0021 applied to specifications; independent device/quality and privacy sign-off are not implied.
 
 - 2026-12-03 — M4-04 implementation reviewed through `996ef7e`: fresh per-session consent, owner/socket/session host lease, Privacy Pause and fail-closed sensitive-screen veto interface. Signed-in synthetic-share tests passed in Chromium and Firefox (2/2; one picker, zero uploads), plus localized browser cases (6/6). Scoped formatting, repository lint/typecheck, unit suites, codegen drift and locale checks passed. Repository-wide formatting still reports unrelated drift. Native PiP UI and real-model accuracy are not covered by the synthetic-share checks.
 
