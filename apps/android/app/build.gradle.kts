@@ -25,6 +25,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("KEYSTORE_FILE")
+            ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?)
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?)
+                keyAlias = System.getenv("KEY_ALIAS")
+                    ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?)
+                keyPassword = System.getenv("KEY_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?)
+            }
+        }
+    }
+
     buildTypes {
         debug {
             val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
@@ -44,10 +60,12 @@ android {
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "false"
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
