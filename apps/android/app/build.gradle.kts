@@ -103,6 +103,7 @@ dependencies {
 
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
+    implementation(libs.coroutines.play.services)
 
     // Compose
     implementation(platform(libs.compose.bom))
