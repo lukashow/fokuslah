@@ -134,7 +134,7 @@ Calibration should include:
 - Analyze captured content to determine its relevance to the intended activity.
 - Generate a screen-content compliance score or classification.
 - Identify potentially unrelated or distracting content.
-- Detect change locally; only the server-configured provider classifies a fresh frame. A heartbeat bounds staleness, and a second fresh check can confirm distraction.
+- For extension-bound v1, use a model-free change trigger only after privacy and quality review; otherwise use heartbeat-only. Semantic SigLIP remains localhost-only. Summary rows explain discrete model verdicts, not continuous focus. Only the server-configured provider classifies a fresh frame. A heartbeat bounds staleness, and a second fresh check can confirm distraction.
 
 ### 5.1 Desktop browser companion (Chrome and Firefox)
 
