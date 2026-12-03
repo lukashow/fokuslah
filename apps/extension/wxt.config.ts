@@ -46,9 +46,18 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
     define: {
-      'import.meta.env.WXT_API_URL': endpoint('WXT_API_URL', 'http://localhost:4000/api/v1'),
-      'import.meta.env.WXT_REALTIME_URL': endpoint('WXT_REALTIME_URL', 'http://localhost:4000'),
-      'import.meta.env.WXT_WEB_APP_URL': endpoint('WXT_WEB_APP_URL', 'http://localhost:3000'),
+      'import.meta.env.WXT_API_URL': endpoint(
+        'WXT_API_URL',
+        'https://fokuslah-api.lukas.how/api/v1',
+      ),
+      'import.meta.env.WXT_REALTIME_URL': endpoint(
+        'WXT_REALTIME_URL',
+        'https://fokuslah-api.lukas.how',
+      ),
+      'import.meta.env.WXT_WEB_APP_URL': endpoint(
+        'WXT_WEB_APP_URL',
+        'https://fokuslah.lukas.how',
+      ),
     },
   }),
 });
