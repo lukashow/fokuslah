@@ -1542,7 +1542,8 @@
         "list-check": "清单",
         "sparkles": "闪耀",
         "droplet": "水"
-      }
+      },
+      "iconGrid": "选择图标"
     },
     "heatmap": {
       "loading": "正在加载连续记录墙…",

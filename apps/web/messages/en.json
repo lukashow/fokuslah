@@ -1542,7 +1542,8 @@
         "list-check": "Checklist",
         "sparkles": "Sparkles",
         "droplet": "Water"
-      }
+      },
+      "iconGrid": "Choose an icon"
     },
     "heatmap": {
       "loading": "Loading streak wall…",

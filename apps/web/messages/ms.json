@@ -1542,7 +1542,8 @@
         "list-check": "Senarai semak",
         "sparkles": "Kilauan",
         "droplet": "Air"
-      }
+      },
+      "iconGrid": "Pilih ikon"
     },
     "heatmap": {
       "loading": "Memuatkan dinding rentetan…",
