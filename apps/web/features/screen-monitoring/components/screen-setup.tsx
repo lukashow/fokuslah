@@ -19,14 +19,20 @@ export function useScreenSetup(connection: string | undefined) {
   const [pending, setPending] = useState(false),
     [error, setError] = useState(false);
   const q = useQueryClient();
-  const control = useShareControl(null, connection, selected);
+  const [fallbackOwner, setFallbackOwner] = useState<string | null>(null);
+  const browserOnly = selected && fallbackOwner === ownerId;
+  const control = useShareControl(null, connection, selected, browserOnly);
   const generation = useRef(0);
   useEffect(() => {
     setConsentedOwner(null);
+    setFallbackOwner(null);
+    setPending(false);
     setDialog(false);
     const off = listenScreenStop(() => {
       ++generation.current;
       setConsentedOwner(null);
+      setPending(false);
+      setFallbackOwner(null);
       setDialog(false);
     });
     return () => {
@@ -36,7 +42,10 @@ export function useScreenSetup(connection: string | undefined) {
   }, [control.owner]);
   const select = () => {
     if (selected) {
+      setPending(false);
       setConsentedOwner(null);
+      ++generation.current;
+      setFallbackOwner(null);
       control.stop();
       control.source.release?.(control.scope);
     } else {
@@ -60,11 +69,27 @@ export function useScreenSetup(connection: string | undefined) {
     } catch {
       if (g === generation.current) setError(true);
     } finally {
-      setPending(false);
+      if (g === generation.current) setPending(false);
     }
   };
   return {
     selected,
+    browserOnly,
+    acceptFallback: async () => {
+      if (!selected || pending) return;
+      const g = generation.current;
+      setPending(true);
+      setError(false);
+      try {
+        const ok = await control.source.requestFallback?.(control.scope);
+        if (g !== generation.current || getAuthStore().getState().session?.userId !== ownerId)
+          return;
+        if (ok) setFallbackOwner(ownerId ?? null);
+        else setError(true);
+      } finally {
+        if (g === generation.current) setPending(false);
+      }
+    },
     dialog,
     pending,
     error,
@@ -89,9 +114,22 @@ export function ScreenSetup({ setup }: { setup: ReturnType<typeof useScreenSetup
       <p className="text-sm text-muted-foreground">{t('setup.hint')}</p>
       {selected && (
         <div className="grid justify-items-start gap-2">
-          {control.binding.readiness !== 'READY' ? (
+          {!control.ready() ? (
             <>
               <p role="status">{t('binding.' + control.binding.readiness)}</p>
+              {control.binding.readiness === 'MISSING' && !control.binding.bindingId && (
+                <>
+                  <p>{t('fallbackDisclosure')}</p>
+                  {control.binding.probing && <p role="status">{t('fallbackProbing')}</p>}
+                  <PillButton
+                    size="sm"
+                    disabled={pending || control.binding.probing}
+                    onClick={() => void setup.acceptFallback()}
+                  >
+                    {t('fallbackAccept')}
+                  </PillButton>
+                </>
+              )}
               <PillButton size="sm" variant="outline" onClick={control.retry}>
                 {t('retry')}
               </PillButton>
@@ -103,6 +141,7 @@ export function ScreenSetup({ setup }: { setup: ReturnType<typeof useScreenSetup
               {t('share')}
             </PillButton>
           )}
+          {error && !dialog && <p role="alert">{t('fallbackRetry')}</p>}
           {control.failure && <p role="alert">{t('pickerError')}</p>}
         </div>
       )}

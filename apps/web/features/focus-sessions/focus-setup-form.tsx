@@ -24,16 +24,11 @@ import {
 } from '@fokuslah/schemas';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@fokuslah/ui';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
+import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import { ScreenSetup, useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import {
   sessionErrorCode,
@@ -189,6 +184,7 @@ export function FocusSetupForm() {
       intendedActivity: intended ? intended : null,
       monitoringConfig: {
         ...values.monitoringConfig,
+        ...(screen.browserOnly ? { browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION } : {}),
         components: [
           ...values.monitoringConfig.components.filter((component) => component !== 'SCREEN'),
           ...(screen.selected ? ['SCREEN' as const] : []),
@@ -340,7 +336,10 @@ export function FocusSetupForm() {
         </legend>
         <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
           {t('timer.preset')}
-          <Select value={preset} onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}>
+          <Select
+            value={preset}
+            onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
