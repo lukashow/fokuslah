@@ -14,6 +14,7 @@ import { AppExceptionFilter } from './common/errors/app-exception.filter';
 import { JwtAuthGuard } from './common/auth/jwt-auth.guard';
 import { AccountStatusGuard } from './common/auth/account-status.guard';
 import { AUTH_ROUTE_THROTTLERS } from './modules/auth/auth-rate-limit.decorator';
+import { AUTHENTICATED_GLOBAL_PER_MINUTE, ANONYMOUS_GLOBAL_PER_IP_PER_MINUTE } from '@fokuslah/shared';
 import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
@@ -22,7 +23,8 @@ import { AuthModule } from './modules/auth/auth.module';
 type ClientRequest = Request & { user?: { id: string } };
 const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
 
-const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 : 60);
+const clientBudget = (context: ExecutionContext) =>
+  client(context).user ? AUTHENTICATED_GLOBAL_PER_MINUTE : ANONYMOUS_GLOBAL_PER_IP_PER_MINUTE;
 
 @Global()
 @Module({
