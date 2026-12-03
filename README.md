@@ -105,7 +105,7 @@ The browser loads the app on `51245` and reaches the API through Next's same-ori
 - **TLS and cookies.** Production requires `Secure` cookies, which browsers accept only over HTTPS or on `localhost`. This stack serves plain HTTP, so signing in works on the machine itself; for any other host, terminate TLS in front of both ports (forward WebSocket upgrades for `51246`) and set `APP_URL`/`REALTIME_URL` to the HTTPS origins. Never lower `COOKIE_SECURE` to work around this.
 - **Only two ports are exposed.** Do not add host ports for Postgres or Redis; use `docker compose exec postgres psql ...` for maintenance instead.
 - **AI stays disabled** unless you deliberately configure a provider in `.env.prod` (see the template and `docs/architecture/ai.md`).
-- The production images require repo-root build context, which the compose file supplies; the older [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) remains the pre-built-image/Caddy setup documented in [`docs/architecture/deployment.md`](docs/architecture/deployment.md).
+- The production images require repo-root build context, which the compose file supplies; the older [`deploy/docker-compose.prod.yml`](deploy/docker-compose.prod.yml) is the pre-built-image stack with its own Caddy edge for real domains (TLS, routing) — see [`deploy/README.md`](deploy/README.md) and [`docs/architecture/deployment.md`](docs/architecture/deployment.md).
 
 ## Run the checks
 

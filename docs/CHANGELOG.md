@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **repo:** `deploy/` gains the documented Caddy edge: a `caddy` service in `docker-compose.prod.yml` (automatic Let's Encrypt TLS, HSTS, gzip/zstd), a two-domain `Caddyfile` routing the web origin's `/api/*` and `/socket.io/*` to the API, plus the `.env.production.example` template and a deploy runbook README; the cloudflared setup remains documented as an alternative edge.
 - **web/api:** Start an unbound SCREEN session with fresh, per-session consent and an authenticated browser host lease. Visual checks and uploads remain disabled in this mode until the local sensitive-screen filter is validated. (M4-04)
 - **web:** Pause or resume visual checks on the session page or supported Mini window, including by focused-window shortcut, without ending the share, timer or independent extension enforcement. (M4-04)
 
