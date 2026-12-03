@@ -1863,6 +1863,58 @@
         ],
         "type": "object"
       },
+      "AndroidAppRuleListDto_Output": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "allowBeforeDailyGoal": {
+              "type": "boolean"
+            },
+            "allowDuringFocus": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "packageName": {
+              "type": "string"
+            },
+            "presetId": {
+              "format": "uuid",
+              "nullable": true,
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "updatedAt": {
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "packageName",
+            "label",
+            "allowDuringFocus",
+            "allowBeforeDailyGoal",
+            "presetId",
+            "createdAt",
+            "updatedAt"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
       "AuthResultDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -2895,6 +2947,20 @@
         ],
         "type": "object"
       },
+      "ClaimPairingCodeDto": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
       "CompanionClaimResultDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -3277,6 +3343,27 @@
           "durationMinutes",
           "timesPerWeek",
           "color"
+        ],
+        "type": "object"
+      },
+      "CreatePairingCodeDto": {
+        "additionalProperties": false,
+        "properties": {
+          "focusSessionId": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "ANDROID_LOCKDOWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "focusSessionId"
         ],
         "type": "object"
       },
@@ -3698,10 +3785,19 @@
       "EnforcementSettingsDto_Output": {
         "additionalProperties": false,
         "properties": {
+          "androidDailyEnabled": {
+            "type": "boolean"
+          },
+          "androidFocusEnabled": {
+            "type": "boolean"
+          },
           "dailyAccountabilityEnabled": {
             "type": "boolean"
           },
           "focusModeEnabled": {
+            "type": "boolean"
+          },
+          "suppressNotifications": {
             "type": "boolean"
           },
           "webStrategy": {
@@ -5907,6 +6003,31 @@
         ],
         "type": "object"
       },
+      "PairingCodeResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 8,
+            "minLength": 8,
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "url",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "PresetDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -6839,6 +6960,33 @@
         "x-fokuslah-realtime": "notification:created"
       },
       "RealtimePairingClaimed": {
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "focusSessionId": {
+            "format": "uuid",
+            "nullable": true,
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "CAMERA_COMPANION",
+              "ANDROID_PAIRING",
+              "ANDROID_LOCKDOWN"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose"
+        ],
+        "type": "object",
         "x-fokuslah-realtime": "pairing:claimed"
       },
       "RealtimeRoomClosed": {
@@ -7927,6 +8075,53 @@
         },
         "required": [
           "ids"
+        ],
+        "type": "object"
+      },
+      "ReplaceAndroidAppRulesDto": {
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "allowBeforeDailyGoal": {
+                  "type": "boolean"
+                },
+                "allowDuringFocus": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "packageName": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$",
+                  "type": "string"
+                },
+                "presetId": {
+                  "format": "uuid",
+                  "nullable": true,
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "packageName",
+                "label",
+                "allowDuringFocus",
+                "allowBeforeDailyGoal"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules"
         ],
         "type": "object"
       },
@@ -9561,10 +9756,19 @@
       "UpdateEnforcementSettingsDto": {
         "additionalProperties": false,
         "properties": {
+          "androidDailyEnabled": {
+            "type": "boolean"
+          },
+          "androidFocusEnabled": {
+            "type": "boolean"
+          },
           "dailyAccountabilityEnabled": {
             "type": "boolean"
           },
           "focusModeEnabled": {
+            "type": "boolean"
+          },
+          "suppressNotifications": {
             "type": "boolean"
           },
           "webStrategy": {
@@ -11575,6 +11779,118 @@
         "summary": "Get zero-filled trends",
         "tags": [
           "Analytics"
+        ]
+      }
+    },
+    "/api/v1/android-app-rules": {
+      "get": {
+        "operationId": "androidAppRules_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndroidAppRuleListDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "List your Android app allowlist rules",
+        "tags": [
+          "Enforcement"
+        ]
+      },
+      "put": {
+        "operationId": "androidAppRules_replace",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAndroidAppRulesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndroidAppRuleListDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ANDROID_RULE_LIMIT"
+          }
+        },
+        "summary": "Replace your Android app allowlist rules",
+        "tags": [
+          "Enforcement"
         ]
       }
     },
@@ -15242,6 +15558,140 @@
         "summary": "Mark one notification read",
         "tags": [
           "Notifications"
+        ]
+      }
+    },
+    "/api/v1/pairing-codes": {
+      "post": {
+        "operationId": "pairingCodes_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePairingCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairingCodeResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND, FEATURE_DISABLED"
+          }
+        },
+        "summary": "Create a short-lived ANDROID_LOCKDOWN pairing code",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/api/v1/pairing-codes/claim": {
+      "post": {
+        "operationId": "pairingCodes_claim",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimPairingCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PAIRING_ACCOUNT_MISMATCH, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED, DEVICE_NOT_FOUND"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PAIRING_CODE_INVALID"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Claim an ANDROID_LOCKDOWN code and trigger immediate enforcement sync",
+        "tags": [
+          "Devices"
         ]
       }
     },

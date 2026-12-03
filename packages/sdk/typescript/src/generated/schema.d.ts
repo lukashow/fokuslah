@@ -211,6 +211,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/android-app-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your Android app allowlist rules */
+        get: operations["androidAppRules_list"];
+        /** Replace your Android app allowlist rules */
+        put: operations["androidAppRules_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -1261,6 +1279,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pairing-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a short-lived ANDROID_LOCKDOWN pairing code */
+        post: operations["pairingCodes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pairing-codes/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim an ANDROID_LOCKDOWN code and trigger immediate enforcement sync */
+        post: operations["pairingCodes_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/presets": {
         parameters: {
             query?: never;
@@ -1988,6 +2040,20 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        AndroidAppRuleListDto_Output: {
+            allowBeforeDailyGoal: boolean;
+            allowDuringFocus: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            packageName: string;
+            /** Format: uuid */
+            presetId: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        }[];
         AuthResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -2237,6 +2303,9 @@ export interface components {
         ClaimHostDto: {
             connectionId: string;
         };
+        ClaimPairingCodeDto: {
+            code: string;
+        };
         CompanionClaimResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -2336,6 +2405,12 @@ export interface components {
             windowEnd: string;
             /** @default 08:00 */
             windowStart: string;
+        };
+        CreatePairingCodeDto: {
+            /** Format: uuid */
+            focusSessionId: string;
+            /** @enum {string} */
+            purpose: "ANDROID_LOCKDOWN";
         };
         CreateTaskBlockDto: {
             /** Format: date-time */
@@ -2442,8 +2517,11 @@ export interface components {
             }[];
         };
         EnforcementSettingsDto_Output: {
+            androidDailyEnabled?: boolean;
+            androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled: boolean;
             focusModeEnabled: boolean;
+            suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy: "BLOCKLIST" | "ALLOWLIST";
         };
@@ -2887,6 +2965,12 @@ export interface components {
             /** @enum {string} */
             step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION";
         };
+        PairingCodeResultDto_Output: {
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+            url: string;
+        };
         PresetDto_Output: {
             /** @enum {string|null} */
             category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
@@ -3107,7 +3191,14 @@ export interface components {
             /** @enum {string} */
             type: "EMAIL_VERIFICATION" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "ACCOUNT_DELETION_SCHEDULED" | "ACCOUNT_DELETION_CANCELLED" | "GOAL_ACHIEVED" | "SESSION_HOST_LOST" | "SESSION_ABANDONED" | "AI_QUOTA_EXCEEDED" | "DATA_EXPORT_READY" | "DEVICE_PAIRED" | "LOCKDOWN_FAILED" | "TASK_BLOCK_STARTING" | "LARGE_TASK_ANALYZED" | "LARGE_TASK_ANALYSIS_FAILED" | "SCHEDULE_UPDATED" | "DEADLINE_APPROACHING" | "ACHIEVEMENT_UNLOCKED" | "STREAK_AT_RISK" | "STREAK_FREEZE_USED" | "ROOM_HOST_TRANSFERRED";
         };
-        RealtimePairingClaimed: unknown;
+        RealtimePairingClaimed: {
+            /** Format: uuid */
+            deviceId?: string | null;
+            /** Format: uuid */
+            focusSessionId?: string | null;
+            /** @enum {string} */
+            purpose: "CAMERA_COMPANION" | "ANDROID_PAIRING" | "ANDROID_LOCKDOWN";
+        };
         RealtimeRoomClosed: unknown;
         RealtimeRoomParticipantJoined: unknown;
         RealtimeRoomParticipantLeft: unknown;
@@ -3361,6 +3452,16 @@ export interface components {
         };
         ReorderTasksDto: {
             ids: string[];
+        };
+        ReplaceAndroidAppRulesDto: {
+            rules: {
+                allowBeforeDailyGoal: boolean;
+                allowDuringFocus: boolean;
+                label: string;
+                packageName: string;
+                /** Format: uuid */
+                presetId?: string | null;
+            }[];
         };
         ReplaceAvailabilityWindowsDto: {
             windows: {
@@ -3727,8 +3828,11 @@ export interface components {
             category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
         };
         UpdateEnforcementSettingsDto: {
+            androidDailyEnabled?: boolean;
+            androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled?: boolean;
             focusModeEnabled?: boolean;
+            suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy?: "BLOCKLIST" | "ALLOWLIST";
         };
@@ -4563,6 +4667,102 @@ export interface operations {
             };
             /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    androidAppRules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndroidAppRuleListDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    androidAppRules_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceAndroidAppRulesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndroidAppRuleListDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ANDROID_RULE_LIMIT */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7256,6 +7456,115 @@ export interface operations {
         responses: {
             /** @description NOTIFICATION_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pairingCodes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePairingCodeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCodeResultDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND, FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pairingCodes_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPairingCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description PAIRING_ACCOUNT_MISMATCH, FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PAIRING_CODE_INVALID */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
