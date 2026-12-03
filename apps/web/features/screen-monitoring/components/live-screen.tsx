@@ -7,6 +7,7 @@ import { useScreenPreferences } from '../api/screen-checks';
 import { useDistractionTargetList } from '../api/distractions';
 import { useShareControl } from '../use-share-control';
 import { useScreenRuntime } from '../use-screen-runtime';
+import { PrivacyMini, isPrivacyShortcut } from './privacy-mini';
 import { ScreenViolationDialog } from './screen-violation-dialog';
 export function LiveScreen({
   session,
@@ -35,7 +36,8 @@ export function LiveScreen({
     prefs.isPending || prefs.isFetching
       ? undefined
       : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
-  const c = useShareControl(session.id, connection, consent);
+  const browserOnly = !!session.monitoringConfig.browserOnlyConsentVersion;
+  const c = useShareControl(session.id, connection, consent, browserOnly);
   const paused = useSyncExternalStore(
     c.lease.subscribe,
     () => c.lease.checksPaused(c.owner, session.id),
@@ -44,17 +46,7 @@ export function LiveScreen({
   useEffect(() => {
     if (!c.share) return;
     const shortcut = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.metaKey ||
-        !event.altKey ||
-        !event.shiftKey ||
-        event.ctrlKey ||
-        event.code !== 'KeyP'
-      )
-        return;
+      if (!isPrivacyShortcut(event)) return;
       event.preventDefault();
       c.lease.toggleChecks(c.owner, session.id);
     };
@@ -88,10 +80,14 @@ export function LiveScreen({
       {disconnected && <p role="status">{t('live.disconnect')}</p>}
       {!consent || c.stoppedByConsent ? (
         <p>{t(prefs.isPending ? 'loading' : 'live.noConsent')}</p>
-      ) : c.binding.readiness !== 'READY' ? (
+      ) : !c.ready() ? (
         <>
           <p role="status">{t('binding.' + c.binding.readiness)}</p>
-          <PillButton variant="outline" size="sm" onClick={c.retry}>
+          <PillButton
+            variant="outline"
+            size="sm"
+            onClick={() => (browserOnly ? void c.source.requestFallback?.(c.scope) : c.retry())}
+          >
             {t('retry')}
           </PillButton>
         </>
@@ -104,6 +100,7 @@ export function LiveScreen({
         </>
       ) : (
         <>
+          {browserOnly && <p role="status">{t('fallbackUnavailable')}</p>}
           <p role="status">
             {paused ? t('live.privacyPaused') : t('live.' + (status?.status ?? 'SUSPENDED'))}
           </p>
@@ -116,6 +113,7 @@ export function LiveScreen({
             {t(paused ? 'live.resumeChecks' : 'live.pauseChecks')}
           </PillButton>
           <small>{t('live.pauseShortcut')}</small>
+          <PrivacyMini lease={c.lease} owner={c.owner} session={session.id} paused={paused} />
           {c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
           {status?.mode === 'HEARTBEAT_ONLY' && (
             <p className="text-sm text-muted-foreground">{t('live.fallback')}</p>

@@ -40,7 +40,10 @@ export function useScreenRuntime(
   const refresh = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
     const { share, owner, scope, source } = c;
-    if (!share || !owner || !scope.connection) return;
+    // Until a calibrated projection bundle ships, browser-only mode has no sampler,
+    // tab subscription, enrichment channel, heartbeat or upload path.
+    if (s.monitoringConfig.browserOnlyConsentVersion || !share || !owner || !scope.connection)
+      return;
     const chime = new ScreenChime();
     let alive = true,
       focus = false,
