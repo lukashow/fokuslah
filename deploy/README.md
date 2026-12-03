@@ -125,7 +125,7 @@ Instead of Caddy you can terminate TLS at Cloudflare and run a host-level `cloud
 - Remove the `caddy` service (or `docker compose up -d api web postgres redis migrate`).
 - Publish ports for `web` (`3000`) and `api` (`4000`) to the loopback interface (add `ports: ["127.0.0.1:3000:3000"]` / `["127.0.0.1:4000:4000"]`).
 - Point the two Cloudflare tunnels (or hostnames of one tunnel) at `http://localhost:3000` and `http://localhost:4000`.
-- Set `TRUST_PROXY=1` in `deploy/.env` so the API trusts the single proxy hop (cloudflared on the host).
+- Keep `TRUST_PROXY` at its default (`172.16.0.0/12`): cloudflared connects from the host through the Docker bridge (the NATed source is the bridge gateway), so it is already a trusted hop and the API still resolves the real client from `X-Forwarded-For`. Never set `TRUST_PROXY=1` here — that trusts every hop and lets clients spoof their IP via a forged `X-Forwarded-For`.
 - Keep the same build args; the web app does not need the rewrite for this shape either, but if you keep `PLAYWRIGHT_API_REWRITE=1` the REST calls stay same-origin through Next instead.
 
 With cloudflared, Caddy's Let's Encrypt flow is unused and the `caddy_data` volume is not needed.
