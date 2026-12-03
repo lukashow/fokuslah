@@ -1,0 +1,19 @@
+Fokuslah! is a focus accountability companion that helps students and professionals stay on task during Pomodoro-style focus sessions hosted on your computer.
+
+HOW IT WORKS
+Point your phone's camera at your hands while you work. The app detects hand activity and phone-in-hand distractions entirely on your device — no images or data ever leave your phone.
+
+KEY FEATURES
+• Hand detection companion — Acts as the camera for your desktop focus session using on-device MediaPipe vision models. Detects working, idle, and phone-in-hand states.
+• App blocking — Blocks distracting apps during focus sessions and until you meet your daily goal (requires Accessibility Service).
+• Notification snoozing — Temporarily snoozes non-essential notifications during focus lock without reading or cancelling them (requires Notification Access).
+• Privacy-first — Camera frames are processed on-device only. No images, landmarks, or screen content are ever transmitted or stored.
+• Hand calibration — Quick two-step calibration adapts to your camera angle and lighting.
+
+PERMISSIONS EXPLAINED
+• Camera: Used solely for on-device hand detection during companion sessions.
+• Accessibility Service: Detects which app is in the foreground during focus lock to show the block screen. Never reads screen content.
+• Notification Access: Snoozes non-exempt notifications during focus lock. Never reads, cancels, or reposts notification content.
+• Battery Optimization Exemption (optional): Improves background reliability on power-saving devices.
+
+Fokuslah! works with the Fokuslah! web app. Sign in with your existing account to pair your phone as a companion device.
