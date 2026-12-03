@@ -197,10 +197,29 @@ class CameraCompanionPipeline @Inject constructor(
             }
 
             val timestampMs = SystemClock.elapsedRealtime()
+
+            // Pre-copy bitmap for phone detection before detectHands() closes
+            // the MpImage (which may recycle the underlying bitmap).
+            val mayRunPhone = running &&
+                sessionGeneration == generation &&
+                timestampMs - lastPhoneDispatchMs >= HandConstants.PHONE_DETECT_INTERVAL_MS &&
+                !phoneBusy.get()
+            val phoneBitmap = if (mayRunPhone) {
+                rotated.copy(Bitmap.Config.ARGB_8888, false)
+            } else {
+                null
+            }
+
             val hands = synchronized(handDetectorLock) {
-                if (!running || sessionGeneration != generation) return
+                if (!running || sessionGeneration != generation) {
+                    phoneBitmap?.recycle()
+                    return
+                }
                 val detected = activeDetector.detectHands(rotated, timestampMs)
-                if (!running || sessionGeneration != generation) return
+                if (!running || sessionGeneration != generation) {
+                    phoneBitmap?.recycle()
+                    return
+                }
                 controller.onCameraFrame(detected, timestampMs)
                 detected
             }
@@ -208,29 +227,30 @@ class CameraCompanionPipeline @Inject constructor(
             // FR-ATT-13: Run object detector at most once per PHONE_DETECT_INTERVAL_MS,
             // only while a hand is visible, and never block the camera pipeline.
             if (hands.isNotEmpty() &&
+                phoneBitmap != null &&
                 running &&
                 sessionGeneration == generation &&
-                timestampMs - lastPhoneDispatchMs >= HandConstants.PHONE_DETECT_INTERVAL_MS &&
                 phoneBusy.compareAndSet(false, true)
             ) {
                 lastPhoneDispatchMs = timestampMs
-                val copyForPhone = rotated.copy(Bitmap.Config.ARGB_8888, false)
                 val executor = synchronized(lock) {
                     if (running && sessionGeneration == generation) phoneExecutor else null
                 }
-                if (copyForPhone != null && executor != null) {
+                if (executor != null) {
                     dispatchPhoneDetection(
                         executor = executor,
                         activeDetector = activeDetector,
-                        bitmap = copyForPhone,
+                        bitmap = phoneBitmap,
                         handsSnapshot = hands,
                         timestampMs = timestampMs,
                         generation = generation,
                     )
                 } else {
-                    copyForPhone?.recycle()
+                    phoneBitmap.recycle()
                     phoneBusy.set(false)
                 }
+            } else {
+                phoneBitmap?.recycle()
             }
         } catch (e: Throwable) {
             Log.w(TAG, "Frame analysis error", e)
