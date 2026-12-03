@@ -129,6 +129,8 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 
 ### 3.1 FocusSession (owned)
 
+For SCREEN, monitoring configuration records the immutable server-accepted mode and applicable versioned consent. Absent mode on legacy sessions means extension-bound. Capture-generation state is transient; Privacy Pause is not a timer pause reason.
+
 | Attribute            | Type                | Rules                                                                                                                                                                                                                                                                                                                                                  |
 | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | name                 | string              | 1–100 chars.                                                                                                                                                                                                                                                                                                                                           |
