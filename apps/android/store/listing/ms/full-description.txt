@@ -11,7 +11,7 @@ CIRI UTAMA
 • Penentukuran tangan — Penentukuran dua langkah pantas menyesuaikan dengan sudut kamera dan pencahayaan anda.
 
 KEIZINAN DIJELASKAN
-• Kamera: Digunakan semata-mata untuk pengesanan tangan pada peranti semasa sesi teman.
+• Kamera: Digunakan untuk pengesanan tangan pada peranti semasa sesi teman dan pengimbasan kod QR kunci turun.
 • Perkhidmatan Kebolehcapaian: Mengesan apl yang berada di latar depan semasa kunci fokus untuk menunjukkan skrin sekatan. Tidak pernah membaca kandungan skrin.
 • Akses Notifikasi: Menyenyapkan notifikasi bukan terkecuali semasa kunci fokus. Tidak pernah membaca, membatalkan, atau menyiarkan semula kandungan notifikasi.
 • Pengecualian Pengoptimuman Bateri (pilihan): Meningkatkan kebolehpercayaan latar belakang pada peranti penjimatan kuasa.
