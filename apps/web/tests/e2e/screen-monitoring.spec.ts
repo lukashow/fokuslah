@@ -6,7 +6,7 @@ import zh from '../../messages/zh-CN.json';
 
 for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
   test(
-    'M4-03 ' + locale + ' disclosure, fail-closed picker and metadata-only timeline',
+    '@smoke M4-03/M4-04 ' + locale + ' disclosure, fail-closed picker and metadata-only timeline',
     async ({ page, baseURL }) => {
       const origin = new URL(baseURL ?? '').origin,
         external: string[] = [],
@@ -113,6 +113,8 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
       await page.getByRole('button', { name: m.screen.consent.accept }).click();
       await expect(toggle).toBeChecked();
       await expect(page.getByText(m.screen.binding.MISSING)).toBeVisible();
+      await expect(page.getByText(m.screen.fallbackDisclosure)).toBeVisible();
+      await expect(page.getByRole('button', { name: m.screen.fallbackAccept })).toBeVisible();
       await expect(
         page.getByRole('button', { name: m.focus.setup.start, exact: true }),
       ).toBeDisabled();
