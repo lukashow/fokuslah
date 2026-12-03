@@ -690,10 +690,43 @@
     "nav": {
       "label": "Bahagian tetapan",
       "general": "Umum",
+      "goals": "Matlamat",
       "distractions": "Sasaran gangguan",
       "monitoring": "Kebenaran pemantauan",
       "ambience": "Suasana",
       "privacy": "Privasi & data"
+    },
+    "goals": {
+      "title": "Matlamat",
+      "body": "Sasaran masa produktif harian, mingguan dan bulanan.",
+      "loading": "Memuatkan matlamat…",
+      "error": "Matlamat tidak dapat dimuatkan atau disimpan.",
+      "save": "Simpan matlamat",
+      "saving": "Menyimpan…",
+      "saved": "Matlamat disimpan.",
+      "targetTitle": "Sasaran",
+      "targetBody": "Minit masa produktif disahkan setiap tempoh. Kosong bermakna tempoh tidak dijejak.",
+      "daily": {
+        "label": "Matlamat harian (minit)",
+        "hint": "15–960 minit. Diperlukan untuk Akauntabiliti Harian.",
+        "required": "Matlamat harian diperlukan untuk sekatan Akauntabiliti Harian.",
+        "decrease": "Kurangkan matlamat harian",
+        "increase": "Tambahkan matlamat harian"
+      },
+      "weekly": {
+        "label": "Matlamat mingguan (minit)",
+        "hint": "60–6720 minit. Pilihan.",
+        "decrease": "Kurangkan matlamat mingguan",
+        "increase": "Tambahkan matlamat mingguan"
+      },
+      "monthly": {
+        "label": "Matlamat bulanan (minit)",
+        "hint": "60–28800 minit. Pilihan.",
+        "decrease": "Kurangkan matlamat bulanan",
+        "increase": "Tambahkan matlamat bulanan"
+      },
+      "progressTitle": "Kemajuan semasa",
+      "progressBody": "Kedudukan anda dalam tempoh semasa."
     },
     "privacy": {
       "eyebrow": "Privasi",
@@ -1604,6 +1637,8 @@
     "androidAppBody": "Pengesanan tangan dan sekatan apl di mana-mana.",
     "extensionApp": "Sambungan",
     "extensionBody": "Sekatan laman web di Chrome dan Firefox.",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
     "comingSoon": "Akan datang",
     "registered": "Berdaftar",
     "noInstallations": "Tiada sambungan pelayar dikesan lagi.",

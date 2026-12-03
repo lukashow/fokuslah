@@ -690,10 +690,43 @@
     "nav": {
       "label": "Settings sections",
       "general": "General",
+      "goals": "Goals",
       "distractions": "Distraction targets",
       "monitoring": "Monitoring permissions",
       "ambience": "Ambience",
       "privacy": "Privacy & data"
+    },
+    "goals": {
+      "title": "Goals",
+      "body": "Daily, weekly and monthly productive-time targets.",
+      "loading": "Loading goals…",
+      "error": "Goals could not be loaded or saved.",
+      "save": "Save goals",
+      "saving": "Saving…",
+      "saved": "Goals saved.",
+      "targetTitle": "Targets",
+      "targetBody": "Minutes of verified productive time per period. Empty means the period is not tracked.",
+      "daily": {
+        "label": "Daily goal (minutes)",
+        "hint": "15–960 minutes. Required for Daily Accountability.",
+        "required": "The daily goal is required for Daily Accountability blocking.",
+        "decrease": "Decrease daily goal",
+        "increase": "Increase daily goal"
+      },
+      "weekly": {
+        "label": "Weekly goal (minutes)",
+        "hint": "60–6720 minutes. Optional.",
+        "decrease": "Decrease weekly goal",
+        "increase": "Increase weekly goal"
+      },
+      "monthly": {
+        "label": "Monthly goal (minutes)",
+        "hint": "60–28800 minutes. Optional.",
+        "decrease": "Decrease monthly goal",
+        "increase": "Increase monthly goal"
+      },
+      "progressTitle": "Current progress",
+      "progressBody": "Where you stand in the current period."
     },
     "privacy": {
       "eyebrow": "Privacy",
@@ -1604,6 +1637,8 @@
     "androidAppBody": "Hand detection and app blocking on the go.",
     "extensionApp": "Extensions",
     "extensionBody": "Website blocking in Chrome and Firefox.",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
     "comingSoon": "Coming soon",
     "registered": "Registered",
     "noInstallations": "No browser extensions detected yet.",

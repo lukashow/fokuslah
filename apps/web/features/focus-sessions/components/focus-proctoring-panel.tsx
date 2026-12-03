@@ -37,6 +37,7 @@ export function FocusProctoringPanel({
   const t = useTranslations('focus.proctoring');
   const tScreen = useTranslations('screen');
   const tScreenSetup = useTranslations('screen.setup');
+  const tCompanion = useTranslations('companion');
   const router = useRouter();
   const companion = useCompanionOffer();
   const installations = useBrowserInstallations();
@@ -135,9 +136,9 @@ export function FocusProctoringPanel({
           description={t('methods.handBody')}
           status={
             companion.state.kind === 'connected'
-              ? t('companion.connected')
+              ? tCompanion('connected')
               : companion.state.kind === 'waiting' || companion.state.kind === 'accepted'
-                ? t('companion.waitingStatus')
+                ? tCompanion('waitingStatus')
                 : t('status.pairFirst')
           }
           statusTone={companion.state.kind === 'connected' ? 'ready' : 'muted'}

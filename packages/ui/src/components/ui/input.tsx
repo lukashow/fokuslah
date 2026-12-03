@@ -25,6 +25,7 @@ function Input({
   type = 'text',
   ...props
 }: React.ComponentProps<'input'> & { variant?: InputVariant }) {
+  // React 19: `ref` arrives as a regular prop and spreads onto the input.
   return (
     <input
       type={type}

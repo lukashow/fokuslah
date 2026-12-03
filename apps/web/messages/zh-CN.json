@@ -690,10 +690,43 @@
     "nav": {
       "label": "设置分区",
       "general": "通用",
+      "goals": "目标",
       "distractions": "干扰目标",
       "monitoring": "监控权限",
       "ambience": "氛围",
       "privacy": "隐私与数据"
+    },
+    "goals": {
+      "title": "目标",
+      "body": "每日、每周和每月的高效时长目标。",
+      "loading": "正在加载目标…",
+      "error": "无法加载或保存目标。",
+      "save": "保存目标",
+      "saving": "保存中…",
+      "saved": "目标已保存。",
+      "targetTitle": "目标值",
+      "targetBody": "每个周期经验证的高效时长（分钟）。留空表示不跟踪该周期。",
+      "daily": {
+        "label": "每日目标（分钟）",
+        "hint": "15–960 分钟。每日问责必需。",
+        "required": "每日问责拦截需要设置每日目标。",
+        "decrease": "减少每日目标",
+        "increase": "增加每日目标"
+      },
+      "weekly": {
+        "label": "每周目标（分钟）",
+        "hint": "60–6720 分钟。可选。",
+        "decrease": "减少每周目标",
+        "increase": "增加每周目标"
+      },
+      "monthly": {
+        "label": "每月目标（分钟）",
+        "hint": "60–28800 分钟。可选。",
+        "decrease": "减少每月目标",
+        "increase": "增加每月目标"
+      },
+      "progressTitle": "当前进度",
+      "progressBody": "你在当前周期所处的位置。"
     },
     "privacy": {
       "eyebrow": "隐私",
@@ -1604,6 +1637,8 @@
     "androidAppBody": "随时的手部检测与应用拦截。",
     "extensionApp": "浏览器扩展",
     "extensionBody": "在 Chrome 和 Firefox 中屏蔽网站。",
+    "chrome": "Chrome",
+    "firefox": "Firefox",
     "comingSoon": "即将推出",
     "registered": "已注册",
     "noInstallations": "尚未检测到浏览器扩展。",
