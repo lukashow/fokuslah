@@ -1,17 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  androidAppRules,
   dailyStats,
   distractionTargets,
   enforcementOverrides as ov,
   enforcementSettings as settings,
   focusSessionEvents as ev,
   focusSessions,
+  presets,
   productivityGoals,
   userPreferences as pref,
   webAllowlistEntries,
   type Database,
 } from '@fokuslah/db';
-import { DEFAULT_WEB_ENFORCEMENT_SETTINGS, type EnforcementInput } from '@fokuslah/shared';
+import {
+  DEFAULT_ANDROID_ENFORCEMENT_SETTINGS,
+  DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+  type EnforcementInput,
+} from '@fokuslah/shared';
 import { and, eq, gt, lte, notExists, or, sql } from 'drizzle-orm';
 import { DB } from '../../infrastructure/database/database.module';
 import { AppException } from '../../common/errors/app.exception';
@@ -26,7 +32,12 @@ export class EnforcementStateReader {
       .from(settings)
       .where(
         and(
-          or(eq(settings.focusModeEnabled, true), eq(settings.dailyAccountabilityEnabled, true)),
+          or(
+            eq(settings.focusModeEnabled, true),
+            eq(settings.dailyAccountabilityEnabled, true),
+            eq(settings.androidFocusEnabled, true),
+            eq(settings.androidDailyEnabled, true),
+          ),
           after ? gt(settings.userId, after) : undefined,
         ),
       )
@@ -36,7 +47,7 @@ export class EnforcementStateReader {
   }
 
   /** One consistent owner snapshot, including local-day arithmetic in the user's IANA zone. */
-  read(userId: string, now: Date): Promise<Omit<EnforcementInput, 'version'>> {
+  read(userId: string, now: Date, includeAndroid = false): Promise<Omit<EnforcementInput, 'version'>> {
     return this.db.transaction(
       async (tx) => {
         const local = sql`timezone(${pref.timezone}, ${now.toISOString()}::timestamptz)`;
@@ -53,6 +64,9 @@ export class EnforcementStateReader {
             focusModeEnabled: settings.focusModeEnabled,
             webStrategy: settings.webStrategy,
             dailyAccountabilityEnabled: settings.dailyAccountabilityEnabled,
+            androidFocusEnabled: settings.androidFocusEnabled,
+            androidDailyEnabled: settings.androidDailyEnabled,
+            suppressNotifications: settings.suppressNotifications,
           })
           .from(settings)
           .where(eq(settings.userId, userId));
@@ -121,8 +135,41 @@ export class EnforcementStateReader {
               ),
             ),
           );
+        let android: EnforcementInput['android'];
+        if (includeAndroid) {
+          const rules = await tx
+            .select({
+              packageName: androidAppRules.packageName,
+              allowDuringFocus: androidAppRules.allowDuringFocus,
+              allowBeforeDailyGoal: androidAppRules.allowBeforeDailyGoal,
+            })
+            .from(androidAppRules)
+            .where(eq(androidAppRules.userId, userId));
+          const criticalPresets = await tx
+            .select({ items: presets.items })
+            .from(presets)
+            .where(and(eq(presets.kind, 'ANDROID_SYSTEM_CRITICAL'), eq(presets.isActive, true)));
+          const systemCritical = criticalPresets.flatMap((row) => row.items);
+          android = {
+            focusEnabled:
+              policy?.androidFocusEnabled ?? DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidFocusEnabled,
+            dailyEnabled:
+              policy?.androidDailyEnabled ?? DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.androidDailyEnabled,
+            suppressNotifications:
+              policy?.suppressNotifications ??
+              DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.suppressNotifications,
+            rules,
+            systemCritical,
+          };
+        }
         return {
-          settings: policy ?? DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+          settings: policy
+            ? {
+                focusModeEnabled: policy.focusModeEnabled,
+                webStrategy: policy.webStrategy,
+                dailyAccountabilityEnabled: policy.dailyAccountabilityEnabled,
+              }
+            : DEFAULT_WEB_ENFORCEMENT_SETTINGS,
           session: session ?? null,
           daily: {
             progressMinutes: Math.floor((stats?.seconds ?? 0) / 60),
@@ -132,6 +179,7 @@ export class EnforcementStateReader {
           targets,
           allowedDomains: allowed.map((row) => row.domain),
           overrides,
+          ...(android ? { android } : {}),
         };
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },

@@ -1,11 +1,17 @@
 import { createHash } from 'node:crypto';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { computeEnforcementState, ENFORCEMENT_REFRESH_MINUTES } from '@fokuslah/shared';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import {
+  computeEnforcementState,
+  ENFORCEMENT_ACK_TIMEOUT_SECONDS,
+  ENFORCEMENT_REFRESH_MINUTES,
+} from '@fokuslah/shared';
 import type { EnforcementState } from '@fokuslah/schemas';
 import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
+import { PUSH_SENDER, type PushSender } from '../notifications/push-sender';
 import { EnforcementStateReader } from './enforcement-state.reader';
 import { EnforcementVersions } from './enforcement-versions';
 import { EnforcementRefreshQueue } from './enforcement-refresh.queue';
@@ -20,7 +26,11 @@ export class EnforcementStateService {
     private readonly queue: EnforcementRefreshQueue,
     private readonly realtime: RealtimeEmitter,
     private readonly clock: Clock,
+    @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
+  private get anyEnabled(): boolean {
+    return Boolean(this.env.FEATURE_BROWSER_ENFORCEMENT || this.env.FEATURE_ENFORCEMENT);
+  }
   currentVersion(owner: string) {
     return this.leases.current(owner);
   }
@@ -32,7 +42,7 @@ export class EnforcementStateService {
   }
   /** Hook for existing modules: never fail a committed focus/goal change because a push failed. */
   async changed(owner: string) {
-    if (!this.env.FEATURE_BROWSER_ENFORCEMENT) return;
+    if (!this.anyEnabled) return;
     try {
       await this.refresh(owner);
     } catch {
@@ -40,20 +50,21 @@ export class EnforcementStateService {
     }
   }
   private async compute(owner: string, force: boolean): Promise<EnforcementState> {
-    if (!this.env.FEATURE_BROWSER_ENFORCEMENT) throw new AppException('FEATURE_DISABLED');
+    if (!this.anyEnabled) throw new AppException('FEATURE_DISABLED');
     for (;;) {
       const prior = await this.leases.read(owner);
       const now = this.clock.now();
-      const input = await this.reader.read(owner, now);
+      const input = await this.reader.read(owner, now, Boolean(this.env.FEATURE_ENFORCEMENT));
       const version = Math.max((prior?.version ?? 0) + 1, +now);
       const state = computeEnforcementState({ ...input, version }, now);
-      // Only the digest and lease metadata enter Redis, never the list of domains.
+      // Only the digest and lease metadata enter Redis, never the list of domains or packages.
       const signature = createHash('sha256')
         .update(
           JSON.stringify([
             state.focusLock,
             state.dailyLock,
             state.web,
+            state.android,
             state.unlock,
             input.daily.nextMidnight,
           ]),
@@ -73,7 +84,8 @@ export class EnforcementStateService {
         };
       const boundaries: number[] = [];
       if (state.focusLock.active) boundaries.push(+now + ENFORCEMENT_REFRESH_MINUTES * 60_000);
-      if (input.settings.dailyAccountabilityEnabled) boundaries.push(+input.daily.nextMidnight);
+      if (input.settings.dailyAccountabilityEnabled || input.android?.dailyEnabled)
+        boundaries.push(+input.daily.nextMidnight);
       if (state.unlock) boundaries.push(Date.parse(state.unlock.endsAt));
       const due = boundaries.length ? Math.min(...boundaries) : 0;
       if (
@@ -86,9 +98,35 @@ export class EnforcementStateService {
         }))
       )
         continue;
-      this.realtime.toEnforcementBrowser(owner, state);
+      if (this.env.FEATURE_BROWSER_ENFORCEMENT) {
+        this.realtime.toEnforcementBrowser(owner, state);
+      }
+      if (this.env.FEATURE_ENFORCEMENT) {
+        this.realtime.toEnforcementAndroid(owner, state);
+        // FR-ENF-03: FCM data message ENFORCEMENT_SYNC carries only version.
+        void this.pushFcmSync(owner, state.version);
+        if (state.android.active && state.focusLock.active && state.focusLock.sessionId) {
+          await this.queue.scheduleAckTimeout?.(
+            owner,
+            state.focusLock.sessionId,
+            state.version,
+            ENFORCEMENT_ACK_TIMEOUT_SECONDS * 1000,
+          );
+        }
+      }
       if (due) await this.queue.schedule(owner, due);
       return state;
+    }
+  }
+  private async pushFcmSync(owner: string, version: number): Promise<void> {
+    try {
+      const push = this.moduleRef?.get<PushSender>(PUSH_SENDER, { strict: false });
+      await push?.sendData?.(owner, {
+        type: 'ENFORCEMENT_SYNC',
+        version: String(version),
+      });
+    } catch {
+      this.logger.warn('Android enforcement FCM sync push failed');
     }
   }
 }

@@ -17,10 +17,13 @@ export function bindEnforcementAck(
   socket: Socket,
   user: AckPrincipal,
   modules: ModuleRef | undefined,
-  env: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT'>,
+  env: { FEATURE_BROWSER_ENFORCEMENT: boolean; FEATURE_ENFORCEMENT?: boolean },
   monotonic = () => performance.now(),
 ) {
-  if (!modules || !env.FEATURE_BROWSER_ENFORCEMENT || user.clientType !== 'EXTENSION') return;
+  const allowed =
+    (user.clientType === 'EXTENSION' && env.FEATURE_BROWSER_ENFORCEMENT) ||
+    (user.clientType === 'ANDROID' && Boolean(env.FEATURE_ENFORCEMENT));
+  if (!modules || !allowed) return;
   const recent: number[] = [];
   socket.on('enforcement:ack', async (raw: unknown) => {
     const now = monotonic();

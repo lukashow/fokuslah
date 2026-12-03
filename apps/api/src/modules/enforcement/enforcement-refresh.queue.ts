@@ -13,7 +13,7 @@ import { API_ENV, type ApiEnv } from '../../config/env';
 import { REDIS } from '../../infrastructure/redis/redis.module';
 
 export const MAINTENANCE = 'maintenance';
-type RefreshJob = { owner?: string };
+type RefreshJob = { owner?: string; sessionId?: string; version?: number };
 @Injectable()
 export class EnforcementRefreshQueue implements OnModuleInit, OnApplicationShutdown {
   private queue?: Queue<RefreshJob>;
@@ -24,7 +24,11 @@ export class EnforcementRefreshQueue implements OnModuleInit, OnApplicationShutd
     private readonly clock: Clock,
   ) {}
   async onModuleInit() {
-    if (!this.env.FEATURE_BROWSER_ENFORCEMENT || this.env.OPENAPI_GENERATE) return;
+    if (
+      (!this.env.FEATURE_BROWSER_ENFORCEMENT && !this.env.FEATURE_ENFORCEMENT) ||
+      this.env.OPENAPI_GENERATE
+    )
+      return;
     this.queue = new Queue<RefreshJob>(MAINTENANCE, {
       connection: { ...this.redis.options, commandTimeout: undefined },
     });
@@ -54,6 +58,23 @@ export class EnforcementRefreshQueue implements OnModuleInit, OnApplicationShutd
       );
     } catch {
       this.logger.warn('Lease deadline queued for maintenance recovery');
+    }
+  }
+  /** BR-ENF-10 / AC-ENF-10: verify Android acks after ENFORCEMENT_ACK_TIMEOUT_SECONDS (10 s). */
+  async scheduleAckTimeout(owner: string, sessionId: string, version: number, delayMs: number) {
+    try {
+      await this.queue?.add(
+        'enforcement-ack-timeout',
+        { owner, sessionId, version },
+        {
+          jobId: `enf-ack-${owner}-${version}`,
+          delay: Math.max(0, delayMs),
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      );
+    } catch {
+      this.logger.warn('Android lockdown ack-timeout job could not be scheduled');
     }
   }
   async onApplicationShutdown() {

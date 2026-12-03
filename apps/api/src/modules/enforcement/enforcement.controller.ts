@@ -22,10 +22,10 @@ import { EnforcementOverridesService } from './enforcement-overrides.service';
 import { EnforcementInterceptsService } from './enforcement-intercepts.service';
 import { EnforcementAckService } from './enforcement-ack.service';
 import { EnforcementStateService } from './enforcement-state.service';
-import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
+import { EnforcementAccessGuard } from '../../common/auth/enforcement-access.guard';
 
 @ApiTags('Enforcement')
-@UseGuards(BrowserEnforcementGuard)
+@UseGuards(EnforcementAccessGuard)
 @Controller('enforcement')
 export class EnforcementController {
   constructor(

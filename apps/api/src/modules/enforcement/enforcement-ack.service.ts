@@ -1,4 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import type Redis from 'ioredis';
 import type { EnforcementAckSchema } from '@fokuslah/schemas';
 import type { z } from 'zod';
@@ -11,6 +12,7 @@ import type {
   AckPrincipal,
   EnforcementAckHandler,
 } from '../../infrastructure/realtime/enforcement-ack.handler';
+import { NotificationsService } from '../notifications/notifications.service';
 import { enforcementLeaseKey } from './enforcement-versions';
 import { EnforcementAckRepository } from './enforcement-ack.repository';
 
@@ -27,18 +29,25 @@ return 1`;
 
 @Injectable()
 export class EnforcementAckService implements EnforcementAckHandler {
+  private readonly logger = new Logger(EnforcementAckService.name);
+
   constructor(
     private readonly repo: EnforcementAckRepository,
     @Inject(REDIS) private readonly redis: Redis,
     @Inject(API_ENV) private readonly env: ApiEnv,
     private readonly emitter: RealtimeEmitter,
     private readonly clock: Clock,
+    @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
+
   async acknowledge(user: AckPrincipal, ack: z.infer<typeof EnforcementAckSchema>) {
-    if (!this.env.FEATURE_BROWSER_ENFORCEMENT || user.clientType !== 'EXTENSION')
-      throw new AppException('FEATURE_DISABLED');
+    const isBrowser = user.clientType === 'EXTENSION' && this.env.FEATURE_BROWSER_ENFORCEMENT;
+    const isAndroid = user.clientType === 'ANDROID' && this.env.FEATURE_ENFORCEMENT;
+    if (!isBrowser && !isAndroid) throw new AppException('FEATURE_DISABLED');
     const now = this.clock.now();
-    const owned = await this.repo.findBoundBrowser(user, ack.deviceId, now);
+    const owned = isAndroid
+      ? await this.repo.findBoundAndroid(user, ack.deviceId, now)
+      : await this.repo.findBoundBrowser(user, ack.deviceId, now);
     if (!owned) throw new AppException('DEVICE_NOT_FOUND');
     if (ack.version < 1) return;
     const at = now.toISOString();
@@ -59,5 +68,47 @@ export class EnforcementAckService implements EnforcementAckHandler {
         applied: ack.applied,
         at,
       });
+  }
+
+  /**
+   * BR-ENF-10 / AC-ENF-10: After ENFORCEMENT_ACK_TIMEOUT_SECONDS (10 s), any registered
+   * Android device that has not acknowledged the active lockdown produces a LOCKDOWN_FAILED
+   * notification and emits an unacknowledged enforcement:device-status warning to the host.
+   */
+  async handleAckTimeout(userId: string, sessionId: string, expectedVersion: number) {
+    if (!this.env.FEATURE_ENFORCEMENT) return;
+    const now = this.clock.now();
+    const lease = await this.redis.hgetall(enforcementLeaseKey(userId));
+    if (!lease.version || Number(lease.version) !== expectedVersion) return;
+    if (!lease.validUntilMs || Number(lease.validUntilMs) <= now.getTime()) return;
+
+    const androidDevices = await this.repo.activeAndroidDevices(userId);
+    if (androidDevices.length === 0) return;
+
+    const notifications = this.moduleRef?.get(NotificationsService, { strict: false });
+    const at = now.toISOString();
+
+    for (const device of androidDevices) {
+      const ack = await this.redis.hgetall(`fokuslah:enforcement:ack:${userId}:${device.id}`);
+      const acked = Number(ack.version ?? 0) >= expectedVersion && ack.applied === 'true';
+      if (acked) continue;
+
+      this.emitter.toEnforcementHost(userId, {
+        deviceId: device.id,
+        version: expectedVersion,
+        applied: false,
+        at,
+      });
+
+      try {
+        await notifications?.notify({
+          userId,
+          type: 'LOCKDOWN_FAILED',
+          params: { sessionId, deviceId: device.id, deviceName: device.name },
+        });
+      } catch {
+        this.logger.warn('Failed to emit LOCKDOWN_FAILED notification');
+      }
+    }
   }
 }

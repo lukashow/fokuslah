@@ -2,19 +2,27 @@ import {
   Inject,
   Injectable,
   Logger,
+  Optional,
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { Worker } from 'bullmq';
 import type Redis from 'ioredis';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { REDIS } from '../../infrastructure/redis/redis.module';
+import {
+  ENFORCEMENT_ACK_HANDLER,
+  type EnforcementAckHandler,
+} from '../../infrastructure/realtime/enforcement-ack.handler';
 import { EnforcementStateService } from './enforcement-state.service';
 import { EnforcementVersions } from './enforcement-versions';
 import { EnforcementStateReader } from './enforcement-state.reader';
 import { MAINTENANCE } from './enforcement-refresh.queue';
+
+type MaintenanceJobData = { owner?: string; sessionId?: string; version?: number };
 
 @Injectable()
 export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -27,20 +35,29 @@ export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnAppli
     private readonly versions: EnforcementVersions,
     private readonly reader: EnforcementStateReader,
     private readonly clock: Clock,
+    @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
   onApplicationBootstrap() {
     if (
-      !this.env.FEATURE_BROWSER_ENFORCEMENT ||
+      (!this.env.FEATURE_BROWSER_ENFORCEMENT && !this.env.FEATURE_ENFORCEMENT) ||
       !this.env.WORKERS_ENABLED ||
       this.env.OPENAPI_GENERATE
     )
       return;
-    this.worker = new Worker<{ owner?: string }>(
+    this.worker = new Worker<MaintenanceJobData>(
       MAINTENANCE,
       async (job) => {
         if (job.name === 'enforcement-refresh') await this.reconcile();
         else if (job.name === 'enforcement-deadline' && job.data.owner)
           await this.deadline(job.data.owner);
+        else if (
+          job.name === 'enforcement-ack-timeout' &&
+          job.data.owner &&
+          job.data.sessionId &&
+          typeof job.data.version === 'number'
+        ) {
+          await this.ackTimeout(job.data.owner, job.data.sessionId, job.data.version);
+        }
       },
       {
         connection: {
@@ -51,6 +68,18 @@ export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnAppli
       },
     );
     this.worker.on('error', () => this.logger.warn('Enforcement maintenance unavailable'));
+  }
+  async ackTimeout(owner: string, sessionId: string, version: number) {
+    try {
+      const ackHandler = this.moduleRef?.get<
+        EnforcementAckHandler & {
+          handleAckTimeout?: (userId: string, sid: string, ver: number) => Promise<void>;
+        }
+      >(ENFORCEMENT_ACK_HANDLER, { strict: false });
+      await ackHandler?.handleAckTimeout?.(owner, sessionId, version);
+    } catch {
+      this.logger.warn('Android lockdown ack-timeout handler failed');
+    }
   }
   async deadline(owner: string) {
     const lease = await this.versions.read(owner);

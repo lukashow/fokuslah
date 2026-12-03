@@ -62,6 +62,13 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server?.to(`enforcement:browser:${userId}`).emit('enforcement:state', payload);
   }
 
+  toEnforcementAndroid(
+    userId: string,
+    payload: Parameters<ServerToClientEvents['enforcement:state']>[0],
+  ) {
+    this.server?.to(`enforcement:android:${userId}`).emit('enforcement:state', payload);
+  }
+
   toEnforcementHost(
     userId: string,
     payload: Parameters<ServerToClientEvents['enforcement:device-status']>[0],

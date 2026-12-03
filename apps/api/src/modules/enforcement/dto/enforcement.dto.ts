@@ -1,5 +1,7 @@
 import { createZodDto } from 'nestjs-zod';
 import {
+  AndroidAppRuleListSchema,
+  AndroidAppRuleSchema,
   EnforcementSettingsSchema,
   UpdateEnforcementSettingsSchema,
   WebAllowlistEntrySchema,
@@ -12,6 +14,7 @@ import {
   RecordInterceptsSchema,
   InterceptsAcceptedSchema,
   EnforcementAckSchema,
+  ReplaceAndroidAppRulesSchema,
 } from '@fokuslah/schemas';
 
 export class EnforcementSettingsDto extends createZodDto(EnforcementSettingsSchema) {}
@@ -26,3 +29,6 @@ export class EmergencyUnlockDto extends createZodDto(EmergencyUnlockSchema) {}
 export class EnforcementInterceptsDto extends createZodDto(RecordInterceptsSchema) {}
 export class InterceptsAcceptedDto extends createZodDto(InterceptsAcceptedSchema) {}
 export class EnforcementAckDto extends createZodDto(EnforcementAckSchema) {}
+export class AndroidAppRuleDto extends createZodDto(AndroidAppRuleSchema) {}
+export class AndroidAppRuleListDto extends createZodDto(AndroidAppRuleListSchema) {}
+export class ReplaceAndroidAppRulesDto extends createZodDto(ReplaceAndroidAppRulesSchema) {}

@@ -145,6 +145,13 @@ export class RealtimeGateway
       bindEnforcementAck(socket, user, this.moduleRef, this.env);
       bindScreenSocket(socket, user, this.moduleRef);
     }
+    if (this.env.FEATURE_ENFORCEMENT) {
+      if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
+      if (user.clientType === 'ANDROID') {
+        void socket.join(`enforcement:android:${user.id}`);
+        bindEnforcementAck(socket, user, this.moduleRef, this.env);
+      }
+    }
     this.bindSessionEvents(socket, user.id);
     // realtime.md §2: hand profiles and check resets come from the user's web sockets only.
     if (user.clientType === 'WEB') this.bindHostCompanionEvents(socket, user.id);
