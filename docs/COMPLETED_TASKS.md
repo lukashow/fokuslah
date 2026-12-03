@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-02 — **M4-01 screen AI infrastructure merged.** `feat/m4-01-ai-infrastructure` (15 commits) adds the server-only AI port (deterministic mock + OpenAI adapter), versioned minimized prompt, strict verdicts and the owner-local-date quota with no charge on failure. Branch record: 155/155 API units, 88/88 API e2e incl. 5 quota cases. `AI_PROVIDER` defaults to mock; real-provider retention verification and the external 30-case evaluation stay open. No capture, endpoint or flag change.
+
 - 2026-12-02 — **M3-04 companion protocol merged.** `feat/m3-04-companion-protocol` (44 commits) brings Companion Offers, companion tokens/sockets, binding on `session:host`, host-only relay, web-only hand profiles and check resets, the "Use phone camera" panel, migration `0005_companion_offers` and the realtime/database docs. Branch record: API e2e 98/98 with 15 companion cases, AC-DEV-04/08/09 and AC-ATT-16/17. Known issues 19 and 22 are resolved by this branch; 20/21 stay in M3-03. Web Playwright rerun pending.
 
 - 2026-12-02 — **M3-02 pure engine merged.** `feat/m3-02-violation-engine` (13 commits) adds the pure host-side BR-MON engine in `apps/web/features/attention-monitoring/engine` with synthetic tests for face, hand, screen, episodes and alerts (branch record: 46/46 tests, AC-ATT-01…03, reviewer APPROVE). `fix/baseline-gates` (merged first) removes the Quick Add/session-restore, Prettier and Android drawable blockers; final repository verification is part of this merge series.
