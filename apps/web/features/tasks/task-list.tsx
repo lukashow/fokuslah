@@ -135,27 +135,40 @@ export function TaskList() {
               />
             </label>
 
-            <div role="group" aria-label={t('filters.label')} className="flex flex-wrap gap-2">
-              {STATUS_FILTERS.map((item) => (
-                <FilterPill
-                  key={item.key}
-                  active={filter === item.key}
-                  onClick={() => chooseStatus(item.key)}
-                >
-                  {t(`filters.${item.key}`)}
-                </FilterPill>
-              ))}
+            <div role="group" aria-labelledby="task-status-filter" className="flex flex-col gap-2">
+              <h2
+                id="task-status-filter"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                {t('filters.label')}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {STATUS_FILTERS.map((item) => (
+                  <FilterPill
+                    key={item.key}
+                    active={filter === item.key}
+                    onClick={() => chooseStatus(item.key)}
+                  >
+                    {t(`filters.${item.key}`)}
+                  </FilterPill>
+                ))}
+              </div>
             </div>
 
-            <div role="group" aria-label={t('due.label')} className="flex flex-wrap gap-2">
-              <FilterPill active={due === undefined} onClick={() => chooseDue(undefined)}>
-                {t('due.any')}
-              </FilterPill>
-              {DUE_FILTERS.map((value) => (
-                <FilterPill key={value} active={due === value} onClick={() => chooseDue(value)}>
-                  {t(`due.${value}`)}
+            <div role="group" aria-labelledby="task-due-filter" className="flex flex-col gap-2">
+              <h2 id="task-due-filter" className="text-xs font-medium text-muted-foreground">
+                {t('due.label')}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <FilterPill active={due === undefined} onClick={() => chooseDue(undefined)}>
+                  {t('due.any')}
                 </FilterPill>
-              ))}
+                {DUE_FILTERS.map((value) => (
+                  <FilterPill key={value} active={due === value} onClick={() => chooseDue(value)}>
+                    {t(`due.${value}`)}
+                  </FilterPill>
+                ))}
+              </div>
             </div>
           </Surface>
 
