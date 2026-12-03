@@ -22,3 +22,33 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Socket.IO / Engine.IO
+-keep class io.socket.** { *; }
+-keep class io.engineio.** { *; }
+-dontwarn io.socket.**
+-dontwarn io.engineio.**
+
+# MediaPipe Tasks Vision
+-keep class com.google.mediapipe.** { *; }
+-dontwarn com.google.mediapipe.**
+
+# ML Kit Barcode
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**
+
+# Tink (crypto for DataStore)
+-keep class com.google.crypto.tink.** { *; }
+-dontwarn com.google.crypto.tink.**
+
+# Room
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class * { *; }
+-keep @androidx.room.Dao interface * { *; }
+
+# Firebase Messaging
+-keep class com.google.firebase.messaging.** { *; }
+
+# WorkManager
+-keep class * extends androidx.work.Worker
+-keep class * extends androidx.work.ListenableWorker
