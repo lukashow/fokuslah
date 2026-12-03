@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPROVED |
 | Requested by | Project requester |
 | Date | 2026-12-03 |
 | Phase | P1 · joint M4/M7 |
@@ -46,7 +46,7 @@
 
 ## 3. Decisions for approval
 
-| Issue | Recommendation (not yet approved) |
+| Issue | Decision approved by requester, 2026-12-03 |
 | --- | --- |
 | Privacy conflict | BR-SCR-14 says “Unknown eligibility fails closed”; PRV-04 requires enforcing it **before sampling**. A visual filter must sample first and can miss sensitive pages. Keep the bound rule unchanged. Authorize an explicit fallback-only exception in both rules, or keep unbound uploads disabled. Consent alone does not satisfy today's rule. |
 | Missing, slow, invalid or crashed worker | Fail closed in fallback: no upload, including baseline, heartbeat and expedited confirmation. Show why and offer retry or timer-only. No unfiltered heartbeat. Bound deterministic exclusions run before any worker; keep existing bound behavior when the worker is unavailable. |
@@ -81,4 +81,4 @@ The pivotal decision is whether unknown browser context may ever be sampled and 
 
 ## 5. Application Log
 
-Not applied. No product rule, runtime behavior, consent version or release flag changed.
+Approved explicitly by the requester on 2026-12-03, including the fallback-only PRV-04 exception. Documentation application in progress.
