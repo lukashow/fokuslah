@@ -7,11 +7,13 @@ import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.local.RuntimeExemptPackagesProvider
 import com.stuckqueuevalley.fokuslah.sdk.model.ReplaceAndroidAppRulesDtoRulesInner
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class AllowlistAppRow(
@@ -31,6 +33,7 @@ enum class AllowlistError {
 data class AllowlistUiState(
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
+    val loadFailed: Boolean = false,
     val savedBanner: Boolean = false,
     val searchQuery: String = "",
     val apps: List<AllowlistAppRow> = emptyList(),
@@ -60,9 +63,9 @@ class AllowlistViewModel @Inject constructor(
     }
 
     fun load() {
-        _state.update { it.copy(isLoading = true, error = null, savedBanner = false) }
+        _state.update { it.copy(isLoading = true, loadFailed = false, error = null, savedBanner = false) }
         viewModelScope.launch {
-            val launchable = appProvider.getLaunchableApps()
+            val launchable = withContext(Dispatchers.IO) { appProvider.getLaunchableApps() }
             enforcementRepository.listAndroidRules()
                 .onSuccess { savedRules ->
                     val savedMap = savedRules.associateBy { it.packageName }
@@ -94,6 +97,7 @@ class AllowlistViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
+                            loadFailed = false,
                             apps = rows.sortedWith(
                                 compareByDescending<AllowlistAppRow> { r -> r.isSystemCritical }
                                     .thenBy { r -> r.label.lowercase() },
@@ -105,6 +109,7 @@ class AllowlistViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
+                            loadFailed = true,
                             apps = launchable.map { app ->
                                 AllowlistAppRow(
                                     packageName = app.packageName,
@@ -152,7 +157,7 @@ class AllowlistViewModel @Inject constructor(
     }
 
     fun save() {
-        if (_state.value.isSaving) return
+        if (_state.value.isSaving || _state.value.loadFailed) return
         _state.update { it.copy(isSaving = true, error = null, savedBanner = false) }
         viewModelScope.launch {
             // Only send explicitly selected non-critical rules; never publish installed inventory (FR-AND-17).

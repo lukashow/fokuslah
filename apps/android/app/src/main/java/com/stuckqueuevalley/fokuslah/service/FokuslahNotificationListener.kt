@@ -34,10 +34,21 @@ class FokuslahNotificationListener : NotificationListenerService() {
         super.onListenerConnected()
         scope.launch {
             stateStore.getCurrent()
-            val active = runCatching { activeNotifications }.getOrNull() ?: return@launch
-            for (sbn in active) {
-                evaluateAndSnooze(sbn)
+            sweepActiveNotifications()
+        }
+        scope.launch {
+            stateStore.state.collect { state ->
+                if (state != null && state.androidActive && state.focusLockActive && state.suppressNotifications) {
+                    sweepActiveNotifications()
+                }
             }
+        }
+    }
+
+    private fun sweepActiveNotifications() {
+        val active = runCatching { activeNotifications }.getOrNull() ?: return
+        for (sbn in active) {
+            evaluateAndSnooze(sbn)
         }
     }
 
@@ -47,7 +58,7 @@ class FokuslahNotificationListener : NotificationListenerService() {
     }
 
     internal fun evaluateAndSnooze(sbn: StatusBarNotification) {
-        val state = stateStore.state.value ?: return
+        val state = stateStore.getHydratedOrNull() ?: return
         val pkg = sbn.packageName ?: return
         val category = sbn.notification?.category
         val snoozeMs = AllowedApps.computeNotificationSnoozeMs(

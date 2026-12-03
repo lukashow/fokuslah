@@ -177,6 +177,14 @@
     <string name="lockdown_error_rate_limited">Too many attempts. Wait a minute and try again.</string>
     <string name="lockdown_error_network">Could not claim code. Please try again.</string>
 
+    <!-- Phone Blocking Policy -->
+    <string name="home_policy_title">Phone Blocking Policy</string>
+    <string name="home_policy_focus_lock">Block distracting apps during focus sessions</string>
+    <string name="home_policy_daily_lock">Block distracting apps until daily goal is met</string>
+    <string name="home_policy_suppress_notifications">Snooze non-essential notifications during focus</string>
+    <string name="home_policy_daily_goal_required">Set a daily focus goal on the web app before enabling daily lock.</string>
+    <string name="home_policy_update_failed">Could not update blocking policy. Try again.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

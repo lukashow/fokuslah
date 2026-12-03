@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah
 
+import android.content.ComponentName
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -9,8 +10,10 @@ import com.stuckqueuevalley.fokuslah.data.local.AndroidRuntimeExemptPackagesProv
 import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStore
 import com.stuckqueuevalley.fokuslah.domain.enforcement.AllowedApps
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
+import com.stuckqueuevalley.fokuslah.service.FokuslahAccessibilityService
 import com.stuckqueuevalley.fokuslah.ui.block.BlockScreen
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockUiState
+import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionStatusChecker
 import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -129,5 +132,17 @@ class EnforcementFlowTest {
             .assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.block_screen_request_unlock))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun permissionStatusCheckerMatchesBothFullAndShortenedComponentNames() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val expected = ComponentName(context, FokuslahAccessibilityService::class.java)
+        val full = expected.flattenToString()
+        val short = expected.flattenToShortString()
+
+        assertTrue(PermissionStatusChecker.matchesComponent("com.other/.Svc:$full", expected))
+        assertTrue(PermissionStatusChecker.matchesComponent("com.other/.Svc:$short", expected))
+        assertFalse(PermissionStatusChecker.matchesComponent("com.other/.Svc", expected))
     }
 }

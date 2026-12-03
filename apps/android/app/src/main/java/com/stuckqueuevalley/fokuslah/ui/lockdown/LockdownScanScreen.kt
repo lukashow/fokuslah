@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -185,6 +186,7 @@ private fun QrCameraPreview(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnCodeDetected by rememberUpdatedState(onCodeDetected)
     val previewView = remember { PreviewView(context) }
     val executor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember {
@@ -195,9 +197,17 @@ private fun QrCameraPreview(
     }
 
     DisposableEffect(lifecycleOwner) {
+        var disposed = false
+        var boundProvider: ProcessCameraProvider? = null
+        var lastSubmittedCode: String? = null
+        var lastSubmittedAtMs = 0L
+
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val listener = Runnable {
+            if (disposed) return@Runnable
             val provider = runCatching { providerFuture.get() }.getOrNull() ?: return@Runnable
+            if (disposed) return@Runnable
+            boundProvider = provider
             val preview = Preview.Builder().build().also {
                 it.surfaceProvider = previewView.surfaceProvider
             }
@@ -205,6 +215,10 @@ private fun QrCameraPreview(
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
             analysis.setAnalyzer(executor) { imageProxy ->
+                if (disposed) {
+                    imageProxy.close()
+                    return@setAnalyzer
+                }
                 val mediaImage = imageProxy.image
                 if (mediaImage == null) {
                     imageProxy.close()
@@ -216,10 +230,16 @@ private fun QrCameraPreview(
                 )
                 scanner.process(inputImage)
                     .addOnSuccessListener { barcodes ->
-                        val raw = barcodes.firstNotNullOfOrNull { it.rawValue }
-                        if (raw != null && AllowedApps.extractLockdownCode(raw) != null) {
-                            onCodeDetected(raw)
+                        if (disposed) return@addOnSuccessListener
+                        val raw = barcodes.firstNotNullOfOrNull { it.rawValue } ?: return@addOnSuccessListener
+                        val code = AllowedApps.extractLockdownCode(raw) ?: return@addOnSuccessListener
+                        val now = System.currentTimeMillis()
+                        if (code == lastSubmittedCode && now - lastSubmittedAtMs < SCAN_COOLDOWN_MS) {
+                            return@addOnSuccessListener
                         }
+                        lastSubmittedCode = code
+                        lastSubmittedAtMs = now
+                        currentOnCodeDetected(raw)
                     }
                     .addOnCompleteListener {
                         imageProxy.close()
@@ -237,7 +257,8 @@ private fun QrCameraPreview(
         }
         providerFuture.addListener(listener, ContextCompat.getMainExecutor(context))
         onDispose {
-            runCatching { providerFuture.get().unbindAll() }
+            disposed = true
+            runCatching { boundProvider?.unbindAll() }
             scanner.close()
             executor.shutdown()
         }
@@ -245,3 +266,5 @@ private fun QrCameraPreview(
 
     AndroidView(factory = { previewView }, modifier = modifier)
 }
+
+private const val SCAN_COOLDOWN_MS = 3_000L

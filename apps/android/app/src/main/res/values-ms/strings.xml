@@ -177,6 +177,14 @@
     <string name="lockdown_error_rate_limited">Terlalu banyak cubaan. Tunggu seminit dan cuba lagi.</string>
     <string name="lockdown_error_network">Tidak dapat menuntut kod. Cuba lagi.</string>
 
+    <!-- Phone Blocking Policy -->
+    <string name="home_policy_title">Dasar Sekatan Telefon</string>
+    <string name="home_policy_focus_lock">Sekat aplikasi gangguan semasa sesi fokus</string>
+    <string name="home_policy_daily_lock">Sekat aplikasi gangguan sehingga matlamat harian dicapai</string>
+    <string name="home_policy_suppress_notifications">Tunda pemberitahuan bukan penting semasa fokus</string>
+    <string name="home_policy_daily_goal_required">Tetapkan matlamat fokus harian di aplikasi web dahulu sebelum mengaktifkan sekatan harian.</string>
+    <string name="home_policy_update_failed">Tidak dapat mengemas kini dasar sekatan. Cuba lagi.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>

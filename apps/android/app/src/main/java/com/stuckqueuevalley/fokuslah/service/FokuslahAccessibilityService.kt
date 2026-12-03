@@ -40,7 +40,7 @@ class FokuslahAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        val state = stateStore.state.value ?: return
+        val state = stateStore.getHydratedOrNull() ?: return
         val nowMs = System.currentTimeMillis()
         val exempt = exemptProvider.getExemptPackages()
 

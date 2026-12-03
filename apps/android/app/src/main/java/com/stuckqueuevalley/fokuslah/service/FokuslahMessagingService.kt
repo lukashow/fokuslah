@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -40,12 +41,15 @@ class FokuslahMessagingService : FirebaseMessagingService() {
         if (type == TYPE_ENFORCEMENT_SYNC) {
             val isAuthenticated = runBlocking { tokenStorage.getAccessToken() != null }
             if (!isAuthenticated) return
-            // FR-ENF-03: fetch fresh state immediately and schedule WorkManager retry backup.
-            scope.launch {
-                val result = enforcementRepository.syncState()
-                if (result.isFailure) {
-                    EnforcementSyncWorker.enqueueImmediate(applicationContext)
+            // FR-ENF-03: run bounded sync synchronously on the FCM worker thread so the wake lock
+            // and service stay alive; fall back to WorkManager on timeout or failure.
+            val result = runBlocking {
+                withTimeoutOrNull(SYNC_TIMEOUT_MS) {
+                    enforcementRepository.syncState()
                 }
+            }
+            if (result == null || result.isFailure) {
+                EnforcementSyncWorker.enqueueImmediate(applicationContext)
             }
             return
         }
@@ -64,6 +68,7 @@ class FokuslahMessagingService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "FokuslahFCM"
+        private const val SYNC_TIMEOUT_MS = 8_000L
         const val TYPE_ENFORCEMENT_SYNC = "ENFORCEMENT_SYNC"
     }
 }

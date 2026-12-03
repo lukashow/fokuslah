@@ -1,11 +1,10 @@
 package com.stuckqueuevalley.fokuslah.data.local
 
-import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -34,43 +33,35 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : RuntimeExemptPackagesProvider {
 
+    @Volatile
+    private var cachedExempt: Pair<Long, Set<String>>? = null
+
     override fun getExemptPackages(): Set<String> {
+        val now = SystemClock.elapsedRealtime()
+        val cached = cachedExempt
+        if (cached != null && now - cached.first < EXEMPT_CACHE_TTL_MS) {
+            return cached.second
+        }
+        val resolved = resolveExemptPackages()
+        cachedExempt = now to resolved
+        return resolved
+    }
+
+    private fun resolveExemptPackages(): Set<String> {
         val exempt = mutableSetOf<String>()
         exempt.add(context.packageName)
         exempt.addAll(STATIC_CRITICAL_FALLBACK)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            runCatching {
-                val roleManager = context.getSystemService(RoleManager::class.java)
-                val roles = listOf(
-                    RoleManager.ROLE_DIALER,
-                    RoleManager.ROLE_SMS,
-                    RoleManager.ROLE_HOME,
-                    RoleManager.ROLE_EMERGENCY,
-                )
-                for (role in roles) {
-                    if (roleManager?.isRoleAvailable(role) == true) {
-                        @Suppress("DEPRECATION")
-                        val pm = context.packageManager
-                        val intent = when (role) {
-                            RoleManager.ROLE_HOME -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                            RoleManager.ROLE_DIALER -> Intent(Intent.ACTION_DIAL)
-                            else -> null
-                        }
-                        if (intent != null) {
-                            pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-                                ?.activityInfo?.packageName
-                                ?.let { exempt.add(it) }
-                        }
-                    }
-                }
-            }
-        }
 
         // Default dialer (API 26+)
         runCatching {
             val telecom = context.getSystemService(TelecomManager::class.java)
             telecom?.defaultDialerPackage?.takeIf { it.isNotBlank() }?.let { exempt.add(it) }
+        }
+        runCatching {
+            context.packageManager.resolveActivity(Intent(Intent.ACTION_DIAL), PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName
+                ?.takeIf { it.isNotBlank() }
+                ?.let { exempt.add(it) }
         }
 
         // Default SMS app
@@ -83,6 +74,16 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
             val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             context.packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
                 ?.activityInfo?.packageName
+                ?.takeIf { it.isNotBlank() }
+                ?.let { exempt.add(it) }
+        }
+
+        // System Settings (covers non-AOSP OEM Settings packages)
+        runCatching {
+            context.packageManager.resolveActivity(
+                Intent(Settings.ACTION_SETTINGS),
+                PackageManager.MATCH_DEFAULT_ONLY,
+            )?.activityInfo?.packageName
                 ?.takeIf { it.isNotBlank() }
                 ?.let { exempt.add(it) }
         }
@@ -123,6 +124,7 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
     }
 
     companion object {
+        private const val EXEMPT_CACHE_TTL_MS = 60_000L
         private val STATIC_CRITICAL_FALLBACK = setOf(
             "com.android.settings",
             "com.android.systemui",

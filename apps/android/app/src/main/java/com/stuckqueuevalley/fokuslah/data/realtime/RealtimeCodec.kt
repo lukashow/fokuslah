@@ -70,6 +70,11 @@ object RealtimeCodec {
         isLenient = true
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
+    private val nonNullJson: Json = Json(json) {
+        explicitNulls = false
+    }
+
     fun decodeOffer(raw: Any?): RealtimeCompanionOffer? =
         decode(raw, RealtimeCompanionOffer.serializer())
 
@@ -95,7 +100,7 @@ object RealtimeCodec {
         decode(raw, RealtimeEnforcementState.serializer())
 
     fun encodeEnforcementAckJson(ack: RealtimeEnforcementAck): String =
-        json.encodeToString(RealtimeEnforcementAck.serializer(), ack)
+        nonNullJson.encodeToString(RealtimeEnforcementAck.serializer(), ack)
 
     fun extractErrorMessage(raw: Any?): String? {
         if (raw == null) return null

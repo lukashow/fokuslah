@@ -57,7 +57,7 @@ fun AllowlistScreen(
         bottomBar = {
             Button(
                 onClick = onSave,
-                enabled = !state.isLoading && !state.isSaving,
+                enabled = !state.isLoading && !state.isSaving && !state.loadFailed,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),

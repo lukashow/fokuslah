@@ -6,11 +6,14 @@ import com.stuckqueuevalley.fokuslah.data.local.InterceptDao
 import com.stuckqueuevalley.fokuslah.data.local.InterceptEntity
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
+import com.stuckqueuevalley.fokuslah.data.realtime.RealtimeCodec
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeEnforcementAck
+import com.stuckqueuevalley.fokuslah.sdk.model.UpdateEnforcementSettingsDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,6 +100,40 @@ class EnforcementRepositoryTest {
         assertTrue(ackBody.contains(deviceId))
         assertTrue(ackBody.contains("\"version\":42"))
         assertTrue(ackBody.contains("\"applied\":true"))
+        assertFalse("REST ack must omit null error field", ackBody.contains("\"error\""))
+
+        val socketAck = RealtimeCodec.encodeEnforcementAckJson(
+            RealtimeEnforcementAck(
+                applied = true,
+                deviceId = UUID.fromString(deviceId),
+                version = 42L,
+                error = null,
+            ),
+        )
+        assertFalse("Socket ack must omit null error field", socketAck.contains("\"error\""))
+    }
+
+    @Test
+    fun partialUpdateSettingsOmitsNullFields() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val repo = createRepo(dispatcher)
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """{"focusModeEnabled":false,"dailyAccountabilityEnabled":false,"webStrategy":"BLOCKLIST","androidFocusEnabled":true,"androidDailyEnabled":false,"suppressNotifications":true}""",
+                ),
+        )
+
+        val res = repo.updateSettings(UpdateEnforcementSettingsDto(androidFocusEnabled = true))
+        assertTrue(res.isSuccess)
+        val req = server.takeRequest()
+        assertEquals("PATCH", req.method)
+        assertEquals("/api/v1/enforcement/settings", req.path)
+        val body = req.body.readUtf8()
+        assertTrue(body.contains("\"androidFocusEnabled\":true"))
+        assertFalse("Partial PATCH must omit null fields", body.contains("null"))
     }
 
     @Test

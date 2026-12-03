@@ -15,8 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.concurrent.atomic.AtomicBoolean
 
 private val Context.enforcementDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "fokuslah_enforcement_state",
@@ -24,6 +26,7 @@ private val Context.enforcementDataStore: DataStore<Preferences> by preferencesD
 
 interface EnforcementStateStorage {
     val state: StateFlow<PersistedEnforcementState?>
+    fun getHydratedOrNull(): PersistedEnforcementState? = state.value
     suspend fun getCurrent(): PersistedEnforcementState?
     suspend fun saveIfNewer(next: PersistedEnforcementState): Boolean
     suspend fun clear()
@@ -44,6 +47,7 @@ class EnforcementStateStore(
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val hydrated = AtomicBoolean(false)
     private val _state = MutableStateFlow<PersistedEnforcementState?>(null)
     override val state: StateFlow<PersistedEnforcementState?> = _state.asStateFlow()
 
@@ -51,14 +55,23 @@ class EnforcementStateStore(
         scope.launch {
             context.enforcementDataStore.data.collect { prefs ->
                 _state.value = decode(prefs[KEY_STATE])
+                hydrated.set(true)
             }
         }
+    }
+
+    override fun getHydratedOrNull(): PersistedEnforcementState? {
+        if (!hydrated.get()) {
+            return runBlocking(Dispatchers.IO) { getCurrent() }
+        }
+        return _state.value
     }
 
     override suspend fun getCurrent(): PersistedEnforcementState? {
         val prefs = context.enforcementDataStore.data.first()
         val parsed = decode(prefs[KEY_STATE])
         _state.value = parsed
+        hydrated.set(true)
         return parsed
     }
 

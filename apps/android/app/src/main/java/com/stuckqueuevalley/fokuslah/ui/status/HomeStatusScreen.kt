@@ -17,6 +17,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -44,6 +45,9 @@ fun HomeStatusScreen(
     state: HomeStatusUiState,
     unlockState: UnlockUiState,
     onRefresh: () -> Unit,
+    onToggleFocusLock: (Boolean) -> Unit = {},
+    onToggleDailyLock: (Boolean) -> Unit = {},
+    onToggleSuppressNotifications: (Boolean) -> Unit = {},
     onOpenPermissions: () -> Unit,
     onOpenAllowlist: () -> Unit,
     onOpenLockdownScan: () -> Unit,
@@ -161,6 +165,51 @@ fun HomeStatusScreen(
                 }
             }
 
+            if (state.policy.loaded && !state.featureDisabled) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_policy_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        PolicySwitchRow(
+                            label = stringResource(R.string.home_policy_focus_lock),
+                            checked = state.policy.androidFocusEnabled,
+                            enabled = !state.policy.saving,
+                            onCheckedChange = onToggleFocusLock,
+                        )
+                        PolicySwitchRow(
+                            label = stringResource(R.string.home_policy_daily_lock),
+                            checked = state.policy.androidDailyEnabled,
+                            enabled = !state.policy.saving,
+                            onCheckedChange = onToggleDailyLock,
+                        )
+                        PolicySwitchRow(
+                            label = stringResource(R.string.home_policy_suppress_notifications),
+                            checked = state.policy.suppressNotifications,
+                            enabled = !state.policy.saving,
+                            onCheckedChange = onToggleSuppressNotifications,
+                        )
+                        if (state.policy.dailyGoalRequired) {
+                            Text(
+                                text = stringResource(R.string.home_policy_daily_goal_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        } else if (state.policy.updateError) {
+                            Text(
+                                text = stringResource(R.string.home_policy_update_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+            }
+
             Button(onClick = onOpenPermissions, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.home_nav_permissions))
             }
@@ -190,6 +239,31 @@ fun HomeStatusScreen(
                 showUnlockSheet = false
                 onDismissUnlock()
             },
+        )
+    }
+}
+
+@Composable
+private fun PolicySwitchRow(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        Switch(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = onCheckedChange,
         )
     }
 }

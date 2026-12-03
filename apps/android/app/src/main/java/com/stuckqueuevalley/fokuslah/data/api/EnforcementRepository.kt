@@ -71,8 +71,11 @@ class EnforcementRepository @Inject constructor(
             val dto = response.body()
                 ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
             val mapped = dto.toPersisted()
-            stateStore.saveIfNewer(mapped)
-            acknowledge(mapped.version, applied = true)
+            val prevVersion = stateStore.state.value?.version
+            val saved = stateStore.saveIfNewer(mapped)
+            if (saved || prevVersion == null || mapped.version >= prevVersion) {
+                acknowledge(mapped.version, applied = true)
+            }
             Result.success(mapped)
         } catch (e: CancellationException) {
             throw e
@@ -84,8 +87,11 @@ class EnforcementRepository @Inject constructor(
     suspend fun applyPushedState(pushed: RealtimeEnforcementState): PersistedEnforcementState =
         withContext(io) {
             val mapped = pushed.toPersisted()
-            stateStore.saveIfNewer(mapped)
-            acknowledge(mapped.version, applied = true)
+            val prevVersion = stateStore.state.value?.version
+            val saved = stateStore.saveIfNewer(mapped)
+            if (saved || prevVersion == null || mapped.version >= prevVersion) {
+                acknowledge(mapped.version, applied = true)
+            }
             mapped
         }
 
@@ -253,35 +259,41 @@ class EnforcementRepository @Inject constructor(
             true
         }
 
-    /** Flushes queued intercepts in Room to `POST /enforcement/intercepts` (FR-ENF-08). */
+    /** Flushes all queued intercepts in Room to `POST /enforcement/intercepts` in 50-item batches (FR-ENF-08). */
     suspend fun flushIntercepts(): Result<Int> = withContext(io) {
         try {
-            val batch = interceptDao.oldestBatch(limit = 50)
-            if (batch.isEmpty()) return@withContext Result.success(0)
-            val events = batch.mapNotNull { row ->
-                val uuid = runCatching { UUID.fromString(row.id) }.getOrNull() ?: return@mapNotNull null
-                EnforcementInterceptsDtoEventsInner(
-                    id = uuid,
-                    occurredAt = OffsetDateTime.ofInstant(
-                        Instant.ofEpochMilli(row.occurredAtEpochMs),
-                        ZoneOffset.UTC,
-                    ),
-                    platform = EnforcementInterceptsDtoEventsInner.Platform.ANDROID,
-                    target = row.packageName,
+            var totalAccepted = 0
+            repeat(MAX_FLUSH_BATCHES) {
+                val batch = interceptDao.oldestBatch(limit = 50)
+                if (batch.isEmpty()) return@withContext Result.success(totalAccepted)
+                val events = batch.mapNotNull { row ->
+                    val uuid = runCatching { UUID.fromString(row.id) }.getOrNull() ?: return@mapNotNull null
+                    EnforcementInterceptsDtoEventsInner(
+                        id = uuid,
+                        occurredAt = OffsetDateTime.ofInstant(
+                            Instant.ofEpochMilli(row.occurredAtEpochMs),
+                            ZoneOffset.UTC,
+                        ),
+                        platform = EnforcementInterceptsDtoEventsInner.Platform.ANDROID,
+                        target = row.packageName,
+                    )
+                }
+                if (events.isEmpty()) {
+                    interceptDao.deleteByIds(batch.map { it.id })
+                    return@repeat
+                }
+                val response = enforcementApi.enforcementRecordIntercepts(
+                    EnforcementInterceptsDto(events = events),
                 )
-            }
-            if (events.isEmpty()) {
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(
+                        toException(response.code(), response.errorBody()?.string()),
+                    )
+                }
                 interceptDao.deleteByIds(batch.map { it.id })
-                return@withContext Result.success(0)
+                totalAccepted += response.body()?.accepted?.toInt() ?: events.size
             }
-            val response = enforcementApi.enforcementRecordIntercepts(
-                EnforcementInterceptsDto(events = events),
-            )
-            if (!response.isSuccessful) {
-                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
-            }
-            interceptDao.deleteByIds(batch.map { it.id })
-            Result.success(response.body()?.accepted?.toInt() ?: events.size)
+            Result.success(totalAccepted)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -302,6 +314,10 @@ class EnforcementRepository @Inject constructor(
             }.getOrNull()
         }
         return EnforcementApiException(httpCode, code)
+    }
+
+    companion object {
+        private const val MAX_FLUSH_BATCHES = 20
     }
 }
 

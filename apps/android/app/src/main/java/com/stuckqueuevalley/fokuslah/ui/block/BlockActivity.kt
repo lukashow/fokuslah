@@ -44,20 +44,21 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class BlockActivity : ComponentActivity() {
 
+    private var blockedAppName by mutableStateOf("")
+    private var focusEndsAt by mutableStateOf<Long?>(null)
+    private var dailyLockOnly by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val blockedPackage = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE).orEmpty()
-        val focusEndsAt = intent.getLongExtra(EXTRA_FOCUS_ENDS_AT_MS, -1L).takeIf { it > 0L }
-        val dailyLockOnly = intent.getBooleanExtra(EXTRA_DAILY_LOCK_ONLY, false)
-        val appLabel = resolveAppLabel(blockedPackage)
+        applyIntent(intent)
 
         setContent {
             FokuslahTheme {
                 val unlockVm: UnlockViewModel = hiltViewModel()
                 val unlockState by unlockVm.state.collectAsStateWithLifecycle()
                 BlockScreen(
-                    blockedAppName = appLabel,
+                    blockedAppName = blockedAppName,
                     focusEndsAtEpochMs = focusEndsAt,
                     dailyLockOnly = dailyLockOnly,
                     unlockState = unlockState,
@@ -77,6 +78,19 @@ class BlockActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        applyIntent(intent)
+    }
+
+    private fun applyIntent(intent: Intent) {
+        val blockedPackage = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE).orEmpty()
+        blockedAppName = resolveAppLabel(blockedPackage)
+        focusEndsAt = intent.getLongExtra(EXTRA_FOCUS_ENDS_AT_MS, -1L).takeIf { it > 0L }
+        dailyLockOnly = intent.getBooleanExtra(EXTRA_DAILY_LOCK_ONLY, false)
     }
 
     private fun resolveAppLabel(packageName: String): String {

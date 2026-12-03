@@ -27,21 +27,36 @@ object PermissionStatusChecker {
     )
 
     fun isAccessibilityEnabled(context: Context): Boolean {
-        val expected = ComponentName(context, FokuslahAccessibilityService::class.java).flattenToString()
+        val expected = ComponentName(context, FokuslahAccessibilityService::class.java)
         val enabled = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+        )
+        return matchesComponent(enabled, expected)
     }
 
     fun isNotificationListenerEnabled(context: Context): Boolean {
-        val expected = ComponentName(context, FokuslahNotificationListener::class.java).flattenToString()
+        val expected = ComponentName(context, FokuslahNotificationListener::class.java)
         val enabled = Settings.Secure.getString(
             context.contentResolver,
             "enabled_notification_listeners",
-        ) ?: return false
-        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+        )
+        return matchesComponent(enabled, expected)
+    }
+
+    internal fun matchesComponent(enabledList: String?, expected: ComponentName): Boolean {
+        if (enabledList.isNullOrBlank()) return false
+        return enabledList.split(':').any { entry ->
+            val trimmed = entry.trim()
+            if (trimmed.isEmpty()) return@any false
+            val parsed = ComponentName.unflattenFromString(trimmed)
+            if (parsed != null) {
+                parsed == expected
+            } else {
+                trimmed.equals(expected.flattenToString(), ignoreCase = true) ||
+                    trimmed.equals(expected.flattenToShortString(), ignoreCase = true)
+            }
+        }
     }
 
     fun isPostNotificationsGranted(context: Context): Boolean {
