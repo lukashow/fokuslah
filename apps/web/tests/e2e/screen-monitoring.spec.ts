@@ -15,7 +15,8 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
       const id = '40000000-0000-4000-8000-000000000001',
         user = { id, role: 'USER', displayName: 'Test' };
       const at = '2026-12-01T08:00:00.000Z';
-      let enrichment = false;
+      let enrichment = false,
+        empty = false;
       await page.context().addCookies([{ url: origin, name: 'fk_auth', value: '1' }]);
       await page.addInitScript(() => {
         Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', {
@@ -94,9 +95,28 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
         if (url === '/focus-sessions/' + id)
           return send({ session: { id, tasks: [], monitoringConfig: { components: ['SCREEN'] } } });
         if (url === '/focus-sessions/' + id + '/screen-checks')
-          return send([
-            { id, checkedAt: at, relevance: 'RELEVANT', category: null, confidence: 0.9 },
-          ]);
+          return send(
+            empty
+              ? []
+              : [
+                  {
+                    id,
+                    checkedAt: at,
+                    relevance: 'RELEVANT',
+                    category: null,
+                    reasonCode: 'MATCHES_ACTIVITY',
+                    confidence: 0.9,
+                  },
+                  {
+                    id: id + '2',
+                    checkedAt: at,
+                    relevance: 'IRRELEVANT',
+                    category: 'SOCIAL_MEDIA',
+                    reasonCode: 'SOCIAL_FEED',
+                    confidence: 0.8,
+                  },
+                ],
+          );
         if (method === 'POST' && (url === '/screen-checks' || url === '/focus-sessions'))
           attempts.push(url);
         return route.fulfill({ status: 404 });
@@ -129,6 +149,23 @@ for (const [locale, m] of Object.entries({ en, ms, 'zh-CN': zh })) {
       await page.goto('/' + locale + '/focus/session/' + id + '/summary');
       await expect(page.getByRole('heading', { name: m.screen.timeline.title })).toBeVisible();
       await expect(page.getByText(m.screen.verdict.RELEVANT, { exact: true })).toBeVisible();
+      const rows = page
+        .getByRole('list')
+        .filter({ hasText: m.screen.timeline.reason.MATCHES_ACTIVITY });
+      await expect(rows.last().getByRole('listitem').first()).toContainText(
+        m.screen.timeline.reason.MATCHES_ACTIVITY,
+      );
+      await expect(
+        page.getByRole('listitem').filter({ hasText: m.screen.timeline.reason.SOCIAL_FEED }),
+      ).toContainText(m.catalog.category.SOCIAL_MEDIA);
+      empty = true;
+      const history = page.waitForResponse(
+        (r) => r.url().endsWith('/screen-checks') && r.status() === 200,
+      );
+      await page.reload();
+      await history;
+      await expect(page.getByRole('heading', { name: m.screen.timeline.title })).toHaveCount(0);
+      await expect(page.getByText(m.screen.timeline.empty)).toHaveCount(0);
       await page.goto('/' + locale + '/settings/monitoring');
       await expect(page.getByText(m.screen.settings.enrichmentDisclosure)).toBeVisible();
       await page.getByRole('button', { name: m.screen.settings.enrichmentGrant }).click();

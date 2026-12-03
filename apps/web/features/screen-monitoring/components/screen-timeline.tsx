@@ -4,8 +4,10 @@ import { Badge, PillButton, Surface } from '@/components/design';
 import { useScreenHistory } from '../api/screen-checks';
 export function ScreenTimeline({ sessionId }: { sessionId: string }) {
   const t = useTranslations('screen'),
+    category = useTranslations('catalog.category'),
     format = useFormatter(),
     list = useScreenHistory(sessionId);
+  if (list.isSuccess && !list.data.length) return null;
   return (
     <Surface className="grid gap-3" aria-labelledby="screen-timeline-title">
       <Badge className="w-fit" variant="sky">
@@ -23,8 +25,6 @@ export function ScreenTimeline({ sessionId }: { sessionId: string }) {
             {t('retry')}
           </PillButton>
         </div>
-      ) : !list.data?.length ? (
-        <p>{t('timeline.empty')}</p>
       ) : (
         <ol className="divide-y divide-border">
           {list.data.map((row) => (
@@ -43,6 +43,8 @@ export function ScreenTimeline({ sessionId }: { sessionId: string }) {
               >
                 {t('verdict.' + row.relevance)}
               </Badge>
+              <span>{t('timeline.reason.' + row.reasonCode)}</span>
+              {row.category && <span>{category(row.category)}</span>}
             </li>
           ))}
         </ol>
