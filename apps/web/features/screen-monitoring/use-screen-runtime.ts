@@ -11,6 +11,7 @@ import { ScreenEvents } from './api/screen-events';
 import { ScreenHost, type ScreenHostState, type ScreenHostGate } from './capture';
 import type { useShareControl } from './use-share-control';
 import { listenEnrichmentStop, listenScreenStop, listenTargetChange } from './screen-consent';
+import { reviewedBoundDetector } from './capture/model-free-detector';
 import { createSiglipDetector } from './capture/siglip-detector';
 import { ScreenChime } from './screen-chime';
 type Control = ReturnType<typeof useShareControl>;
@@ -200,24 +201,25 @@ export function useScreenRuntime(
       }
       return gen;
     };
+    const createDetector = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      ? createSiglipDetector
+      : reviewedBoundDetector();
     const host: ScreenHost = new ScreenHost({
-      // Local verification only until the privacy, model rights and device gates close.
-      detector: ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        ? createSiglipDetector(async (signal) => {
-            if (host.state.inFlight || decidingTab || detectorProbe) return undefined;
-            detectorProbe = true;
-            let gen: number;
-            try {
-              gen = await verifySample(signal);
-            } finally {
-              detectorProbe = false;
-            }
-            assertSample(signal, gen);
-            const frame = await share.capture(signal);
-            assertSample(signal, gen);
-            return frame;
-          })
-        : undefined,
+      detector: createDetector?.(async (signal) => {
+        if (host.state.inFlight || decidingTab || detectorProbe) return undefined;
+        detectorProbe = true;
+        let gen: number;
+        try {
+          gen = await verifySample(signal);
+        } finally {
+          // Site enforcement must not wait for a visual grab/encode to finish.
+          detectorProbe = false;
+        }
+        assertSample(signal, gen);
+        const frame = await share.capture(signal);
+        assertSample(signal, gen);
+        return frame;
+      }),
       engine,
       share: {
         ...share,
