@@ -51,8 +51,13 @@
       "generate": "Tunjuk kod kunci manual",
       "regenerate": "Jana kod baharu",
       "codeLabel": "Kod kunci manual (sah 2 min)",
+      "qrAlt": "Kod QR kunci manual Android",
       "error": "Tidak dapat menjana kod kunci. Cuba lagi."
-    }
+    },
+    "androidPolicy": "Sekatan telefon Android",
+    "androidFocus": "Sekat aplikasi Android yang mengganggu semasa fokus",
+    "androidDaily": "Sekat aplikasi Android sehingga sasaran harian tercapai",
+    "suppressNotifications": "Tunda pemberitahuan Android bukan penting semasa fokus"
   },
   "blockingLists": {
     "blockTitle": "Laman yang mengganggu",

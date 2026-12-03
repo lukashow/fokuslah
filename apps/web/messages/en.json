@@ -51,8 +51,13 @@
       "generate": "Show manual lockdown code",
       "regenerate": "Generate new code",
       "codeLabel": "Manual lockdown code (valid 2 min)",
+      "qrAlt": "Manual Android lockdown QR code",
       "error": "Could not create a lockdown code. Try again."
-    }
+    },
+    "androidPolicy": "Android phone blocking",
+    "androidFocus": "Block distracting Android apps during focus",
+    "androidDaily": "Block distracting Android apps until daily goal",
+    "suppressNotifications": "Snooze non-essential Android notifications during focus"
   },
   "blockingLists": {
     "blockTitle": "Distraction sites",

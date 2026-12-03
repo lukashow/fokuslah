@@ -51,6 +51,7 @@ export function applyDevicePresence(
       [event.deviceId]: {
         ...existing,
         online: event.online,
+        acked: event.online ? existing.acked : false,
         lastUpdatedAtMs: nowMs,
       },
     },
@@ -62,13 +63,8 @@ export function applyDeviceAckStatus(
   event: EnforcementDeviceStatus,
   nowMs: number,
 ): MobilePresenceSnapshot {
-  const existing = snapshot.devices[event.deviceId] ?? {
-    deviceId: event.deviceId,
-    online: event.applied,
-    acked: false,
-    lastVersion: 0,
-    lastUpdatedAtMs: nowMs,
-  };
+  const existing = snapshot.devices[event.deviceId];
+  if (!existing) return snapshot;
   if (event.version < existing.lastVersion) return snapshot;
   return {
     ...snapshot,

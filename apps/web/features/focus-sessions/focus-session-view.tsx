@@ -377,13 +377,13 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               : tError('GENERIC')}
           </p>
         ) : null}
-      </section>
 
-      <LockdownWarningBanner
-        sessionId={sessionId}
-        isHost={session.isHost}
-        active={session.status === 'ACTIVE'}
-      />
+        <LockdownWarningBanner
+          sessionId={sessionId}
+          isHost={session.isHost}
+          active={session.status === 'ACTIVE'}
+        />
+      </section>
 
       <SessionTaskPanel
         sessionId={sessionId}

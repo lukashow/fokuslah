@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { toDataURL } from 'qrcode';
 import { Icon } from '@fokuslah/ui';
 import {
   DeviceWithPresenceSchema,
+  EnforcementStateSchema,
   type EnforcementDeviceStatus,
   type PairingCodeResult,
 } from '@fokuslah/schemas';
@@ -20,9 +22,14 @@ import {
   type MobilePresenceWireEvent,
 } from './mobile-presence';
 
+type BufferedEvent =
+  | { kind: 'presence'; event: MobilePresenceWireEvent; atMs: number }
+  | { kind: 'ack'; event: EnforcementDeviceStatus; atMs: number };
+
 /**
- * Host lockdown warning banner with manual ANDROID_LOCKDOWN code/QR trigger
- * (BR-ENF-10, AC-ENF-10, device-pairing.md §8). Hidden unless NEXT_PUBLIC_FEATURE_ENFORCEMENT is on.
+ * Host lockdown warning banner with manual ANDROID_LOCKDOWN code & client-side QR trigger
+ * (BR-ENF-10, AC-ENF-10, FR-DEV-01, device-pairing.md §3/§8).
+ * Hidden unless NEXT_PUBLIC_FEATURE_ENFORCEMENT is on and Android focus lock is active.
  */
 export function LockdownWarningBanner({
   sessionId,
@@ -36,25 +43,96 @@ export function LockdownWarningBanner({
   const enabled = isAndroidEnforcementEnabled();
   const t = useTranslations('blocking.lockdownWarning');
   const { socket } = useRealtimeSocket();
+  const [androidLockActive, setAndroidLockActive] = useState(false);
   const [snapshot, setSnapshot] = useState<MobilePresenceSnapshot | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [codeResult, setCodeResult] = useState<PairingCodeResult | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(false);
+  const earlyBufferRef = useRef<BufferedEvent[]>([]);
+
+  // Attach socket listeners immediately on mount so acks/presence arriving during initial
+  // REST fetches are buffered and replayed rather than lost.
+  useEffect(() => {
+    if (!enabled || !isHost || !active || !socket) return;
+    const onPresence = (event: MobilePresenceWireEvent) => {
+      const atMs = Date.now();
+      setSnapshot((prev) => {
+        if (!prev) {
+          earlyBufferRef.current.push({ kind: 'presence', event, atMs });
+          return prev;
+        }
+        return applyDevicePresence(prev, event, atMs);
+      });
+    };
+    const onAck = (event: EnforcementDeviceStatus) => {
+      const atMs = Date.now();
+      setSnapshot((prev) => {
+        if (!prev) {
+          earlyBufferRef.current.push({ kind: 'ack', event, atMs });
+          return prev;
+        }
+        return applyDeviceAckStatus(prev, event, atMs);
+      });
+    };
+    const onState = (raw: unknown) => {
+      const parsed = EnforcementStateSchema.safeParse(raw);
+      if (parsed.success) {
+        setAndroidLockActive(
+          Boolean(parsed.data.android.active && parsed.data.focusLock.active),
+        );
+      }
+    };
+    const onClaimed = () => {
+      setCodeResult(null);
+      setQrDataUrl(null);
+    };
+    socket.on('device:presence', onPresence);
+    socket.on('enforcement:device-status', onAck);
+    socket.on('enforcement:state', onState);
+    socket.on('pairing:claimed', onClaimed);
+    return () => {
+      socket.off('device:presence', onPresence);
+      socket.off('enforcement:device-status', onAck);
+      socket.off('enforcement:state', onState);
+      socket.off('pairing:claimed', onClaimed);
+    };
+  }, [enabled, isHost, active, socket, sessionId]);
 
   useEffect(() => {
     if (!enabled || !isHost || !active) return;
     let cancelled = false;
-    void api.GET('/devices', {}).then((res: { data?: unknown }) => {
+    earlyBufferRef.current = [];
+    void Promise.all([
+      api.GET('/devices', {}),
+      api.GET('/enforcement/state', {}),
+    ]).then(([devicesRes, stateRes]: [{ data?: unknown }, { data?: unknown }]) => {
       if (cancelled) return;
-      const parsed = DeviceWithPresenceSchema.array().safeParse(res.data);
-      if (!parsed.success) return;
-      const androidDevices = parsed.data
+      const parsedState = EnforcementStateSchema.safeParse(stateRes.data);
+      if (parsedState.success) {
+        setAndroidLockActive(
+          Boolean(parsedState.data.android.active && parsedState.data.focusLock.active),
+        );
+      }
+      const parsedDevices = DeviceWithPresenceSchema.array().safeParse(devicesRes.data);
+      if (!parsedDevices.success) return;
+      const androidDevices = parsedDevices.data
         .filter((d) => d.type === 'ANDROID' && !d.revokedAt)
         .map((d) => ({ id: d.id, online: d.online }));
-      if (androidDevices.length > 0) {
-        setSnapshot(createMobilePresenceSnapshot(androidDevices, Date.now()));
+      if (androidDevices.length === 0) {
+        setSnapshot(null);
+        return;
       }
+      let next = createMobilePresenceSnapshot(androidDevices, Date.now());
+      for (const buffered of earlyBufferRef.current) {
+        next =
+          buffered.kind === 'presence'
+            ? applyDevicePresence(next, buffered.event, buffered.atMs)
+            : applyDeviceAckStatus(next, buffered.event, buffered.atMs);
+      }
+      earlyBufferRef.current = [];
+      setSnapshot(next);
     });
     return () => {
       cancelled = true;
@@ -62,33 +140,30 @@ export function LockdownWarningBanner({
   }, [enabled, isHost, active, sessionId]);
 
   useEffect(() => {
-    if (!enabled || !socket || !snapshot) return;
-    const onPresence = (event: MobilePresenceWireEvent) => {
-      setSnapshot((prev) => (prev ? applyDevicePresence(prev, event, Date.now()) : prev));
-    };
-    const onAck = (event: EnforcementDeviceStatus) => {
-      setSnapshot((prev) => (prev ? applyDeviceAckStatus(prev, event, Date.now()) : prev));
-    };
-    const onClaimed = () => {
-      setCodeResult(null);
-    };
-    socket.on('device:presence', onPresence);
-    socket.on('enforcement:device-status', onAck);
-    socket.on('pairing:claimed', onClaimed);
-    return () => {
-      socket.off('device:presence', onPresence);
-      socket.off('enforcement:device-status', onAck);
-      socket.off('pairing:claimed', onClaimed);
-    };
-  }, [enabled, socket, snapshot !== null]);
-
-  useEffect(() => {
-    if (!enabled || !snapshot) return;
+    if (!enabled || !snapshot || !androidLockActive) return;
     const timer = window.setInterval(() => setNowMs(Date.now()), 2_000);
     return () => window.clearInterval(timer);
-  }, [enabled, snapshot !== null]);
+  }, [enabled, snapshot !== null, androidLockActive]);
 
-  if (!enabled || !isHost || !active || !snapshot) return null;
+  useEffect(() => {
+    if (!codeResult?.url) {
+      setQrDataUrl(null);
+      return;
+    }
+    let cancelled = false;
+    void toDataURL(codeResult.url, { width: 192, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [codeResult?.url]);
+
+  if (!enabled || !isHost || !active || !androidLockActive || !snapshot) return null;
 
   const status = evaluateMobileLockdown(snapshot, nowMs);
   if (!status.showLockdownWarning) return null;
@@ -128,20 +203,34 @@ export function LockdownWarningBanner({
       </div>
 
       {codeResult ? (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-amber-200 bg-white/80 p-3 dark:border-amber-800 dark:bg-black/20">
+        <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-white/80 p-3 dark:border-amber-800 dark:bg-black/20">
           <p className="text-xs font-medium">{t('codeLabel')}</p>
-          <p className="font-mono text-lg font-bold tracking-widest" data-testid="lockdown-code">
-            {codeResult.code}
-          </p>
-          <p className="break-all font-mono text-xs opacity-80">{codeResult.url}</p>
-          <button
-            type="button"
-            disabled={creating}
-            onClick={() => void generateCode()}
-            className="mt-1 self-start rounded-control border border-amber-400 px-3 py-1 text-xs font-medium"
-          >
-            {t('regenerate')}
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={t('qrAlt')}
+                width={160}
+                height={160}
+                data-testid="lockdown-qr"
+                className="size-40 rounded border border-amber-200 bg-white p-1"
+              />
+            ) : null}
+            <div className="flex flex-col gap-1.5">
+              <p className="font-mono text-lg font-bold tracking-widest" data-testid="lockdown-code">
+                {codeResult.code}
+              </p>
+              <p className="break-all font-mono text-xs opacity-80">{codeResult.url}</p>
+              <button
+                type="button"
+                disabled={creating}
+                onClick={() => void generateCode()}
+                className="mt-1 self-start rounded-control border border-amber-400 px-3 py-1 text-xs font-medium"
+              >
+                {t('regenerate')}
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
         <button

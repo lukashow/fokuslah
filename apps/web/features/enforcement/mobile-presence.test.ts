@@ -41,6 +41,46 @@ describe('AC-ENF-10 & AC-ENF-12 mobile presence and lockdown warning state', () 
     });
   });
 
+  it('ignores non-Android (browser extension) device acks and clears acked across offline/reconnect', () => {
+    const extensionDeviceId = '9995ac7d-bcc9-4d85-bfd5-f83fe1d08a86';
+    let snap = createMobilePresenceSnapshot([{ id: deviceId, online: false }], 0);
+
+    // Browser extension acking applied=true must NOT fake Android presence.
+    snap = applyDeviceAckStatus(
+      snap,
+      { deviceId: extensionDeviceId, version: 5, applied: true, at: '2026-12-03T10:00:01Z' },
+      1_000,
+    );
+    expect(evaluateMobileLockdown(snap, 1_000).androidPresent).toBe(false);
+    expect(Object.keys(snap.devices)).toEqual([deviceId]);
+
+    // Ack Android device, then browser extension fails → must NOT trigger Android warning.
+    snap = applyDeviceAckStatus(
+      snap,
+      { deviceId, version: 5, applied: true, at: '2026-12-03T10:00:02Z' },
+      2_000,
+    );
+    snap = applyDeviceAckStatus(
+      snap,
+      { deviceId: extensionDeviceId, version: 6, applied: false, at: '2026-12-03T10:00:03Z' },
+      3_000,
+    );
+    expect(evaluateMobileLockdown(snap, 3_000).showLockdownWarning).toBe(false);
+
+    // Going offline and reconnecting without a fresh ack must require re-ack.
+    snap = applyDevicePresence(
+      snap,
+      { deviceId, online: false, lastSeenAt: '2026-12-03T10:00:10Z' },
+      10_000,
+    );
+    snap = applyDevicePresence(
+      snap,
+      { deviceId, online: true, lastSeenAt: '2026-12-03T10:00:15Z' },
+      15_000,
+    );
+    expect(evaluateMobileLockdown(snap, 15_000).lockdownAcked).toBe(false);
+  });
+
   it('AC-ENF-12: offline or unacked Android device raises MOBILE_DISCONNECTED after 60 s and recovers when present and acked', () => {
     let id = 0;
     let now = 0;
@@ -93,11 +133,16 @@ describe('AC-ENF-10 & AC-ENF-12 mobile presence and lockdown warning state', () 
       raised.some((e) => e.type === 'VIOLATION_STARTED' && e.event.source === 'MOBILE_DISCONNECTED'),
     ).toBe(true);
 
-    // Phone comes back online and acks → recovers after RECOVERY_STABLE_SECONDS (2 s).
+    // Phone comes back online AND re-acks → recovers after RECOVERY_STABLE_SECONDS (2 s).
     const returnAt = 30_000 + timeoutMs + 5_000;
     snap = applyDevicePresence(
       snap,
       { deviceId, online: true, lastSeenAt: '2026-12-03T10:01:35Z' },
+      returnAt,
+    );
+    snap = applyDeviceAckStatus(
+      snap,
+      { deviceId, version: 1, applied: true, at: '2026-12-03T10:01:35Z' },
       returnAt,
     );
     const back = evaluateMobileLockdown(snap, returnAt);
