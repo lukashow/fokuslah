@@ -108,3 +108,5 @@ Coverage thresholds are enforced in the Vitest configs of those packages. Do not
 - Selectors: `getByRole`/`getByLabel` first, `getByTestId` when ambiguous; never CSS class selectors.
 
 **M4-04 SCREEN privacy:** Test both modes with built Chrome and Firefox. With synthetic sensitive and benign surfaces, inspect the worker, outgoing requests, mock-provider calls, quota and persisted verdicts across baseline, heartbeat and confirmation. Cover pause races and worker failure; distinguish a request already sent from a new dispatch. AC-SCR-17…20 are release gates, not inferred from a clean docs check.
+
+CR-0021: use synthetic light/dark switches, visually similar unrelated pages, freezes, brief Alt-Tab, cursor noise, video and scroll; count ordinary triggers separately from mandatory heartbeat/confirmation. Benchmark comparison separately from end-to-end capture on desktop Chrome, Edge and Firefox. Verify actual picker behavior, genuine faults versus dismissal, and locale-complete verdict history without personal captures.

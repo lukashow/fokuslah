@@ -74,3 +74,5 @@
 - [ ] No secrets/PII/media in logs, errors, or responses
 - [ ] Rate limits applied where abuse is possible
 - [ ] Privacy rules PRV-01…08 unaffected or updated with approval
+
+Under PRV-02/03/04/09 an inter-sample grayscale block grid is a thumbnail, even if kept only in worker RAM. Keep exact grid comparisons on synthetic fixtures. Do not release any retained non-image signature until its privacy review passes. Only sample after bound eligibility proof; purge on invalidation, and expose no detector derivatives in logs, network, storage or the Focus Timeline.

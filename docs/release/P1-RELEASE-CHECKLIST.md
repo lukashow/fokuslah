@@ -10,6 +10,8 @@
 - [ ] Every P1 acceptance criterion (`AC-AUTH-*`, `AC-USR-*`, `AC-SES-*`, `AC-ATT-*`, `AC-SCR-*`, `AC-TLS-*`, `AC-NTF-*`, `AC-CAL-*`, `AC-ANL-*`, `AC-DEV-*`, `AC-ENF-*`) mapped to a passing test or an approved manual checklist.
 - [ ] `FEATURE_BROWSER_ENFORCEMENT`, `FEATURE_ENFORCEMENT`, and later-phase flags remain off by default.
 
+- [ ] CR-0021: review signature privacy and held-out missed/extra transitions, named minimum-device browser results and kernel p95 versus capture costs. Until cleared use bound heartbeat-only. Verify zero model traffic, private-page suppression, native picker cancel/retry and timeline localization.
+
 ## 2. Repository checks
 
 - [ ] `pnpm install --frozen-lockfile`
