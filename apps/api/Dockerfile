@@ -17,7 +17,9 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # --- prune: compute the API's dependency closure --------------------------
 FROM base AS prune
 COPY . .
-RUN npx turbo@2.4.0 prune --docker=api
+# The scope is positional in turbo 2.x; the installed version is pinned in the
+# root lockfile. `--docker` emits out/json (manifests) and out/full (sources).
+RUN npx --yes turbo@2.11.13 prune --docker @fokuslah/api
 
 # --- install: prune output already has the lockfile ----------------------
 FROM base AS install
@@ -31,10 +33,11 @@ COPY --from=prune /repo/out/full/ .
 COPY --from=install --chown=node:node /repo/node_modules ./node_modules
 COPY --from=install --chown=node:node /repo/packages ./packages
 COPY --from=install --chown=node:node /repo/apps ./apps
-RUN pnpm --filter @fokuslah/api... build
-# The web app is pruned away, so seed the API's media manifest from source.
+# The web app is pruned away, so the media manifest is seeded from source after
+# the API compiles (the script copies into apps/api/dist).
 COPY tools/codegen/media-manifest.mjs ./tools/codegen/media-manifest.mjs
 COPY apps/web/public/media ./apps/web/public/media
+RUN pnpm --filter @fokuslah/api... build
 RUN node tools/codegen/media-manifest.mjs --copy-api
 
 # --- runtime: only node_modules + compiled output -------------------------
@@ -43,15 +46,18 @@ ENV NODE_ENV=production
 RUN apk add --no-cache curl
 RUN addgroup -g 1001 node 2>/dev/null || true && adduser -u 1001 -G node -S -H node 2>/dev/null || true
 WORKDIR /repo
+# pnpm does not hoist workspace dependencies to the root, so the app-level
+# node_modules (symlinks into /repo/node_modules/.pnpm) must ship as well.
 COPY --from=install --chown=node:node /repo/node_modules ./node_modules
-COPY --from=build --chown=node:node /repo/apps/api/dist ./apps/api/dist
+# The build stage carries the compiled dist for the API, its scripts (seed)
+# and every workspace package it imports.
+COPY --from=build --chown=node:node /repo/apps/api ./apps/api
 COPY --from=build --chown=node:node /repo/packages ./packages
 COPY --from=prune /repo/out/full/package.json ./package.json
 COPY --from=prune /repo/out/full/pnpm-workspace.yaml ./pnpm-workspace.yaml
-# Drizzle migrations: applied by the one-shot migrate service on deploy.
-COPY --from=prune /repo/out/full/packages/db/src/migrations ./packages/db/src/migrations
-COPY --from=prune /repo/out/full/packages/db/drizzle.config.ts ./packages/db/drizzle.config.ts
-COPY --from=prune /repo/out/full/packages/db/package.json ./packages/db/package.json
+# Docker initialises an empty named volume from this directory, so the mounted
+# /repo/fokuslah-data inherits node ownership on first start.
+RUN mkdir -p /repo/fokuslah-data && chown node:node /repo/fokuslah-data
 # bcrypt (node-gyp) and other install-time builds belong to devDependencies...
 RUN rm -f /repo/.npmrc
 
@@ -62,5 +68,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
 
 # The API reads its configuration from the environment (validated by Zod at
 # startup; production requires CORS_ORIGINS, JWT secret, VAPID, SMTP and file
-# encryption keys). Compose injects them from deploy/.env.
+# encryption keys). Compose injects them from .env.prod.
 CMD ["node", "apps/api/dist/main.js"]
