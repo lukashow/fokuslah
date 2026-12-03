@@ -45,7 +45,7 @@ class DeviceRepository @Inject constructor(
             val json = JsonObject(body).toString()
             val requestBody = json.toRequestBody("application/json".toMediaType())
             val request = Request.Builder()
-                .url("$baseUrl/api/v1/devices")
+                .url("${baseUrl.trimEnd('/')}/api/v1/devices")
                 .post(requestBody)
                 .build()
             httpClient.newCall(request).execute().use { response ->
@@ -103,7 +103,7 @@ class DeviceRepository @Inject constructor(
             try {
                 val body = JsonObject(fields.mapValues { JsonPrimitive(it.value) })
                 val request = Request.Builder()
-                    .url("$baseUrl/api/v1/devices/$deviceId")
+                    .url("${baseUrl.trimEnd('/')}/api/v1/devices/$deviceId")
                     .patch(body.toString().toRequestBody("application/json".toMediaType()))
                     .build()
                 httpClient.newCall(request).execute().use { response ->
