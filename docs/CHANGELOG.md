@@ -16,6 +16,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **Specification:** Define optional, separately consented browser-only SCREEN with a local sensitive-screen veto; implementation pending. (CR-0019)
+- **Specification:** Define Privacy Pause for visual checks without ending the share or stopping the timer. (CR-0019)
+
 - **Web (M4-03):** ADR 0021 accepts a same-origin, WASM-only SigLIP change detector for local evaluation. Screen relevance and confirmation remain server-side. Production staging still requires privacy, model-rights and device review.
 - **repo:** Root build scripts: `pnpm android:build` (debug APK), `pnpm android:run` (install + launch on the connected adb device), `pnpm build:extension:chrome` / `pnpm build:extension:firefox` (MV3 packages); `pnpm build` now builds web, API, packages, both extension targets and the Android debug APK.
 - **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
