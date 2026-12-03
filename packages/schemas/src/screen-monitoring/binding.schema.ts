@@ -1,11 +1,17 @@
 import { z } from 'zod';
-import { isReviewedTabContext } from '@fokuslah/shared';
+import { BROWSER_ONLY_CONSENT_VERSION, isReviewedTabContext } from '@fokuslah/shared';
 
 // These are ephemeral correlation identifiers, not login credentials or share proofs.
 const id = z.uuidv4();
 const generation = z.int().nonnegative();
 const privacy = z.enum(['ELIGIBLE', 'EXCLUDED', 'UNKNOWN']);
 const readiness = z.enum(['READY', 'MISSING', 'BUSY', 'PERMISSION', 'ERROR']);
+// Request identity is derived from the authenticated host socket, never from the payload.
+export const BrowserOnlyLeaseRequestSchema = z.strictObject({
+  consentVersion: z.literal(BROWSER_ONLY_CONSENT_VERSION),
+  sessionId: id.optional(),
+});
+export const BrowserOnlyLeaseReplySchema = z.strictObject({ leaseId: id }).nullable();
 export const ScreenPairSchema = z.strictObject({ challenge: id });
 export const ExtensionPairSchema = ScreenPairSchema.extend({ deviceId: z.uuid() });
 export const ScreenBoundSchema = ScreenPairSchema.extend({ bindingId: id });
