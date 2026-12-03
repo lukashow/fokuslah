@@ -96,6 +96,87 @@
     <string name="companion_calibration_fail_separation">Pergerakan bekerja terlalu hampir dengan hingar diam. Cuba menaip atau menulis lebih laju.</string>
     <string name="companion_calibration_fail_gap">Perbezaan pergerakan terlalu kecil untuk membezakan diam dan bekerja.</string>
 
+    <!-- Penguatkuasaan & Sekatan (M8-03) -->
+    <string name="common_back">Kembali</string>
+    <string name="common_cancel">Batal</string>
+    <string name="accessibility_service_label">Penyekat Aplikasi Fokuslah!</string>
+    <string name="accessibility_service_description">Mengesan aplikasi latar hadapan semasa sesi fokus untuk menyekat aplikasi tidak dibenarkan. Kandungan skrin tidak pernah dibaca.</string>
+    <string name="notification_listener_label">Tunda Pemberitahuan Fokuslah!</string>
+    <string name="enforcement_error_disabled">Sekatan aplikasi Android sedang dimatikan pada akaun anda.</string>
+
+    <string name="home_sync_now">Segerak sekarang</string>
+    <string name="home_lock_disabled">Sekatan telefon dimatikan</string>
+    <string name="home_lock_focus_active">Kunci fokus aktif</string>
+    <string name="home_lock_daily_active">Kunci matlamat harian aktif</string>
+    <string name="home_lock_inactive">Aplikasi dibuka</string>
+    <string name="home_notifications_snoozed">Pemberitahuan tidak dikecualikan ditunda semasa kunci fokus aktif.</string>
+    <string name="home_daily_goal_title">Matlamat fokus hari ini</string>
+    <string name="home_daily_goal_progress">%1$d / %2$d min</string>
+    <string name="home_nav_permissions">Kebenaran &amp; persediaan</string>
+    <string name="home_nav_allowlist">Aplikasi dibenarkan</string>
+    <string name="home_nav_lockdown_scan">Imbas QR kunci</string>
+
+    <string name="permissions_intro">Berikan kebenaran ini supaya Fokuslah! dapat menguatkuasakan peraturan fokus dengan stabil.</string>
+    <string name="permissions_accessibility_title">Perkhidmatan kebolehcapaian</string>
+    <string name="permissions_accessibility_summary">Mengesan nama pakej aplikasi latar hadapan untuk memaparkan skrin sekatan. Tidak membaca kandungan skrin.</string>
+    <string name="permissions_notification_listener_title">Akses pemberitahuan</string>
+    <string name="permissions_notification_listener_summary">Menunda pemberitahuan sementara semasa kunci fokus tanpa membaca atau membatalkannya.</string>
+    <string name="permissions_post_notifications_title">Pemberitahuan</string>
+    <string name="permissions_post_notifications_summary">Memaparkan amaran fokus, permintaan kamera, dan status buka kunci.</string>
+    <string name="permissions_battery_title">Abaikan pengoptimuman bateri (pilihan)</string>
+    <string name="permissions_battery_summary">Membantu penyegerakan latar belakang kekal stabil pada peranti penjimatan kuasa ketat.</string>
+    <string name="permissions_status_enabled">Diaktifkan</string>
+    <string name="permissions_status_disabled">Belum diaktifkan</string>
+    <string name="permissions_open_settings">Aktifkan</string>
+    <string name="disclosure_accessibility_title">Pendedahan kebenaran kebolehcapaian</string>
+    <string name="disclosure_accessibility_body">Fokuslah! menggunakan API Perkhidmatan Kebolehcapaian hanya untuk mengesan nama pakej aplikasi latar hadapan semasa kunci fokus atau harian aktif. Fokuslah! tidak pernah membaca teks skrin, kata laluan, atau mesej peribadi.</string>
+    <string name="disclosure_notification_title">Pendedahan akses pemberitahuan</string>
+    <string name="disclosure_notification_body">Fokuslah! menggunakan Akses Pemberitahuan hanya untuk menunda pemberitahuan bukan kritikal melalui Android semasa kunci fokus aktif. Fokuslah! tidak pernah membaca atau membatalkan pemberitahuan anda.</string>
+    <string name="disclosure_continue">Teruskan ke tetapan</string>
+
+    <string name="allowlist_title">Aplikasi dibenarkan</string>
+    <string name="allowlist_search">Cari aplikasi</string>
+    <string name="allowlist_save">Simpan peraturan</string>
+    <string name="allowlist_saving">Menyimpan…</string>
+    <string name="allowlist_saved">Peraturan aplikasi disimpan.</string>
+    <string name="allowlist_system_critical">Sentiasa dibenarkan</string>
+    <string name="allowlist_during_focus">Benarkan semasa fokus</string>
+    <string name="allowlist_before_daily_goal">Benarkan sebelum matlamat harian</string>
+    <string name="allowlist_error_limit">Had maksimum 300 peraturan aplikasi dicapai.</string>
+    <string name="allowlist_error_network">Tidak dapat menyegerak peraturan aplikasi. Cuba lagi.</string>
+
+    <string name="block_screen_title">%1$s disekat</string>
+    <string name="block_screen_app_fallback">Aplikasi ini</string>
+    <string name="block_screen_focus_body">Kekal fokus sehingga sesi anda tamat.</string>
+    <string name="block_screen_focus_remaining">Disekat semasa sesi fokus — baki %1$d min.</string>
+    <string name="block_screen_daily_lock_body">Disekat sehingga matlamat fokus harian anda tercapai.</string>
+    <string name="block_screen_go_home">Ke skrin utama</string>
+    <string name="block_screen_request_unlock">Mohon buka kunci</string>
+
+    <string name="unlock_sheet_title">Buka kunci aplikasi</string>
+    <string name="unlock_temp_section">Buka kunci sementara</string>
+    <string name="unlock_temp_hint">Tersedia semasa dijeda atau rehat. Melepaskan kunci fokus sahaja.</string>
+    <string name="unlock_temp_minutes">%1$d min</string>
+    <string name="unlock_emergency_section">Buka kunci kecemasan (5 min)</string>
+    <string name="unlock_emergency_phrase_expected">Saya memilih untuk menghentikan fokus saya</string>
+    <string name="unlock_emergency_prompt">Taip \"%1$s\" untuk membuka kunci semua aplikasi selama 5 minit (maks 3 sehari).</string>
+    <string name="unlock_emergency_input_label">Frasa pengesahan</string>
+    <string name="unlock_emergency_button">Sahkan buka kunci kecemasan</string>
+    <string name="unlock_error_not_allowed">Buka kunci sementara hanya dibenarkan semasa dijeda atau rehat.</string>
+    <string name="unlock_error_phrase_mismatch">Frasa pengesahan tidak sepadan.</string>
+    <string name="unlock_error_daily_limit">Had harian buka kunci kecemasan telah dicapai (3/hari).</string>
+    <string name="unlock_error_network">Tidak dapat memproses buka kunci. Cuba lagi.</string>
+
+    <string name="lockdown_scan_title">Kunci manual</string>
+    <string name="lockdown_scan_hint">Imbas kod QR kunci pada desktop anda atau masukkan kod 8 aksara.</string>
+    <string name="lockdown_scan_grant_camera">Benarkan kamera untuk imbas QR</string>
+    <string name="lockdown_code_label">Kod kunci</string>
+    <string name="lockdown_submit_code">Aktifkan kunci</string>
+    <string name="lockdown_error_invalid">Kod tidak sah atau telah tamat tempoh.</string>
+    <string name="lockdown_error_mismatch">Kod ini milik akaun lain.</string>
+    <string name="lockdown_error_rate_limited">Terlalu banyak cubaan. Tunggu seminit dan cuba lagi.</string>
+    <string name="lockdown_error_network">Tidak dapat menuntut kod. Cuba lagi.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>

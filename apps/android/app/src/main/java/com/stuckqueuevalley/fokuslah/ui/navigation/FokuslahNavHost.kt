@@ -18,16 +18,24 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.stuckqueuevalley.fokuslah.BuildConfig
+import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistScreen
+import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistViewModel
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
+import com.stuckqueuevalley.fokuslah.ui.block.UnlockViewModel
 import com.stuckqueuevalley.fokuslah.ui.companion.CameraCompanionScreen
 import com.stuckqueuevalley.fokuslah.ui.companion.CameraCompanionViewModel
 import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferSheet
 import com.stuckqueuevalley.fokuslah.ui.companion.CompanionOfferViewModel
 import com.stuckqueuevalley.fokuslah.ui.devices.DevicesScreen
 import com.stuckqueuevalley.fokuslah.ui.devices.DevicesViewModel
+import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanScreen
+import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanViewModel
+import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
+import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusScreen
+import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusViewModel
 
 object Routes {
     const val LOGIN = "login"
@@ -35,10 +43,15 @@ object Routes {
     const val SETTINGS = "settings"
     const val DEVICES = "devices"
     const val COMPANION = "companion"
+    const val PERMISSIONS = "permissions"
+    const val ALLOWLIST = "allowlist"
+    const val LOCKDOWN_SCAN = "lockdown_scan"
 }
 
 @Composable
 fun FokuslahNavHost(
+    pendingLockdownCode: String? = null,
+    onConsumeLockdownCode: () -> Unit = {},
     sessionViewModel: SessionViewModel = hiltViewModel(),
     companionOfferViewModel: CompanionOfferViewModel = hiltViewModel(),
 ) {
@@ -77,6 +90,14 @@ fun FokuslahNavHost(
         }
     }
 
+    LaunchedEffect(pendingLockdownCode, authState) {
+        if (!pendingLockdownCode.isNullOrBlank() && authState == AuthSessionState.AUTHENTICATED) {
+            navController.navigate(Routes.LOCKDOWN_SCAN) {
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.LOGIN) {
             val vm: LoginViewModel = hiltViewModel()
@@ -101,18 +122,56 @@ fun FokuslahNavHost(
             )
         }
         composable(Routes.HOME) {
-            val vm: SettingsViewModel = hiltViewModel()
-            val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
-            SettingsScreen(
-                isLoggingOut = isLoggingOut,
-                onLogoutClick = {
-                    vm.logout {
-                        navController.navigate(Routes.LOGIN) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    }
+            val statusVm: HomeStatusViewModel = hiltViewModel()
+            val unlockVm: UnlockViewModel = hiltViewModel()
+            val statusState by statusVm.state.collectAsStateWithLifecycle()
+            val unlockState by unlockVm.state.collectAsStateWithLifecycle()
+            HomeStatusScreen(
+                state = statusState,
+                unlockState = unlockState,
+                onRefresh = statusVm::refresh,
+                onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
+                onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
+                onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
+                onOpenDevices = { navController.navigate(Routes.DEVICES) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onPhraseChange = unlockVm::onPhraseChange,
+                onTemporaryUnlock = unlockVm::requestTemporaryUnlock,
+                onEmergencyUnlock = unlockVm::requestEmergencyUnlock,
+                onDismissUnlock = unlockVm::reset,
+            )
+        }
+        composable(Routes.PERMISSIONS) {
+            PermissionsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.ALLOWLIST) {
+            val vm: AllowlistViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            AllowlistScreen(
+                state = state,
+                onSearchChange = vm::onSearchChange,
+                onToggleFocus = vm::toggleFocus,
+                onToggleDaily = vm::toggleDaily,
+                onSave = vm::save,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.LOCKDOWN_SCAN) {
+            val vm: LockdownScanViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            LockdownScanScreen(
+                state = state,
+                initialCode = pendingLockdownCode,
+                onCodeInputChange = vm::onCodeInputChange,
+                onSubmitCode = vm::submitCode,
+                onClaimed = {
+                    onConsumeLockdownCode()
+                    navController.popBackStack()
                 },
-                onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                onBack = {
+                    onConsumeLockdownCode()
+                    navController.popBackStack()
+                },
             )
         }
         composable(Routes.SETTINGS) {

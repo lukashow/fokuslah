@@ -96,6 +96,87 @@
     <string name="companion_calibration_fail_separation">工作动作与静止噪声过于接近，请尝试加快打字或书写速度。</string>
     <string name="companion_calibration_fail_gap">静止与工作的动作差异过小，无法区分。</string>
 
+    <!-- 专注管控与拦截 (M8-03) -->
+    <string name="common_back">返回</string>
+    <string name="common_cancel">取消</string>
+    <string name="accessibility_service_label">Fokuslah! 应用拦截服务</string>
+    <string name="accessibility_service_description">仅在专注期间检测当前前台应用包名，用于拦截未允许的应用，绝不读取窗口内容。</string>
+    <string name="notification_listener_label">Fokuslah! 通知暂缓服务</string>
+    <string name="enforcement_error_disabled">当前账号尚未开启 Android 应用管控功能。</string>
+
+    <string name="home_sync_now">立即同步</string>
+    <string name="home_lock_disabled">手机管控未开启</string>
+    <string name="home_lock_focus_active">专注锁定中</string>
+    <string name="home_lock_daily_active">每日目标锁定中</string>
+    <string name="home_lock_inactive">应用已解锁</string>
+    <string name="home_notifications_snoozed">专注锁定期间非豁免通知将由系统暂缓。</string>
+    <string name="home_daily_goal_title">今日专注目标</string>
+    <string name="home_daily_goal_progress">%1$d / %2$d 分钟</string>
+    <string name="home_nav_permissions">权限与设置</string>
+    <string name="home_nav_allowlist">允许的应用</string>
+    <string name="home_nav_lockdown_scan">扫描锁定二维码</string>
+
+    <string name="permissions_intro">请授予以下权限，以便 Fokuslah! 稳定执行专注管控规则。</string>
+    <string name="permissions_accessibility_title">无障碍服务</string>
+    <string name="permissions_accessibility_summary">仅检测前台应用包名并展示拦截界面，不读取任何屏幕内容。</string>
+    <string name="permissions_notification_listener_title">通知使用权</string>
+    <string name="permissions_notification_listener_summary">专注锁定期间通过系统暂缓非豁免通知，不读取也不删除通知。</string>
+    <string name="permissions_post_notifications_title">通知权限</string>
+    <string name="permissions_post_notifications_summary">用于接收专注提醒、伴侣请求与解锁通知。</string>
+    <string name="permissions_battery_title">忽略电池优化（可选）</string>
+    <string name="permissions_battery_summary">有助于在严格省电策略的机型上保持后台同步稳定。</string>
+    <string name="permissions_status_enabled">已开启</string>
+    <string name="permissions_status_disabled">未开启</string>
+    <string name="permissions_open_settings">前往开启</string>
+    <string name="disclosure_accessibility_title">无障碍权限说明</string>
+    <string name="disclosure_accessibility_body">Fokuslah! 仅使用无障碍服务接口识别专注或每日目标锁定期间的前台应用包名，以拦截未放行的应用。本应用绝不读取屏幕文本、密码或聊天内容，也不会向第三方发送任何数据。</string>
+    <string name="disclosure_notification_title">通知使用权说明</string>
+    <string name="disclosure_notification_body">Fokuslah! 仅在专注锁定生效时通过 Android 系统暂缓非豁免通知，绝不读取通知正文、绝不删除或重发通知，锁定结束或过期后自动停止续期。</string>
+    <string name="disclosure_continue">继续前往系统设置</string>
+
+    <string name="allowlist_title">允许的应用</string>
+    <string name="allowlist_search">搜索应用</string>
+    <string name="allowlist_save">保存规则</string>
+    <string name="allowlist_saving">正在保存…</string>
+    <string name="allowlist_saved">应用规则已保存。</string>
+    <string name="allowlist_system_critical">始终允许</string>
+    <string name="allowlist_during_focus">专注期间允许</string>
+    <string name="allowlist_before_daily_goal">完成每日目标前允许</string>
+    <string name="allowlist_error_limit">已达到最多 300 条应用规则上限。</string>
+    <string name="allowlist_error_network">无法同步应用规则，请重试。</string>
+
+    <string name="block_screen_title">已拦截 %1$s</string>
+    <string name="block_screen_app_fallback">此应用</string>
+    <string name="block_screen_focus_body">请保持专注，直至本次会话结束。</string>
+    <string name="block_screen_focus_remaining">专注期间已拦截 — 剩余约 %1$d 分钟。</string>
+    <string name="block_screen_daily_lock_body">完成今日专注目标前已拦截此应用。</string>
+    <string name="block_screen_go_home">返回桌面</string>
+    <string name="block_screen_request_unlock">申请解锁</string>
+
+    <string name="unlock_sheet_title">解锁应用</string>
+    <string name="unlock_temp_section">临时解锁</string>
+    <string name="unlock_temp_hint">仅在手动暂停或休息期间可用，仅解除专注锁定。</string>
+    <string name="unlock_temp_minutes">%1$d 分钟</string>
+    <string name="unlock_emergency_section">紧急解锁（5 分钟）</string>
+    <string name="unlock_emergency_phrase_expected">我选择中断专注</string>
+    <string name="unlock_emergency_prompt">输入“%1$s”以解锁全部应用 5 分钟（每日最多 3 次）。</string>
+    <string name="unlock_emergency_input_label">确认短语</string>
+    <string name="unlock_emergency_button">确认紧急解锁</string>
+    <string name="unlock_error_not_allowed">仅在手动暂停或休息期间允许临时解锁。</string>
+    <string name="unlock_error_phrase_mismatch">确认短语不匹配。</string>
+    <string name="unlock_error_daily_limit">今日紧急解锁次数已达上限（每日 3 次）。</string>
+    <string name="unlock_error_network">解锁请求失败，请重试。</string>
+
+    <string name="lockdown_scan_title">手动锁定</string>
+    <string name="lockdown_scan_hint">扫描桌面端显示的锁定二维码，或手动输入 8 位锁定码。</string>
+    <string name="lockdown_scan_grant_camera">授予相机权限以扫描二维码</string>
+    <string name="lockdown_code_label">锁定码</string>
+    <string name="lockdown_submit_code">立即同步锁定</string>
+    <string name="lockdown_error_invalid">锁定码无效或已过期。</string>
+    <string name="lockdown_error_mismatch">该锁定码属于其他账号。</string>
+    <string name="lockdown_error_rate_limited">尝试过于频繁，请一分钟后重试。</string>
+    <string name="lockdown_error_network">无法验证锁定码，请重试。</string>
+
     <!-- General -->
     <string name="ok">确定</string>
     <string name="cancel">取消</string>
