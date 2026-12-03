@@ -75,6 +75,8 @@ export const COMPANION_OFFER_TTL_SECONDS = 120;
 export const COMPANION_BIND_WINDOW_MINUTES = 10;
 export const COMPANION_MAX_HOURS = 12;
 export const COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS = 5;
+/** Authenticated sockets get doubled inbound event budgets (CR-0021). */
+export const REALTIME_RATE_AUTHENTICATED_MULTIPLIER = 2;
 
 export const TEMP_UNLOCK_MAX_MINUTES = 15;
 export const WEB_ALLOWLIST_MAX = 200;
@@ -253,5 +255,11 @@ export const AUTH_LOGIN_IP_PER_MINUTE = 20;
 export const AUTH_REGISTER_IP_PER_HOUR = 5;
 export const AUTH_FORGOT_EMAIL_PER_HOUR = 3;
 export const AUTH_REFRESH_PER_MINUTE = 30;
+/**
+ * Authenticated users get relaxed limits (CR-0021): read-only requests are not
+ * throttled, write limits are multiplied by this factor, and the refresh
+ * rotation limit for a valid auth session uses this multiplied value.
+ */
+export const AUTH_RATE_AUTHENTICATED_MULTIPLIER = 2;
 export const AUTH_TOKEN_BYTES = 32;
 export const AUTH_BCRYPT_COST = 12;

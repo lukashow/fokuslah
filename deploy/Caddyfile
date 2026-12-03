@@ -1,0 +1,57 @@
+# Fokuslah! production edge — Caddy (ADR 0017, docs/architecture/deployment.md §3).
+#
+# Caddy terminates TLS at this host (automatic Let's Encrypt certificates for the
+# two domains below) and routes:
+#   https://fokuslah.lukas.how      -> /api/* and /socket.io/* -> api:4000
+#                                      everything else         -> web:3000
+#   https://fokuslah-api.lukas.how   -> api:4000  (REST + Socket.IO)
+#
+# The domains come from APP_URL / REALTIME_URL in deploy/.env (see
+# .env.production.example). Both must point at this server (A/AAAA records);
+# ports 80 and 443 must be reachable from the internet.
+#
+# REST stays same-origin on the web domain (cookies need no cross-site
+# settings, auth.md §2), while Socket.IO connects directly to the realtime
+# origin with the bearer token — so the API's CORS_ORIGINS must include
+# https://fokuslah.lukas.how.
+
+fokuslah.lukas.how {
+	encode zstd gzip
+
+	header {
+		# security.md: HTTPS everywhere in production; HSTS.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Same-origin API and realtime (overview.md §1): the web SDK calls the
+	# relative /api/v1, and Socket.IO can also use this origin.
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle /socket.io/* {
+		# reverse_proxy upgrades WebSocket connections automatically.
+		reverse_proxy api:4000
+	}
+	# Next.js handles its own static asset caching headers.
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+fokuslah-api.lukas.how {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Dedicated API/realtime origin (NEXT_PUBLIC_REALTIME_URL); REST and
+	# Socket.IO share the API listener.
+	reverse_proxy api:4000
+}

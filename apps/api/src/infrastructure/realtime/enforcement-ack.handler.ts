@@ -1,6 +1,9 @@
 import type { ModuleRef } from '@nestjs/core';
 import { EnforcementAckSchema } from '@fokuslah/schemas';
-import { ENFORCEMENT_ACK_MAX_PER_SECOND } from '@fokuslah/shared';
+import {
+  ENFORCEMENT_ACK_MAX_PER_SECOND,
+  REALTIME_RATE_AUTHENTICATED_MULTIPLIER,
+} from '@fokuslah/shared';
 import type { Socket } from 'socket.io';
 import type { z } from 'zod';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
@@ -12,7 +15,8 @@ export interface EnforcementAckHandler {
   acknowledge(user: AckPrincipal, ack: z.infer<typeof EnforcementAckSchema>): Promise<void>;
 }
 
-/** Untrusted inbound attempts (even malformed ones) share one bounded window per socket. */
+/** Untrusted inbound attempts (even malformed ones) share one bounded window per socket.
+ * CR-0021: authenticated sockets get a doubled budget. */
 export function bindEnforcementAck(
   socket: Socket,
   user: AckPrincipal,
@@ -21,11 +25,12 @@ export function bindEnforcementAck(
   monotonic = () => performance.now(),
 ) {
   if (!modules || !env.FEATURE_BROWSER_ENFORCEMENT || user.clientType !== 'EXTENSION') return;
+  const maxPerSecond = ENFORCEMENT_ACK_MAX_PER_SECOND * REALTIME_RATE_AUTHENTICATED_MULTIPLIER;
   const recent: number[] = [];
   socket.on('enforcement:ack', async (raw: unknown) => {
     const now = monotonic();
     while (recent.length && recent[0] <= now - 1000) recent.shift();
-    if (recent.length >= ENFORCEMENT_ACK_MAX_PER_SECOND) return;
+    if (recent.length >= maxPerSecond) return;
     recent.push(now);
     const parsed = EnforcementAckSchema.safeParse(raw);
     if (!parsed.success) return;

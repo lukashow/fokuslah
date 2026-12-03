@@ -1,7 +1,11 @@
 import { Inject, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { WebSocketGateway, type OnGatewayConnection, type OnGatewayInit } from '@nestjs/websockets';
-import { COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS, type AuthClientType } from '@fokuslah/shared';
+import {
+  COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS,
+  REALTIME_RATE_AUTHENTICATED_MULTIPLIER,
+  type AuthClientType,
+} from '@fokuslah/shared';
 import {
   CompanionCalibrationSchema,
   CompanionCheckResetSchema,
@@ -36,11 +40,14 @@ type AuthenticatedSocket = Socket & { data: { user?: SocketUser } };
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
 const HEARTBEAT_MIN_INTERVAL_MS = 5000;
 /**
- * realtime.md §4: `companion:signal` ≤ 2 per rolling second. A short episode (two state
- * changes 0.4 s apart, AC-ATT-16) passes; only pathological flapping is dropped.
+ * realtime.md §3 (CR-0021): every gateway socket is authenticated (unauthenticated
+ * connections are disconnected), so inbound event budgets are doubled.
+ * A short episode (two state changes 0.4 s apart, AC-ATT-16) passes; only
+ * pathological flapping is dropped.
  */
-const SIGNAL_MAX_PER_SECOND = 2;
-const CALIBRATION_INTERVAL_MS = COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS * 1000;
+const SIGNAL_MAX_PER_SECOND = 2 * REALTIME_RATE_AUTHENTICATED_MULTIPLIER;
+const CALIBRATION_INTERVAL_MS =
+  (COMPANION_CALIBRATION_MIN_INTERVAL_SECONDS * 1000) / REALTIME_RATE_AUTHENTICATED_MULTIPLIER;
 
 function reject(code: string, message: string): Error {
   return Object.assign(new Error(message), { data: { code } });

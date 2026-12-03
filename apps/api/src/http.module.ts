@@ -3,6 +3,7 @@ import { Global, Module, type ExecutionContext } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import { AUTH_RATE_AUTHENTICATED_MULTIPLIER } from '@fokuslah/shared';
 import { LoggerModule } from 'nestjs-pino';
 import { ZodSerializerInterceptor } from 'nestjs-zod';
 import type { Redis } from 'ioredis';
@@ -22,7 +23,21 @@ import { AuthModule } from './modules/auth/auth.module';
 type ClientRequest = Request & { user?: { id: string } };
 const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
 
-const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 : 60);
+const ANONYMOUS_PER_MINUTE = 60;
+const AUTHENTICATED_WRITE_PER_MINUTE = 120 * AUTH_RATE_AUTHENTICATED_MULTIPLIER;
+
+/** CR-0021: authenticated read-only requests are not throttled; writes get 2x. */
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const isReadOnly = (req: ClientRequest): boolean => READ_METHODS.has(req.method.toUpperCase());
+
+export const clientBudget = (context: ExecutionContext): number =>
+  client(context).user ? AUTHENTICATED_WRITE_PER_MINUTE : ANONYMOUS_PER_MINUTE;
+
+/** Authenticated GET/HEAD/OPTIONS skip the throttler entirely (CR-0021). */
+export const skipAuthenticatedReads = (context: ExecutionContext): boolean => {
+  const req = client(context);
+  return Boolean(req.user) && isReadOnly(req);
+};
 
 @Global()
 @Module({
@@ -50,6 +65,7 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
             name: 'global',
             ttl: 60_000,
             limit: clientBudget,
+            skipIf: skipAuthenticatedReads,
             generateKey: (_context, tracker) =>
               createHash('sha256')
                 .update('fokuslah:global:' + tracker)
@@ -57,7 +73,12 @@ const clientBudget = (context: ExecutionContext) => (client(context).user ? 120 
           },
           // Native default keys include the controller/handler. A stricter route never
           // consumes another route's allowance, but both still debit the global budget.
-          { name: 'default', ttl: 60_000, limit: clientBudget },
+          {
+            name: 'default',
+            ttl: 60_000,
+            limit: clientBudget,
+            skipIf: skipAuthenticatedReads,
+          },
           // FR-AUTH-12 named auth throttlers. The guard only evaluates configured
           // names, so they must be declared here; route metadata supplies the
           // per-route limits and each is skipped on undecorated routes.

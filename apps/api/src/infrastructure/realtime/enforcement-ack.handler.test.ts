@@ -39,12 +39,13 @@ describe('inbound browser enforcement acknowledgments', () => {
     const one = client(),
       two = client();
     await one.send({ privateText: 'invalid' });
-    for (let i = 0; i < 5; i++) await one.send(ack);
-    expect(one.acknowledge).toHaveBeenCalledTimes(4);
+    // CR-0021: authenticated sockets get 2x the inbound ack budget (5 -> 10/s).
+    for (let i = 0; i < 10; i++) await one.send(ack);
+    expect(one.acknowledge).toHaveBeenCalledTimes(9);
     await two.send(ack);
     expect(two.acknowledge).toHaveBeenCalledWith(ext, ack);
     one.advance();
     await one.send(ack);
-    expect(one.acknowledge).toHaveBeenCalledTimes(5);
+    expect(one.acknowledge).toHaveBeenCalledTimes(10);
   });
 });
