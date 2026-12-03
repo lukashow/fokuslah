@@ -643,7 +643,13 @@
     "goals": {
       "daily": "Sasaran harian (minit)",
       "weekly": "Sasaran mingguan (minit)",
-      "monthly": "Sasaran bulanan (minit)"
+      "monthly": "Sasaran bulanan (minit)",
+      "dailyDecrease": "Kurangkan matlamat harian",
+      "dailyIncrease": "Tambahkan matlamat harian",
+      "weeklyDecrease": "Kurangkan matlamat mingguan",
+      "weeklyIncrease": "Tambahkan matlamat mingguan",
+      "monthlyDecrease": "Kurangkan matlamat bulanan",
+      "monthlyIncrease": "Tambahkan matlamat bulanan"
     },
     "step": {
       "CATEGORY": {
@@ -773,6 +779,25 @@
   "tasks": {
     "title": "Tugasan",
     "body": "Senarai tugasan anda, mengikut keutamaan.",
+    "listSection": "Senarai tugasan",
+    "addSection": "Tambah tugasan",
+    "addForm": {
+      "title": "Tambah tugasan",
+      "titleField": "Tajuk",
+      "titlePlaceholder": "Apa yang perlu dilakukan?",
+      "priority": "Keutamaan",
+      "priorityValues": {
+        "LOW": "Rendah",
+        "MEDIUM": "Sederhana",
+        "HIGH": "Tinggi"
+      },
+      "dueDate": "Tarikh akhir",
+      "estimate": "Anggaran (minit)",
+      "estimatePlaceholder": "5–600, pilihan",
+      "estimateError": "Masukkan bilangan minit antara 5 dan 600.",
+      "submit": "Tambah tugasan",
+      "saveError": "Perubahan itu tidak dapat disimpan."
+    },
     "quickAdd": {
       "label": "Tugasan baharu",
       "placeholder": "Tambah tugasan dan tekan Enter",
