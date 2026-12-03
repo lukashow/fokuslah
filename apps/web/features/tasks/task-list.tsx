@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import type { TaskListQuery } from '@fokuslah/schemas';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, CheckboxItem, PillButton, Surface } from '@/components/design';
+import { TaskAddForm } from './task-add-form';
 import {
-  useCreateTaskMutation,
   useReorderTasksMutation,
   useTaskDetailQuery,
   useTasksQuery,
@@ -57,7 +57,6 @@ export function TaskList() {
   const [page, setPage] = useState(1);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
   const tasks = useTasksQuery({
     status: STATUS_FILTERS.find((item) => item.key === filter)?.status,
     due,
@@ -66,7 +65,6 @@ export function TaskList() {
     limit: PAGE_SIZE,
   });
   const detail = useTaskDetailQuery(detailId);
-  const create = useCreateTaskMutation();
   const update = useUpdateTaskMutation();
   const reorder = useReorderTasksMutation();
 
@@ -115,7 +113,7 @@ export function TaskList() {
   };
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-5">
+    <div className="flex w-full max-w-6xl flex-col gap-5">
       <header>
         <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
           {t('title')}
@@ -123,82 +121,53 @@ export function TaskList() {
         <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
       </header>
 
-      <Surface className="flex flex-col gap-4">
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const trimmed = title.trim();
-            if (!trimmed) return;
-            create.mutate({ title: trimmed }, { onSuccess: () => setTitle('') });
-          }}
-        >
-          <label className="sr-only" htmlFor="quick-add">
-            {t('quickAdd.label')}
-          </label>
-          <input
-            id="quick-add"
-            className="flex-1 rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-            placeholder={t('quickAdd.placeholder')}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            disabled={create.isPending}
-          />
-          <PillButton
-            type="submit"
-            disabled={create.isPending || title.trim().length === 0}
-            className="shrink-0"
-          >
-            {t('quickAdd.submit')}
-          </PillButton>
-        </form>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section aria-label={t('listSection')} className="flex min-w-0 flex-col gap-4">
+          <Surface className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+              {t('search.label')}
+              <input
+                type="search"
+                className="rounded-control border border-black/10 bg-white/80 px-4 py-2 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                placeholder={t('search.placeholder')}
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+              />
+            </label>
 
-        <div className="flex flex-col gap-3">
-          <div role="group" aria-label={t('filters.label')} className="flex flex-wrap gap-2">
-            {STATUS_FILTERS.map((item) => (
-              <FilterPill
-                key={item.key}
-                active={filter === item.key}
-                onClick={() => chooseStatus(item.key)}
-              >
-                {t(`filters.${item.key}`)}
+            <div role="group" aria-label={t('filters.label')} className="flex flex-wrap gap-2">
+              {STATUS_FILTERS.map((item) => (
+                <FilterPill
+                  key={item.key}
+                  active={filter === item.key}
+                  onClick={() => chooseStatus(item.key)}
+                >
+                  {t(`filters.${item.key}`)}
+                </FilterPill>
+              ))}
+            </div>
+
+            <div role="group" aria-label={t('due.label')} className="flex flex-wrap gap-2">
+              <FilterPill active={due === undefined} onClick={() => chooseDue(undefined)}>
+                {t('due.any')}
               </FilterPill>
-            ))}
-          </div>
+              {DUE_FILTERS.map((value) => (
+                <FilterPill key={value} active={due === value} onClick={() => chooseDue(value)}>
+                  {t(`due.${value}`)}
+                </FilterPill>
+              ))}
+            </div>
+          </Surface>
 
-          <div role="group" aria-label={t('due.label')} className="flex flex-wrap gap-2">
-            <FilterPill active={due === undefined} onClick={() => chooseDue(undefined)}>
-              {t('due.any')}
-            </FilterPill>
-            {DUE_FILTERS.map((value) => (
-              <FilterPill key={value} active={due === value} onClick={() => chooseDue(value)}>
-                {t(`due.${value}`)}
-              </FilterPill>
-            ))}
-          </div>
+          {tasks.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+          {tasks.isError ? (
+            <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
+          ) : null}
+          {tasks.isSuccess && items.length === 0 ? (
+            <Surface className="text-sm text-muted-foreground">{t('empty')}</Surface>
+          ) : null}
 
-          <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
-            {t('search.label')}
-            <input
-              type="search"
-              className="rounded-control border border-black/10 bg-white/80 px-4 py-2 text-sm text-ink outline-none placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-              placeholder={t('search.placeholder')}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-            />
-          </label>
-        </div>
-      </Surface>
-
-      {tasks.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
-      {tasks.isError ? (
-        <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
-      ) : null}
-      {tasks.isSuccess && items.length === 0 ? (
-        <Surface className="text-sm text-muted-foreground">{t('empty')}</Surface>
-      ) : null}
-
-      <ul className="flex flex-col divide-y divide-black/5 overflow-hidden rounded-card border border-black/10 bg-white/90 dark:divide-white/10 dark:border-white/10 dark:bg-[#1d1e24]/90">
+          <ul className="flex flex-col divide-y divide-black/5 overflow-hidden rounded-card border border-black/10 bg-white/90 dark:divide-white/10 dark:border-white/10 dark:bg-[#1d1e24]/90">
         {items.map((task, index) => (
           <li
             key={task.id}
@@ -287,9 +256,15 @@ export function TaskList() {
         </nav>
       ) : null}
 
-      {create.isError || update.isError || reorder.isError ? (
+      {update.isError || reorder.isError ? (
         <p className="text-sm text-red-600 dark:text-red-400">{t('saveError')}</p>
       ) : null}
+    </section>
+
+        <aside aria-label={t('addSection')} className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-5">
+          <TaskAddForm />
+        </aside>
+      </div>
 
       {detailId ? (
         <Surface aria-label={t('detail.title')} className="flex flex-col gap-3">
