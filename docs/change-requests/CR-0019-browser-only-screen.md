@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | APPROVED |
+| Status | APPLIED |
 | Requested by | Project requester |
 | Date | 2026-12-03 |
 | Phase | P1 · joint M4/M7 |
@@ -69,7 +69,7 @@
 ### 4.2 Code & roadmap impact
 
 - M4-03 (implemented): current BR-SCR-10 requires a ready extension “before opening the picker, uploading or creating a session”. Propose additive mode/consent fields, server-owned immutable session mode and compatibility default bound for old clients/records. Never accept a per-upload mode override. Review additive migration and generated contracts before implementation.
-- M7-04 (in progress): retain same-browser verification, pause-once disconnect and explicit Resume in bound mode. Test that reconnect, refresh, parallel tabs, missing permissions and stale clients cannot downgrade an existing session. M7-03/05 retain their blocking/permission behavior.
+- M7-04 (now recorded Done; previously listed in progress at proposal): retain same-browser verification, pause-once disconnect and explicit Resume in bound mode. Test that reconnect, refresh, parallel tabs, missing permissions and stale clients cannot downgrade an existing session. M7-03/05 retain their blocking/permission behavior.
 - Proposed M4/M7 follow-up gate: built Chrome and Firefox cover both setups; bound disconnect while Privacy Pause is active still pauses the timer. In fallback, no consent/no share means no capture. Exercise timer-only and share-ended separately. No new dependency proposed.
 - Pause acceptance: invalidate the capture generation before another sample, cancel queued/in-flight work where possible, clear confirmation streak and worker state. Test pause during sampling, encoding, dispatch and response; no new dispatch or late penalty. A request already received cannot be unsent. Resume with a fresh frame on the same live share, no catch-up or stale confirmation.
 - Filter acceptance: exercise every upload path with synthetic banking, login, password, card and OTP screens and benign lookalikes across locales. Inspect network, quota and history: a veto sends no request and leaves all three untouched. Test cold start, missing assets and crash; retain no user-derived embeddings or scores. Select a conservative threshold on held-out fixtures, document missed sensitive screens, benign suppressions and hardware latency before release; do not guess a numeric threshold.
@@ -81,4 +81,15 @@ The pivotal decision is whether unknown browser context may ever be sampled and 
 
 ## 5. Application Log
 
-Approved explicitly by the requester on 2026-12-03, including the fallback-only PRV-04 exception. Documentation application in progress.
+Approved explicitly by the requester on 2026-12-03, including the fallback-only PRV-04 exception. Applied to documentation; implementation and built-browser QA remain pending under M4-04.
+
+| Commits | Application |
+| --- | --- |
+| `71449e2` | Record explicit approval. |
+| `9b005cf`, `6b129ec` | Scope, vocabulary, rules, domain and permissions. |
+| `022ac0c`, `ce688df` | Feature contracts, controls and acceptance. |
+| `6cad4ba`, `b4ed9db`, `50ca3db` | ADR 0029, worker lifecycle, server authority and compatibility. |
+| `ee1ef2b` | Security exception and test requirements. |
+| `e271e94`, `ca985e9`, `e183b4c` | Roadmap, implementation gap and changelog. |
+
+Verification: `pnpm docs:check` passed (180 files; zero errors and warnings). No runtime verification is claimed.
