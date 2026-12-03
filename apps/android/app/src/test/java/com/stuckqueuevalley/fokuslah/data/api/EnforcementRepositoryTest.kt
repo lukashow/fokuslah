@@ -192,6 +192,7 @@ class EnforcementRepositoryTest {
     }
 
     private class StubTokenStorage : TokenStorage {
+        override val isLoggedIn: Flow<Boolean> = MutableStateFlow(true)
         override val accessToken: Flow<String?> = MutableStateFlow("tok")
         override suspend fun getAccessToken(): String = "tok"
         override suspend fun getRefreshToken(): String = "ref"
