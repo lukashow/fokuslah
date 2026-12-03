@@ -92,6 +92,10 @@
       "READY": "扩展已就绪。"
     },
     "live": {
+      "pauseChecks": "暂停屏幕检查",
+      "resumeChecks": "恢复屏幕检查",
+      "privacyPaused": "检查已暂停，屏幕仍在共享。",
+      "pauseShortcut": "快捷键：当前窗口获得焦点时按 Alt+Shift+P。",
       "returnTitle": "回到专注状态",
       "duration": "{seconds} 秒",
       "imBack": "我回来了",

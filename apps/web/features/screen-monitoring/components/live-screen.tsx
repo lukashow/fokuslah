@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
 import { Badge, Surface, PillButton } from '@/components/design';
@@ -36,6 +36,31 @@ export function LiveScreen({
       ? undefined
       : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
   const c = useShareControl(session.id, connection, consent);
+  const paused = useSyncExternalStore(
+    c.lease.subscribe,
+    () => c.lease.checksPaused(c.owner, session.id),
+    () => false,
+  );
+  useEffect(() => {
+    if (!c.share) return;
+    const shortcut = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.metaKey ||
+        !event.altKey ||
+        !event.shiftKey ||
+        event.ctrlKey ||
+        event.code !== 'KeyP'
+      )
+        return;
+      event.preventDefault();
+      c.lease.toggleChecks(c.owner, session.id);
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [c.share, c.lease, c.owner, session.id]);
   const { status, quota, violation, error, acknowledge } = useScreenRuntime(
     session,
     c,
@@ -79,7 +104,18 @@ export function LiveScreen({
         </>
       ) : (
         <>
-          <p role="status">{t('live.' + (status?.status ?? 'SUSPENDED'))}</p>
+          <p role="status">
+            {paused ? t('live.privacyPaused') : t('live.' + (status?.status ?? 'SUSPENDED'))}
+          </p>
+          <PillButton
+            variant="outline"
+            size="sm"
+            aria-keyshortcuts="Alt+Shift+P"
+            onClick={() => c.lease.toggleChecks(c.owner, session.id)}
+          >
+            {t(paused ? 'live.resumeChecks' : 'live.pauseChecks')}
+          </PillButton>
+          <small>{t('live.pauseShortcut')}</small>
           {c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
           {status?.mode === 'HEARTBEAT_ONLY' && (
             <p className="text-sm text-muted-foreground">{t('live.fallback')}</p>

@@ -92,6 +92,10 @@
       "READY": "Sambungan pelayar sedia."
     },
     "live": {
+      "pauseChecks": "Jeda semakan skrin",
+      "resumeChecks": "Sambung semakan skrin",
+      "privacyPaused": "Semakan dijeda. Skrin anda masih dikongsi.",
+      "pauseShortcut": "Pintasan: Alt+Shift+P apabila tetingkap ini aktif.",
       "returnTitle": "Mari fokus semula",
       "duration": "{seconds} saat",
       "imBack": "Saya kembali",

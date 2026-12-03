@@ -101,9 +101,10 @@ export function useScreenRuntime(
       deniedGeneration !== source.read(scope).generation &&
       latest.current.c.ready() &&
       getAuthStore().getState().session?.userId === owner;
+    const checksPaused = () => c.lease.checksPaused(owner, s.id);
     const enriched = () => {
       const grant = q.getQueryData<UserPreferences>(prefsKey)?.browserEnrichmentConsentAt;
-      return !!grant && String(grant) !== revokedGrant && live();
+      return !!grant && String(grant) !== revokedGrant && !checksPaused() && live();
     };
     const sink = new ScreenEvents(
       s.id,
@@ -148,10 +149,17 @@ export function useScreenRuntime(
         }
       }
       const generation = engine.screenGeneration;
+      const binding = source.read(scope),
+        targets = latest.current.targetDomains;
       void sink.deliver(
         events,
         accepted?.category,
         () => engine.screenGeneration === generation && live(),
+        () =>
+          live() &&
+          binding.bindingId === source.read(scope).bindingId &&
+          binding.generation === source.read(scope).generation &&
+          targets === latest.current.targetDomains,
       );
     };
     const suppress = (gen: number) => {
@@ -167,11 +175,17 @@ export function useScreenRuntime(
       update();
     };
     const assertSample = (signal: AbortSignal, generation: number) => {
-      if (!live() || signal.aborted || generation !== source.read(scope).generation)
+      if (
+        checksPaused() ||
+        !live() ||
+        signal.aborted ||
+        generation !== source.read(scope).generation
+      )
         throw new DOMException('Screen scope ended', 'AbortError');
     };
     const verifySample = async (signal: AbortSignal) => {
-      if (!live() || signal.aborted) throw new DOMException('Screen scope ended', 'AbortError');
+      if (checksPaused() || !live() || signal.aborted)
+        throw new DOMException('Screen scope ended', 'AbortError');
       const gen = source.read(scope).generation;
       const fresh = await source.confirmSample?.(scope, gen, signal);
       assertSample(signal, gen);
@@ -249,7 +263,7 @@ export function useScreenRuntime(
       },
       upload: async (image, at, signal) => {
         try {
-          if (!live() || signal.aborted) throw new Error('Screen scope ended');
+          if (checksPaused() || !live() || signal.aborted) throw new Error('Screen scope ended');
           if (proof) proof.uploading = true;
           return await uploadScreen(s.id, scope.connection, image, at, signal);
         } finally {
@@ -323,7 +337,7 @@ export function useScreenRuntime(
       }
       const gate: ScreenHostGate = {
         host: allowed,
-        focus: active,
+        focus: active && !checksPaused(),
         consent:
           accepted !== false && q.getQueryData<UserPreferences>(prefsKey)?.screenConsentAt !== null,
         boundReady: binding.readiness === 'READY',
@@ -386,6 +400,7 @@ export function useScreenRuntime(
       void witnessTab();
     }, 1000);
     const off = source.subscribe(update);
+    const offPause = c.lease.subscribe(update);
     const offProof = source.onSurfaceRequest?.(scope, async (requestId) => {
       const p = proof;
       if (
@@ -456,6 +471,7 @@ export function useScreenRuntime(
       window.clearInterval(timer);
       window.clearTimeout(retryPrivacy);
       off();
+      offPause();
       offProof?.();
       noEnrichment();
       discardProof();

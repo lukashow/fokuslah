@@ -92,6 +92,10 @@
       "READY": "Extension ready."
     },
     "live": {
+      "pauseChecks": "Pause screen checks",
+      "resumeChecks": "Resume screen checks",
+      "privacyPaused": "Checks paused. Your screen is still shared.",
+      "pauseShortcut": "Shortcut: Alt+Shift+P while this window has focus.",
       "returnTitle": "Let’s get back to focus",
       "duration": "{seconds} seconds",
       "imBack": "I’m back",

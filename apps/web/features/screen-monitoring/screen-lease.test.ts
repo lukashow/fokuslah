@@ -19,6 +19,21 @@ describe('SCREEN host handoff', () => {
     lease.clear();
     expect(share.stop).toHaveBeenCalledTimes(1);
   });
+  it('pauses only the live owner/session and keeps the track across remount and repick', () => {
+    const lease = new ScreenLease(),
+      share = sample();
+    lease.attach('a', 's', share);
+    lease.toggleChecks('b', 's');
+    expect(lease.checksPaused('b', 's')).toBe(false);
+    lease.toggleChecks('a', 's');
+    expect(lease.for('a', 's')).toBe(share);
+    expect(share.stop).not.toHaveBeenCalled();
+    lease.attach('a', 's', sample());
+    expect(lease.checksPaused('a', 's')).toBe(true);
+    expect(lease.checksPaused('a', 'other')).toBe(false);
+    lease.toggleChecks('a', 's');
+    expect(lease.checksPaused('a', 's')).toBe(false);
+  });
   it('stopping a superseded stream cannot release its replacement', () => {
     const lease = new ScreenLease(),
       one = sample(),

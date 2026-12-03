@@ -269,15 +269,26 @@ describe('owner, stream and consent boundary at the React host', () => {
       await vi.advanceTimersByTimeAsync(6000);
     });
     expect(attempts).toHaveLength(4);
+    await act(async () => lease.toggleChecks(owner, id));
+    expect(attempts[3]?.aborted).toBe(true);
+    const samples = share.capture.mock.calls.length;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120000);
+    });
+    expect(attempts).toHaveLength(4);
+    expect(share.capture).toHaveBeenCalledTimes(samples);
+    expect(share.stop).not.toHaveBeenCalled();
+    await act(async () => lease.toggleChecks(owner, id));
+    expect(attempts).toHaveLength(5);
     await act(async () => {
       q.setQueryData(key, { screenConsentAt: null });
     });
-    expect(attempts[3]?.aborted).toBe(true);
+    expect(attempts[4]?.aborted).toBe(true);
     expect(share.stop).toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60000);
     });
-    expect(attempts).toHaveLength(4);
+    expect(attempts).toHaveLength(5);
     host.unmount();
     q.clear();
   });
