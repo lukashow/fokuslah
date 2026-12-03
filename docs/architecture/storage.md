@@ -1,6 +1,6 @@
 # File Storage Architecture
 
-> **Authority:** Storage of user files (P3 large task documents, extracted text, data exports). Decision: [ADR 0014](../adr/0014-local-encrypted-file-storage.md).
+> **Authority:** Storage of user files (P3 planning task documents, extracted text, data exports). Decision: [ADR 0014](../adr/0014-local-encrypted-file-storage.md).
 
 ## 1. Location
 
@@ -39,7 +39,7 @@ purgeDeleted(): Promise<number>                                                 
 
 Content-sniff explicitly uploaded documents. Store the original assignment file and the resulting normalized `EXTRACTED_TEXT` as **separate owner-scoped encrypted objects**; the quota includes both. Reject mislabeled media. Rasterized PDF pages, decoded photo pixels and intermediate plaintext exist only in bounded memory for the extraction job. Release them on success, failure, timeout, cancellation or deletion; never create plaintext temp files, thumbnails, traces or support bundles. An uploaded assignment image is a document, not a camera/screen-monitoring frame.
 
-Queue references only. Before reading the original or attaching extracted text, verify that the document, owning large task and owner are still active; deletion racing extraction must not recreate an object or a link. Clean up any unattached output and follow the existing owner export/deletion and backup policy. Full extracted text stays out of database rows; only the existing bounded review evidence is retained there. The configured model gets text only. See [planner](../features/planner.md) and [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md).
+Queue references only. Before reading the original or attaching extracted text, verify that the document, owning project root task and owner are still active; deletion racing extraction must not recreate an object or a link. Clean up any unattached output and follow the existing owner export/deletion and backup policy. Full extracted text stays out of database rows; only the existing bounded review evidence is retained there. The configured model gets text only. See [planner](../features/planner.md) and [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md).
 
 Timetable files are **not** planner documents. Neither preview nor commit archives the uploaded file in this store; only selected calendar entities and opaque import identities persist after commit.
 

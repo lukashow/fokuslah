@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { getInternalApiOrigin, isDevelopment, isProductionBuild } from './lib/env';
+
+// Config-only environment checks. next.config.ts is transpiled to plain CJS by
+// `next start`, which cannot resolve local TypeScript imports (e.g. ./lib/env),
+// so keep these inline instead of importing them.
+const isDevelopment = process.env.NODE_ENV === 'development';
+const isProductionBuild = process.env.NODE_ENV === 'production';
+const internalApiOrigin = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: [
@@ -32,7 +38,7 @@ const nextConfig: NextConfig = {
             value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=()',
           },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          ...(isProductionBuild()
+          ...(isProductionBuild
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
             : []),
         ],
@@ -42,10 +48,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Development and the e2e web server proxy same-origin API and Socket.IO calls
     // (realtime.md §1); production relies on the edge (Caddy) routing both paths.
-    if (isDevelopment() || process.env.PLAYWRIGHT_API_REWRITE === '1') {
+    if (isDevelopment || process.env.PLAYWRIGHT_API_REWRITE === '1') {
       return [
-        { source: '/api/:path*', destination: `${getInternalApiOrigin()}/api/:path*` },
-        { source: '/socket.io/:path*', destination: `${getInternalApiOrigin()}/socket.io/:path*` },
+        { source: '/api/:path*', destination: `${internalApiOrigin}/api/:path*` },
+        { source: '/socket.io/:path*', destination: `${internalApiOrigin}/socket.io/:path*` },
       ];
     }
     return [];

@@ -51,6 +51,7 @@ export const ICONS = {
   'player-stop': 'icon-[tabler--player-stop]',
   'player-track-next': 'icon-[tabler--player-track-next]',
   plus: 'icon-[tabler--plus]',
+  puzzle: 'icon-[tabler--puzzle]',
   refresh: 'icon-[tabler--refresh]',
   search: 'icon-[tabler--search]',
   settings: 'icon-[tabler--settings]',

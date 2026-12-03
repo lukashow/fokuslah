@@ -1,0 +1,150 @@
+# Fokuslah! — production stack built from this repository's Dockerfiles.
+#
+#   web (Next.js)  http://<host>:51245
+#   api (NestJS)   http://<host>:51246   (REST + Socket.IO + health)
+#
+# Everything else (Postgres, Redis, migrations) stays on the internal network
+# and is not published to the host. See README.md §"Docker deployment" for the
+# full setup: copy .env.prod.example to .env.prod, fill the blanks, then run
+#
+#   docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
+#
+# The browser talks to the API through Next's same-origin rewrite on 51245
+# (the e2e production pattern; there is no Caddy edge here), while Socket.IO
+# connects directly to REALTIME_URL on 51246.
+
+name: fokuslah-server
+
+x-api-image: &api-image
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: fokuslah-api:prod
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fokuslah_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:-fokuslah_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [internal]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  # Applies packages/db migrations once before the API starts.
+  migrate:
+    <<: *api-image
+    command: ['node', 'apps/api/dist/migrate.js']
+    env_file: .env.prod
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fokuslah_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.prod}@postgres:5432/${POSTGRES_DB:-fokuslah_db}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    networks: [internal]
+
+  api:
+    <<: *api-image
+    restart: unless-stopped
+    env_file: .env.prod
+    environment:
+      NODE_ENV: production
+      PORT: '4000'
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fokuslah_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.prod}@postgres:5432/${POSTGRES_DB:-fokuslah_db}
+      REDIS_URL: redis://redis:6379/0
+      # The web container proxies REST calls, so trust exactly the Docker
+      # bridge ranges (never arbitrary forwarding headers from the public API
+      # port). Keep per-IP rate limiting correct without trusting the internet.
+      TRUST_PROXY: ${TRUST_PROXY:-172.16.0.0/12}
+      FILE_STORAGE_DIR: /repo/fokuslah-data
+      # Derived from the browser-facing origin so API and browser agree.
+      CORS_ORIGINS: ${APP_URL:-http://localhost:51245}
+      WEB_APP_URL: ${APP_URL:-http://localhost:51245}
+      # Production requires Secure cookies; serve the stack behind TLS (or use
+      # localhost) or sign-in cookies will be rejected by browsers.
+      COOKIE_SECURE: 'true'
+    volumes:
+      - fokuslah_data:/repo/fokuslah-data
+    ports:
+      - '51246:4000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [internal]
+
+  # Optional first-run seed (idempotent): creates the admin account + presets.
+  #   docker compose --env-file .env.prod -f docker-compose-prod.yaml --profile tools run --rm seed
+  seed:
+    <<: *api-image
+    command: ['node_modules/.bin/tsx', 'apps/api/scripts/seed.ts']
+    profiles: ['tools']
+    env_file: .env.prod
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fokuslah_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.prod}@postgres:5432/${POSTGRES_DB:-fokuslah_db}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: 'no'
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${APP_URL:-http://localhost:51245}
+        NEXT_PUBLIC_REALTIME_URL: ${REALTIME_URL:-http://localhost:51246}
+        NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT: ${FEATURE_BROWSER_ENFORCEMENT:-false}
+        NEXT_PUBLIC_FEATURE_ENFORCEMENT: ${FEATURE_ENFORCEMENT:-false}
+        NEXT_PUBLIC_FEATURE_AI_PLANNING: ${FEATURE_AI_PLANNING:-false}
+        NEXT_PUBLIC_FEATURE_SOCIAL: ${FEATURE_SOCIAL:-false}
+        NEXT_PUBLIC_LIVEKIT_URL: ${LIVEKIT_URL:-}
+    image: fokuslah-web:prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_REALTIME_URL: ${REALTIME_URL:-http://localhost:51246}
+      API_INTERNAL_URL: http://api:4000
+      PLAYWRIGHT_API_REWRITE: '1'
+    ports:
+      - '51245:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  postgres_data:
+  redis_data:
+  fokuslah_data:
+
+networks:
+  internal:
+    driver: bridge

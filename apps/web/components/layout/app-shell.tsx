@@ -4,16 +4,20 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { useIsDark } from '@/stores/theme';
+import { useUiStore } from '@/stores/ui';
 import { AppHeader } from './app-header';
 
 /**
  * Authenticated application chrome migrated from the supplied UI: a soft aura
  * background and the floating header. Page content stays inside `<main>` so
- * skip links and the existing page landmarks keep working.
+ * skip links and the existing page landmarks keep working. While an immersive
+ * focus session runs the header slides away (the session page owns the full
+ * scene); it returns on pause, end or navigation.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations('shell');
   const isDark = useIsDark();
+  const immersive = useUiStore((s) => s.immersive);
 
   return (
     <div
@@ -28,8 +32,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t('skip')}
       </a>
-      <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-7">
-        <AppHeader />
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-7">
+        {/* While an immersive session runs the header fades out but keeps its
+            space (opacity, not layout) so toggling fullscreen never shifts any
+            page content. */}
+        <div
+          className={cn(
+            'transition-opacity duration-500 ease-in-out',
+            immersive ? 'pointer-events-none opacity-0' : 'opacity-100',
+          )}
+          aria-hidden={immersive}
+          inert={immersive}
+        >
+          <AppHeader />
+        </div>
         <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
           {children}
         </main>

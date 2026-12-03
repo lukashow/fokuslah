@@ -10,17 +10,18 @@ import { Link, usePathname } from '@/i18n/navigation';
 interface SettingsNavItem {
   href: string;
   /** Key relative to the `settings.nav` message namespace. */
-  labelKey: 'general' | 'distractions' | 'monitoring' | 'ambience' | 'privacy';
+  labelKey: 'general' | 'goals' | 'distractions' | 'monitoring' | 'ambience' | 'privacy';
   icon: Parameters<typeof Icon>[0]['name'];
 }
 
 /**
- * Primary sidebar for the five settings sections. Kept in one place so the
+ * Primary sidebar for the settings sections. Kept in one place so the
  * sidebar and the pages underneath never drift apart.
  */
 const SETTINGS_NAV: SettingsNavItem[] = [
   { href: APP_ROUTES.SETTINGS_PREFERENCES, labelKey: 'general', icon: 'settings' },
-  { href: APP_ROUTES.SETTINGS_DISTRACTIONS, labelKey: 'distractions', icon: 'target' },
+  { href: APP_ROUTES.SETTINGS_GOALS, labelKey: 'goals', icon: 'target' },
+  { href: APP_ROUTES.SETTINGS_DISTRACTIONS, labelKey: 'distractions', icon: 'target-arrow' },
   { href: APP_ROUTES.SETTINGS_MONITORING, labelKey: 'monitoring', icon: 'eye' },
   { href: APP_ROUTES.SETTINGS_AMBIENCE, labelKey: 'ambience', icon: 'music' },
   { href: APP_ROUTES.SETTINGS_PRIVACY, labelKey: 'privacy', icon: 'lock' },

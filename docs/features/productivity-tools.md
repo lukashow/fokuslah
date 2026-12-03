@@ -14,28 +14,31 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 
 | ID         | Requirement                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FR-TLS-01  | CRUD on tasks (`title`, `notes`, `priority`, `dueDate`, `status`, `estimatedMinutes`, optional `createdInSessionId`, P3 `largeTaskId` and optional same-project `milestoneId`). Status transitions: any of `TODO`, `IN_PROGRESS`, `DONE` to any other; `DRAFT → TODO` only via large-task acceptance (P3). Setting `DONE` cancels the task's future `PLANNED` task blocks (BR-CAL-08). |
-| FR-TLS-02  | Ordering per BR-TLS-01 with drag-and-drop; `POST /tasks/reorder` receives the full ordered id list of the visible list. In P3, staged items are grouped by large task then milestone position and ordered within the stage. Ungrouped items form a tail; without stages, preserve `orderInLargeTask` and the existing flat reorder.                                                    |
-| FR-TLS-03  | Filters: status (default `TODO`+`IN_PROGRESS`), due (today, overdue, upcoming, none), scheduled (has a future `PLANNED` block / unscheduled), large task (P3), created in session. Search by title (case-insensitive contains).                                                                                                                                                        |
+| FR-TLS-01  | CRUD on tasks (`title`, `notes`, `priority`, `dueDate`, `status`, `estimatedMinutes`, optional `createdInSessionId`, optional `parentId`). `parentId` follows BR-TLS-13. Status transitions: any of `TODO`, `IN_PROGRESS`, `DONE` to any other; `DRAFT → TODO` only via planner acceptance (P3). Setting `DONE` completes all non-done descendants (BR-TLS-15) and cancels their and its own future `PLANNED` task blocks (BR-CAL-08). |
+| FR-TLS-02  | Ordering per BR-TLS-16 with drag-and-drop; `POST /tasks/reorder` receives `{ parentId?, ids }` — the full ordered id list of one parent's children (root level when `parentId` is absent). In P3, staged subtasks are grouped by stage task and ordered within the stage. |
+| FR-TLS-03  | Filters: status (default `TODO`+`IN_PROGRESS`), due (today, overdue, upcoming, none — a subtask's own `dueDate` applies), scheduled (has a future `PLANNED` block / unscheduled), project (P3), created in session. Search by title (case-insensitive contains; a parent matches when its subtree contains a hit). |
 | FR-TLS-04  | Tasks are selected when starting a focus session (focus-sessions.md) and dragged onto the calendar to create task blocks (calendar.md). The task detail shows linked sessions, total productive time (`productiveSecondsTotal`) vs `estimatedMinutes`, and its task blocks.                                                                                                            |
 | FR-TLS-05  | Max 2000 non-done tasks per user.                                                                                                                                                                                                                                                                                                                                                      |
-| FR-TLS-05a | `GET /tasks/panel?sessionId=` returns the session task panel data in one call: selected tasks (current first), next items of the same large task(s) (≤ 5, P3), to-do items due today or overdue, and up to 10 undated top-ordered items (deduplicated). P3 stage metadata groups the same task IDs for display without changing selection or membership; do not count a task twice.    |
+| FR-TLS-05a | `GET /tasks/panel?sessionId=` returns the session task panel data in one call: selected tasks (current first), next subtasks of the same project(s) (≤ 5, P3), to-do items due today or overdue (any hierarchy level), and up to 10 undated top-ordered items (deduplicated). P3 stage tasks group the same task IDs for display without changing selection or membership; do not count a task twice. |
+| FR-TLS-25 | Subtask CRUD: `POST /tasks` accepts optional `parentId` (BR-TLS-13 validation → `400 TASK_PARENT_INVALID`, `400 TASK_SUBTASK_LIMIT`); `PATCH /tasks/:id` may change `parentId` (cycle-checked). Every task response includes `parentId`, `subtaskCount`, and computed `deadlineAfterAncestor` (BR-TLS-14). |
+| FR-TLS-26 | The `/tasks` list renders the hierarchy nested: indented children, expand/collapse per parent, collapse state persisted client-side. Each task at every level has a due-date picker; a task with `deadlineAfterAncestor = true` shows a warning with the ancestor's date. Quick-add inside a subtree sets that parent's `parentId`. |
+| FR-TLS-27 | `DELETE /tasks/:id` deletes the whole subtree (BR-TLS-13); the client shows a confirm dialog naming the descendant count and the future blocks to be cancelled. |
 
 ### API
 
 | Method & path         | Request               | Response                                                                  | Errors                                  |
 | --------------------- | --------------------- | ------------------------------------------------------------------------- | --------------------------------------- |
 | `GET /tasks`          | `TaskListQuerySchema` | `Paginated<Task>`                                                         | —                                       |
-| `POST /tasks`         | `CreateTaskSchema`    | `201 Task`                                                                | `TASK_LIMIT`                            |
+| `POST /tasks`         | `CreateTaskSchema` (incl. optional `parentId`) | `201 Task` (incl. `parentId`, `subtaskCount`, `deadlineAfterAncestor`) | `TASK_LIMIT`, `TASK_PARENT_INVALID`, `TASK_SUBTASK_LIMIT` |
 | `GET /tasks/:id`      | —                     | `TaskDetailSchema` (task + linked session stats)                          | `TASK_NOT_FOUND`                        |
-| `PATCH /tasks/:id`    | `UpdateTaskSchema`    | `Task`                                                                    | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS` |
+| `PATCH /tasks/:id`    | `UpdateTaskSchema` (incl. `parentId`, `dueDate`) | `Task` | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS`, `TASK_PARENT_INVALID` |
 | `DELETE /tasks/:id`   | —                     | `204` (session task rows keep `taskTitleSnapshot`; future blocks deleted) | `TASK_NOT_FOUND`                        |
-| `POST /tasks/reorder` | `{ ids: uuid[] }`     | `204`                                                                     | `TASK_NOT_FOUND`                        |
+| `POST /tasks/reorder` | `{ parentId?: uuid, ids: uuid[] }` | `204` | `TASK_NOT_FOUND`, `TASK_PARENT_INVALID` |
 | `GET /tasks/panel`    | `sessionId`           | `SessionTaskPanelSchema`                                                  | `SESSION_NOT_FOUND`                     |
 
 ### UI
 
-`/tasks`: list with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due date picker, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel), large-task → milestone groups (P3), filters, empty state.
+`/tasks`: nested list per FR-TLS-26 with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due-date picker at every level, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel; any level may be dragged), stage-task groups (P3), filters, empty state.
 
 ---
 
@@ -128,6 +131,10 @@ Admin management of media assets: see [admin.md](./admin.md).
 | AC-TLS-13 | The `/habits` heatmap renders 12 months; a day with 10 of 10 check-ins and a day with 20 of 10 both render at full intensity, and a zero day renders empty.     |
 | AC-TLS-14 | Checking in the seeded water habit writes one 250 ml `HydrationLog`; removing that check-in removes the log and restores the dashboard total.                   |
 | AC-TLS-15 | In a 14:00 focus session, a 07:00 workout is hidden while a 09:00–22:00 water habit is shown; checking it off updates its progress without leaving the session. |
+| AC-TLS-16 | Creating task A (due 2026-12-10) with subtask B (due 2026-12-12, `parentId = A`) succeeds and B reports `deadlineAfterAncestor = true`; a grandchild under B is accepted; making B's child a parent of B (cycle) returns 400 `TASK_PARENT_INVALID`. |
+| AC-TLS-17 | Marking A (from AC-TLS-16) DONE sets `completedAt` on A and B and cancels their future `PLANNED` blocks; reopening A clears only A's `completedAt`. |
+| AC-TLS-18 | Reordering B's children to a new order persists after reload; a reorder whose ids include a task of another parent returns 400 `TASK_PARENT_INVALID`. |
+| AC-TLS-19 | In `/tasks`, collapsing a parent hides its subtree and the collapse state survives a page reload. |
 
 ## Test Requirements
 

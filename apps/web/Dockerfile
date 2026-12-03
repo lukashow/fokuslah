@@ -17,7 +17,9 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # --- prune: compute the web's dependency closure --------------------------
 FROM base AS prune
 COPY . .
-RUN npx turbo@2.4.0 prune --docker=web
+# The scope is positional in turbo 2.x; the installed version is pinned in the
+# root lockfile. `--docker` emits out/json (manifests) and out/full (sources).
+RUN npx --yes turbo@2.11.13 prune --docker @fokuslah/web
 
 # --- install ---------------------------------------------------------------
 FROM base AS install
@@ -37,6 +39,11 @@ ARG NEXT_PUBLIC_FEATURE_ENFORCEMENT
 ARG NEXT_PUBLIC_FEATURE_AI_PLANNING
 ARG NEXT_PUBLIC_FEATURE_SOCIAL
 ARG NEXT_PUBLIC_LIVEKIT_URL
+# This image exposes web and API on two different host ports, so the browser
+# must reach the API through Next's same-origin rewrite (the e2e production
+# pattern) instead of the Caddy edge. Rewrites are baked into the build.
+ARG PLAYWRIGHT_API_REWRITE=1
+ARG API_INTERNAL_URL=http://api:4000
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_REALTIME_URL=$NEXT_PUBLIC_REALTIME_URL \
     NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT=$NEXT_PUBLIC_FEATURE_BROWSER_ENFORCEMENT \
@@ -44,6 +51,8 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_FEATURE_AI_PLANNING=$NEXT_PUBLIC_FEATURE_AI_PLANNING \
     NEXT_PUBLIC_FEATURE_SOCIAL=$NEXT_PUBLIC_FEATURE_SOCIAL \
     NEXT_PUBLIC_LIVEKIT_URL=$NEXT_PUBLIC_LIVEKIT_URL \
+    PLAYWRIGHT_API_REWRITE=$PLAYWRIGHT_API_REWRITE \
+    API_INTERNAL_URL=$API_INTERNAL_URL \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=prune /repo/out/full/ .
 COPY --from=install --chown=node:node /repo/node_modules ./node_modules
@@ -58,29 +67,23 @@ FROM base AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
-    HOSTNAME=0.0.0.0
+    HOSTNAME=0.0.0.0 \
+    PLAYWRIGHT_API_REWRITE=1 \
+    API_INTERNAL_URL=http://api:4000
 RUN apk add --no-cache curl
 WORKDIR /repo
+# pnpm keeps the app's dependencies in apps/web/node_modules (symlinks into the
+# root store), so the compiled app is copied together with those links.
 COPY --from=install --chown=node:node /repo/node_modules ./node_modules
-COPY --from=build --chown=node:node /repo/apps/web/.next ./apps/web/.next
-COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
-COPY --from=prune /repo/out/full/apps/web/package.json ./apps/web/package.json
-COPY --from=prune /repo/out/full/apps/web/next.config.ts ./apps/web/next.config.ts
-# next-intl messages and route configs live in the app source tree, which
-# `next start` resolves from disk next to package.json.
-COPY --from=build --chown=node:node /repo/apps/web/app ./apps/web/app
-COPY --from=build --chown=node:node /repo/apps/web/i18n ./apps/web/i18n
-COPY --from=build --chown=node:node /repo/apps/web/messages ./apps/web/messages
-COPY --from=build --chown=node:node /repo/apps/web/proxy.ts apps/web/proxy.ts
-COPY --from=build --chown=node:node /repo/apps/web/lib ./apps/web/lib
-COPY --from=build --chown=node:node /repo/apps/web/features ./apps/web/features
-COPY --from=build --chown=node:node /repo/apps/web/stores ./apps/web/stores
+COPY --from=build --chown=node:node /repo/apps/web ./apps/web
+COPY --from=build --chown=node:node /repo/packages ./packages
 COPY --from=prune /repo/out/full/package.json ./package.json
 COPY --from=prune /repo/out/full/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
 USER node
 EXPOSE 3000
+# The rewrite makes /api/v1/health reachable through Next once the API is up.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD curl -fsS http://127.0.0.1:3000/api/v1/health || curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1
+  CMD curl -fsS http://127.0.0.1:3000/api/v1/health || exit 1
 
-CMD ["node_modules/.bin/next", "start", "apps/web", "-p", "3000"]
+CMD ["apps/web/node_modules/.bin/next", "start", "apps/web", "-p", "3000"]

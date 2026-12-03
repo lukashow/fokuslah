@@ -48,7 +48,7 @@ export function SessionHabits({ session, nowMs }: { session: FocusSessionState; 
     return null;
 
   return (
-    <aside aria-label={t('title')} className="w-full lg:w-80" data-testid="session-habits">
+    <aside aria-label={t('title')} className="w-full" data-testid="session-habits">
       <div className="flex flex-col gap-3 rounded-tile border border-black/10 p-3 dark:border-white/10">
         <h2 className="text-sm font-semibold text-ink dark:text-white">{t('title')}</h2>
         <ul className="flex flex-col gap-2">

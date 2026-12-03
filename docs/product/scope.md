@@ -31,7 +31,7 @@ The product will be developed incrementally across six phases.
 
 Provide commonly used productivity tools:
 
-- **To-do List:** Create, update, organize, and track tasks.
+- **To-do List:** Create, update, organize, and track tasks with optional subtasks at any depth; every task (parent or subtask) may carry its own due date, and a parent's due date acts as the main deadline for its subtasks.
 - **Music Player:** Play background music during productivity sessions.
 - **Background Customization:** Set static backgrounds or animations.
 - **Pomodoro Timer:** Manage focus and break intervals.
@@ -65,7 +65,7 @@ Allow users to create and manage structured productivity sessions.
 - Assign a custom session name (e.g., `DSA Chapter 5`, `Client Project X`).
 - Select the task the session is for (recommended: exactly one task). Optionally select several tasks (up to 5, not recommended) and switch the "current" task during the session; focus time is attributed to the current task.
 - Proctoring (attention and screen monitoring) evaluates relevance against the selected task(s).
-- Show a session task panel with the selected task(s), the next items of the same large task, and the user's to-do list; allow quick-adding custom to-do items during the session (they are kept in the to-do list) and checking items off.
+- Show a session task panel with the selected task(s), the next subtasks of the same project, and the user's to-do list; allow quick-adding custom to-do items during the session (they are kept in the to-do list) and checking items off.
 - Show habits that are due during the session and allow checking them off without leaving the session.
 - Categorize sessions:
   - Study.
@@ -200,17 +200,17 @@ These ship in M14 after Phase 1 (CR-0014).
 
 ---
 
-## Phase 3 — AI Planner for Large Tasks
+## Phase 3 — AI Planner on the Task Hierarchy
 
-**Objective:** Let users hand over a large piece of work and get a realistic, calendar-based plan to finish it before its deadline.
+**Objective:** Let users hand over a large piece of work and get a realistic, calendar-based plan to finish it before its deadline. (CR-0020: the planner operates on the unified task hierarchy — there is no separate "large task" entity; a root task with subtasks is the project.)
 
-### 1. Large Tasks
+### 1. Planning Tasks
 
-Users submit a **large task** — for example "OOP Assignment 1", an exam, a project, or a work deliverable — with:
+Users submit a **root task** — for example "OOP Assignment 1", an exam, a project, or a work deliverable — with:
 
 - Title, type (exam, assignment, project, work, other), description, and importance.
 - Assignment briefs, syllabi or notes as PDF, DOCX, Markdown or plain text, including scanned PDFs and explicitly uploaded PNG/JPEG photos of printed pages. Fokuslah! extracts text on its own server. Only the extracted text, not the photos or rendered pages, goes to the configured planning model with the task inputs.
-- An optional deadline and optional start date.
+- An optional due date (the project's deadline, date-only) and optional start date.
 
 ### 2. Deadline Detection
 
@@ -220,17 +220,17 @@ Users submit a **large task** — for example "OOP Assignment 1", an exam, a pro
 
 ### 3. AI Breakdown
 
-- The AI breaks the large task into small, measurable items (subtasks) with time estimates, order, and priority.
-- The user reviews, edits, reorders, deletes, or adds items before accepting. Accepted items become normal to-do items linked to the large task.
-- Users may divide the work into ordered milestones, each with an optional target before the final deadline. AI suggestions for stages, targets or membership are drafts until the user accepts them. Tasks stay grouped by large task and stage in both the to-do list and session panel.
+- The AI breaks the planning task into small, measurable items that become **subtasks** with time estimates, order, and priority.
+- The user reviews, edits, reorders, deletes, or adds subtasks before accepting. Accepted subtasks are normal to-do items.
+- Users may divide the work into ordered milestones: intermediate **stage tasks** within the project, each with an optional target due date before the final deadline. AI suggestions for stages, targets or membership are drafts until the user accepts them. Tasks stay grouped by project and stage in both the to-do list and session panel.
 
 ### 4. Automatic Scheduling
 
 - The scheduler spreads accepted work across the available time before its deadline, respecting stage order, stage targets, daily load and the final deadline buffer. When projects compete for time during rebalance, the earliest effective deadline among their next eligible stages takes priority. Projects without milestones retain their final deadline.
-- Scheduled items appear as task blocks in the calendar; users can drag, resize, or lock them.
+- Scheduled subtasks appear as task blocks in the calendar; users can drag, resize, or lock them.
 - When the plan is not feasible, the user gets clear warnings and suggestions (add available time, move the deadline, reduce scope, or reduce flexible time).
-- Missed blocks and changes (new commitments, completed items, edited estimates) automatically re-balance the remaining work, never moving blocks the user locked.
-- Dated milestones appear as markers in day, week and month views; they do not reserve time. Users still receive final-deadline reminders and see progress against the plan.
+- Missed blocks and changes (new commitments, completed subtasks, edited estimates) automatically re-balance the remaining work, never moving blocks the user locked.
+- Dated stage tasks appear as markers in day, week and month views; they do not reserve time. Users still receive final-deadline reminders and see progress against the plan.
 
 ### 5. Timetable File Import
 

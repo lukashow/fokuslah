@@ -69,7 +69,7 @@ Extension: no push; shows unread count badge on the toolbar icon (`browser.actio
 | AC-NTF-04 | Disabling `GOAL_ACHIEVED` → `WEB_PUSH` prevents web push but in-app still works.                                                                         |
 | AC-NTF-05 | A web push subscription returning 410 is deleted.                                                                                                        |
 | AC-NTF-06 | Verification email renders in the user's locale (ms user gets Malay subject).                                                                            |
-| AC-NTF-07 | Push and email payloads contain no task titles, large task names, or metrics (snapshot test of payload builder).                                         |
+| AC-NTF-07 | Push and email payloads contain no task titles, planning project names, or metrics (snapshot test of payload builder).                                         |
 
 ## 11. Test Requirements
 

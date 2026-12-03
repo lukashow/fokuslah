@@ -8,6 +8,8 @@ interface AmbienceState {
   musicAssetId: string | null;
   backgroundAssetId: string | null;
   youtubeVideoId: string | null;
+  /** YouTube ambience video volume 0–100; 0 means muted (default). */
+  youtubeVolume: number;
   currentId: string | null;
   isPlaying: boolean;
   volume: number;
@@ -28,6 +30,7 @@ interface AmbienceState {
   pause(): void;
   toggle(): void;
   setVolume(volume: number): void;
+  setYoutubeVolume(volume: number): void;
   cycleLoop(): void;
   toggleShuffle(): void;
   setCurrent(id: string | null): void;
@@ -38,6 +41,7 @@ export const useAmbienceStore = create<AmbienceState>((set) => ({
   musicAssetId: null,
   backgroundAssetId: null,
   youtubeVideoId: null,
+  youtubeVolume: 0,
   currentId: null,
   isPlaying: false,
   volume: 50,
@@ -63,6 +67,7 @@ export const useAmbienceStore = create<AmbienceState>((set) => ({
   pause: () => set({ isPlaying: false }),
   toggle: () => set((state) => ({ isPlaying: !state.isPlaying })),
   setVolume: (volume) => set({ volume }),
+  setYoutubeVolume: (volume) => set({ youtubeVolume: volume }),
   cycleLoop: () =>
     set((state) => ({ loop: state.loop === 'off' ? 'all' : state.loop === 'all' ? 'one' : 'off' })),
   toggleShuffle: () => set((state) => ({ shuffle: !state.shuffle })),

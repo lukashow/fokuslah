@@ -15,7 +15,8 @@ async function run(): Promise<void> {
   const connection = createDb(url);
   try {
     await migrate(connection.db, {
-      migrationsFolder: resolve(__dirname, '../../packages/db/src/migrations'),
+      // dist/migrate.js → repository root → packages/db.
+      migrationsFolder: resolve(__dirname, '../../../packages/db/src/migrations'),
     });
   } finally {
     await connection.close();
@@ -24,8 +25,6 @@ async function run(): Promise<void> {
 
 // Never print a database error, query parameters or credentials.
 void run().catch(() => {
-  process.stderr.write(
-    'Migration failed. Check DATABASE_URL and packages/db/src/migrations.\n',
-  );
+  process.stderr.write('Migration failed. Check DATABASE_URL and packages/db/src/migrations.\n');
   process.exitCode = 1;
 });

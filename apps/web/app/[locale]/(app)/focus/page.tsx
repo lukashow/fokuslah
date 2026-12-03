@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { PhoneCompanionPanel } from '@/features/devices';
 import { FocusSetupForm } from '@/features/focus-sessions';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,10 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function FocusPage() {
-  return (
-    <>
-      <FocusSetupForm />
-      <PhoneCompanionPanel />
-    </>
-  );
+  return <FocusSetupForm />;
 }

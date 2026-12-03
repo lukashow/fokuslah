@@ -20,6 +20,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Pause or resume visual checks on the session page or supported Mini window, including by focused-window shortcut, without ending the share, timer or independent extension enforcement. (M4-04)
 
 - **Web (M4-03):** ADR 0021 accepts a same-origin, WASM-only SigLIP change detector for local evaluation. Screen relevance and confirmation remain server-side. Production staging still requires privacy, model-rights and device review.
+- **docs:** Tasks get subtasks at unlimited depth with a date-only due date at every level (main deadline on the parent), completing a parent completes its subtasks, and reordering works per parent; new WP M6-07 implements it (CR-0020).
+- **docs:** The Phase 3 planner is re-specified on the unified task hierarchy: a root task is the project, AI items become subtasks, and milestones become stage tasks; the separate large-task entity is removed before implementation (CR-0020).
+- **repo:** Add `docker-compose-prod.yaml`: builds the API and web images from this repository, starts Postgres/Redis on an internal network, runs migrations, and publishes only web (`51245`) and API (`51246`), with a documented `.env.prod` template and README deployment guide.
 - **repo:** Root build scripts: `pnpm android:build` (debug APK), `pnpm android:run` (install + launch on the connected adb device), `pnpm build:extension:chrome` / `pnpm build:extension:firefox` (MV3 packages); `pnpm build` now builds web, API, packages, both extension targets and the Android debug APK.
 - **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
 
@@ -55,6 +58,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **repo:** The production Dockerfiles build again (turbo prune syntax, runtime workspace modules, compiled web config) and the migration entry point resolves the migrations folder from `apps/api/dist`.
 - **db:** `pnpm db:migrate`, `pnpm db:migrate:test` and the db integration tests now load the workspace-root `.env` when run from the repo root, so `DATABASE_URL` / `DATABASE_URL_TEST` no longer need to be shell-exported (shell settings still take precedence).
 - **api, android:** The OpenAPI generator compacts integer-literal unions (e.g. `ExtendFocusSessionDto.minutes` 5/10/15) to plain integer enums, so the generated Kotlin SDK compiles and Android `:app:assembleDebug` succeeds (PROJECT_STATE issue 23).
 - **Browser companion:** The toolbar popup now opens at a comfortable width rather than squeezing launcher labels into a narrow column. It still fits narrower windows without horizontal scrolling.

@@ -17,7 +17,7 @@ apps/web/
 │   │   ├── (auth)/login|register|verify-email|forgot-password|reset-password/
 │   │   ├── (app)/layout.tsx           # authenticated shell (sidebar, header, AuthGate client component)
 │   │   ├── (app)/dashboard|focus|history|tasks|calendar|habits|analytics|notifications|settings/…
-│   │   ├── (app)/planner              # P3 (large tasks)
+│   │   ├── (app)/planner              # P3 (planning projects)
 │   │   ├── (app)/rooms|leaderboards|achievements   # P4
 │   │   └── (admin)/admin/…            # admin only
 │   ├── manifest.ts                    # PWA manifest (replaces public/manifest.json)

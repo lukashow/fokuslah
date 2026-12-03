@@ -101,9 +101,9 @@ Any trigger (BR-ENF / FR-ENF-02) → `EnforcementService.recompute(userId)` → 
 
 In P2, the resolved profile supplies independent app-access and notification policy. The Android listener requests OS snoozes only while authorized; the widget/tile read status. Local usage suggestions and pickup sensing require separate PRV-05 reviews. If approved for pickup, only derived transitions from one paired Android installation reach the bound desktop host: it alone correlates camera episodes, confirms violations and requests automatic timer commands. No change to the P1 flows.
 
-### 5.3 Large task planning (P3)
+### 5.3 Planning projects on the task hierarchy (P3)
 
-Uploaded documents → encrypted original → local native text extraction or server OCR for printed pages/photos → encrypted extracted text. The configured text-only `AiProvider` returns a structured draft (items, parent deadline and optional milestone proposals); it never receives source images. The owner reviews stages/items and confirms targets before the pure calendar scheduler places blocks. Rebalance compares the next eligible stages across projects by effective deadline, preserving protected work; unstaged plans retain parent deadline ordering.
+A planning project is a root `Task` with subtasks (CR-0020). Uploaded documents → encrypted original → local native text extraction or server OCR for printed pages/photos → encrypted extracted text. The configured text-only `AiProvider` returns a structured draft (subtasks, project deadline and optional stage proposals); it never receives source images. The owner reviews stages/subtasks and confirms targets before the pure calendar scheduler places blocks. Rebalance compares the next eligible stages across projects by effective deadline, preserving protected work; unstaged plans retain project deadline ordering.
 
 ### 5.4 Calendar inputs (P1)
 

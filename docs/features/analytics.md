@@ -15,7 +15,7 @@ Show users their **actual** productivity (productive vs focus time), progress to
 
 ## 3. User Flows
 
-1. **Dashboard** (`/dashboard`): goal rings (daily/weekly/monthly with on-track badge), "Start focus session" CTA, active session banner, **Today's plan** (today's task blocks in time order with Start buttons and status; free focus time left today), today's sessions, last session mini-summary, countdown widget, tasks due today, today's habits with per-habit progress `n / target`, water total from `HydrationLog`, (P3) large tasks at risk, (P4) streak.
+1. **Dashboard** (`/dashboard`): goal rings (daily/weekly/monthly with on-track badge), "Start focus session" CTA, active session banner, **Today's plan** (today's task blocks in time order with Start buttons and status; free focus time left today), today's sessions, last session mini-summary, countdown widget, tasks due today, today's habits with per-habit progress `n / target`, water total from `HydrationLog`, (P3) planning projects at risk, (P4) streak.
 2. **Analytics** (`/analytics`): period switcher (Day / Week / Month + date navigation) → summary cards, trend chart (productive vs focus, goal line), productivity % line, best/worst hours heatmap (24 buckets), distraction breakdown (by source, by category, top domains/apps), comparison vs previous period, insights list.
 3. **Session summary**: see focus-sessions; uses `GET /focus-sessions/:id/summary`.
 
@@ -32,7 +32,7 @@ Show users their **actual** productivity (productive vs focus time), progress to
 | FR-ANL-07 | Comparison: current vs previous equivalent period: deltas for productive time and productivity percentage points.                                                                                                                                                                                                                                                  |
 | FR-ANL-08 | Insights (rules-based, deterministic): returned as `{ code, params, severity }`; rendered by i18n on the client. Require ≥ 3 ended monitored sessions in the last 30 days, else `[]`. Codes and conditions in §4.1.                                                                                                                                                |
 | FR-ANL-09 | Unmonitored sessions are included in time totals but excluded from productivity % calculations in trends/hours (to avoid false 100%); the response indicates `monitoredShare`.                                                                                                                                                                                     |
-| FR-ANL-10 | Task analytics: productive and focus time per task and per large task over a range (from `focus_session_tasks`), top 10 tasks by productive time, estimate accuracy for completed tasks with estimates (`productive minutes ÷ estimatedMinutes`).                                                                                                                  |
+| FR-ANL-10 | Task analytics: productive and focus time per task and per planning project (root-task subtree) over a range (from `focus_session_tasks`), top 10 tasks by productive time, estimate accuracy for completed tasks with estimates (`productive minutes ÷ estimatedMinutes`).                                                                                                                  |
 | FR-ANL-11 | Schedule adherence over a range: task blocks `DONE` ÷ blocks whose end has passed (excluding `CANCELLED`), split by `USER`/`AUTO` source; missed minutes.                                                                                                                                                                                                          |
 
 ### 4.1 Insight Rules
@@ -66,7 +66,7 @@ Max 5 insights, ordered: trend, top source, suggestions.
 | `GET /analytics/distractions` | `from`, `to`                                  | `AnalyticsDistractionsSchema`                                         |
 | `GET /analytics/comparison`   | `period` (`DAILY`/`WEEKLY`/`MONTHLY`), `date` | `AnalyticsComparisonSchema`                                           |
 | `GET /analytics/insights`     | `from`, `to`                                  | `Insight[]`                                                           |
-| `GET /analytics/tasks`        | `from`, `to`                                  | `AnalyticsTasksSchema` (per task, per large task, estimate accuracy)  |
+| `GET /analytics/tasks`        | `from`, `to`                                  | `AnalyticsTasksSchema` (per task, per planning project, estimate accuracy)  |
 | `GET /analytics/schedule`     | `from`, `to`                                  | `AnalyticsScheduleSchema` (adherence, missed minutes)                 |
 | `GET /dashboard/today`        | —                                             | `TodayPlanSchema` (today's task blocks, free minutes left, due tasks) |
 
@@ -98,9 +98,9 @@ P2 phone-usage charts are a separate optional local view in [Android app](./andr
 | AC-ANL-05 | Insights return `[]` with fewer than 3 monitored sessions.                                                                                                                                           |
 | AC-ANL-06 | `from > to` returns 400; a 400-day range returns 400 `ANALYTICS_RANGE_TOO_LARGE`.                                                                                                                    |
 | AC-ANL-07 | Overview `onTrack` follows BR-GOAL-03 for a controlled clock.                                                                                                                                        |
-| AC-ANL-08 | After sessions attributing 30 and 20 productive minutes to task T, `GET /analytics/tasks` reports 50 for T. The same total is reported for its large task once the planner model exists (P3, M9-02). |
+| AC-ANL-08 | After sessions attributing 30 and 20 productive minutes to task T, `GET /analytics/tasks` reports 50 for T. The same total is reported for its planning project once the planner model exists (P3, M9-02). |
 | AC-ANL-09 | With 4 passed blocks of which 3 are `DONE` and 1 `CANCELLED`, adherence is 100%; with 1 `MISSED` instead, 75%.                                                                                       |
 
 ## 11. Test Requirements
 
-Unit: stat recomputation (hour splitting, timezone attribution), insight rules. API e2e: AC-ANL-01…08 with fixed clock and seeded sessions; the AC-ANL-08 large-task assertion is added with the planner (M9-02). Playwright: dashboard renders goal rings after a completed short session.
+Unit: stat recomputation (hour splitting, timezone attribution), insight rules. API e2e: AC-ANL-01…08 with fixed clock and seeded sessions; the AC-ANL-08 project assertion is added with the planner (M9-02). Playwright: dashboard renders goal rings after a completed short session.

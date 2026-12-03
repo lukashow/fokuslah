@@ -15,6 +15,7 @@ import {
 } from '@fokuslah/shared';
 import { Badge, Surface, PillButton } from '@/components/design';
 import {
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -25,7 +26,6 @@ import { SettingsSection } from '@/components/layout/settings-section';
 import {
   Failure,
   Field,
-  fieldClass,
   Loading,
   rowClass,
   SessionPending,
@@ -81,8 +81,7 @@ function AddTarget({ full }: { full: boolean }) {
           </Select>
         </Field>
         <Field label={t('targets.value')}>
-          <input
-            className={fieldClass}
+          <Input
             {...form.register('value')}
             aria-invalid={!!form.formState.errors.value}
             autoComplete="off"
