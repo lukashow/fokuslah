@@ -2,7 +2,7 @@
 
 | Field                         | Value                     |
 | ----------------------------- | ------------------------- |
-| Status                        | PROPOSED                  |
+| Status                        | APPLIED                   |
 | Requested by                  | user                      |
 | Date                          | 2026-12-03                |
 | Phase                         | P1                        |
@@ -26,9 +26,9 @@
 
 | #   | Question                                                                                          | Decision | Decided by                |
 | --- | ------------------------------------------------------------------------------------------------- | -------- | ------------------------- |
-| 1   | Is 60/min keyed per auth session (per refresh token) as today, or per user?                       | Keep existing keying (per refresh token, i.e. per auth session). The user said "for logged in user" but the existing rule and keying is per session; only the number changes. | agent recommendation (pending user confirmation) |
-| 2   | Does the anonymous 60/min per IP global budget change too?                                        | No — user only asked for the authenticated budget. | agent recommendation (pending user confirmation) |
-| 3   | Should the 480/min value become a named constant in `limits.ts` (§13 table row) or stay inline in `http.module.ts`? | Add `AUTHENTICATED_GLOBAL_PER_MINUTE = 480` (and `ANONYMOUS_GLOBAL_PER_IP_PER_MINUTE = 60`) to `limits.ts` so the §13 table stays the single source of truth for all rate limits. | agent recommendation (pending user confirmation) |
+| 1   | Is 60/min keyed per auth session (per refresh token) as today, or per user?                       | Keep existing keying (per refresh token, i.e. per auth session). The user said "for logged in user" but the existing rule and keying is per session; only the number changes. | user (approved as proposed) |
+| 2   | Does the anonymous 60/min per IP global budget change too?                                        | No — user only asked for the authenticated budget. | user (approved as proposed) |
+| 3   | Should the 480/min value become a named constant in `limits.ts` (§13 table row) or stay inline in `http.module.ts`? | Add `AUTHENTICATED_GLOBAL_PER_MINUTE = 480` (and `ANONYMOUS_GLOBAL_PER_IP_PER_MINUTE = 60`) to `limits.ts` so the §13 table stays the single source of truth for all rate limits. | user (approved as proposed) |
 
 ## 4. Impact Analysis
 
@@ -68,6 +68,9 @@ Implementation (after approval, via code changes on a `fix/` or `feat/` branch):
 
 | Commit | Summary |
 | ------ | ------- |
-| —      | —       |
+| 9c9b0e5 | Proposal (status PROPOSED) |
+| dab8143 | Apply spec values: `feature-rules.md` §13, `security.md`, `features/auth.md` FR-AUTH-12, `CHANGELOG.md` |
+| 478ebf7 | `limits.ts`: `AUTH_REFRESH_PER_MINUTE` 30 → 60; add `AUTHENTICATED_GLOBAL_PER_MINUTE` / `ANONYMOUS_GLOBAL_PER_IP_PER_MINUTE` |
+| 60b0854 | `http.module.ts`: global budget from shared constants (480 authenticated / 60 anonymous per IP) |
 
-`pnpm docs:check`: pending (run at proposal commit)
+`pnpm docs:check`: 0 error(s), 0 warning(s) (182 files, 605 IDs, 1410 references)
