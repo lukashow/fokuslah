@@ -15,6 +15,7 @@ import { NotificationsService } from '../../notifications/notifications.service'
 import { PUSH_SENDER } from '../../notifications/push-sender';
 import { EnforcementAckService } from '../enforcement-ack.service';
 import type { EnforcementAckRepository } from '../enforcement-ack.repository';
+import { EnforcementInterceptsService } from '../enforcement-intercepts.service';
 import { EnforcementPolicyService } from '../enforcement-policy.service';
 import type { EnforcementRefreshQueue } from '../enforcement-refresh.queue';
 import type { EnforcementStateReader } from '../enforcement-state.reader';
@@ -192,5 +193,43 @@ describe('Android enforcement state push, FCM ENFORCEMENT_SYNC, and 10 s ack wat
       type: 'LOCKDOWN_FAILED',
       params: { sessionId, deviceId, deviceName: 'Pixel 9' },
     });
+  });
+
+  it('enforces clientType and feature-flag isolation on POST /enforcement/intercepts', () => {
+    const repo = { withOwner: vi.fn() } as unknown as EnforcementWritesRepository;
+    const androidOnly = new EnforcementInterceptsService(repo, new FakeClock(now), {
+      FEATURE_BROWSER_ENFORCEMENT: false,
+      FEATURE_ENFORCEMENT: true,
+    });
+    const webEvent = {
+      events: [
+        {
+          id: '1145ac7d-bcc9-4d85-bfd5-f83fe1d08a86',
+          occurredAt: now.toISOString(),
+          platform: 'WEB' as const,
+          target: 'youtube.com',
+        },
+      ],
+    };
+    const androidEvent = {
+      events: [
+        {
+          id: '2145ac7d-bcc9-4d85-bfd5-f83fe1d08a86',
+          occurredAt: now.toISOString(),
+          platform: 'ANDROID' as const,
+          target: 'com.instagram.android',
+        },
+      ],
+    };
+
+    expect(() => androidOnly.record('u1', webEvent, 'ANDROID')).toThrowError();
+    expect(() => androidOnly.record('u1', androidEvent, 'EXTENSION')).toThrowError();
+
+    const both = new EnforcementInterceptsService(repo, new FakeClock(now), {
+      FEATURE_BROWSER_ENFORCEMENT: true,
+      FEATURE_ENFORCEMENT: true,
+    });
+    expect(() => both.record('u1', webEvent, 'ANDROID')).toThrowError();
+    expect(() => both.record('u1', androidEvent, 'EXTENSION')).toThrowError();
   });
 });

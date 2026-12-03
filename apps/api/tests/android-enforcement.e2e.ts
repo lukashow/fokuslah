@@ -340,5 +340,61 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
       })
       .expect(201);
     expect(interceptRes.body.accepted).toBe(1);
+
+    // Cross-platform intercept from Android must be rejected (403/404).
+    const crossPlatform = await http
+      .post('/api/v1/enforcement/intercepts')
+      .set({ ...android, ...auth(user.androidToken) })
+      .send({
+        events: [
+          {
+            id: randomUUID(),
+            occurredAt: clock.now().toISOString(),
+            platform: 'WEB',
+            target: 'youtube.com',
+          },
+        ],
+      });
+    expect([403, 404]).toContain(crossPlatform.status);
+
+    // Unknown presetId in PUT /android-app-rules returns 404 PRESET_NOT_FOUND instead of 500.
+    const badPreset = await http
+      .put('/api/v1/android-app-rules')
+      .set({ ...android, ...auth(user.androidToken) })
+      .send({
+        rules: [
+          {
+            packageName: 'com.notion.id',
+            label: 'Notion',
+            allowDuringFocus: true,
+            allowBeforeDailyGoal: false,
+            presetId: randomUUID(),
+          },
+        ],
+      })
+      .expect(404);
+    expect(badPreset.body.error.code).toBe('PRESET_NOT_FOUND');
+
+    // BR-GOAL-06: Deleting the DAILY goal disables androidDailyEnabled too.
+    await http
+      .put('/api/v1/users/me/goals')
+      .set({ ...web, ...auth(user.webToken) })
+      .send({ daily: 60, weekly: null, monthly: null })
+      .expect(200);
+    await http
+      .patch('/api/v1/enforcement/settings')
+      .set({ ...web, ...auth(user.webToken) })
+      .send({ androidDailyEnabled: true })
+      .expect(200);
+    await http
+      .put('/api/v1/users/me/goals')
+      .set({ ...web, ...auth(user.webToken) })
+      .send({ daily: null, weekly: null, monthly: null })
+      .expect(200);
+    const afterGoalDelete = await http
+      .get('/api/v1/enforcement/settings')
+      .set({ ...web, ...auth(user.webToken) })
+      .expect(200);
+    expect(afterGoalDelete.body.androidDailyEnabled).toBe(false);
   });
 });

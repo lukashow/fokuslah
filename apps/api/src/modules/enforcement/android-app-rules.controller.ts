@@ -46,7 +46,13 @@ export class AndroidAppRulesController {
     summary: 'Replace your Android app allowlist rules',
   })
   @ZodResponse({ status: 200, type: AndroidAppRuleListDto })
-  @ApiErrors('FEATURE_DISABLED', 'ANDROID_RULE_LIMIT', 'VALIDATION_FAILED', 'FORBIDDEN')
+  @ApiErrors(
+    'FEATURE_DISABLED',
+    'ANDROID_RULE_LIMIT',
+    'PRESET_NOT_FOUND',
+    'VALIDATION_FAILED',
+    'FORBIDDEN',
+  )
   async replace(@CurrentUser() u: User, @Body() input: ReplaceAndroidAppRulesDto) {
     const rows = await this.policy.replaceAndroidRules(u.id, input);
     await this.state.changed(u.id);

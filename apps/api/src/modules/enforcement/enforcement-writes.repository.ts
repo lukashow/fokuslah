@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import {
   androidAppRules,
   enforcementSettings,
@@ -109,6 +109,17 @@ export class EnforcementWritesRepository {
     rules: readonly ReplaceAndroidAppRuleItem[],
     now: Date,
   ) {
+    const presetIds = [
+      ...new Set(rules.map((rule) => rule.presetId).filter((id): id is string => Boolean(id))),
+    ];
+    if (presetIds.length > 0) {
+      const found = await tx
+        .select({ id: presets.id })
+        .from(presets)
+        .where(inArray(presets.id, presetIds))
+        .for('share');
+      if (found.length !== presetIds.length) throw new AppException('PRESET_NOT_FOUND');
+    }
     await tx.delete(androidAppRules).where(eq(androidAppRules.userId, userId));
     if (rules.length === 0) return [];
     const inserted = await tx

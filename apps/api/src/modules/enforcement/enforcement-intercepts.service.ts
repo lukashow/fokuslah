@@ -22,13 +22,16 @@ export class EnforcementInterceptsService {
     private readonly env?: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT' | 'FEATURE_ENFORCEMENT'>,
   ) {}
 
-  record(userId: string, input: RecordInterceptsInput) {
+  record(userId: string, input: RecordInterceptsInput, clientType?: string) {
+    const browserEnabled = this.env ? Boolean(this.env.FEATURE_BROWSER_ENFORCEMENT) : true;
     const androidEnabled = Boolean(this.env?.FEATURE_ENFORCEMENT);
     const events = input.events
       .map((event) => {
         const observed = Date.parse(event.occurredAt);
         if (!Number.isFinite(observed)) throw new AppException('VALIDATION_FAILED');
         if (event.platform === 'WEB') {
+          if (!browserEnabled) throw new AppException('FEATURE_DISABLED');
+          if (clientType && clientType !== 'EXTENSION') throw new AppException('FORBIDDEN');
           // Parse only canonical domain signals. Never accept a URL then strip forgotten private parts.
           const target = normalizeRegistrableDomain(event.target);
           if (!target || target !== event.target) throw new AppException('VALIDATION_FAILED');
@@ -36,6 +39,7 @@ export class EnforcementInterceptsService {
         }
         if (event.platform === 'ANDROID') {
           if (!androidEnabled) throw new AppException('FEATURE_DISABLED');
+          if (clientType && clientType !== 'ANDROID') throw new AppException('FORBIDDEN');
           if (!ANDROID_PACKAGE_RE.test(event.target)) throw new AppException('VALIDATION_FAILED');
           return { id: event.id, platform: 'ANDROID' as const, target: event.target, observed };
         }

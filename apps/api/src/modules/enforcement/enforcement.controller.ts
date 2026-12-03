@@ -113,9 +113,9 @@ export class EnforcementController {
     summary: 'Record deduplicated blocked navigations for your active session',
   })
   @ZodResponse({ status: 201, type: InterceptsAcceptedDto })
-  @ApiErrors('FEATURE_DISABLED', 'VALIDATION_FAILED')
+  @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN', 'VALIDATION_FAILED')
   record(@CurrentUser() u: User, @Body() input: EnforcementInterceptsDto) {
-    return this.intercepts.record(u.id, input);
+    return this.intercepts.record(u.id, input, u.clientType);
   }
 
   @Post('ack')
