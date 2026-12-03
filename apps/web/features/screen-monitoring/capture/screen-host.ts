@@ -20,6 +20,7 @@ export class ScreenHost {
   private mode: ScreenHostState['mode'] = 'HEARTBEAT_ONLY';
   private detectorProgress = -Infinity;
   private degraded = false;
+  private vetoed = false;
   private lastCheck?: ScreenHostState['lastCheck'];
   private failureSerial = 0;
   private serverRevision?: string;
@@ -39,6 +40,8 @@ export class ScreenHost {
       !this.ports.share.isLive()
     )
       return 'SUSPENDED';
+    if (this.ports.visualPrivacy?.mode === 'BROWSER_ONLY' && !this.ports.visualPrivacy.inspect)
+      return 'SUPPRESSED';
     if (g.privacy !== 'ELIGIBLE') return 'SUPPRESSED';
     if (this.exhausted || !g.quotaAvailable) return 'QUOTA_EXHAUSTED';
     return this.degraded ? 'DEGRADED' : 'ACTIVE';
@@ -46,7 +49,7 @@ export class ScreenHost {
   get state(): ScreenHostState {
     return {
       mode: this.mode,
-      status: this.status(),
+      status: this.vetoed && this.eligible() ? 'SUPPRESSED' : this.status(),
       inFlight: !!this.scope && this.busy,
       ...(this.lastCheck ? { lastCheck: { ...this.lastCheck } } : {}),
     };
@@ -73,6 +76,7 @@ export class ScreenHost {
     scope?.abort();
     this.mode = 'HEARTBEAT_ONLY';
     this.detectorProgress = -Infinity;
+    this.vetoed = false;
     this.cadence.reset();
     this.lastCheck = undefined;
     this.serverRevision = undefined;
@@ -177,6 +181,26 @@ export class ScreenHost {
       if (!this.current(scope)) return;
       if (image.type !== 'image/jpeg' || image.size === 0 || image.size > SCREEN_MAX_BYTES)
         throw Error('Invalid local sample');
+      const privacy = this.ports.visualPrivacy;
+      if (privacy?.inspect) {
+        // Inspect this very JPEG, never a previous detector probe or a second capture.
+        let verdict: 'CLEAR' | 'SENSITIVE' | 'UNAVAILABLE';
+        try {
+          verdict = await privacy.inspect(image, scope.signal);
+        } catch {
+          verdict = 'UNAVAILABLE';
+        }
+        if (!this.current(scope)) return;
+        if (verdict !== 'CLEAR') {
+          this.reset();
+          this.vetoed = true;
+          // Retry at normal cadence without generating an AI error, penalty or catch-up.
+          this.cadence.failure(this.ports.now());
+          if (this.gate) this.update(this.gate);
+          return;
+        }
+        this.vetoed = false;
+      }
       const capturedAt = this.ports.now();
       if (capturedAt < this.window.at + gap) return;
       this.window.at = capturedAt;

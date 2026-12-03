@@ -47,6 +47,14 @@ export type ScreenHostPorts = {
   lastDispatch?: DispatchWindow;
   share: ScreenShare;
   detector?: ChangeDetector;
+  /** Omitted only for the legacy bound path; no bound permission is inferred from this policy. */
+  visualPrivacy?: {
+    mode: 'EXTENSION_BOUND' | 'BROWSER_ONLY';
+    inspect?: (
+      candidate: Blob,
+      signal: AbortSignal,
+    ) => Promise<'CLEAR' | 'SENSITIVE' | 'UNAVAILABLE'>;
+  };
   upload: (image: Blob, capturedAt: string, signal: AbortSignal) => Promise<ScreenObservation>;
   onOutput: (events: EngineOutput[], accepted?: ScreenHostState['lastCheck']) => void;
   onState: (state: ScreenHostState) => void;
