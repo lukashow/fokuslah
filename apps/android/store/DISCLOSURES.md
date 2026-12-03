@@ -18,6 +18,9 @@ active so the on-device MediaPipe hand detector can process frames in real
 time and report hand-activity state (working / idle / phone-in-hand) back to
 the desktop session via a companion socket.
 
+The `CAMERA` permission is also used for one-time lockdown QR code scanning
+(on-device ML Kit barcode recognition, no image transmitted).
+
 ### Why a foreground service
 
 CameraX requires an active lifecycle owner. Without a foreground service the
@@ -111,8 +114,8 @@ settings".
 | Data type                | Collected | Shared | Purpose              | Notes                                                   |
 | ------------------------ | --------- | ------ | -------------------- | ------------------------------------------------------- |
 | Email address            | Yes       | No     | Account, auth        | Entered by user at login                                |
-| Device identifiers       | Yes       | No     | Device management    | Firebase Installation ID; Android model for deviceLabel |
-| App interactions         | Yes       | No     | App blocking         | Foreground package name checked locally only             |
+| Device identifiers       | Yes       | No     | Device management    | App-generated installation UUID and FCM push token; Android model for deviceLabel |
+| App interactions         | Yes       | No     | App blocking         | Foreground package name detected locally; blocked-app intercepts (package + timestamp, deduplicated per 60 s) sent to Fokuslah server via `POST /enforcement/intercepts`; user-configured allowlist rules synced via `PUT /android-app-rules`. No third-party sharing; no full installed-app inventory sent. |
 | Photos / videos (camera) | No        | No     | —                    | Frames processed on-device; never stored or transmitted  |
 | Notification metadata    | No        | No     | —                    | Only package name used to decide snooze; no content read |
 | Approximate location     | No        | No     | —                    | Not requested                                           |
