@@ -20,8 +20,12 @@ test('@smoke M4-04 browser-only consent, retained share, keyboard pause and seal
       uploads++;
   });
   await page.addInitScript(() => {
+    let attempts = 0;
     Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', {
       value: async () => {
+        attempts++;
+        if (attempts === 1) throw new DOMException('Fixture cancelled', 'NotAllowedError');
+        if (attempts === 2) throw new DOMException('Fixture unavailable', 'NotReadableError');
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 32;
         canvas.getContext('2d')?.fillRect(0, 0, 32, 32);
@@ -38,7 +42,13 @@ test('@smoke M4-04 browser-only consent, retained share, keyboard pause and seal
   const accept = page.getByRole('button', { name: en.screen.fallbackAccept });
   await expect(accept).toBeEnabled({ timeout: 45000 });
   await accept.click();
-  await page.getByRole('button', { name: en.screen.share, exact: true }).click();
+  const share = page.getByRole('button', { name: en.screen.share, exact: true });
+  await share.click();
+  await expect(page.getByRole('status').filter({ hasText: en.screen.notShared })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: en.screen.pickerError })).toHaveCount(0);
+  await share.click();
+  await expect(page.getByRole('alert').filter({ hasText: en.screen.pickerError })).toBeVisible();
+  await share.click();
   await page.getByRole('button', { name: en.focus.setup.start, exact: true }).click();
   await expect(page.getByText(en.screen.fallbackUnavailable)).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: en.screen.live.pauseChecks, exact: true }).click();

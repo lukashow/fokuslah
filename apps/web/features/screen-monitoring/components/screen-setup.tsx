@@ -142,6 +142,7 @@ export function ScreenSetup({ setup }: { setup: ReturnType<typeof useScreenSetup
             </PillButton>
           )}
           {error && !dialog && <p role="alert">{t('fallbackRetry')}</p>}
+          {control.notShared && <p role="status">{t('notShared')}</p>}
           {control.failure && <p role="alert">{t('pickerError')}</p>}
         </div>
       )}

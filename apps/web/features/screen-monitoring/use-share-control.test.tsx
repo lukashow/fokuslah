@@ -16,6 +16,36 @@ vi.mock('./focus-screen-provider', () => ({
 }));
 afterEach(() => vi.unstubAllGlobals());
 describe('AC-SCR-10: selecting the native share', () => {
+  it.each([
+    ['NotAllowedError', true],
+    ['AbortError', true],
+    ['NotReadableError', false],
+  ])(
+    'keeps a retryable picker outcome without masking device problems: %s',
+    async (name, neutral) => {
+      lease = new ScreenLease();
+      binding = {
+        bindingId: crypto.randomUUID(),
+        readiness: 'READY',
+        privacy: 'ELIGIBLE',
+        generation: 1,
+      };
+      const getDisplayMedia = vi
+        .fn()
+        .mockRejectedValue(new DOMException('synthetic', String(name)));
+      vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
+      vi.stubGlobal('BroadcastChannel', undefined);
+      const hook = renderHook(() => useShareControl(null, 'host', true));
+      await act(async () => {
+        await hook.result.current.pick();
+      });
+      expect(hook.result.current.notShared).toBe(neutral);
+      expect(hook.result.current.failure).toBe(!neutral);
+      expect(getDisplayMedia).toHaveBeenCalledOnce();
+      expect(lease.for(owner, null)).toBeNull();
+      hook.unmount();
+    },
+  );
   it.each([false, true])(
     'tolerates picker blur/document changes but not replacement of the paired installation (%s)',
     async (replace) => {

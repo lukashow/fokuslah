@@ -4,6 +4,7 @@ import { useAuthStore } from '@/providers/auth-provider';
 import { getAuthStore } from '@/stores/auth';
 import { openScreenShare, type ScreenShare } from './capture';
 import { useBinding, useScreenLease } from './focus-screen-provider';
+import { ScreenNotShared } from './capture/display-share';
 import { canPick } from './browser-binding';
 import { listenScreenStop } from './screen-consent';
 
@@ -30,7 +31,7 @@ export function useShareControl(
   valid.current = consent;
   const revoked = useRef(false);
   const [stoppedByConsent, setStoppedByConsent] = useState(false);
-  const [failure, setFailure] = useState(false),
+  const [outcome, setOutcome] = useState<'idle' | 'notShared' | 'failure'>('idle'),
     [picking, setPicking] = useState(false);
   const stop = useCallback(() => {
     ++nonce.current;
@@ -80,7 +81,7 @@ export function useShareControl(
       source.read(scope).fallbackLease === before.fallbackLease;
     pending.current = true;
     setPicking(true);
-    setFailure(false);
+    setOutcome('idle');
     let acquired: ScreenShare | undefined;
     try {
       acquired = await openScreenShare({
@@ -94,8 +95,8 @@ export function useShareControl(
         return;
       }
       lease.attach(owner, session, acquired);
-    } catch {
-      if (allowed()) setFailure(true);
+    } catch (error) {
+      if (allowed()) setOutcome(error instanceof ScreenNotShared ? 'notShared' : 'failure');
     } finally {
       pending.current = false;
       setPicking(false);
@@ -111,7 +112,8 @@ export function useShareControl(
     ready,
     pick,
     picking,
-    failure,
+    failure: outcome === 'failure',
+    notShared: outcome === 'notShared',
     stoppedByConsent,
     stop,
     retry: () => source.refresh(scope),

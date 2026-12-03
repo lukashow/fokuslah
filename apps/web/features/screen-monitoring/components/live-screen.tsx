@@ -149,6 +149,7 @@ export function LiveScreen({
           }
         />
       )}
+      {c.notShared && <p role="status">{t('notShared')}</p>}
       {(error || c.failure) && <p role="alert">{t(c.failure ? 'pickerError' : 'error')}</p>}
     </Surface>
   );
