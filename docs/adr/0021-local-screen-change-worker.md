@@ -44,3 +44,5 @@ The Screen Activity Analysis prototype is a reference, not a dependency pin. Its
 4. **Prove lifecycle independence.** Map timing and fallback to AC-SCR-12; quota and confirmation to AC-SCR-13; disposal and stale results to AC-SCR-14; fail-closed suppression before sampling to AC-SCR-15. A failed model may fall back to the eligible heartbeat, never past suppression or an extension-disconnect pause. Neither path replaces the server's 600/day quota, three-way verdict or two distinct consecutive IRRELEVANT results at confidence ≥0.7. A cache hit never confirms; reconnect requires explicit resume and fresh evidence.
 
 > Superseded in part by [ADR 0029](./0029-browser-only-screen-veto.md) for the local veto and browser-only failure behavior.
+
+> Superseded in part by [ADR 0031](./0031-model-free-screen-change.md) for the bound v1 production scheduler; semantic evaluation remains localhost-only.
