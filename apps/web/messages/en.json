@@ -1702,5 +1702,153 @@
     "reload": "Reload",
     "offlineTitle": "You are offline",
     "offlineBody": "Reconnect to continue. Your saved work will sync when you return."
+  },
+  "legal": {
+    "privacy": {
+      "eyebrow": "Your data, your device",
+      "title": "Privacy Policy",
+      "updated": "Last updated: 3 December 2026",
+      "sections": {
+        "0": {
+          "heading": "Who we are",
+          "body": {
+            "0": "Fokuslah! is a focus accountability platform for individual students and professionals. The data controller for your personal data is Stuck Queue Valley, the operator of this service.",
+            "1": "This policy is our privacy notice under section 4 of the Malaysian Personal Data Protection Act 2010 (PDPA). It explains who we are, the purposes for which we process your personal data, what never leaves your device, the third parties involved, transfers outside Malaysia, and your rights under the PDPA."
+          }
+        },
+        "1": {
+          "heading": "Purposes of processing",
+          "body": {
+            "0": "We process your personal data to: provide and operate your account; run focus sessions and their timers and summaries; store the tasks, habits, calendar and goals you create; compute your analytics and progress; perform the attention and screen monitoring you separately consent to; deliver the notifications you enable; keep the service secure and available; and comply with legal obligations.",
+            "1": "Providing your email address, display name and password is required to create an account: without them we cannot operate the service for you. All other data is optional and only processed when you create it or consent to it."
+          }
+        },
+        "2": {
+          "heading": "What stays on your device",
+          "body": {
+            "0": "Your webcam is used on-device for face and gaze monitoring. Camera frames, face landmarks and embeddings never leave your device and are never uploaded, stored or transmitted.",
+            "1": "When screen monitoring is enabled, screen frames are sent only to our screen-check endpoint for a relevance verdict. Frames are held in memory, forwarded only to the configured AI provider, and never persisted, logged, cached or included in error reports. Only a bounded, non-reconstructible derivative is ever retained."
+          }
+        },
+        "3": {
+          "heading": "What we collect",
+          "body": {
+            "0": "Account data: your email address, display name and password (hashed).",
+            "1": "Productivity data you create: tasks, focus sessions and their summaries, habits, calendar availability and blocks, analytics derived from these, and your preferences.",
+            "2": "Monitoring metadata: attention events, violations and alerts — counts and timestamps, not camera images. Tab signals from the browser extension are registrable domains only.",
+            "3": "Technical data: audit logs without identifying content, and push notification tokens for devices you register."
+          }
+        },
+        "4": {
+          "heading": "Consent and indicators",
+          "body": {
+            "0": "Camera and screen monitoring each require your explicit, versioned consent, with visible indicators while active. You can revoke consent at any time in Settings; revocation immediately stops the affected processing. Optional context enrichment is a separate opt-in you can withdraw independently.",
+            "1": "You may withdraw your consent to optional processing at any time by adjusting the setting or deleting the affected data. Withdrawal does not affect processing already lawfully carried out, and account data needed to operate your account is retained as described below."
+          }
+        },
+        "5": {
+          "heading": "Disclosure to third parties and transfers outside Malaysia",
+          "body": {
+            "0": "We do not sell or rent your personal data and do not disclose it to third parties for their own purposes. Your data is not used to train any third-party model.",
+            "1": "Screen relevance checks are performed by our configured AI provider, ILMU AI (YTL AI Labs), under instructions to minimize the data in each prompt, with training on API data disabled. Push notifications on Android are delivered through Google Firebase Cloud Messaging, which processes the delivery token outside Malaysia under Google's contractual safeguards.",
+            "2": "Where personal data may be transferred to a place outside Malaysia, the transfer is made with your consent, to a provider bound to protect the data at a standard substantially similar to the PDPA, and limited to what the feature you enabled requires. The web and extension clients make no other third-party requests: no analytics, advertising or tracking scripts."
+          }
+        },
+        "6": {
+          "heading": "Sensitive personal data",
+          "body": {
+            "0": "We do not collect or process sensitive personal data as defined by the PDPA (such as your health, religion, political opinions or criminal records). Camera monitoring runs entirely on your device, so the images it analyses are never transmitted or stored by us. If you voluntarily include sensitive information in notes or documents you create, it is stored only for you, encrypted at rest, and never disclosed."
+          }
+        },
+        "7": {
+          "heading": "Retention and deletion",
+          "body": {
+            "0": "We keep your data only as long as your account is active or as needed for the purposes above, under our documented retention schedule. You can request deletion of your account in Settings: after a 30-day grace period during which you can cancel, your account and all owned data are hard-deleted.",
+            "1": "You can also export your data as an encrypted download, available once per day and retained for 7 days. Accounts that remain unverified for 7 days are deleted."
+          }
+        },
+        "8": {
+          "heading": "Security",
+          "body": {
+            "0": "We protect your personal data with the PDPA Security Principle: passwords are hashed with bcrypt; tokens are stored hashed; files and exports are encrypted at rest; transport is HTTPS-only in production; and access to your data is scoped to your account so other users cannot see or access it. We keep your data accurate and, where practical, let you correct it yourself."
+          }
+        },
+        "9": {
+          "heading": "Your rights under the PDPA",
+          "body": {
+            "0": "Under the PDPA you have the right to: request access to and a copy of your personal data (use the encrypted self-service export); request correction of inaccurate data (edit your profile and settings, or contact us); withdraw consent to optional processing (adjust the corresponding setting); and object to direct marketing.",
+            "1": "We do not send direct marketing messages; the notifications you receive are service messages you configured yourself (reminders, session alerts and account security notices).",
+            "2": "You may lodge a complaint about our handling of your personal data with us via the contact link below, or with the Personal Data Protection Department (Jabatan Perlindungan Data Peribadi) of the Malaysian Ministry of Communications and Digital, the office of the Data Protection Commissioner."
+          }
+        },
+        "10": {
+          "heading": "Changes to this policy",
+          "body": {
+            "0": "If this policy materially changes, we will notify you in the app before the change takes effect. The version above reflects the currently effective policy."
+          }
+        },
+        "11": {
+          "heading": "Contact",
+          "body": {
+            "0": "Questions, access or correction requests? Contact us from the footer contact link on this page. We respond to PDPA requests within a reasonable period and at no charge."
+          }
+        }
+      }
+    },
+    "terms": {
+      "eyebrow": "The agreement between us",
+      "title": "Terms of Service",
+      "updated": "Last updated: 1 November 2026",
+      "sections": {
+        "0": {
+          "heading": "Accepting these terms",
+          "body": {
+            "0": "By creating a Fokuslah! account or using the service, you agree to these Terms of Service and to our Privacy Policy. If you do not agree, do not create an account or use the service.",
+            "1": "These terms apply to the web app, the browser companion extension and the Android companion app."
+          }
+        },
+        "1": {
+          "heading": "Your account",
+          "body": {
+            "0": "You must provide a valid email address and keep your password confidential. You are responsible for activity under your account.",
+            "1": "Accounts that remain unverified for 7 days are deleted. You may delete your account at any time from Settings; deletion proceeds after a 30-day grace period."
+          }
+        },
+        "2": {
+          "heading": "Acceptable use",
+          "body": {
+            "0": "Fokuslah! is a personal focus tool for individual students and professionals. You agree not to use the service to monitor anyone without their informed consent, to attempt to access another user's data, to probe or disrupt the service, or to circumvent rate limits and safety controls.",
+            "1": "The monitoring features are for your own accountability. Using camera, screen or device signals to surveil other people is prohibited."
+          }
+        },
+        "3": {
+          "heading": "Your content",
+          "body": {
+            "0": "You retain ownership of the tasks, sessions, documents and other content you create. You grant us the limited right to store and process that content to operate the service for you.",
+            "1": "You can export your data and delete your account at any time; see the Privacy Policy for retention details."
+          }
+        },
+        "4": {
+          "heading": "Availability and changes",
+          "body": {
+            "0": "We aim for continuous availability but do not guarantee uninterrupted service. Features behind preview flags may change or be removed. We may modify or discontinue parts of the service; material changes will be announced in the app.",
+            "1": "If these terms materially change, you will be asked to review and accept the updated version before continuing to use affected features."
+          }
+        },
+        "5": {
+          "heading": "Disclaimers and liability",
+          "body": {
+            "0": "The service is provided \"as is\" without warranties of any kind, to the extent permitted by law. Fokuslah! supports your focus habits but does not guarantee productivity outcomes.",
+            "1": "To the extent permitted by law, our liability for damages arising from the service is limited to the greater of the amount you paid us in the 12 months before the claim, or zero, since the service may be provided free of charge."
+          }
+        },
+        "6": {
+          "heading": "Contact",
+          "body": {
+            "0": "Questions about these terms? Contact us from the footer contact link on this page."
+          }
+        }
+      }
+    }
   }
 }

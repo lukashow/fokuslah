@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Public legal pages: `/[locale]/privacy` and `/[locale]/terms`, linked from the landing footer legal bar, in English, Malay and Simplified Chinese. The privacy policy is grounded in the PRV rules and written as a PDPA (Malaysia, 2010) s.4 notice — controller identity, processing purposes, on-device guarantees, third-party disclosures (ILMU AI, FCM), cross-border transfer conditions, sensitive-data statement, retention/deletion, PDPA rights and complaint channel.
+
 - **api:** Authenticated users get relaxed rate limits (CR-0021): read-only requests (`GET`/`HEAD`/`OPTIONS`) are no longer throttled, write requests get the doubled per-user budget (240/min), `POST /auth/refresh` allows 60/min for a live session, and the inbound Socket.IO event budgets (`companion:signal`, `extension:active-tab`, `enforcement:ack`, calibration/hand-profile) are doubled. Anonymous limits are unchanged.
 
 - **repo:** `deploy/` gains the documented Caddy edge: a `caddy` service in `docker-compose.prod.yml` (automatic Let's Encrypt TLS, HSTS, gzip/zstd), a two-domain `Caddyfile` routing the web origin's `/api/*` and `/socket.io/*` to the API, plus the `.env.production.example` template and a deploy runbook README; the cloudflared setup remains documented as an alternative edge.

@@ -1702,5 +1702,153 @@
     "reload": "Muat semula",
     "offlineTitle": "Anda di luar talian",
     "offlineBody": "Sambung semula untuk meneruskan. Kerja yang disimpan akan disegerakkan apabila anda kembali."
+  },
+  "legal": {
+    "privacy": {
+      "eyebrow": "Data anda, peranti anda",
+      "title": "Dasar Privasi",
+      "updated": "Dikemas kini: 3 Disember 2026",
+      "sections": {
+        "0": {
+          "heading": "Tentang kami",
+          "body": {
+            "0": "Fokuslah! ialah platform akauntabiliti fokus untuk pelajar dan profesional individu. Pengawal data bagi data peribadi anda ialah Stuck Queue Valley, pengendali perkhidmatan ini.",
+            "1": "Dasar ini ialah notis privasi kami di bawah seksyen 4 Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia. Ia menerangkan siapa kami, tujuan pemprosesan data peribadi anda, apa yang tidak pernah meninggalkan peranti anda, pihak ketiga yang terlibat, pemindahan merentas sempadan, serta hak anda di bawah PDPA."
+          }
+        },
+        "1": {
+          "heading": "Tujuan pemprosesan",
+          "body": {
+            "0": "Kami memproses data peribadi anda untuk: menyediakan dan mengendalikan akaun anda; menjalankan sesi fokus beserta pemasa dan ringkasannya; menyimpan tugas, tabiat, kalendar dan matlamat yang anda cipta; mengira analitik dan kemajuan anda; melaksanakan pemantauan perhatian dan skrin yang anda setujui secara berasingan; menghantar pemberitahuan yang anda aktifkan; mengekalkan keselamatan dan ketersediaan perkhidmatan; serta mematuhi kewajipan undang-undang.",
+            "1": "Pemberian alamat e-mel, nama paparan dan kata laluan diperlukan untuk mencipta akaun: tanpanya kami tidak dapat mengendalikan perkhidmatan untuk anda. Semua data lain adalah pilihan dan hanya diproses apabila anda menciptanya atau bersetuju kepadanya."
+          }
+        },
+        "2": {
+          "heading": "Yang kekal di peranti anda",
+          "body": {
+            "0": "Kamera web anda digunakan pada peranti untuk pemantauan muka dan pandangan. Bingkai kamera, penanda muka dan pembenaman tidak pernah meninggalkan peranti anda dan tidak dimuat naik, disimpan atau dihantar.",
+            "1": "Apabila pemantauan skrin diaktifkan, bingkai skrin dihantar hanya ke titik semakan skrin kami untuk keputusan kaitan. Bingkai disimpan dalam memori, dihantar hanya kepada pembekal AI yang ditetapkan, dan tidak pernah disimpan, dilog, dicache atau dimasukkan dalam laporan ralat. Hanya terbitan terikat yang tidak boleh dibina semula disimpan."
+          }
+        },
+        "3": {
+          "heading": "Yang kami kumpulkan",
+          "body": {
+            "0": "Data akaun: alamat e-mel, nama paparan dan kata laluan anda (dicincang).",
+            "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
+            "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
+            "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."
+          }
+        },
+        "4": {
+          "heading": "Persetujuan dan penunjuk",
+          "body": {
+            "0": "Pemantauan kamera dan skrin masing-masing memerlukan persetujuan anda yang jelas dan berversi, dengan penunjuk yang kelihatan semasa aktif. Anda boleh menarik balik persetujuan pada bila-bila masa dalam Tetapan; penarikan balik segera menghentikan pemprosesan berkenaan. Pengayaan konteks pilihan adalah pilihan masuk berasingan yang boleh anda tarik balik secara bebas.",
+            "1": "Anda boleh menarik balik persetujuan kepada pemprosesan pilihan pada bila-bila masa dengan melaraskan tetapan atau memadam data berkenaan. Penarikan balik tidak menjejaskan pemprosesan yang telah dijalankan secara sah, dan data akaun yang diperlukan untuk mengendalikan akaun anda disimpan seperti yang dinyatakan di bawah."
+          }
+        },
+        "5": {
+          "heading": "Pendedahan kepada pihak ketiga dan pemindahan merentas sempadan",
+          "body": {
+            "0": "Kami tidak menjual atau menyewakan data peribadi anda dan tidak mendedahkannya kepada pihak ketiga untuk tujuan mereka sendiri. Data anda tidak digunakan untuk melatih mana-mana model pihak ketiga.",
+            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google.",
+            "2": "Jika data peribadi mungkin dipindahkan ke tempat di luar Malaysia, pemindahan dibuat dengan persetujuan anda, kepada pembekal yang terikat melindungi data pada tahap yang hampir sama dengan PDPA, dan terhad kepada apa yang diperlukan oleh ciri yang anda aktifkan. Klien web dan sambungan tidak membuat permintaan pihak ketiga lain: tiada skrip analitik, pengiklanan atau penjejakan."
+          }
+        },
+        "6": {
+          "heading": "Data peribadi sensitif",
+          "body": {
+            "0": "Kami tidak mengumpul atau memproses data peribadi sensitif seperti yang ditakrifkan oleh PDPA (seperti kesihatan, agama, pendapat politik atau rekod jenayah anda). Pemantauan kamera berjalan sepenuhnya pada peranti anda, jadi imej yang dianalisisnya tidak pernah dihantar atau disimpan oleh kami. Jika anda memasukkan maklumat sensitif secara sukarela dalam nota atau dokumen yang anda cipta, ia disimpan hanya untuk anda, dienkripsi semasa disimpan, dan tidak didedahkan."
+          }
+        },
+        "7": {
+          "heading": "Pengekalan dan pemadaman",
+          "body": {
+            "0": "Kami menyimpan data anda hanya selagi akaun anda aktif atau selagi diperlukan untuk tujuan di atas, mengikut jadual pengekalan kami yang didokumenkan. Anda boleh meminta pemadaman akaun anda dalam Tetapan: selepas tempoh 30 hari yang boleh anda batalkan, akaun dan semua data milik anda dipadam sepenuhnya.",
+            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Akaun yang belum disahkan selama 7 hari akan dipadam."
+          }
+        },
+        "8": {
+          "heading": "Keselamatan",
+          "body": {
+            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan dicincang dengan bcrypt; token disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
+          }
+        },
+        "9": {
+          "heading": "Hak anda di bawah PDPA",
+          "body": {
+            "0": "Di bawah PDPA anda berhak untuk: meminta akses kepada dan salinan data peribadi anda (guna eksport layan diri terenkripsi); meminta pembetulan data yang tidak tepat (sunting profil dan tetapan anda, atau hubungi kami); menarik balik persetujuan kepada pemprosesan pilihan (laraskan tetapan berkenaan); dan membantah pemasaran langsung.",
+            "1": "Kami tidak menghantar mesej pemasaran langsung; pemberitahuan yang anda terima ialah mesej perkhidmatan yang anda konfigurasikan sendiri (peringatan, amaran sesi dan notis keselamatan akaun).",
+            "2": "Anda boleh membuat aduan tentang pengendalian data peribadi anda kepada kami melalui pautan hubungan di bawah, atau kepada Jabatan Perlindungan Data Peribadi, Kementerian Komunikasi dan Digital Malaysia, iaitu pejabat Pesuruhjaya Perlindungan Data."
+          }
+        },
+        "10": {
+          "heading": "Perubahan dasar ini",
+          "body": {
+            "0": "Jika dasar ini berubah secara material, kami akan memaklumkan anda dalam aplikasi sebelum perubahan itu berkuat kuasa. Versi di atas mencerminkan dasar yang sedang berkuat kuasa."
+          }
+        },
+        "11": {
+          "heading": "Hubungi",
+          "body": {
+            "0": "Ada soalan, permintaan akses atau pembetulan? Hubungi kami melalui pautan hubungan di footer halaman ini. Kami membalas permintaan PDPA dalam tempoh yang munasabah dan tanpa caj."
+          }
+        }
+      }
+    },
+    "terms": {
+      "eyebrow": "Perjanjian antara kami",
+      "title": "Terma Perkhidmatan",
+      "updated": "Dikemas kini: 1 November 2026",
+      "sections": {
+        "0": {
+          "heading": "Menerima terma ini",
+          "body": {
+            "0": "Dengan mencipta akaun Fokuslah! atau menggunakan perkhidmatan ini, anda bersetuju dengan Terma Perkhidmatan ini dan Dasar Privasi kami. Jika anda tidak bersetuju, jangan cipta akaun atau gunakan perkhidmatan ini.",
+            "1": "Terma ini terpakai kepada aplikasi web, sambungan teman pelayar dan aplikasi teman Android."
+          }
+        },
+        "1": {
+          "heading": "Akaun anda",
+          "body": {
+            "0": "Anda mesti memberikan alamat e-mel yang sah dan menjaga kerahsiaan kata laluan anda. Anda bertanggungjawab atas aktiviti dalam akaun anda.",
+            "1": "Akaun yang belum disahkan selama 7 hari akan dipadam. Anda boleh memadamkan akaun anda pada bila-bila masa dari Tetapan; pemadaman diteruskan selepas tempoh 30 hari."
+          }
+        },
+        "2": {
+          "heading": "Penggunaan yang boleh diterima",
+          "body": {
+            "0": "Fokuslah! ialah alat fokus peribadi untuk pelajar dan profesional individu. Anda bersetuju untuk tidak menggunakan perkhidmatan ini untuk memantau sesiapa tanpa persetujuan termaklum mereka, cuba mengakses data pengguna lain, menyiasat atau mengganggu perkhidmatan, atau memintas had kadar dan kawalan keselamatan.",
+            "1": "Ciri pemantauan adalah untuk akauntabiliti anda sendiri. Menggunakan kamera, skrin atau isyarat peranti untuk mengintip orang lain adalah dilarang."
+          }
+        },
+        "3": {
+          "heading": "Kandungan anda",
+          "body": {
+            "0": "Anda mengekalkan pemilikan tugas, sesi, dokumen dan kandungan lain yang anda cipta. Anda memberikan kami hak terhad untuk menyimpan dan memproses kandungan itu bagi mengendalikan perkhidmatan untuk anda.",
+            "1": "Anda boleh mengeksport data anda dan memadamkan akaun anda pada bila-bila masa; lihat Dasar Privasi untuk butiran pengekalan."
+          }
+        },
+        "4": {
+          "heading": "Ketersediaan dan perubahan",
+          "body": {
+            "0": "Kami berusaha untuk ketersediaan berterusan tetapi tidak menjamin perkhidmatan tanpa gangguan. Ciri di sebalik bendera pratonton boleh berubah atau dikeluarkan. Kami boleh mengubah atau menghentikan sebahagian perkhidmatan; perubahan material akan diumumkan dalam aplikasi.",
+            "1": "Jika terma ini berubah secara material, anda akan diminta menyemak dan menerima versi kemas kini sebelum terus menggunakan ciri yang terkesan."
+          }
+        },
+        "5": {
+          "heading": "Penafian dan liabiliti",
+          "body": {
+            "0": "Perkhidmatan disediakan \"seadanya\" tanpa jaminan apa-apa, setakat yang dibenarkan oleh undang-undang. Fokuslah! menyokong tabiat fokus anda tetapi tidak menjamin hasil produktiviti.",
+            "1": "Setakat yang dibenarkan oleh undang-undang, liabiliti kami atas kerosakan yang timbul daripada perkhidmatan terhad kepada jumlah yang lebih tinggi antara apa yang anda bayar kepada kami dalam 12 bulan sebelum tuntutan, atau sifar, memandangkan perkhidmatan ini mungkin disediakan percuma."
+          }
+        },
+        "6": {
+          "heading": "Hubungi",
+          "body": {
+            "0": "Ada soalan tentang terma ini? Hubungi kami melalui pautan hubungan di footer halaman ini."
+          }
+        }
+      }
+    }
   }
 }

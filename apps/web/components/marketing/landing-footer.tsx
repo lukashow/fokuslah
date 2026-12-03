@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { motion } from 'framer-motion';
 import { BrandLogo } from '@/components/layout/brand-logo';
@@ -21,13 +21,15 @@ const COLUMN_LINKS: Record<ColumnId, string[]> = {
 
 /**
  * Landing footer: brand column with social links, three link columns
- * and the legal bar. Links are placeholders (href="#") until real
- * routes exist. Columns reveal in a stagger; links and socials lift
+ * and the legal bar. Column links are placeholders (href="#") until
+ * real routes exist; the legal bar links to the public privacy and
+ * terms pages. Columns reveal in a stagger; links and socials lift
  * on hover (ADR 0028).
  */
 export function LandingFooter() {
   const t = useTranslations('landingFooter');
   const tShell = useTranslations('shell');
+  const locale = useLocale();
   const year = 2026;
 
   return (
@@ -70,7 +72,10 @@ export function LandingFooter() {
                 <ul className="mt-4 flex flex-col gap-4">
                   {COLUMN_LINKS[column].map((link) => (
                     <li key={link}>
-                      <motion.div whileHover={{ x: 3 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+                      <motion.div
+                        whileHover={{ x: 3 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                      >
                         <Link
                           href="#"
                           className="rounded-control text-sm text-[#6B7280] transition hover:text-ink focus-visible:outline-2 dark:text-[#9DA0A6] dark:hover:text-white"
@@ -89,16 +94,16 @@ export function LandingFooter() {
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-6">
                 <a
-                  href="#"
-                  className="rounded-control text-xs text-[#6B7280] transition hover:text-ink focus-visible:outline-2 dark:text-[#9DA0A6] dark:hover:text-white"
-                >
-                  {t('legal.terms')}
-                </a>
-                <a
-                  href="#"
+                  href={`/${locale}/privacy`}
                   className="rounded-control text-xs text-[#6B7280] transition hover:text-ink focus-visible:outline-2 dark:text-[#9DA0A6] dark:hover:text-white"
                 >
                   {t('legal.privacy')}
+                </a>
+                <a
+                  href={`/${locale}/terms`}
+                  className="rounded-control text-xs text-[#6B7280] transition hover:text-ink focus-visible:outline-2 dark:text-[#9DA0A6] dark:hover:text-white"
+                >
+                  {t('legal.terms')}
                 </a>
               </div>
               <p className="text-xs text-[#6B7280] dark:text-[#9DA0A6]">
