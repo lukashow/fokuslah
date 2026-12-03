@@ -84,7 +84,7 @@ export function FocusSessionScene({
           immersive
             ? 'h-dvh rounded-none border-0 bg-transparent p-4 shadow-none dark:shadow-none sm:p-6'
             : 'min-h-[640px] p-4 sm:p-6',
-          'border-white/80 shadow-[0_16px_48px_rgba(0,0,0,0.06)] dark:border-white/15 dark:shadow-xl',
+          'border-white/80 dark:border-white/15',
         )}
       >
         {/* The in-card backdrop crossfades out as the fullscreen layer takes
