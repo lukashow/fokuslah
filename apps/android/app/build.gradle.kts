@@ -20,23 +20,31 @@ android {
         applicationId = "com.stuckqueuevalley.fokuslah"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (System.getenv("VERSION_CODE")
+            ?: project.findProperty("VERSION_CODE") as String?)
+            ?.toIntOrNull() ?: 1
+        versionName = (System.getenv("VERSION_NAME")
+            ?: project.findProperty("VERSION_NAME") as String?)
+            ?.takeIf { it.isNotBlank() } ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        val keystorePath = System.getenv("KEYSTORE_FILE")
-            ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?)
+        val keystorePath = (System.getenv("KEYSTORE_FILE")
+            ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?))
+            ?.takeIf { it.isNotBlank() }
         if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                    ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?)
-                keyAlias = System.getenv("KEY_ALIAS")
-                    ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?)
-                keyPassword = System.getenv("KEY_PASSWORD")
-                    ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?)
+                storePassword = (System.getenv("KEYSTORE_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?))
+                    ?.takeIf { it.isNotBlank() }
+                keyAlias = (System.getenv("KEY_ALIAS")
+                    ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?))
+                    ?.takeIf { it.isNotBlank() }
+                keyPassword = (System.getenv("KEY_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?))
+                    ?.takeIf { it.isNotBlank() }
             }
         }
     }
