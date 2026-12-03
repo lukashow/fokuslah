@@ -183,6 +183,8 @@ class CameraCompanionPipeline @Inject constructor(
     private fun analyzeFrame(imageProxy: ImageProxy, generation: Long) {
         var rotated: Bitmap? = null
         var rawBitmap: Bitmap? = null
+        var phoneBitmap: Bitmap? = null
+        var phoneBitmapDispatched = false
         try {
             val activeDetector = synchronized(lock) {
                 if (running && sessionGeneration == generation) detector else null
@@ -204,7 +206,7 @@ class CameraCompanionPipeline @Inject constructor(
                 sessionGeneration == generation &&
                 timestampMs - lastPhoneDispatchMs >= HandConstants.PHONE_DETECT_INTERVAL_MS &&
                 !phoneBusy.get()
-            val phoneBitmap = if (mayRunPhone) {
+            phoneBitmap = if (mayRunPhone) {
                 rotated.copy(Bitmap.Config.ARGB_8888, false)
             } else {
                 null
@@ -213,11 +215,13 @@ class CameraCompanionPipeline @Inject constructor(
             val hands = synchronized(handDetectorLock) {
                 if (!running || sessionGeneration != generation) {
                     phoneBitmap?.recycle()
+                    phoneBitmap = null
                     return
                 }
                 val detected = activeDetector.detectHands(rotated, timestampMs)
                 if (!running || sessionGeneration != generation) {
                     phoneBitmap?.recycle()
+                    phoneBitmap = null
                     return
                 }
                 controller.onCameraFrame(detected, timestampMs)
@@ -237,24 +241,30 @@ class CameraCompanionPipeline @Inject constructor(
                     if (running && sessionGeneration == generation) phoneExecutor else null
                 }
                 if (executor != null) {
+                    phoneBitmapDispatched = true
                     dispatchPhoneDetection(
                         executor = executor,
                         activeDetector = activeDetector,
-                        bitmap = phoneBitmap,
+                        bitmap = phoneBitmap!!,
                         handsSnapshot = hands,
                         timestampMs = timestampMs,
                         generation = generation,
                     )
                 } else {
                     phoneBitmap.recycle()
+                    phoneBitmap = null
                     phoneBusy.set(false)
                 }
             } else {
                 phoneBitmap?.recycle()
+                phoneBitmap = null
             }
         } catch (e: Throwable) {
             Log.w(TAG, "Frame analysis error", e)
         } finally {
+            if (!phoneBitmapDispatched) {
+                phoneBitmap?.recycle()
+            }
             if (rotated != null && rotated !== rawBitmap) {
                 rotated.recycle()
             }
