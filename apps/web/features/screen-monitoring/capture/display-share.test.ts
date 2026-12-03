@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SCREEN_MAX_BYTES } from '@fokuslah/shared';
-import { openScreenShare } from './display-share';
+import { openScreenShare, ScreenNotShared } from './display-share';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -61,8 +61,25 @@ describe('transient display capture (FR-SCR-01/02, PRV-02/03/09)', () => {
     expect(h.picker).toHaveBeenCalledWith({
       video: { frameRate: 1, displaySurface: 'monitor' },
       audio: false,
+      selfBrowserSurface: 'exclude',
+      surfaceSwitching: 'exclude',
     });
     expect(h.track.stop).toHaveBeenCalledTimes(1);
+  });
+  it.each(['AbortError', 'NotAllowedError'])(
+    'handles picker %s neutrally and permits retry',
+    async (name) => {
+      const h = fixture();
+      h.picker.mockRejectedValueOnce(new DOMException('Picker closed', name));
+      await expect(h.open()).rejects.toBeInstanceOf(ScreenNotShared);
+      expect(h.picker).toHaveBeenCalledTimes(1);
+      (await h.open()).stop();
+    },
+  );
+  it('does not hide actual device failures', async () => {
+    const h = fixture();
+    h.picker.mockRejectedValueOnce(new DOMException('Device unreadable', 'NotReadableError'));
+    await expect(h.open()).rejects.toMatchObject({ name: 'NotReadableError' });
   });
   it('draws a fresh scaled frame for each request, encodes JPEG 0.6, clears canvas and closes the bitmap', async () => {
     const h = fixture();
@@ -72,7 +89,7 @@ describe('transient display capture (FR-SCR-01/02, PRV-02/03/09)', () => {
     const frame = await share.capture(new AbortController().signal);
     expect(share.surface).toBe('window');
     expect(frame.type).toBe('image/jpeg');
-    expect(a.dimensions).toEqual([[1024, 540]]);
+    expect(a.dimensions).toEqual([[960, 506]]);
     expect(a.encode).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.6);
     const canvas = create.mock.results.find((r) => r.value instanceof HTMLCanvasElement)
       ?.value as HTMLCanvasElement;

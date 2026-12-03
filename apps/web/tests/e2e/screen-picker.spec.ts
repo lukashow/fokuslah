@@ -55,7 +55,14 @@ test('Chromium opens and stops a native share, then encodes only synthetic canva
         '</title><button>Share synthetic tab</button><output></output><script src="/bundle.js"></script>',
     });
   });
+  // The capturing tab is excluded; give the isolated browser a separate synthetic target.
+  const source = await page.context().newPage();
+  await source.setContent('<title>' + title + '</title><p>Synthetic source</p>');
   await page.goto(origin + '/fixture');
+  await page.evaluate(() => {
+    document.title = 'Share controls';
+  });
+  await page.bringToFront();
   await page.evaluate((maxBytes) => {
     const { captureHarness } = window as unknown as { captureHarness: typeof Capture };
     const output = document.querySelector('output');

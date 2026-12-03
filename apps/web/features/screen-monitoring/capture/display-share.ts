@@ -2,6 +2,9 @@ import { SCREEN_JPEG_QUALITY, SCREEN_MAX_BYTES, SCREEN_MAX_EDGE_PX } from '@foku
 import type { ScreenShare } from './types';
 import { prepareSurfaceProof } from './surface-proof';
 
+/** Only a rejection from the native acquisition call may become this neutral UI outcome. */
+export class ScreenNotShared extends Error {}
+
 const stopped = () => new DOMException('Screen sampling stopped', 'AbortError');
 function pending<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   if (signal.aborted) return Promise.reject(stopped());
@@ -122,10 +125,20 @@ export async function openScreenShare({
   onEnded: () => void;
 }): Promise<ScreenShare> {
   if (!allowed()) throw stopped();
-  const stream = await navigator.mediaDevices.getDisplayMedia({
+  const options = {
     video: { frameRate: 1, displaySurface: 'monitor' },
     audio: false,
-  });
+    selfBrowserSurface: 'exclude',
+    surfaceSwitching: 'exclude',
+  } as const;
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia(options);
+  } catch (error) {
+    if (error instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(error.name))
+      throw new ScreenNotShared();
+    throw error;
+  }
   const tracks = stream.getVideoTracks(),
     track = tracks[0];
   const release = () => stream.getTracks().forEach((t) => t.stop());
