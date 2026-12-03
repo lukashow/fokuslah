@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED — pending requester decisions and approval |
+| Status | APPROVED — requester accepted all three recommendations on 2026-12-03; not yet applied |
 | Requested by | Fokuslah! project requester |
 | Date | 2026-12-03 |
 | Phase | P1 / v1.0, M4-03; bound M7-04 and M4-04 privacy regressions |
@@ -47,13 +47,13 @@ Numbering: the previous CR-0020 and its architecture decision were reverted. The
 - **Extend the existing timeline, don't create a second one.** The summary already mounts `ScreenTimeline` for SCREEN sessions. Today it shows localized time/relevance, a visible empty state and retry on fetch error. History already contains `checkedAt`, `relevance`, nullable `category` and `reasonCode`, ordered by time then ID. Show a localized ordered list of discrete observations, not an inferred minute-by-minute record. Add a localized categorical explanation and omit absent category. After a **successful empty** result render no timeline, heading or blank card. Keep loading and retry distinct from empty; no fetch for timer-only sessions.
 - **Separate the client cap from server compatibility.** On current master BR-SCR-02, §13 and the shared constant are **1024**, not 960. Propose 960 for new outgoing captures, preserve aspect ratio/no upscaling, existing JPEG quality and 400 KB ceiling. Keep the API's ≤1024 ceiling temporarily for existing clients; tighten only when those builds retire. Do not change the existing ILMU GLM `reasoning_effort: 'low'`, prompt, two-observation rule, provider, 600/day quota or history storage. No YouTube content scripts, corner masking, or false-positive overrides.
 
-## 3. Decisions for approval
+## 3. Decisions approved by the requester on 2026-12-03
 
-| # | Question | Recommendation pending requester confirmation |
+| # | Question | Approved decision |
 | --- | --- | --- |
-| 1 | Can exact block MAE be a *synthetic evaluation reference* instead of a production retention requirement? | **Yes.** A previous 576-cell ordered luminance grid is a recognizable thumbnail even in volatile RAM. Do not retain it, its equivalent, or an old video frame between real samples. Use exact dHash + MAE only against synthetic paired fixtures. For production evaluate a bounded, per-session non-image sketch that also detects global luminance changes; use only representations formally reviewed as non-reconstructible under BR-SCR-12, including the dHash if retained. Compare its missed transitions and extra triggers against the exact reference. If no reviewed representation meets the target, keep bound production heartbeat-only. Alternative: if bit-for-bit MAE is mandatory, block production detector delivery pending a separate privacy decision; this CR grants no PRV exception. |
-| 2 | Is 30–60 s an intended new restriction? | **No:** exercise 30 and 60 s explicitly and preserve valid existing preferences. The current schema accepts positive integer seconds up to 60, default 60; the 5 s dispatch floor and eligibility/busy/backoff gates still apply. Do not postpone a due heartbeat to satisfy the settle guard. Alternative: enforce a new 30 s floor, with explicit migration/compatibility for saved values. |
-| 3 | What does “<1 ms” measure? | Target **p95 <1 ms for the comparison kernel**, not an unmeasured cross-browser claim. Separately report screen readback, resize, worker handoff and end-to-end p50/p95 on named minimum-device Chrome, Edge and Firefox, visible and hidden, with camera on/off. If the target must cover capture/readback too, specify this stricter gate before benchmarking. |
+| 1 | Can exact block MAE be a *synthetic evaluation reference* instead of a production retention requirement? | **Yes.** Use exact dHash + MAE only on paired synthetic fixtures. Do not retain the 576-cell luminance grid, an equivalent thumbnail or an old video frame between real samples. Evaluate a bounded, per-session non-image signature that can detect global luminance changes. Before production, review it (including any retained dHash) as non-reconstructible under BR-SCR-12 and compare missed transitions and extra triggers against the exact reference. Until both gates pass, keep bound production heartbeat-only. No PRV exception is granted. |
+| 2 | Is 30–60 s an intended new restriction? | **No.** Test 30 and 60 s explicitly. Keep existing valid preferences, including shorter values; the maximum and default remain 60 s. Preserve the 5 s dispatch floor and eligibility/busy/backoff gates. The settle guard must not postpone a due heartbeat. No preference migration. |
+| 3 | What does “<1 ms” measure? | Target **p95 <1 ms for the comparison kernel only**. Separately report capture/readback, resize, worker handoff and end-to-end p50/p95 on named minimum-device Chrome, Edge and Firefox, visible and hidden, with camera on/off. This is a benchmark target, not an observed result. |
 
 ### Acquisition error policy
 
@@ -99,4 +99,4 @@ Numbering: the previous CR-0020 and its architecture decision were reverted. The
 
 ## 5. Application log
 
-Not applied. No implementation, release, model staging, production flag or provider change is authorized by this proposal.
+2026-12-03 — The requester approved all three recommendations in §3. Approval is recorded in the CR and index only. The specification changes in §4.1 have not been applied; no implementation, release, model staging, flag or provider change was made.
