@@ -19,6 +19,7 @@
     "@fokuslah/sdk": "workspace:*",
     "@fokuslah/shared": "workspace:*",
     "@fokuslah/ui": "workspace:*",
+    "dotenv": "^18.0.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "socket.io-client": "^4.8.1"

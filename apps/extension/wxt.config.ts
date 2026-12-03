@@ -1,5 +1,10 @@
+import { config as loadRootDotenv } from 'dotenv';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'wxt';
+
+// pnpm runs filtered scripts with cwd = apps/extension, but env vars live in the
+// single repo-root .env — load it explicitly. Real process env always wins.
+loadRootDotenv({ path: '../../.env', quiet: true });
 
 // Never send credentials to an insecure remote origin. Loopback defaults are for local builds.
 function endpoint(name: string, fallback: string) {
