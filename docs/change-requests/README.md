@@ -23,27 +23,27 @@ A change request records **why and how a requirement changed**. It is the bridge
 
 ## Index
 
-| CR                                                          | Title                                                                               | Status   | Phase                      | Date       |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | -------------------------- | ---------- |
-| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits (incl. monthly cadence)         | APPLIED  | P1                         | 2026-11-30 |
-| [CR-0002](./CR-0002-joint-screen-and-browser-delivery.md)   | Joint screen monitoring and browser enforcement delivery for v1.0                   | APPLIED  | P1 (browser); P2 (Android) | 2026-12-01 |
-| [CR-0003](./CR-0003-adaptive-screen-monitoring.md)          | Change-driven screen checks and consented browser assistance                        | APPLIED  | P1 (joint M4/M7)           | 2026-12-01 |
-| [CR-0004](./CR-0004-study-room-voting-breakouts-chooser.md) | Study room voting, polls, breakout groups, random chooser                           | PROPOSED | P4                         | 2026-12-01 |
-| [CR-0005](./CR-0005-smtp-mode-real-server.md)               | Configurable real SMTP for transactional email (dev flag, Mailpit stays test-only)  | PROPOSED | P1                         | 2026-12-01 |
-| [CR-0006](./CR-0006-auth-endpoint-status-exemptions.md)     | Enumerate the auth endpoints exempt from account-status gates                       | APPLIED  | P1                         | 2026-12-01 |
-| [CR-0007](./CR-0007-notification-dedupe-window.md)          | Bound NR-02 dedupe for notifications without an in-app record                       | APPLIED  | P1                         | 2026-12-01 |
-| [CR-0008](./CR-0008-dedicated-test-redis.md)                | Disposable Dockerized Redis for automated suites                                    | APPLIED  | P1                         | 2026-12-01 |
-| [CR-0009](./CR-0009-defer-ac-anl-08-large-task-clause.md)   | Defer the large-task clause of AC-ANL-08 to P3                                      | APPLIED  | P1 → P3                    | 2026-12-01 |
-| [CR-0010](./CR-0010-android-companion.md)                   | Expand the Phase 2 Android companion                                                | APPLIED  | P2 (M14 extras)            | 2026-12-01 |
-| [CR-0011](./CR-0011-calendar-import-ocr-milestones.md)      | Timetable import, OCR assignment briefs and planner milestones                      | APPLIED  | P3 (joint v3.0 release)    | 2026-12-01 |
-| [CR-0012](./CR-0012-hand-activity-monitoring.md)            | Hand activity monitoring from the prototype, with reusable phone-camera calibration | APPLIED  | P1 (M3)                    | 2026-12-01 |
-| [CR-0013](./CR-0013-android-hand-companion.md)              | Android app as the hand-detection companion, with M8 delivered in Phase 1           | APPLIED  | P1 (M3, M8); P2 extras     | 2026-12-01 |
-| [CR-0014](./CR-0014-android-p1-p2-reconciliation.md)        | Keep the P1 Android companion and restore the P2 extras                             | APPLIED  | P1 (M3, M8); P2 (M14)      | 2026-12-02 |
-| [CR-0015](./CR-0015-correct-ac-cal-02-dst-fixture.md)       | Correct the AC-CAL-02 spring-DST fixture                                            | APPLIED  | P1 (M5)                    | 2026-12-02 |
-| [CR-0015](./CR-0015-browser-registration-foundation.md)     | Bring shared device registration forward for M7-02                                  | APPLIED  | P1 (M7-02, M8-02)          | 2026-12-02 |
-| [CR-0016](./CR-0016-browser-registration-lifecycle.md)      | Preserve a browser installation's live binding and revocation                       | APPLIED  | P1 (M7-02)                 | 2026-12-02 |
-| [CR-0017](./CR-0017-ilmu-vision-provider.md)                | Add server-side ILMU Vision for screen relevance                                    | APPLIED  | P1 (M4-01)                 | 2026-12-02 |
-| [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls      | APPLIED  | P1 (M7-03)                 | 2026-12-02 |
-| [CR-0019](./CR-0019-browser-only-screen.md) | Optional browser-only SCREEN and Privacy Pause | APPLIED | P1 (M4/M7) | 2026-12-03 |
-| [CR-0020](./CR-0020-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model           | APPLIED  | P1 (M6-07); P3 re-spec     | 2026-12-03 |
-| [CR-0021](./CR-0021-authenticated-rate-limit-relaxation.md) | Authenticated rate-limit relaxation (no throttle on reads, 2x on writes and socket events) | APPROVED | P1                          | 2026-12-03 |
+| CR                                                          | Title                                                                                      | Status   | Phase                      | Date       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------- | -------------------------- | ---------- |
+| [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits (incl. monthly cadence)                | APPLIED  | P1                         | 2026-11-30 |
+| [CR-0002](./CR-0002-joint-screen-and-browser-delivery.md)   | Joint screen monitoring and browser enforcement delivery for v1.0                          | APPLIED  | P1 (browser); P2 (Android) | 2026-12-01 |
+| [CR-0003](./CR-0003-adaptive-screen-monitoring.md)          | Change-driven screen checks and consented browser assistance                               | APPLIED  | P1 (joint M4/M7)           | 2026-12-01 |
+| [CR-0004](./CR-0004-study-room-voting-breakouts-chooser.md) | Study room voting, polls, breakout groups, random chooser                                  | PROPOSED | P4                         | 2026-12-01 |
+| [CR-0005](./CR-0005-smtp-mode-real-server.md)               | Configurable real SMTP for transactional email (dev flag, Mailpit stays test-only)         | PROPOSED | P1                         | 2026-12-01 |
+| [CR-0006](./CR-0006-auth-endpoint-status-exemptions.md)     | Enumerate the auth endpoints exempt from account-status gates                              | APPLIED  | P1                         | 2026-12-01 |
+| [CR-0007](./CR-0007-notification-dedupe-window.md)          | Bound NR-02 dedupe for notifications without an in-app record                              | APPLIED  | P1                         | 2026-12-01 |
+| [CR-0008](./CR-0008-dedicated-test-redis.md)                | Disposable Dockerized Redis for automated suites                                           | APPLIED  | P1                         | 2026-12-01 |
+| [CR-0009](./CR-0009-defer-ac-anl-08-large-task-clause.md)   | Defer the large-task clause of AC-ANL-08 to P3                                             | APPLIED  | P1 → P3                    | 2026-12-01 |
+| [CR-0010](./CR-0010-android-companion.md)                   | Expand the Phase 2 Android companion                                                       | APPLIED  | P2 (M14 extras)            | 2026-12-01 |
+| [CR-0011](./CR-0011-calendar-import-ocr-milestones.md)      | Timetable import, OCR assignment briefs and planner milestones                             | APPLIED  | P3 (joint v3.0 release)    | 2026-12-01 |
+| [CR-0012](./CR-0012-hand-activity-monitoring.md)            | Hand activity monitoring from the prototype, with reusable phone-camera calibration        | APPLIED  | P1 (M3)                    | 2026-12-01 |
+| [CR-0013](./CR-0013-android-hand-companion.md)              | Android app as the hand-detection companion, with M8 delivered in Phase 1                  | APPLIED  | P1 (M3, M8); P2 extras     | 2026-12-01 |
+| [CR-0014](./CR-0014-android-p1-p2-reconciliation.md)        | Keep the P1 Android companion and restore the P2 extras                                    | APPLIED  | P1 (M3, M8); P2 (M14)      | 2026-12-02 |
+| [CR-0015](./CR-0015-correct-ac-cal-02-dst-fixture.md)       | Correct the AC-CAL-02 spring-DST fixture                                                   | APPLIED  | P1 (M5)                    | 2026-12-02 |
+| [CR-0015](./CR-0015-browser-registration-foundation.md)     | Bring shared device registration forward for M7-02                                         | APPLIED  | P1 (M7-02, M8-02)          | 2026-12-02 |
+| [CR-0016](./CR-0016-browser-registration-lifecycle.md)      | Preserve a browser installation's live binding and revocation                              | APPLIED  | P1 (M7-02)                 | 2026-12-02 |
+| [CR-0017](./CR-0017-ilmu-vision-provider.md)                | Add server-side ILMU Vision for screen relevance                                           | APPLIED  | P1 (M4-01)                 | 2026-12-02 |
+| [CR-0018](./CR-0018-extension-launcher.md)                  | Make the extension popup a launcher with local permission and privacy controls             | APPLIED  | P1 (M7-03)                 | 2026-12-02 |
+| [CR-0019](./CR-0019-browser-only-screen.md)                 | Optional browser-only SCREEN and Privacy Pause                                             | APPLIED  | P1 (M4/M7)                 | 2026-12-03 |
+| [CR-0020](./CR-0020-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model                  | APPLIED  | P1 (M6-07); P3 re-spec     | 2026-12-03 |
+| [CR-0021](./CR-0021-authenticated-rate-limit-relaxation.md) | Authenticated rate-limit relaxation (no throttle on reads, 2x on writes and socket events) | APPLIED  | P1                         | 2026-12-03 |
