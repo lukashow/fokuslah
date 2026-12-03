@@ -63,6 +63,13 @@
     "dailyFlag": "Sekat sehingga sasaran harian tercapai: {domain}"
   },
   "screen": {
+    "miniTitle": "Kawalan privasi skrin",
+    "miniUnavailable": "Tetingkap mini tidak tersedia. Gunakan kawalan pada halaman ini.",
+    "fallbackProbing": "Menyemak sama ada sambungan sudah dipadankan sebelum menawarkan mod pelayar sahaja…",
+    "fallbackRetry": "Pajakan hos belum sedia. Tunggu sehingga proses pemadanan selesai, kemudian cuba lagi. Sambungan yang sudah dipadankan mesti dibaiki.",
+    "fallbackDisclosure": "Tanpa sambungan, URL, tab peribadi dan laman sensitif tidak dapat dikesan secara automatik. Bingkai yang layak akan dihantar kepada Fokuslah dan penyedia AI yang dikonfigurasi. Penapis setempat boleh terlepas kandungan sensitif; jeda semakan sebelum membukanya. Semakan skrin dinyahdayakan sehingga penapis disahkan.",
+    "fallbackAccept": "Saya bersetuju untuk sesi ini sahaja",
+    "fallbackUnavailable": "Semakan skrin tidak tersedia: penapis skrin sensitif belum disediakan. Tiada bingkai ditangkap atau dimuat naik.",
     "eyebrow": "Pemantauan skrin",
     "loading": "Sedang memuatkan…",
     "error": "Permintaan itu gagal diselesaikan.",
@@ -82,10 +89,10 @@
     },
     "setup": {
       "select": "Pantau skrin saya",
-      "hint": "Pemantauan skrin memerlukan sambungan pelayar berpasangan yang sedia digunakan. Matikan pilihan ini untuk memulakan pemasa tanpa berkongsi skrin."
+      "hint": "Gunakan sambungan yang dipadankan untuk pemantauan penuh. Jika tiada padanan, anda boleh memilih mod pelayar sahaja. Matikan pemantauan untuk menggunakan pemasa tanpa perkongsian skrin."
     },
     "binding": {
-      "MISSING": "Tiada sambungan pelayar yang sedia dan terikat pada hos ini. Sambungkannya atau matikan pemantauan skrin.",
+      "MISSING": "Tiada sambungan yang sedia dipadankan dengan pelayar ini.",
       "BUSY": "Sambungan pelayar sedang digunakan oleh tab lain.",
       "PERMISSION": "Sambungan pelayar memerlukan keizinan laman.",
       "ERROR": "Sambungan pelayar melaporkan ralat peraturan.",

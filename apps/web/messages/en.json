@@ -63,6 +63,13 @@
     "dailyFlag": "Block until daily goal: {domain}"
   },
   "screen": {
+    "miniTitle": "Screen privacy controls",
+    "miniUnavailable": "Mini window unavailable. Use the controls on this page.",
+    "fallbackProbing": "Checking for a bound extension before offering browser-only mode…",
+    "fallbackRetry": "The host lease is not ready. Wait for browser pairing to finish, then try again. A bound installation must be repaired.",
+    "fallbackDisclosure": "Without the extension, URLs, private tabs and sensitive sites cannot be detected automatically. Eligible frames would go to Fokuslah and its configured AI provider. The local filter can miss sensitive content; use Privacy Pause before opening it. Screen checks are currently disabled until the filter is verified.",
+    "fallbackAccept": "I consent for this session only",
+    "fallbackUnavailable": "Screen checks unavailable: the sensitive-screen filter is not staged. No frames are captured or uploaded.",
     "eyebrow": "Screen monitoring",
     "loading": "Loading…",
     "error": "We couldn’t complete that request.",
@@ -82,10 +89,10 @@
     },
     "setup": {
       "select": "Monitor my screen",
-      "hint": "Screen monitoring needs a ready, paired browser extension. Leave it off to start a timer without sharing."
+      "hint": "Use the paired extension for full monitoring. Without a binding, you can opt into browser-only mode. Leave SCREEN off for a timer without sharing."
     },
     "binding": {
-      "MISSING": "No ready extension is bound to this host. Connect it or turn off screen monitoring.",
+      "MISSING": "No ready extension is bound to this browser.",
       "BUSY": "The extension is busy with another tab.",
       "PERMISSION": "The extension needs site permission.",
       "ERROR": "The extension reported a rules error.",
