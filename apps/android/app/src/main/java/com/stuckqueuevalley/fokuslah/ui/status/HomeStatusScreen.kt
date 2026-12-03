@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,12 +28,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.service.FokuslahAccessibilityService
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockSheet
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockUiState
+import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionStatusChecker
 
 /**
  * Companion Home Status Screen (android-app.md §2 & §5):
@@ -59,9 +64,13 @@ fun HomeStatusScreen(
     onDismissUnlock: () -> Unit,
 ) {
     var showUnlockSheet by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val serviceConnected by FokuslahAccessibilityService.connectedFlow.collectAsStateWithLifecycle()
+    val accessibilityActive = serviceConnected && PermissionStatusChecker.isAccessibilityEnabled(context)
     val enf = state.enforcement
     val nowMs = System.currentTimeMillis()
     val isLocked = enf != null && enf.androidActive && nowMs < enf.validUntilEpochMs
+    val blockingConfigured = isLocked || state.policy.androidFocusEnabled || state.policy.androidDailyEnabled
 
     Scaffold(
         topBar = {
@@ -92,6 +101,36 @@ fun HomeStatusScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (blockingConfigured && !state.featureDisabled && !accessibilityActive) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.home_accessibility_inactive_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_accessibility_inactive_body),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Button(
+                            onClick = onOpenPermissions,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.home_accessibility_inactive_action))
+                        }
+                    }
+                }
+            }
+
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),

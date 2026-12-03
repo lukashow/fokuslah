@@ -1,6 +1,7 @@
 package com.stuckqueuevalley.fokuslah.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
@@ -14,6 +15,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,6 +37,7 @@ class FokuslahAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        _connected.value = true
         // Immediately hydrate persisted state from DataStore after process death (AC-AND-03).
         scope.launch {
             stateStore.getCurrent()
@@ -71,8 +76,20 @@ class FokuslahAccessibilityService : AccessibilityService() {
         // No continuous feedback stream to interrupt.
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        _connected.value = false
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
+        _connected.value = false
         super.onDestroy()
         scope.cancel()
+    }
+
+    companion object {
+        private val _connected = MutableStateFlow(false)
+        val connectedFlow: StateFlow<Boolean> = _connected.asStateFlow()
+        val isServiceConnected: Boolean get() = _connected.value
     }
 }

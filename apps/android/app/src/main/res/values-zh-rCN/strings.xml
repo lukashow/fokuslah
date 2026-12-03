@@ -184,6 +184,9 @@
     <string name="home_policy_suppress_notifications">专注期间暂缓非必要通知</string>
     <string name="home_policy_daily_goal_required">启用每日锁定前，请先在网页端设置每日专注目标。</string>
     <string name="home_policy_update_failed">无法更新屏蔽策略，请重试。</string>
+    <string name="home_accessibility_inactive_title">应用屏蔽服务未运行</string>
+    <string name="home_accessibility_inactive_body">无障碍服务已被系统停止或中断。请前往系统无障碍设置重新开启 Fokuslah!，否则应用屏蔽不会生效。</string>
+    <string name="home_accessibility_inactive_action">前往权限设置重新开启</string>
 
     <!-- General -->
     <string name="ok">确定</string>

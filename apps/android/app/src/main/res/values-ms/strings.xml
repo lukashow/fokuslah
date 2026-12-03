@@ -184,6 +184,9 @@
     <string name="home_policy_suppress_notifications">Tunda pemberitahuan bukan penting semasa fokus</string>
     <string name="home_policy_daily_goal_required">Tetapkan matlamat fokus harian di aplikasi web dahulu sebelum mengaktifkan sekatan harian.</string>
     <string name="home_policy_update_failed">Tidak dapat mengemas kini dasar sekatan. Cuba lagi.</string>
+    <string name="home_accessibility_inactive_title">Perkhidmatan sekatan apl tidak aktif</string>
+    <string name="home_accessibility_inactive_body">Perkhidmatan Kebolehcapaian telah dihentikan oleh sistem. Aktifkan semula Fokuslah! dalam tetapan Kebolehcapaian supaya sekatan apl berfungsi.</string>
+    <string name="home_accessibility_inactive_action">Aktifkan semula dalam kebenaran</string>
 
     <!-- General -->
     <string name="ok">OK</string>

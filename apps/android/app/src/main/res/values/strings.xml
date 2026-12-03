@@ -184,6 +184,9 @@
     <string name="home_policy_suppress_notifications">Snooze non-essential notifications during focus</string>
     <string name="home_policy_daily_goal_required">Set a daily focus goal on the web app before enabling daily lock.</string>
     <string name="home_policy_update_failed">Could not update blocking policy. Try again.</string>
+    <string name="home_accessibility_inactive_title">App blocking service is not running</string>
+    <string name="home_accessibility_inactive_body">The Accessibility service was stopped or interrupted by the system. Re-enable Fokuslah! in Accessibility settings for app blocking to work.</string>
+    <string name="home_accessibility_inactive_action">Re-enable in permissions</string>
 
     <!-- General -->
     <string name="ok">OK</string>

@@ -27,6 +27,13 @@ object PermissionStatusChecker {
     )
 
     fun isAccessibilityEnabled(context: Context): Boolean {
+        if (!FokuslahAccessibilityService.isServiceConnected) return false
+        val masterEnabled = Settings.Secure.getInt(
+            context.contentResolver,
+            Settings.Secure.ACCESSIBILITY_ENABLED,
+            0,
+        ) == 1
+        if (!masterEnabled) return false
         val expected = ComponentName(context, FokuslahAccessibilityService::class.java)
         val enabled = Settings.Secure.getString(
             context.contentResolver,
