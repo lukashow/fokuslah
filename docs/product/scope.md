@@ -130,7 +130,7 @@ Calibration should include:
 
 **Monitoring Requirements:**
 
-- Observe the explicitly shared surface only during eligible SCREEN focus intervals. Suppress sampling and upload on sensitive/private pages or unknown browser eligibility; this is not a violation.
+- Observe the explicitly shared surface only during eligible SCREEN focus intervals. In bound mode suppress sampling and upload on sensitive/private pages or unknown browser eligibility; only the separately consented browser-only path can use the BR-SCR-17 exception; this is not a violation.
 - Analyze captured content to determine its relevance to the intended activity.
 - Generate a screen-content compliance score or classification.
 - Identify potentially unrelated or distracting content.
