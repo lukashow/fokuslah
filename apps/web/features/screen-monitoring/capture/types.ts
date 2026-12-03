@@ -1,3 +1,4 @@
+import type { SensitiveScreenVeto } from './sensitive-screen-veto';
 import type { ScreenCheckResult } from '@fokuslah/schemas';
 import type { ViolationEngine } from '../../attention-monitoring/engine/violation-engine';
 import type { EngineOutput } from '../../attention-monitoring/engine/types';
@@ -50,10 +51,7 @@ export type ScreenHostPorts = {
   /** Omitted only for the legacy bound path; no bound permission is inferred from this policy. */
   visualPrivacy?: {
     mode: 'EXTENSION_BOUND' | 'BROWSER_ONLY';
-    inspect?: (
-      candidate: Blob,
-      signal: AbortSignal,
-    ) => Promise<'CLEAR' | 'SENSITIVE' | 'UNAVAILABLE'>;
+    inspect?: SensitiveScreenVeto['inspect'];
   };
   upload: (image: Blob, capturedAt: string, signal: AbortSignal) => Promise<ScreenObservation>;
   onOutput: (events: EngineOutput[], accepted?: ScreenHostState['lastCheck']) => void;

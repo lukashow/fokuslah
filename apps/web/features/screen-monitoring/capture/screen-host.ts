@@ -1,4 +1,9 @@
-import { SCREEN_MAX_BYTES, SCREEN_MIN_DISPATCH_GAP_SECONDS } from '@fokuslah/shared';
+import { inspectUntil } from './sensitive-screen-veto';
+import {
+  SCREEN_HEARTBEAT_SECONDS,
+  SCREEN_MAX_BYTES,
+  SCREEN_MIN_DISPATCH_GAP_SECONDS,
+} from '@fokuslah/shared';
 import { ScreenCadence } from './cadence';
 import {
   ScreenQuotaError,
@@ -184,12 +189,12 @@ export class ScreenHost {
       const privacy = this.ports.visualPrivacy;
       if (privacy?.inspect) {
         // Inspect this very JPEG, never a previous detector probe or a second capture.
-        let verdict: 'CLEAR' | 'SENSITIVE' | 'UNAVAILABLE';
-        try {
-          verdict = await privacy.inspect(image, scope.signal);
-        } catch {
-          verdict = 'UNAVAILABLE';
-        }
+        const verdict = await inspectUntil(
+          privacy.inspect,
+          image,
+          scope.signal,
+          (this.gate?.screenHeartbeatSeconds ?? SCREEN_HEARTBEAT_SECONDS) * 1000,
+        );
         if (!this.current(scope)) return;
         if (verdict !== 'CLEAR') {
           this.reset();
