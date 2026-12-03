@@ -118,17 +118,21 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.navigation.compose)
 
-    // CameraX & MediaPipe Tasks Vision (ADR 0022)
+    // CameraX, MediaPipe Tasks Vision (ADR 0022), and ML Kit Barcode (lockdown QR)
     implementation(libs.camerax.core)
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mediapipe.vision)
+    implementation(libs.mlkit.barcode)
 
-    // Hilt
+    // Hilt & WorkManager
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.work.runtime)
 
     // Network & Realtime
     implementation(libs.okhttp)
@@ -137,9 +141,12 @@ dependencies {
         exclude(group = "org.json", module = "json")
     }
 
-    // Local storage
+    // Local storage (DataStore, Tink AEAD, Room intercept queue)
     implementation(libs.datastore)
     implementation(libs.tink)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 
     // Firebase
     implementation(platform(libs.firebase.bom.lib))
@@ -152,6 +159,7 @@ dependencies {
     testImplementation(libs.turbine)
     androidTestImplementation(libs.test.ext.junit)
     androidTestImplementation(libs.test.espresso)
+    androidTestImplementation(libs.test.uiautomator)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
