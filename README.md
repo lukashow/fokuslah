@@ -55,7 +55,7 @@ The browser loads the app on `51245` and reaches the API through Next's same-ori
 
    | Variable                                                 | What to put there                                                                                       |
    | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-   | `POSTGRES_PASSWORD`                                      | A URL-safe password (avoid `@ : / ? # %`): `openssl rand -hex 24`                                       |
+   | `POSTGRES_PASSWORD`                                      | A URL-safe password: `openssl rand -hex 24` (never base64 — `/` breaks the URL)                         |
    | `JWT_ACCESS_SECRET`                                      | At least 32 bytes: `openssl rand -hex 32`                                                               |
    | `SMTP_URL`, `MAIL_FROM`                                  | Your provider's SMTP credentials and sender address (verification, password reset, notifications)       |
    | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Generate once with `pnpm --filter @fokuslah/api vapid:generate` (or `npx web-push generate-vapid-keys`) |
