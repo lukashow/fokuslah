@@ -92,4 +92,6 @@ Approved explicitly by the requester on 2026-12-03, including the fallback-only 
 | `ee1ef2b` | Security exception and test requirements. |
 | `e271e94`, `ca985e9`, `e183b4c` | Roadmap, implementation gap and changelog. |
 
+Implementation clarification (requester, 2026-12-03): require a fresh versioned opt-in per new browser-only session. Use a separate server-issued lease scoped to the owner, host socket and session. Never treat a client's MISSING status as authorization.
+
 Verification: `pnpm docs:check` passed (180 files; zero errors and warnings). No runtime verification is claimed.
