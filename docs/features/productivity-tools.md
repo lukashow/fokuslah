@@ -29,16 +29,16 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 | Method & path         | Request               | Response                                                                  | Errors                                  |
 | --------------------- | --------------------- | ------------------------------------------------------------------------- | --------------------------------------- |
 | `GET /tasks`          | `TaskListQuerySchema` | `Paginated<Task>`                                                         | —                                       |
-| `POST /tasks`         | `CreateTaskSchema`    | `201 Task`                                                                | `TASK_LIMIT`                            |
+| `POST /tasks`         | `CreateTaskSchema` (incl. optional `parentId`) | `201 Task` (incl. `parentId`, `subtaskCount`, `deadlineAfterAncestor`) | `TASK_LIMIT`, `TASK_PARENT_INVALID`, `TASK_SUBTASK_LIMIT` |
 | `GET /tasks/:id`      | —                     | `TaskDetailSchema` (task + linked session stats)                          | `TASK_NOT_FOUND`                        |
-| `PATCH /tasks/:id`    | `UpdateTaskSchema`    | `Task`                                                                    | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS` |
+| `PATCH /tasks/:id`    | `UpdateTaskSchema` (incl. `parentId`, `dueDate`) | `Task` | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS`, `TASK_PARENT_INVALID` |
 | `DELETE /tasks/:id`   | —                     | `204` (session task rows keep `taskTitleSnapshot`; future blocks deleted) | `TASK_NOT_FOUND`                        |
-| `POST /tasks/reorder` | `{ ids: uuid[] }`     | `204`                                                                     | `TASK_NOT_FOUND`                        |
+| `POST /tasks/reorder` | `{ parentId?: uuid, ids: uuid[] }` | `204` | `TASK_NOT_FOUND`, `TASK_PARENT_INVALID` |
 | `GET /tasks/panel`    | `sessionId`           | `SessionTaskPanelSchema`                                                  | `SESSION_NOT_FOUND`                     |
 
 ### UI
 
-`/tasks`: list with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due date picker, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel), large-task → milestone groups (P3), filters, empty state.
+`/tasks`: nested list per FR-TLS-26 with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due-date picker at every level, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel; any level may be dragged), stage-task groups (P3), filters, empty state.
 
 ---
 
@@ -131,6 +131,10 @@ Admin management of media assets: see [admin.md](./admin.md).
 | AC-TLS-13 | The `/habits` heatmap renders 12 months; a day with 10 of 10 check-ins and a day with 20 of 10 both render at full intensity, and a zero day renders empty.     |
 | AC-TLS-14 | Checking in the seeded water habit writes one 250 ml `HydrationLog`; removing that check-in removes the log and restores the dashboard total.                   |
 | AC-TLS-15 | In a 14:00 focus session, a 07:00 workout is hidden while a 09:00–22:00 water habit is shown; checking it off updates its progress without leaving the session. |
+| AC-TLS-16 | Creating task A (due 2026-12-10) with subtask B (due 2026-12-12, `parentId = A`) succeeds and B reports `deadlineAfterAncestor = true`; a grandchild under B is accepted; making B's child a parent of B (cycle) returns 400 `TASK_PARENT_INVALID`. |
+| AC-TLS-17 | Marking A (from AC-TLS-16) DONE sets `completedAt` on A and B and cancels their future `PLANNED` blocks; reopening A clears only A's `completedAt`. |
+| AC-TLS-18 | Reordering B's children to a new order persists after reload; a reorder whose ids include a task of another parent returns 400 `TASK_PARENT_INVALID`. |
+| AC-TLS-19 | In `/tasks`, collapsing a parent hides its subtree and the collapse state survives a page reload. |
 
 ## Test Requirements
 
