@@ -78,6 +78,7 @@
     "shared": "Your entire screen is shared.",
     "limited": "Only the selected window or tab is shared.",
     "resumeShare": "Resume screen sharing",
+    "notShared": "Screen not shared. Try again, or check your browser’s screen-sharing settings if sharing is blocked.",
     "pickerError": "Screen sharing didn’t start. Choose a screen to try again.",
     "consent": {
       "title": "Allow screen checks?",
@@ -134,7 +135,16 @@
       "revokeError": "Sharing was stopped locally, but revocation was not confirmed by the server. Try again."
     },
     "timeline": {
-      "title": "Screen checks",
+      "reason": {
+        "MATCHES_ACTIVITY": "Matches a selected activity",
+        "DISTRACTION_TARGET_VISIBLE": "A distraction target was visible",
+        "ENTERTAINMENT_CONTENT": "Entertainment content was visible",
+        "SOCIAL_FEED": "A social feed was visible",
+        "UNRELATED_DOCUMENT": "The document appears unrelated",
+        "BLANK_OR_LOCKED": "The screen was blank or locked",
+        "AMBIGUOUS": "The content was unclear"
+      },
+      "title": "Focus Timeline",
       "empty": "No screen checks were recorded."
     },
     "verdict": {

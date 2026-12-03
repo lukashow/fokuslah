@@ -78,6 +78,7 @@
     "shared": "Seluruh skrin anda dikongsi.",
     "limited": "Hanya tetingkap atau tab yang dipilih dikongsi.",
     "resumeShare": "Sambung perkongsian skrin",
+    "notShared": "Skrin tidak dikongsi. Cuba lagi atau semak tetapan perkongsian skrin pelayar jika perkongsian disekat.",
     "pickerError": "Perkongsian skrin belum bermula. Pilih skrin untuk mencuba lagi.",
     "consent": {
       "title": "Benarkan semakan skrin?",
@@ -134,7 +135,16 @@
       "revokeError": "Perkongsian dihentikan pada peranti ini tetapi pelayan belum mengesahkan penarikan persetujuan. Cuba lagi."
     },
     "timeline": {
-      "title": "Semakan skrin",
+      "reason": {
+        "MATCHES_ACTIVITY": "Sepadan dengan aktiviti yang dipilih",
+        "DISTRACTION_TARGET_VISIBLE": "Sasaran gangguan kelihatan",
+        "ENTERTAINMENT_CONTENT": "Kandungan hiburan kelihatan",
+        "SOCIAL_FEED": "Suapan sosial kelihatan",
+        "UNRELATED_DOCUMENT": "Dokumen kelihatan tidak berkaitan",
+        "BLANK_OR_LOCKED": "Skrin kosong atau dikunci",
+        "AMBIGUOUS": "Kandungan tidak jelas"
+      },
+      "title": "Garis masa fokus",
       "empty": "Tiada semakan skrin direkodkan."
     },
     "verdict": {

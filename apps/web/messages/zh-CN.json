@@ -78,6 +78,7 @@
     "shared": "正在共享整个屏幕。",
     "limited": "仅共享所选窗口或标签页。",
     "resumeShare": "恢复屏幕共享",
+    "notShared": "未共享屏幕。你可以重试；如果共享被阻止，请检查浏览器的屏幕共享设置。",
     "pickerError": "屏幕共享未开始。请选择屏幕，然后重试。",
     "consent": {
       "title": "允许屏幕检查吗？",
@@ -134,7 +135,16 @@
       "revokeError": "本地共享已停止，但服务器尚未确认撤回授权。请重试。"
     },
     "timeline": {
-      "title": "屏幕检查记录",
+      "reason": {
+        "MATCHES_ACTIVITY": "与所选活动相符",
+        "DISTRACTION_TARGET_VISIBLE": "画面中出现了设定的干扰目标",
+        "ENTERTAINMENT_CONTENT": "画面中出现了娱乐内容",
+        "SOCIAL_FEED": "画面中出现了社交动态",
+        "UNRELATED_DOCUMENT": "文档似乎与任务无关",
+        "BLANK_OR_LOCKED": "屏幕空白或已锁定",
+        "AMBIGUOUS": "无法明确判断内容"
+      },
+      "title": "专注时间线",
       "empty": "尚无屏幕检查记录。"
     },
     "verdict": {
