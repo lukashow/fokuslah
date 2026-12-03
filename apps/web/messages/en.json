@@ -74,7 +74,7 @@
     "pickerError": "Screen sharing didn’t start. Choose a screen to try again.",
     "consent": {
       "title": "Allow screen checks?",
-      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and configured vision-language AI provider to check relevance to your tasks. Frames are not stored or logged.",
+      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and ILMU AI (YTL AI Labs) to check relevance to your tasks. Frames are not stored or logged.",
       "quota": "Up to {limit} successful checks per local day. Failed checks do not use your quota.",
       "optional": "This is optional. It does not allow collecting browser titles or page content. You can revoke screen consent in monitoring settings.",
       "accept": "Allow screen checks",
@@ -114,7 +114,7 @@
     "settings": {
       "title": "Monitoring permissions",
       "enrichmentTitle": "Optional browser context",
-      "enrichmentDisclosure": "For one live screen check, the extension may send the site domain, a predefined route and page type, and a redacted title on supported sites to your configured AI provider. Private or unverified pages are skipped. Page text, forms and full URLs are never sent. This context is not saved.",
+      "enrichmentDisclosure": "For one live screen check, the extension may send the site domain, a predefined route and page type, and a redacted title on supported sites to ILMU AI (YTL AI Labs). Private or unverified pages are skipped. Page text, forms and full URLs are never sent. This context is not saved.",
       "enrichmentGrant": "Allow browser context",
       "enrichmentRevoke": "Turn off browser context",
       "enrichmentError": "The server did not confirm your choice. Try again.",
