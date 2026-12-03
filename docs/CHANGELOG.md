@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **docs:** Tasks get subtasks at unlimited depth with a date-only due date at every level (main deadline on the parent), completing a parent completes its subtasks, and reordering works per parent; new WP M6-07 implements it (CR-0019).
+- **docs:** The Phase 3 planner is re-specified on the unified task hierarchy: a root task is the project, AI items become subtasks, and milestones become stage tasks; the separate large-task entity is removed before implementation (CR-0019).
 - **repo:** Add `docker-compose-prod.yaml`: builds the API and web images from this repository, starts Postgres/Redis on an internal network, runs migrations, and publishes only web (`51245`) and API (`51246`), with a documented `.env.prod` template and README deployment guide.
 - **repo:** Root build scripts: `pnpm android:build` (debug APK), `pnpm android:run` (install + launch on the connected adb device), `pnpm build:extension:chrome` / `pnpm build:extension:firefox` (MV3 packages); `pnpm build` now builds web, API, packages, both extension targets and the Android debug APK.
 - **api:** Account deletion with password re-entry, session/device revocation and cancel; encrypted JSON data export (one per local day, 7-day retention); nightly retention and account-purge jobs with 200 MB encrypted storage (M6-05).
