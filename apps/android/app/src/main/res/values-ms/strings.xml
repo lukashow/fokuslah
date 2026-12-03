@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fokuslah!</string>
+
+    <!-- Login -->
+    <string name="login_email">E-mel</string>
+    <string name="login_password">Kata laluan</string>
+    <string name="login_button">Log masuk</string>
+    <string name="login_register">Tiada akaun? Daftar</string>
+    <string name="login_error_required">E-mel dan kata laluan diperlukan</string>
+    <string name="login_error_credentials">E-mel atau kata laluan tidak sah</string>
+    <string name="login_error_network">Ralat rangkaian. Sila cuba lagi.</string>
+    <string name="login_error_unknown">Sesuatu tidak kena. Sila cuba lagi.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Tetapan</string>
+    <string name="settings_version">Versi %1$s</string>
+    <string name="settings_logout">Log keluar</string>
+    <string name="settings_about">Perihal</string>
+    <string name="settings_remove_device">Alih keluar peranti ini</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Kebenaran</string>
+    <string name="permissions_accessibility">Perkhidmatan Kebolehcapaian</string>
+    <string name="permissions_accessibility_desc">Diperlukan untuk menguatkuasakan fokus dengan menyekat apl semasa sesi.</string>
+    <string name="permissions_notifications">Pemberitahuan</string>
+    <string name="permissions_notifications_desc">Terima makluman sesi dan permintaan pendamping.</string>
+    <string name="permissions_camera">Kamera</string>
+    <string name="permissions_camera_desc">Digunakan untuk pengesanan tangan semasa sesi pendamping. Imej tidak pernah meninggalkan peranti anda.</string>
+    <string name="permissions_battery">Pengoptimuman Bateri</string>
+    <string name="permissions_battery_desc">Memastikan pendamping berjalan dengan stabil semasa sesi panjang.</string>
+
+    <!-- Devices -->
+    <string name="devices_title">Peranti</string>
+    <string name="devices_online">Dalam talian</string>
+    <string name="devices_offline">Luar talian</string>
+    <string name="devices_rename">Namakan semula</string>
+    <string name="devices_remove">Alih keluar</string>
+    <string name="devices_rename_title">Namakan semula peranti</string>
+    <string name="devices_error">Tidak dapat memuatkan peranti.</string>
+    <string name="devices_empty">Tiada peranti didaftarkan.</string>
+
+    <!-- Companion Offer -->
+    <string name="companion_offer_channel_name">Permintaan pendamping kamera</string>
+    <string name="companion_offer_channel_desc">Makluman apabila sesi desktop anda meminta telefon ini untuk pengesanan tangan.</string>
+    <string name="companion_offer_title">Gunakan telefon ini sebagai pengesan tangan</string>
+    <string name="companion_offer_body">Sesi desktop anda meminta telefon ini sebagai kamera pengesanan tangan. Imej tidak pernah meninggalkan peranti anda.</string>
+    <string name="companion_offer_expires_in">Tamat tempoh dalam %1$ds</string>
+    <string name="companion_offer_accept">Gunakan telefon ini</string>
+    <string name="companion_offer_dismiss">Bukan sekarang</string>
+    <string name="companion_offer_error_closed">Permintaan ini tidak lagi aktif.</string>
+    <string name="companion_offer_error_not_found">Permintaan tidak ditemui atau peranti ini belum didaftarkan.</string>
+    <string name="companion_offer_error_forbidden">Peranti ini tidak dibenarkan menerima permintaan.</string>
+    <string name="companion_offer_error_network">Ralat rangkaian. Sila cuba lagi.</string>
+    <string name="companion_offer_error_unknown">Tidak dapat menerima permintaan. Sila cuba lagi.</string>
+    <string name="companion_screen_title">Kamera pengesanan tangan</string>
+    <string name="companion_status_connecting">Menyambung ke sesi fokus anda…</string>
+    <string name="companion_status_connected">Kamera telefon disambungkan — menunggu sesi bermula.</string>
+    <string name="companion_status_bound">Kamera telefon disambungkan dan aktif untuk sesi fokus anda.</string>
+    <string name="companion_status_failed">Tidak dapat menyambung ke sesi fokus.</string>
+    <string name="companion_status_disconnected">Pendamping terputus sambungan.</string>
+    <string name="companion_camera_permission_rationale">Kebenaran kamera diperlukan untuk mengesan aktiviti tangan. Bingkai diproses pada peranti sahaja.</string>
+    <string name="companion_camera_permission_grant">Benarkan kamera</string>
+    <string name="companion_stop">Henti</string>
+
+    <!-- Native Hand Detection & Camera Companion Service (M8-06) -->
+    <string name="companion_service_channel_name">Pengesanan tangan</string>
+    <string name="companion_service_channel_desc">Pemberitahuan berterusan semasa telefon ini bertindak sebagai kamera pengesanan tangan</string>
+    <string name="companion_service_title">Pengesanan tangan aktif</string>
+    <string name="companion_service_body">Pemantauan kekal pada telefon ini. Tiada imej atau mercu tanda dihantar.</string>
+    <string name="companion_preview_toggle">Papar pratonton kamera</string>
+    <string name="companion_fps_format">%.1f fps</string>
+    <string name="companion_hand_state_working">Sedang bekerja</string>
+    <string name="companion_hand_state_idle">Tangan diam</string>
+    <string name="companion_hand_state_no_hands">Tiada tangan kelihatan</string>
+    <string name="companion_hand_state_phone">Telefon di tangan</string>
+    <string name="companion_hand_state_uncalibrated">Belum ditentukur</string>
+    <string name="companion_check_pending">Semakan sesi sedang berjalan</string>
+    <string name="companion_check_pass">Semakan kamera lulus</string>
+    <string name="companion_check_no_hands">Kamera tidak nampak tangan anda — laraskan sudut</string>
+    <string name="companion_check_noisy">Pengesanan tangan kurang tepat — tentukur semula</string>
+    <string name="companion_error_camera_unavailable">Kamera tidak tersedia atau sedang digunakan oleh aplikasi lain.</string>
+    <string name="companion_error_detector_init">Tidak dapat memulakan model pengesanan tangan pada peranti.</string>
+    <string name="companion_calibration_title">Penentukuran tangan</string>
+    <string name="companion_calibration_start">Tentukur pengesanan tangan</string>
+    <string name="companion_calibration_recalibrate">Tentukur semula</string>
+    <string name="companion_calibration_status_good">Ditentukur (Baik)</string>
+    <string name="companion_calibration_status_weak">Ditentukur (Lemah — boleh digunakan)</string>
+    <string name="companion_calibration_status_none">Belum ditentukur</string>
+    <string name="companion_calibration_step_still">Langkah 1 daripada 2: Kekalkan tangan diam (%1$ds)</string>
+    <string name="companion_calibration_step_working">Langkah 2 daripada 2: Taip atau tulis seperti biasa (%1$ds)</string>
+    <string name="companion_calibration_show_hands">Letakkan tangan anda dalam pandangan kamera untuk meneruskan</string>
+    <string name="companion_calibration_low_fps">Kadar bingkai rendah — biarkan skrin menyala dan tutup aplikasi lain.</string>
+    <string name="companion_calibration_fail_samples">Sampel tidak mencukupi. Kekalkan tangan dalam pandangan kamera dan cuba lagi.</string>
+    <string name="companion_calibration_fail_moved">Tangan bergerak semasa fasa diam. Kekalkan tenang dan cuba lagi.</string>
+    <string name="companion_calibration_fail_separation">Pergerakan bekerja terlalu hampir dengan hingar diam. Cuba menaip atau menulis lebih laju.</string>
+    <string name="companion_calibration_fail_gap">Perbezaan pergerakan terlalu kecil untuk membezakan diam dan bekerja.</string>
+
+    <!-- Penguatkuasaan & Sekatan (M8-03) -->
+    <string name="common_back">Kembali</string>
+    <string name="common_cancel">Batal</string>
+    <string name="accessibility_service_label">Penyekat Aplikasi Fokuslah!</string>
+    <string name="accessibility_service_description">Mengesan aplikasi latar hadapan semasa sesi fokus untuk menyekat aplikasi tidak dibenarkan. Kandungan skrin tidak pernah dibaca.</string>
+    <string name="notification_listener_label">Tunda Pemberitahuan Fokuslah!</string>
+    <string name="enforcement_error_disabled">Sekatan aplikasi Android sedang dimatikan pada akaun anda.</string>
+
+    <string name="home_sync_now">Segerak sekarang</string>
+    <string name="home_lock_disabled">Sekatan telefon dimatikan</string>
+    <string name="home_lock_focus_active">Kunci fokus aktif</string>
+    <string name="home_lock_daily_active">Kunci matlamat harian aktif</string>
+    <string name="home_lock_inactive">Aplikasi dibuka</string>
+    <string name="home_notifications_snoozed">Pemberitahuan tidak dikecualikan ditunda semasa kunci fokus aktif.</string>
+    <string name="home_daily_goal_title">Matlamat fokus hari ini</string>
+    <string name="home_daily_goal_progress">%1$d / %2$d min</string>
+    <string name="home_nav_permissions">Kebenaran &amp; persediaan</string>
+    <string name="home_nav_allowlist">Aplikasi dibenarkan</string>
+    <string name="home_nav_lockdown_scan">Imbas QR kunci</string>
+
+    <string name="permissions_intro">Berikan kebenaran ini supaya Fokuslah! dapat menguatkuasakan peraturan fokus dengan stabil.</string>
+    <string name="permissions_accessibility_title">Perkhidmatan kebolehcapaian</string>
+    <string name="permissions_accessibility_summary">Mengesan nama pakej aplikasi latar hadapan untuk memaparkan skrin sekatan. Tidak membaca kandungan skrin.</string>
+    <string name="permissions_notification_listener_title">Akses pemberitahuan</string>
+    <string name="permissions_notification_listener_summary">Menunda pemberitahuan sementara semasa kunci fokus tanpa membaca atau membatalkannya.</string>
+    <string name="permissions_post_notifications_title">Pemberitahuan</string>
+    <string name="permissions_post_notifications_summary">Memaparkan amaran fokus, permintaan kamera, dan status buka kunci.</string>
+    <string name="permissions_battery_title">Abaikan pengoptimuman bateri (pilihan)</string>
+    <string name="permissions_battery_summary">Membantu penyegerakan latar belakang kekal stabil pada peranti penjimatan kuasa ketat.</string>
+    <string name="permissions_status_enabled">Diaktifkan</string>
+    <string name="permissions_status_disabled">Belum diaktifkan</string>
+    <string name="permissions_open_settings">Aktifkan</string>
+    <string name="disclosure_accessibility_title">Pendedahan kebenaran kebolehcapaian</string>
+    <string name="disclosure_accessibility_body">Fokuslah! menggunakan API Perkhidmatan Kebolehcapaian hanya untuk mengesan nama pakej aplikasi latar hadapan semasa kunci fokus atau harian aktif. Fokuslah! tidak pernah membaca teks skrin, kata laluan, atau mesej peribadi.</string>
+    <string name="disclosure_notification_title">Pendedahan akses pemberitahuan</string>
+    <string name="disclosure_notification_body">Fokuslah! menggunakan Akses Pemberitahuan hanya untuk menunda pemberitahuan bukan kritikal melalui Android semasa kunci fokus aktif. Fokuslah! tidak pernah membaca atau membatalkan pemberitahuan anda.</string>
+    <string name="disclosure_continue">Teruskan ke tetapan</string>
+
+    <string name="allowlist_title">Aplikasi dibenarkan</string>
+    <string name="allowlist_search">Cari aplikasi</string>
+    <string name="allowlist_save">Simpan peraturan</string>
+    <string name="allowlist_saving">Menyimpan…</string>
+    <string name="allowlist_saved">Peraturan aplikasi disimpan.</string>
+    <string name="allowlist_system_critical">Sentiasa dibenarkan</string>
+    <string name="allowlist_during_focus">Benarkan semasa fokus</string>
+    <string name="allowlist_before_daily_goal">Benarkan sebelum matlamat harian</string>
+    <string name="allowlist_error_limit">Had maksimum 300 peraturan aplikasi dicapai.</string>
+    <string name="allowlist_error_network">Tidak dapat menyegerak peraturan aplikasi. Cuba lagi.</string>
+
+    <string name="block_screen_title">%1$s disekat</string>
+    <string name="block_screen_app_fallback">Aplikasi ini</string>
+    <string name="block_screen_focus_body">Kekal fokus sehingga sesi anda tamat.</string>
+    <string name="block_screen_focus_remaining">Disekat semasa sesi fokus — baki %1$d min.</string>
+    <string name="block_screen_daily_lock_body">Disekat sehingga matlamat fokus harian anda tercapai.</string>
+    <string name="block_screen_go_home">Ke skrin utama</string>
+    <string name="block_screen_request_unlock">Mohon buka kunci</string>
+
+    <string name="unlock_sheet_title">Buka kunci aplikasi</string>
+    <string name="unlock_temp_section">Buka kunci sementara</string>
+    <string name="unlock_temp_hint">Tersedia semasa dijeda atau rehat. Melepaskan kunci fokus sahaja.</string>
+    <string name="unlock_temp_minutes">%1$d min</string>
+    <string name="unlock_emergency_section">Buka kunci kecemasan (5 min)</string>
+    <string name="unlock_emergency_phrase_expected">Saya memilih untuk menghentikan fokus saya</string>
+    <string name="unlock_emergency_prompt">Taip \"%1$s\" untuk membuka kunci semua aplikasi selama 5 minit (maks 3 sehari).</string>
+    <string name="unlock_emergency_input_label">Frasa pengesahan</string>
+    <string name="unlock_emergency_button">Sahkan buka kunci kecemasan</string>
+    <string name="unlock_error_not_allowed">Buka kunci sementara hanya dibenarkan semasa dijeda atau rehat.</string>
+    <string name="unlock_error_phrase_mismatch">Frasa pengesahan tidak sepadan.</string>
+    <string name="unlock_error_daily_limit">Had harian buka kunci kecemasan telah dicapai (3/hari).</string>
+    <string name="unlock_error_network">Tidak dapat memproses buka kunci. Cuba lagi.</string>
+
+    <string name="lockdown_scan_title">Kunci manual</string>
+    <string name="lockdown_scan_hint">Imbas kod QR kunci pada desktop anda atau masukkan kod 8 aksara.</string>
+    <string name="lockdown_scan_grant_camera">Benarkan kamera untuk imbas QR</string>
+    <string name="lockdown_code_label">Kod kunci</string>
+    <string name="lockdown_submit_code">Aktifkan kunci</string>
+    <string name="lockdown_error_invalid">Kod tidak sah atau telah tamat tempoh.</string>
+    <string name="lockdown_error_mismatch">Kod ini milik akaun lain.</string>
+    <string name="lockdown_error_rate_limited">Terlalu banyak cubaan. Tunggu seminit dan cuba lagi.</string>
+    <string name="lockdown_error_network">Tidak dapat menuntut kod. Cuba lagi.</string>
+
+    <!-- Phone Blocking Policy -->
+    <string name="home_policy_title">Dasar Sekatan Telefon</string>
+    <string name="home_policy_focus_lock">Sekat aplikasi gangguan semasa sesi fokus</string>
+    <string name="home_policy_daily_lock">Sekat aplikasi gangguan sehingga matlamat harian dicapai</string>
+    <string name="home_policy_suppress_notifications">Tunda pemberitahuan bukan penting semasa fokus</string>
+    <string name="home_policy_daily_goal_required">Tetapkan matlamat fokus harian di aplikasi web dahulu sebelum mengaktifkan sekatan harian.</string>
+    <string name="home_policy_update_failed">Tidak dapat mengemas kini dasar sekatan. Cuba lagi.</string>
+    <string name="home_accessibility_inactive_title">Perkhidmatan sekatan apl tidak aktif</string>
+    <string name="home_accessibility_inactive_body">Perkhidmatan Kebolehcapaian telah dihentikan oleh sistem. Aktifkan semula Fokuslah! dalam tetapan Kebolehcapaian supaya sekatan apl berfungsi.</string>
+    <string name="home_accessibility_inactive_action">Aktifkan semula dalam kebenaran</string>
+
+    <!-- General -->
+    <string name="ok">OK</string>
+    <string name="cancel">Batal</string>
+    <string name="retry">Cuba lagi</string>
+    <string name="loading">Memuatkan…</string>
+</resources>

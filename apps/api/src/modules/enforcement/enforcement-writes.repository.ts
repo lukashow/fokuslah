@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import {
+  androidAppRules,
   enforcementSettings,
   focusSessions,
   presets,
@@ -9,7 +10,7 @@ import {
   webAllowlistEntries,
   type Database,
 } from '@fokuslah/db';
-import type { UpdateEnforcementSettingsInput } from '@fokuslah/schemas';
+import type { ReplaceAndroidAppRuleItem, UpdateEnforcementSettingsInput } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { DB } from '../../infrastructure/database/database.module';
 
@@ -19,12 +20,28 @@ const browserSettings = {
   dailyAccountabilityEnabled: enforcementSettings.dailyAccountabilityEnabled,
   webStrategy: enforcementSettings.webStrategy,
 };
+const fullSettings = {
+  ...browserSettings,
+  androidFocusEnabled: enforcementSettings.androidFocusEnabled,
+  androidDailyEnabled: enforcementSettings.androidDailyEnabled,
+  suppressNotifications: enforcementSettings.suppressNotifications,
+};
 const allowlistFields = {
   id: webAllowlistEntries.id,
   domain: webAllowlistEntries.domain,
   presetId: webAllowlistEntries.presetId,
   createdAt: webAllowlistEntries.createdAt,
   updatedAt: webAllowlistEntries.updatedAt,
+};
+const androidRuleFields = {
+  id: androidAppRules.id,
+  packageName: androidAppRules.packageName,
+  label: androidAppRules.label,
+  allowDuringFocus: androidAppRules.allowDuringFocus,
+  allowBeforeDailyGoal: androidAppRules.allowBeforeDailyGoal,
+  presetId: androidAppRules.presetId,
+  createdAt: androidAppRules.createdAt,
+  updatedAt: androidAppRules.updatedAt,
 };
 
 @Injectable()
@@ -44,16 +61,22 @@ export class EnforcementWritesRepository {
     });
   }
 
-  async settings(userId: string) {
+  async settings(userId: string, includeAndroid = false) {
     const [row] = await this.db
-      .select(browserSettings)
+      .select(includeAndroid ? fullSettings : browserSettings)
       .from(enforcementSettings)
       .where(eq(enforcementSettings.userId, userId));
     return row;
   }
 
-  async patch(tx: EnforcementTx, userId: string, input: UpdateEnforcementSettingsInput, now: Date) {
-    if (input.dailyAccountabilityEnabled) {
+  async patch(
+    tx: EnforcementTx,
+    userId: string,
+    input: UpdateEnforcementSettingsInput,
+    now: Date,
+    includeAndroid = false,
+  ) {
+    if (input.dailyAccountabilityEnabled || input.androidDailyEnabled) {
       // Goal removal deletes the goal and disables accountability in the same transaction.
       // Locking the row prevents the check and upsert from racing a removal.
       const [goal] = await tx
@@ -67,9 +90,54 @@ export class EnforcementWritesRepository {
       .insert(enforcementSettings)
       .values({ userId, ...input, createdAt: now, updatedAt: now })
       .onConflictDoUpdate({ target: enforcementSettings.userId, set: { ...input, updatedAt: now } })
-      .returning(browserSettings);
+      .returning(includeAndroid ? fullSettings : browserSettings);
     if (!row) throw new AppException('INTERNAL_ERROR');
     return row;
+  }
+
+  listAndroidRules(userId: string, cx: Database | EnforcementTx = this.db) {
+    return cx
+      .select(androidRuleFields)
+      .from(androidAppRules)
+      .where(eq(androidAppRules.userId, userId))
+      .orderBy(asc(androidAppRules.packageName));
+  }
+
+  async replaceAndroidRules(
+    tx: EnforcementTx,
+    userId: string,
+    rules: readonly ReplaceAndroidAppRuleItem[],
+    now: Date,
+  ) {
+    const presetIds = [
+      ...new Set(rules.map((rule) => rule.presetId).filter((id): id is string => Boolean(id))),
+    ];
+    if (presetIds.length > 0) {
+      const found = await tx
+        .select({ id: presets.id })
+        .from(presets)
+        .where(inArray(presets.id, presetIds))
+        .for('share');
+      if (found.length !== presetIds.length) throw new AppException('PRESET_NOT_FOUND');
+    }
+    await tx.delete(androidAppRules).where(eq(androidAppRules.userId, userId));
+    if (rules.length === 0) return [];
+    const inserted = await tx
+      .insert(androidAppRules)
+      .values(
+        rules.map((rule) => ({
+          userId,
+          packageName: rule.packageName,
+          label: rule.label,
+          allowDuringFocus: rule.allowDuringFocus,
+          allowBeforeDailyGoal: rule.allowBeforeDailyGoal,
+          presetId: rule.presetId ?? null,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      )
+      .returning(androidRuleFields);
+    return inserted.sort((a, b) => a.packageName.localeCompare(b.packageName));
   }
 
   list(userId: string, cx: Database | EnforcementTx = this.db) {

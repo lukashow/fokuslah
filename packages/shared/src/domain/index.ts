@@ -5,3 +5,4 @@ export * from './session-machine';
 export * from './defaults';
 export * from './enforcement';
 export * from './habits';
+export * from './pairing-code';

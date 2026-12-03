@@ -1,15 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type {
   CreateWebAllowlistEntryInput,
+  ReplaceAndroidAppRulesInput,
   UpdateEnforcementSettingsInput,
 } from '@fokuslah/schemas';
 import {
+  ANDROID_APP_RULE_MAX,
+  DEFAULT_ANDROID_ENFORCEMENT_SETTINGS,
   DEFAULT_WEB_ENFORCEMENT_SETTINGS,
   WEB_ALLOWLIST_MAX,
   normalizeRegistrableDomain,
 } from '@fokuslah/shared';
 import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
+import { API_ENV, type ApiEnv } from '../../config/env';
 import { EnforcementWritesRepository } from './enforcement-writes.repository';
 
 function domain(value: string) {
@@ -23,15 +27,49 @@ export class EnforcementPolicyService {
   constructor(
     private readonly repo: EnforcementWritesRepository,
     private readonly clock: Clock,
+    @Optional() @Inject(API_ENV) private readonly env?: Pick<ApiEnv, 'FEATURE_ENFORCEMENT'>,
   ) {}
 
+  private get androidEnabled(): boolean {
+    return Boolean(this.env?.FEATURE_ENFORCEMENT);
+  }
+
   async getSettings(userId: string) {
-    return (await this.repo.settings(userId)) ?? { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS };
+    const includeAndroid = this.androidEnabled;
+    const row = await this.repo.settings(userId, includeAndroid);
+    if (row) return row;
+    return includeAndroid
+      ? { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS, ...DEFAULT_ANDROID_ENFORCEMENT_SETTINGS }
+      : { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS };
   }
 
   updateSettings(userId: string, input: UpdateEnforcementSettingsInput) {
+    const includeAndroid = this.androidEnabled;
+    if (
+      !includeAndroid &&
+      (input.androidFocusEnabled !== undefined ||
+        input.androidDailyEnabled !== undefined ||
+        input.suppressNotifications !== undefined)
+    ) {
+      throw new AppException('FEATURE_DISABLED');
+    }
     return this.repo.withOwner(userId, (tx) =>
-      this.repo.patch(tx, userId, input, this.clock.now()),
+      this.repo.patch(tx, userId, input, this.clock.now(), includeAndroid),
+    );
+  }
+
+  listAndroidRules(userId: string) {
+    if (!this.androidEnabled) throw new AppException('FEATURE_DISABLED');
+    return this.repo.listAndroidRules(userId);
+  }
+
+  replaceAndroidRules(userId: string, input: ReplaceAndroidAppRulesInput) {
+    if (!this.androidEnabled) throw new AppException('FEATURE_DISABLED');
+    if (input.rules.length > ANDROID_APP_RULE_MAX) {
+      throw new AppException('ANDROID_RULE_LIMIT');
+    }
+    return this.repo.withOwner(userId, (tx) =>
+      this.repo.replaceAndroidRules(tx, userId, input.rules, this.clock.now()),
     );
   }
 

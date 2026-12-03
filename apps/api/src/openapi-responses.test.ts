@@ -32,3 +32,18 @@ it('exports every registered socket payload with its original event name for gen
     'x-fokuslah-realtime': 'session:updated',
   });
 });
+
+it('flattens integer literal anyOf unions to integer enums for Kotlin SDK compilation', async () => {
+  const extend = (await offlineDocument()).components?.schemas?.ExtendFocusSessionDto;
+  expect(extend).toMatchObject({
+    properties: { minutes: { type: 'integer', enum: [5, 10, 15] } },
+  });
+  expect(extend).not.toHaveProperty('properties.minutes.anyOf');
+});
+
+it('marks 64-bit integer timestamps as int64 so Kotlin SDK emits Long', async () => {
+  const signal = (await offlineDocument()).components?.schemas?.RealtimeCompanionSignal;
+  expect(signal).toMatchObject({
+    properties: { at: { type: 'integer', format: 'int64' } },
+  });
+});

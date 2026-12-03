@@ -95,7 +95,7 @@ export class UsersRepository {
       if (goals.daily === null) {
         await tx
           .update(enforcementSettings)
-          .set({ dailyAccountabilityEnabled: false })
+          .set({ dailyAccountabilityEnabled: false, androidDailyEnabled: false })
           .where(eq(enforcementSettings.userId, userId));
       }
     });

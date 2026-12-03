@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fokuslah!</string>
+
+    <!-- Login -->
+    <string name="login_email">Email</string>
+    <string name="login_password">Password</string>
+    <string name="login_button">Log in</string>
+    <string name="login_register">Don\'t have an account? Register</string>
+    <string name="login_error_required">Email and password are required</string>
+    <string name="login_error_credentials">Invalid email or password</string>
+    <string name="login_error_network">Network error. Please try again.</string>
+    <string name="login_error_unknown">Something went wrong. Please try again.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_logout">Log out</string>
+    <string name="settings_about">About</string>
+    <string name="settings_remove_device">Remove this device</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_accessibility">Accessibility Service</string>
+    <string name="permissions_accessibility_desc">Required to enforce focus by blocking apps during sessions.</string>
+    <string name="permissions_notifications">Notifications</string>
+    <string name="permissions_notifications_desc">Receive session alerts and companion requests.</string>
+    <string name="permissions_camera">Camera</string>
+    <string name="permissions_camera_desc">Used for hand detection during companion sessions. Images never leave your device.</string>
+    <string name="permissions_battery">Battery Optimization</string>
+    <string name="permissions_battery_desc">Keeps the companion running reliably during long sessions.</string>
+
+    <!-- Devices -->
+    <string name="devices_title">Devices</string>
+    <string name="devices_online">Online</string>
+    <string name="devices_offline">Offline</string>
+    <string name="devices_rename">Rename</string>
+    <string name="devices_remove">Remove</string>
+    <string name="devices_rename_title">Rename device</string>
+    <string name="devices_error">Could not load devices.</string>
+    <string name="devices_empty">No devices registered.</string>
+
+    <!-- Companion Offer -->
+    <string name="companion_offer_channel_name">Camera companion requests</string>
+    <string name="companion_offer_channel_desc">Alerts when your desktop session requests this phone for hand detection.</string>
+    <string name="companion_offer_title">Use this phone as hand detection</string>
+    <string name="companion_offer_body">Your desktop session is requesting this phone as its hand-detection camera. Images never leave your device.</string>
+    <string name="companion_offer_expires_in">Expires in %1$ds</string>
+    <string name="companion_offer_accept">Use this phone</string>
+    <string name="companion_offer_dismiss">Not now</string>
+    <string name="companion_offer_error_closed">This request is no longer active.</string>
+    <string name="companion_offer_error_not_found">Request not found or this device is not registered.</string>
+    <string name="companion_offer_error_forbidden">This device is not permitted to accept the request.</string>
+    <string name="companion_offer_error_network">Network error. Please try again.</string>
+    <string name="companion_offer_error_unknown">Could not accept the request. Please try again.</string>
+    <string name="companion_screen_title">Hand detection camera</string>
+    <string name="companion_status_connecting">Connecting to your focus session…</string>
+    <string name="companion_status_connected">Phone camera connected — waiting for session to start.</string>
+    <string name="companion_status_bound">Phone camera connected and active for your focus session.</string>
+    <string name="companion_status_failed">Could not connect to the focus session.</string>
+    <string name="companion_status_disconnected">Companion disconnected.</string>
+    <string name="companion_camera_permission_rationale">Camera permission is needed to detect hand activity. Frames are processed on-device only.</string>
+    <string name="companion_camera_permission_grant">Allow camera</string>
+    <string name="companion_stop">Stop</string>
+
+    <!-- Native Hand Detection & Camera Companion Service (M8-06) -->
+    <string name="companion_service_channel_name">Hand detection</string>
+    <string name="companion_service_channel_desc">Ongoing notification while this phone acts as the hand-detection camera</string>
+    <string name="companion_service_title">Hand detection active</string>
+    <string name="companion_service_body">Monitoring stays on this phone. No images or landmarks are sent.</string>
+    <string name="companion_preview_toggle">Show camera preview</string>
+    <string name="companion_fps_format">%.1f fps</string>
+    <string name="companion_hand_state_working">Working</string>
+    <string name="companion_hand_state_idle">Hands still</string>
+    <string name="companion_hand_state_no_hands">No hands visible</string>
+    <string name="companion_hand_state_phone">Phone in hand</string>
+    <string name="companion_hand_state_uncalibrated">Uncalibrated</string>
+    <string name="companion_check_pending">Session check running</string>
+    <string name="companion_check_pass">Scene check passed</string>
+    <string name="companion_check_no_hands">Camera can\'t see your hands — adjust angle</string>
+    <string name="companion_check_noisy">Hand detection looks off — recalibrate</string>
+    <string name="companion_error_camera_unavailable">Camera is unavailable or in use by another app.</string>
+    <string name="companion_error_detector_init">Could not start on-device hand detection models.</string>
+    <string name="companion_calibration_title">Hand calibration</string>
+    <string name="companion_calibration_start">Calibrate hand detection</string>
+    <string name="companion_calibration_recalibrate">Recalibrate</string>
+    <string name="companion_calibration_status_good">Calibrated (Good)</string>
+    <string name="companion_calibration_status_weak">Calibrated (Weak — usable)</string>
+    <string name="companion_calibration_status_none">Not calibrated yet</string>
+    <string name="companion_calibration_step_still">Step 1 of 2: Hold your hands still (%1$ds)</string>
+    <string name="companion_calibration_step_working">Step 2 of 2: Type or write normally (%1$ds)</string>
+    <string name="companion_calibration_show_hands">Place your hands in camera view to continue</string>
+    <string name="companion_calibration_low_fps">Low frame rate — keep the screen on and close other apps.</string>
+    <string name="companion_calibration_fail_samples">Not enough samples collected. Keep your hands in view and try again.</string>
+    <string name="companion_calibration_fail_moved">Hands moved during the still phase. Hold steady and try again.</string>
+    <string name="companion_calibration_fail_separation">Working motion was too close to still noise. Try typing or writing faster.</string>
+    <string name="companion_calibration_fail_gap">Motion difference was too small to separate still from working.</string>
+
+    <!-- Enforcement & Blocking (M8-03) -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="accessibility_service_label">Fokuslah! App Blocker</string>
+    <string name="accessibility_service_description">Detects which app is currently in the foreground during focus sessions so Fokuslah! can block non-allowed apps. Window content is never read.</string>
+    <string name="notification_listener_label">Fokuslah! Notification Snooze</string>
+    <string name="enforcement_error_disabled">Android app blocking is currently disabled on your account.</string>
+
+    <string name="home_sync_now">Sync now</string>
+    <string name="home_lock_disabled">Phone blocking is disabled</string>
+    <string name="home_lock_focus_active">Focus lock active</string>
+    <string name="home_lock_daily_active">Daily goal lock active</string>
+    <string name="home_lock_inactive">Apps unlocked</string>
+    <string name="home_notifications_snoozed">Non-exempt notifications are snoozed while focus lock is active.</string>
+    <string name="home_daily_goal_title">Today\'s focus goal</string>
+    <string name="home_daily_goal_progress">%1$d / %2$d min</string>
+    <string name="home_nav_permissions">Permissions &amp; setup</string>
+    <string name="home_nav_allowlist">Allowed apps</string>
+    <string name="home_nav_lockdown_scan">Scan lockdown QR</string>
+
+    <string name="permissions_intro">Grant these permissions so Fokuslah! can enforce your focus rules reliably.</string>
+    <string name="permissions_accessibility_title">Accessibility service</string>
+    <string name="permissions_accessibility_summary">Detects the foreground app package name to show the block screen. Never reads screen content.</string>
+    <string name="permissions_notification_listener_title">Notification access</string>
+    <string name="permissions_notification_listener_summary">Temporarily snoozes non-exempt notifications during focus lock without reading or cancelling them.</string>
+    <string name="permissions_post_notifications_title">Notifications</string>
+    <string name="permissions_post_notifications_summary">Shows focus alerts, companion requests, and unlock updates.</string>
+    <string name="permissions_battery_title">Ignore battery optimization (optional)</string>
+    <string name="permissions_battery_summary">Helps keep background enforcement sync reliable on aggressive power-saving devices.</string>
+    <string name="permissions_status_enabled">Enabled</string>
+    <string name="permissions_status_disabled">Not enabled</string>
+    <string name="permissions_open_settings">Enable</string>
+    <string name="disclosure_accessibility_title">Accessibility permission disclosure</string>
+    <string name="disclosure_accessibility_body">Fokuslah! uses the Accessibility Service API solely to detect which app package is in the foreground during an active focus or daily lock so blocked apps can be redirected to the focus block screen. Fokuslah! never reads screen text, passwords, messages, or personal content, and never sends app activity to third parties.</string>
+    <string name="disclosure_notification_title">Notification access disclosure</string>
+    <string name="disclosure_notification_body">Fokuslah! uses Notification Access solely to snooze non-exempt notifications via Android during an active focus lock. Fokuslah! never reads notification content, never cancels or reposts notifications, and stops renewing snoozes automatically when focus lock ends.</string>
+    <string name="disclosure_continue">Continue to settings</string>
+
+    <string name="allowlist_title">Allowed apps</string>
+    <string name="allowlist_search">Search apps</string>
+    <string name="allowlist_save">Save rules</string>
+    <string name="allowlist_saving">Saving…</string>
+    <string name="allowlist_saved">App rules saved.</string>
+    <string name="allowlist_system_critical">Always allowed</string>
+    <string name="allowlist_during_focus">Allow during focus</string>
+    <string name="allowlist_before_daily_goal">Allow before daily goal</string>
+    <string name="allowlist_error_limit">Maximum 300 app rules reached.</string>
+    <string name="allowlist_error_network">Could not sync app rules. Please try again.</string>
+
+    <string name="block_screen_title">%1$s is blocked</string>
+    <string name="block_screen_app_fallback">This app</string>
+    <string name="block_screen_focus_body">Stay focused until your session ends.</string>
+    <string name="block_screen_focus_remaining">Blocked during your focus session — %1$d min left.</string>
+    <string name="block_screen_daily_lock_body">Blocked until you reach your daily focus goal.</string>
+    <string name="block_screen_go_home">Go home</string>
+    <string name="block_screen_request_unlock">Request unlock</string>
+
+    <string name="unlock_sheet_title">Unlock apps</string>
+    <string name="unlock_temp_section">Temporary unlock</string>
+    <string name="unlock_temp_hint">Available while paused or on a break. Releases focus lock only.</string>
+    <string name="unlock_temp_minutes">%1$d min</string>
+    <string name="unlock_emergency_section">Emergency unlock (5 min)</string>
+    <string name="unlock_emergency_phrase_expected">I choose to break my focus</string>
+    <string name="unlock_emergency_prompt">Type \"%1$s\" to unlock all apps for 5 minutes (max 3 per day).</string>
+    <string name="unlock_emergency_input_label">Confirmation phrase</string>
+    <string name="unlock_emergency_button">Confirm emergency unlock</string>
+    <string name="unlock_error_not_allowed">Temporary unlock is only allowed while paused or during a break.</string>
+    <string name="unlock_error_phrase_mismatch">The confirmation phrase does not match.</string>
+    <string name="unlock_error_daily_limit">Daily emergency unlock limit reached (3/day).</string>
+    <string name="unlock_error_network">Could not process unlock. Please try again.</string>
+
+    <string name="lockdown_scan_title">Manual lockdown</string>
+    <string name="lockdown_scan_hint">Scan the lockdown QR code shown on your desktop or enter the 8-character code.</string>
+    <string name="lockdown_scan_grant_camera">Allow camera to scan QR</string>
+    <string name="lockdown_code_label">Lockdown code</string>
+    <string name="lockdown_submit_code">Apply lockdown</string>
+    <string name="lockdown_error_invalid">The code is invalid or expired.</string>
+    <string name="lockdown_error_mismatch">This code belongs to a different account.</string>
+    <string name="lockdown_error_rate_limited">Too many attempts. Wait a minute and try again.</string>
+    <string name="lockdown_error_network">Could not claim code. Please try again.</string>
+
+    <!-- Phone Blocking Policy -->
+    <string name="home_policy_title">Phone Blocking Policy</string>
+    <string name="home_policy_focus_lock">Block distracting apps during focus sessions</string>
+    <string name="home_policy_daily_lock">Block distracting apps until daily goal is met</string>
+    <string name="home_policy_suppress_notifications">Snooze non-essential notifications during focus</string>
+    <string name="home_policy_daily_goal_required">Set a daily focus goal on the web app before enabling daily lock.</string>
+    <string name="home_policy_update_failed">Could not update blocking policy. Try again.</string>
+    <string name="home_accessibility_inactive_title">App blocking service is not running</string>
+    <string name="home_accessibility_inactive_body">The Accessibility service was stopped or interrupted by the system. Re-enable Fokuslah! in Accessibility settings for app blocking to work.</string>
+    <string name="home_accessibility_inactive_action">Re-enable in permissions</string>
+
+    <!-- General -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading…</string>
+</resources>

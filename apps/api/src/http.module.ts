@@ -15,6 +15,7 @@ import { AppExceptionFilter } from './common/errors/app-exception.filter';
 import { JwtAuthGuard } from './common/auth/jwt-auth.guard';
 import { AccountStatusGuard } from './common/auth/account-status.guard';
 import { AUTH_ROUTE_THROTTLERS } from './modules/auth/auth-rate-limit.decorator';
+import { PAIRING_ROUTE_THROTTLERS } from './modules/devices/pairing-rate-limit.decorator';
 import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
@@ -83,6 +84,7 @@ export const skipAuthenticatedReads = (context: ExecutionContext): boolean => {
           // names, so they must be declared here; route metadata supplies the
           // per-route limits and each is skipped on undecorated routes.
           ...AUTH_ROUTE_THROTTLERS,
+          ...PAIRING_ROUTE_THROTTLERS,
         ],
       }),
     }),

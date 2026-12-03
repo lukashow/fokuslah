@@ -24,4 +24,3 @@ export * from './ambience/media-asset.schema';
 export * from './enforcement/state.schema';
 export * from './enforcement/requests.schema';
 export * from './enforcement/extension-message.schema';
-export * from './devices/device.schema';

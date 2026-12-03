@@ -70,6 +70,50 @@ export function createApiDocument(app: INestApplication) {
     };
     Object.assign(schemas, { [name]: component });
   }
+  // Zod serializes z.union([z.literal(5), z.literal(10), z.literal(15)]) as anyOf
+  // of single-value enums. Flatten these into a single enum array (preserving
+  // sibling metadata and emitting integer when all literals are integers) so the
+  // Kotlin OpenAPI generator produces a compilable model (known issue #23).
+  for (const schema of Object.values(schemas)) {
+    if (!('properties' in schema)) continue;
+    const props = (schema as Record<string, unknown>).properties as Record<
+      string,
+      Record<string, unknown>
+    >;
+    for (const [key, prop] of Object.entries(props)) {
+      if (
+        prop.type === 'integer' &&
+        !prop.format &&
+        ((typeof prop.maximum === 'number' && prop.maximum > 2147483647) ||
+          (typeof prop.minimum === 'number' && prop.minimum < -2147483648))
+      ) {
+        prop.format = 'int64';
+      }
+      const anyOf = prop.anyOf;
+      if (!Array.isArray(anyOf)) continue;
+      const items = anyOf as Record<string, unknown>[];
+      if (
+        items.length > 1 &&
+        items.every(
+          (i) => Array.isArray(i.enum) && i.enum.length === 1 && typeof i.type === 'string',
+        )
+      ) {
+        const types = new Set(items.map((i) => i.type as string));
+        if (types.size === 1) {
+          const values = items.map((i) => (i.enum as unknown[])[0]);
+          const onlyType = [...types][0];
+          const flatType =
+            onlyType === 'number' &&
+            values.every((v) => typeof v === 'number' && Number.isInteger(v))
+              ? 'integer'
+              : onlyType;
+          const { anyOf: _dropped, ...rest } = prop;
+          void _dropped;
+          props[key] = { ...rest, type: flatType, enum: values };
+        }
+      }
+    }
+  }
   return document;
 }
 

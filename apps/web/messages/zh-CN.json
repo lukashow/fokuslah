@@ -44,7 +44,22 @@
       "on": "已开启",
       "off": "已关闭",
       "nudgeError": "未能保存提醒设置，请重试。"
-    }
+    },
+    "lockdownWarning": {
+      "title": "手机锁定尚未确认",
+      "body": "你的 Android 手机尚未确认本次专注锁定。请生成手动锁定码，并在 Fokuslah! Android 应用中扫码或输入。",
+      "generate": "显示手动锁定码",
+      "regenerate": "重新生成锁定码",
+      "codeLabel": "手动锁定码（2 分钟内有效）",
+      "qrAlt": "手动 Android 锁定二维码",
+      "confirmed": "手机锁定已确认。",
+      "dismiss": "关闭",
+      "error": "无法生成锁定码，请重试。"
+    },
+    "androidPolicy": "Android 手机屏蔽",
+    "androidFocus": "专注期间屏蔽 Android 干扰应用",
+    "androidDaily": "达成每日目标前屏蔽 Android 干扰应用",
+    "suppressNotifications": "专注期间暂缓非必要 Android 通知"
   },
   "blockingLists": {
     "blockTitle": "分心网站",

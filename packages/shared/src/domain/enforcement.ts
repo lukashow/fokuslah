@@ -16,6 +16,11 @@ export const DEFAULT_WEB_ENFORCEMENT_SETTINGS = {
   webStrategy: 'BLOCKLIST',
   dailyAccountabilityEnabled: false,
 } as const;
+export const DEFAULT_ANDROID_ENFORCEMENT_SETTINGS = {
+  androidFocusEnabled: false,
+  androidDailyEnabled: false,
+  suppressNotifications: true,
+} as const;
 export const EMERGENCY_UNLOCK_PHRASES = {
   en: 'I choose to break my focus',
   ms: 'Saya memilih untuk menghentikan fokus saya',

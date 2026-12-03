@@ -86,9 +86,6 @@ export function CalendarSetup() {
     color: 'violet',
   });
 
-  const toggle = <T,>(list: T[], value: T): T[] =>
-    list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -294,20 +291,20 @@ export function CalendarSetup() {
             >
               {t(field === 'startTime' ? 'from' : 'to')}
               <Select
-              value={fixed[field]}
-              onValueChange={(value) => setFixed({ ...fixed, [field]: value })}
-            >
-              <SelectTrigger className="px-3 py-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIMES.map((time) => (
-                  <SelectItem key={time} value={time}>
-                    {time}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                value={fixed[field]}
+                onValueChange={(value) => setFixed({ ...fixed, [field]: value })}
+              >
+                <SelectTrigger className="px-3 py-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMES.map((time) => (
+                    <SelectItem key={time} value={time}>
+                      {time}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -430,20 +427,20 @@ export function CalendarSetup() {
             >
               {t(field === 'windowStart' ? 'from' : 'to')}
               <Select
-              value={flexible[field]}
-              onValueChange={(value) => setFlexible({ ...flexible, [field]: value })}
-            >
-              <SelectTrigger className="px-3 py-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIMES.map((time) => (
-                  <SelectItem key={time} value={time}>
-                    {time}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                value={flexible[field]}
+                onValueChange={(value) => setFlexible({ ...flexible, [field]: value })}
+              >
+                <SelectTrigger className="px-3 py-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMES.map((time) => (
+                    <SelectItem key={time} value={time}>
+                      {time}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">

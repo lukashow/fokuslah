@@ -71,6 +71,20 @@
       "when": 1796217938880,
       "tag": "0009_hydration_log_check_in",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796236207268,
+      "tag": "0010_add_device_fcm_os_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796267539995,
+      "tag": "0011_android_enforcement",
+      "breakpoints": true
     }
   ]
 }

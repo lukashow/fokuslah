@@ -1,0 +1,22 @@
+{
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "fokuslah-dev",
+    "storage_bucket": "fokuslah-dev.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "android_client_info": {
+          "package_name": "com.stuckqueuevalley.fokuslah"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEBUG_PLACEHOLDER_KEY_000000"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { RegisterDeviceInput } from '@fokuslah/schemas';
+import type { RegisterDeviceInput, UpdateDeviceInput } from '@fokuslah/schemas';
 import { BrowserInstallationsSchema } from '@fokuslah/schemas';
 import { DEVICE_ACTIVE_MAX } from '@fokuslah/shared';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
+import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { DevicesRepository } from './devices.repository';
 
 type Principal = Pick<CurrentUser, 'id' | 'authSessionId' | 'clientType'>;
@@ -18,6 +19,7 @@ export class DevicesService {
   constructor(
     private readonly repo: DevicesRepository,
     private readonly clock: Clock,
+    private readonly realtime: RealtimeEmitter,
     @Inject(API_ENV) private readonly env: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT'>,
   ) {}
 
@@ -26,9 +28,11 @@ export class DevicesService {
   }
 
   register(user: Principal, input: RegisterDeviceInput) {
-    if (!this.env.FEATURE_BROWSER_ENFORCEMENT || user.clientType === 'ANDROID')
+    const isAndroid = input.type === 'ANDROID';
+    if (!isAndroid && !this.env.FEATURE_BROWSER_ENFORCEMENT)
       throw new AppException('FEATURE_DISABLED');
-    if (user.clientType !== 'EXTENSION') throw new AppException('FORBIDDEN');
+    if (!isAndroid && user.clientType !== 'EXTENSION') throw new AppException('FORBIDDEN');
+    if (isAndroid && user.clientType !== 'ANDROID') throw new AppException('FORBIDDEN');
     const { id: userId, authSessionId, clientType } = user;
     return this.repo.withOwner(userId, async (tx) => {
       const session = await this.repo.authSession(userId, authSessionId, clientType, tx);
@@ -40,23 +44,45 @@ export class DevicesService {
         if (row.device.type !== input.type || row.device.platform !== input.platform)
           throw new AppException('CONFLICT');
         if (row.authSessionId === authSessionId) return row.device;
-        // A new sign-in may replace a stale binding, not another live one.
-        // If the old auth session was deleted, its foreign key is already null.
         if (row.authSessionId !== null) {
           const old = await this.repo.authSession(userId, row.authSessionId, clientType, tx);
-          if (!old || isLive(old, now)) throw new AppException('CONFLICT');
+          if (!isAndroid) {
+            if (!old || isLive(old, now)) throw new AppException('CONFLICT');
+          } else if (old && isLive(old, now)) {
+            // Android: allow rebind even when old session is live (re-login on same device)
+            this.realtime.disconnectSession(row.authSessionId);
+          }
         }
         return this.repo.bind(userId, row.device, row.authSessionId, authSessionId, now, tx);
       }
       if ((await this.repo.activeCount(userId, tx)) >= DEVICE_ACTIVE_MAX)
         throw new AppException('DEVICE_LIMIT');
-      return this.repo.insert(
-        userId,
-        authSessionId,
-        { ...input, capabilities: ['WEB_BLOCKING'] },
-        now,
-        tx,
-      );
+      const capabilities = isAndroid ? [] : (['WEB_BLOCKING'] as const);
+      const metadata = { ...input, capabilities: [...capabilities] };
+      return this.repo.insert(userId, authSessionId, metadata, now, tx);
     });
+  }
+
+  async list(userId: string, onlineDeviceIds: Set<string>) {
+    return this.repo.listWithPresence(userId, onlineDeviceIds);
+  }
+
+  async update(userId: string, deviceId: string, input: UpdateDeviceInput) {
+    const now = this.clock.now();
+    return this.repo.update(userId, deviceId, input, now);
+  }
+
+  async remove(userId: string, deviceId: string) {
+    const now = this.clock.now();
+    const device = await this.repo.revoke(userId, deviceId, now);
+    if (device.authSessionId) {
+      this.realtime.disconnectSession(device.authSessionId);
+    }
+    this.realtime.toUser(userId, 'device:presence', {
+      deviceId: device.id,
+      online: false,
+      lastSeenAt: now.toISOString(),
+    });
+    return device;
   }
 }

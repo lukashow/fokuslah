@@ -1,0 +1,1 @@
+Hand detection, app blocking, and notification snoozing for focus.

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import {
   COMPANION_BIND_WINDOW_MINUTES,
   COMPANION_MAX_HOURS,
@@ -18,6 +19,7 @@ import { AppException } from '../../common/errors/app.exception';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import type { RealtimeCompanionHandler } from '../../infrastructure/realtime/realtime-companion.handler';
 import { AuthTokenService, generateToken, hashToken } from '../auth/auth-token.service';
+import { PUSH_SENDER, type PushSender } from '../notifications/push-sender';
 import { CompanionRepository, type CompanionOfferRow } from './companion.repository';
 
 type OfferBody = Omit<CompanionOffer, 'expiresAt' | 'acceptedAt' | 'createdAt'> & {
@@ -33,11 +35,14 @@ const CLOSE_AUDIENCE = ['ANDROID', 'WEB'] as const;
 /** Companion Offers (BR-PAIR-06, FR-DEV-09/10) and camera companion relay (BR-PAIR-03, FR-ATT-09/15). */
 @Injectable()
 export class CompanionService implements RealtimeCompanionHandler {
+  private readonly logger = new Logger(CompanionService.name);
+
   constructor(
     private readonly repository: CompanionRepository,
     private readonly realtime: RealtimeEmitter,
     private readonly tokens: AuthTokenService,
     private readonly clock: Clock,
+    @Optional() private readonly moduleRef?: ModuleRef,
   ) {}
 
   async createOffer(user: CurrentUser, input: CreateCompanionOfferInput): Promise<OfferBody> {
@@ -59,6 +64,12 @@ export class CompanionService implements RealtimeCompanionHandler {
       offerId: offer.id,
       expiresAt: offer.expiresAt.toISOString(),
       focusSessionId: offer.focusSessionId,
+    });
+    void this.pushFcmData(user.id, {
+      type: 'companion:offer',
+      offerId: offer.id,
+      expiresAt: offer.expiresAt.toISOString(),
+      ...(offer.focusSessionId ? { focusSessionId: offer.focusSessionId } : {}),
     });
     return this.toBody(offer);
   }
@@ -272,6 +283,30 @@ export class CompanionService implements RealtimeCompanionHandler {
       reason: offer.closedReason,
       deviceId: offer.acceptedByDeviceId,
     });
+    void this.pushFcmData(userId, {
+      type: 'companion:offer-closed',
+      offerId: offer.id,
+      reason: offer.closedReason,
+      ...(offer.acceptedByDeviceId ? { deviceId: offer.acceptedByDeviceId } : {}),
+    });
+  }
+
+  private async pushFcmData(userId: string, data: Record<string, string>): Promise<void> {
+    if (!this.moduleRef) return;
+    let sender: PushSender | undefined;
+    try {
+      sender = this.moduleRef.get<PushSender>(PUSH_SENDER, { strict: false });
+    } catch {
+      return;
+    }
+    if (!sender?.sendData) return;
+    try {
+      await sender.sendData(userId, data);
+    } catch (error) {
+      this.logger.warn(
+        `Companion FCM push failed for ${data.type}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private toBody(row: CompanionOfferRow): OfferBody {

@@ -62,6 +62,13 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server?.to(`enforcement:browser:${userId}`).emit('enforcement:state', payload);
   }
 
+  toEnforcementAndroid(
+    userId: string,
+    payload: Parameters<ServerToClientEvents['enforcement:state']>[0],
+  ) {
+    this.server?.to(`enforcement:android:${userId}`).emit('enforcement:state', payload);
+  }
+
   toEnforcementHost(
     userId: string,
     payload: Parameters<ServerToClientEvents['enforcement:device-status']>[0],
@@ -155,6 +162,23 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     ...args: Parameters<ServerToClientEvents[K]>
   ): void {
     this.server?.to(connectionId).emit(event, ...args);
+  }
+
+  async deviceSocketIds(userId: string): Promise<Set<string>> {
+    const server = this.server;
+    if (!server) return new Set();
+    try {
+      const sockets = await server.in(`user:${userId}`).fetchSockets();
+      const ids = new Set<string>();
+      for (const socket of sockets) {
+        const deviceId = (socket.data as { deviceId?: string }).deviceId;
+        if (deviceId) ids.add(deviceId);
+      }
+      return ids;
+    } catch {
+      Logger.warn('Realtime device presence lookup failed', 'Realtime');
+      return new Set();
+    }
   }
 
   /** realtime.md §2: revoking an auth session ends its sockets immediately. */

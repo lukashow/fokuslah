@@ -9,7 +9,7 @@ type DeviceTx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type Metadata = Pick<
   typeof devices.$inferInsert,
   'installationId' | 'type' | 'platform' | 'name' | 'appVersion' | 'capabilities'
->;
+> & { osVersion?: string; fcmToken?: string };
 
 // Only these fields cross the registration boundary. In particular, a Device
 // response is not a credential and says nothing about socket presence.
@@ -105,6 +105,8 @@ export class DevicesRepository {
         platform: input.platform,
         name: input.name,
         appVersion: input.appVersion,
+        osVersion: input.osVersion ?? null,
+        fcmToken: input.fcmToken ?? null,
         capabilities: input.capabilities,
         lastSeenAt: now,
         createdAt: now,
@@ -113,6 +115,76 @@ export class DevicesRepository {
       .returning(publicDevice);
     if (!device) throw new AppException('INTERNAL_ERROR');
     return device;
+  }
+
+  async listWithPresence(userId: string, onlineDeviceIds: Set<string>) {
+    const rows = await this.db
+      .select(publicDevice)
+      .from(devices)
+      .where(and(eq(devices.userId, userId), isNull(devices.revokedAt)))
+      .orderBy(asc(devices.type), asc(devices.name), asc(devices.id));
+    return rows.map((row) => ({ ...row, online: onlineDeviceIds.has(row.id) }));
+  }
+
+  async findOwnedDevice(userId: string, deviceId: string) {
+    const [row] = await this.db
+      .select({ ...publicDevice, authSessionId: devices.authSessionId })
+      .from(devices)
+      .where(and(eq(devices.userId, userId), eq(devices.id, deviceId), isNull(devices.revokedAt)));
+    return row;
+  }
+
+  async update(
+    userId: string,
+    deviceId: string,
+    fields: Partial<Pick<typeof devices.$inferInsert, 'name' | 'fcmToken' | 'appVersion'>>,
+    now: Date,
+  ) {
+    const [device] = await this.db
+      .update(devices)
+      .set({ ...fields, updatedAt: now })
+      .where(and(eq(devices.userId, userId), eq(devices.id, deviceId), isNull(devices.revokedAt)))
+      .returning(publicDevice);
+    if (!device) throw new AppException('DEVICE_NOT_FOUND');
+    return device;
+  }
+
+  async revoke(userId: string, deviceId: string, now: Date) {
+    const [device] = await this.db
+      .update(devices)
+      .set({ revokedAt: now, fcmToken: null, updatedAt: now })
+      .where(and(eq(devices.userId, userId), eq(devices.id, deviceId), isNull(devices.revokedAt)))
+      .returning({ ...publicDevice, authSessionId: devices.authSessionId });
+    if (!device) throw new AppException('DEVICE_NOT_FOUND');
+    return device;
+  }
+
+  async updateLastSeen(deviceId: string, now: Date) {
+    await this.db
+      .update(devices)
+      .set({ lastSeenAt: now })
+      .where(and(eq(devices.id, deviceId), isNull(devices.revokedAt)));
+  }
+
+  async fcmTokensForUser(userId: string) {
+    return this.db
+      .select({ id: devices.id, fcmToken: devices.fcmToken })
+      .from(devices)
+      .where(
+        and(
+          eq(devices.userId, userId),
+          eq(devices.type, 'ANDROID'),
+          isNull(devices.revokedAt),
+        ),
+      );
+  }
+
+  async findByAuthSession(authSessionId: string) {
+    const [row] = await this.db
+      .select({ id: devices.id, userId: devices.userId })
+      .from(devices)
+      .where(and(eq(devices.authSessionId, authSessionId), isNull(devices.revokedAt)));
+    return row;
   }
 
   async bind(

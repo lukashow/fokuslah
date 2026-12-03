@@ -57,8 +57,10 @@ describe('RealtimeGateway authentication', () => {
         {} as AuthTokenService,
       );
       const join = vi.fn();
+      const on = vi.fn();
       const socket = {
         join,
+        on,
         data: { user: { ...activeUser, clientType } },
       } as unknown as Parameters<RealtimeGateway['handleConnection']>[0];
       gateway.handleConnection(socket);

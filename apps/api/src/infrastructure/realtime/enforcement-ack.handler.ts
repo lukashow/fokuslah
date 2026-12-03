@@ -7,7 +7,6 @@ import {
 import type { Socket } from 'socket.io';
 import type { z } from 'zod';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
-import type { ApiEnv } from '../../config/env';
 
 export const ENFORCEMENT_ACK_HANDLER = Symbol('ENFORCEMENT_ACK_HANDLER');
 export type AckPrincipal = Pick<CurrentUser, 'id' | 'authSessionId' | 'clientType'>;
@@ -21,10 +20,13 @@ export function bindEnforcementAck(
   socket: Socket,
   user: AckPrincipal,
   modules: ModuleRef | undefined,
-  env: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT'>,
+  env: { FEATURE_BROWSER_ENFORCEMENT: boolean; FEATURE_ENFORCEMENT?: boolean },
   monotonic = () => performance.now(),
 ) {
-  if (!modules || !env.FEATURE_BROWSER_ENFORCEMENT || user.clientType !== 'EXTENSION') return;
+  const allowed =
+    (user.clientType === 'EXTENSION' && env.FEATURE_BROWSER_ENFORCEMENT) ||
+    (user.clientType === 'ANDROID' && Boolean(env.FEATURE_ENFORCEMENT));
+  if (!modules || !allowed) return;
   const maxPerSecond = ENFORCEMENT_ACK_MAX_PER_SECOND * REALTIME_RATE_AUTHENTICATED_MULTIPLIER;
   const recent: number[] = [];
   socket.on('enforcement:ack', async (raw: unknown) => {

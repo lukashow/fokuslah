@@ -44,7 +44,22 @@
       "on": "Hidup",
       "off": "Mati",
       "nudgeError": "Pilihan peringatan anda tidak dapat disimpan. Cuba lagi."
-    }
+    },
+    "lockdownWarning": {
+      "title": "Kunci telefon belum disahkan",
+      "body": "Telefon Android anda belum mengesahkan kunci fokus. Jana kod kunci manual dan imbas atau masukkannya dalam aplikasi Android Fokuslah!.",
+      "generate": "Tunjuk kod kunci manual",
+      "regenerate": "Jana kod baharu",
+      "codeLabel": "Kod kunci manual (sah 2 min)",
+      "qrAlt": "Kod QR kunci manual Android",
+      "confirmed": "Kunci telefon telah disahkan.",
+      "dismiss": "Tutup",
+      "error": "Tidak dapat menjana kod kunci. Cuba lagi."
+    },
+    "androidPolicy": "Sekatan telefon Android",
+    "androidFocus": "Sekat aplikasi Android yang mengganggu semasa fokus",
+    "androidDaily": "Sekat aplikasi Android sehingga sasaran harian tercapai",
+    "suppressNotifications": "Tunda pemberitahuan Android bukan penting semasa fokus"
   },
   "blockingLists": {
     "blockTitle": "Laman yang mengganggu",

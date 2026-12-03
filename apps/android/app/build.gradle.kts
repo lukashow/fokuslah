@@ -1,6 +1,15 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     id("com.android.application")
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {
@@ -11,22 +20,174 @@ android {
         applicationId = "com.stuckqueuevalley.fokuslah"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (System.getenv("VERSION_CODE")
+            ?: project.findProperty("VERSION_CODE") as String?)
+            ?.toIntOrNull() ?: 1
+        versionName = (System.getenv("VERSION_NAME")
+            ?: project.findProperty("VERSION_NAME") as String?)
+            ?.takeIf { it.isNotBlank() } ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        val keystorePath = (System.getenv("KEYSTORE_FILE")
+            ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?))
+            ?.takeIf { it.isNotBlank() }
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = (System.getenv("KEYSTORE_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?))
+                    ?.takeIf { it.isNotBlank() }
+                keyAlias = (System.getenv("KEY_ALIAS")
+                    ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?))
+                    ?.takeIf { it.isNotBlank() }
+                keyPassword = (System.getenv("KEY_PASSWORD")
+                    ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?))
+                    ?.takeIf { it.isNotBlank() }
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
+            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
+            buildConfigField("String", "API_URL", "\"$apiUrl\"")
+            buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
+            buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
+        }
+        release {
+            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "https://fokuslah.app"
+            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "https://fokuslah.app"
+            buildConfigField("String", "API_URL", "\"$apiUrl\"")
+            buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
+            buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "false"
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
+
+    androidResources {
+        noCompress += listOf("task", "tflite")
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    @Suppress("UnstableApiUsage")
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
+    sourceSets {
+        getByName("test") {
+            resources.directories.add(
+                layout.buildDirectory.asFile.get().resolve("generated/sharedTestResources").path,
+            )
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+val syncSharedTestResources = tasks.register<Sync>("syncSharedTestResources") {
+    from(rootProject.file("../../packages/shared/src/constants/limits.generated.json"))
+    from(rootProject.file("../../packages/shared/src/domain/__fixtures__")) {
+        include("*.json")
+    }
+    into(layout.buildDirectory.dir("generated/sharedTestResources"))
+}
+
+tasks.matching {
+    it.name.endsWith("UnitTestJavaRes") || it.name.endsWith("UnitTestJavaResource")
+}.configureEach {
+    dependsOn(syncSharedTestResources)
 }
 
 dependencies {
     implementation("com.stuckqueuevalley.fokuslah:sdk")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.activity:activity-compose:1.10.0")
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+
+    implementation(libs.core.ktx)
+    implementation(libs.coroutines.android)
+    implementation(libs.coroutines.play.services)
+
+    // Compose
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.service)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.navigation.compose)
+
+    // CameraX, MediaPipe Tasks Vision (ADR 0022), and ML Kit Barcode (lockdown QR)
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.mediapipe.vision)
+    implementation(libs.mlkit.barcode)
+
+    // Hilt & WorkManager
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.work.runtime)
+
+    // Network & Realtime
+    implementation(libs.okhttp)
+    implementation(libs.serialization.json)
+    implementation(libs.socketio) {
+        exclude(group = "org.json", module = "json")
+    }
+
+    // Local storage (DataStore, Tink AEAD, Room intercept queue)
+    implementation(libs.datastore)
+    implementation(libs.tink)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom.lib))
+    implementation(libs.firebase.messaging)
+
+    // Test
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.mockwebserver)
+    testImplementation(libs.turbine)
+    androidTestImplementation(libs.test.ext.junit)
+    androidTestImplementation(libs.test.espresso)
+    androidTestImplementation(libs.test.uiautomator)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

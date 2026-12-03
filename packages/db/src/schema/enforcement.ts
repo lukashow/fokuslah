@@ -22,10 +22,35 @@ export const enforcementSettings = pgTable('enforcement_settings', {
     .references(() => users.id, { onDelete: 'cascade' }),
   focusModeEnabled: boolean().notNull().default(false),
   webStrategy: webStrategyEnum().notNull().default('BLOCKLIST'),
+  androidFocusEnabled: boolean().notNull().default(false),
   dailyAccountabilityEnabled: boolean().notNull().default(false),
+  androidDailyEnabled: boolean().notNull().default(false),
+  suppressNotifications: boolean().notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+export const androidAppRules = pgTable(
+  'android_app_rules',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    packageName: text().notNull(),
+    label: text().notNull(),
+    allowDuringFocus: boolean().notNull().default(false),
+    allowBeforeDailyGoal: boolean().notNull().default(false),
+    presetId: uuid().references(() => presets.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('android_app_rules_user_id_package_name_uq').on(t.userId, t.packageName),
+    index('android_app_rules_preset_id_idx').on(t.presetId),
+    check('android_app_rules_package_name_chk', sql`length(trim(${t.packageName})) > 0`),
+    check('android_app_rules_label_chk', sql`length(trim(${t.label})) > 0`),
+  ],
+);
 export const webAllowlistEntries = pgTable(
   'web_allowlist_entries',
   {
@@ -70,6 +95,10 @@ export const enforcementSettingsRelations = relations(enforcementSettings, ({ on
 export const webAllowlistEntriesRelations = relations(webAllowlistEntries, ({ one }) => ({
   user: one(users, { fields: [webAllowlistEntries.userId], references: [users.id] }),
   preset: one(presets, { fields: [webAllowlistEntries.presetId], references: [presets.id] }),
+}));
+export const androidAppRulesRelations = relations(androidAppRules, ({ one }) => ({
+  user: one(users, { fields: [androidAppRules.userId], references: [users.id] }),
+  preset: one(presets, { fields: [androidAppRules.presetId], references: [presets.id] }),
 }));
 export const enforcementOverridesRelations = relations(enforcementOverrides, ({ one }) => ({
   user: one(users, { fields: [enforcementOverrides.userId], references: [users.id] }),

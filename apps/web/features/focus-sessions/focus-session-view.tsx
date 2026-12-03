@@ -1,15 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { APP_ROUTES, ADVANCE_TOLERANCE_SECONDS, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
+import { APP_ROUTES, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
-import { useUiStore } from '@/stores/ui';
-import { FocusSessionScene } from './components/focus-session-scene';
-import { SessionHabits } from '@/features/habits';
+import { SessionTaskPanel } from './session-task-panel';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
+import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
@@ -27,7 +26,6 @@ import {
 export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const t = useTranslations('focus.session');
   const tError = useTranslations('errors');
-  const locale = useLocale();
   const router = useRouter();
   const { socket, connected, connectionId } = useRealtimeSocket();
   const detail = useFocusSessionQuery(sessionId, connectionId);
@@ -39,7 +37,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const claim = useClaimHostMutation();
   const advance = useAdvanceFocusSessionMutation();
   const [confirmingStop, setConfirmingStop] = useState(false);
-  const [confirmingSkip, setConfirmingSkip] = useState(false);
   const [abortReason, setAbortReason] = useState('');
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => Date.now());
@@ -149,15 +146,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       if (key === 'e' && session.currentPhase === 'FOCUS') {
         extend.mutate({ id: sessionId, minutes: 5, connectionId });
       }
-      if (key === 's' && session.status === 'ACTIVE') {
-        const live = readTimer(session, serverNowMs(offset, now));
-        const allowed =
-          session.currentPhase === 'FOCUS'
-            ? session.runState === 'RUNNING' &&
-              session.pauseReason !== 'EXTENSION_DISCONNECTED' &&
-              live.remainingSeconds <= ADVANCE_TOLERANCE_SECONDS
-            : canSkipBreak();
-        if (allowed) setConfirmingSkip(true);
+      if (key === 's' && session.currentPhase !== 'FOCUS' && canSkipBreak()) {
+        skipBreak.mutate({ id: sessionId, connectionId });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -197,15 +187,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     }
   }, [session, router, sessionId]);
 
-  // Immersive mode: the navigation chrome hides while the timer runs and
-  // returns on pause, end or navigation (route change resets the store).
-  const setImmersive = useUiStore((s) => s.setImmersive);
-  const immersiveNow = session?.status === 'ACTIVE' && session?.runState === 'RUNNING';
-  useEffect(() => {
-    setImmersive(immersiveNow);
-    return () => setImmersive(false);
-  }, [immersiveNow, setImmersive]);
-
   if (detail.isLoading) {
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
   }
@@ -223,22 +204,9 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   }
 
   const readout = readTimer(session, serverNowMs(offset, now));
-  // Wall-clock time of the next phase transition (rest or focus).
-  const etaMs = serverNowMs(offset, now) + readout.remainingSeconds * 1000;
-  const etaClock = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(etaMs);
   const running = session.runState === 'RUNNING';
-  const immersive = session.status === 'ACTIVE' && session.runState === 'RUNNING';
   const inFocus = session.currentPhase === 'FOCUS';
-  // BR-SES-08 (5-minute tolerance): `advance` is only accepted in the last
-  // minutes of a focus phase; breaks may be skipped at any time.
-  const skipAllowed = inFocus
-    ? session.runState === 'RUNNING' &&
-      session.pauseReason !== 'EXTENSION_DISCONNECTED' &&
-      readout.remainingSeconds <= ADVANCE_TOLERANCE_SECONDS
-    : canSkipBreak();
+  const inBreak = !inFocus;
   const extensions = [5, 10, 15] as const;
   const busy =
     !online || pause.isPending || resume.isPending || extend.isPending || skipBreak.isPending;
@@ -256,176 +224,172 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   };
 
   const statusLabel = (() => {
-    // The phase is the status while running; pause states replace it.
-    const phase = t(`phase.${session.currentPhase}`);
     if (session.runState === 'AUTO_PAUSED') return t('autoPaused');
     if (session.runState === 'PAUSED') {
       return session.pauseReason === 'HOST_LOST' ? t('hostLost') : t('paused');
     }
-    return phase;
+    return t('running');
   })();
 
   return (
-    <div className="flex flex-col">
-      <FocusSessionScene
-        session={session}
-        immersive={immersive}
-        connectionId={connectionId}
-        header={
-          <header className="flex flex-col gap-1">
-            <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
-              {session.name}
-            </h1>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>
-                {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {inFocus ? t('etaRest', { time: etaClock }) : t('etaFocus', { time: etaClock })}
-              </span>
-            </p>
-          </header>
-        }
-      >
-        <section aria-label={t('timerLabel')} className="relative z-10 flex flex-1 flex-col gap-5">
-          {!online ? (
-            <p role="status" className="rounded-tile bg-peach px-3 py-2 text-sm text-ink">
-              {t('offline')}
-            </p>
-          ) : null}
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <section aria-label={t('timerLabel')} className="flex flex-1 flex-col gap-5">
+        <header className="flex flex-col gap-1">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {t(`phase.${session.currentPhase}`)}
+          </p>
+          <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+            {session.name}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
+          </p>
+          <p className="text-xs text-muted-foreground">{t('shortcuts')}</p>
+        </header>
 
-          <div className="flex w-full max-w-md flex-col gap-3">
+        {!online ? (
+          <p role="status" className="rounded-tile bg-peach px-3 py-2 text-sm text-ink">
+            {t('offline')}
+          </p>
+        ) : null}
+
+        <div
+          role="timer"
+          aria-label={t('remainingLabel')}
+          data-testid="session-remaining"
+          className="rounded-card border border-black/10 bg-white/90 p-6 dark:border-white/10 dark:bg-[#1d1e24]/90 px-5 py-8 text-center"
+        >
+          <p className="text-7xl font-normal tracking-tight tabular-nums text-ink dark:text-white">
+            {formatClock(readout.remainingSeconds)}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{statusLabel}</p>
+          <div
+            role="progressbar"
+            aria-label={t('progressLabel')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(readout.progress * 100)}
+            className="mt-4 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
+          >
             <div
-              role="timer"
-              aria-label={t('remainingLabel')}
-              data-testid="session-remaining"
-              className="flex flex-col rounded-card border border-black/10 bg-white/90 px-5 py-8 my-8 dark:border-white/10 dark:bg-[#1d1e24]/90"
-            >
-              <p
-                className={`text-center text-7xl font-normal tracking-tight tabular-nums text-ink dark:text-white ${
-                  running ? '' : 'animate-pulse'
-                }`}
-              >
-                {formatClock(readout.remainingSeconds)}
-              </p>
-              <p className="mt-2 text-center text-sm text-muted-foreground">{statusLabel}</p>
-              <div
-                role="progressbar"
-                aria-label={t('progressLabel')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(readout.progress * 100)}
-                className="mt-4 h-2 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
-              >
-                <div
-                  className="h-full rounded-full bg-ink"
-                  style={{ width: `${Math.round(readout.progress * 100)}%` }}
-                />
-              </div>
-
-              <div
-                role="group"
-                aria-label={t('extendGroup')}
-                className="mt-5 grid grid-cols-4 gap-2"
-              >
-                {extensions.map((minutes) => (
-                  <button
-                    key={minutes}
-                    type="button"
-                    className="rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm font-medium disabled:opacity-50"
-                    disabled={busy || !inFocus}
-                    onClick={() => extend.mutate({ id: sessionId, minutes, connectionId })}
-                  >
-                    +{minutes}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-sm font-medium text-ink outline-none focus:border-ink disabled:opacity-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-                  disabled={busy || !skipAllowed}
-                  title={skipAllowed ? undefined : t('skipNotDue')}
-                  onClick={() => setConfirmingSkip(true)}
-                >
-                  <Icon name="player-skip-forward" className="size-4" />
-                  {t('skip')}
-                </button>
-              </div>
-
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  data-testid="session-pause-resume"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-50 dark:bg-white dark:text-ink"
-                  disabled={busy || (!running && !canRestart())}
-                  onClick={onPauseResume}
-                >
-                  <Icon name={running ? 'player-pause' : 'player-play'} className="size-4" />
-                  {running ? t('pause') : t('resume')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="session-stop"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-300 border-black/10 px-4 py-2 text-sm font-medium text-red-600 dark:border-red-400/40 dark:text-red-400 disabled:opacity-50"
-                  disabled={end.isPending || !online}
-                  onClick={() => setConfirmingStop(true)}
-                >
-                  <Icon name="player-stop" className="size-4" />
-                  {t('stop')}
-                </button>
-              </div>
-            </div>
-
-            {!session.isHost ? (
-              <div
-                className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-amber-50 px-3 py-2.5 text-sm text-amber-900"
-                data-testid="session-host-banner"
-              >
-                <span>{t('observer')}</span>
-                <button
-                  type="button"
-                  className="rounded-control border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-ink outline-none focus:border-ink disabled:opacity-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-                  disabled={!connectionId || claim.isPending || !online}
-                  onClick={() => {
-                    if (!connectionId) return;
-                    claim.mutate(
-                      { id: sessionId, connectionId },
-                      { onSuccess: () => rememberHostSession(sessionId) },
-                    );
-                  }}
-                >
-                  {t('claimHost')}
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-          {screenRequired && session.isHost && (
-            <LiveScreen
-              session={session}
-              connection={connected && online ? connectionId : undefined}
-              offset={offset}
-              registerResume={registerResume}
+              className="h-full rounded-full bg-ink"
+              style={{ width: `${Math.round(readout.progress * 100)}%` }}
             />
-          )}
-          <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />
+          </div>
+        </div>
 
-          {mutationError ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              {tError.has(sessionErrorCode(mutationError))
-                ? tError(sessionErrorCode(mutationError))
-                : tError('GENERIC')}
-            </p>
+        <p
+          className={`rounded-tile px-3 py-2 text-sm ${session.isHost ? 'bg-black/5 dark:bg-white/10 text-ink/80 dark:text-white/80' : 'bg-amber-50 text-amber-900'}`}
+          data-testid="session-host-banner"
+        >
+          {session.isHost ? t('host') : t('observer')}
+        </p>
+        {!session.isHost ? (
+          <button
+            type="button"
+            className="w-fit rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
+            disabled={!connectionId || claim.isPending || !online}
+            onClick={() => {
+              if (!connectionId) return;
+              claim.mutate(
+                { id: sessionId, connectionId },
+                { onSuccess: () => rememberHostSession(sessionId) },
+              );
+            }}
+          >
+            {t('claimHost')}
+          </button>
+        ) : null}
+
+        {screenRequired && session.isHost && (
+          <LiveScreen
+            session={session}
+            connection={connected && online ? connectionId : undefined}
+            offset={offset}
+            registerResume={registerResume}
+          />
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="session-pause-resume"
+            className="inline-flex items-center gap-2 rounded-control bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-50"
+            disabled={busy || (!running && !canRestart())}
+            onClick={onPauseResume}
+          >
+            <Icon name={running ? 'player-pause' : 'player-play'} className="size-4" />
+            {running ? t('pause') : t('resume')}
+          </button>
+
+          {inFocus ? (
+            <div role="group" aria-label={t('extendGroup')} className="flex gap-1">
+              {extensions.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm font-medium disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => extend.mutate({ id: sessionId, minutes, connectionId })}
+                >
+                  +{minutes}
+                </button>
+              ))}
+            </div>
           ) : null}
-          {end.isError ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              {tError.has(sessionErrorCode(end.error))
-                ? tError(sessionErrorCode(end.error))
-                : tError('GENERIC')}
-            </p>
+
+          {inBreak ? (
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
+              disabled={busy || !canSkipBreak()}
+              onClick={() => {
+                if (canSkipBreak()) skipBreak.mutate({ id: sessionId, connectionId });
+              }}
+            >
+              <Icon name="player-skip-forward" className="size-4" />
+              {t('skipBreak')}
+            </button>
           ) : null}
-        </section>
-      </FocusSessionScene>
+
+          <button
+            type="button"
+            data-testid="session-stop"
+            className="inline-flex items-center gap-2 rounded-control border border-black/10 dark:border-white/15 border-red-300 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 disabled:opacity-50"
+            disabled={end.isPending || !online}
+            onClick={() => setConfirmingStop(true)}
+          >
+            <Icon name="player-stop" className="size-4" />
+            {t('stop')}
+          </button>
+        </div>
+
+        {mutationError ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {tError.has(sessionErrorCode(mutationError))
+              ? tError(sessionErrorCode(mutationError))
+              : tError('GENERIC')}
+          </p>
+        ) : null}
+        {end.isError ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {tError.has(sessionErrorCode(end.error))
+              ? tError(sessionErrorCode(end.error))
+              : tError('GENERIC')}
+          </p>
+        ) : null}
+
+        <LockdownWarningBanner
+          sessionId={sessionId}
+          isHost={session.isHost}
+          active={session.status === 'ACTIVE'}
+        />
+      </section>
+
+      <SessionTaskPanel
+        sessionId={sessionId}
+        connectionId={connectionId}
+        currentTaskId={session.currentTaskId}
+      />
 
       {confirmingStop ? (
         <div
@@ -434,7 +398,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           aria-labelledby="stop-session-title"
           className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
         >
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white dark:bg-[#121316] p-5">
+          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5">
             <h2 id="stop-session-title" className="text-lg font-semibold text-ink dark:text-white">
               {t('stopTitle')}
             </h2>
@@ -483,60 +447,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 }
               >
                 {t('stopConfirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {confirmingSkip ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="skip-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
-        >
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#121316]">
-            <h2 id="skip-session-title" className="text-lg font-semibold text-ink dark:text-white">
-              {t('skipTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {inFocus
-                ? t('skipBodyFocus', { time: formatClock(readout.remainingSeconds) })
-                : t('skipBodyBreak', { time: formatClock(readout.remainingSeconds) })}
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-control border border-black/10 px-4 py-2 text-sm font-medium dark:border-white/15"
-                onClick={() => setConfirmingSkip(false)}
-              >
-                {t('skipCancel')}
-              </button>
-              <button
-                type="button"
-                data-testid="session-skip-confirm"
-                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
-                disabled={busy || !online || !skipAllowed}
-                onClick={() => {
-                  setConfirmingSkip(false);
-                  if (inFocus) {
-                    // Advancing skips the remaining focus phase into the break.
-                    advance.mutate(
-                      {
-                        id: sessionId,
-                        expectedPhase: session.currentPhase,
-                        expectedCycle: session.currentCycle,
-                        connectionId,
-                      },
-                      { onError: () => (advancedFor.current = null) },
-                    );
-                  } else if (canSkipBreak()) {
-                    skipBreak.mutate({ id: sessionId, connectionId });
-                  }
-                }}
-              >
-                {t('skipConfirm')}
               </button>
             </div>
           </div>

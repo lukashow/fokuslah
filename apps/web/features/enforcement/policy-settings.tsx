@@ -5,6 +5,7 @@ import { hasErrorCode } from '@fokuslah/sdk';
 import { Failure, Loading, rowClass } from '@/components/catalog/presentation';
 import { Surface } from '@/components/design';
 import { useGoalsQuery } from '@/features/users/hooks';
+import { isAndroidEnforcementEnabled } from '@/lib/env';
 import { useBlockingSettings, useSaveBlockingSettings } from './blocking-api';
 
 export function PolicySettings() {
@@ -23,7 +24,15 @@ export function PolicySettings() {
       />
     );
   if (!settings.data || !goals.data) return <Loading />;
-  const { focusModeEnabled, dailyAccountabilityEnabled, webStrategy } = settings.data;
+  const {
+    focusModeEnabled,
+    dailyAccountabilityEnabled,
+    webStrategy,
+    androidFocusEnabled,
+    androidDailyEnabled,
+    suppressNotifications,
+  } = settings.data;
+  const showAndroidPolicy = isAndroidEnforcementEnabled() && androidFocusEnabled !== undefined;
   const missing = goals.data.daily === null;
   return (
     <Surface className="grid gap-4">
@@ -68,6 +77,37 @@ export function PolicySettings() {
             </label>
           ))}
         </fieldset>
+        {showAndroidPolicy ? (
+          <fieldset className="mt-4 grid gap-2 border-t border-black/10 pt-4 dark:border-white/10">
+            <legend className="font-semibold">{t('androidPolicy')}</legend>
+            <label className={rowClass}>
+              <span>{t('androidFocus')}</span>
+              <input
+                type="checkbox"
+                checked={Boolean(androidFocusEnabled)}
+                onChange={(e) => save.mutate({ androidFocusEnabled: e.target.checked })}
+              />
+            </label>
+            <label className={rowClass}>
+              <span>{t('androidDaily')}</span>
+              <input
+                type="checkbox"
+                disabled={missing && !androidDailyEnabled}
+                aria-describedby={missing ? 'daily-prerequisite' : undefined}
+                checked={Boolean(androidDailyEnabled)}
+                onChange={(e) => save.mutate({ androidDailyEnabled: e.target.checked })}
+              />
+            </label>
+            <label className={rowClass}>
+              <span>{t('suppressNotifications')}</span>
+              <input
+                type="checkbox"
+                checked={Boolean(suppressNotifications)}
+                onChange={(e) => save.mutate({ suppressNotifications: e.target.checked })}
+              />
+            </label>
+          </fieldset>
+        ) : null}
       </fieldset>
       {save.isError &&
         (hasErrorCode(save.error, 'ENFORCEMENT_DAILY_GOAL_REQUIRED') ? (

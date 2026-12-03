@@ -26,6 +26,10 @@ import {
   REALTIME_COMPANION_HANDLER,
   type RealtimeCompanionHandler,
 } from './realtime-companion.handler';
+import {
+  REALTIME_DEVICE_PRESENCE_HANDLER,
+  type RealtimeDevicePresenceHandler,
+} from './realtime-device-presence.handler';
 import { REALTIME_SESSION_HANDLER, type RealtimeSessionHandler } from './realtime-session.handler';
 import { bindScreenSocket } from './screen-socket.handler';
 
@@ -130,6 +134,10 @@ export class RealtimeGateway
     // realtime.md §3: user room, plus a per-client-type room for targeted delivery.
     void socket.join(`user:${user.id}`);
     void socket.join(`client:${user.id}:${user.clientType}`);
+    // Device presence for EXTENSION and ANDROID sockets (FR-DEV-06).
+    if (user.clientType === 'EXTENSION' || user.clientType === 'ANDROID') {
+      void this.bindDevicePresence(socket, user);
+    }
     // Use the signed client type, never a client-supplied room/device claim.
     if (
       this.env.FEATURE_BROWSER_ENFORCEMENT &&
@@ -139,6 +147,13 @@ export class RealtimeGateway
       if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
       bindEnforcementAck(socket, user, this.moduleRef, this.env);
       bindScreenSocket(socket, user, this.moduleRef);
+    }
+    if (this.env.FEATURE_ENFORCEMENT) {
+      if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
+      if (user.clientType === 'ANDROID') {
+        void socket.join(`enforcement:android:${user.id}`);
+        bindEnforcementAck(socket, user, this.moduleRef, this.env);
+      }
     }
     this.bindSessionEvents(socket, user.id);
     // realtime.md §2: hand profiles and check resets come from the user's web sockets only.
@@ -296,6 +311,23 @@ export class RealtimeGateway
     socket.on('disconnect', () => {
       for (const throttle of profiles.values()) throttle.dispose();
     });
+  }
+
+  private async bindDevicePresence(socket: AuthenticatedSocket, user: SocketUser): Promise<void> {
+    const handler = this.devicePresenceHandler();
+    if (!handler) return;
+    const device = await handler.findDeviceByAuthSession(user.authSessionId);
+    if (!device) return;
+    socket.data.deviceId = device.id;
+    void socket.join(`device:${device.id}`);
+    await handler.deviceConnected(user.id, device.id);
+    socket.on('disconnect', () => {
+      void this.dispatch('device:disconnect', () => handler.deviceDisconnected(user.id, device.id));
+    });
+  }
+
+  private devicePresenceHandler(): RealtimeDevicePresenceHandler | undefined {
+    return this.resolve<RealtimeDevicePresenceHandler>(REALTIME_DEVICE_PRESENCE_HANDLER);
   }
 
   private sessionHandler(): RealtimeSessionHandler | undefined {

@@ -24,6 +24,7 @@ jobs:
       - run: pnpm i18n:check
       - run: pnpm docs:check
       - run: pnpm generate:check
+      - run: pnpm check:no-dup-dto
       - name: Verify commit lint fixtures
         run: node --test tools/ci/check-commits.test.mjs
       - name: Check introduced commit subjects and work-item trailers

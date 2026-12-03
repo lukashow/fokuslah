@@ -1,2 +1,3 @@
 /.kotlin/
 **/bin/
+app/google-services.json

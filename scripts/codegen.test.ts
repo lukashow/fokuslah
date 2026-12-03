@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { generatedChanges } from './check-generated';
+import { generateLimitsJson } from './generate-limits-json';
 import { generateSdk } from './generate-sdk';
 
 test('SDK generation follows the input contract, is repeatable and preserves good output on failure', async () => {
@@ -51,6 +52,28 @@ test('drift detects fresh outputs even before git tracks them and ignores unrela
     await mkdir(join(dir, resources), { recursive: true });
     await writeFile(join(dir, resources, 'ic_tabler_fixture.xml'), '<vector/>');
     assert.match(generatedChanges(dir), /ic_tabler_fixture\.xml/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('limits JSON generation is deterministic and exports sorted shared limits', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'fokuslah-limits-'));
+  const output = join(dir, 'limits.generated.json');
+  try {
+    await generateLimitsJson(output);
+    const first = await readFile(output, 'utf8');
+    const parsed = JSON.parse(first) as Record<string, unknown>;
+    const keys = Object.keys(parsed);
+    assert.ok(keys.length > 20);
+    assert.deepEqual(
+      keys,
+      [...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    );
+    const { mtimeMs } = await stat(output);
+    await generateLimitsJson(output);
+    assert.equal(await readFile(output, 'utf8'), first);
+    assert.equal((await stat(output)).mtimeMs, mtimeMs);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -211,6 +211,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/android-app-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your Android app allowlist rules */
+        get: operations["androidAppRules_list"];
+        /** Replace your Android app allowlist rules */
+        put: operations["androidAppRules_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -561,9 +579,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List your devices with online presence */
+        get: operations["devices_list"];
         put?: never;
-        /** Register the authenticated browser installation */
+        /** Register this installation as a device */
         post: operations["devices_register"];
         delete?: never;
         options?: never;
@@ -586,6 +605,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke and disconnect a device (FR-DEV-07) */
+        delete: operations["devices_remove"];
+        options?: never;
+        head?: never;
+        /** Update a device (name, fcmToken, appVersion) */
+        patch: operations["devices_update"];
         trace?: never;
     };
     "/api/v1/distraction-targets": {
@@ -1381,6 +1418,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pairing-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a short-lived ANDROID_LOCKDOWN pairing code */
+        post: operations["pairingCodes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pairing-codes/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Claim an ANDROID_LOCKDOWN code and trigger immediate enforcement sync */
+        post: operations["pairingCodes_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/presets": {
         parameters: {
             query?: never;
@@ -2025,6 +2096,7 @@ export interface components {
         };
         AdvanceFocusSessionDto: {
             connectionId?: string;
+            /** Format: int64 */
             expectedCycle: number;
             /** @enum {string} */
             expectedPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -2054,6 +2126,7 @@ export interface components {
                 /** Format: date */
                 startDate: string;
             };
+            /** Format: int64 */
             productiveSecondsDelta: number;
             productivityPointsDelta: number | null;
         };
@@ -2080,6 +2153,7 @@ export interface components {
                 intercepts: number;
                 target: string;
             }[];
+            /** Format: int64 */
             totalViolations: number;
             violationsPerFocusHour: number;
         };
@@ -2114,6 +2188,7 @@ export interface components {
             completionPercentCapped: number | null;
             /** Format: date */
             endDate: string;
+            /** Format: int64 */
             focusSeconds: number;
             live: {
                 focusSeconds: number;
@@ -2125,10 +2200,12 @@ export interface components {
             onTrack: boolean | null;
             /** @enum {string} */
             period: "DAILY" | "WEEKLY" | "MONTHLY";
+            /** Format: int64 */
             productiveSeconds: number;
             productivityPercent: number | null;
             /** Format: date */
             startDate: string;
+            /** Format: int64 */
             targetMinutes: number | null;
         };
         AnalyticsScheduleDto_Output: {
@@ -2145,13 +2222,17 @@ export interface components {
                     total: number;
                 };
             };
+            /** Format: int64 */
             cancelled: number;
+            /** Format: int64 */
             done: number;
             /** Format: date */
             from: string;
+            /** Format: int64 */
             missedMinutes: number;
             /** Format: date */
             to: string;
+            /** Format: int64 */
             totalPassed: number;
         };
         AnalyticsTasksDto_Output: {
@@ -2204,6 +2285,20 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        AndroidAppRuleListDto_Output: {
+            allowBeforeDailyGoal: boolean;
+            allowDuringFocus: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            label: string;
+            packageName: string;
+            /** Format: uuid */
+            presetId: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        }[];
         AuthResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -2453,6 +2548,9 @@ export interface components {
         ClaimHostDto: {
             connectionId: string;
         };
+        ClaimPairingCodeDto: {
+            code: string;
+        };
         CompanionClaimResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -2586,6 +2684,12 @@ export interface components {
             /** @default 250 */
             amountMl: number;
         };
+        CreatePairingCodeDto: {
+            /** Format: uuid */
+            focusSessionId: string;
+            /** @enum {string} */
+            purpose: "ANDROID_LOCKDOWN";
+        };
         CreatePushSubscriptionDto: {
             endpoint: string;
             keys: {
@@ -2624,6 +2728,27 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "QUEUED" | "READY" | "EXPIRED" | "FAILED";
+        };
+        DeviceListDto_Output: components["schemas"]["DeviceWithPresence_Output"][];
+        DeviceWithPresence_Output: {
+            appVersion: string;
+            capabilities: ("WEB_BLOCKING" | "APP_BLOCKING" | "NOTIFICATION_SUPPRESSION")[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            name: string;
+            online: boolean;
+            /** @enum {string} */
+            platform: "CHROME" | "FIREFOX" | "ANDROID";
+            /** Format: date-time */
+            revokedAt: string | null;
+            /** @enum {string} */
+            type: "BROWSER_EXTENSION" | "ANDROID";
+            /** Format: date-time */
+            updatedAt: string;
         };
         Device_Output: {
             appVersion: string;
@@ -2687,8 +2812,11 @@ export interface components {
             }[];
         };
         EnforcementSettingsDto_Output: {
+            androidDailyEnabled?: boolean;
+            androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled: boolean;
             focusModeEnabled: boolean;
+            suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy: "BLOCKLIST" | "ALLOWLIST";
         };
@@ -2750,10 +2878,12 @@ export interface components {
             color: string;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int64 */
             durationMinutes: number;
             /** Format: uuid */
             id: string;
             isActive: boolean;
+            /** Format: int64 */
             timesPerWeek: number;
             title: string;
             /** Format: date-time */
@@ -2945,6 +3075,7 @@ export interface components {
             calibrationProfileId: string | null;
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            /** Format: int64 */
             currentCycle: number;
             /** @enum {string} */
             currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -2995,10 +3126,13 @@ export interface components {
             name: string;
             /** @enum {string|null} */
             pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            /** Format: int64 */
             phaseElapsedSeconds: number;
+            /** Format: int64 */
             phasePlannedSeconds: number;
             /** Format: date-time */
             phaseStartedAt: string;
+            /** Format: int64 */
             plannedCycles: number;
             /** @enum {string} */
             runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
@@ -3048,6 +3182,7 @@ export interface components {
             }[];
             /** Format: date */
             to: string;
+            /** Format: int64 */
             totalMinutes: number;
         };
         FromPresetDto: {
@@ -3069,6 +3204,7 @@ export interface components {
             localDate: string;
             /** Format: date-time */
             loggedAt: string;
+            /** Format: int64 */
             sequence: number;
         };
         HabitWithStatsDto_Output: {
@@ -3078,16 +3214,21 @@ export interface components {
             archivedAt: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: int64 */
             currentStreak: number;
+            /** Format: int64 */
             dailyTarget: number;
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
+            /** Format: int64 */
             hydrationAmountMl: number | null;
             /** @enum {string} */
             icon: "check" | "flame" | "target" | "coffee" | "music" | "eye" | "clock" | "calendar" | "home" | "folder" | "list-check" | "sparkles" | "droplet";
             /** Format: uuid */
             id: string;
+            /** Format: int64 */
             intervalMinutes: number | null;
+            /** Format: int64 */
             longestStreak: number;
             name: string;
             recentCheckIns: {
@@ -3099,7 +3240,9 @@ export interface components {
             remindersEnabled: boolean;
             /** @enum {string} */
             scheduleMode: "TIME_OF_DAY" | "INTERVAL";
+            /** Format: int64 */
             timesPerMonth: number | null;
+            /** Format: int64 */
             timesPerWeek: number | null;
             today: {
                 count: number;
@@ -3125,10 +3268,13 @@ export interface components {
             loggedAt: string;
         };
         HydrationSummaryDto_Output: {
+            /** Format: int64 */
             count: number;
+            /** Format: int64 */
             totalMl: number;
         };
         InterceptsAcceptedDto_Output: {
+            /** Format: int64 */
             accepted: number;
         };
         LoginDto: {
@@ -3211,6 +3357,12 @@ export interface components {
             /** @enum {string} */
             step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION";
         };
+        PairingCodeResultDto_Output: {
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+            url: string;
+        };
         PresetDto_Output: {
             /** @enum {string|null} */
             category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER" | null;
@@ -3246,6 +3398,7 @@ export interface components {
             sessionId: string;
         };
         RealtimeCompanionCalibration: {
+            /** Format: int64 */
             algorithmVersion: number;
             deviceLabel: string;
             handSamples: {
@@ -3271,6 +3424,7 @@ export interface components {
             sessionId: string;
         };
         RealtimeCompanionHandProfile: {
+            /** Format: int64 */
             algorithmVersion: number;
             /** Format: uuid */
             companionId: string;
@@ -3310,6 +3464,7 @@ export interface components {
             reason: "ACCEPTED" | "CANCELLED" | "EXPIRED" | "SUPERSEDED";
         };
         RealtimeCompanionSignal: {
+            /** Format: int64 */
             at: number;
             fps: number;
             /** @enum {string} */
@@ -3327,7 +3482,13 @@ export interface components {
             /** Format: uuid */
             sessionId: string | null;
         };
-        RealtimeDevicePresence: unknown;
+        RealtimeDevicePresence: {
+            /** Format: uuid */
+            deviceId: string;
+            /** Format: date-time */
+            lastSeenAt: string;
+            online: boolean;
+        };
         RealtimeEnforcementAck: {
             applied: boolean;
             /** Format: uuid */
@@ -3402,6 +3563,7 @@ export interface components {
         RealtimeExtensionPrivacy: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** @enum {string} */
             privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
@@ -3425,7 +3587,14 @@ export interface components {
             /** @enum {string} */
             type: "EMAIL_VERIFICATION" | "PASSWORD_RESET" | "PASSWORD_CHANGED" | "ACCOUNT_DELETION_SCHEDULED" | "ACCOUNT_DELETION_CANCELLED" | "GOAL_ACHIEVED" | "SESSION_HOST_LOST" | "SESSION_ABANDONED" | "AI_QUOTA_EXCEEDED" | "DATA_EXPORT_READY" | "DEVICE_PAIRED" | "LOCKDOWN_FAILED" | "TASK_BLOCK_STARTING" | "LARGE_TASK_ANALYZED" | "LARGE_TASK_ANALYSIS_FAILED" | "SCHEDULE_UPDATED" | "DEADLINE_APPROACHING" | "ACHIEVEMENT_UNLOCKED" | "STREAK_AT_RISK" | "STREAK_FREEZE_USED" | "ROOM_HOST_TRANSFERRED";
         };
-        RealtimePairingClaimed: unknown;
+        RealtimePairingClaimed: {
+            /** Format: uuid */
+            deviceId?: string | null;
+            /** Format: uuid */
+            focusSessionId?: string | null;
+            /** @enum {string} */
+            purpose: "CAMERA_COMPANION" | "ANDROID_PAIRING" | "ANDROID_LOCKDOWN";
+        };
         RealtimeRoomClosed: unknown;
         RealtimeRoomParticipantJoined: unknown;
         RealtimeRoomParticipantLeft: unknown;
@@ -3441,6 +3610,7 @@ export interface components {
         RealtimeScreenContextRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3466,6 +3636,7 @@ export interface components {
         RealtimeScreenPrivacyRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3491,6 +3662,7 @@ export interface components {
         RealtimeScreenSample: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             sessionId: string;
@@ -3501,6 +3673,7 @@ export interface components {
             /** Format: uuid */
             bindingId: string;
             live: boolean;
+            /** Format: int64 */
             sequence?: number;
         };
         RealtimeScreenStatus: {
@@ -3508,6 +3681,7 @@ export interface components {
             bindingId: string | null;
             /** Format: uuid */
             challenge?: string;
+            /** Format: int64 */
             generation: number;
             /** @enum {string} */
             privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
@@ -3517,6 +3691,7 @@ export interface components {
         RealtimeScreenSurfaceRequest: {
             /** Format: uuid */
             bindingId: string;
+            /** Format: int64 */
             generation: number;
             /** Format: uuid */
             requestId: string;
@@ -3568,6 +3743,7 @@ export interface components {
             calibrationProfileId: string | null;
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            /** Format: int64 */
             currentCycle: number;
             /** @enum {string} */
             currentPhase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
@@ -3618,10 +3794,13 @@ export interface components {
             name: string;
             /** @enum {string|null} */
             pauseReason: "USER" | "PHASE_BOUNDARY" | "HOST_LOST" | "EXTENSION_DISCONNECTED" | null;
+            /** Format: int64 */
             phaseElapsedSeconds: number;
+            /** Format: int64 */
             phasePlannedSeconds: number;
             /** Format: date-time */
             phaseStartedAt: string;
+            /** Format: int64 */
             plannedCycles: number;
             /** @enum {string} */
             runState: "RUNNING" | "PAUSED" | "AUTO_PAUSED";
@@ -3663,19 +3842,7 @@ export interface components {
         RefreshTokenDto: {
             refreshToken?: string;
         };
-        RegisterDevice: {
-            appVersion: string;
-            /**
-             * Format: uuid
-             * @description Stable UUID generated and stored by this installation.
-             */
-            installationId: string;
-            name: string;
-            /** @enum {string} */
-            platform: "CHROME" | "FIREFOX";
-            /** @enum {string} */
-            type: "BROWSER_EXTENSION";
-        };
+        RegisterDeviceDto: Record<string, never>;
         RegisterDto: {
             /** @enum {boolean} */
             acceptTerms: true;
@@ -3689,6 +3856,16 @@ export interface components {
         };
         ReorderTasksDto: {
             ids: string[];
+        };
+        ReplaceAndroidAppRulesDto: {
+            rules: {
+                allowBeforeDailyGoal: boolean;
+                allowDuringFocus: boolean;
+                label: string;
+                packageName: string;
+                /** Format: uuid */
+                presetId?: string | null;
+            }[];
         };
         ReplaceAvailabilityWindowsDto: {
             windows: {
@@ -3752,9 +3929,11 @@ export interface components {
             relevance: "RELEVANT" | "IRRELEVANT" | "UNCERTAIN";
         };
         ScreenStatusDto_Output: {
+            /** Format: int64 */
             limit: number;
             /** Format: date-time */
             resetsAt: string;
+            /** Format: int64 */
             usedToday: number;
         };
         SessionSummaryDto_Output: {
@@ -3952,7 +4131,9 @@ export interface components {
             notes: string | null;
             /** @enum {string} */
             priority: "LOW" | "MEDIUM" | "HIGH";
+            /** Format: int64 */
             productiveSecondsTotal: number;
+            /** Format: int64 */
             sortOrder: number;
             /** @enum {string} */
             status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
@@ -4029,6 +4210,7 @@ export interface components {
             minutes: number;
         };
         UnreadCountDto_Output: {
+            /** Format: int64 */
             count: number;
         };
         UpdateCalendarEventDto: {
@@ -4043,6 +4225,11 @@ export interface components {
             startsAt?: string;
             title?: string;
         };
+        UpdateDevice: {
+            appVersion?: string;
+            fcmToken?: string;
+            name?: string;
+        };
         UpdateDistractionTargetDto: {
             blockInFocusMode?: boolean;
             blockUntilDailyGoal?: boolean;
@@ -4050,8 +4237,11 @@ export interface components {
             category?: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
         };
         UpdateEnforcementSettingsDto: {
+            androidDailyEnabled?: boolean;
+            androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled?: boolean;
             focusModeEnabled?: boolean;
+            suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy?: "BLOCKLIST" | "ALLOWLIST";
         };
@@ -4215,6 +4405,7 @@ export interface components {
             }[];
         };
         UpsertDistractionEventsResultDto_Output: {
+            /** Format: int64 */
             accepted: number;
             metrics: {
                 breakSeconds: number;
@@ -4907,6 +5098,102 @@ export interface operations {
             };
             /** @description VALIDATION_FAILED, ANALYTICS_RANGE_TOO_LARGE */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    androidAppRules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndroidAppRuleListDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    androidAppRules_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceAndroidAppRulesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AndroidAppRuleListDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PRESET_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ANDROID_RULE_LIMIT */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5612,6 +5899,25 @@ export interface operations {
             };
         };
     };
+    devices_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceListDto_Output"];
+                };
+            };
+        };
+    };
     devices_register: {
         parameters: {
             query?: never;
@@ -5621,7 +5927,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RegisterDevice"];
+                "application/json": components["schemas"]["RegisterDeviceDto"];
             };
         };
         responses: {
@@ -5716,6 +6022,71 @@ export interface operations {
                 };
             };
             /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    devices_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDevice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DEVICE_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -6030,6 +6401,15 @@ export interface operations {
             };
             /** @description VALIDATION_FAILED */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7891,6 +8271,115 @@ export interface operations {
         responses: {
             /** @description NOTIFICATION_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pairingCodes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePairingCodeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairingCodeResultDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND, FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pairingCodes_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPairingCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device_Output"];
+                };
+            };
+            /** @description PAIRING_ACCOUNT_MISMATCH, FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED, DEVICE_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PAIRING_CODE_INVALID */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -116,6 +116,11 @@ const schema = z
     VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
     VAPID_SUBJECT: z.string().trim().min(3).optional(),
+    FCM_SERVICE_ACCOUNT_JSON_BASE64: z
+      .string()
+      .trim()
+      .transform((value) => (value === '' ? undefined : value))
+      .optional(),
   })
   .superRefine((env, ctx) => {
     if (env.AI_PROVIDER === 'openai' || env.AI_PROVIDER === 'ilmu') {

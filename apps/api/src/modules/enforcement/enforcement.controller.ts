@@ -22,10 +22,10 @@ import { EnforcementOverridesService } from './enforcement-overrides.service';
 import { EnforcementInterceptsService } from './enforcement-intercepts.service';
 import { EnforcementAckService } from './enforcement-ack.service';
 import { EnforcementStateService } from './enforcement-state.service';
-import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
+import { EnforcementAccessGuard } from '../../common/auth/enforcement-access.guard';
 
 @ApiTags('Enforcement')
-@UseGuards(BrowserEnforcementGuard)
+@UseGuards(EnforcementAccessGuard)
 @Controller('enforcement')
 export class EnforcementController {
   constructor(
@@ -113,9 +113,9 @@ export class EnforcementController {
     summary: 'Record deduplicated blocked navigations for your active session',
   })
   @ZodResponse({ status: 201, type: InterceptsAcceptedDto })
-  @ApiErrors('FEATURE_DISABLED', 'VALIDATION_FAILED')
+  @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN', 'VALIDATION_FAILED')
   record(@CurrentUser() u: User, @Body() input: EnforcementInterceptsDto) {
-    return this.intercepts.record(u.id, input);
+    return this.intercepts.record(u.id, input, u.clientType);
   }
 
   @Post('ack')

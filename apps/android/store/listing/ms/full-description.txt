@@ -1,0 +1,19 @@
+Fokuslah! ialah teman akauntabiliti fokus yang membantu pelajar dan profesional kekal pada tugas semasa sesi fokus gaya Pomodoro di komputer anda.
+
+CARA IA BERFUNGSI
+Halakan kamera telefon anda ke tangan anda semasa bekerja. Apl ini mengesan aktiviti tangan dan gangguan telefon-di-tangan sepenuhnya pada peranti anda — tiada imej atau data meninggalkan telefon anda.
+
+CIRI UTAMA
+• Pengesanan tangan — Bertindak sebagai kamera untuk sesi fokus desktop anda menggunakan model penglihatan MediaPipe pada peranti. Mengesan keadaan bekerja, diam, dan telefon-di-tangan.
+• Sekatan apl — Menyekat apl mengganggu semasa sesi fokus dan sehingga anda mencapai matlamat harian (memerlukan Perkhidmatan Kebolehcapaian).
+• Senyapan notifikasi — Menyenyapkan sementara notifikasi bukan penting semasa kunci fokus tanpa membaca atau membatalkannya (memerlukan Akses Notifikasi).
+• Privasi utama — Bingkai kamera diproses pada peranti sahaja. Tiada imej, tanda tempat, atau kandungan skrin dihantar atau disimpan.
+• Penentukuran tangan — Penentukuran dua langkah pantas menyesuaikan dengan sudut kamera dan pencahayaan anda.
+
+KEIZINAN DIJELASKAN
+• Kamera: Digunakan untuk pengesanan tangan pada peranti semasa sesi teman dan pengimbasan kod QR kunci turun.
+• Perkhidmatan Kebolehcapaian: Mengesan apl yang berada di latar depan semasa kunci fokus untuk menunjukkan skrin sekatan. Tidak pernah membaca kandungan skrin.
+• Akses Notifikasi: Menyenyapkan notifikasi bukan terkecuali semasa kunci fokus. Tidak pernah membaca, membatalkan, atau menyiarkan semula kandungan notifikasi.
+• Pengecualian Pengoptimuman Bateri (pilihan): Meningkatkan kebolehpercayaan latar belakang pada peranti penjimatan kuasa.
+
+Fokuslah! berfungsi dengan apl web Fokuslah!. Log masuk dengan akaun sedia ada anda untuk memasangkan telefon anda sebagai peranti teman.

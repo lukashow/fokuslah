@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { COMPANION_BIND_WINDOW_MINUTES, COMPANION_MAX_HOURS } from '@fokuslah/shared';
+import type { ModuleRef } from '@nestjs/core';
+import {
+  COMPANION_BIND_WINDOW_MINUTES,
+  COMPANION_MAX_HOURS,
+  COMPANION_OFFER_TTL_SECONDS,
+} from '@fokuslah/shared';
 import { FakeClock } from '../../common/clock/clock';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
 import type { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import type { AuthTokenService } from '../auth/auth-token.service';
+import type { PushSender } from '../notifications/push-sender';
 import type { CompanionRepository, CompanionSessionState } from './companion.repository';
 import { CompanionService } from './companion.service';
 
@@ -26,7 +32,10 @@ const session = (overrides: Partial<CompanionSessionState> = {}): CompanionSessi
   ...overrides,
 });
 
-function setup(repo: Partial<Record<keyof CompanionRepository, unknown>> = {}) {
+function setup(
+  repo: Partial<Record<keyof CompanionRepository, unknown>> = {},
+  pushSender?: Partial<PushSender>,
+) {
   const repository = {
     companionSession: vi.fn().mockResolvedValue(session()),
     activeSession: vi.fn().mockResolvedValue({ id: 'focus-1', hostConnectionId: 'host-socket' }),
@@ -47,7 +56,10 @@ function setup(repo: Partial<Record<keyof CompanionRepository, unknown>> = {}) {
       accessTokenExpiresAt: expiresAt,
     })),
   } as unknown as AuthTokenService;
-  const service = new CompanionService(repository, realtime, tokens, new FakeClock(now));
+  const moduleRef = pushSender
+    ? ({ get: vi.fn().mockReturnValue(pushSender) } as unknown as ModuleRef)
+    : undefined;
+  const service = new CompanionService(repository, realtime, tokens, new FakeClock(now), moduleRef);
   return { service, repository, realtime, tokens };
 }
 
@@ -155,5 +167,148 @@ describe('CompanionService.acceptOffer', () => {
         expiresAt: new Date(now.getTime() + COMPANION_BIND_WINDOW_MINUTES * 60_000),
       }),
     );
+  });
+});
+
+describe('CompanionService FCM data delivery (BR-PAIR-06, FR-AND-09)', () => {
+  it('sends high-priority companion:offer and companion:offer-closed data messages', async () => {
+    const expiresAt = new Date(now.getTime() + COMPANION_OFFER_TTL_SECONDS * 1000);
+    const sendData = vi.fn().mockResolvedValue(undefined);
+    const { service } = setup(
+      {
+        createOffer: vi.fn().mockResolvedValue({
+          offer: {
+            id: 'offer-2',
+            userId: 'user-1',
+            focusSessionId: 'focus-1',
+            expiresAt,
+            acceptedByDeviceId: null,
+            acceptedAt: null,
+            closedReason: null,
+            createdAt: now,
+          },
+          superseded: [
+            {
+              id: 'offer-1',
+              userId: 'user-1',
+              focusSessionId: null,
+              expiresAt: now,
+              acceptedByDeviceId: null,
+              acceptedAt: null,
+              closedReason: 'SUPERSEDED',
+              createdAt: now,
+            },
+          ],
+        }),
+      },
+      { sendData },
+    );
+
+    await service.createOffer({ ...user, clientType: 'WEB' }, { focusSessionId: 'focus-1' });
+    await Promise.resolve();
+
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-1',
+      reason: 'SUPERSEDED',
+    });
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer',
+      offerId: 'offer-2',
+      expiresAt: expiresAt.toISOString(),
+      focusSessionId: 'focus-1',
+    });
+  });
+
+  it('does not fail offer creation when FCM push throws', async () => {
+    const expiresAt = new Date(now.getTime() + COMPANION_OFFER_TTL_SECONDS * 1000);
+    const sendData = vi.fn().mockRejectedValue(new Error('fcm unavailable'));
+    const { service } = setup(
+      {
+        createOffer: vi.fn().mockResolvedValue({
+          offer: {
+            id: 'offer-3',
+            userId: 'user-1',
+            focusSessionId: null,
+            expiresAt,
+            acceptedByDeviceId: null,
+            acceptedAt: null,
+            closedReason: null,
+            createdAt: now,
+          },
+          superseded: [],
+        }),
+      },
+      { sendData },
+    );
+
+    const created = await service.createOffer({ ...user, clientType: 'WEB' }, {});
+    expect(created.id).toBe('offer-3');
+  });
+
+  it('sends companion:offer-closed FCM data on accept, cancel, and expiry', async () => {
+    const sendData = vi.fn().mockResolvedValue(undefined);
+    const futureExpiry = new Date(now.getTime() + 60_000);
+    const { service } = setup(
+      {
+        androidDevice: vi.fn().mockResolvedValue({ id: 'dev-1' }),
+        acceptOffer: vi.fn().mockResolvedValue({
+          id: 'offer-accept',
+          userId: 'user-1',
+          focusSessionId: 'focus-1',
+          expiresAt: futureExpiry,
+          acceptedByDeviceId: 'dev-1',
+          acceptedAt: now,
+          closedReason: 'ACCEPTED',
+          createdAt: now,
+        }),
+        createCompanionSession: vi.fn().mockResolvedValue(session({ id: 'companion-10' })),
+        cancelOffer: vi.fn().mockResolvedValue({
+          id: 'offer-cancel',
+          userId: 'user-1',
+          focusSessionId: null,
+          expiresAt: futureExpiry,
+          acceptedByDeviceId: null,
+          acceptedAt: null,
+          closedReason: 'CANCELLED',
+          createdAt: now,
+        }),
+        expireOffers: vi.fn().mockResolvedValue([
+          {
+            id: 'offer-expired',
+            userId: 'user-1',
+            focusSessionId: null,
+            expiresAt: now,
+            acceptedByDeviceId: null,
+            acceptedAt: null,
+            closedReason: 'EXPIRED',
+            createdAt: now,
+          },
+        ]),
+      },
+      { sendData },
+    );
+
+    await service.acceptOffer({ ...user, clientType: 'ANDROID' }, 'offer-accept');
+    await service.cancelOffer(user, 'offer-cancel');
+    await service.expireOffers();
+    await Promise.resolve();
+
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-accept',
+      reason: 'ACCEPTED',
+      deviceId: 'dev-1',
+    });
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-cancel',
+      reason: 'CANCELLED',
+    });
+    expect(sendData).toHaveBeenCalledWith('user-1', {
+      type: 'companion:offer-closed',
+      offerId: 'offer-expired',
+      reason: 'EXPIRED',
+    });
   });
 });
