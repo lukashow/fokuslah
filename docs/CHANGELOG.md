@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Fixed
+
+- **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
+
 ### Added
 
 - **web:** Public legal pages: `/[locale]/privacy` and `/[locale]/terms`, linked from the landing footer legal bar, in English, Malay and Simplified Chinese. The privacy policy is grounded in the PRV rules and written as a PDPA (Malaysia, 2010) s.4 notice — controller identity, processing purposes, on-device guarantees, third-party disclosures (ILMU AI, FCM), cross-border transfer conditions, sensitive-data statement, retention/deletion, PDPA rights and complaint channel.
