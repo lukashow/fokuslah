@@ -1,4 +1,8 @@
-import type { SessionMetricsSnapshot, TimerConfig, UserPreferences } from '@fokuslah/schemas';
+import type {
+  SessionMetricsSnapshot,
+  TimerConfig,
+  StartFocusSessionInput,
+} from '@fokuslah/schemas';
 import {
   TASK_BLOCK_MIN_MINUTES,
   TASK_BLOCK_MAX_MINUTES,
@@ -52,7 +56,7 @@ export const focusSessions = pgTable(
     category: sessionCategoryEnum().notNull(),
     intendedActivity: varchar({ length: 500 }),
     timerConfig: jsonb().$type<TimerConfig>().notNull(),
-    monitoringConfig: jsonb().$type<UserPreferences['monitoringDefaults']>().notNull(),
+    monitoringConfig: jsonb().$type<StartFocusSessionInput['monitoringConfig']>().notNull(),
     isMonitored: boolean().notNull(),
     calibrationProfileId: uuid().references(() => calibrationProfiles.id, { onDelete: 'set null' }),
     currentTaskId: uuid().references((): AnyPgColumn => tasks.id, { onDelete: 'set null' }),
