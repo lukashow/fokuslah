@@ -68,6 +68,20 @@ describe('API configuration', () => {
     ).toThrow('E2E_SHORT_TIMERS');
   });
 
+  it('requires each VAPID field in production', () => {
+    for (const field of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'] as const) {
+      expect(() =>
+        parseEnv({
+          ...required,
+          NODE_ENV: 'production',
+          CORS_ORIGINS: 'https://app.example',
+          ...prodExtras,
+          [field]: undefined,
+        }),
+      ).toThrow(field);
+    }
+  });
+
   it('requires an access secret everywhere and secure cookies in production', () => {
     expect(() => parseEnv(required)).toThrow('JWT_ACCESS_SECRET');
     expect(() =>

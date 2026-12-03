@@ -194,6 +194,20 @@ describe('NotificationsService.notify', () => {
     ]);
   });
 
+  it('does not record a channel or throttle when the transport declines', async () => {
+    const { service, repository, delivery, push } = build();
+    push.send.mockResolvedValue(false);
+    await expect(
+      service.notify({
+        userId: 'user-1',
+        type: 'GOAL_ACHIEVED',
+        params: { period: 'DAILY', periodStart: '2026-12-01' },
+      }),
+    ).resolves.toEqual({ created: true });
+    expect(repository.setDeliveredChannels).not.toHaveBeenCalled();
+    expect(delivery.recordPushDelivery).not.toHaveBeenCalled();
+  });
+
   it('delivers in-app immediately and defers push during a focus interval (NR-03)', async () => {
     const { service, repository, delivery, push, realtime } = build({ inFocus: true });
 
