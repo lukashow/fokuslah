@@ -247,16 +247,15 @@ A request to make one of the user's Android devices the camera companion (featur
 | ---------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | title                  | string         | 1–200.                                                                                                                                                                                         |
 | notes                  | string?        | ≤ 5000.                                                                                                                                                                                        |
+| parentId               | uuid?            | Owned task that is this task's parent (BR-TLS-13); null on root tasks. Deleting a parent deletes the subtree. Setting `DONE` cascades `DONE` to non-done descendants (BR-TLS-15).          |
 | status                 | `TaskStatus`   | `DRAFT` (AI only), `TODO`, `IN_PROGRESS`, `DONE`.                                                                                                                                              |
 | priority               | `TaskPriority` | `LOW`, `MEDIUM` (default), `HIGH`.                                                                                                                                                             |
-| dueDate                | localDate?     |                                                                                                                                                                                                |
+| dueDate                | localDate?     | Date-only deadline at any hierarchy level; a later subtask deadline than its nearest set ancestor is flagged, not rejected (BR-TLS-14).                                                        |
 | sortOrder              | int            | Manual ordering within the list.                                                                                                                                                               |
 | completedAt            | instant?       | Set when status becomes `DONE`.                                                                                                                                                                |
 | source                 | `TaskSource`   | `USER` or `AI`.                                                                                                                                                                                |
-| largeTaskId            | uuid?          | P3. Item of a large task.                                                                                                                                                                      |
-| orderInLargeTask       | int?           | P3. Execution order within the large task (1-based).                                                                                                                                           |
-| milestoneId            | uuid?          | P3. Optional stage of the same owner and large task; null on unstaged tasks, and always null if `largeTaskId` is null. The stable Task ID and session attribution do not change on assignment. |
-| estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for large-task items. Used by the scheduler.                                                                                                         |
+| ~~largeTaskId~~ / ~~orderInLargeTask~~ / ~~milestoneId~~ | uuid? / int? / uuid? | ~~P3 item linkage.~~ **Deprecated by CR-0019** → a planning item is a subtask (`parentId`); execution order is child `sortOrder`; stages are intermediate stage tasks. |
+| estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for planning subtasks. Used by the scheduler.                                                                                                         |
 | createdInSessionId     | uuid?          | Set when quick-added from the session task panel.                                                                                                                                              |
 | productiveSecondsTotal | int            | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0.                                                                                                  |
 
@@ -365,9 +364,11 @@ A P2 pickup-capable installation may be separately selected for the current desk
 
 ---
 
-## 8. AI Planner (Phase 3)
+## 8. AI Planner (Phase 3, on the task hierarchy)
 
-### 8.1 LargeTask (owned)
+A planning project is a root `Task` (§5.1) with planning attributes; its items are subtasks and stages are intermediate stage tasks (CR-0019). There is no separate `LargeTask`/`LargeTaskMilestone` entity.
+
+### 8.1 Planning task attributes (on the root `Task`, owned)
 
 | Attribute           | Type              | Rules                                                                                                                                                                                                                        |
 | ------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -379,22 +380,22 @@ A P2 pickup-capable installation may be separately selected for the current desk
 | constraints         | string?           | ≤ 2000 (e.g. "must use Java 21").                                                                                                                                                                                            |
 | sessionCategory     | `SessionCategory` | Default derived from type: EXAM/ASSIGNMENT → `STUDY`, WORK → `WORK`, PROJECT/OTHER → `PERSONAL_PROJECT`; editable.                                                                                                           |
 | startDate           | localDate         | Earliest date work may be scheduled. Default: creation date.                                                                                                                                                                 |
-| deadlineAt          | instant?          | Null until known.                                                                                                                                                                                                            |
+| deadline            | localDate?          | The root task's `dueDate` (date-only; end of local day for scheduling, BR-TLS-14). Null until known.                                                                                                                           |
 | deadlineSource      | `DeadlineSource`? | `USER`, `EXTRACTED`, `SUGGESTED`.                                                                                                                                                                                            |
 | deadlineEvidence    | object?           | `{ quote (≤ 300), documentId? }` for `EXTRACTED`.                                                                                                                                                                            |
 | deadlineConfirmedAt | instant?          | Required before scheduling (BR-PLN-04).                                                                                                                                                                                      |
-| status              | `LargeTaskStatus` | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`.                                                                                                                            |
+| status              | `PlanningStatus` | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`. The planning status lives on the root task; the task itself keeps `TaskStatus`.                                             |
 | color               | string            | Palette token used for its task blocks.                                                                                                                                                                                      |
 | scheduleSummary     | object?           | Last scheduling result: `{ totalMinutes, scheduledMinutes, unscheduledMinutes, workWindowEnd, warnings: [{ code, params }], computedAt }`; staged plans also identify the shortfall per stage and protected-block conflicts. |
-| completedAt         | instant?          | Set when all items are `DONE` (auto) or the user marks it complete.                                                                                                                                                          |
+| completedAt         | instant?          | The root task's `completedAt`: set when all accepted subtasks are `DONE` (auto) or the user marks it complete.                                                                                                                |
 
-### 8.1a LargeTaskMilestone (owned)
+### 8.1a Stage tasks (owned)
 
-`id`, `userId`, `largeTaskId`, `title`, `position`, `targetDeadlineAt?` (instant). A stage has one owning project; positions are unique within that owner/project. A `Task.milestoneId` must reference a stage of its own `largeTaskId` and owner. User-approved stages, not draft model proposals, provide the targets for scheduling. Undated stages have no marker. Dated markers are derived, non-busy and do not create duplicate events, countdowns or reminders. Stage deletion reassigns/ungroups tasks; parent deletion clears both references on surviving accepted items. See BR-PLN-15/16 for date and ordering invariants.
+A stage is an intermediate `Task` under the project root that groups its own subtasks, with title, child `sortOrder` position and an optional target `dueDate` (date-only, strictly before the confirmed final deadline). User-approved stages, not draft model proposals, provide the targets for scheduling. Undated stages have no marker. Dated markers are derived, non-busy and do not create duplicate events, countdowns or reminders. Stage deletion reassigns/ungroups subtasks (the tasks survive). See BR-PLN-15/16 for date and ordering invariants.
 
-### 8.2 LargeTaskDocument (owned)
+### 8.2 TaskDocument (owned)
 
-`largeTaskId`, `storedObjectId`, `originalName` (≤ 255, display only), `mimeType`, `sizeBytes`, `extractedTextObjectId?`, `extractionStatus` (`PENDING`, `DONE`, `FAILED`, `UNSUPPORTED`). Existing types plus content-verified PNG/JPEG are supported. Partial/unreadable results identify affected document/pages without storing plaintext excerpts or pretending success. Originals and normalized extracted text are separate encrypted owner-bound objects. No raw OCR/raster intermediate entity.
+`rootTaskId`, `storedObjectId`, `originalName` (≤ 255, display only), `mimeType`, `sizeBytes`, `extractedTextObjectId?`, `extractionStatus` (`PENDING`, `DONE`, `FAILED`, `UNSUPPORTED`). Existing types plus content-verified PNG/JPEG are supported. Partial/unreadable results identify affected document/pages without storing plaintext excerpts or pretending success. Originals and normalized extracted text are separate encrypted owner-bound objects. No raw OCR/raster intermediate entity.
 
 ### 8.3 StoredObject (owned)
 
@@ -408,7 +409,7 @@ A P2 pickup-capable installation may be separately selected for the current desk
 
 Unique per (userId, localDate, feature): `feature` (`SCREEN_CHECK`, `LARGE_TASK_ANALYSIS`), `count`, `inputTokens`, `outputTokens`.
 
-Large-task items are `Task` rows (§5.1) with `largeTaskId`; their calendar time is `TaskBlock` rows (§5.11) with `source = AUTO`. There is no separate plan entity.
+Planning items are `Task` rows (§5.1) whose `parentId` chain ends at the project root; their calendar time is `TaskBlock` rows (§5.11) with `source = AUTO`. There is no separate plan entity.
 
 ---
 
