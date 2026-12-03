@@ -29,6 +29,7 @@ import { CheckboxItem } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
+import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { FocusProctoringPanel, type ProctoringSelection } from './components/focus-proctoring-panel';
 import {
@@ -191,6 +192,7 @@ export function FocusSetupForm() {
       intendedActivity: intended ? intended : null,
       monitoringConfig: {
         ...values.monitoringConfig,
+        ...(screen.browserOnly ? { browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION } : {}),
         components: [
           ...proctoring.components.filter((component) => component !== 'SCREEN'),
           ...(screen.selected ? ['SCREEN' as const] : []),
@@ -339,7 +341,10 @@ export function FocusSetupForm() {
         </legend>
         <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
           {t('timer.preset')}
-          <Select value={preset} onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}>
+          <Select
+            value={preset}
+            onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

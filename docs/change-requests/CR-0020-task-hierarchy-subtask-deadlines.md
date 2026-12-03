@@ -1,4 +1,4 @@
-# CR-0019: Task subtasks, hierarchical deadlines, and the unified task/planner model
+# CR-0020: Task subtasks, hierarchical deadlines, and the unified task/planner model
 
 | Field                         | Value                                                                            |
 | ----------------------------- | -------------------------------------------------------------------------------- |
@@ -95,7 +95,7 @@ Follow-up (same chat, when asked how this interacts with the P3 planner):
 
 | Commit | Summary |
 | ------ | ------- |
-| 8bc67d8 | propose CR-0019 |
+| 8bc67d8 | propose CR-0019 (renumbered to CR-0020 at the origin/master merge to resolve the duplicate ID) |
 | 8149f23 | product scope: hierarchy bullets + Phase 3 planner reframe |
 | bf2068e | glossary terms + BR-TLS-13…16 and `TASK_SUBTASKS_PER_PARENT_MAX` |
 | 63f2e2c | BR-PLN rules restated on the task hierarchy |

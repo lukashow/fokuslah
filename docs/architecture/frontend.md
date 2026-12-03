@@ -134,3 +134,5 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 | `API_INTERNAL_URL`         | server only | Rewrite target                                                 |
 
 All env access goes through `lib/env.ts` (Zod-validated). Secrets never use the `NEXT_PUBLIC_` prefix.
+
+**SCREEN controls:** Session page and interactive Mini/PiP share the host's visual pause state. Use one accessible, localized toggle, retain focus and announce its changed state. The shortcut is scoped to the focused session surface, not global. Keep a page control when interactive PiP is unavailable (FR-SCR-17).

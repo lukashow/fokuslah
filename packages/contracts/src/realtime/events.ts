@@ -17,6 +17,8 @@ import {
   ExtensionPairSchema,
   ExtensionPresenceSchema,
   ExtensionPrivacySchema,
+  BrowserOnlyLeaseRequestSchema,
+  BrowserOnlyLeaseReplySchema,
   ScreenBoundSchema,
   ScreenContextReplySchema,
   ScreenLiveRequestSchema,
@@ -82,6 +84,7 @@ export const serverToClientEvents = {
 } as const satisfies Record<string, z.ZodType>;
 
 export const clientToServerEvents = {
+  'screen:fallback-lease': BrowserOnlyLeaseRequestSchema,
   'screen:pair': ScreenPairSchema,
   'extension:pair': ExtensionPairSchema,
   'extension:presence': ExtensionPresenceSchema,
@@ -127,7 +130,12 @@ export type ServerToClientEvents = {
 };
 
 export type ClientToServerEvents = {
-  [K in ClientToServerEventName]: K extends 'screen:sample' | 'screen:pair' | 'screen:share'
-    ? (payload: z.infer<(typeof clientToServerEvents)[K]>, reply: (ok: boolean) => void) => void
-    : (payload: z.infer<(typeof clientToServerEvents)[K]>) => void;
+  [K in ClientToServerEventName]: K extends 'screen:fallback-lease'
+    ? (
+        payload: z.infer<typeof BrowserOnlyLeaseRequestSchema>,
+        reply: (lease: z.infer<typeof BrowserOnlyLeaseReplySchema>) => void,
+      ) => void
+    : K extends 'screen:sample' | 'screen:pair' | 'screen:share'
+      ? (payload: z.infer<(typeof clientToServerEvents)[K]>, reply: (ok: boolean) => void) => void
+      : (payload: z.infer<(typeof clientToServerEvents)[K]>) => void;
 };

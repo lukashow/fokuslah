@@ -12,6 +12,7 @@ export function useShareControl(
   session: string | null,
   connection: string | undefined,
   consent: boolean | undefined,
+  browserOnly = false,
 ) {
   const owner = useAuthStore((s) => s.session?.userId) ?? '';
   const { lease, share } = useScreenLease(owner, session);
@@ -53,23 +54,30 @@ export function useShareControl(
       setStoppedByConsent(false);
     }
   }, [session, consent]);
+  const authorized = () =>
+    browserOnly ? !!source.read(scope).fallbackLease : source.read(scope).readiness === 'READY';
   useEffect(() => {
-    if (consent === false || (consent === true && source.read(scope).readiness !== 'READY')) stop();
-  }, [consent, binding.readiness, stop]);
+    if (consent === false || (consent === true && !authorized())) stop();
+  }, [consent, binding.readiness, binding.fallbackLease, browserOnly, stop]);
   const ready = () =>
     Boolean(
       owner &&
       connection &&
       !revoked.current &&
       getAuthStore().getState().session?.userId === owner &&
-      canPick(source.read(scope), valid.current === true),
+      (browserOnly
+        ? valid.current === true && !!source.read(scope).fallbackLease
+        : canPick(source.read(scope), valid.current === true)),
     );
   const pick = async () => {
     if (pending.current || !ready()) return;
     const ticket = ++nonce.current,
       before = source.read(scope);
     const allowed = () =>
-      ticket === nonce.current && ready() && source.read(scope).bindingId === before.bindingId;
+      ticket === nonce.current &&
+      ready() &&
+      source.read(scope).bindingId === before.bindingId &&
+      source.read(scope).fallbackLease === before.fallbackLease;
     pending.current = true;
     setPicking(true);
     setFailure(false);

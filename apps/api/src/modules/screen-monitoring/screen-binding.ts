@@ -21,6 +21,7 @@ export interface ScreenLease {
   signal: AbortSignal;
   release?: () => void;
   recheck?: () => Promise<boolean>;
+  rollbackPin?: () => Promise<void>;
   pinSession?: (sessionId: string) => Promise<void>;
   contextForCheck?: () => Promise<RedactedTabContext | null>;
 }
@@ -141,6 +142,60 @@ export class ScreenBinding {
             },
           }
         : {}),
+    };
+  }
+  async requireBrowserOnly(
+    userId: string,
+    auth: string | undefined,
+    host: string | undefined,
+    sessionId?: string,
+  ): Promise<ScreenLease> {
+    const denied = () => new AppException('SCREEN_EXTENSION_NOT_READY');
+    if (!auth || !host) throw denied();
+    let pinned = sessionId;
+    const read = async () => {
+      const s = await this.pair.store.read(userId);
+      if (s.losses?.length || s.bindings.some((x) => x.host === host)) return undefined;
+      return s.browserOnly?.find(
+        (x) => x.auth === auth && x.host === host && x.sessionId === pinned,
+      );
+    };
+    const lease = await read();
+    if (!lease) throw denied();
+    const abort = new AbortController();
+    const recheck = async () => {
+      if (abort.signal.aborted || !(await this.pair.io.hasScreenSocket('auth:' + auth, host)))
+        return false;
+      const request = { bindingId: lease.id, requestId: randomUUID() };
+      const r = ScreenPrivacyReplySchema.safeParse(
+        await this.pair.io.screenReply(host, 'screen:track-request', request),
+      );
+      const ok =
+        r.success && r.data.requestId === request.requestId && (await read())?.id === lease.id;
+      if (!ok) abort.abort();
+      return ok;
+    };
+    if (!(await recheck())) throw denied();
+    return {
+      rollbackPin: async () => {
+        if (!pinned || sessionId) return;
+        await this.pair.store.change(userId, (s) => {
+          s.browserOnly = s.browserOnly?.filter((x) => x.id !== lease.id || x.sessionId !== pinned);
+        });
+      },
+      eligibleSince: this.pair.time.now(),
+      signal: abort.signal,
+      recheck,
+      pinSession: async (id) => {
+        await this.pair.store.change(userId, (s) => {
+          const row = s.browserOnly?.find(
+            (x) => x.id === lease.id && x.host === host && x.auth === auth && !x.sessionId,
+          );
+          if (!row || s.bindings.some((x) => x.host === host) || s.losses?.length) throw denied();
+          row.sessionId = id;
+        });
+        pinned = id;
+      },
     };
   }
   async require(

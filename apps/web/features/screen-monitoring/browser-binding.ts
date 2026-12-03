@@ -7,6 +7,8 @@ export type BindingScope = {
 };
 export type ScreenBinding = {
   bindingId?: string;
+  fallbackLease?: string;
+  probing?: boolean;
   readiness: 'READY' | 'MISSING' | 'BUSY' | 'PERMISSION' | 'ERROR';
   privacy: 'ELIGIBLE' | 'UNKNOWN' | 'EXCLUDED';
   generation: number;
@@ -17,6 +19,7 @@ export interface BindingSource {
   read(scope: BindingScope): ScreenBinding;
   subscribe(change: () => void): () => void;
   refresh(scope: BindingScope): void;
+  requestFallback?(scope: BindingScope): Promise<boolean>;
   /** A setup choice was explicitly removed; not a setup-to-session navigation. */
   release?(scope: BindingScope): void;
   confirmSample?(

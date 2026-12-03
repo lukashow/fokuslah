@@ -63,6 +63,13 @@
     "dailyFlag": "Block until daily goal: {domain}"
   },
   "screen": {
+    "miniTitle": "Screen privacy controls",
+    "miniUnavailable": "Mini window unavailable. Use the controls on this page.",
+    "fallbackProbing": "Checking for a bound extension before offering browser-only mode…",
+    "fallbackRetry": "The host lease is not ready. Wait for browser pairing to finish, then try again. A bound installation must be repaired.",
+    "fallbackDisclosure": "Without the extension, URLs, private tabs and sensitive sites cannot be detected automatically. Eligible frames would go to Fokuslah and its configured AI provider. The local filter can miss sensitive content; use Privacy Pause before opening it. Screen checks are currently disabled until the filter is verified.",
+    "fallbackAccept": "I consent for this session only",
+    "fallbackUnavailable": "Screen checks unavailable: the sensitive-screen filter is not staged. No frames are captured or uploaded.",
     "eyebrow": "Screen monitoring",
     "loading": "Loading…",
     "error": "We couldn’t complete that request.",
@@ -74,7 +81,7 @@
     "pickerError": "Screen sharing didn’t start. Choose a screen to try again.",
     "consent": {
       "title": "Allow screen checks?",
-      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and configured vision-language AI provider to check relevance to your tasks. Frames are not stored or logged.",
+      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and ILMU AI (YTL AI Labs) to check relevance to your tasks. Frames are not stored or logged.",
       "quota": "Up to {limit} successful checks per local day. Failed checks do not use your quota.",
       "optional": "This is optional. It does not allow collecting browser titles or page content. You can revoke screen consent in monitoring settings.",
       "accept": "Allow screen checks",
@@ -82,16 +89,20 @@
     },
     "setup": {
       "select": "Monitor my screen",
-      "hint": "Screen monitoring needs a ready, paired browser extension. Leave it off to start a timer without sharing."
+      "hint": "Use the paired extension for full monitoring. Without a binding, you can opt into browser-only mode. Leave SCREEN off for a timer without sharing."
     },
     "binding": {
-      "MISSING": "No ready extension is bound to this host. Connect it or turn off screen monitoring.",
+      "MISSING": "No ready extension is bound to this browser.",
       "BUSY": "The extension is busy with another tab.",
       "PERMISSION": "The extension needs site permission.",
       "ERROR": "The extension reported a rules error.",
       "READY": "Extension ready."
     },
     "live": {
+      "pauseChecks": "Pause screen checks",
+      "resumeChecks": "Resume screen checks",
+      "privacyPaused": "Checks paused. Your screen is still shared.",
+      "pauseShortcut": "Shortcut: Alt+Shift+P while this window has focus.",
       "returnTitle": "Let’s get back to focus",
       "duration": "{seconds} seconds",
       "imBack": "I’m back",
@@ -114,7 +125,7 @@
     "settings": {
       "title": "Monitoring permissions",
       "enrichmentTitle": "Optional browser context",
-      "enrichmentDisclosure": "For one live screen check, the extension may send the site domain, a predefined route and page type, and a redacted title on supported sites to your configured AI provider. Private or unverified pages are skipped. Page text, forms and full URLs are never sent. This context is not saved.",
+      "enrichmentDisclosure": "For one live screen check, the extension may send the site domain, a predefined route and page type, and a redacted title on supported sites to ILMU AI (YTL AI Labs). Private or unverified pages are skipped. Page text, forms and full URLs are never sent. This context is not saved.",
       "enrichmentGrant": "Allow browser context",
       "enrichmentRevoke": "Turn off browser context",
       "enrichmentError": "The server did not confirm your choice. Try again.",

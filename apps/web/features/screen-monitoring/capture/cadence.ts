@@ -36,6 +36,7 @@ export class ScreenCadence {
     this.confirmAt = Infinity;
     // Preserve the inter-dispatch gap and provider backoff across generation changes.
   }
+  /** Coalesce worker notifications without moving the mandatory heartbeat or confirmation. */
   change(): void {
     this.dirty = true;
   }

@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "node ../../tools/codegen/media-manifest.mjs --check && pnpm build:sw && next build",
+    "siglip:stage": "node tools/stage-siglip.mjs",
+    "build": "node tools/stage-siglip.mjs --check && node ../../tools/codegen/media-manifest.mjs --check && pnpm build:sw && next build",
     "start": "next start -p 3000",
     "lint": "eslint .",
     "test": "vitest run",
@@ -22,6 +23,7 @@
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@hookform/resolvers": "^7.0.10",
+    "@huggingface/transformers": "4.3.2",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

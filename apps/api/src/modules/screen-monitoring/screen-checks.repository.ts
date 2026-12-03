@@ -70,6 +70,8 @@ export class ScreenChecksRepository {
     const [s] = await (tx ? q.for('share') : q);
     if (!s) throw new AppException('SESSION_NOT_FOUND');
     if (!connectionId || s.host !== connectionId) throw new AppException('SESSION_NOT_HOST');
+    // Staging gate: no verified offline text projections yet. Never trust upload metadata here.
+    if (s.screen.browserOnlyConsentVersion) throw new AppException('FORBIDDEN');
     if (!s.consentAt || s.version !== CONSENT_VERSION || !s.screen.components.includes('SCREEN'))
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     if (

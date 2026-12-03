@@ -63,6 +63,13 @@
     "dailyFlag": "Sekat sehingga sasaran harian tercapai: {domain}"
   },
   "screen": {
+    "miniTitle": "Kawalan privasi skrin",
+    "miniUnavailable": "Tetingkap mini tidak tersedia. Gunakan kawalan pada halaman ini.",
+    "fallbackProbing": "Menyemak sama ada sambungan sudah dipadankan sebelum menawarkan mod pelayar sahaja…",
+    "fallbackRetry": "Pajakan hos belum sedia. Tunggu sehingga proses pemadanan selesai, kemudian cuba lagi. Sambungan yang sudah dipadankan mesti dibaiki.",
+    "fallbackDisclosure": "Tanpa sambungan, URL, tab peribadi dan laman sensitif tidak dapat dikesan secara automatik. Bingkai yang layak akan dihantar kepada Fokuslah dan penyedia AI yang dikonfigurasi. Penapis setempat boleh terlepas kandungan sensitif; jeda semakan sebelum membukanya. Semakan skrin dinyahdayakan sehingga penapis disahkan.",
+    "fallbackAccept": "Saya bersetuju untuk sesi ini sahaja",
+    "fallbackUnavailable": "Semakan skrin tidak tersedia: penapis skrin sensitif belum disediakan. Tiada bingkai ditangkap atau dimuat naik.",
     "eyebrow": "Pemantauan skrin",
     "loading": "Sedang memuatkan…",
     "error": "Permintaan itu gagal diselesaikan.",
@@ -74,7 +81,7 @@
     "pickerError": "Perkongsian skrin belum bermula. Pilih skrin untuk mencuba lagi.",
     "consent": {
       "title": "Benarkan semakan skrin?",
-      "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan penyedia AI penglihatan-bahasa yang dikonfigurasi untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
+      "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan ILMU AI (YTL AI Labs) untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
       "quota": "Sehingga {limit} semakan berjaya bagi setiap hari mengikut waktu tempatan. Semakan yang gagal tidak menggunakan kuota.",
       "optional": "Pilihan ini tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan di tetapan pemantauan.",
       "accept": "Benarkan semakan skrin",
@@ -82,16 +89,20 @@
     },
     "setup": {
       "select": "Pantau skrin saya",
-      "hint": "Pemantauan skrin memerlukan sambungan pelayar berpasangan yang sedia digunakan. Matikan pilihan ini untuk memulakan pemasa tanpa berkongsi skrin."
+      "hint": "Gunakan sambungan yang dipadankan untuk pemantauan penuh. Jika tiada padanan, anda boleh memilih mod pelayar sahaja. Matikan pemantauan untuk menggunakan pemasa tanpa perkongsian skrin."
     },
     "binding": {
-      "MISSING": "Tiada sambungan pelayar yang sedia dan terikat pada hos ini. Sambungkannya atau matikan pemantauan skrin.",
+      "MISSING": "Tiada sambungan yang sedia dipadankan dengan pelayar ini.",
       "BUSY": "Sambungan pelayar sedang digunakan oleh tab lain.",
       "PERMISSION": "Sambungan pelayar memerlukan keizinan laman.",
       "ERROR": "Sambungan pelayar melaporkan ralat peraturan.",
       "READY": "Sambungan pelayar sedia."
     },
     "live": {
+      "pauseChecks": "Jeda semakan skrin",
+      "resumeChecks": "Sambung semakan skrin",
+      "privacyPaused": "Semakan dijeda. Skrin anda masih dikongsi.",
+      "pauseShortcut": "Pintasan: Alt+Shift+P apabila tetingkap ini aktif.",
       "returnTitle": "Mari fokus semula",
       "duration": "{seconds} saat",
       "imBack": "Saya kembali",
@@ -114,7 +125,7 @@
     "settings": {
       "title": "Keizinan pemantauan",
       "enrichmentTitle": "Konteks pelayar pilihan",
-      "enrichmentDisclosure": "Untuk satu semakan skrin langsung, sambungan boleh menghantar domain laman, laluan dan jenis halaman yang telah ditetapkan serta tajuk yang telah disunting pada laman yang disokong kepada penyedia AI yang dikonfigurasi. Halaman peribadi atau yang belum disahkan dilangkau. Teks halaman, borang dan URL penuh tidak dihantar. Konteks ini tidak disimpan.",
+      "enrichmentDisclosure": "Untuk satu semakan skrin langsung, sambungan boleh menghantar domain laman, laluan dan jenis halaman yang telah ditetapkan serta tajuk yang telah disunting pada laman yang disokong kepada ILMU AI (YTL AI Labs). Halaman peribadi atau yang belum disahkan dilangkau. Teks halaman, borang dan URL penuh tidak dihantar. Konteks ini tidak disimpan.",
       "enrichmentGrant": "Benarkan konteks pelayar",
       "enrichmentRevoke": "Matikan konteks pelayar",
       "enrichmentError": "Pelayan belum mengesahkan pilihan anda. Cuba lagi.",

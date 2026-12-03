@@ -52,3 +52,6 @@ Thumbs.db
 # WXT generated types and unpacked browser builds
 .wxt/
 .output/
+
+# Local-only ADR 0021 evaluation assets
+/apps/web/public/models/screen-siglip-v1/

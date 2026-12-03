@@ -1,3 +1,4 @@
+import type { SensitiveScreenVeto } from './sensitive-screen-veto';
 import type { ScreenCheckResult } from '@fokuslah/schemas';
 import type { ViolationEngine } from '../../attention-monitoring/engine/violation-engine';
 import type { EngineOutput } from '../../attention-monitoring/engine/types';
@@ -30,10 +31,8 @@ export type ScreenShare = {
   prepareProof?(signal: AbortSignal): ((id: string) => Promise<string | null>) | undefined;
   stop(): void;
 };
-/** A future ADR-approved detector emits only status and already-debounced local change.
- * Its scope abort is a synchronous purge signal. Send READY even on unchanged observations:
- * a detector that stops responding for a full heartbeat visibly degrades. No frame/derivative crosses this port.
- * Production does not install a detector until its runtime, assets and thresholds are approved.
+/** Each eligible generation owns one detector; abort purges its worker and any pending sample.
+ * No frame, signature or embedding is returned to the scheduler.
  */
 export type ChangeDetector = {
   watch(signal: AbortSignal, notify: (event: 'READY' | 'CHANGE' | 'UNAVAILABLE') => void): void;
@@ -49,6 +48,11 @@ export type ScreenHostPorts = {
   lastDispatch?: DispatchWindow;
   share: ScreenShare;
   detector?: ChangeDetector;
+  /** Omitted only for the legacy bound path; no bound permission is inferred from this policy. */
+  visualPrivacy?: {
+    mode: 'EXTENSION_BOUND' | 'BROWSER_ONLY';
+    inspect?: SensitiveScreenVeto['inspect'];
+  };
   upload: (image: Blob, capturedAt: string, signal: AbortSignal) => Promise<ScreenObservation>;
   onOutput: (events: EngineOutput[], accepted?: ScreenHostState['lastCheck']) => void;
   onState: (state: ScreenHostState) => void;

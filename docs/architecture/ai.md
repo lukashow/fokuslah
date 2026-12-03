@@ -76,3 +76,5 @@ The P1 prompt enforces a conservative UTF-8 byte bound on system and user text w
 - `AI_PROVIDER=mock` in all automated tests. The mock returns fixtures selected by markers in input (e.g. `intendedActivity` containing `[mock:irrelevant]`) so e2e tests can script results.
 - Prompt builders have snapshot tests. Exercise each adapter with synthetic input and intercepted transport, including failure paths. Assert no redirects, vendor crossover, content in logs or external network access.
 - A manual evaluation set (`apps/api/tests/ai-eval/README.md`: 30 labeled screenshots stored **outside the repo**, and 5 sample planning tasks with known deadlines) is run before changing prompts or models; results recorded in the PR.
+
+**SCREEN privacy veto (ADR 0029):** The worker can drop a candidate but cannot classify its relevance. Only the configured server adapter receives eligible JPEGs through the existing metered route. A veto makes no API call and consumes none of the 600 daily checks; do not change model selection, retention or verdict-only history.

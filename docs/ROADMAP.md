@@ -84,6 +84,7 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 | M4-01 AI infrastructure + quotas + mock provider                          | [architecture/ai.md](./architecture/ai.md)                                                                 | Mock/OpenAI/ILMU (AC-SCR-16); minimized prompt, 600/day, metered confirmation, free failures; retention + external 30-case evaluation per rollout |
 | M4-02 Distraction targets + presets (+ admin presets/media UI)            | [features/screen-monitoring.md](./features/screen-monitoring.md), [features/admin.md](./features/admin.md) | AC-SCR-07, AC-ADM-01…05 pass                                                                                                                      |
 | M4-03 Screen checks API + client capture + violations (multi-task prompt) | screen-monitoring                                                                                          | AC-SCR-01…06, 09 and AC-SCR-12…14 pass, including worker-failure heartbeat, fresh confirmation, bounded RAM lifetime and no remote assets         |
+| M4-04 Optional browser-only SCREEN, Privacy Pause and local veto | [Screen monitoring](./features/screen-monitoring.md), ADR 0029 | AC-SCR-17…20 pass in built Chrome/Firefox, with M7-04 bound regression, held-out veto quality and supported-device performance evidence. Required at joint P1 gate; no asset release without existing approvals. |
 
 ### M7 — Browser Extension & Server Enforcement
 
@@ -95,7 +96,7 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 | M7-04 Tab signals → DISTRACTING_SITE                                                    | screen-monitoring FR-SCR-08                                                     | AC-SCR-08, AC-SCR-10, AC-SCR-11 and AC-SCR-15 pass with the bound installation; test suppression/enrichment and disconnect with pending work                                                                                                                                                                                                                      |
 | M7-05 Web blocking settings UI                                                          | enforcement §3                                                                  | Playwright settings flow passes, including separate revocable enrichment and nudge settings in all three locales                                                                                                                                                                                                                                                  |
 
-**Joint P1 acceptance — required before M5 and again at M6-06.** M4-02 supplies targets to M7-01; M7-02 supplies browser identity to M7-03. M4-03 and M7-03 meet at M7-04; M7-05 verifies the integrated settings. Complete every M4 and M7 row, mock-provider API/privacy tests, Chromium capture + extension flow, Firefox install/permission/revocation/reconnect QA, package/store readiness, and browser-on/Android-off isolation. Include the shared Android calculation vectors in M7-01, not Android client delivery. Browser loss must not penalize productivity. Verify cold/warm/missing assets and privacy sinks, provider retention and model redistribution, minimum-hardware performance and store disclosures. ADR 0021 must be separately accepted before adding a frontend inference dependency. A late browser gate delays v1.
+**Joint P1 acceptance — required before M5 and again at M6-06.** M4-02 supplies targets to M7-01; M7-02 supplies browser identity to M7-03. M4-03 and M7-03 meet at M7-04; M7-05 verifies the integrated settings. Complete every M4 and M7 row, mock-provider API/privacy tests, Chromium capture + extension flow, Firefox install/permission/revocation/reconnect QA, package/store readiness, and browser-on/Android-off isolation. Include the shared Android calculation vectors in M7-01, not Android client delivery. Browser loss must not penalize productivity. Verify cold/warm/missing assets and privacy sinks, provider retention and model redistribution, minimum-hardware performance and store disclosures. ADR 0021 accepts the frontend runtime for local evaluation; production staging still needs the model-rights, privacy and device gates. A late browser gate delays v1.
 
 ### M5 — Calendar & Time Planning
 
@@ -117,7 +118,7 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 | M6-04 Web Push + service worker + PWA install  | notifications FR-NTF-03, frontend.md §11                                                   | AC-NTF-02, 04, 05 pass                                                                                           |
 | M6-05 Account deletion, export, retention jobs | users FR-USR-10/11, BR-DATA-02, storage.md                                                 | AC-USR-06…08 pass                                                                                                |
 | M6-06 Hardening & release                      | security.md checklist, accessibility scans, i18n complete, deployment (`deploy/`) prepared | Joint M3/M8 and M4/M7 gates signed off; M8-03 and M8-04 done; all P1 ACs green in CI; `v1.0.0` tagged by a human |
-| M6-07 Task subtasks & hierarchical deadlines (CR-0019) | productivity-tools §A (FR-TLS-01…03, 05a, 25…27) | AC-TLS-16…19 pass; `tasks.parent_id` migration, DONE cascade, scoped reorder, nested `/tasks` UI in en/ms/zh-CN |
+| M6-07 Task subtasks & hierarchical deadlines (CR-0020) | productivity-tools §A (FR-TLS-01…03, 05a, 25…27) | AC-TLS-16…19 pass; `tasks.parent_id` migration, DONE cascade, scoped reorder, nested `/tasks` UI in en/ms/zh-CN |
 
 ---
 
@@ -140,7 +141,7 @@ Phase 1 delivers the Android camera companion and enforcement (M8). Phase 2 adds
 
 ## Phase 3
 
-### M9 — Planning Projects & Analysis (task hierarchy, CR-0019)
+### M9 — Planning Projects & Analysis (task hierarchy, CR-0020)
 
 | WP                                                     | Spec                                              | Done when                                                                                                                                                                                                                                                                                            |
 | ------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

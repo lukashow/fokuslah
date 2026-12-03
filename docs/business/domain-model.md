@@ -129,6 +129,8 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 
 ### 3.1 FocusSession (owned)
 
+For SCREEN, monitoring configuration records the immutable server-accepted mode and applicable versioned consent. Absent mode on legacy sessions means extension-bound. Capture-generation state is transient; Privacy Pause is not a timer pause reason.
+
 | Attribute            | Type                | Rules                                                                                                                                                                                                                                                                                                                                                  |
 | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | name                 | string              | 1–100 chars.                                                                                                                                                                                                                                                                                                                                           |
@@ -254,7 +256,7 @@ A request to make one of the user's Android devices the camera companion (featur
 | sortOrder              | int            | Manual ordering within the list.                                                                                                                                                               |
 | completedAt            | instant?       | Set when status becomes `DONE`.                                                                                                                                                                |
 | source                 | `TaskSource`   | `USER` or `AI`.                                                                                                                                                                                |
-| ~~largeTaskId~~ / ~~orderInLargeTask~~ / ~~milestoneId~~ | uuid? / int? / uuid? | ~~P3 item linkage.~~ **Deprecated by CR-0019** → a planning item is a subtask (`parentId`); execution order is child `sortOrder`; stages are intermediate stage tasks. |
+| ~~largeTaskId~~ / ~~orderInLargeTask~~ / ~~milestoneId~~ | uuid? / int? / uuid? | ~~P3 item linkage.~~ **Deprecated by CR-0020** → a planning item is a subtask (`parentId`); execution order is child `sortOrder`; stages are intermediate stage tasks. |
 | estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for planning subtasks. Used by the scheduler.                                                                                                         |
 | createdInSessionId     | uuid?          | Set when quick-added from the session task panel.                                                                                                                                              |
 | productiveSecondsTotal | int            | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0.                                                                                                  |
@@ -366,7 +368,7 @@ A P2 pickup-capable installation may be separately selected for the current desk
 
 ## 8. AI Planner (Phase 3, on the task hierarchy)
 
-A planning project is a root `Task` (§5.1) with planning attributes; its items are subtasks and stages are intermediate stage tasks (CR-0019). There is no separate `LargeTask`/`LargeTaskMilestone` entity.
+A planning project is a root `Task` (§5.1) with planning attributes; its items are subtasks and stages are intermediate stage tasks (CR-0020). There is no separate `LargeTask`/`LargeTaskMilestone` entity.
 
 ### 8.1 Planning task attributes (on the root `Task`, owned)
 

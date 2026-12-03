@@ -8,6 +8,7 @@ import {
   type ChangeDetector,
   type DispatchWindow,
   type ScreenHostGate,
+  type ScreenHostPorts,
   type ScreenObservation,
 } from './types';
 
@@ -22,7 +23,11 @@ const eligible: ScreenHostGate = {
   quotaPeriod: 'day1',
 };
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
-function setup(withDetector = false, lastDispatch?: DispatchWindow) {
+function setup(
+  withDetector = false,
+  lastDispatch?: DispatchWindow,
+  visualPrivacy?: ScreenHostPorts['visualPrivacy'],
+) {
   let now = 1000;
   let live = true;
   const events: EngineOutput[] = [];
@@ -69,6 +74,7 @@ function setup(withDetector = false, lastDispatch?: DispatchWindow) {
   const host = new ScreenHost({
     engine,
     lastDispatch,
+    visualPrivacy,
     share: { isLive: () => live, stop, capture, surface: 'monitor' },
     now: () => now,
     upload,
@@ -107,6 +113,35 @@ function setup(withDetector = false, lastDispatch?: DispatchWindow) {
   };
 }
 describe('host evidence and changes', () => {
+  it('never samples or uploads in browser-only mode without a veto', async () => {
+    const h = setup(false, undefined, { mode: 'BROWSER_ONLY' });
+    await h.update();
+    await h.tick(120000);
+    expect(h.capture).not.toHaveBeenCalled();
+    expect(h.upload).not.toHaveBeenCalled();
+    expect(h.host.state.status).toBe('SUPPRESSED');
+  });
+  it.each(['SENSITIVE', 'UNAVAILABLE'] as const)(
+    'veto %s drops the exact candidate and discards pending confirmation',
+    async (verdict) => {
+      const inspect = vi
+        .fn<NonNullable<NonNullable<ScreenHostPorts['visualPrivacy']>['inspect']>>()
+        .mockResolvedValueOnce('CLEAR')
+        .mockResolvedValueOnce(verdict)
+        .mockResolvedValue('CLEAR');
+      const h = setup(false, undefined, { mode: 'BROWSER_ONLY', inspect });
+      h.upload.mockImplementation(async () => h.result('IRRELEVANT'));
+      await h.update();
+      expect(inspect.mock.calls[0]?.[0]).toBe(h.upload.mock.calls[0]?.[0]);
+      await h.tick(61000);
+      expect(h.upload).toHaveBeenCalledTimes(1);
+      expect(h.host.state.status).toBe('SUPPRESSED');
+      expect(h.engine.pendingScreenConfirmationAt).toBeUndefined();
+      await h.tick(124000);
+      expect(h.upload).toHaveBeenCalledTimes(2);
+      expect(h.events.some((e) => e.type === 'VIOLATION_STARTED')).toBe(false);
+    },
+  );
   it.each(['prompt-b', null])(
     'AC-SCR-14: drops confirmation across changed or missing server proof (%s)',
     async (revision) => {
@@ -254,6 +289,17 @@ describe('host evidence and changes', () => {
     await h.tick(27000);
     expect(h.events.filter((e) => e.type === 'VIOLATION_STARTED')).toHaveLength(1);
     expect(h.engine.pendingScreenConfirmationAt).toBeUndefined();
+  });
+  it('dispatches a fresh eligible change immediately without waiting for the heartbeat or timer tick', async () => {
+    const h = setup(true);
+    await h.update();
+    expect(h.upload).toHaveBeenCalledTimes(1);
+    h.set(11000);
+    h.notify('READY');
+    h.notify('CHANGE');
+    h.notify('CHANGE');
+    await flush();
+    expect(h.upload).toHaveBeenCalledTimes(2);
   });
   it('AC-SCR-12: worker readiness, coalesced motion, min gap, fallback after failure and one heartbeat when waking from background', async () => {
     const h = setup(true);

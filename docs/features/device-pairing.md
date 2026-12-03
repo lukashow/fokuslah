@@ -99,3 +99,5 @@ Android: the offer prompt is a heads-up notification raised from the FCM data me
 Unit: code generation alphabet/length, hashing. API e2e: AC-DEV-01…10 (concurrency tests with `Promise.all`). Realtime e2e: offer delivery and closing with scripted socket clients for one web and two Android sockets.
 
 For browser registration, verify that competing live logins leave the original binding intact; after sign-out or expiry, the new login receives the original device ID. Retrying from either login never reverses explicit device removal.
+
+**SCREEN setup:** Registration alone never proves readiness. Browser-only SCREEN neither creates a device binding nor substitutes another browser's installation; see BR-SCR-15.

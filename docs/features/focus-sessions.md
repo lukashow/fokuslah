@@ -16,7 +16,7 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 ## 3. User Flows
 
 1. **Setup** (`/focus`, optionally `?taskBlockId=` or `?taskId=`): **What are you working on?** — task picker (search to-do list, planning subtasks grouped by stage task when present (P3), "+ new task"); one task recommended; adding a second shows the hint "One task gives the most accurate proctoring"; pick the current task. Then name, category, intended activity (all pre-filled per BR-SES-19, editable), timer preset/custom, monitoring components (pre-filled from preferences), calibration profile selection → "Continue". A session without tasks is allowed ("Just focus").
-2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → check bound extension readiness before the screen-share picker (FR-SCR-10); if phone camera → companion QR; then confirmation screen listing configuration → "I'm ready" → 10 s countdown → `POST /focus-sessions`.
+2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → select the permitted SCREEN mode and check its readiness before the screen-share picker (FR-SCR-10); if phone camera → companion QR; then confirmation screen listing configuration → "I'm ready" → 10 s countdown → `POST /focus-sessions`.
 3. **Active** (`/focus/session/[id]`): large timer, phase label, cycle `n / planned`, controls (pause/resume, +5/+10/+15, skip break, stop), monitoring status chips, live productivity, ambience controls, and the **session task panel** (collapsible side panel; bottom sheet on mobile):
    - **Working on:** selected tasks, current one highlighted; click another to make it current (`set-current-task`); "Add/remove tasks" (`set-tasks`, max 5); per-task live focus time; checkbox to mark done (BR-SES-21 prompt for the next task).
    - **Up next** (P3): next subtasks of the same project grouped by ordered stage, with "Focus on this".
@@ -94,9 +94,10 @@ P2 pickup does not change FR-SES-05/07: the phone supplies eligible evidence, ne
 
 `expectedPhase`/`expectedCycle` on `advance` make the command idempotent: a duplicate advance for an already-advanced phase returns the current state with `200` instead of advancing twice. The host UI also exposes `advance` as the **skip** control during a focus phase (with a confirmation dialog); it stays disabled until the phase is within the BR-SES-08 tolerance, while `skip-break` may be used at any time during a break.
 
-Prepare and active views distinguish capture, enrichment opt-in, heartbeat-only fallback and sensitive-page suppression. Suppression is neither a timer pause nor evidence of distraction; confirmed extension disconnect still requires explicit Resume.
+Prepare and active views distinguish capture, enrichment opt-in, bound-mode heartbeat-only fallback and sensitive-page suppression. Suppression is neither a timer pause nor evidence of distraction; confirmed extension disconnect still requires explicit Resume.
+The active page and supported interactive Mini/PiP expose the same Privacy Pause state and focused-window shortcut (FR-SCR-17); neither changes timer state.
 
-A SCREEN start or restart without a ready authenticated installation bound to the current host returns `409 SCREEN_EXTENSION_NOT_READY`. Apply BR-SCR-11 to every path that would restart the timer, including phase transitions. Publish the authoritative pause state to observers.
+An extension-bound SCREEN start or restart without a ready authenticated installation bound to the current host returns `409 SCREEN_EXTENSION_NOT_READY`. Apply BR-SCR-11 to every path that would restart the timer, including phase transitions. Publish the authoritative pause state to observers.
 
 ## 7. Realtime Events
 

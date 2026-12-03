@@ -4,6 +4,15 @@ import type { ScreenShare } from './capture';
 export class ScreenLease {
   private entry?: { owner: string; session: string | null; share: ScreenShare; token: string };
   private cadence?: { owner: string; session: string; dispatch: { at: number } };
+  private paused?: { owner: string; session: string };
+  checksPaused(owner: string, session: string) {
+    return this.paused?.owner === owner && this.paused.session === session;
+  }
+  toggleChecks(owner: string, session: string) {
+    if (!this.for(owner, session)) return;
+    this.paused = this.checksPaused(owner, session) ? undefined : { owner, session };
+    this.notify();
+  }
   hasLiveShare(owner: string | undefined) {
     return !!owner && this.entry?.owner === owner && this.entry.share.isLive();
   }

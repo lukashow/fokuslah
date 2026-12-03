@@ -106,3 +106,5 @@ Coverage thresholds are enforced in the Vitest configs of those packages. Do not
 - Config at `apps/web/playwright.config.ts`: projects `chromium` (required), `firefox` (smoke tag `@smoke` only); `baseURL` from env; `trace: 'on-first-retry'`.
 - Authentication via an API-based fixture (`registerAndLogin()` creates a verified user directly through a test-only seeding helper calling the API e2e utilities) — do not click through registration in every test.
 - Selectors: `getByRole`/`getByLabel` first, `getByTestId` when ambiguous; never CSS class selectors.
+
+**M4-04 SCREEN privacy:** Test both modes with built Chrome and Firefox. With synthetic sensitive and benign surfaces, inspect the worker, outgoing requests, mock-provider calls, quota and persisted verdicts across baseline, heartbeat and confirmation. Cover pause races and worker failure; distinguish a request already sent from a new dispatch. AC-SCR-17…20 are release gates, not inferred from a clean docs check.

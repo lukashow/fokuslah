@@ -14,6 +14,7 @@ packages/sdk/kotlin
 apps/android
 apps/web/next-env.d.ts
 fokuslah-data
+apps/web/public/models/screen-siglip-v1
 apps/web/public/sw.js
 apps/web/public/media/manifest.json
 packages/db/src/seeds/media-assets.generated.ts

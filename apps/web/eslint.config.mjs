@@ -5,5 +5,5 @@ const createConfig = require('@fokuslah/eslint-config');
 
 export default createConfig({
   browser: true,
-  ignores: ['public/sw.js', 'WEB_TEMP/**', 'WEB_DEMO/**'],
+  ignores: ['public/sw.js', 'public/models/screen-siglip-v1/**', 'WEB_TEMP/**', 'WEB_DEMO/**'],
 });

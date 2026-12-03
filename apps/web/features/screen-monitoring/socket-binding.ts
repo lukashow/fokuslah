@@ -1,9 +1,11 @@
 import {
+  BrowserOnlyLeaseReplySchema,
   ScreenStatusSchema,
   ExtensionActiveTabSchema,
   ScreenLiveRequestSchema,
   ScreenReadinessRequestSchema,
 } from '@fokuslah/schemas';
+import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import type { WebSocketClient } from '@/lib/realtime';
 import type { BindingScope, BindingSource, ScreenBinding } from './browser-binding';
 import { unavailable } from './browser-binding';
@@ -142,6 +144,38 @@ export class SocketBinding implements BindingSource {
       active.wake?.();
     }
   };
+  requestFallback = async (scope: BindingScope) => {
+    if (!this.same(scope) || this.bindingId || this.status.readiness !== 'MISSING') return false;
+    const epoch = this.epoch;
+    try {
+      const reply = BrowserOnlyLeaseReplySchema.safeParse(
+        await this.socket.volatile.timeout(2500).emitWithAck('screen:fallback-lease', {
+          consentVersion: BROWSER_ONLY_CONSENT_VERSION,
+          sessionId: scope.sessionId,
+        }),
+      );
+      if (!reply.success || !reply.data) return false;
+      if (
+        !this.same(scope) ||
+        epoch !== this.epoch ||
+        scope.sessionId !== this.sessionId ||
+        this.bindingId
+      ) {
+        if (
+          this.socket.connected &&
+          this.socket.id === scope.connection &&
+          this.currentOwner() === scope.owner
+        )
+          this.socket.volatile.emit('screen:release', { bindingId: reply.data.leaseId });
+        return false;
+      }
+      this.pending?.();
+      this.publish({ ...unavailable, fallbackLease: reply.data.leaseId });
+      return true;
+    } catch {
+      return false;
+    }
+  };
   refresh = (scope: BindingScope) => {
     if (
       !this.socket.connected ||
@@ -159,12 +193,18 @@ export class SocketBinding implements BindingSource {
       this.publish({ ...this.status, privacy: 'UNKNOWN' });
       this.socket.volatile.emit('screen:refresh', { bindingId: this.bindingId });
     }
-    if (this.pending || this.status.readiness === 'READY' || !isChallengeRoute(scope.sessionId))
+    if (
+      this.status.fallbackLease ||
+      this.pending ||
+      this.status.readiness === 'READY' ||
+      !isChallengeRoute(scope.sessionId)
+    )
       return;
     const challenge = crypto.randomUUID();
     const route = location.href;
     let remove: (() => void) | undefined;
     this.challenge = challenge;
+    this.publish({ ...this.status, probing: true });
     const timer = window.setTimeout(() => {
       this.pending?.();
     }, 30_000);
@@ -173,6 +213,7 @@ export class SocketBinding implements BindingSource {
       remove?.();
       this.pending = undefined;
       this.challenge = undefined;
+      this.publish({ ...this.status, probing: false });
     };
     void this.socket.volatile
       .timeout(2500)
@@ -209,8 +250,9 @@ export class SocketBinding implements BindingSource {
     this.releaseBound();
   };
   releaseBound = () => {
-    if (this.bindingId && this.socket.connected && this.socket.id === this.connection)
-      this.socket.volatile.emit('screen:release', { bindingId: this.bindingId });
+    const id = this.bindingId ?? this.status.fallbackLease;
+    if (id && this.socket.connected && this.socket.id === this.connection)
+      this.socket.volatile.emit('screen:release', { bindingId: id });
     this.reset();
   };
   subscribeTab = (scope: BindingScope, receive: DomainListener) => {
@@ -277,7 +319,11 @@ export class SocketBinding implements BindingSource {
       const req = ScreenReadinessRequestSchema.safeParse(raw);
       const same = this.same({ owner: this.owner, connection: this.connection });
       reply(
-        req.success && same && req.data.bindingId === this.bindingId && this.liveShare()
+        req.success &&
+          same &&
+          (req.data.bindingId === this.bindingId ||
+            req.data.bindingId === this.status.fallbackLease) &&
+          this.liveShare()
           ? { requestId: req.data.requestId, ok: true }
           : null,
       );

@@ -3,6 +3,7 @@ import { observedBindingsAtLoss } from '../../modules/screen-monitoring/screen-l
 import type { ModuleRef } from '@nestjs/core';
 import type { Socket } from 'socket.io';
 import {
+  BrowserOnlyLeaseRequestSchema,
   ExtensionActiveTabSchema,
   ExtensionPairSchema,
   ExtensionPresenceSchema,
@@ -152,6 +153,21 @@ export function bindScreenSocket(
         sampling = false;
       }
     });
+    socket.on('screen:fallback-lease', (raw: unknown, reply: unknown) =>
+      ordered(async () => {
+        if (typeof reply !== 'function') return;
+        const v = BrowserOnlyLeaseRequestSchema.safeParse(raw);
+        try {
+          reply(
+            v.success && !disconnected && control()
+              ? await pair.issueBrowserOnly(p, v.data.sessionId)
+              : null,
+          );
+        } catch {
+          reply(null);
+        }
+      }),
+    );
     socket.on('screen:pair', async (raw: unknown, reply: unknown) => {
       let accepted = false;
       try {
@@ -203,6 +219,9 @@ export function bindScreenSocket(
       if (!v.success) return;
       const active = await pair.access.activeScreen(p.id);
       const b = await pair.store.change(p.id, (s) => {
+        s.browserOnly = s.browserOnly?.filter(
+          (x) => !(x.id === v.data.bindingId && x.host === p.socket && x.auth === p.authSessionId),
+        );
         const row = s.bindings.find(
           (x) => x.id === v.data.bindingId && (p.socket === x.host || p.socket === x.source),
         );
@@ -249,6 +268,7 @@ export function bindScreenSocket(
         );
       }
       const affected = await pair.store.change(p.id, (s) => {
+        s.browserOnly = s.browserOnly?.filter((x) => x.host !== p.socket);
         s.pending = s.pending.filter((c) => c.host !== p.socket);
         const rows = s.bindings.filter(
           (x) =>

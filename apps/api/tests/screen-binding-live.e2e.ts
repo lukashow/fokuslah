@@ -9,7 +9,7 @@ import {
   users,
   type Database,
 } from '@fokuslah/db';
-import { CONSENT_VERSION } from '@fokuslah/shared';
+import { BROWSER_ONLY_CONSENT_VERSION, CONSENT_VERSION } from '@fokuslah/shared';
 import {
   ScreenBoundSchema,
   ScreenLiveRequestSchema,
@@ -159,6 +159,89 @@ describe('M7-04 authenticated web/extension integration', () => {
       })
       .expect(201);
     expect(await app.get(ScreenSessionAccessRepository).observe(f.id, web.id)).toBeNull();
+  });
+  it('AC-SCR-17: fresh authenticated pairing cancels an abandoned unpinned fallback lease atomically', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const f = await makeOwner(),
+      host = await connect(f.token),
+      store = app.get(ScreenBindingStore);
+    expect(
+      await host
+        .timeout(2500)
+        .emitWithAck('screen:fallback-lease', { consentVersion: BROWSER_ONLY_CONSENT_VERSION }),
+    ).toEqual({ leaseId: expect.any(String) });
+    await vi.waitFor(async () => {
+      expect(await host.timeout(2500).emitWithAck('screen:pair', { challenge: randomUUID() })).toBe(
+        true,
+      );
+    });
+    expect((await store.read(f.id)).browserOnly).toEqual([]);
+  });
+  it('AC-SCR-17/19: browser-only start needs its own authenticated host, version and live share; even a direct upload cannot call the provider', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const f = await makeOwner();
+    const host = await connect(f.token),
+      observer = await connect(f.token);
+    let live = false;
+    host.on('screen:track-request', (raw, ack) => {
+      if (typeof ack === 'function' && raw && typeof raw === 'object' && 'requestId' in raw)
+        ack(live ? { requestId: raw.requestId, ok: true } : null);
+    });
+    const start = (connectionId: string, consentVersion?: string) =>
+      http
+        .post('/api/v1/focus-sessions')
+        .set('Authorization', 'Bearer ' + f.token)
+        .send({
+          name: 'Fallback test',
+          category: 'STUDY',
+          intendedActivity: 'Math',
+          timerConfig: f.prior.timerConfig,
+          monitoringConfig: {
+            ...f.prior.monitoringConfig,
+            browserOnlyConsentVersion: consentVersion,
+          },
+          taskIds: [],
+          connectionId,
+        });
+    await start(host.id, BROWSER_ONLY_CONSENT_VERSION).expect(409);
+    expect(
+      await host.timeout(2500).emitWithAck('screen:fallback-lease', { consentVersion: 'obsolete' }),
+    ).toBeNull();
+    const issued = await host
+      .timeout(2500)
+      .emitWithAck('screen:fallback-lease', { consentVersion: BROWSER_ONLY_CONSENT_VERSION });
+    expect(issued).toEqual({ leaseId: expect.any(String) });
+    await start(observer.id, BROWSER_ONLY_CONSENT_VERSION).expect(409);
+    await start(host.id, BROWSER_ONLY_CONSENT_VERSION).expect(409);
+    live = true;
+    await start(host.id).expect(409);
+    const r = await start(host.id, BROWSER_ONLY_CONSENT_VERSION).expect(201);
+    expect(r.body.monitoringConfig.browserOnlyConsentVersion).toBe(BROWSER_ONLY_CONSENT_VERSION);
+    const classify = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
+    try {
+      await http
+        .post('/api/v1/screen-checks')
+        .set('Authorization', 'Bearer ' + f.token)
+        .query({ connectionId: host.id })
+        .field('sessionId', r.body.id)
+        .field('capturedAt', clock.now().toISOString())
+        .attach('image', syntheticJpeg, { filename: 'synthetic.jpg', contentType: 'image/jpeg' })
+        .expect(403);
+      expect(classify).not.toHaveBeenCalled();
+    } finally {
+      classify.mockRestore();
+    }
+    // This client never issues screen:release. An active pin is exclusive, a terminal one is not.
+    const pairAgain = () =>
+      host.timeout(2500).emitWithAck('screen:pair', { challenge: randomUUID() });
+    expect(await pairAgain()).toBe(false);
+    await http
+      .post('/api/v1/focus-sessions/' + r.body.id + '/end')
+      .set('Authorization', 'Bearer ' + f.token)
+      .query({ connectionId: host.id })
+      .send({})
+      .expect(200);
+    await vi.waitFor(async () => expect(await pairAgain()).toBe(true));
   });
   it('AC-SCR-08/10/11/15: pair, suppress, observe only on host, lose last socket, and explicitly resume', async () => {
     // Opt in only inside this ephemeral test Nest application. The default-off

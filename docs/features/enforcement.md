@@ -113,3 +113,5 @@ Web: `/settings/blocking`, session page enforcement chips + warnings + unlock bu
 For AC-ENF-15, cover signed-out, signed-in, active-session, disconnected, feature-off and permission-loss states, keyboard operation and all three locales. Assert opening the popup neither calls analytics nor mutates a session. Exercise account controls in the web flows and retain existing DNR, nudge and SCREEN privacy tests. See [extension verification](../architecture/extension.md#8-testing).
 
 Unit (shared): AC-ENF-01. API e2e: settings validation, unlock rules, intercept dedupe. Extension: Vitest for DNR rule builder (pure); Playwright with the built Chromium extension for AC-ENF-02…04. Android: unit tests for allowed-set resolution; AndroidTest (instrumented) for BlockActivity and accessibility handling on an emulator.
+
+**Browser-only SCREEN:** Never represent fallback as providing DNR, domain violations or in-page reminders. Privacy Pause affects visual checks, not independently active enforcement.

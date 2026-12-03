@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
 import { Badge, Surface, PillButton } from '@/components/design';
@@ -7,6 +7,7 @@ import { useScreenPreferences } from '../api/screen-checks';
 import { useDistractionTargetList } from '../api/distractions';
 import { useShareControl } from '../use-share-control';
 import { useScreenRuntime } from '../use-screen-runtime';
+import { PrivacyMini, isPrivacyShortcut } from './privacy-mini';
 import { ScreenViolationDialog } from './screen-violation-dialog';
 export function LiveScreen({
   session,
@@ -35,7 +36,23 @@ export function LiveScreen({
     prefs.isPending || prefs.isFetching
       ? undefined
       : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
-  const c = useShareControl(session.id, connection, consent);
+  const browserOnly = !!session.monitoringConfig.browserOnlyConsentVersion;
+  const c = useShareControl(session.id, connection, consent, browserOnly);
+  const paused = useSyncExternalStore(
+    c.lease.subscribe,
+    () => c.lease.checksPaused(c.owner, session.id),
+    () => false,
+  );
+  useEffect(() => {
+    if (!c.share) return;
+    const shortcut = (event: KeyboardEvent) => {
+      if (!isPrivacyShortcut(event)) return;
+      event.preventDefault();
+      c.lease.toggleChecks(c.owner, session.id);
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [c.share, c.lease, c.owner, session.id]);
   const { status, quota, violation, error, acknowledge } = useScreenRuntime(
     session,
     c,
@@ -43,6 +60,7 @@ export function LiveScreen({
     offset,
     prefs.data?.notificationSettings,
     domains,
+    targets.data,
   );
   useLayoutEffect(() => {
     registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());
@@ -62,10 +80,14 @@ export function LiveScreen({
       {disconnected && <p role="status">{t('live.disconnect')}</p>}
       {!consent || c.stoppedByConsent ? (
         <p>{t(prefs.isPending ? 'loading' : 'live.noConsent')}</p>
-      ) : c.binding.readiness !== 'READY' ? (
+      ) : !c.ready() ? (
         <>
           <p role="status">{t('binding.' + c.binding.readiness)}</p>
-          <PillButton variant="outline" size="sm" onClick={c.retry}>
+          <PillButton
+            variant="outline"
+            size="sm"
+            onClick={() => (browserOnly ? void c.source.requestFallback?.(c.scope) : c.retry())}
+          >
             {t('retry')}
           </PillButton>
         </>
@@ -78,7 +100,20 @@ export function LiveScreen({
         </>
       ) : (
         <>
-          <p role="status">{t('live.' + (status?.status ?? 'SUSPENDED'))}</p>
+          {browserOnly && <p role="status">{t('fallbackUnavailable')}</p>}
+          <p role="status">
+            {paused ? t('live.privacyPaused') : t('live.' + (status?.status ?? 'SUSPENDED'))}
+          </p>
+          <PillButton
+            variant="outline"
+            size="sm"
+            aria-keyshortcuts="Alt+Shift+P"
+            onClick={() => c.lease.toggleChecks(c.owner, session.id)}
+          >
+            {t(paused ? 'live.resumeChecks' : 'live.pauseChecks')}
+          </PillButton>
+          <small>{t('live.pauseShortcut')}</small>
+          <PrivacyMini lease={c.lease} owner={c.owner} session={session.id} paused={paused} />
           {c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
           {status?.mode === 'HEARTBEAT_ONLY' && (
             <p className="text-sm text-muted-foreground">{t('live.fallback')}</p>

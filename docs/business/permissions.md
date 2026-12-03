@@ -94,3 +94,5 @@ Room membership is checked on every room request and every room socket subscript
 ## 6. Client-Side Authorization
 
 Clients MAY hide UI based on role or status for UX, but the API is the only enforcement point. Never rely on route guards, hidden buttons, or extension/Android checks for security.
+
+**SCREEN host authority.** Only the authenticated owning host may choose a mode at setup or suspend/resume its screen checks. Browser-only consent does not grant enrichment, extension access or access from another host. Revoke SCREEN consent to stop processing in either mode.

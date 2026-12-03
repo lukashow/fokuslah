@@ -31,6 +31,31 @@ describe('standard focus pipeline for qualified screen events', () => {
     vi.clearAllTimers();
     vi.useRealTimers();
   });
+  it.each([true, false])(
+    'a queued site action follows tab eligibility, not visual Privacy Pause (%s)',
+    async (tabCurrent) => {
+      const { sink } = setup();
+      const site: EngineOutput = {
+        type: 'VIOLATION_STARTED',
+        event: {
+          kind: 'VIOLATION',
+          source: 'DISTRACTING_SITE',
+          id: 'site',
+          startedAt: 1000,
+        },
+      };
+      let visualCurrent = true;
+      const queued = sink.deliver(
+        [site, { type: 'REQUEST_AUTO_PAUSE', distractionEventId: 'site' }],
+        null,
+        () => visualCurrent,
+        () => tabCurrent,
+      );
+      visualCurrent = false;
+      await queued;
+      expect(post.mock.calls.some(([path]) => path.endsWith('/auto-pause'))).toBe(tabCurrent);
+    },
+  );
   it('flushes a failed close with its original id after reconnect, without replaying a timer command', async () => {
     const { sink } = setup();
     post.mockRejectedValueOnce(new Error('offline'));

@@ -103,7 +103,7 @@ In P2, the resolved profile supplies independent app-access and notification pol
 
 ### 5.3 Planning projects on the task hierarchy (P3)
 
-A planning project is a root `Task` with subtasks (CR-0019). Uploaded documents → encrypted original → local native text extraction or server OCR for printed pages/photos → encrypted extracted text. The configured text-only `AiProvider` returns a structured draft (subtasks, project deadline and optional stage proposals); it never receives source images. The owner reviews stages/subtasks and confirms targets before the pure calendar scheduler places blocks. Rebalance compares the next eligible stages across projects by effective deadline, preserving protected work; unstaged plans retain project deadline ordering.
+A planning project is a root `Task` with subtasks (CR-0020). Uploaded documents → encrypted original → local native text extraction or server OCR for printed pages/photos → encrypted extracted text. The configured text-only `AiProvider` returns a structured draft (subtasks, project deadline and optional stage proposals); it never receives source images. The owner reviews stages/subtasks and confirms targets before the pure calendar scheduler places blocks. Rebalance compares the next eligible stages across projects by effective deadline, preserving protected work; unstaged plans retain project deadline ordering.
 
 ### 5.4 Calendar inputs (P1)
 
@@ -127,7 +127,7 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | Realtime & jobs            | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009                                                                              |
 | Attention monitoring       | MediaPipe Tasks Vision on-device (web: face/gaze; Android camera companion: hands and phone)                                                            | ADR 0010, ADR 0022                                                                    |
 | AI                         | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
-| Local screen-change worker | Product behavior approved; runtime and model selection pending                                                                                          | [ADR 0021 (proposed)](../adr/0021-local-screen-change-worker.md)                      |
+| Local screen-change worker | Self-hosted Transformers.js worker; production staging gated                                                                                            | [ADR 0021](../adr/0021-local-screen-change-worker.md)                                 |
 | P3 timetable parser        | File-only import approved; parser selection pending                                                                                                     | [ADR 0025 (proposed)](../adr/0025-timetable-import-parser.md)                         |
 | Registrable domains        | Offline PSL with private suffixes and IDN-to-ASCII                                                                                                      | [ADR 0027](../adr/0027-offline-registrable-domains.md)                                |
 | P3 planner document OCR    | Server-only extraction approved; renderer, runtime and language assets pending                                                                          | [ADR 0026 (proposed)](../adr/0026-server-document-ocr.md)                             |
@@ -139,34 +139,36 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | Deployment                 | Docker Compose on a VPS behind Caddy                                                                                                                    | ADR 0017                                                                              |
 | i18n                       | next-intl; `en`, `ms`, `zh-CN`                                                                                                                          | ADR 0018                                                                              |
 | Icons & static assets      | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019                                                                              |
-| Landing-page motion        | framer-motion, marketing surface only, transform/opacity only, reduced-motion aware                                                                  | ADR 0028                                                                              |
+| Landing-page motion        | framer-motion, marketing surface only, transform/opacity only, reduced-motion aware                                                                     | ADR 0028                                                                              |
+| SCREEN privacy veto | Fixed first-party text projections, transient on-device comparison; fallback requires a working filter | [ADR 0029](../adr/0029-browser-only-screen-veto.md) |
 
 ## 7. Technology Versions (major versions pinned at Milestone M0)
 
-| Technology                 | Major                       | Notes                                                                     |
-| -------------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Node.js                    | 22 LTS                      | `engines.node: ">=22 <23"`, `.nvmrc`                                      |
-| pnpm                       | as in root `packageManager` | Do not change without approval                                            |
-| TypeScript                 | 5.x                         | `strict: true` everywhere                                                 |
-| Next.js / React            | 16 / 19                     | App Router; `proxy.ts` (not `middleware.ts`); ESLint CLI (no `next lint`) |
-| Tailwind CSS               | 4                           | CSS-first config; shadcn/ui CLI for v4                                    |
-| NestJS                     | 11                          | Express platform                                                          |
-| Zod                        | 4                           | `nestjs-zod` 5                                                            |
-| Drizzle ORM / drizzle-kit  | latest stable at M0         | `casing: 'snake_case'`                                                    |
-| PostgreSQL / Redis         | 16 / 7                      | Docker images `postgres:16-alpine`, `redis:7-alpine`                      |
-| TanStack Query / Zustand   | 5 / 5                       |                                                                           |
-| Socket.IO                  | 4                           | Server + `socket.io-client`; Java client on Android                       |
-| BullMQ                     | 5                           | `@nestjs/bullmq`                                                          |
-| tldts                      | 6.1.86 (exact)              | Bundled offline Public Suffix List for shared target validators           |
-| Vitest / Playwright        | latest stable at M0         |                                                                           |
-| WXT                        | latest stable at M0         |                                                                           |
-| Kotlin / AGP / Compose BOM | latest stable at M0         | Version catalog `gradle/libs.versions.toml`                               |
+| Technology                 | Major                         | Notes                                                                     |
+| -------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| Node.js                    | 22 LTS                        | `engines.node: ">=22 <23"`, `.nvmrc`                                      |
+| pnpm                       | as in root `packageManager`   | Do not change without approval                                            |
+| TypeScript                 | 5.x                           | `strict: true` everywhere                                                 |
+| Next.js / React            | 16 / 19                       | App Router; `proxy.ts` (not `middleware.ts`); ESLint CLI (no `next lint`) |
+| Tailwind CSS               | 4                             | CSS-first config; shadcn/ui CLI for v4                                    |
+| NestJS                     | 11                            | Express platform                                                          |
+| Zod                        | 4                             | `nestjs-zod` 5                                                            |
+| Drizzle ORM / drizzle-kit  | latest stable at M0           | `casing: 'snake_case'`                                                    |
+| PostgreSQL / Redis         | 16 / 7                        | Docker images `postgres:16-alpine`, `redis:7-alpine`                      |
+| TanStack Query / Zustand   | 5 / 5                         |                                                                           |
+| Socket.IO                  | 4                             | Server + `socket.io-client`; Java client on Android                       |
+| BullMQ                     | 5                             | `@nestjs/bullmq`                                                          |
+| tldts                      | 6.1.86 (exact)                | Bundled offline Public Suffix List for shared target validators           |
+| Screen-change worker       | Transformers.js 4.3.2 (exact) | Vision-only q8; pinned transitive ORT Web, WASM only                      |
+| Vitest / Playwright        | latest stable at M0           |                                                                           |
+| WXT                        | latest stable at M0           |                                                                           |
+| Kotlin / AGP / Compose BOM | latest stable at M0           | Version catalog `gradle/libs.versions.toml`                               |
 
 Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
 ## 8. Approved Dependencies
 
-The proposed SigLIP/ONNX frontend runtime is **not** on the allowlist. No dependency or version is approved by CR-0003; revisit §§7–8 only after separate acceptance of ADR 0021.
+ADR 0021 approves `@huggingface/transformers@4.3.2` for the dedicated web screen-change worker only. Its checksum-pinned vision graph, processor, JS loader and WASM must be self-hosted. Production staging remains gated on privacy, redistribution and device review.
 
 Only the packages below may be added (plus their `@types/*`). Anything else requires approval (AGENTS.md). "P2+" means install when that phase starts.
 

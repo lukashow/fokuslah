@@ -11,6 +11,7 @@ import { ScreenEvents } from './api/screen-events';
 import { ScreenHost, type ScreenHostState, type ScreenHostGate } from './capture';
 import type { useShareControl } from './use-share-control';
 import { listenEnrichmentStop, listenScreenStop, listenTargetChange } from './screen-consent';
+import { createSiglipDetector } from './capture/siglip-detector';
 import { ScreenChime } from './screen-chime';
 type Control = ReturnType<typeof useShareControl>;
 
@@ -22,6 +23,7 @@ export function useScreenRuntime(
   offset: number,
   sound: UserPreferences['notificationSettings'] | undefined,
   targetDomains?: ReadonlySet<string>,
+  targetCatalog?: readonly unknown[],
 ) {
   const quota = useScreenQuota(true),
     q = useQueryClient(),
@@ -32,13 +34,16 @@ export function useScreenRuntime(
       category: NonNullable<ScreenHostState['lastCheck']>['category'];
     } | null>(null),
     [error, setError] = useState(false);
-  const latest = useRef({ s, c, consent, offset, quota, sound, targetDomains });
-  latest.current = { s, c, consent, offset, quota, sound, targetDomains };
+  const latest = useRef({ s, c, consent, offset, quota, sound, targetDomains, targetCatalog });
+  latest.current = { s, c, consent, offset, quota, sound, targetDomains, targetCatalog };
   const acknowledge = useRef<() => void>(() => undefined);
   const refresh = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
     const { share, owner, scope, source } = c;
-    if (!share || !owner || !scope.connection) return;
+    // Until a calibrated projection bundle ships, browser-only mode has no sampler,
+    // tab subscription, enrichment channel, heartbeat or upload path.
+    if (s.monitoringConfig.browserOnlyConsentVersion || !share || !owner || !scope.connection)
+      return;
     const chime = new ScreenChime();
     let alive = true,
       focus = false,
@@ -46,6 +51,7 @@ export function useScreenRuntime(
       revision = 0;
     let previous: readonly unknown[] = [];
     const now = () => Date.now() + latest.current.offset;
+    let detectorProbe = false;
     let tabWitness = false,
       decidingTab: AbortController | undefined;
     const engine = new ViolationEngine({
@@ -98,9 +104,10 @@ export function useScreenRuntime(
       deniedGeneration !== source.read(scope).generation &&
       latest.current.c.ready() &&
       getAuthStore().getState().session?.userId === owner;
+    const checksPaused = () => c.lease.checksPaused(owner, s.id);
     const enriched = () => {
       const grant = q.getQueryData<UserPreferences>(prefsKey)?.browserEnrichmentConsentAt;
-      return !!grant && String(grant) !== revokedGrant && live();
+      return !!grant && String(grant) !== revokedGrant && !checksPaused() && live();
     };
     const sink = new ScreenEvents(
       s.id,
@@ -145,10 +152,17 @@ export function useScreenRuntime(
         }
       }
       const generation = engine.screenGeneration;
+      const binding = source.read(scope),
+        targets = latest.current.targetDomains;
       void sink.deliver(
         events,
         accepted?.category,
         () => engine.screenGeneration === generation && live(),
+        () =>
+          live() &&
+          binding.bindingId === source.read(scope).bindingId &&
+          binding.generation === source.read(scope).generation &&
+          targets === latest.current.targetDomains,
       );
     };
     const suppress = (gen: number) => {
@@ -163,22 +177,52 @@ export function useScreenRuntime(
       );
       update();
     };
-    const host = new ScreenHost({
+    const assertSample = (signal: AbortSignal, generation: number) => {
+      if (
+        checksPaused() ||
+        !live() ||
+        signal.aborted ||
+        generation !== source.read(scope).generation
+      )
+        throw new DOMException('Screen scope ended', 'AbortError');
+    };
+    const verifySample = async (signal: AbortSignal) => {
+      if (checksPaused() || !live() || signal.aborted)
+        throw new DOMException('Screen scope ended', 'AbortError');
+      const gen = source.read(scope).generation;
+      const fresh = await source.confirmSample?.(scope, gen, signal);
+      assertSample(signal, gen);
+      if (fresh !== true) {
+        // Abort the scope before returning: an unavailable privacy witness is not a
+        // provider failure, missed user recovery, or a reason to charge quota.
+        suppress(gen);
+        throw new DOMException('Screen privacy unverified', 'AbortError');
+      }
+      return gen;
+    };
+    const host: ScreenHost = new ScreenHost({
+      // Local verification only until the privacy, model rights and device gates close.
+      detector: ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        ? createSiglipDetector(async (signal) => {
+            if (host.state.inFlight || decidingTab || detectorProbe) return undefined;
+            detectorProbe = true;
+            let gen: number;
+            try {
+              gen = await verifySample(signal);
+            } finally {
+              detectorProbe = false;
+            }
+            assertSample(signal, gen);
+            const frame = await share.capture(signal);
+            assertSample(signal, gen);
+            return frame;
+          })
+        : undefined,
       engine,
       share: {
         ...share,
         capture: async (signal) => {
-          if (!live() || signal.aborted) throw new DOMException('Screen scope ended', 'AbortError');
-          const gen = source.read(scope).generation;
-          const fresh = await source.confirmSample?.(scope, gen, signal);
-          if (!live() || signal.aborted || gen !== source.read(scope).generation)
-            throw new DOMException('Screen scope ended', 'AbortError');
-          if (fresh !== true) {
-            // Abort the scope before returning: an unavailable privacy witness is not a
-            // provider failure, missed user recovery, or a reason to charge quota.
-            suppress(gen);
-            throw new DOMException('Screen privacy unverified', 'AbortError');
-          }
+          assertSample(signal, await verifySample(signal));
           discardProof();
           if (share.prepareProof && enriched()) {
             const sample = new AbortController();
@@ -222,7 +266,7 @@ export function useScreenRuntime(
       },
       upload: async (image, at, signal) => {
         try {
-          if (!live() || signal.aborted) throw new Error('Screen scope ended');
+          if (checksPaused() || !live() || signal.aborted) throw new Error('Screen scope ended');
           if (proof) proof.uploading = true;
           return await uploadScreen(s.id, scope.connection, image, at, signal);
         } finally {
@@ -270,6 +314,7 @@ export function useScreenRuntime(
         state.currentTaskId,
         state.category,
         state.intendedActivity,
+        latest.current.targetCatalog,
         settings,
         state.currentCycle,
         binding.bindingId,
@@ -295,7 +340,7 @@ export function useScreenRuntime(
       }
       const gate: ScreenHostGate = {
         host: allowed,
-        focus: active,
+        focus: active && !checksPaused(),
         consent:
           accepted !== false && q.getQueryData<UserPreferences>(prefsKey)?.screenConsentAt !== null,
         boundReady: binding.readiness === 'READY',
@@ -316,7 +361,8 @@ export function useScreenRuntime(
       const due = engine.pendingTabDecisionAt,
         before = source.read(scope),
         list = latest.current.targetDomains;
-      if (decidingTab || !live() || !list || due === undefined || now() < due) return;
+      if (decidingTab || detectorProbe || !live() || !list || due === undefined || now() < due)
+        return;
       const check = new AbortController();
       decidingTab = check;
       try {
@@ -357,6 +403,7 @@ export function useScreenRuntime(
       void witnessTab();
     }, 1000);
     const off = source.subscribe(update);
+    const offPause = c.lease.subscribe(update);
     const offProof = source.onSurfaceRequest?.(scope, async (requestId) => {
       const p = proof;
       if (
@@ -427,6 +474,7 @@ export function useScreenRuntime(
       window.clearInterval(timer);
       window.clearTimeout(retryPrivacy);
       off();
+      offPause();
       offProof?.();
       noEnrichment();
       discardProof();
@@ -444,7 +492,7 @@ export function useScreenRuntime(
   }, [s.id, c.share, c.owner, c.scope.connection, c.source, q]);
   useLayoutEffect(() => {
     refresh.current();
-  }, [s, consent, quota.data, c.binding, targetDomains]);
+  }, [s, consent, quota.data, c.binding, targetDomains, targetCatalog]);
   // Recover a quota latch at the server's reset instant, never a client-guessed midnight.
   useEffect(() => {
     if (!quota.data || quota.data.usedToday < quota.data.limit) return;

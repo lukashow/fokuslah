@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-Users submit a large piece of work (e.g. "OOP Assignment 1" with the assignment brief as PDF/MD) as a **planning root task**. Fokuslah! finds or suggests the deadline, the AI breaks the work into small measurable subtasks, and the deterministic scheduler spreads those subtasks within the project window and any accepted stage targets as task blocks in the calendar — re-balancing as reality changes. The planner operates on the unified task hierarchy (CR-0019): projects, items and stages are all `Task`s.
+Users submit a large piece of work (e.g. "OOP Assignment 1" with the assignment brief as PDF/MD) as a **planning root task**. Fokuslah! finds or suggests the deadline, the AI breaks the work into small measurable subtasks, and the deterministic scheduler spreads those subtasks within the project window and any accepted stage targets as task blocks in the calendar — re-balancing as reality changes. The planner operates on the unified task hierarchy (CR-0020): projects, items and stages are all `Task`s.
 
 ## 2. Scope
 

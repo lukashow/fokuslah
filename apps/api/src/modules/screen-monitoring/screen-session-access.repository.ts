@@ -15,7 +15,9 @@ export class ScreenSessionAccessRepository {
   /** A running break or pause still belongs to the same bound installation.
    * This is not authorization to emit tab evidence.
    */
-  async activeScreen(userId: string): Promise<{ sessionId: string; host: string | null } | null> {
+  async activeScreen(
+    userId: string,
+  ): Promise<{ sessionId: string; host: string | null; browserOnly: boolean } | null> {
     const [row] = await this.db
       .select({
         id: focusSessions.id,
@@ -24,7 +26,23 @@ export class ScreenSessionAccessRepository {
       })
       .from(focusSessions)
       .where(and(eq(focusSessions.userId, userId), eq(focusSessions.status, 'ACTIVE')));
-    return row?.config.components.includes('SCREEN') ? { sessionId: row.id, host: row.host } : null;
+    return row?.config.components.includes('SCREEN')
+      ? { sessionId: row.id, host: row.host, browserOnly: !!row.config.browserOnlyConsentVersion }
+      : null;
+  }
+
+  async ended(userId: string, sessionId: string) {
+    const [row] = await this.db
+      .select({ id: focusSessions.id })
+      .from(focusSessions)
+      .where(
+        and(
+          eq(focusSessions.userId, userId),
+          eq(focusSessions.id, sessionId),
+          inArray(focusSessions.status, ['ABORTED', 'COMPLETED']),
+        ),
+      );
+    return Boolean(row);
   }
 
   async enrichmentAllowed(userId: string): Promise<boolean> {

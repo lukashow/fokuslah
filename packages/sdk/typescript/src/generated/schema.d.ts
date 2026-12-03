@@ -1864,6 +1864,8 @@ export interface components {
                 monitoringConfig: {
                     alertTypes: ("SOUND" | "OVERLAY")[];
                     autoPauseOnViolation: boolean;
+                    /** @enum {string} */
+                    browserOnlyConsentVersion?: "2026-12-03";
                     components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
                     handIdleThresholdSeconds: number;
                     /** @enum {string} */
@@ -2856,6 +2858,8 @@ export interface components {
                 monitoringConfig: {
                     alertTypes: ("SOUND" | "OVERLAY")[];
                     autoPauseOnViolation: boolean;
+                    /** @enum {string} */
+                    browserOnlyConsentVersion?: "2026-12-03";
                     components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
                     handIdleThresholdSeconds: number;
                     /** @enum {string} */
@@ -2979,6 +2983,8 @@ export interface components {
             monitoringConfig: {
                 alertTypes: ("SOUND" | "OVERLAY")[];
                 autoPauseOnViolation: boolean;
+                /** @enum {string} */
+                browserOnlyConsentVersion?: "2026-12-03";
                 components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
                 handIdleThresholdSeconds: number;
                 /** @enum {string} */
@@ -3441,6 +3447,12 @@ export interface components {
             /** Format: uuid */
             sessionId: string;
         };
+        RealtimeScreenFallbackLease: {
+            /** @enum {string} */
+            consentVersion: "2026-12-03";
+            /** Format: uuid */
+            sessionId?: string;
+        };
         RealtimeScreenObserve: {
             /** Format: uuid */
             bindingId: string;
@@ -3594,6 +3606,8 @@ export interface components {
             monitoringConfig: {
                 alertTypes: ("SOUND" | "OVERLAY")[];
                 autoPauseOnViolation: boolean;
+                /** @enum {string} */
+                browserOnlyConsentVersion?: "2026-12-03";
                 components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
                 handIdleThresholdSeconds: number;
                 /** @enum {string} */
@@ -3835,6 +3849,8 @@ export interface components {
             monitoringConfig: {
                 alertTypes: ("SOUND" | "OVERLAY")[];
                 autoPauseOnViolation: boolean;
+                /** @enum {string} */
+                browserOnlyConsentVersion?: "2026-12-03";
                 components: ("FACE" | "GAZE" | "HAND" | "SCREEN" | "MOBILE_PRESENCE")[];
                 handIdleThresholdSeconds: number;
                 /** @enum {string} */
