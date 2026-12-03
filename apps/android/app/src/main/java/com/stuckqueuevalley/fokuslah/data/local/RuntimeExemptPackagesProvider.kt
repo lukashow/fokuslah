@@ -126,9 +126,15 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
     companion object {
         private const val EXEMPT_CACHE_TTL_MS = 60_000L
         private val STATIC_CRITICAL_FALLBACK = setOf(
+            "android",
             "com.android.settings",
             "com.android.systemui",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.android.intentresolver",
             "com.android.phone",
+            "com.android.server.telecom",
+            "com.android.incallui",
             "com.android.emergency",
             "com.android.dialer",
             "com.google.android.dialer",
