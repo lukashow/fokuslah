@@ -140,6 +140,7 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | i18n                       | next-intl; `en`, `ms`, `zh-CN`                                                                                                                          | ADR 0018                                                                              |
 | Icons & static assets      | Tabler via Iconify Tailwind plugin (build-time CSS); generated Android vector drawables; self-hosted fonts/models/media; no third-party client requests | ADR 0019                                                                              |
 | Landing-page motion        | framer-motion, marketing surface only, transform/opacity only, reduced-motion aware                                                                     | ADR 0028                                                                              |
+| SCREEN privacy veto | Fixed first-party text projections, transient on-device comparison; fallback requires a working filter | [ADR 0029](../adr/0029-browser-only-screen-veto.md) |
 
 ## 7. Technology Versions (major versions pinned at Milestone M0)
 
