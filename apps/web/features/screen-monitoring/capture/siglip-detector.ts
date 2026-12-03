@@ -7,6 +7,11 @@ export function createSiglipDetector(
   capture: Capture,
   open = () => new Worker(workerPath, { type: 'module' }),
 ): ChangeDetector {
+  return createSamplingDetector(capture, open);
+}
+
+/** Shared single-flight sampler. Only scheduling status escapes the worker. */
+export function createSamplingDetector(capture: Capture, open: () => Worker): ChangeDetector {
   return {
     watch(scope, notify) {
       if (scope.aborted) return;
