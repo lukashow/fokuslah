@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | APPROVED — requester accepted all three recommendations on 2026-12-03; not yet applied |
+| Status | APPLIED — all three approved decisions propagated on 2026-12-03; production detector not cleared |
 | Requested by | Fokuslah! project requester |
 | Date | 2026-12-03 |
 | Phase | P1 / v1.0, M4-03; bound M7-04 and M4-04 privacy regressions |
@@ -99,4 +99,4 @@ Numbering: the previous CR-0020 and its architecture decision were reverted. The
 
 ## 5. Application log
 
-2026-12-03 — The requester approved all three recommendations in §3. Approval is recorded in the CR and index only. The specification changes in §4.1 have not been applied; no implementation, release, model staging, flag or provider change was made.
+2026-12-03 — The requester approved all three recommendations in §3. Applied §4.1 in commits `15924bc` through `dfe703d` (scope → rules → feature requirements → ADR 0031 → architecture → testing/release → roadmap/state). Documentation check: 182 files, zero errors or warnings. User confirmed minimum hardware and blind acceptance budgets will be specified later; keep the production detector off. No release approval.
