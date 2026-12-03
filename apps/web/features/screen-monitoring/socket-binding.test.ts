@@ -51,6 +51,26 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('AC-SCR-08/10/11/15: private host socket binding', () => {
+  it('never infers an unbound lease from MISSING, and releases an abandoned setup acknowledgement', async () => {
+    const f = fixture();
+    f.src.refresh(scope);
+    await Promise.resolve();
+    expect(f.src.read(scope).fallbackLease).toBeUndefined();
+    let settle: ((value: unknown) => void) | undefined;
+    f.emit.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          settle = resolve;
+        }),
+    );
+    const pending = f.src.requestFallback(scope);
+    f.src.release(scope);
+    settle?.({ leaseId: bindingId });
+    await expect(pending).resolves.toBe(false);
+    expect(f.emit).toHaveBeenCalledWith('screen:release', { bindingId });
+    expect(f.src.read(scope).fallbackLease).toBeUndefined();
+    f.stop();
+  });
   it('requires an exact fresh challenge, never authorizes another host/owner, publishes presence without surface proof', async () => {
     const f = fixture(),
       first = f.src.watch(scope),
