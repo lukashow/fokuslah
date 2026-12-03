@@ -8,6 +8,8 @@ import { ServiceWorkerRegistration } from '@/components/pwa/service-worker-regis
 import { routing } from '@/i18n/routing';
 import { AppProviders } from '@/providers/app-providers';
 import '@/styles/globals.css';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import '@/styles/react-big-calendar.css';
 
 type Props = { params: Promise<{ locale: string }> };
 

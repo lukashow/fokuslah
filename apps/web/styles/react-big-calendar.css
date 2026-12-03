@@ -1,0 +1,170 @@
+/*
+ * Design-language styling for react-big-calendar.
+ *
+ * Every value maps back to the app tokens defined in
+ * `styles/globals.css` and `@fokuslah/ui/styles/theme.css` — never
+ * hard-code hex values here; use var(--token) so light and dark stay
+ * in sync. Class names are react-big-calendar's own (rbc-*).
+ *
+ * `@reference` pulls in the theme (and `@source` scans) so `@apply`
+ * resolves; the file is loaded through the root layout after globals.
+ */
+@reference './globals.css';
+
+.rbc-calendar {
+  @apply flex min-h-[480px] flex-col font-sans text-sm text-ink dark:text-white;
+}
+
+/* Toolbar: rendered by the app header, keep RBC's own compact and out of the way. */
+.rbc-toolbar {
+  @apply mb-3 hidden;
+}
+
+.rbc-toolbar .rbc-btn-group button {
+  @apply rounded-control bg-white/70 text-muted-foreground;
+}
+
+/* Time grid (week/day views) */
+
+.rbc-time-view,
+.rbc-time-header-content,
+.rbc-day-slot,
+.rbc-time-header {
+  @apply border-black/5 dark:border-white/10;
+}
+
+.rbc-header {
+  @apply border-b border-black/5 py-2 text-center text-xs font-semibold text-ink dark:border-white/10 dark:text-white;
+}
+
+.rbc-time-content {
+  @apply border-t border-black/5 dark:border-white/10;
+}
+
+.rbc-time-header-content + .rbc-time-header-content,
+.rbc-time-content > .rbc-day-slot + .rbc-day-slot {
+  @apply border-l border-black/5 dark:border-white/10;
+}
+
+.rbc-time-slot {
+  @apply border-black/5 dark:border-white/10;
+}
+
+.rbc-time-gutter .rbc-timeslot-group,
+.rbc-timeslot-group {
+  @apply border-black/5 dark:border-white/10;
+}
+
+.rbc-label {
+  @apply px-2 text-right text-[10px] tabular-nums text-muted-foreground;
+}
+
+.rbc-current-time-indicator {
+  @apply bg-ink/40 dark:bg-white/40;
+}
+
+.rbc-time-view .rbc-event,
+.rbc-day-slot .rbc-event {
+  @apply overflow-hidden rounded-md border-none px-1.5 py-1 text-left text-[11px] leading-tight;
+}
+
+/* Events keep the segment palette from the original grids. */
+.rbc-event-week-availability {
+  @apply bg-sage/40;
+}
+.rbc-event-week-availability-preferred {
+  @apply bg-sage/70;
+}
+.rbc-event-week-fixed {
+  @apply border border-lavender bg-lavender/80;
+}
+.rbc-event-week-event {
+  @apply border border-sky bg-sky/80;
+}
+.rbc-event-week-flexible {
+  @apply border border-dashed border-violet-400 bg-white/70 dark:bg-white/10;
+}
+.rbc-event-week-taskBlock {
+  @apply bg-ink text-white dark:bg-white dark:text-ink;
+}
+
+.rbc-day-bg {
+  @apply border-l border-black/5 dark:border-white/10;
+}
+
+.rbc-slot-selection {
+  @apply rounded-control bg-ink/10 dark:bg-white/20;
+   font-weight: 600;
+}
+
+/* Month view */
+
+.rbc-month-view,
+.rbc-month-header {
+  @apply border border-black/5 dark:border-white/10;
+}
+
+.rbc-month-row + .rbc-month-row {
+  @apply border-t border-black/5 dark:border-white/10;
+}
+
+.rbc-month-header + .rbc-month-row {
+  @apply border-t border-black/5 dark:border-transparent;
+}
+
+.rbc-date-cell {
+  @apply border-r border-black/5 p-2 text-right text-xs text-muted-foreground dark:border-white/10;
+}
+
+.rbc-date-cell.rbc-now {
+  @apply font-semibold text-ink dark:text-white;
+}
+
+/* The base stylesheet paints today's column light blue (`#eaf6ff`), which
+ * reads as a white column in dark mode. Use the design palette instead. */
+.rbc-today {
+  background-color: var(--color-lavender);
+}
+
+.dark .rbc-today {
+  background-color: rgb(211 213 253 / 12%);
+}
+
+.rbc-day-bg.rbc-off-range-bg {
+  @apply bg-black/[0.03] dark:bg-white/[0.04];
+}
+
+.rbc-day-bg.rbc-off-range-bg .rbc-button-link {
+  @apply opacity-50;
+}
+
+/* The earlier lavender fill for today's month cell is superseded by the
+ * token-based `.rbc-today` rule above (base CSS also targets it). */
+
+.rbc-month-view .rbc-events-container {
+  padding: 0 2px 4px;
+}
+
+.rbc-month-view .rbc-event {
+  @apply mx-1 rounded-control px-1.5 py-0.5 text-[11px] leading-tight;
+}
+
+.rbc-show-more {
+  @apply mt-0.5 text-[10px] font-medium text-muted-foreground hover:bg-white/70 dark:hover:bg-white/10;
+}
+
+.rbc-overlay {
+  @apply rounded-tile border border-black/5 bg-white p-3 text-xs shadow-lg dark:border-white/10 dark:bg-white/10;
+}
+
+/* Buttons inside event cells (task blocks) remain real buttons. */
+.rbc-events-container .rbc-event-content button {
+  width: 100%;
+  text-align: left;
+}
+
+.rbc-event:focus-visible,
+.rbc-day-bg:focus-visible,
+.rbc-show-more:focus-visible {
+  @apply outline-2 outline-offset-2 outline-ink dark:outline-white;
+}

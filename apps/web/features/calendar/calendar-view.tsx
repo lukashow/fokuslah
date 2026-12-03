@@ -1,19 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import {
-  DndContext,
-  PointerSensor,
-  useDraggable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
+import { Calendar } from 'react-big-calendar';
+import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+import type { Components, View } from 'react-big-calendar';
 import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, PillButton, PillLink, Surface } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -26,7 +22,6 @@ import {
 import {
   addLocalDays,
   addMonths,
-  eachLocalDate,
   instantFromLocal,
   localDateIn,
   monthGrid,
@@ -34,13 +29,15 @@ import {
   weekStartOf,
 } from './dates';
 import {
-  MonthGrid,
-  PX_PER_MINUTE,
-  WeekGrid,
+  calendarLocalizerFor,
+  dateRangeToWall,
+  hourLabel,
+  segmentClass,
+  segmentToDateRange,
   type CalendarSegment,
-  type GridLabels,
   type SegmentKind,
-} from './grids';
+} from './localizer';
+import { SegmentEventContent, type RendererLabels } from './renderers';
 
 type CalendarViewMode = 'day' | 'week' | 'month';
 const VIEWS: CalendarViewMode[] = ['day', 'week', 'month'];
@@ -53,28 +50,151 @@ const KIND_LABEL: Record<SegmentKind, string> = {
   taskBlock: 'taskBlock',
 };
 
-function TaskChip({ id, title }: { id: string; title: string }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: `task:${id}`,
-  });
+/** date-fns week start index from the user's weekday preference. */
+const WEEK_START_INDEX: Record<Weekday, number> = {
+  SUNDAY: 0,
+  MONDAY: 1,
+  TUESDAY: 2,
+  WEDNESDAY: 3,
+  THURSDAY: 4,
+  FRIDAY: 5,
+  SATURDAY: 6,
+};
+
+/** Segment plus RBC Date objects (wall times in the account timezone). */
+interface CalendarEvent extends CalendarSegment {
+  start: Date;
+  end: Date;
+}
+
+interface DragTask {
+  id: string;
+  title: string;
+  dueDate?: string | null;
+  estimatedMinutes?: number | null;
+}
+
+const DragAndDropCalendar = withDragAndDrop<CalendarEvent>(Calendar);
+
+/** Default drag length per BR-CAL-04 / CR-0016: clamp 25–120, snap to 15. */
+function dragDurationMinutes(estimated: number | null | undefined): number {
+  const requested = Math.min(120, Math.max(25, estimated ?? 50));
+  return Math.round(requested / 15) * 15;
+}
+
+function minutesOf(date: Date): number {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
+function wallDate(localDate: string): Date {
+  const [year, month, day] = localDate.split('-').map(Number);
+  return new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+function wallIso(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+function wallTime(hour: number, minute: number): Date {
+  return new Date(2000, 0, 1, hour, minute, 0, 0);
+}
+
+function wallTimeLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+}
+
+function snap(minutes: number): number {
+  return Math.round(minutes / 15) * 15;
+}
+
+/**
+ * RBC day-column wrapper that keeps the `calendar-day-YYYY-MM-DD`
+ * testid (used by the e2e drag-to-plan flow) on each rendered column.
+ */
+function DayColumnTestid({
+  children,
+  className,
+  style,
+  date,
+  innerRef,
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  date: Date;
+  innerRef?: (node: HTMLDivElement | null) => void;
+}) {
+  return (
+    <div
+      ref={innerRef}
+      data-testid={`calendar-day-${wallIso(date)}`}
+      className={className}
+      style={style}
+    >
+      {children}
+    </div>
+  );
+}
+
+function TaskChip({
+  task,
+  onPick,
+}: {
+  task: DragTask;
+  onPick: (task: DragTask) => void;
+}) {
   return (
     <button
-      ref={setNodeRef}
       type="button"
-      {...attributes}
-      {...listeners}
-      data-testid={`calendar-task-${id}`}
-      style={
-        transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
-      }
-      className={cn(
-        'w-full cursor-grab rounded-lg border border-black/5 bg-white/80 px-3 py-2 text-left text-xs font-medium text-ink shadow-sm active:cursor-grabbing dark:border-white/10 dark:bg-white/10 dark:text-white',
-        isDragging && 'opacity-60',
-      )}
+      data-testid={`calendar-task-${task.id}`}
+      draggable
+      onDragStart={(event: DragEvent<HTMLButtonElement>) => {
+        // RBC's external-drop addon reads dataTransfer during dragover,
+        // so keep the payload minimal and mirror the task in state.
+        event.dataTransfer.setData('text/plain', `task:${task.id}`);
+        event.dataTransfer.effectAllowed = 'move';
+        onPick(task);
+      }}
+      className="w-full cursor-grab rounded-lg border border-black/5 bg-white/80 px-3 py-2 text-left text-xs font-medium text-ink shadow-sm active:cursor-grabbing dark:border-white/10 dark:bg-white/10 dark:text-white"
     >
-      {title}
+      {task.title}
     </button>
   );
+}
+
+/** Grouping for the side-panel task list: by due date, undated last. */
+function groupTasksByDeadline(tasks: DragTask[]): { dueDate: string | null; tasks: DragTask[] }[] {
+  const byDate = new Map<string, DragTask[]>();
+  const undated: DragTask[] = [];
+  for (const task of tasks) {
+    if (!task.dueDate) {
+      undated.push(task);
+    } else {
+      const list = byDate.get(task.dueDate) ?? [];
+      list.push(task);
+      byDate.set(task.dueDate, list);
+    }
+  }
+  const groups: { dueDate: string | null; tasks: DragTask[] }[] = [...byDate.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([dueDate, group]) => ({ dueDate, tasks: group }));
+  if (undated.length > 0) groups.push({ dueDate: null, tasks: undated });
+  return groups;
+}
+
+/** Compact human label for a deadline date in the task's own timezone. */
+function deadlineLabel(dueDate: string): string {
+  const [year, month, day] = dueDate.split('-').map(Number);
+  return new Intl.DateTimeFormat(undefined, {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    ...(year !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
+  }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 export function CalendarView() {
@@ -91,11 +211,34 @@ export function CalendarView() {
     : 'week';
   const date = searchParams.get('date') ?? today;
 
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pendingTask, setPendingTask] = useState<DragTask | null>(null);
+
+  /**
+   * Placeholder event for RBC's external-drag preview. RBC sizes the drag
+   * preview from the event's start/end (zero duration reads as a full day),
+   * so it carries the task's default duration; `onDropFromOutside` reads
+   * the real task from state and snaps the final start to the grid.
+   */
+  const externalDragPreview = useMemo<CalendarEvent>(() => {
+    const duration = dragDurationMinutes(pendingTask?.estimatedMinutes);
+    return {
+      id: 'external-task',
+      kind: 'taskBlock',
+      title: pendingTask?.title ?? '',
+      date: '',
+      startMinutes: 0,
+      endMinutes: duration,
+      start: new Date(2000, 0, 1, 0, 0),
+      end: new Date(2000, 0, 1, 0, duration),
+    };
+  }, [pendingTask]);
+
   const days = useMemo(() => {
     if (view === 'day') return [date];
     if (view === 'month') return monthGrid(date, weekStartsOn);
     const start = weekStartOf(date, weekStartsOn);
-    return eachLocalDate(start, addLocalDays(start, 6));
+    return Array.from({ length: 7 }, (_, offset) => addLocalDays(start, offset));
   }, [view, date, weekStartsOn]);
   const from = days[0];
   const to = days[days.length - 1];
@@ -105,12 +248,23 @@ export function CalendarView() {
   const createBlock = useCreateTaskBlockMutation();
   const updateBlock = useUpdateTaskBlockMutation();
   const deleteBlock = useDeleteTaskBlockMutation();
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const segments = useMemo(() => {
+  const labels: RendererLabels = {
+    legend: (kind) => t(`legend.${KIND_LABEL[kind]}`),
+    block: (segment) =>
+      `${t(`legend.${KIND_LABEL[segment.kind]}`)}: ${segment.title}, ${segment.date} ${wallTimeLabel(
+        segment.startMinutes,
+      )}`,
+    auto: t('badges.auto'),
+    conflict: t('badges.conflict'),
+    outside: t('badges.outside'),
+    unplaced: t('badges.unplaced'),
+  };
+
+  /** Fixed blocks, events, flexible placements and task blocks. */
+  const interactive = useMemo<CalendarEvent[]>(() => {
     if (!query.data) return [];
-    const result: CalendarSegment[] = [];
+    const result: CalendarEvent[] = [];
     const push = (
       id: string,
       kind: SegmentKind,
@@ -121,22 +275,10 @@ export function CalendarView() {
     ) => {
       for (const piece of splitAcrossDays(startsAt, endsAt, timeZone)) {
         if (!days.includes(piece.date)) continue;
-        result.push({ id: `${id}:${piece.date}`, kind, title, ...piece, ...extra });
+        const { start, end } = segmentToDateRange(piece);
+        result.push({ id: `${id}:${piece.date}`, kind, title, ...piece, ...extra, start, end });
       }
     };
-    for (const [index, item] of query.data.availability.entries()) {
-      push(
-        `availability-${index}`,
-        'availability',
-        t('legend.available'),
-        item.startsAt,
-        item.endsAt,
-        {
-          isPreferred: item.isPreferred,
-          isDefault: item.isDefault,
-        },
-      );
-    }
     for (const item of query.data.fixed) {
       push(`fixed:${item.id}`, 'fixed', item.title, item.startsAt, item.endsAt);
     }
@@ -159,37 +301,51 @@ export function CalendarView() {
         outsideAvailability: item.outsideAvailability,
       });
     }
-    return result.sort((a, b) => a.startMinutes - b.startMinutes);
+    return result;
+  }, [query.data, days, timeZone]);
+
+  /** Availability shading rendered behind events (RBC background events). */
+  const background = useMemo<CalendarEvent[]>(() => {
+    if (!query.data) return [];
+    const result: CalendarEvent[] = [];
+    for (const [index, item] of query.data.availability.entries()) {
+      for (const piece of splitAcrossDays(item.startsAt, item.endsAt, timeZone)) {
+        if (!days.includes(piece.date)) continue;
+        const { start, end } = segmentToDateRange(piece);
+        result.push({
+          id: `availability-${index}:${piece.date}`,
+          kind: 'availability',
+          title: t('legend.available'),
+          ...piece,
+          isPreferred: item.isPreferred,
+          isDefault: item.isDefault,
+          start,
+          end,
+        });
+      }
+    }
+    return result;
   }, [query.data, days, timeZone, t]);
 
-  const selected = segments.find((segment) => segment.id === selectedId) ?? null;
+  const selected = interactive.find((event) => event.id === selectedId) ?? null;
   const unplaced = query.data?.flexible.filter((item) => item.startsAt === null) ?? [];
   const freeMinutes = Object.values(query.data?.freeMinutesByDay ?? {}).reduce(
     (sum, value) => sum + value,
     0,
   );
-  const dayHeading = (value: string | number) => {
-    const source = typeof value === 'string' && value.length === 10 ? value : days[0];
-    const formatter = new Intl.DateTimeFormat(undefined, {
-      timeZone: 'UTC',
-      weekday: 'short',
-      day: 'numeric',
-      ...(view === 'month' ? { month: 'short' as const } : {}),
-    });
-    return formatter.format(new Date(`${source}T00:00:00Z`));
-  };
-  const labels: GridLabels = {
-    hours: (hour) => `${String(hour).padStart(2, '0')}:00`,
-    dayHeading: (value) => value,
-    block: (segment) =>
-      `${t(`legend.${KIND_LABEL[segment.kind]}`)}: ${segment.title}, ${segment.date} ${String(
-        Math.floor(segment.startMinutes / 60),
-      ).padStart(2, '0')}:${String(segment.startMinutes % 60).padStart(2, '0')}`,
-    auto: t('badges.auto'),
-    conflict: t('badges.conflict'),
-    outside: t('badges.outside'),
-    unplaced: t('badges.unplaced'),
-  };
+
+  /** Month summary per day: task-block count + planned minutes. */
+  const monthStats = useMemo(() => {
+    const stats = new Map<string, { blocks: number; minutes: number }>();
+    for (const segment of interactive) {
+      if (segment.kind !== 'taskBlock') continue;
+      const current = stats.get(segment.date) ?? { blocks: 0, minutes: 0 };
+      current.blocks += 1;
+      current.minutes += segment.endMinutes - segment.startMinutes;
+      stats.set(segment.date, current);
+    }
+    return stats;
+  }, [interactive]);
 
   const navigate = (nextDate: string, nextView: CalendarViewMode = view) => {
     router.replace(`${APP_ROUTES.CALENDAR}?view=${nextView}&date=${nextDate}`);
@@ -201,228 +357,329 @@ export function CalendarView() {
     return navigate(addMonths(date, direction));
   };
 
-  const onDragEnd = (event: DragEndEvent) => {
-    if (!event.over) return;
-    const activeId = String(event.active.id);
-    if (!activeId.startsWith('task:')) return;
-    const targetDate = String(event.over.id).replace('day:', '');
-    const task = (tasks.data?.items ?? []).find((item) => item.id === activeId.slice(5));
-    if (!task) return;
-    // Calendar §3 asks for a 50-minute default, but BR-CAL-04 only allows
-    // 15-minute blocks; snap the default to the grid (CR-0016).
-    const requested = Math.min(120, Math.max(25, task.estimatedMinutes ?? 50));
-    const duration = Math.round(requested / 15) * 15;
-    const pointer = event.activatorEvent as PointerEvent;
-    const y = pointer.clientY + event.delta.y - event.over.rect.top;
-    const minutes = Math.max(0, Math.min(1440 - duration, Math.round(y / PX_PER_MINUTE / 15) * 15));
-    const startsAt = instantFromLocal(targetDate, minutes, timeZone);
-    createBlock.mutate({
-      taskId: task.id,
-      startsAt: startsAt.toISOString(),
-      endsAt: new Date(startsAt.getTime() + duration * 60_000).toISOString(),
+  /** Coerce an RBC slot value (Date or ISO string) into a Date. */
+  const asDate = (value: string | Date): Date => (value instanceof Date ? value : new Date(value));
+
+  /** Move/resize of an existing task block → PATCH on the 15-min grid. */
+  const patchBlockFrom = (id: string, start: Date, end: Date) => {
+    const startWall = dateRangeToWall(start);
+    const duration = Math.max(15, snap(minutesOf(end) - minutesOf(start) || 0));
+    const startTime = instantFromLocal(startWall.date, startWall.minutes, timeZone);
+    updateBlock.mutate({
+      id,
+      patch: {
+        startsAt: startTime.toISOString(),
+        endsAt: new Date(startTime.getTime() + duration * 60_000).toISOString(),
+      },
     });
   };
 
-  return (
-    <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <div className="flex flex-col gap-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-normal tracking-tight text-ink dark:text-white">
-              {t('title')}
-            </h1>
-            <p className="text-xs text-muted-foreground sm:text-sm">{t('subtitle')}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <PillButton variant="ghost" onClick={() => shift(-1)} aria-label={t('previous')}>
-              ‹
-            </PillButton>
-            <PillButton variant="ghost" onClick={() => navigate(today)}>
-              {t('today')}
-            </PillButton>
-            <PillButton variant="ghost" onClick={() => shift(1)} aria-label={t('next')}>
-              ›
-            </PillButton>
-            <div className="flex gap-1" role="group" aria-label={t('viewLabel')}>
-              {VIEWS.map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={view === mode}
-                  onClick={() => navigate(date, mode)}
-                  className={cn(
-                    'rounded-control px-3 py-1.5 text-xs font-medium',
-                    view === mode ? 'bg-ink text-white' : 'bg-white/70 text-muted-foreground',
-                  )}
-                >
-                  {t(`views.${mode}`)}
-                </button>
-              ))}
-            </div>
-            <Link
-              href={APP_ROUTES.CALENDAR_SETUP}
-              className={pillButtonClasses({ variant: 'primary', size: 'sm' })}
-            >
-              {t('setup')}
-            </Link>
-          </div>
-        </header>
+  const onEventDrop = ({
+    event,
+    start,
+    end,
+  }: {
+    event: CalendarEvent;
+    start: string | Date;
+    end: string | Date;
+  }) => {
+    if (event.kind !== 'taskBlock') return;
+    patchBlockFrom(event.id.split(':')[1], asDate(start), asDate(end));
+  };
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
-          <Surface className="min-w-0">
-            {query.isLoading ? (
-              <p className="p-6 text-sm text-muted-foreground">{t('loading')}</p>
-            ) : query.isError ? (
-              <div className="flex flex-col gap-3 p-6">
-                <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
-                <PillButton onClick={() => query.refetch()}>{t('retry')}</PillButton>
-              </div>
-            ) : view === 'month' ? (
-              <MonthGrid
-                days={days}
-                month={date}
-                segments={segments}
-                freeMinutesByDay={query.data?.freeMinutesByDay ?? {}}
-                onSelectDay={(day) => navigate(day, 'day')}
-                labels={{
-                  ...labels,
-                  summary: (value, blocks, minutes) =>
-                    t('month.summary', { date: value, blocks, minutes }),
-                  listTitle: t('month.list'),
-                }}
-                dayHeading={dayHeading}
-              />
-            ) : (
-              <WeekGrid
-                days={days}
-                segments={segments}
-                selectedId={selectedId}
-                onSelect={(segment) => setSelectedId(segment.id)}
-                labels={labels}
-                dayHeading={dayHeading}
-              />
-            )}
+  /** A task dragged from the side panel onto the grid (AC-CAL-10). */
+  const onDropFromOutside = ({ start }: { start: string | Date; end: string | Date }) => {
+    const task = pendingTask;
+    if (!task) return;
+    const duration = dragDurationMinutes(task.estimatedMinutes);
+    const startWall = dateRangeToWall(asDate(start));
+    const startTime = instantFromLocal(startWall.date, startWall.minutes, timeZone);
+    createBlock.mutate({
+      taskId: task.id,
+      startsAt: startTime.toISOString(),
+      endsAt: new Date(startTime.getTime() + duration * 60_000).toISOString(),
+    });
+    setPendingTask(null);
+  };
+
+  const eventPropGetter = (event: CalendarEvent) => ({
+    className: segmentClass(event.kind, event.isPreferred),
+  });
+
+  const dayPropGetter = (day: Date): React.HTMLAttributes<HTMLDivElement> => {
+    if (view !== 'month') return {};
+    const iso = wallIso(day);
+    const stat = monthStats.get(iso);
+    if (!stat) return {};
+    return {
+      'aria-label': t('month.summary', { date: iso, blocks: stat.blocks, minutes: stat.minutes }),
+    };
+  };
+
+  const components = useMemo(
+    () =>
+      ({
+        event: (props: { event: CalendarEvent }) => (
+          <SegmentEventContent
+            segment={props.event}
+            labels={labels}
+            selected={props.event.id === selectedId}
+          />
+        ),
+        month: {
+          event: (props: { event: CalendarEvent }) => (
+            <SegmentEventContent
+              segment={props.event}
+              labels={labels}
+              selected={props.event.id === selectedId}
+              compact
+            />
+          ),
+        },
+        // Keep the old drag-target testid on RBC's day columns (e2e).
+        // The declared type is an opaque ComponentType; the runtime props
+        // are DayColumnWrapper's (children, className, style, date, innerRef).
+        dayColumnWrapper: DayColumnTestid,
+      }) as unknown as Components<CalendarEvent>,
+    [selectedId, labels],
+  );
+
+  const rbcDate = useMemo(() => wallDate(date), [date]);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-normal tracking-tight text-ink dark:text-white">
+            {t('title')}
+          </h1>
+          <p className="text-xs text-muted-foreground sm:text-sm">{t('subtitle')}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <PillButton variant="ghost" onClick={() => shift(-1)} aria-label={t('previous')}>
+            ‹
+          </PillButton>
+          <PillButton variant="ghost" onClick={() => navigate(today)}>
+            {t('today')}
+          </PillButton>
+          <PillButton variant="ghost" onClick={() => shift(1)} aria-label={t('next')}>
+            ›
+          </PillButton>
+          <div className="flex gap-1" role="group" aria-label={t('viewLabel')}>
+            {VIEWS.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={view === mode}
+                onClick={() => navigate(date, mode)}
+                className={cn(
+                  'rounded-control px-3 py-1.5 text-xs font-medium transition-colors',
+                  view === mode
+                    ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                    : 'bg-white/70 text-muted-foreground hover:bg-white dark:bg-white/10 dark:text-muted-foreground dark:hover:bg-white/20',
+                )}
+              >
+                {t(`views.${mode}`)}
+              </button>
+            ))}
+          </div>
+          <PillLink href={APP_ROUTES.CALENDAR_SETUP} variant="primary" size="sm">
+            {t('setup')}
+          </PillLink>
+        </div>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <Surface className="min-w-0">
+          {query.isLoading ? (
+            <p className="p-6 text-sm text-muted-foreground">{t('loading')}</p>
+          ) : query.isError ? (
+            <div className="flex flex-col gap-3 p-6">
+              <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
+              <PillButton onClick={() => query.refetch()}>{t('retry')}</PillButton>
+            </div>
+          ) : (
+            <DragAndDropCalendar
+              localizer={calendarLocalizerFor(WEEK_START_INDEX[weekStartsOn])}
+              events={interactive}
+              backgroundEvents={background}
+              view={view}
+              date={rbcDate}
+              onNavigate={(nextDate: Date) => navigate(wallIso(nextDate))}
+              onView={(nextView: View) => navigate(date, nextView as CalendarViewMode)}
+              startAccessor="start"
+              endAccessor="end"
+              tooltipAccessor={(event: CalendarEvent) => labels.block(event)}
+              step={15}
+              timeslots={4}
+              min={wallTime(0, 0)}
+              max={wallTime(23, 59)}
+              scrollToTime={wallTime(8, 0)}
+              views={VIEWS as View[]}
+              components={components}
+              eventPropGetter={eventPropGetter}
+              dayPropGetter={dayPropGetter}
+              formats={{ timeGutterFormat: (value: Date) => hourLabel(value) }}
+              messages={{ showMore: (target: number) => t('showMore', { count: target }) }}
+              selectable
+              resizable
+              onEventDrop={onEventDrop}
+              onEventResize={onEventDrop}
+              onDropFromOutside={onDropFromOutside}
+              dragFromOutsideItem={() => externalDragPreview}
+            />
+          )}
+        </Surface>
+
+        <div className="flex flex-col gap-3">
+          <Surface variant="plain" className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.free')}</h2>
+            <p className="text-2xl font-normal text-ink dark:text-white">
+              {Math.round((freeMinutes / 60) * 10) / 10} h
+            </p>
+            <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-sky" /> {t('legend.event')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="size-2 rounded-full bg-ink" /> {t('legend.taskBlock')}
+              </span>
+            </div>
           </Surface>
 
-          <div className="flex flex-col gap-3">
-            <Surface variant="plain" className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.free')}</h2>
-              <p className="text-2xl font-normal text-ink dark:text-white">
-                {Math.round((freeMinutes / 60) * 10) / 10} h
-              </p>
-              <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-sky" /> {t('legend.event')}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-ink" /> {t('legend.taskBlock')}
-                </span>
+          {selected ? (
+            <Surface
+              variant="plain"
+              className="flex flex-col gap-2"
+              data-testid="calendar-selection"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="text-sm font-semibold text-ink dark:text-white">{selected.title}</h2>
+                <Badge variant="lavender">{t(`legend.${KIND_LABEL[selected.kind]}`)}</Badge>
               </div>
-            </Surface>
-
-            {selected ? (
-              <Surface
-                variant="plain"
-                className="flex flex-col gap-2"
-                data-testid="calendar-selection"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-ink dark:text-white">
-                    {selected.title}
-                  </h2>
-                  <Badge variant="lavender">{t(`legend.${KIND_LABEL[selected.kind]}`)}</Badge>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {selected.date} ·{' '}
-                  {String(Math.floor(selected.startMinutes / 60)).padStart(2, '0')}:
-                  {String(selected.startMinutes % 60).padStart(2, '0')}–
-                  {String(Math.floor(selected.endMinutes / 60)).padStart(2, '0')}:
-                  {String(selected.endMinutes % 60).padStart(2, '0')}
-                </p>
-                {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
-                      href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
-                    >
-                      {t('panel.start')}
-                    </Link>
-                    <div className="flex gap-2">
-                      <PillButton
-                        variant="ghost"
-                        className="flex-1"
-                        disabled={updateBlock.isPending}
-                        onClick={() =>
-                          updateBlock.mutate({
-                            id: selected.id.split(':')[1],
-                            patch: { status: 'DONE' },
-                          })
-                        }
-                      >
-                        {t('panel.done')}
-                      </PillButton>
-                      <PillButton
-                        variant="ghost"
-                        className="flex-1"
-                        disabled={updateBlock.isPending}
-                        onClick={() =>
-                          updateBlock.mutate({
-                            id: selected.id.split(':')[1],
-                            patch: { status: 'CANCELLED' },
-                          })
-                        }
-                      >
-                        {t('panel.cancel')}
-                      </PillButton>
-                    </div>
+              <p className="text-xs text-muted-foreground">
+                {selected.date} · {wallTimeLabel(selected.startMinutes)}–
+                {wallTimeLabel(selected.endMinutes)}
+              </p>
+              {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
+                <div className="flex flex-col gap-2">
+                  <Link
+                    className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
+                    href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
+                  >
+                    {t('panel.start')}
+                  </Link>
+                  <div className="flex gap-2">
                     <PillButton
                       variant="ghost"
-                      disabled={deleteBlock.isPending}
-                      onClick={() => deleteBlock.mutate(selected.id.split(':')[1])}
+                      className="flex-1"
+                      disabled={updateBlock.isPending}
+                      onClick={() =>
+                        updateBlock.mutate({
+                          id: selected.id.split(':')[1],
+                          patch: { status: 'DONE' },
+                        })
+                      }
                     >
-                      {t('panel.delete')}
+                      {t('panel.done')}
+                    </PillButton>
+                    <PillButton
+                      variant="ghost"
+                      className="flex-1"
+                      disabled={updateBlock.isPending}
+                      onClick={() =>
+                        updateBlock.mutate({
+                          id: selected.id.split(':')[1],
+                          patch: { status: 'CANCELLED' },
+                        })
+                      }
+                    >
+                      {t('panel.cancel')}
                     </PillButton>
                   </div>
-                ) : null}
-                <PillButton variant="ghost" onClick={() => setSelectedId(null)}>
-                  {t('panel.close')}
-                </PillButton>
-              </Surface>
-            ) : null}
-
-            <Surface variant="plain" className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.tasks')}</h2>
-              <p className="text-[11px] text-muted-foreground">{t('panel.dragHint')}</p>
-              <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
-                {(tasks.data?.items ?? [])
-                  .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
-                  .map((task) => (
-                    <TaskChip key={task.id} id={task.id} title={task.title} />
-                  ))}
-              </div>
+                  <PillButton
+                    variant="ghost"
+                    disabled={deleteBlock.isPending}
+                    onClick={() => deleteBlock.mutate(selected.id.split(':')[1])}
+                  >
+                    {t('panel.delete')}
+                  </PillButton>
+                </div>
+              ) : null}
+              <PillButton variant="ghost" onClick={() => setSelectedId(null)}>
+                {t('panel.close')}
+              </PillButton>
             </Surface>
+          ) : null}
 
-            {unplaced.length > 0 ? (
-              <Surface variant="peach" className="flex flex-col gap-1">
-                <h2 className="text-sm font-semibold text-ink">{t('panel.unplaced')}</h2>
-                <ul className="flex flex-col gap-1 text-xs text-ink">
-                  {unplaced.map((item) => (
-                    <li key={item.id}>
-                      {item.title} · {t('panel.weekOf', { week: item.weekStart })}
-                    </li>
-                  ))}
-                </ul>
-              </Surface>
-            ) : null}
-          </div>
+          <Surface variant="plain" className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.tasks')}</h2>
+            <p className="text-[11px] text-muted-foreground">{t('panel.dragHint')}</p>
+            <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
+              {(() => {
+                const groups = groupTasksByDeadline(
+                  (tasks.data?.items ?? [])
+                    .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
+                    .map((task) => ({
+                      id: task.id,
+                      title: task.title,
+                      dueDate: task.dueDate,
+                      estimatedMinutes: task.estimatedMinutes,
+                    })),
+                );
+                if (groups.length === 0) return null;
+                return groups.map((group) => (
+                  <div key={group.dueDate ?? 'none'} className="flex flex-col gap-1.5">
+                    <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      {group.dueDate ? deadlineLabel(group.dueDate) : t('panel.noDeadline')}
+                    </h3>
+                    {group.tasks.map((task) => (
+                      <TaskChip key={task.id} task={task} onPick={setPendingTask} />
+                    ))}
+                  </div>
+                ));
+              })()}
+            </div>
+          </Surface>
+
+          {unplaced.length > 0 ? (
+            <Surface variant="peach" className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold text-ink">{t('panel.unplaced')}</h2>
+              <ul className="flex flex-col gap-1 text-xs text-ink">
+                {unplaced.map((item) => (
+                  <li key={item.id}>
+                    {item.title} · {t('panel.weekOf', { week: item.weekStart })}
+                  </li>
+                ))}
+              </ul>
+            </Surface>
+          ) : null}
         </div>
       </div>
-    </DndContext>
+
+      {view === 'month' ? (
+        <details className="rounded-tile border border-black/5 p-3 text-sm dark:border-white/10">
+          <summary className="cursor-pointer font-medium text-ink dark:text-white">
+            {t('month.list')}
+          </summary>
+          <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+            {days.map((day) => {
+              const stat = monthStats.get(day) ?? { blocks: 0, minutes: 0 };
+              return (
+                <li key={day}>
+                  {t('month.summary', { date: day, blocks: stat.blocks, minutes: stat.minutes })}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ) : null}
+    </div>
   );
 }

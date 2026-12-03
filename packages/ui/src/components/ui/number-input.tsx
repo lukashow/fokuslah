@@ -10,10 +10,13 @@ export interface NumberInputProps extends Omit<
   React.ComponentProps<'input'>,
   'type' | 'min' | 'max' | 'step'
 > {
-  /** Inclusive lower bound; buttons stop there. */
-  min?: number;
+  /**
+   * Inclusive lower bound; buttons stop there. Accepts a string for
+   * react-hook-form's register() return, which types min/max as string|number.
+   */
+  min?: number | string;
   /** Inclusive upper bound; buttons stop there. */
-  max?: number;
+  max?: number | string;
   /** Step for the buttons. Defaults to 1. */
   step?: number;
   /** Accessible name for the decrement button (required). */
@@ -42,10 +45,15 @@ export function NumberInput({
 }: NumberInputProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const minNumber = typeof min === 'string' ? Number(min) : min;
+  const maxNumber = typeof max === 'string' ? Number(max) : max;
+
   const clamp = (next: number): number => {
     let result = next;
-    if (typeof min === 'number' && result < min) result = min;
-    if (typeof max === 'number' && result > max) result = max;
+    if (typeof minNumber === 'number' && Number.isFinite(minNumber) && result < minNumber)
+      result = minNumber;
+    if (typeof maxNumber === 'number' && Number.isFinite(maxNumber) && result > maxNumber)
+      result = maxNumber;
     return result;
   };
 
@@ -54,7 +62,10 @@ export function NumberInput({
     if (!input || disabled) return;
     const current = input.value === '' ? null : Number(input.value);
     // Empty input steps from the minimum (or 0 when unbounded).
-    const base = current === null || Number.isNaN(current) ? (min ?? 0) : current;
+    const base =
+      current === null || Number.isNaN(current)
+        ? (minNumber !== undefined && Number.isFinite(minNumber) ? minNumber : 0)
+        : current;
     const next = clamp(base + direction * step);
     if (String(next) === input.value) return;
     // Set the value through the native setter so React treats the change
@@ -67,9 +78,9 @@ export function NumberInput({
 
   const numeric = value === '' || value === undefined ? null : Number(value);
   const canDecrement =
-    !disabled && !(typeof min === 'number' && numeric !== null && numeric <= min);
+    !disabled && !(typeof minNumber === 'number' && numeric !== null && numeric <= minNumber);
   const canIncrement =
-    !disabled && !(typeof max === 'number' && numeric !== null && numeric >= max);
+    !disabled && !(typeof maxNumber === 'number' && numeric !== null && numeric >= maxNumber);
 
   // No backgrounds or divider borders: the buttons blend into the input's
   // own surface; only the chevrons gain a hover tint.

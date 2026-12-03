@@ -21,6 +21,7 @@ import type { CreateHabitInput, HabitWithStats, UpdateHabitInput } from '@fokusl
 import {
   Icon,
   Input,
+  NumberInput,
   Select,
   SelectContent,
   SelectItem,
@@ -161,11 +162,12 @@ export function HabitForm({
       {frequency === 'WEEKLY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('timesPerWeek')}
-          <Input
-            type="number"
+          <NumberInput
             min={HABIT_TIMES_PER_WEEK_MIN}
             max={HABIT_TIMES_PER_WEEK_MAX}
             value={timesPerWeek}
+            decrementLabel={t('timesPerWeekDecrease')}
+            incrementLabel={t('timesPerWeekIncrease')}
             onChange={(event) => setTimesPerWeek(Number(event.target.value))}
           />
         </label>
@@ -173,11 +175,12 @@ export function HabitForm({
       {frequency === 'MONTHLY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('timesPerMonth')}
-          <Input
-            type="number"
+          <NumberInput
             min={HABIT_TIMES_PER_MONTH_MIN}
             max={HABIT_TIMES_PER_MONTH_MAX}
             value={timesPerMonth}
+            decrementLabel={t('timesPerMonthDecrease')}
+            incrementLabel={t('timesPerMonthIncrease')}
             onChange={(event) => setTimesPerMonth(Number(event.target.value))}
           />
         </label>
@@ -185,11 +188,12 @@ export function HabitForm({
       {frequency === 'DAILY' ? (
         <label className="flex flex-col gap-1 text-xs font-medium">
           {t('dailyTarget')}
-          <Input
-            type="number"
+          <NumberInput
             min={HABIT_DAILY_TARGET_MIN}
             max={HABIT_DAILY_TARGET_MAX}
             value={dailyTarget}
+            decrementLabel={t('dailyTargetDecrease')}
+            incrementLabel={t('dailyTargetIncrease')}
             onChange={(event) => setDailyTarget(Number(event.target.value))}
           />
         </label>
@@ -254,12 +258,12 @@ export function HabitForm({
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="flex flex-col gap-1 text-xs font-medium">
                 {t('intervalMinutes')}
-                <Input
-                  type="number"
-                  variant="compact"
+                <NumberInput
                   min={HABIT_INTERVAL_MINUTES_MIN}
                   max={HABIT_INTERVAL_MINUTES_MAX}
                   value={intervalMinutes}
+                  decrementLabel={t('intervalMinutesDecrease')}
+                  incrementLabel={t('intervalMinutesIncrease')}
                   onChange={(event) => setIntervalMinutes(Number(event.target.value))}
                 />
               </label>

@@ -85,6 +85,7 @@ export function GoalsForm() {
             <NumberInput
               min={BOUNDS[period].min}
               max={BOUNDS[period].max}
+              step={5}
               value={draft[period] ?? ''}
               placeholder={String(BOUNDS[period].min)}
               aria-label={t(`${period}.label`)}

@@ -72,11 +72,29 @@ test('habits: create, check in, render the streak wall and persist', async ({ pa
 
   await page.getByRole('button', { name: 'New habit' }).click();
   await page.getByLabel('Name').fill('Read');
+  // Pick a non-default icon from the visual grid picker.
+  await page.getByRole('button', { name: 'Icon' }).click();
+  await page.getByRole('gridcell', { name: 'Flame' }).click();
   await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('heading', { name: 'Read' })).toBeVisible();
+  await expect(page.locator('[data-testid^="habit-"]').filter({ hasText: 'Read' }).first()).toContainText(
+    'Flame',
+  );
 
   await page.getByTestId(/habit-checkin-/).click();
   await expect(page.getByText('1 / 1 today')).toBeVisible();
+
+  // Editing pre-selects the stored icon and the grid can change it.
+  const readCard = page.locator('[data-testid^="habit-"]').filter({ hasText: 'Read' }).first();
+  await readCard.getByRole('button', { name: 'Edit' }).click();
+  const editTrigger = page.getByRole('button', { name: 'Icon' });
+  await expect(editTrigger).toContainText('Flame');
+  await editTrigger.click();
+  await page.getByRole('gridcell', { name: 'Music' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(
+    page.locator('[data-testid^="habit-"]').filter({ hasText: 'Read' }).first(),
+  ).toContainText('Music');
 
   await page.getByRole('button', { name: 'Streak wall' }).click();
   const heatmap = page.locator('[data-testid^="habit-heatmap-"]');

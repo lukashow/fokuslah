@@ -24,7 +24,15 @@ import {
 } from '@fokuslah/schemas';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
-import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
+import {
+  Input,
+  NumberInput,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@fokuslah/ui';
 import { CheckboxItem } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
@@ -52,6 +60,7 @@ type SetupValues = z.input<typeof setupSchema>;
 
 export function FocusSetupForm() {
   const t = useTranslations('focus.setup');
+  const tTimer = useTranslations('focus.setup.timer');
   const tError = useTranslations('errors');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -365,30 +374,37 @@ export function FocusSetupForm() {
               label={t('timer.focusMinutes')}
               min={MIN_FOCUS_MINUTES}
               max={SESSION_TIMER_BOUNDS.focusMinutes.max}
+              t={tTimer}
               registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
             />
             <NumberField
               label={t('timer.shortBreakMinutes')}
               min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
               max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
+              t={tTimer}
               registration={register('timerConfig.shortBreakMinutes', { valueAsNumber: true })}
             />
             <NumberField
               label={t('timer.longBreakMinutes')}
               min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
               max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
+              t={tTimer}
               registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
             />
             <NumberField
               label={t('timer.cyclesBeforeLongBreak')}
               min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
               max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
-              registration={register('timerConfig.cyclesBeforeLongBreak', { valueAsNumber: true })}
+              t={tTimer}
+              registration={register('timerConfig.cyclesBeforeLongBreak', {
+                valueAsNumber: true,
+              })}
             />
             <NumberField
               label={t('timer.plannedCycles')}
               min={SESSION_TIMER_BOUNDS.plannedCycles.min}
               max={SESSION_TIMER_BOUNDS.plannedCycles.max}
+              t={tTimer}
               registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
             />
           </div>
@@ -484,17 +500,26 @@ function NumberField({
   label,
   min,
   max,
+  t,
   registration,
 }: {
   label: string;
   min: number;
   max: number;
+  /** Translations for the stepper buttons ("Decrease {field}"/"Increase {field}"). */
+  t: (key: string, values: { field: string }) => string;
   registration: UseFormRegisterReturn;
 }) {
   return (
     <label className="flex flex-col gap-1 text-xs font-medium text-ink/80 dark:text-white/80">
       {label}
-      <Input type="number" min={min} max={max} {...registration} />
+      <NumberInput
+        min={min}
+        max={max}
+        decrementLabel={t('decrease', { field: label })}
+        incrementLabel={t('increase', { field: label })}
+        {...registration}
+      />
     </label>
   );
 }
