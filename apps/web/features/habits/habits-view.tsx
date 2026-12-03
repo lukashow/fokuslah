@@ -168,6 +168,7 @@ function HabitCard({
           {showHeatmap ? t('hideHeatmap') : t('showHeatmap')}
         </PillButton>
         <PillButton size="sm" variant="ghost" onClick={() => onEdit(habit)}>
+          <Icon name={habit.icon} className="size-4" aria-hidden="true" />
           {t('edit')}
         </PillButton>
         {habit.archivedAt ? (

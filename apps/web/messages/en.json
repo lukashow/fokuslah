@@ -254,7 +254,9 @@
       "VALIDATION_FAILED": "Review your entries and try again."
     },
     "ambience": "Ambience",
-    "privacy": "Privacy & data"
+    "privacy": "Privacy & data",
+    "orderDecrease": "Decrease display order",
+    "orderIncrease": "Increase display order"
   },
   "presets": {
     "android-allowed-apps": "Suggested Android apps",
@@ -796,7 +798,9 @@
       "estimatePlaceholder": "5–600, optional",
       "estimateError": "Enter a number of minutes between 5 and 600.",
       "submit": "Add task",
-      "saveError": "That change could not be saved."
+      "saveError": "That change could not be saved.",
+      "estimateDecrease": "Decrease estimate minutes",
+      "estimateIncrease": "Increase estimate minutes"
     },
     "quickAdd": {
       "label": "New task",
@@ -917,7 +921,9 @@
         "presets": {
           "CLASSIC": "Classic — 25/5",
           "EXTENDED": "Extended — 50/10"
-        }
+        },
+        "decrease": "Decrease {field}",
+        "increase": "Increase {field}"
       },
       "monitoringNote": "Attention monitoring and calibration arrive in a later milestone.",
       "start": "Start session",
@@ -1414,6 +1420,7 @@
       "summary": "{date}: {blocks} task blocks, {minutes} planned minutes",
       "list": "Month as a list"
     },
+    "showMore": "+{count} more",
     "panel": {
       "free": "Free focus time",
       "start": "Start focus session",
@@ -1422,6 +1429,7 @@
       "delete": "Delete",
       "close": "Close",
       "tasks": "Tasks",
+      "noDeadline": "No deadline",
       "dragHint": "Drag a task onto the calendar to plan it.",
       "unplaced": "Could not be placed",
       "weekOf": "week of {week}"
@@ -1458,7 +1466,11 @@
       "category": "Category",
       "duration": "Minutes",
       "times": "Times per week",
-      "add": "Add flexible block"
+      "add": "Add flexible block",
+      "durationDecrease": "Decrease minutes",
+      "durationIncrease": "Increase minutes",
+      "timesDecrease": "Decrease times per week",
+      "timesIncrease": "Increase times per week"
     },
     "weekdays": {
       "MONDAY": "Monday",
@@ -1568,7 +1580,15 @@
         "sparkles": "Sparkles",
         "droplet": "Water"
       },
-      "iconGrid": "Choose an icon"
+      "iconGrid": "Choose an icon",
+      "timesPerWeekDecrease": "Decrease check-ins per week",
+      "timesPerWeekIncrease": "Increase check-ins per week",
+      "timesPerMonthDecrease": "Decrease check-ins per month",
+      "timesPerMonthIncrease": "Increase check-ins per month",
+      "dailyTargetDecrease": "Decrease check-ins per day",
+      "dailyTargetIncrease": "Increase check-ins per day",
+      "intervalMinutesDecrease": "Decrease interval minutes",
+      "intervalMinutesIncrease": "Increase interval minutes"
     },
     "heatmap": {
       "loading": "Loading streak wall…",

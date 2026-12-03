@@ -6,6 +6,7 @@ import { CreatePresetSchema, type CreatePresetInput, type Preset } from '@fokusl
 import { DISTRACTION_CATEGORIES, type PresetKind } from '@fokuslah/shared';
 import { PillButton, Surface } from '@/components/design';
 import {
+  NumberInput,
   Select,
   SelectContent,
   SelectItem,
@@ -108,11 +109,10 @@ export function PresetEditor({
             </Select>
           </Field>
           <Field label={t('order')}>
-            <input
-              className={fieldClass}
-              type="number"
-              step="1"
-              required
+            <NumberInput
+              className="w-full"
+              decrementLabel={t('orderDecrease')}
+              incrementLabel={t('orderIncrease')}
               {...register('sortOrder', { valueAsNumber: true })}
               aria-invalid={!!errors.sortOrder}
             />

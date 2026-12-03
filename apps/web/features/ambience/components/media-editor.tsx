@@ -8,6 +8,7 @@ import {
   type MediaAsset,
 } from '@fokuslah/schemas';
 import { PillButton, Surface } from '@/components/design';
+import { NumberInput } from '@fokuslah/ui';
 import { Field, Failure, fieldClass } from '@/components/catalog/presentation';
 import { Invalid } from '@/components/catalog/form-fields';
 import { invalidFields } from '@/lib/catalog-validation';
@@ -89,11 +90,10 @@ export function MediaEditor({ asset, close }: { asset?: MediaAsset; close: () =>
             />
           </Field>
           <Field label={t('order')}>
-            <input
-              className={fieldClass}
-              type="number"
-              step="1"
-              required
+            <NumberInput
+              className="w-full"
+              decrementLabel={t('orderDecrease')}
+              incrementLabel={t('orderIncrease')}
               {...register('sortOrder', { valueAsNumber: true })}
             />
           </Field>

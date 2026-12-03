@@ -254,7 +254,9 @@
       "VALIDATION_FAILED": "请检查输入后重试。"
     },
     "ambience": "氛围",
-    "privacy": "隐私与数据"
+    "privacy": "隐私与数据",
+    "orderDecrease": "减少显示顺序",
+    "orderIncrease": "增加显示顺序"
   },
   "presets": {
     "android-allowed-apps": "推荐的 Android 应用",
@@ -796,7 +798,9 @@
       "estimatePlaceholder": "5–600，可选",
       "estimateError": "请输入 5 到 600 之间的分钟数。",
       "submit": "添加任务",
-      "saveError": "无法保存该更改。"
+      "saveError": "无法保存该更改。",
+      "estimateDecrease": "减少预计分钟数",
+      "estimateIncrease": "增加预计分钟数"
     },
     "quickAdd": {
       "label": "新任务",
@@ -917,7 +921,9 @@
         "presets": {
           "CLASSIC": "经典 — 25/5",
           "EXTENDED": "延长 — 50/10"
-        }
+        },
+        "decrease": "减少{field}",
+        "increase": "增加{field}"
       },
       "monitoringNote": "注意力监测和校准将在后续里程碑提供。",
       "start": "开始会话",
@@ -1414,6 +1420,7 @@
       "summary": "{date}：{blocks} 个任务时段，{minutes} 分钟计划",
       "list": "以列表查看月份"
     },
+    "showMore": "还有 {count} 个",
     "panel": {
       "free": "空闲专注时间",
       "start": "开始专注",
@@ -1422,6 +1429,7 @@
       "delete": "删除",
       "close": "关闭",
       "tasks": "任务",
+      "noDeadline": "无截止日期",
       "dragHint": "将任务拖到日历上即可安排。",
       "unplaced": "无法安排",
       "weekOf": "{week} 当周"
@@ -1458,7 +1466,11 @@
       "category": "类别",
       "duration": "分钟",
       "times": "每周次数",
-      "add": "添加灵活安排"
+      "add": "添加灵活安排",
+      "durationDecrease": "减少分钟数",
+      "durationIncrease": "增加分钟数",
+      "timesDecrease": "减少每周次数",
+      "timesIncrease": "增加每周次数"
     },
     "weekdays": {
       "MONDAY": "周一",
@@ -1568,7 +1580,15 @@
         "sparkles": "闪耀",
         "droplet": "水"
       },
-      "iconGrid": "选择图标"
+      "iconGrid": "选择图标",
+      "timesPerWeekDecrease": "减少每周打卡次数",
+      "timesPerWeekIncrease": "增加每周打卡次数",
+      "timesPerMonthDecrease": "减少每月打卡次数",
+      "timesPerMonthIncrease": "增加每月打卡次数",
+      "dailyTargetDecrease": "减少每日打卡次数",
+      "dailyTargetIncrease": "增加每日打卡次数",
+      "intervalMinutesDecrease": "减少间隔分钟数",
+      "intervalMinutesIncrease": "增加间隔分钟数"
     },
     "heatmap": {
       "loading": "正在加载连续记录墙…",

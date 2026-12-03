@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TASK_PRIORITIES, type TaskPriority } from '@fokuslah/shared';
 import type { CreateTaskInput } from '@fokuslah/schemas';
+import { NumberInput } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { useCreateTaskMutation } from './hooks';
 
@@ -105,14 +106,14 @@ export function TaskAddForm() {
 
         <label className={fieldClasses} htmlFor="add-estimate">
           {t('estimate')}
-          <input
+          <NumberInput
             id="add-estimate"
-            type="number"
-            className={inputClasses}
             placeholder={t('estimatePlaceholder')}
             value={estimate}
             min={ESTIMATE_MIN}
             max={ESTIMATE_MAX}
+            decrementLabel={t('estimateDecrease')}
+            incrementLabel={t('estimateIncrease')}
             onChange={(event) => setEstimate(event.target.value)}
             disabled={create.isPending}
             aria-invalid={!estimateValid}

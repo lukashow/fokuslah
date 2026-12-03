@@ -254,7 +254,9 @@
       "VALIDATION_FAILED": "Semak masukan anda dan cuba lagi."
     },
     "ambience": "Suasana",
-    "privacy": "Privasi & data"
+    "privacy": "Privasi & data",
+    "orderDecrease": "Kurangkan susunan paparan",
+    "orderIncrease": "Tambah susunan paparan"
   },
   "presets": {
     "android-allowed-apps": "Cadangan aplikasi Android",
@@ -796,7 +798,9 @@
       "estimatePlaceholder": "5–600, pilihan",
       "estimateError": "Masukkan bilangan minit antara 5 dan 600.",
       "submit": "Tambah tugasan",
-      "saveError": "Perubahan itu tidak dapat disimpan."
+      "saveError": "Perubahan itu tidak dapat disimpan.",
+      "estimateDecrease": "Kurangkan anggaran minit",
+      "estimateIncrease": "Tambah anggaran minit"
     },
     "quickAdd": {
       "label": "Tugasan baharu",
@@ -917,7 +921,9 @@
         "presets": {
           "CLASSIC": "Klasik — 25/5",
           "EXTENDED": "Dipanjangkan — 50/10"
-        }
+        },
+        "decrease": "Kurangkan {field}",
+        "increase": "Tambahkan {field}"
       },
       "monitoringNote": "Pemantauan tumpuan dan penkalibrasian akan datang dalam pencapaian seterusnya.",
       "start": "Mulakan sesi",
@@ -1414,6 +1420,7 @@
       "summary": "{date}: {blocks} blok tugasan, {minutes} minit dirancang",
       "list": "Bulan sebagai senarai"
     },
+    "showMore": "+{count} lagi",
     "panel": {
       "free": "Masa fokus bebas",
       "start": "Mulakan sesi fokus",
@@ -1422,6 +1429,7 @@
       "delete": "Padam",
       "close": "Tutup",
       "tasks": "Tugasan",
+      "noDeadline": "Tiada tarikh akhir",
       "dragHint": "Seret tugasan ke kalendar untuk merancangnya.",
       "unplaced": "Tidak dapat ditempatkan",
       "weekOf": "minggu {week}"
@@ -1458,7 +1466,11 @@
       "category": "Kategori",
       "duration": "Minit",
       "times": "Kali seminggu",
-      "add": "Tambah blok fleksibel"
+      "add": "Tambah blok fleksibel",
+      "durationDecrease": "Kurangkan minit",
+      "durationIncrease": "Tambah minit",
+      "timesDecrease": "Kurangkan kali seminggu",
+      "timesIncrease": "Tambah kali seminggu"
     },
     "weekdays": {
       "MONDAY": "Isnin",
@@ -1568,7 +1580,15 @@
         "sparkles": "Kilauan",
         "droplet": "Air"
       },
-      "iconGrid": "Pilih ikon"
+      "iconGrid": "Pilih ikon",
+      "timesPerWeekDecrease": "Kurangkan semakan mingguan",
+      "timesPerWeekIncrease": "Tambah semakan mingguan",
+      "timesPerMonthDecrease": "Kurangkan semakan bulanan",
+      "timesPerMonthIncrease": "Tambah semakan bulanan",
+      "dailyTargetDecrease": "Kurangkan semakan harian",
+      "dailyTargetIncrease": "Tambah semakan harian",
+      "intervalMinutesDecrease": "Kurangkan selang minit",
+      "intervalMinutesIncrease": "Tambah selang minit"
     },
     "heatmap": {
       "loading": "Memuatkan dinding rentetan…",

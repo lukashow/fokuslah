@@ -75,12 +75,12 @@ it('seeds the inputs from the stored goals and saves the full document', async (
   );
 });
 
-it('stepper buttons increment and decrement within the bounds', async () => {
+it('stepper buttons increment and decrement by 5 within the bounds', async () => {
   mount();
   await waitFor(() => expect(input('daily')).toHaveProperty('value', '120'));
 
   fireEvent.click(screen.getByRole('button', { name: 'settings.goals.daily.increase' }));
-  expect(input('daily')).toHaveProperty('value', '121');
+  expect(input('daily')).toHaveProperty('value', '125');
   fireEvent.click(screen.getByRole('button', { name: 'settings.goals.daily.decrease' }));
   expect(input('daily')).toHaveProperty('value', '120');
 });

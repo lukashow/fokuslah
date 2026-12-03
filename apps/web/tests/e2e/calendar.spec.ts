@@ -136,30 +136,23 @@ test('M5-04: week layers, drag a task to a slot, setup flow and axe', async ({ p
     ),
   ).toEqual([]);
 
-  // Drag "Drag me" onto Wednesday 14:00 (the grid uses 0.9 px per minute).
+  // Drag "Drag me" onto Wednesday 14:00. react-big-calendar's external
+  // drop uses native HTML5 drag events; the day column covers the whole
+  // day, so 14:00 is 14/24 down the column.
   const day = page.getByTestId(`calendar-day-${nextWednesday}`);
   await day.scrollIntoViewIfNeeded();
-  const source = page.getByTestId(`calendar-task-${task.id}`);
-  const sourceBox = await source.boundingBox();
   const dayBox = await day.boundingBox();
-  expect(sourceBox).not.toBeNull();
   expect(dayBox).not.toBeNull();
-  if (!sourceBox || !dayBox) throw new Error('missing drag geometry');
+  if (!dayBox) throw new Error('missing drag geometry');
   const [created] = await Promise.all([
     page.waitForResponse(
       (response) =>
         response.url().includes('/task-blocks') && response.request().method() === 'POST',
       { timeout: 15_000 },
     ),
-    (async () => {
-      await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(sourceBox.x + sourceBox.width / 2 + 20, sourceBox.y + 20, {
-        steps: 8,
-      });
-      await page.mouse.move(dayBox.x + dayBox.width / 2, dayBox.y + 14 * 60 * 0.9, { steps: 12 });
-      await page.mouse.up();
-    })(),
+    page.dragAndDrop(`[data-testid="calendar-task-${task.id}"]`, `[data-testid="calendar-day-${nextWednesday}"]`, {
+      targetPosition: { x: dayBox.width / 2, y: dayBox.height * (14 / 24) },
+    }),
   ]);
   expect(created.status()).toBe(201);
   await expect(

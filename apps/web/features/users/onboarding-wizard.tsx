@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { APP_ROUTES, USER_CATEGORIES, type OnboardingStep } from '@fokuslah/shared';
+import {
+  APP_ROUTES,
+  GOAL_TARGET_MINUTE_BOUNDS,
+  USER_CATEGORIES,
+  type OnboardingStep,
+} from '@fokuslah/shared';
+import { NumberInput } from '@fokuslah/ui';
 import { useRouter } from '@/i18n/navigation';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { useMeQuery, useOnboardingStepMutation } from './hooks';
@@ -102,11 +108,14 @@ export function OnboardingWizard() {
                 className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground"
               >
                 {t(`goals.${period}`)}
-                <input
-                  type="number"
-                  min={1}
-                  className="rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                <NumberInput
+                  min={GOAL_TARGET_MINUTE_BOUNDS[period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'].min}
+                  max={GOAL_TARGET_MINUTE_BOUNDS[period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'].max}
+                  step={5}
                   value={goals[period]}
+                  aria-label={t(`goals.${period}`)}
+                  decrementLabel={t(`goals.${period}Decrease`)}
+                  incrementLabel={t(`goals.${period}Increase`)}
                   onChange={(event) =>
                     setGoals({ ...goals, [period]: Number(event.target.value) || 0 })
                   }

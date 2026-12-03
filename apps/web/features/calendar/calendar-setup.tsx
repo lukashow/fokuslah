@@ -10,16 +10,17 @@ import {
   type FlexibleBlockCategory,
   type Weekday,
 } from '@fokuslah/shared';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, PillLink, Surface } from '@/components/design';
 import {
+  Checkbox,
   Input,
+  NumberInput,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { Link } from '@/i18n/navigation';
 import { APP_ROUTES } from '@fokuslah/shared';
 import {
   useAvailabilityQuery,
@@ -97,12 +98,9 @@ export function CalendarSetup() {
           </h1>
           <p className="text-xs text-muted-foreground sm:text-sm">{t('subtitle')}</p>
         </div>
-        <Link
-          href={APP_ROUTES.CALENDAR}
-          className="rounded-control bg-ink px-4 py-2 text-xs font-medium text-white"
-        >
+        <PillLink href={APP_ROUTES.CALENDAR} variant="primary" size="sm">
           {t('back')}
-        </Link>
+        </PillLink>
       </header>
 
       <Surface className="flex flex-col gap-4">
@@ -175,14 +173,13 @@ export function CalendarSetup() {
                   </Select>
                 </label>
               ))}
-              <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                <input
-                  type="checkbox"
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Checkbox
                   checked={window.isPreferred}
-                  onChange={(event) =>
+                  onCheckedChange={(checked) =>
                     setWindows(
                       drafts.map((item, position) =>
-                        position === index ? { ...item, isPreferred: event.target.checked } : item,
+                        position === index ? { ...item, isPreferred: checked === true } : item,
                       ),
                     )
                   }
@@ -273,11 +270,17 @@ export function CalendarSetup() {
             <legend className="text-xs font-medium text-muted-foreground">{t('days')}</legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {WEEKDAYS.map((day) => (
-                <label key={day} className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
+                <label key={day} className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox
                     checked={fixed.weekdays.includes(day)}
-                    onChange={() => setFixed({ ...fixed, weekdays: toggle(fixed.weekdays, day) })}
+                    onCheckedChange={(checked) =>
+                      setFixed({
+                        ...fixed,
+                        weekdays: checked
+                          ? [...fixed.weekdays, day]
+                          : fixed.weekdays.filter((item) => item !== day),
+                      })
+                    }
                   />
                   {t(`weekdays.${day}`)}
                 </label>
@@ -325,7 +328,7 @@ export function CalendarSetup() {
               </SelectContent>
             </Select>
           </label>
-          <div className="sm:col-span-2">
+          <div className="flex justify-end sm:col-span-2">
             <PillButton
               type="submit"
               size="sm"
@@ -395,12 +398,13 @@ export function CalendarSetup() {
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.duration')}
-            <Input
-              type="number"
+            <NumberInput
               min={15}
               max={480}
               step={15}
               value={flexible.durationMinutes}
+              decrementLabel={t('flexible.durationDecrease')}
+              incrementLabel={t('flexible.durationIncrease')}
               onChange={(event) =>
                 setFlexible({ ...flexible, durationMinutes: Number(event.target.value) || 15 })
               }
@@ -408,11 +412,12 @@ export function CalendarSetup() {
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('flexible.times')}
-            <Input
-              type="number"
+            <NumberInput
               min={1}
               max={14}
               value={flexible.timesPerWeek}
+              decrementLabel={t('flexible.timesDecrease')}
+              incrementLabel={t('flexible.timesIncrease')}
               onChange={(event) =>
                 setFlexible({ ...flexible, timesPerWeek: Number(event.target.value) || 1 })
               }
@@ -459,7 +464,7 @@ export function CalendarSetup() {
               </SelectContent>
             </Select>
           </label>
-          <div className="sm:col-span-2">
+          <div className="flex justify-end sm:col-span-2">
             <PillButton
               type="submit"
               size="sm"
