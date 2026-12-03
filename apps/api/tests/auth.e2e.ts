@@ -11,7 +11,6 @@ import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { AUTH_REFRESH_REUSE_GRACE_SECONDS, AUTH_REGISTER_IP_PER_HOUR } from '@fokuslah/shared';
 import { MailpitClient } from './fixtures/mailpit';
-
 /**
  * M1-01 auth e2e: exercises the real module graph against the migrated test
  * database, Redis 15 and Mailpit. One fixture is shared by all tests to keep
@@ -214,6 +213,39 @@ describe('M1-01 auth', () => {
       .set(web)
       .send({ email: other, password: 'focus1234' })
       .expect(200);
+  });
+
+  it('CR-0021: a live refresh session gets the doubled refresh budget, an unknown token does not', async () => {
+    const email = uniqueEmail();
+    const registerResponse = await register(email).expect(201);
+    const fkrt = cookieOf(registerResponse);
+
+    // A valid (unrotated, live) session token: the refresh-token throttler
+    // reports the doubled budget.
+    const live = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', fkrt as string)
+      .expect(200);
+    expect(live.headers['x-ratelimit-limit-refresh-token']).toBe('60');
+
+    // The rotation consumed the original token; the new cookie is live, so it
+    // still reports the doubled budget.
+    const newCookie = cookieOf(live);
+    const rotated = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .set('Cookie', newCookie as string)
+      .expect(200);
+    expect(rotated.headers['x-ratelimit-limit-refresh-token']).toBe('60');
+
+    // An unknown (never issued) token maps to no session: anonymous budget.
+    const forged = await http
+      .post('/api/v1/auth/refresh')
+      .set(web)
+      .send({ refreshToken: 'forged-token-with-no-session' })
+      .expect(401);
+    expect(forged.headers['x-ratelimit-limit-refresh-token']).toBe('30');
   });
 
   it('AC-AUTH-09: the register route allows 5 per hour per IP then rate limits', async () => {

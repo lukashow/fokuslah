@@ -552,11 +552,11 @@ describe('M3-04 companion protocol', () => {
     expect(atOther).toHaveLength(0);
   });
 
-  it('realtime.md §4: more than two signals in one second are dropped', async () => {
+  it('realtime.md §3: more than four signals in one second are dropped (CR-0021)', async () => {
     const setup = await boundCompanion();
     const atHost = record(setup.host, 'companion:signal');
     const base = Date.now();
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index < 6; index += 1) {
       setup.companion.emit('companion:signal', {
         sessionId: setup.sessionId,
         at: base + index,
@@ -566,9 +566,9 @@ describe('M3-04 companion protocol', () => {
         fps: 15,
       });
     }
-    await expect.poll(() => atHost.length).toBe(2);
+    await expect.poll(() => atHost.length).toBe(4);
     await settle();
-    expect(atHost).toHaveLength(2);
+    expect(atHost).toHaveLength(4);
   });
 
   it('FR-DEV-09: a cancelled offer is closed on the phones and the web', async () => {
