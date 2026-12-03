@@ -6,6 +6,7 @@ import com.stuckqueuevalley.fokuslah.data.api.TokenAuthenticator
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
+import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -70,4 +71,9 @@ object NetworkModule {
     @Singleton
     fun provideDevicesApi(retrofit: Retrofit): DevicesApi =
         retrofit.create(DevicesApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideEnforcementApi(retrofit: Retrofit): EnforcementApi =
+        retrofit.create(EnforcementApi::class.java)
 }

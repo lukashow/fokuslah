@@ -1,0 +1,342 @@
+package com.stuckqueuevalley.fokuslah.data.api
+
+import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
+import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStorage
+import com.stuckqueuevalley.fokuslah.data.local.InterceptDao
+import com.stuckqueuevalley.fokuslah.data.local.InterceptEntity
+import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
+import com.stuckqueuevalley.fokuslah.di.IoDispatcher
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AllowedApps
+import com.stuckqueuevalley.fokuslah.domain.enforcement.EnforcementConstants
+import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
+import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
+import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
+import com.stuckqueuevalley.fokuslah.sdk.infrastructure.Serializer
+import com.stuckqueuevalley.fokuslah.sdk.model.AndroidAppRuleListDtoOutputInner
+import com.stuckqueuevalley.fokuslah.sdk.model.BrowserEnforcementStateDtoOutput
+import com.stuckqueuevalley.fokuslah.sdk.model.ClaimPairingCodeDto
+import com.stuckqueuevalley.fokuslah.sdk.model.EmergencyUnlockDto
+import com.stuckqueuevalley.fokuslah.sdk.model.EnforcementAckDto
+import com.stuckqueuevalley.fokuslah.sdk.model.EnforcementInterceptsDto
+import com.stuckqueuevalley.fokuslah.sdk.model.EnforcementInterceptsDtoEventsInner
+import com.stuckqueuevalley.fokuslah.sdk.model.EnforcementSettingsDtoOutput
+import com.stuckqueuevalley.fokuslah.sdk.model.ErrorResponse
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeEnforcementAck
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeEnforcementState
+import com.stuckqueuevalley.fokuslah.sdk.model.ReplaceAndroidAppRulesDto
+import com.stuckqueuevalley.fokuslah.sdk.model.ReplaceAndroidAppRulesDtoRulesInner
+import com.stuckqueuevalley.fokuslah.sdk.model.TemporaryUnlockDto
+import com.stuckqueuevalley.fokuslah.sdk.model.UpdateEnforcementSettingsDto
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+
+class EnforcementApiException(
+    val httpCode: Int,
+    val errorCode: String?,
+) : Exception(errorCode ?: "HTTP $httpCode")
+
+/**
+ * Generated-SDK repository for Android enforcement state sync, acks, rules, unlocks,
+ * lockdown pairing claims, and Room-backed intercept batching (FR-AND-01, FR-AND-04, FR-ENF-03..10).
+ */
+@Singleton
+class EnforcementRepository @Inject constructor(
+    private val enforcementApi: EnforcementApi,
+    private val devicesApi: DevicesApi,
+    private val stateStore: EnforcementStateStorage,
+    private val interceptDao: InterceptDao,
+    private val deviceIdStore: DeviceIdStorage,
+    private val deviceSocketClient: DeviceSocketClient,
+    @IoDispatcher private val io: CoroutineDispatcher,
+) {
+    val state: StateFlow<PersistedEnforcementState?> = stateStore.state
+
+    private val lastInterceptByPackage = ConcurrentHashMap<String, Long>()
+
+    suspend fun syncState(): Result<PersistedEnforcementState> = withContext(io) {
+        try {
+            val response = enforcementApi.enforcementState()
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            val dto = response.body()
+                ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
+            val mapped = dto.toPersisted()
+            stateStore.saveIfNewer(mapped)
+            acknowledge(mapped.version, applied = true)
+            Result.success(mapped)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun applyPushedState(pushed: RealtimeEnforcementState): PersistedEnforcementState =
+        withContext(io) {
+            val mapped = pushed.toPersisted()
+            stateStore.saveIfNewer(mapped)
+            acknowledge(mapped.version, applied = true)
+            mapped
+        }
+
+    suspend fun acknowledge(version: Long, applied: Boolean, error: String? = null) = withContext(io) {
+        val rawDeviceId = deviceIdStore.get() ?: return@withContext
+        val deviceUuid = runCatching { UUID.fromString(rawDeviceId) }.getOrNull() ?: return@withContext
+        val sentViaSocket = deviceSocketClient.emitEnforcementAck(
+            RealtimeEnforcementAck(
+                applied = applied,
+                deviceId = deviceUuid,
+                version = version,
+                error = error,
+            ),
+        )
+        if (!sentViaSocket) {
+            runCatching {
+                enforcementApi.enforcementAck(
+                    EnforcementAckDto(
+                        applied = applied,
+                        deviceId = deviceUuid,
+                        version = version,
+                        error = error,
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun getSettings(): Result<EnforcementSettingsDtoOutput> = withContext(io) {
+        try {
+            val response = enforcementApi.enforcementSettings()
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            val body = response.body()
+                ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
+            Result.success(body)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateSettings(input: UpdateEnforcementSettingsDto): Result<EnforcementSettingsDtoOutput> =
+        withContext(io) {
+            try {
+                val response = enforcementApi.enforcementUpdateSettings(input)
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(
+                        toException(response.code(), response.errorBody()?.string()),
+                    )
+                }
+                val body = response.body()
+                    ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
+                Result.success(body)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    suspend fun listAndroidRules(): Result<List<AndroidAppRuleListDtoOutputInner>> = withContext(io) {
+        try {
+            val response = enforcementApi.androidAppRulesList()
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            Result.success(response.body().orEmpty())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun replaceAndroidRules(
+        rules: List<ReplaceAndroidAppRulesDtoRulesInner>,
+    ): Result<List<AndroidAppRuleListDtoOutputInner>> = withContext(io) {
+        try {
+            val response = enforcementApi.androidAppRulesReplace(ReplaceAndroidAppRulesDto(rules = rules))
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            Result.success(response.body().orEmpty())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun requestTemporaryUnlock(minutes: Int): Result<PersistedEnforcementState> = withContext(io) {
+        try {
+            val response = enforcementApi.enforcementTemporaryUnlock(TemporaryUnlockDto(minutes = minutes))
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            val mapped = response.body()?.toPersisted()
+                ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
+            stateStore.saveIfNewer(mapped)
+            acknowledge(mapped.version, applied = true)
+            Result.success(mapped)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun requestEmergencyUnlock(phrase: String): Result<PersistedEnforcementState> = withContext(io) {
+        try {
+            val response = enforcementApi.enforcementEmergencyUnlock(EmergencyUnlockDto(phrase = phrase))
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            val mapped = response.body()?.toPersisted()
+                ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
+            stateStore.saveIfNewer(mapped)
+            acknowledge(mapped.version, applied = true)
+            Result.success(mapped)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** BR-PAIR-05: claim ANDROID_LOCKDOWN code and immediately force-sync + ack enforcement state. */
+    suspend fun claimLockdownCode(rawInput: String): Result<PersistedEnforcementState> = withContext(io) {
+        val code = AllowedApps.extractLockdownCode(rawInput)
+            ?: return@withContext Result.failure(EnforcementApiException(410, "PAIRING_CODE_INVALID"))
+        try {
+            val claimResponse = devicesApi.pairingCodesClaim(ClaimPairingCodeDto(code = code))
+            if (!claimResponse.isSuccessful) {
+                return@withContext Result.failure(
+                    toException(claimResponse.code(), claimResponse.errorBody()?.string()),
+                )
+            }
+            syncState()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** Queues a blocked-app intercept locally in Room with 60 s per-package deduplication (BR-ENF-12). */
+    suspend fun enqueueIntercept(packageName: String, nowEpochMs: Long = System.currentTimeMillis()): Boolean =
+        withContext(io) {
+            val dedupeMs = EnforcementConstants.INTERCEPT_DEDUPE_SECONDS * 1000L
+            val prev = lastInterceptByPackage[packageName]
+            if (prev != null && nowEpochMs - prev < dedupeMs) {
+                return@withContext false
+            }
+            lastInterceptByPackage[packageName] = nowEpochMs
+            interceptDao.insert(
+                InterceptEntity(
+                    id = UUID.randomUUID().toString(),
+                    packageName = packageName,
+                    occurredAtEpochMs = nowEpochMs,
+                ),
+            )
+            true
+        }
+
+    /** Flushes queued intercepts in Room to `POST /enforcement/intercepts` (FR-ENF-08). */
+    suspend fun flushIntercepts(): Result<Int> = withContext(io) {
+        try {
+            val batch = interceptDao.oldestBatch(limit = 50)
+            if (batch.isEmpty()) return@withContext Result.success(0)
+            val events = batch.mapNotNull { row ->
+                val uuid = runCatching { UUID.fromString(row.id) }.getOrNull() ?: return@mapNotNull null
+                EnforcementInterceptsDtoEventsInner(
+                    id = uuid,
+                    occurredAt = OffsetDateTime.ofInstant(
+                        Instant.ofEpochMilli(row.occurredAtEpochMs),
+                        ZoneOffset.UTC,
+                    ),
+                    platform = EnforcementInterceptsDtoEventsInner.Platform.ANDROID,
+                    target = row.packageName,
+                )
+            }
+            if (events.isEmpty()) {
+                interceptDao.deleteByIds(batch.map { it.id })
+                return@withContext Result.success(0)
+            }
+            val response = enforcementApi.enforcementRecordIntercepts(
+                EnforcementInterceptsDto(events = events),
+            )
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
+            }
+            interceptDao.deleteByIds(batch.map { it.id })
+            Result.success(response.body()?.accepted ?: events.size)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearLocalData() = withContext(io) {
+        lastInterceptByPackage.clear()
+        stateStore.clear()
+        interceptDao.clearAll()
+    }
+
+    private fun toException(httpCode: Int, errorBody: String?): EnforcementApiException {
+        val code = errorBody?.let {
+            runCatching {
+                Serializer.kotlinxSerializationJson.decodeFromString<ErrorResponse>(it).error.code.value
+            }.getOrNull()
+        }
+        return EnforcementApiException(httpCode, code)
+    }
+}
+
+fun BrowserEnforcementStateDtoOutput.toPersisted(): PersistedEnforcementState =
+    PersistedEnforcementState(
+        version = version,
+        computedAtEpochMs = computedAt.toInstant().toEpochMilli(),
+        validUntilEpochMs = validUntil.toInstant().toEpochMilli(),
+        focusLockActive = focusLock.active,
+        focusSessionId = focusLock.sessionId?.toString(),
+        focusEndsAtEpochMs = focusLock.endsAtEstimate?.toInstant()?.toEpochMilli(),
+        dailyLockActive = dailyLock.active,
+        dailyProgressMinutes = dailyLock.progressMinutes.toDouble(),
+        dailyTargetMinutes = dailyLock.targetMinutes,
+        unlockKind = unlock?.kind?.value,
+        unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
+        androidActive = android.active,
+        allowedPackages = android.allowedPackages,
+        suppressNotifications = android.suppressNotifications,
+    )
+
+fun RealtimeEnforcementState.toPersisted(): PersistedEnforcementState =
+    PersistedEnforcementState(
+        version = version,
+        computedAtEpochMs = computedAt.toInstant().toEpochMilli(),
+        validUntilEpochMs = validUntil.toInstant().toEpochMilli(),
+        focusLockActive = focusLock.active,
+        focusSessionId = focusLock.sessionId?.toString(),
+        focusEndsAtEpochMs = focusLock.endsAtEstimate?.toInstant()?.toEpochMilli(),
+        dailyLockActive = dailyLock.active,
+        dailyProgressMinutes = dailyLock.progressMinutes.toDouble(),
+        dailyTargetMinutes = dailyLock.targetMinutes,
+        unlockKind = unlock?.kind?.value,
+        unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
+        androidActive = android.active,
+        allowedPackages = android.allowedPackages,
+        suppressNotifications = android.suppressNotifications,
+    )

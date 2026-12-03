@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
+import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.domain.companion.CompanionOfferCoordinator
@@ -19,6 +20,7 @@ import javax.inject.Inject
 class FokuslahMessagingService : FirebaseMessagingService() {
 
     @Inject lateinit var deviceRepository: DeviceRepository
+    @Inject lateinit var enforcementRepository: EnforcementRepository
     @Inject lateinit var deviceIdStore: DeviceIdStorage
     @Inject lateinit var tokenStorage: TokenStorage
     @Inject lateinit var companionOfferCoordinator: CompanionOfferCoordinator
@@ -35,6 +37,18 @@ class FokuslahMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
         val type = data["type"] ?: return
+        if (type == TYPE_ENFORCEMENT_SYNC) {
+            val isAuthenticated = runBlocking { tokenStorage.getAccessToken() != null }
+            if (!isAuthenticated) return
+            // FR-ENF-03: fetch fresh state immediately and schedule WorkManager retry backup.
+            scope.launch {
+                val result = enforcementRepository.syncState()
+                if (result.isFailure) {
+                    EnforcementSyncWorker.enqueueImmediate(applicationContext)
+                }
+            }
+            return
+        }
         if (type == CompanionOfferCoordinator.TYPE_COMPANION_OFFER) {
             val isAuthenticated = runBlocking { tokenStorage.getAccessToken() != null }
             if (!isAuthenticated) return
@@ -50,5 +64,6 @@ class FokuslahMessagingService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "FokuslahFCM"
+        const val TYPE_ENFORCEMENT_SYNC = "ENFORCEMENT_SYNC"
     }
 }

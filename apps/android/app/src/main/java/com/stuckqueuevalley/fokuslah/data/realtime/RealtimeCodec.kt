@@ -8,6 +8,8 @@ import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionHandProfile
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOffer
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOfferClosed
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionSignal
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeEnforcementAck
+import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeEnforcementState
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -88,6 +90,12 @@ object RealtimeCodec {
 
     fun encodeCalibrationJson(calibration: RealtimeCompanionCalibration): String =
         json.encodeToString(RealtimeCompanionCalibration.serializer(), calibration)
+
+    fun decodeEnforcementState(raw: Any?): RealtimeEnforcementState? =
+        decode(raw, RealtimeEnforcementState.serializer())
+
+    fun encodeEnforcementAckJson(ack: RealtimeEnforcementAck): String =
+        json.encodeToString(RealtimeEnforcementAck.serializer(), ack)
 
     fun extractErrorMessage(raw: Any?): String? {
         if (raw == null) return null
