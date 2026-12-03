@@ -36,6 +36,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **api:** Authenticated requests get a global budget of 480/min per user (was 120) and `POST /auth/refresh` allows 60/min per auth session (was 30); anonymous 60/min per IP is unchanged (CR-0021).
 - **Browser companion:** Add or remove one private domain at a time in Options; changes save immediately in this browser for the signed-in account. Options distinguishes the read-only account reminder setting from local permission grants. Popup buttons wrap in English, Malay and Simplified Chinese.
 
 - **Browser companion (M7-03):** The popup now shows connection or required-permission status and opens Focus or Blocking Settings. Use the web for session controls and daily progress; Options retains browser grants and private-site exclusions, including withdrawal after a partial permission revocation (CR-0018).
