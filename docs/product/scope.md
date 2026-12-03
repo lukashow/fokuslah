@@ -142,7 +142,7 @@ Website blocking and screen monitoring ship together. Separately opted-in users 
 
 The browser popup is a launcher and connection indicator, not a second focus dashboard. Manage sessions and view daily progress on the web at `/focus`; manage blocking rules, enrichment and nudge preferences at `/settings/blocking`. Browser permission grants and installation-local private-site exclusions stay in the extension. The verified blocked page keeps its emergency unlock.
 
-A ready extension is required only for sessions selecting SCREEN. If that installation disconnects, the timer pauses without a distraction penalty; the user can resume the same session after reconnecting. Timer-only and camera-only sessions remain available without the extension.
+Desktop SCREEN offers recommended extension-bound monitoring or, only without a binding, explicit browser-only monitoring of a user-selected share. The latter lacks deterministic private-page suppression, site detection and blocking; it requires a working local sensitive-screen filter. Both modes offer one-click Privacy Pause. If the bound installation disconnects, the timer pauses without a distraction penalty; the user can resume the same session after reconnecting. Timer-only and camera-only sessions remain available without the extension.
 
 ### 6. Productivity Analytics
 
