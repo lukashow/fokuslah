@@ -130,16 +130,12 @@ export function DashboardView() {
             <button
               type="button"
               onClick={() => setShowCustomTimer(true)}
-              className="flex flex-col gap-2 rounded-tile bg-sage p-3 text-left text-ink transition hover:brightness-[0.98]"
+              className="flex flex-col gap-2 rounded-tile border border-dashed border-black/15 p-3 text-ink transition hover:bg-black/5 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
             >
               <h3 className="text-center text-xs font-semibold">{t('presets.customTitle')}</h3>
-              <p className="grid flex-1 place-items-center text-center text-2xl font-semibold">
-                <Icon name="settings" className="size-6" />
+              <p className="grid flex-1 place-items-center text-center">
+                <Icon name="plus" className="size-9" />
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="clock" className="size-3" />
-                {t('presets.customMeta')}
-              </span>
             </button>
           </div>
         </Surface>
