@@ -597,7 +597,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List your non-revoked browser registrations, not live presence */
+        /** List your non-revoked browser registrations with live presence */
         get: operations["devices_browserInstallations"];
         put?: never;
         post?: never;
@@ -2405,9 +2405,13 @@ export interface components {
             };
         };
         BrowserInstallationsDto_Output: {
+            appVersion: string;
             /** Format: uuid */
             id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
             name: string;
+            online: boolean;
             /** @enum {string} */
             platform: "CHROME" | "FIREFOX";
         }[];
