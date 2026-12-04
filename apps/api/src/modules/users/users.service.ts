@@ -314,7 +314,11 @@ export class UsersService {
       focusDefaults: preferences.focusDefaults,
       monitoringDefaults: preferences.monitoringDefaults,
       hydration: preferences.hydration,
-      ambience: preferences.ambience,
+      // Older jsonb rows predate the streaming radio volume; backfill it.
+      ambience:
+        preferences.ambience.streamVolume === undefined
+          ? { ...preferences.ambience, streamVolume: 50 }
+          : preferences.ambience,
       monitoringConsentAt: preferences.monitoringConsentAt,
       screenConsentAt:
         preferences.screenConsentVersion === CONSENT_VERSION ? preferences.screenConsentAt : null,
