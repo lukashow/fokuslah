@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
-import { Badge, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, Skeleton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
 import { useCalendarViewQuery } from '@/features/calendar';
 import { useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
@@ -43,9 +43,15 @@ export function TodayPlan() {
     <Surface className="flex h-full flex-col gap-3" data-testid="dashboard-today-plan">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
+        {calendar.isLoading ? <Skeleton className="h-6 w-16" /> : null}
         {free !== null ? <Badge variant="sage">{t('free', { minutes: free })}</Badge> : null}
       </div>
-      {calendar.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {calendar.isLoading ? (
+        <div role="status" aria-label={t('loading')} className="flex flex-col gap-3">
+          <SkeletonRows count={3} />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
+      ) : null}
       {!calendar.isLoading && blocks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -75,6 +81,7 @@ export function TodayPlan() {
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('due')}
         </h3>
+        {due.isLoading ? <Skeleton className="h-5 w-40" /> : null}
         {(due.data?.items ?? []).length === 0 ? (
           <p className="text-xs text-muted-foreground">{t('noneDue')}</p>
         ) : (

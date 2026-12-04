@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, PillButton, Skeleton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
 import { CustomTimerDialog } from '@/features/focus-sessions/components/custom-timer-dialog';
 import {
   useActiveFocusSessionQuery,
@@ -152,7 +152,18 @@ export function DashboardView() {
           {loading ? (
             <div role="status" aria-label={t('loading')} className="grid gap-3 sm:grid-cols-3">
               {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="h-24 animate-pulse rounded-tile bg-black/5" />
+                <div
+                  key={index}
+                  className="flex items-center gap-3 rounded-tile border border-black/5 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5"
+                >
+                  <Skeleton className="size-20 shrink-0 rounded-full" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <Skeleton className="h-3 w-1/2" />
+                    <Skeleton className="h-6 w-16" />
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-3 w-2/3" />
+                  </div>
+                </div>
               ))}
               <span className="sr-only">{t('loading')}</span>
             </div>
@@ -248,9 +259,7 @@ export function DashboardView() {
             <Badge variant="sky">{todaySessions.length}</Badge>
           </div>
           <div className="mt-3">
-            {history.isLoading ? (
-              <p className="text-sm text-muted-foreground">{t('loading')}</p>
-            ) : null}
+            {history.isLoading ? <SkeletonRows count={4} /> : null}
             {history.isError ? (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {t('error')}
