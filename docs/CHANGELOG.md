@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **android:** Keep Protobuf Lite, Google Flogger, and TensorFlow Lite classes in R8 ProGuard rules so MediaPipe on-device hand detection initializes cleanly in minified Release builds (M8-04).
 - **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
 
 ### Added
@@ -53,6 +54,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **android:** Point default Release build API/realtime URL to `https://fokuslah-api.lukas.how` and web URL to `https://fokuslah.lukas.how` (overridable via `FOKUSLAH_API_URL`, `FOKUSLAH_REALTIME_URL`, and `FOKUSLAH_WEB_APP_URL` env vars or Gradle properties) (M8-04).
 - **Screen monitoring:** New web captures use a 960 px maximum edge; the API still accepts 1024 px captures from older clients. The model-free detector is available for synthetic testing only. Production remains heartbeat-only. (CR-0021)
 - **Web:** Dismissing the screen picker leaves a neutral retry status. Session summaries explain individual screen verdicts in English, Malay and Simplified Chinese; an empty history shows no timeline. (CR-0021)
 
