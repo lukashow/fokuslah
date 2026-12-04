@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
   aiUsage,
@@ -469,6 +469,49 @@ export class AccountRepository {
     return counts;
   }
 
+  async cancelDeletionWithinGrace(userId: string, now: Date): Promise<boolean> {
+    const [changed] = await this.db
+      .update(users)
+      .set({ status: 'ACTIVE', deletionRequestedAt: null, updatedAt: now })
+      .where(
+        and(
+          eq(users.id, userId),
+          eq(users.status, 'PENDING_DELETION'),
+          gte(users.deletionRequestedAt, new Date(+now - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000)),
+        ),
+      )
+      .returning({ id: users.id });
+    return Boolean(changed);
+  }
+
+  async purgeIfDue(
+    userId: string,
+    now: Date,
+    deleteIdentity: (uid: string) => Promise<void>,
+  ): Promise<boolean> {
+    const due = or(
+      and(
+        eq(users.status, 'PENDING_DELETION'),
+        lt(users.deletionRequestedAt, new Date(+now - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000)),
+      ),
+      and(
+        eq(users.status, 'PENDING_VERIFICATION'),
+        lt(users.createdAt, new Date(+now - UNVERIFIED_ACCOUNT_PURGE_DAYS * 86_400_000)),
+      ),
+    );
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ firebaseUid: users.firebaseUid })
+        .from(users)
+        .where(and(eq(users.id, userId), due))
+        .for('update');
+      if (!row) return false;
+      if (row.firebaseUid) await deleteIdentity(row.firebaseUid);
+      await tx.delete(users).where(eq(users.id, userId));
+      return true;
+    });
+  }
+
   async dueForPurge(now: Date): Promise<string[]> {
     const cutoff = new Date(now.getTime() - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000);
     const rows = await this.db
@@ -499,10 +542,6 @@ export class AccountRepository {
       .from(storedObjects)
       .where(eq(storedObjects.userId, userId));
     return rows.map((row) => row.id);
-  }
-
-  async purgeUser(userId: string): Promise<void> {
-    await this.db.delete(users).where(eq(users.id, userId));
   }
 
   async expireExports(

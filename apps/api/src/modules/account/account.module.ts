@@ -7,6 +7,7 @@ import { Clock } from '../../common/clock/clock';
 import { FocusSessionsModule } from '../focus-sessions/focus-sessions.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { UsersModule } from '../users/users.module';
+import { FirebaseBrokerModule } from '../auth/firebase-broker';
 import { AccountController } from './account.controller';
 import { AccountRepository } from './account.repository';
 import { AccountService } from './account.service';
@@ -22,6 +23,7 @@ import { RetentionService } from './retention.service';
     UsersModule,
     FocusSessionsModule,
     NotificationsModule,
+    FirebaseBrokerModule,
   ],
   controllers: [AccountController],
   providers: [AccountRepository, AccountService, RetentionService, RetentionQueue, Clock],
