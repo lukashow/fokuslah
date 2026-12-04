@@ -482,6 +482,7 @@ Define in `packages/shared/src/constants/limits.ts` (name → value). Changing a
 | `AUDIT_LOG_RETENTION_MONTHS`                                                                        | 24 (BR-DATA-02)                                                                                                    |
 | `AUTH_ACCESS_TOKEN_SECONDS`                                                                         | 900 (15 min access JWT TTL)                                                                                        |
 | `AUTH_REFRESH_TOKEN_TTL_DAYS`                                                                       | 30 (sliding)                                                                                                       |
+| `AUTH_FIREBASE_REAUTH_SECONDS` | 300 | CR-0025: maximum age of provider sign-in and lifetime of the one-use deletion proof. |
 | `AUTH_VERIFY_TOKEN_TTL_HOURS` / `AUTH_RESET_TOKEN_MINUTES`                                          | 24 / 30                                                                                                            |
 | `AUTH_REFRESH_REUSE_GRACE_SECONDS`                                                                  | 10 (concurrent refresh grace, cached in Redis)                                                                     |
 | `AUTH_RESEND_COOLDOWN_SECONDS` / `AUTH_RESEND_DAILY_MAX`                                            | 60 / 5 per user (FR-AUTH-05)                                                                                       |

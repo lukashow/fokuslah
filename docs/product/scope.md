@@ -16,7 +16,7 @@ The product will be developed incrementally across six phases.
 
 ### 1. User Management & Preferences
 
-- User registration with email and password.
+- User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow.
 - Email verification and account authentication.
 - Password recovery and reset.
 - Daily, weekly, and monthly productivity time goals.
@@ -307,5 +307,5 @@ The following principles should apply across all development phases:
 5. **Extensibility:** Architecture should support future AI integrations, additional platforms, and new productivity features.
 6. **User Control:** Users should retain control over their schedules, tasks, calibration profiles, and productivity settings.
 7. **Data Security:** Sensitive camera and screen data should be minimized, securely processed, and retained only when necessary.
-8. **No Third-Party Client Requests:** Client apps load all assets (icons, fonts, models, media) from Fokuslah! itself. The only exception is content the user explicitly chooses to load from a third party (a YouTube background video).
+8. **No Third-Party Client Requests:** Client apps load all assets (icons, fonts, models, media) from Fokuslah! itself. Exceptions are user-selected YouTube backgrounds and the feature-gated Firebase auth surfaces approved by CR-0025; see PRV-09.
 9. **Individual Focus:** The product serves individual users; social features are opt-in motivation tools, not team management.

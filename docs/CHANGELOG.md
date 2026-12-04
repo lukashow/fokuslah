@@ -38,6 +38,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
+
 - **android:** Configurable API/realtime and web app endpoints in Settings and the Login screen for testing (English, Malay, Simplified Chinese), gated by `BuildConfig.ENABLE_CUSTOM_ENDPOINTS` (`FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS` env/Gradle override), enforcing `https://` in Release builds and automatically signing out when switching API servers.
 - **web:** Public legal pages: `/[locale]/privacy` and `/[locale]/terms`, linked from the landing footer legal bar, in English, Malay and Simplified Chinese. The privacy policy is grounded in the PRV rules and written as a PDPA (Malaysia, 2010) s.4 notice — controller identity, processing purposes, on-device guarantees, third-party disclosures (ILMU AI, FCM), cross-border transfer conditions, sensitive-data statement, retention/deletion, PDPA rights and complaint channel.
 
