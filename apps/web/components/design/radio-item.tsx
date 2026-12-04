@@ -35,7 +35,7 @@ export function RadioItem({
   return (
     <label
       className={cn(
-        'flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors hover:bg-black/[0.02] disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/[0.04]',
+        'flex cursor-pointer items-start gap-3 px-4 py-2 transition-colors hover:bg-black/2 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/4',
         className,
       )}
     >

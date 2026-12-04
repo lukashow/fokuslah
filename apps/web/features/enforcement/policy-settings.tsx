@@ -39,7 +39,7 @@ export function PolicySettings() {
       <h2 className="text-lg font-medium tracking-tight">{t('policy')}</h2>
       <fieldset disabled={save.isPending} className="grid gap-2">
         <legend className="sr-only">{t('policy')}</legend>
-        <h3 className="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('policy')}
         </h3>
         <CheckboxItem
@@ -59,7 +59,7 @@ export function PolicySettings() {
             {t('prerequisite')}
           </p>
         )}
-        <h3 className="mt-2 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('strategy')}
         </h3>
         {WEB_STRATEGIES.map((s) => (
@@ -76,7 +76,7 @@ export function PolicySettings() {
         ))}
         {showAndroidPolicy ? (
           <>
-            <h3 className="mt-2 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h3 className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t('androidPolicy')}
             </h3>
             <CheckboxItem

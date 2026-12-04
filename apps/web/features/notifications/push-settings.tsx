@@ -283,9 +283,6 @@ setCameraPermission(
               {t('androidApp')}
             </span>
             <p className="text-xs text-muted-foreground">{t('androidAppBody')}</p>
-            <Badge variant="sage" className="w-fit">
-              {t('comingSoon')}
-            </Badge>
           </div>
           <div className="flex flex-col gap-2 rounded-lg border border-black/5 bg-white/80 p-3 dark:border-white/10 dark:bg-white/5">
             <span className="flex items-center gap-2 text-sm font-medium">
@@ -303,35 +300,7 @@ setCameraPermission(
             </div>
           </div>
         </div>
-        <ExtensionStatus />
       </div>
     </Surface>
-  );
-}
-
-/** Registration list for the browser extension, below the integration boxes. */
-function ExtensionStatus() {
-  const t = useTranslations('pwa'),
-    devices = useBrowserInstallations();
-  return (
-    <div className="grid content-start gap-2">
-      {devices.isPending ? null : devices.isError ? null : devices.data.length ? (
-        <ul className="flex flex-wrap gap-2">
-          {devices.data.map((device) => (
-            <li
-              key={device.id}
-              className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-1.5 text-xs dark:bg-white/5"
-            >
-              <span className="break-words">
-                {device.name} · {t(device.platform === 'CHROME' ? 'chrome' : 'firefox')}
-              </span>
-              <Badge variant="sage">{t('registered')}</Badge>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-xs text-muted-foreground">{t('noInstallations')}</p>
-      )}
-    </div>
   );
 }
