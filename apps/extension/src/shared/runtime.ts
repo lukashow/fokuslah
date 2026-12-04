@@ -1,4 +1,5 @@
 import { blockedSnapshot, launcherStatus } from './snapshot';
+import { createSocketHandover } from './socket-handover';
 import { createNudgeConsent } from './nudge/consent';
 import { createAccountNudgeAccess } from './nudge/account-access';
 import {
@@ -52,8 +53,7 @@ export function startBackground(config: {
   });
   const lease = createPolicyLease(local, rules.reconcile, Date.now);
   const intercepts = createInterceptQueue({ now: Date.now, uuid: () => crypto.randomUUID() });
-  let socket: ReturnType<typeof io> | null = null;
-  let socketToken: string | null = null;
+  const connection = createSocketHandover<ReturnType<typeof io>>();
   let deviceId: string | null = null;
   const timer = createSessionDisplay(Date.now);
   const consent = createNudgeConsent(local, Date.now);
@@ -61,7 +61,10 @@ export function startBackground(config: {
     (): boolean => consent.enabled(api.owner()) && accountNudges.allowed(),
   );
   const accountNudges = createAccountNudgeAccess(
-    () => (socket?.connected && deviceId && consent.available(api.owner()) ? api.owner() : null),
+    () =>
+      connection.current()?.connected && deviceId && consent.available(api.owner())
+        ? api.owner()
+        : null,
     async () => {
       const { data } = await api.client.GET('/users/me/preferences', { cache: 'no-store' });
       return data?.browserNudgesEnabled === true;
@@ -99,9 +102,7 @@ export function startBackground(config: {
     accountNudges.invalidate();
     rulesReady = false;
     privateSites.clear();
-    socket?.disconnect();
-    socket = null;
-    socketToken = null;
+    connection.clear();
     deviceId = null;
     timer.update(null);
     lastAck = null;
@@ -143,6 +144,7 @@ export function startBackground(config: {
     if (previous !== timer.read()?.id) intercepts.clear();
   }
   async function ack(payload: EnforcementAckInput) {
+    const socket = connection.current();
     if (socket?.connected) socket.emit('enforcement:ack', payload);
     else {
       const { error } = await api.client.POST('/enforcement/ack', { body: payload });
@@ -206,23 +208,21 @@ export function startBackground(config: {
   function connect() {
     const token = api.token();
     if (!token || !deviceId) return;
-    if (socket && socketToken === token) {
-      if (!socket.connected) socket.connect();
+    const same = connection.matching(token);
+    if (same) {
+      if (!same.active) same.connect();
       return;
     }
-    accountNudges.invalidate();
-    socket?.disconnect();
-    socketToken = token;
     const live = io(config.realtimeUrl, {
-      auth: { token, clientType: 'EXTENSION' },
+      auth: { token, clientType: 'EXTENSION', requireRegisteredDevice: true },
       autoConnect: false,
       forceNew: true,
       transports: ['websocket', 'polling'],
       tryAllTransports: true,
     });
-    socket = live;
+    connection.stage(token, live);
     live.on('user:updated', (raw: unknown) => {
-      if (socket !== live || !live.connected) return;
+      if (connection.current() !== live || !live.connected) return;
       const update = UserUpdatedSchema.safeParse(raw);
       if (update.success && !update.data.changed.includes('preferences')) return;
       // Clear an already presented document synchronously, before waiting for the
@@ -234,7 +234,7 @@ export function startBackground(config: {
     });
     const event = (action: () => Promise<void>) => {
       void serial(async () => {
-        if (socket !== live || !api.owner()) return;
+        if (connection.current() !== live || !api.owner()) return;
         try {
           await action();
         } catch (error) {
@@ -261,19 +261,27 @@ export function startBackground(config: {
         await browser.action.setBadgeText({ text: String(unread) });
       }),
     );
-    live.on('connect', () =>
+    live.on('connect', () => {
+      if (!api.owner() || api.token() !== token) {
+        connection.abandon(live);
+        return;
+      }
+      if (!connection.promote(live)) return;
+      accountNudges.invalidate();
       event(async () => {
         await fetchState();
         await accountNudges.refresh();
         await flush();
-      }),
-    );
+      });
+    });
+    live.on('connect_error', () => {
+      if (!live.active) connection.abandon(live);
+    });
     live.on('disconnect', (reason) => {
+      if (connection.current() !== live) return;
       void nudge.clear();
-      if (socket === live) {
-        accountNudges.invalidate();
-        consent.unavailable();
-      }
+      accountNudges.invalidate();
+      consent.unavailable();
       // Transport loss is offline; an explicit server revocation needs reauthentication now.
       if (reason === 'io server disconnect') event(() => sync(true));
     });
@@ -310,7 +318,7 @@ export function startBackground(config: {
       await privateSites.read();
       await fetchState();
       connect();
-      if (socket?.connected) await accountNudges.refresh();
+      if (connection.current()?.connected) await accountNudges.refresh();
       const { data } = await api.client.GET('/focus-sessions/active');
       if (data) display(data.session);
       await flush();
@@ -478,7 +486,7 @@ export function startBackground(config: {
         kind: 'POPUP',
         signedIn: !!owner,
         enforcementAvailable: !!owner && !!deviceId && consent.available(owner),
-        status: launcherStatus(access, !!owner && !!deviceId, !!socket?.connected),
+        status: launcherStatus(access, !!owner && !!deviceId, !!connection.current()?.connected),
       },
     };
   }
@@ -531,6 +539,7 @@ export function startBackground(config: {
   // Real traffic over the existing authenticated socket; an identical ACK is idempotent
   // on the server. Never emit session:heartbeat as though this companion held the host.
   setInterval(() => {
+    const socket = connection.current();
     if (socket?.connected && lease.current()?.state.focusLock.active && lastAck)
       socket.volatile.emit('enforcement:ack', lastAck);
   }, 20000);
