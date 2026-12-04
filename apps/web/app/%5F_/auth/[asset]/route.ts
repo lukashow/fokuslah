@@ -7,7 +7,7 @@ const projectId = /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const boundary = [
   "default-src 'none'",
   "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com",
-  "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com",
+  "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://apis.google.com https://www.googleapis.com/identitytoolkit/v3/relyingparty/",
   "style-src 'unsafe-inline'",
   "img-src 'self' data:",
   "frame-src 'self' https://accounts.google.com",
