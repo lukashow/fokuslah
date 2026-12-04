@@ -13,7 +13,32 @@ test('@smoke M4-05 direct SCREEN gets a verdict and Privacy Pause retains the sa
     'Requires the isolated P1 browser-enabled test server.',
   );
   test.setTimeout(120000);
-  await blockingOwner(page, 'en');
+  const owner = await blockingOwner(page, 'en');
+  await owner.setScreenHeartbeat(30);
+  let releasePreferences = () => {};
+  const initialPreferences = new Promise<void>((resolve) => {
+    releasePreferences = resolve;
+  });
+  await page.route('**/api/v1/users/me/preferences', async (route) => {
+    if (route.request().method() === 'GET') await initialPreferences;
+    await route.continue();
+  });
+  let quotaReady = false;
+  await page.route('**/api/v1/screen-monitoring/status', (route) =>
+    quotaReady
+      ? route.continue()
+      : route.fulfill({
+          status: 503,
+          json: { error: { code: 'INTERNAL_ERROR', message: 'Local test fixture' } },
+        }),
+  );
+  const screenEvents: string[] = [];
+  page.on('websocket', (socket) => {
+    socket.on('framesent', ({ payload }) => {
+      const event = typeof payload === 'string' && /^42\d*\["(screen:[a-z-]+)"/.exec(payload);
+      if (event) screenEvents.push(event[1]);
+    });
+  });
   let uploads = 0;
   page.on('request', (req) => {
     if (new URL(req.url()).pathname.endsWith('/screen-checks') && req.method() === 'POST')
@@ -44,6 +69,9 @@ test('@smoke M4-05 direct SCREEN gets a verdict and Privacy Pause retains the sa
     });
   });
   await page.goto('/en/focus');
+  const name = page.getByRole('textbox', { name: en.focus.setup.name });
+  await name.fill('Edited study name');
+  releasePreferences();
   const selected = page.getByRole('checkbox', { name: en.screen.setup.select });
   const accept = page.getByRole('button', { name: en.screen.consent.acceptShare });
   await selected.click();
@@ -70,11 +98,34 @@ test('@smoke M4-05 direct SCREEN gets a verdict and Privacy Pause retains the sa
       { timeout: 30_000 },
     );
   const baseline = verdict();
+  const started = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname.endsWith('/focus-sessions') &&
+      response.request().method() === 'POST' &&
+      response.status() === 201,
+  );
+  await expect(name).toHaveValue('Edited study name');
   await page.getByRole('button', { name: en.focus.setup.start, exact: true }).click();
-  // Live screen monitoring is the sixth HUD widget: open its drawer.
-  await page.getByRole('button', { name: en.focus.scene.drawer.screen }).click();
+  expect(await (await started).json()).toMatchObject({
+    name: 'Edited study name',
+    monitoringConfig: { screenHeartbeatSeconds: 30 },
+  });
+  await expect(page.getByRole('button', { name: en.focus.scene.drawer.screen })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  const hud = page.getByRole('region', { name: en.screen.live.title });
+  await expect(hud.getByText(en.screen.live.QUOTA_UNAVAILABLE)).toBeVisible();
+  await expect(hud.getByText(en.screen.live.QUOTA_EXHAUSTED)).toHaveCount(0);
+  expect(uploads).toBe(0);
+  quotaReady = true;
+  await hud.getByRole('button', { name: en.screen.retry }).click();
   expect((await (await baseline).json()).relevance).toBe('RELEVANT');
-  await page.getByRole('button', { name: en.screen.live.pauseChecks, exact: true }).click();
+  const pause = hud.getByRole('button', { name: en.screen.live.pauseChecks, exact: true });
+  await expect(pause).toBeVisible();
+  await pause.focus();
+  await page.keyboard.press('Space');
+  await expect(hud.getByRole('button', { name: en.screen.live.resumeChecks })).toBeFocused();
   await expect(page.getByText(en.screen.live.privacyPaused)).toBeVisible();
   const pausedUploads = uploads;
   // Longer than the normal dispatch floor: a paused generation dispatches nothing.
@@ -87,4 +138,10 @@ test('@smoke M4-05 direct SCREEN gets a verdict and Privacy Pause retains the sa
   ).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-picks', '1');
   expect((await (await resumed).json()).relevance).toBe('RELEVANT');
+  await page.getByTestId('session-stop').click();
+  await page.getByRole('button', { name: en.focus.session.stopConfirm }).click();
+  await expect(page).toHaveURL(/\/summary$/);
+  await expect.poll(() => screenEvents).toContain('screen:release');
+  for (const event of ['screen:pair', 'screen:sample', 'screen:refresh', 'screen:share'])
+    expect(screenEvents).not.toContain(event);
 });
