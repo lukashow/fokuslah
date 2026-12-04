@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import { userKeys } from '@/features/users/hooks';
 import { useScreenPreferences } from '../api/screen-checks';
-import { PillButton, Surface } from '@/components/design';
+import { PillButton, Surface, SkeletonRows } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { notifyScreenStop } from '../screen-consent';
 export function ScreenSettings() {
@@ -34,7 +34,10 @@ export function ScreenSettings() {
     <SettingsSection title={t('settings.title')} description={t('consent.explain')}>
       <Surface className="grid justify-items-start gap-3">
         {prefs.isPending ? (
-          <p role="status">{t('loading')}</p>
+          <div role="status" aria-label={t('loading')}>
+            <SkeletonRows count={1} />
+            <span className="sr-only">{t('loading')}</span>
+          </div>
         ) : prefs.isError ? (
           <PillButton onClick={() => void prefs.refetch()}>{t('retry')}</PillButton>
         ) : prefs.data.screenConsentAt ? (

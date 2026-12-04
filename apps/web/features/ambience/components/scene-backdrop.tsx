@@ -39,19 +39,22 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
   const poster = (assets.data ?? []).find((asset) => asset.kind === 'BACKGROUND_IMAGE');
 
   // Drive the embedded player's volume (0–100; 0 mutes). The volume is only
-  // applied to the active layer; the fading layer stays silent.
-  const muted = store.youtubeVolume <= 0;
+  // applied to the active layer; the fading layer stays silent. While the
+  // streaming radio plays, the video keeps running but stays muted.
+  const radioActive = store.isPlaying || store.currentId !== null;
+  const effectiveVolume = radioActive ? 0 : store.youtubeVolume;
+  const muted = effectiveVolume <= 0;
   useEffect(() => {
     const element = iframe.current;
     if (!element || !store.youtubeVideoId || !active) return;
-    const command = { event: 'command', func: 'setVolume', args: [store.youtubeVolume] };
+    const command = { event: 'command', func: 'setVolume', args: [effectiveVolume] };
     element.contentWindow?.postMessage(JSON.stringify(command), '*');
     if (muted) {
       element.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'mute' }), '*');
     } else {
       element.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unMute' }), '*');
     }
-  }, [store.youtubeVolume, store.youtubeVideoId, active, muted]);
+  }, [effectiveVolume, store.youtubeVideoId, active, muted]);
 
   const sceneClass =
     'bg-[radial-gradient(circle_at_15%_20%,#D3D5FD_0%,#F7F8FA_50%,#C6E4F8_100%)] dark:bg-[radial-gradient(circle_at_15%_20%,#31255A_0%,#151722_48%,#1B2838_100%)]';

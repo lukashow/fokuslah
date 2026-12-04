@@ -6,6 +6,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { Badge, PillButton, Surface } from '@/components/design';
+import { Skeleton } from '@/components/design/skeleton';
 
 export const fieldClass =
   'min-w-0 w-full rounded-control border border-input bg-background px-4 py-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -52,9 +53,10 @@ export function CatalogHeading({
 export function Loading() {
   const t = useTranslations('catalog');
   return (
-    <div role="status" className="grid gap-3">
-      <span className="text-sm text-muted-foreground">{t('loading')}</span>
-      <span aria-hidden="true" className="h-16 rounded-tile bg-muted motion-safe:animate-pulse" />
+    <div role="status" aria-label={t('loading')} className="grid gap-3">
+      <Skeleton className="h-8 w-56" />
+      <Skeleton className="h-16" />
+      <span className="sr-only">{t('loading')}</span>
     </div>
   );
 }

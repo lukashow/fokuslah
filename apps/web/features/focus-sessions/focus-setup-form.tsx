@@ -33,17 +33,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { CheckboxItem } from '@/components/design';
+import { CheckboxItem, PageSkeleton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import { useScreenPreferences } from '@/features/screen-monitoring/api/screen-checks';
 import { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
-import {
-  FocusProctoringPanel,
-  type ProctoringSelection,
-} from './components/focus-proctoring-panel';
+import { FocusProctoringPanel, type ProctoringSelection } from './components/focus-proctoring-panel';
+import { readCustomTimerQuery } from './components/custom-timer';
 import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
@@ -155,6 +153,15 @@ export function FocusSetupForm() {
   useEffect(() => {
     if (initialized.current || !tasks.isSuccess) return;
     initialized.current = true;
+    // Dashboard "Custom" card: prefill the timer from the ?timer=custom query.
+    const custom = readCustomTimerQuery(searchParams);
+    if (custom) {
+      setValue('timerConfig', {
+        ...timerConfig,
+        ...custom,
+        preset: null,
+      });
+    }
     const requested = requestedTaskId
       ? openTasks.find((task) => task.id === requestedTaskId)
       : undefined;
@@ -238,7 +245,7 @@ export function FocusSetupForm() {
   });
 
   if (tasks.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (tasks.isError) {
     return (
@@ -292,7 +299,7 @@ export function FocusSetupForm() {
                     disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
                     onCheckedChange={(next) => toggleTask(task.id, next)}
                     label={
-                      <label htmlFor={`task-${task.id}`} className="truncate">
+                      <label htmlFor={`task-${task.id}`} className="text-left">
                         {task.title}
                       </label>
                     }
@@ -302,6 +309,8 @@ export function FocusSetupForm() {
                         <input
                           type="radio"
                           name="current-task"
+                          aria-label={t('tasks.current', { title: task.title })}
+                          className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
                           checked={currentTaskId === task.id}
                           onChange={() => chooseCurrent(task.id)}
                         />
@@ -468,7 +477,7 @@ export function FocusSetupForm() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="ongoing-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
         >
           <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
             <h2

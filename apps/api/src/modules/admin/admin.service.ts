@@ -79,9 +79,11 @@ export class AdminService {
   }
   createMedia(actor: string, input: CreateMediaAssetInput) {
     const url =
-      input.source === 'STATIC'
-        ? this.manifest.has(input.url) && input.url
-        : input.kind === 'BACKGROUND_VIDEO' && normalizeYoutubeVideoId(input.url);
+      input.source === 'STREAM'
+        ? input.kind === 'MUSIC' && input.url
+        : input.source === 'STATIC'
+          ? this.manifest.has(input.url) && input.url
+          : input.kind === 'BACKGROUND_VIDEO' && normalizeYoutubeVideoId(input.url);
     if (!url) throw new AppException('VALIDATION_FAILED');
     return this.media.create(actor, { ...input, sortOrder: input.sortOrder ?? 0, url });
   }

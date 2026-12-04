@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { GOAL_TARGET_MINUTE_BOUNDS, type GoalPeriod } from '@fokuslah/shared';
 import { Icon, NumberInput } from '@fokuslah/ui';
 import { GoalRing, useAnalyticsOverviewQuery } from '@/features/analytics';
-import { PillButton, Surface } from '@/components/design';
+import { PillButton, Surface, PageSkeleton } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import type { Goals } from '@fokuslah/schemas';
 import { useGoalsQuery, useReplaceGoalsMutation } from './hooks';
@@ -48,7 +48,7 @@ export function GoalsForm() {
   }, [goals.data]);
 
   if (goals.isLoading || !draft) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (goals.isError || !goals.data) {
     return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;
@@ -76,36 +76,38 @@ export function GoalsForm() {
           {t('targetTitle')}
         </h2>
         <p className="text-xs text-muted-foreground">{t('targetBody')}</p>
-        {PERIODS.map((period) => (
-          <div
-            key={period}
-            className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground"
-          >
-            <span>{t(`${period}.label`)}</span>
-            <NumberInput
-              min={BOUNDS[period].min}
-              max={BOUNDS[period].max}
-              step={5}
-              value={draft[period] ?? ''}
-              placeholder={String(BOUNDS[period].min)}
-              aria-label={t(`${period}.label`)}
-              aria-describedby={`${period}-hint`}
-              decrementLabel={t(`${period}.decrease`)}
-              incrementLabel={t(`${period}.increase`)}
-              disabled={replace.isPending}
-              onChange={(event) => setValue(period, event.target.value)}
-            />
-            <span id={`${period}-hint`} className="text-[11px] font-normal">
-              {t(`${period}.hint`)}
-            </span>
-            {period === 'daily' && draft.daily === null ? (
-              <span className="text-[11px] font-normal text-red-600 dark:text-red-400">
-                <Icon name="info-circle" className="mr-1 inline size-3" aria-hidden="true" />
-                {t('daily.required')}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {PERIODS.map((period) => (
+            <div
+              key={period}
+              className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground"
+            >
+              <span>{t(`${period}.label`)}</span>
+              <NumberInput
+                min={BOUNDS[period].min}
+                max={BOUNDS[period].max}
+                step={5}
+                value={draft[period] ?? ''}
+                placeholder={String(BOUNDS[period].min)}
+                aria-label={t(`${period}.label`)}
+                aria-describedby={`${period}-hint`}
+                decrementLabel={t(`${period}.decrease`)}
+                incrementLabel={t(`${period}.increase`)}
+                disabled={replace.isPending}
+                onChange={(event) => setValue(period, event.target.value)}
+              />
+              <span id={`${period}-hint`} className="text-[11px] font-normal">
+                {t(`${period}.hint`)}
               </span>
-            ) : null}
-          </div>
-        ))}
+              {period === 'daily' && draft.daily === null ? (
+                <span className="text-[11px] font-normal text-red-600 dark:text-red-400">
+                  <Icon name="info-circle" className="mr-1 inline size-3" aria-hidden="true" />
+                  {t('daily.required')}
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </div>
         <div className="flex items-center gap-3">
           <PillButton onClick={save} disabled={replace.isPending || dailyInvalid}>
             {replace.isPending ? t('saving') : t('save')}

@@ -18,6 +18,8 @@ export const AuthSessionSchema = z.object({
   id: z.uuid(),
   clientType: z.enum(AUTH_CLIENT_TYPES),
   deviceLabel: z.string().nullable(),
+  /** Raw user agent captured at login, used by clients to show a browser/OS icon. */
+  userAgent: z.string().nullable(),
   lastUsedAt: isoDateTime(),
   current: z.boolean(),
 });

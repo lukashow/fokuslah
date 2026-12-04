@@ -6,7 +6,7 @@ import { addLocalDateDays, type Weekday } from '@fokuslah/shared';
 import type { HabitWithStats } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, Surface, Skeleton } from '@/components/design';
 import { usePreferencesQuery } from '@/features/users';
 import { HabitForm } from './habit-form';
 import { HabitHeatmap } from './habit-heatmap';
@@ -292,10 +292,18 @@ export function HabitsView() {
       </div>
 
       {habits.isLoading ? (
-        <div role="status" aria-label={t('loading')} className="grid gap-3">
-          {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="h-32 animate-pulse rounded-tile bg-black/5" />
+        <div role="status" aria-label={t('loading')} className="grid gap-3 xl:grid-cols-2">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="flex flex-col gap-3 rounded-card p-4">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-8" />
+                <Skeleton className="h-5 w-32" />
+              </div>
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-16 w-full" />
+            </div>
           ))}
+          <span className="sr-only">{t('loading')}</span>
         </div>
       ) : null}
       {habits.isError ? (

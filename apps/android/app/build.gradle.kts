@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -30,19 +31,30 @@ android {
     }
 
     signingConfigs {
-        val keystorePath = (System.getenv("KEYSTORE_FILE")
+        // Optional local signing properties, never committed (git-ignored).
+        // Copy keystore.properties.example and point it at your keystore.
+        val keystoreProperties = Properties().apply {
+            val propsFile = rootProject.file("keystore.properties")
+            if (propsFile.isFile) propsFile.inputStream().use { load(it) }
+        }
+        val keystorePath = (System.getenv("ANDROID_KEYSTORE_FILE")
+            ?: (keystoreProperties["RELEASE_KEYSTORE_FILE"] as String?)
             ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?))
             ?.takeIf { it.isNotBlank() }
         if (keystorePath != null) {
             create("release") {
-                storeFile = file(keystorePath)
-                storePassword = (System.getenv("KEYSTORE_PASSWORD")
+                // Relative paths resolve against the android root, not the app module.
+                storeFile = rootProject.file(keystorePath)
+                storePassword = (System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                    ?: (keystoreProperties["RELEASE_KEYSTORE_PASSWORD"] as String?)
                     ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?))
                     ?.takeIf { it.isNotBlank() }
-                keyAlias = (System.getenv("KEY_ALIAS")
+                keyAlias = (System.getenv("ANDROID_KEY_ALIAS")
+                    ?: (keystoreProperties["RELEASE_KEY_ALIAS"] as String?)
                     ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?))
                     ?.takeIf { it.isNotBlank() }
-                keyPassword = (System.getenv("KEY_PASSWORD")
+                keyPassword = (System.getenv("ANDROID_KEY_PASSWORD")
+                    ?: (keystoreProperties["RELEASE_KEY_PASSWORD"] as String?)
                     ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?))
                     ?.takeIf { it.isNotBlank() }
             }
@@ -51,9 +63,12 @@ android {
 
     buildTypes {
         debug {
-            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
-            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
-            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
+            val apiUrl = (System.getenv("ANDROID_API_URL")
+                ?: project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
+            val realtimeUrl = (System.getenv("ANDROID_REALTIME_URL")
+                ?: project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (System.getenv("ANDROID_WEB_APP_URL")
+                ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
@@ -61,13 +76,16 @@ android {
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
         }
         release {
-            val apiUrl = (System.getenv("FOKUSLAH_API_URL")
+            val apiUrl = (System.getenv("ANDROID_API_URL")
+                ?: System.getenv("FOKUSLAH_API_URL")
                 ?: project.findProperty("FOKUSLAH_API_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: "https://fokuslah-api.lukas.how"
-            val realtimeUrl = (System.getenv("FOKUSLAH_REALTIME_URL")
+            val realtimeUrl = (System.getenv("ANDROID_REALTIME_URL")
+                ?: System.getenv("FOKUSLAH_REALTIME_URL")
                 ?: project.findProperty("FOKUSLAH_REALTIME_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: apiUrl
-            val webAppUrl = (System.getenv("FOKUSLAH_WEB_APP_URL")
+            val webAppUrl = (System.getenv("ANDROID_WEB_APP_URL")
+                ?: System.getenv("FOKUSLAH_WEB_APP_URL")
                 ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: "https://fokuslah.lukas.how"
             // Flip default to false (or set FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS=false) before Play Store release.

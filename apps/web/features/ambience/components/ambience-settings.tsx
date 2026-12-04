@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, Surface, SkeletonRows } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { useMediaAssetsQuery } from '../api/catalog';
@@ -30,13 +30,13 @@ export function AmbienceSettings() {
         ? (normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl) ?? '')
         : '',
     );
-    setVolume(ambience.musicVolume);
+    setVolume(ambience.streamVolume ?? 50);
     store.setSelection({
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
       youtubeVideoId: ambience.backgroundYoutubeUrl,
     });
-    store.setVolume(ambience.musicVolume);
+    store.setStreamVolume(ambience.streamVolume ?? 50);
   }, [loaded, preferences.data, store]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
@@ -81,7 +81,10 @@ export function AmbienceSettings() {
   return (
     <SettingsSection title={t('title')} description={t('body')}>
       {assets.isLoading || preferences.isLoading ? (
-        <Surface className="text-sm text-muted-foreground">{t('loading')}</Surface>
+        <div role="status" aria-label={t('loading')}>
+          <SkeletonRows count={3} />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
       ) : null}
       {assets.isError || preferences.isError || update.isError ? (
         <Surface role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -144,10 +147,10 @@ export function AmbienceSettings() {
             onChange={(event) => {
               const next = Number(event.target.value);
               setVolume(next);
-              store.setVolume(next);
+              store.setStreamVolume(next);
             }}
-            onPointerUp={() => save({ musicVolume: volume })}
-            onKeyUp={() => save({ musicVolume: volume })}
+            onPointerUp={() => save({ streamVolume: volume })}
+            onKeyUp={() => save({ streamVolume: volume })}
             className="flex-1 accent-current"
           />
         </label>
@@ -159,28 +162,34 @@ export function AmbienceSettings() {
           <p className="text-xs text-muted-foreground">{t('background.body')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <PillButton
-            size="sm"
-            variant={!store.backgroundAssetId && !store.youtubeVideoId ? 'primary' : 'outline'}
+          <button
+            type="button"
             onClick={() => chooseBackground(null)}
+            aria-pressed={!store.backgroundAssetId && !store.youtubeVideoId}
+            className={`flex aspect-video w-32 flex-col items-center justify-center gap-1 rounded-lg text-left text-xs transition ${
+              !store.backgroundAssetId && !store.youtubeVideoId
+                ? 'border-2 border-dotted border-ink dark:border-white'
+                : 'border-2 border-dotted border-black/25 hover:border-ink/50 dark:border-white/30 dark:hover:border-white/50'
+            }`}
           >
-            {t('background.none')}
-          </PillButton>
+            <span className="font-medium">{t('background.none')}</span>
+          </button>
           {backgrounds.map((asset) => (
             <button
               key={asset.id}
               type="button"
               onClick={() => chooseBackground(asset.id)}
-              className={`overflow-hidden rounded-lg border-2 text-left ${
+              aria-pressed={store.backgroundAssetId === asset.id}
+              className={`aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
                 store.backgroundAssetId === asset.id
                   ? 'border-ink dark:border-white'
                   : 'border-transparent'
               }`}
             >
               {asset.kind === 'BACKGROUND_IMAGE' ? (
-                <img src={asset.url} alt="" className="h-20 w-32 object-cover" />
+                <img src={asset.url} alt="" className="size-full object-cover" />
               ) : (
-                <span className="grid h-20 w-32 place-items-center bg-black/5 text-xs">
+                <span className="grid size-full place-items-center bg-black/5 text-xs">
                   {t('background.video')}
                 </span>
               )}

@@ -43,10 +43,14 @@ function fixture(on = true) {
     disconnectSession: vi.fn(),
     toUser: vi.fn(),
   };
+  const presence = {
+    onlineDeviceIds: vi.fn().mockResolvedValue(new Set<string>()),
+  };
   const svc = new DevicesService(
     repo as unknown as DevicesRepository,
     new FakeClock(now),
     realtime as any,
+    presence as any,
     { FEATURE_BROWSER_ENFORCEMENT: on },
   );
   return { repo, svc, tx };

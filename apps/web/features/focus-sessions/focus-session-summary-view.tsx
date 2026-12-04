@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import type { GoalProgress } from '@fokuslah/schemas';
 import { Link } from '@/i18n/navigation';
 import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
+import { PageSkeleton } from '@/components/design/skeleton';
 import { formatClock } from './timer';
 import { productivityFormat } from './productivity-format';
 import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
@@ -18,7 +19,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
   const detail = useFocusSessionQuery(sessionId);
 
   if (summary.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (summary.isError || !summary.data) {
     const code = summary.isError ? sessionErrorCode(summary.error) : 'GENERIC';
@@ -31,7 +32,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
               ? tError(code)
               : tError('GENERIC')}
         </p>
-        <Link className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.HISTORY}>
+        <Link prefetch className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.HISTORY}>
           {t('historyLink')}
         </Link>
       </div>
@@ -190,12 +191,14 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
 
       <div className="flex flex-wrap gap-3">
         <Link
+          prefetch
           className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
           href={APP_ROUTES.HISTORY}
         >
           {t('historyLink')}
         </Link>
         <Link
+          prefetch
           className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white"
           href={APP_ROUTES.FOCUS}
         >

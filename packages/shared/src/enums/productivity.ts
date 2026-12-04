@@ -20,5 +20,5 @@ export type HabitScheduleMode = (typeof HABIT_SCHEDULE_MODES)[number];
 export const MEDIA_KINDS = ['MUSIC', 'BACKGROUND_IMAGE', 'BACKGROUND_VIDEO'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
-export const MEDIA_SOURCES = ['STATIC', 'YOUTUBE'] as const;
+export const MEDIA_SOURCES = ['STATIC', 'YOUTUBE', 'STREAM'] as const;
 export type MediaSource = (typeof MEDIA_SOURCES)[number];

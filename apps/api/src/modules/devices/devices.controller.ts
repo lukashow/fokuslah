@@ -45,7 +45,7 @@ export class DevicesController {
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
     operationId: 'devices_browserInstallations',
-    summary: 'List your non-revoked browser registrations, not live presence',
+    summary: 'List your non-revoked browser registrations with live presence',
   })
   @ZodResponse({ status: 200, type: BrowserInstallationsDto })
   @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN', 'UNAUTHENTICATED')

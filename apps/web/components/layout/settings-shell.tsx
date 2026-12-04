@@ -10,7 +10,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 interface SettingsNavItem {
   href: string;
   /** Key relative to the `settings.nav` message namespace. */
-  labelKey: 'general' | 'goals' | 'distractions' | 'monitoring' | 'ambience' | 'privacy';
+  labelKey: 'general' | 'goals' | 'distractions' | 'devices' | 'ambience' | 'privacy';
   icon: Parameters<typeof Icon>[0]['name'];
 }
 
@@ -22,7 +22,7 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { href: APP_ROUTES.SETTINGS_PREFERENCES, labelKey: 'general', icon: 'settings' },
   { href: APP_ROUTES.SETTINGS_GOALS, labelKey: 'goals', icon: 'target' },
   { href: APP_ROUTES.SETTINGS_DISTRACTIONS, labelKey: 'distractions', icon: 'target-arrow' },
-  { href: APP_ROUTES.SETTINGS_MONITORING, labelKey: 'monitoring', icon: 'eye' },
+  { href: APP_ROUTES.SETTINGS_DEVICES, labelKey: 'devices', icon: 'device-mobile' },
   { href: APP_ROUTES.SETTINGS_AMBIENCE, labelKey: 'ambience', icon: 'music' },
   { href: APP_ROUTES.SETTINGS_PRIVACY, labelKey: 'privacy', icon: 'lock' },
 ];
@@ -49,6 +49,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-2 whitespace-nowrap rounded-lg p-3 text-sm font-medium transition-colors',

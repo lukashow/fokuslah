@@ -10,7 +10,7 @@ import {
 } from '@fokuslah/shared';
 import { NumberInput } from '@fokuslah/ui';
 import { useRouter } from '@/i18n/navigation';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, Surface, PageSkeleton } from '@/components/design';
 import { useMeQuery, useOnboardingStepMutation } from './hooks';
 
 const STEPS: OnboardingStep[] = ['CATEGORY', 'GOALS', 'WEEK', 'PERMISSIONS', 'FIRST_SESSION'];
@@ -24,7 +24,7 @@ export function OnboardingWizard() {
   const [index, setIndex] = useState<number | null>(null);
   const [goals, setGoals] = useState({ daily: 120, weekly: 600, monthly: 2400 });
 
-  if (me.isLoading) return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+  if (me.isLoading) return <PageSkeleton label={t('loading')} />;
   if (me.isError || !me.data)
     return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;
   if (me.data.onboarding.completed) {

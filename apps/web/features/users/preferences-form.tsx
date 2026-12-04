@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Theme } from '@fokuslah/shared';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { getThemeStore } from '@/stores/theme';
-import { Surface } from '@/components/design';
+import { Surface, PageSkeleton } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import {
   Select,
@@ -88,7 +88,7 @@ export function PreferencesForm() {
     if (preferences.data) themeStore.getState().setTheme(preferences.data.theme);
   }, [preferences.data, themeStore]);
 
-  if (preferences.isLoading) return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+  if (preferences.isLoading) return <PageSkeleton label={t('loading')} />;
   if (preferences.isError || !preferences.data) {
     return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;
   }

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { authSessions, devices, users, type Database } from '@fokuslah/db';
 import type { AuthClientType } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
@@ -32,7 +32,13 @@ export class DevicesRepository {
 
   browserInstallations(userId: string) {
     return this.db
-      .select({ id: devices.id, name: devices.name, platform: devices.platform })
+      .select({
+        id: devices.id,
+        name: devices.name,
+        platform: sql<'CHROME' | 'FIREFOX'>`${devices.platform}`,
+        appVersion: devices.appVersion,
+        lastSeenAt: devices.lastSeenAt,
+      })
       .from(devices)
       .where(
         and(

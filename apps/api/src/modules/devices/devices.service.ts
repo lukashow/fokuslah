@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { RegisterDeviceInput, UpdateDeviceInput } from '@fokuslah/schemas';
-import { BrowserInstallationsSchema } from '@fokuslah/schemas';
 import { DEVICE_ACTIVE_MAX } from '@fokuslah/shared';
 import type { CurrentUser } from '../../common/auth/current-user.decorator';
 import { Clock } from '../../common/clock/clock';
@@ -8,6 +7,7 @@ import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { DevicesRepository } from './devices.repository';
+import { DevicePresenceService } from './device-presence.service';
 
 type Principal = Pick<CurrentUser, 'id' | 'authSessionId' | 'clientType'>;
 type Session = { revokedAt: Date | null; expiresAt: Date };
@@ -20,11 +20,14 @@ export class DevicesService {
     private readonly repo: DevicesRepository,
     private readonly clock: Clock,
     private readonly realtime: RealtimeEmitter,
+    private readonly presence: DevicePresenceService,
     @Inject(API_ENV) private readonly env: Pick<ApiEnv, 'FEATURE_BROWSER_ENFORCEMENT'>,
   ) {}
 
   async browserInstallations(owner: string) {
-    return BrowserInstallationsSchema.parse(await this.repo.browserInstallations(owner));
+    const onlineIds = await this.presence.onlineDeviceIds(owner);
+    const rows = await this.repo.browserInstallations(owner);
+    return rows.map((row) => ({ ...row, online: onlineIds.has(row.id) }));
   }
 
   register(user: Principal, input: RegisterDeviceInput) {

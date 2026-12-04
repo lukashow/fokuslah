@@ -20,6 +20,13 @@
     "registered": "已注册",
     "noInstallations": "尚未注册任何浏览器扩展。",
     "refresh": "刷新注册记录",
+    "online": "在线",
+    "offline": "离线",
+    "version": "v{version}",
+    "lastSeen": "最后活跃 {time}",
+    "logout": "退出登录",
+    "logoutDevice": "退出 {name}",
+    "logoutAll": "退出所有设备",
     "unlocks": "解除屏蔽",
     "policyStatus": "专注屏蔽：{focus}。每日屏蔽：{daily}。",
     "on": "开启",
@@ -739,7 +746,7 @@
       "general": "通用",
       "goals": "目标",
       "distractions": "应用与网站屏蔽",
-      "monitoring": "监控权限",
+      "devices": "设备集成",
       "ambience": "氛围",
       "privacy": "隐私与数据"
     },
@@ -934,7 +941,7 @@
         "label": "你在做什么？",
         "hint": "最多选择五个任务。只选一个任务可以得到最准确的监督。",
         "empty": "还没有未完成任务。你也可以不选任务直接专注。",
-        "current": "当前任务",
+        "current": "当前任务（{title}）",
         "max": "最多可以选择五个任务。",
         "count": "已选择任务：{count}"
       },
@@ -1220,15 +1227,24 @@
       "extendedRatio": "50/10",
       "tasksRatio": "待办",
       "open": "打开专注设置",
-      "classicBody": "较短的番茄钟间隔，适合阅读、处理工单和日常工作。",
-      "classicDuration": "专注 25 分钟 / 休息 5 分钟",
-      "extendedBody": "更长的专注块，适合深度学习、写作和创作。",
-      "extendedDuration": "专注 50 分钟 / 休息 10 分钟",
-      "tasksTitle": "规划任务",
-      "tasksBody": "整理待办清单，让会话可以一键开始。",
-      "tasksMeta": "任务与优先级",
-      "openTasks": "打开任务",
+      "customTitle": "自定义",
       "start": "开始"
+    },
+    "custom": {
+      "eyebrow": "自定义番茄钟",
+      "title": "设置你的计时器",
+      "body": "为会话选择四个数字，它们会填入设置表单。",
+      "fields": {
+        "focusMinutes": "专注分钟数",
+        "shortBreakMinutes": "短休息分钟数",
+        "longBreakMinutes": "长休息分钟数",
+        "plannedCycles": "计划轮数"
+      },
+      "decrease": "减少{field}",
+      "increase": "增加{field}",
+      "boundsHint": "专注最长 180 分钟；最多 12 轮。",
+      "start": "开始",
+      "cancel": "取消"
     },
     "goals": {
       "title": "目标进度",
@@ -1727,7 +1743,8 @@
       "apply": "应用",
       "clear": "清除",
       "youtubeSaved": "已保存视频：{id}",
-      "selected": "已选择：{title}"
+      "selected": "已选择：{title}",
+      "noneBody": "保持简洁安静的场景。"
     },
     "attributions": {
       "title": "署名",
@@ -1753,7 +1770,9 @@
       "empty": "暂无可用曲目。",
       "builtIn": "内置曲目",
       "youtubeVolume": "视频音量",
-      "youtubeVolumeHint": "氛围视频默认静音播放。"
+      "youtubeVolumeHint": "氛围视频默认静音播放。",
+      "streamVolume": "电台音量",
+      "streamVolumeHint": "播放电台时，氛围视频保持静音。"
     },
     "scene": {
       "drawerTitle": "场景背景",
@@ -1801,7 +1820,14 @@
     "updateAvailable": "有新版本可用。",
     "reload": "重新加载",
     "offlineTitle": "你已离线",
-    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。"
+    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。",
+    "deviceIntegration": "设备集成",
+    "deviceIntegrationBody": "安装应用并连接你的配套设备。",
+    "installHeading": "安装 Fokuslah",
+    "browserPermissions": "浏览器权限",
+    "browserPermissionsBody": "授予应用所需的浏览器权限。每项检查只会打开一次浏览器权限提示。",
+    "screenPermission": "屏幕共享",
+    "unsupportedShort": "不支持"
   },
   "legal": {
     "privacy": {
@@ -1950,5 +1976,20 @@
         }
       }
     }
+  },
+  "devices": {
+    "loggedInTitle": "已登录设备",
+    "loggedInBody": "当前登录到你账号的所有设备和浏览器。",
+    "loggedInError": "无法加载会话列表。",
+    "loggedInRetry": "重试",
+    "loggedInEmpty": "没有其他设备正在登录。",
+    "loggedInLogoutError": "无法退出该设备。",
+    "lastUsed": "最后活跃 {time}",
+    "thisDevice": "本设备",
+    "logout": "退出登录",
+    "logoutDevice": "退出 {name}",
+    "logoutOthers": "退出其他设备",
+    "unknownBrowser": "未知浏览器",
+    "unknownOs": "未知操作系统"
   }
 }

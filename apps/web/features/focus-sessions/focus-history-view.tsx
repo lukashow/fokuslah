@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
+import { SkeletonRows } from '@/components/design/skeleton';
 import { useFocusSessionHistoryQuery } from './hooks';
 import { productivityFormat } from './productivity-format';
 
@@ -25,7 +26,7 @@ export function FocusHistoryView() {
         <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
       </header>
 
-      {history.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {history.isLoading ? <SkeletonRows count={6} /> : null}
       {history.isError ? (
         <div className="flex flex-col items-start gap-3">
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -44,6 +45,7 @@ export function FocusHistoryView() {
         <div className="flex flex-col items-start gap-3">
           <p className="text-sm text-muted-foreground">{t('empty')}</p>
           <Link
+            prefetch
             className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white"
             href={APP_ROUTES.FOCUS}
           >
@@ -76,6 +78,7 @@ export function FocusHistoryView() {
                     })}
               </span>
               <Link
+                prefetch
                 className="inline-flex items-center gap-1 text-sm text-ink dark:text-white underline"
                 href={APP_ROUTES.FOCUS_SESSION_SUMMARY(item.id)}
                 aria-label={t('openSummary', { name: item.name })}

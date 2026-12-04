@@ -18,7 +18,7 @@ export function AdminAccess({ children }: { children: ReactNode }) {
     return (
       <section className="grid gap-4">
         <h1 className="text-2xl font-semibold">{t('denied')}</h1>
-        <Link className="underline" href={APP_ROUTES.SETTINGS_PREFERENCES}>
+        <Link prefetch className="underline" href={APP_ROUTES.SETTINGS_PREFERENCES}>
           {t('back')}
         </Link>
       </section>

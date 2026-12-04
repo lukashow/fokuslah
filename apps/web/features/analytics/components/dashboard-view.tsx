@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, PillButton, Skeleton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
+import { CustomTimerDialog } from '@/features/focus-sessions/components/custom-timer-dialog';
 import {
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
@@ -29,6 +31,7 @@ function localDateOf(instant: string, timeZone: string): string {
 
 export function DashboardView() {
   const t = useTranslations('dashboard');
+  const [showCustomTimer, setShowCustomTimer] = useState(false);
   const daily = useAnalyticsOverviewQuery('DAILY');
   const weekly = useAnalyticsOverviewQuery('WEEKLY');
   const monthly = useAnalyticsOverviewQuery('MONTHLY');
@@ -67,6 +70,7 @@ export function DashboardView() {
           <Badge variant="lavender">{t('quickFocus.label')}</Badge>
           <Link
             href={APP_ROUTES.FOCUS}
+            prefetch
             className="inline-flex items-center gap-2 text-sm font-medium text-ink dark:text-white"
           >
             <Icon name="player-play" className="size-4" />
@@ -78,8 +82,8 @@ export function DashboardView() {
       {active.data?.session ? <OngoingSessionBanner session={active.data.session} /> : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Focus sessions: three compact vertical cards in one row, minimal
-            height, so the section sits beside the goal progress. */}
+        {/* Focus sessions: three compact vertical cards in one row, stretching
+            to match the goal progress card beside it. */}
         <Surface className="flex flex-col gap-4 lg:col-span-4">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -88,6 +92,7 @@ export function DashboardView() {
             </div>
             <Link
               href={APP_ROUTES.FOCUS}
+              prefetch
               aria-label={t('presets.open')}
               className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10"
             >
@@ -95,19 +100,16 @@ export function DashboardView() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid flex-1 grid-cols-3 gap-2">
             <Link
               href={APP_ROUTES.FOCUS}
+              prefetch
               className="flex flex-col gap-2 rounded-tile bg-lavender p-3 text-ink transition hover:brightness-[0.98]"
             >
               <h3 className="text-center text-xs font-semibold">{t('presets.classicTitle')}</h3>
               <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
                 {t('presets.classicRatio')}
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="clock" className="size-3" />
-                {t('presets.classicDuration')}
-              </span>
             </Link>
 
             <Link
@@ -118,27 +120,22 @@ export function DashboardView() {
               <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
                 {t('presets.extendedRatio')}
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="clock" className="size-3" />
-                {t('presets.extendedDuration')}
-              </span>
             </Link>
 
-            <Link
-              href={APP_ROUTES.TASKS}
-              className="flex flex-col gap-2 rounded-tile bg-sage p-3 text-ink transition hover:brightness-[0.98]"
+            <button
+              type="button"
+              onClick={() => setShowCustomTimer(true)}
+              className="flex flex-col gap-2 rounded-tile border border-dashed border-black/15 p-3 text-ink transition hover:bg-black/5 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
             >
-              <h3 className="text-center text-xs font-semibold">{t('presets.tasksTitle')}</h3>
-              <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
-                {t('presets.tasksRatio')}
+              <h3 className="text-center text-xs font-semibold">{t('presets.customTitle')}</h3>
+              <p className="grid flex-1 place-items-center text-center">
+                <Icon name="plus" className="size-9" />
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="list-check" className="size-3" />
-                {t('presets.tasksMeta')}
-              </span>
-            </Link>
+            </button>
           </div>
         </Surface>
+
+        {showCustomTimer ? <CustomTimerDialog onDismiss={() => setShowCustomTimer(false)} /> : null}
 
         {/* Goal progress: beside the focus sessions. */}
         <Surface className="lg:col-span-8">
@@ -158,7 +155,18 @@ export function DashboardView() {
           {loading ? (
             <div role="status" aria-label={t('loading')} className="grid gap-3 sm:grid-cols-3">
               {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="h-24 animate-pulse rounded-tile bg-black/5" />
+                <div
+                  key={index}
+                  className="flex items-center gap-3 rounded-tile border border-black/5 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5"
+                >
+                  <Skeleton className="size-20 shrink-0 rounded-lg" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <Skeleton className="h-3 w-1/2" />
+                    <Skeleton className="h-6 w-16" />
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-3 w-2/3" />
+                  </div>
+                </div>
               ))}
               <span className="sr-only">{t('loading')}</span>
             </div>
@@ -254,9 +262,7 @@ export function DashboardView() {
             <Badge variant="sky">{todaySessions.length}</Badge>
           </div>
           <div className="mt-3">
-            {history.isLoading ? (
-              <p className="text-sm text-muted-foreground">{t('loading')}</p>
-            ) : null}
+            {history.isLoading ? <SkeletonRows count={4} /> : null}
             {history.isError ? (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">
                 {t('error')}

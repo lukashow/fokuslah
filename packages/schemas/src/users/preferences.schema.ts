@@ -58,6 +58,8 @@ export const HydrationSettingsSchema = z.object({
 export const AmbienceSettingsSchema = z.object({
   musicAssetId: z.uuid().nullable(),
   musicVolume: z.number().int().min(0).max(100),
+  /** Streaming radio volume 0–100; the radio is a catalog MUSIC/STREAM asset. */
+  streamVolume: z.number().int().min(0).max(100),
   backgroundAssetId: z.uuid().nullable(),
   // Input accepts a supported URL; the API persists only the 11-char id (BR-TLS-06).
   backgroundYoutubeUrl: z
@@ -186,6 +188,7 @@ export const DEFAULT_PREFERENCES = {
   ambience: {
     musicAssetId: null,
     musicVolume: 50,
+    streamVolume: 50,
     backgroundAssetId: null,
     backgroundYoutubeUrl: null,
   },

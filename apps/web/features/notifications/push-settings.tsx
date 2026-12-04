@@ -3,15 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { PillButton, Surface } from '@/components/design';
 import { rowClass } from '@/components/catalog/presentation';
-import { useBrowserInstallations } from '@/features/enforcement/blocking-api';
 import { api } from '@/lib/api-client';
-
-interface InstallPromptEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 const SUBSCRIPTION_ID_KEY = 'fokuslah.pushSubscriptionId';
 
@@ -32,7 +26,7 @@ function decodeKey(base64: string): Uint8Array<ArrayBuffer> {
     .replaceAll('_', '/');
   const raw = atob(padded);
   const bytes = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+  for (let i = 0; i < bytes.length; i += 1) bytes[i] = raw.charCodeAt(i);
   return bytes;
 }
 
@@ -47,7 +41,7 @@ function encodeKey(key: ArrayBuffer | null): string {
 /** One permission row: status + Grant button, green "Permission granted" when done. */
 type BrowserPermission = 'granted' | 'denied' | 'default' | 'prompt' | 'unsupported';
 
-function PermissionRow({
+export function PermissionRow({
   icon,
   label,
   permission,
@@ -55,7 +49,7 @@ function PermissionRow({
   onGrant,
   requestLabel,
 }: {
-  icon: 'bell' | 'camera';
+  icon: 'bell' | 'camera' | 'device-desktop';
   label: string;
   permission: BrowserPermission;
   busy: boolean;
@@ -91,22 +85,21 @@ function PermissionRow({
   );
 }
 
-/** FR-NTF-03 + PWA install: browser permission, subscription sync and install prompt. */
+/** FR-NTF-03: browser permission, subscription sync; camera and screen prompts. */
 export function PushSettings() {
   const t = useTranslations('pwa');
   const [supported, setSupported] = useState(false);
   const [permission, setPermission] = useState<BrowserPermission>('default');
   const [cameraPermission, setCameraPermission] = useState<BrowserPermission>('default');
+  const [screenPermission, setScreenPermission] = useState<BrowserPermission>('default');
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const [install, setInstall] = useState<InstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     setSupported('serviceWorker' in navigator && 'PushManager' in window);
     if (typeof Notification !== 'undefined') setPermission(Notification.permission);
-    // Track both permissions via the Permissions API when available.
+    // Track the browser-backed permissions via the Permissions API when available.
     if (navigator.permissions?.query) {
       for (const name of ['notifications', 'camera'] as const) {
         void navigator.permissions
@@ -123,25 +116,14 @@ export function PushSettings() {
           .catch(() => {});
       }
     }
+    // Screen capture permission is not exposed by the Permissions API in any
+    // stable browser, so surface it only when the browser supports capture.
+    if (!navigator.mediaDevices?.getDisplayMedia) setScreenPermission('unsupported');
     if (!('serviceWorker' in navigator)) return;
     void navigator.serviceWorker.ready
       .then((registration) => registration.pushManager.getSubscription())
       .then((subscription) => setEnabled(Boolean(subscription)))
       .catch(() => {});
-    const onPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstall(event as InstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setInstall(null);
-    };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
   }, []);
 
   const enable = async () => {
@@ -188,7 +170,7 @@ export function PushSettings() {
       stream.getTracks().forEach((track) => track.stop());
       setCameraPermission('granted');
     } catch {
-setCameraPermission(
+      setCameraPermission(
         ((await navigator.permissions
           ?.query({ name: 'camera' })
           .then((status) => status.state)
@@ -199,40 +181,36 @@ setCameraPermission(
     }
   };
 
-  const disable = async () => {
+  const grantScreen = async () => {
     setBusy(true);
-    setError(false);
     try {
-      const registration = await serviceWorkerReady();
-      const subscription = await registration.pushManager.getSubscription();
-      const id = localStorage.getItem(SUBSCRIPTION_ID_KEY);
-      await subscription?.unsubscribe();
-      if (id) await api.DELETE('/push-subscriptions/{id}', { params: { path: { id } } });
-      localStorage.removeItem(SUBSCRIPTION_ID_KEY);
-      setEnabled(false);
+      // One capture round-trip purely to obtain the browser permission: the
+      // stream is stopped right away (PRV — screen frames are never stored,
+      // logged, or sent anywhere from this surface).
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setScreenPermission('granted');
     } catch {
-      setError(true);
+      // NotSupportedError-type failures mean the browser cannot share at all;
+      // a user cancel (NotAllowedError) keeps the row actionable.
+      setScreenPermission('default');
     } finally {
       setBusy(false);
     }
   };
-  void disable;
 
   return (
     <Surface className="flex flex-col gap-4" data-testid="pwa-settings">
-      <div>
-        <h2 className="text-lg font-medium tracking-tight">{t('installTitle')}</h2>
-        <p className="text-xs text-muted-foreground">{t('installBody')}</p>
-      </div>
-
+      <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
+        {t('browserPermissions')}
+      </h2>
       <div className="grid content-start gap-3">
-        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('browserSettings')}</h3>
         <PermissionRow
           icon="bell"
           label={t('pushTitle')}
           permission={supported ? permission : 'unsupported'}
           busy={busy}
-          onGrant={() => void (enabled ? enable() : enable())}
+          onGrant={() => void enable()}
           requestLabel={t('enable')}
         />
         <PermissionRow
@@ -243,6 +221,14 @@ setCameraPermission(
           onGrant={() => void grantCamera()}
           requestLabel={t('grantPermission')}
         />
+        <PermissionRow
+          icon="device-desktop"
+          label={t('screenPermission')}
+          permission={screenPermission}
+          busy={busy}
+          onGrant={() => void grantScreen()}
+          requestLabel={t('grantPermission')}
+        />
         {error ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {t('error')}
@@ -250,88 +236,6 @@ setCameraPermission(
         ) : null}
         {enabled ? <p className="text-xs text-muted-foreground">{t('enabled')}</p> : null}
       </div>
-
-      <div className="grid content-start gap-3 border-t border-black/5 pt-4 dark:border-white/10">
-        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('appIntegration')}</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="flex flex-col gap-2 rounded-lg border border-black/5 bg-white/80 p-3 dark:border-white/10 dark:bg-white/5">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <Icon name="download" className="size-4 text-muted-foreground" />
-              {t('browserApp')}
-            </span>
-            <p className="text-xs text-muted-foreground">{t('browserAppBody')}</p>
-            {installed ? (
-              <p className="text-xs text-green-600 dark:text-green-400">{t('installed')}</p>
-            ) : install ? (
-              <PillButton
-                size="sm"
-                className="w-fit"
-                onClick={() => {
-                  void install.prompt();
-                  void install.userChoice.then(() => setInstall(null));
-                }}
-              >
-                {t('installAction')}
-              </PillButton>
-            ) : (
-              <p className="text-xs text-muted-foreground">{t('installHint')}</p>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 rounded-lg border border-black/5 bg-white/80 p-3 dark:border-white/10 dark:bg-white/5">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <Icon name="device-mobile" className="size-4 text-muted-foreground" />
-              {t('androidApp')}
-            </span>
-            <p className="text-xs text-muted-foreground">{t('androidAppBody')}</p>
-            <Badge variant="sage" className="w-fit">
-              {t('comingSoon')}
-            </Badge>
-          </div>
-          <div className="flex flex-col gap-2 rounded-lg border border-black/5 bg-white/80 p-3 dark:border-white/10 dark:bg-white/5">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <Icon name="puzzle" className="size-4 text-muted-foreground" />
-              {t('extensionApp')}
-            </span>
-            <p className="text-xs text-muted-foreground">{t('extensionBody')}</p>
-            <div className="flex flex-wrap gap-2">
-              <PillButton size="sm" variant="outline" disabled>
-                {t('chrome')}
-              </PillButton>
-              <PillButton size="sm" variant="outline" disabled>
-                {t('firefox')}
-              </PillButton>
-            </div>
-          </div>
-        </div>
-        <ExtensionStatus />
-      </div>
     </Surface>
-  );
-}
-
-/** Registration list for the browser extension, below the integration boxes. */
-function ExtensionStatus() {
-  const t = useTranslations('pwa'),
-    devices = useBrowserInstallations();
-  return (
-    <div className="grid content-start gap-2">
-      {devices.isPending ? null : devices.isError ? null : devices.data.length ? (
-        <ul className="flex flex-wrap gap-2">
-          {devices.data.map((device) => (
-            <li
-              key={device.id}
-              className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-1.5 text-xs dark:bg-white/5"
-            >
-              <span className="break-words">
-                {device.name} · {t(device.platform === 'CHROME' ? 'chrome' : 'firefox')}
-              </span>
-              <Badge variant="sage">{t('registered')}</Badge>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-xs text-muted-foreground">{t('noInstallations')}</p>
-      )}
-    </div>
   );
 }

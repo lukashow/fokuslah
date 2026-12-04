@@ -2,8 +2,8 @@
 import { useTranslations } from 'next-intl';
 import { WEB_STRATEGIES } from '@fokuslah/shared';
 import { hasErrorCode } from '@fokuslah/sdk';
-import { Failure, Loading, rowClass } from '@/components/catalog/presentation';
-import { Surface } from '@/components/design';
+import { Failure, Loading } from '@/components/catalog/presentation';
+import { CheckboxItem, RadioItem, Surface } from '@/components/design';
 import { useGoalsQuery } from '@/features/users/hooks';
 import { isAndroidEnforcementEnabled } from '@/lib/env';
 import { useBlockingSettings, useSaveBlockingSettings } from './blocking-api';
@@ -39,74 +39,64 @@ export function PolicySettings() {
       <h2 className="text-lg font-medium tracking-tight">{t('policy')}</h2>
       <fieldset disabled={save.isPending} className="grid gap-2">
         <legend className="sr-only">{t('policy')}</legend>
-        <label className={rowClass}>
-          <span>{t('focus')}</span>
-          <input
-            type="checkbox"
-            checked={focusModeEnabled}
-            onChange={(e) => save.mutate({ focusModeEnabled: e.target.checked })}
-          />
-        </label>
-        <label className={rowClass}>
-          <span>{t('daily')}</span>
-          <input
-            type="checkbox"
-            disabled={missing && !dailyAccountabilityEnabled}
-            aria-describedby={missing ? 'daily-prerequisite' : undefined}
-            checked={dailyAccountabilityEnabled}
-            onChange={(e) => save.mutate({ dailyAccountabilityEnabled: e.target.checked })}
-          />
-        </label>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {t('policy')}
+        </h3>
+        <CheckboxItem
+          checked={focusModeEnabled}
+          label={t('focus')}
+          onCheckedChange={(checked) => save.mutate({ focusModeEnabled: checked })}
+        />
+        <CheckboxItem
+          checked={dailyAccountabilityEnabled}
+          label={t('daily')}
+          disabled={missing && !dailyAccountabilityEnabled}
+          aria-describedby={missing ? 'daily-prerequisite' : undefined}
+          onCheckedChange={(checked) => save.mutate({ dailyAccountabilityEnabled: checked })}
+        />
         {missing && (
-          <p className="text-sm" id="daily-prerequisite">
+          <p className="px-4 text-sm text-muted-foreground" id="daily-prerequisite">
             {t('prerequisite')}
           </p>
         )}
-        <fieldset className="mt-2 grid gap-2">
-          <legend className="font-semibold">{t('strategy')}</legend>
-          {WEB_STRATEGIES.map((s) => (
-            <label key={s} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="webStrategy"
-                value={s}
-                checked={webStrategy === s}
-                onChange={() => save.mutate({ webStrategy: s })}
-              />
-              {t(s === 'BLOCKLIST' ? 'blocklist' : 'allowlist')}
-            </label>
-          ))}
-        </fieldset>
+        <h3 className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {t('strategy')}
+        </h3>
+        {WEB_STRATEGIES.map((s) => (
+          <RadioItem
+            key={s}
+            name="webStrategy"
+            value={s}
+            checked={webStrategy === s}
+            onChange={(value) =>
+              save.mutate({ webStrategy: value as (typeof WEB_STRATEGIES)[number] })
+            }
+            label={t(s === 'BLOCKLIST' ? 'blocklist' : 'allowlist')}
+          />
+        ))}
         {showAndroidPolicy ? (
-          <fieldset className="mt-4 grid gap-2 border-t border-black/10 pt-4 dark:border-white/10">
-            <legend className="font-semibold">{t('androidPolicy')}</legend>
-            <label className={rowClass}>
-              <span>{t('androidFocus')}</span>
-              <input
-                type="checkbox"
-                checked={Boolean(androidFocusEnabled)}
-                onChange={(e) => save.mutate({ androidFocusEnabled: e.target.checked })}
-              />
-            </label>
-            <label className={rowClass}>
-              <span>{t('androidDaily')}</span>
-              <input
-                type="checkbox"
-                disabled={missing && !androidDailyEnabled}
-                aria-describedby={missing ? 'daily-prerequisite' : undefined}
-                checked={Boolean(androidDailyEnabled)}
-                onChange={(e) => save.mutate({ androidDailyEnabled: e.target.checked })}
-              />
-            </label>
-            <label className={rowClass}>
-              <span>{t('suppressNotifications')}</span>
-              <input
-                type="checkbox"
-                checked={Boolean(suppressNotifications)}
-                onChange={(e) => save.mutate({ suppressNotifications: e.target.checked })}
-              />
-            </label>
-          </fieldset>
+          <>
+            <h3 className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('androidPolicy')}
+            </h3>
+            <CheckboxItem
+              checked={Boolean(androidFocusEnabled)}
+              label={t('androidFocus')}
+              onCheckedChange={(checked) => save.mutate({ androidFocusEnabled: checked })}
+            />
+            <CheckboxItem
+              checked={Boolean(androidDailyEnabled)}
+              label={t('androidDaily')}
+              disabled={missing && !androidDailyEnabled}
+              aria-describedby={missing ? 'daily-prerequisite' : undefined}
+              onCheckedChange={(checked) => save.mutate({ androidDailyEnabled: checked })}
+            />
+            <CheckboxItem
+              checked={Boolean(suppressNotifications)}
+              label={t('suppressNotifications')}
+              onCheckedChange={(checked) => save.mutate({ suppressNotifications: checked })}
+            />
+          </>
         ) : null}
       </fieldset>
       {save.isError &&

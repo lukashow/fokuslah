@@ -31,6 +31,7 @@ export function BrandLogo({
 
   return (
     <Link
+      prefetch
       href={href}
       className="inline-flex items-center gap-2 rounded-control text-ink focus-visible:outline-2 dark:text-white"
     >

@@ -192,12 +192,17 @@ describe('M7-02 device registration / AC-DEV-10', () => {
     });
     await http.get(path + '/browser-installations').expect(401);
     await read(token()).expect(403);
-    await read(web)
-      .expect('Cache-Control', 'no-store')
-      .expect(
-        200,
-        [chrome, firefox].map(({ id, name, platform }) => ({ id, name, platform })),
-      );
+    const installations = (await read(web).expect('Cache-Control', 'no-store').expect(200)).body;
+    expect(installations).toEqual(
+      [chrome, firefox].map((device) => ({
+        id: device.id,
+        name: device.name,
+        platform: device.platform,
+        appVersion: device.appVersion,
+        lastSeenAt: device.lastSeenAt,
+        online: expect.any(Boolean),
+      })),
+    );
     env.FEATURE_BROWSER_ENFORCEMENT = false;
     expect((await read(web).expect(404)).body.error.code).toBe('FEATURE_DISABLED');
   });

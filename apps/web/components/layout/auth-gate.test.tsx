@@ -31,7 +31,7 @@ afterEach(cleanup);
 describe('AuthGate', () => {
   it('holds page content until the session restore settles', () => {
     renderGate();
-    expect(screen.getByRole('status').textContent).toBe(messages.shell.restoring);
+    expect(screen.getByRole('status').getAttribute('aria-label')).toBe(messages.shell.restoring);
     expect(screen.queryByText('page content')).toBeNull();
     act(() => getAuthStore().getState().markRestored());
     expect(screen.getByText('page content')).toBeTruthy();

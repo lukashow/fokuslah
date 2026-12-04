@@ -1,7 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import type { DistractionTarget, WebAllowlistEntry } from '@fokuslah/schemas';
-import { PillButton } from '@/components/design';
+import { PillButton, CheckboxItem } from '@/components/design';
 import { rowClass } from '@/components/catalog/presentation';
 import {
   useDeleteDistractionTarget,
@@ -35,19 +35,21 @@ export function TargetSiteRow({ site }: { site: DistractionTarget }) {
       <strong className="min-w-0 break-all">{site.value}</strong>
       <div className="flex flex-wrap items-center gap-3">
         {(['blockInFocusMode', 'blockUntilDailyGoal'] as const).map((key) => (
-          <label key={key} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
-              checked={site[key]}
-              disabled={busy}
-              aria-label={t(key === 'blockInFocusMode' ? 'focusFlag' : 'dailyFlag', {
-                domain: site.value,
-              })}
-              onChange={(e) => update.mutate({ id: site.id, body: { [key]: e.target.checked } })}
-            />
-            {t(key === 'blockInFocusMode' ? 'focus' : 'daily')}
-          </label>
+          <CheckboxItem
+            key={key}
+            checked={site[key]}
+            disabled={busy}
+            className="min-h-0 px-0 py-0"
+            label={
+              <span className="text-xs font-normal">
+                {t(key === 'blockInFocusMode' ? 'focus' : 'daily')}
+              </span>
+            }
+            ariaLabel={t(key === 'blockInFocusMode' ? 'focusFlag' : 'dailyFlag', {
+              domain: site.value,
+            })}
+            onCheckedChange={(checked) => update.mutate({ id: site.id, body: { [key]: checked } })}
+          />
         ))}
         <Remove domain={site.value} busy={busy} remove={() => remove.mutate(site.id)} />
       </div>

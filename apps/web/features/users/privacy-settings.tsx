@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { DataExport } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
-import { PillButton, Surface } from '@/components/design';
+import { PillButton, Surface, SkeletonRows } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
@@ -96,7 +96,7 @@ export function PrivacySettings() {
           {createExport.isPending ? t('exporting') : t('exportAction')}
         </PillButton>
         {exportsQuery.isLoading ? (
-          <p className="text-xs text-muted-foreground">{t('loading')}</p>
+          <SkeletonRows count={2} />
         ) : null}
         {exportsQuery.data?.length ? (
           <ul className="grid gap-2">

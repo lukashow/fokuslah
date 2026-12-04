@@ -20,6 +20,13 @@
     "registered": "Registered",
     "noInstallations": "No browser extensions registered yet.",
     "refresh": "Refresh registrations",
+    "online": "Online",
+    "offline": "Offline",
+    "version": "v{version}",
+    "lastSeen": "Last seen {time}",
+    "logout": "Log out",
+    "logoutDevice": "Log out {name}",
+    "logoutAll": "Log out from all devices",
     "unlocks": "Unlock controls",
     "policyStatus": "Focus lock: {focus}. Daily lock: {daily}.",
     "on": "on",
@@ -739,7 +746,7 @@
       "general": "General",
       "goals": "Goals",
       "distractions": "App & Website Blocking",
-      "monitoring": "Monitoring permissions",
+      "devices": "Device integration",
       "ambience": "Ambience",
       "privacy": "Privacy & data"
     },
@@ -934,7 +941,7 @@
         "label": "What are you working on?",
         "hint": "Select up to five tasks. One task gives the most accurate proctoring.",
         "empty": "No open tasks yet. You can still focus without a task.",
-        "current": "Current task",
+        "current": "Current task ({title})",
         "max": "You can select up to five tasks.",
         "count": "Tasks selected: {count}"
       },
@@ -1220,15 +1227,24 @@
       "extendedRatio": "50/10",
       "tasksRatio": "To-do",
       "open": "Open focus setup",
-      "classicBody": "Short Pomodoro intervals for reading, tickets and everyday work.",
-      "classicDuration": "25m focus / 5m rest",
-      "extendedBody": "A longer block for deep study, writing and creative flow.",
-      "extendedDuration": "50m focus / 10m rest",
-      "tasksTitle": "Plan your tasks",
-      "tasksBody": "Keep the to-do list tidy so a session can start with one click.",
-      "tasksMeta": "Tasks and priorities",
-      "openTasks": "Open tasks",
+      "customTitle": "Custom",
       "start": "Start"
+    },
+    "custom": {
+      "eyebrow": "Custom Pomodoro",
+      "title": "Set your timer",
+      "body": "Choose the four numbers for your session. They are applied to the setup form.",
+      "fields": {
+        "focusMinutes": "Focus minutes",
+        "shortBreakMinutes": "Short break minutes",
+        "longBreakMinutes": "Long break minutes",
+        "plannedCycles": "Planned cycles"
+      },
+      "decrease": "Decrease {field}",
+      "increase": "Increase {field}",
+      "boundsHint": "Focus up to 180 minutes; up to 12 cycles.",
+      "start": "Start",
+      "cancel": "Cancel"
     },
     "goals": {
       "title": "Goal progress",
@@ -1727,7 +1743,8 @@
       "apply": "Apply",
       "clear": "Clear",
       "youtubeSaved": "Saved video: {id}",
-      "selected": "Selected: {title}"
+      "selected": "Selected: {title}",
+      "noneBody": "Keep the scene plain and quiet."
     },
     "attributions": {
       "title": "Attributions",
@@ -1753,7 +1770,9 @@
       "empty": "No tracks available yet.",
       "builtIn": "Built-in track",
       "youtubeVolume": "Video volume",
-      "youtubeVolumeHint": "The ambience video plays muted by default."
+      "youtubeVolumeHint": "The ambience video plays muted by default.",
+      "streamVolume": "Radio volume",
+      "streamVolumeHint": "While the radio plays, the ambience video stays muted."
     },
     "scene": {
       "drawerTitle": "Scene background",
@@ -1801,7 +1820,14 @@
     "updateAvailable": "A new version is available.",
     "reload": "Reload",
     "offlineTitle": "You are offline",
-    "offlineBody": "Reconnect to continue. Your saved work will sync when you return."
+    "offlineBody": "Reconnect to continue. Your saved work will sync when you return.",
+    "deviceIntegration": "Device integration",
+    "deviceIntegrationBody": "Install the app and connect your companion devices.",
+    "installHeading": "Install Fokuslah",
+    "browserPermissions": "Browser permissions",
+    "browserPermissionsBody": "Grant the browser permissions the app needs. Each check opens your browser permission prompt once.",
+    "screenPermission": "Screen sharing",
+    "unsupportedShort": "Not supported"
   },
   "legal": {
     "privacy": {
@@ -1950,5 +1976,20 @@
         }
       }
     }
+  },
+  "devices": {
+    "loggedInTitle": "Logged-in devices",
+    "loggedInBody": "Every device and browser currently signed in to your account.",
+    "loggedInError": "Sessions could not be loaded.",
+    "loggedInRetry": "Retry",
+    "loggedInEmpty": "No other devices are signed in.",
+    "loggedInLogoutError": "The device could not be signed out.",
+    "lastUsed": "Last active {time}",
+    "thisDevice": "This device",
+    "logout": "Log out",
+    "logoutDevice": "Log out {name}",
+    "logoutOthers": "Log out other devices",
+    "unknownBrowser": "Unknown browser",
+    "unknownOs": "Unknown OS"
   }
 }

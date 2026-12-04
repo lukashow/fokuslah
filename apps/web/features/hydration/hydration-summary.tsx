@@ -5,7 +5,7 @@ import { APP_ROUTES, HYDRATION_WATER_DAILY_TARGET, HYDRATION_DEFAULT_AMOUNT_ML }
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Link } from '@/i18n/navigation';
-import { Surface } from '@/components/design';
+import { Surface, Skeleton } from '@/components/design';
 import { useAddHabitCheckInMutation, useHabitsQuery } from '@/features/habits';
 import { usePreferencesQuery } from '@/features/users';
 import { useCreateHydrationLogMutation, useHydrationSummaryQuery } from './hooks';
@@ -95,7 +95,11 @@ export function HydrationSummary() {
 
       <div className="relative mt-auto">
         {summary.isLoading ? (
-          <p className="text-sm text-ink/75 dark:text-white/70">{t('loading')}</p>
+          <div role="status" aria-label={t('loading')} className="flex flex-wrap items-end gap-2">
+            <Skeleton className="h-8 w-28 bg-white/30 dark:bg-white/15" />
+            <Skeleton className="h-4 w-40 bg-white/25 dark:bg-white/10" />
+            <span className="sr-only">{t('loading')}</span>
+          </div>
         ) : null}
         {summary.isError ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">

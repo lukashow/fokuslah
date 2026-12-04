@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { PageSkeleton } from '@/components/design/skeleton';
 import { useAuthStore } from '@/providers/auth-provider';
 
 /**
@@ -13,11 +14,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const t = useTranslations('shell');
   const ready = useAuthStore(({ restored, session }) => restored || session !== null);
   if (!ready) {
-    return (
-      <p role="status" aria-live="polite" className="p-6 text-sm opacity-70">
-        {t('restoring')}
-      </p>
-    );
+    return <PageSkeleton label={t('restoring')} />;
   }
   return <>{children}</>;
 }

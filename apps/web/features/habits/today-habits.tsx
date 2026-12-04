@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, PillButton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
 import { usePreferencesQuery } from '@/features/users';
 import { useAddHabitCheckInMutation, useHabitsQuery, useRemoveHabitCheckInMutation } from './hooks';
 import { currentWeekCount } from './progress';
@@ -35,13 +35,19 @@ export function TodayHabits() {
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
         <Link
           href={APP_ROUTES.HABITS}
+          prefetch
           className={pillButtonClasses({ variant: 'ghost', size: 'sm' })}
         >
           <Icon name="arrow-right" className="size-4" />
           {t('open')}
         </Link>
       </div>
-      {habits.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {habits.isLoading ? (
+        <div role="status" aria-label={t('loading')}>
+          <SkeletonRows count={3} />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
+      ) : null}
       {habits.isError ? (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t('error')}
@@ -52,6 +58,7 @@ export function TodayHabits() {
           <p className="text-sm text-muted-foreground">{t('empty')}</p>
           <Link
             href={APP_ROUTES.HABITS}
+            prefetch
             className={pillButtonClasses({ variant: 'outline', size: 'sm' })}
           >
             {t('create')}

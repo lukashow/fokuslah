@@ -597,7 +597,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List your non-revoked browser registrations, not live presence */
+        /** List your non-revoked browser registrations with live presence */
         get: operations["devices_browserInstallations"];
         put?: never;
         post?: never;
@@ -1994,7 +1994,7 @@ export interface components {
             license: string;
             sortOrder?: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             url: string;
         };
@@ -2021,7 +2021,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -2039,7 +2039,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -2341,6 +2341,7 @@ export interface components {
             id: string;
             /** Format: date-time */
             lastUsedAt: string;
+            userAgent: string | null;
         }[];
         AutoPauseFocusSessionDto: {
             connectionId?: string;
@@ -2405,9 +2406,13 @@ export interface components {
             };
         };
         BrowserInstallationsDto_Output: {
+            appVersion: string;
             /** Format: uuid */
             id: string;
+            /** Format: date-time */
+            lastSeenAt: string;
             name: string;
+            online: boolean;
             /** @enum {string} */
             platform: "CHROME" | "FIREFOX";
         }[];
@@ -3320,7 +3325,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -4195,6 +4200,7 @@ export interface components {
                 /** Format: uuid */
                 musicAssetId?: string | null;
                 musicVolume?: number;
+                streamVolume?: number;
             };
             browserNudgesEnabled?: boolean;
             focusDefaults?: {
@@ -4320,6 +4326,7 @@ export interface components {
                 /** Format: uuid */
                 musicAssetId: string | null;
                 musicVolume: number;
+                streamVolume: number;
             };
             /** Format: date-time */
             browserEnrichmentConsentAt: string | null;

@@ -496,7 +496,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -620,7 +621,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -693,7 +695,8 @@
             "source": {
               "enum": [
                 "STATIC",
-                "YOUTUBE"
+                "YOUTUBE",
+                "STREAM"
               ],
               "type": "string"
             },
@@ -2096,12 +2099,17 @@
               "format": "date-time",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
               "type": "string"
+            },
+            "userAgent": {
+              "nullable": true,
+              "type": "string"
             }
           },
           "required": [
             "id",
             "clientType",
             "deviceLabel",
+            "userAgent",
             "lastUsedAt",
             "current"
           ],
@@ -2366,15 +2374,27 @@
         "items": {
           "additionalProperties": false,
           "properties": {
+            "appVersion": {
+              "minLength": 1,
+              "type": "string"
+            },
             "id": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "lastSeenAt": {
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
               "type": "string"
             },
             "name": {
               "maxLength": 60,
               "minLength": 1,
               "type": "string"
+            },
+            "online": {
+              "type": "boolean"
             },
             "platform": {
               "enum": [
@@ -2387,7 +2407,10 @@
           "required": [
             "id",
             "name",
-            "platform"
+            "appVersion",
+            "lastSeenAt",
+            "platform",
+            "online"
           ],
           "type": "object"
         },
@@ -6412,7 +6435,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -10341,6 +10365,11 @@
                 "maximum": 100,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "streamVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
               }
             },
             "type": "object"
@@ -10883,11 +10912,17 @@
                 "maximum": 100,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "streamVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
               }
             },
             "required": [
               "musicAssetId",
               "musicVolume",
+              "streamVolume",
               "backgroundAssetId",
               "backgroundYoutubeUrl"
             ],
@@ -13325,7 +13360,7 @@
             "description": "FEATURE_DISABLED"
           }
         },
-        "summary": "List your non-revoked browser registrations, not live presence",
+        "summary": "List your non-revoked browser registrations with live presence",
         "tags": [
           "Devices"
         ]
