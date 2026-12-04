@@ -1,10 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { Badge, PillButton, Surface, pillButtonClasses } from '@/components/design';
+import { CustomTimerDialog } from '@/features/focus-sessions/components/custom-timer-dialog';
 import {
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
@@ -29,6 +31,7 @@ function localDateOf(instant: string, timeZone: string): string {
 
 export function DashboardView() {
   const t = useTranslations('dashboard');
+  const [showCustomTimer, setShowCustomTimer] = useState(false);
   const daily = useAnalyticsOverviewQuery('DAILY');
   const weekly = useAnalyticsOverviewQuery('WEEKLY');
   const monthly = useAnalyticsOverviewQuery('MONTHLY');
@@ -124,21 +127,24 @@ export function DashboardView() {
               </span>
             </Link>
 
-            <Link
-              href={APP_ROUTES.TASKS}
-              className="flex flex-col gap-2 rounded-tile bg-sage p-3 text-ink transition hover:brightness-[0.98]"
+            <button
+              type="button"
+              onClick={() => setShowCustomTimer(true)}
+              className="flex flex-col gap-2 rounded-tile bg-sage p-3 text-left text-ink transition hover:brightness-[0.98]"
             >
-              <h3 className="text-center text-xs font-semibold">{t('presets.tasksTitle')}</h3>
-              <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
-                {t('presets.tasksRatio')}
+              <h3 className="text-center text-xs font-semibold">{t('presets.customTitle')}</h3>
+              <p className="grid flex-1 place-items-center text-center text-2xl font-semibold">
+                <Icon name="settings" className="size-6" />
               </p>
               <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="list-check" className="size-3" />
-                {t('presets.tasksMeta')}
+                <Icon name="clock" className="size-3" />
+                {t('presets.customMeta')}
               </span>
-            </Link>
+            </button>
           </div>
         </Surface>
+
+        {showCustomTimer ? <CustomTimerDialog onDismiss={() => setShowCustomTimer(false)} /> : null}
 
         {/* Goal progress: beside the focus sessions. */}
         <Surface className="lg:col-span-8">
