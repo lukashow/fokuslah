@@ -560,6 +560,7 @@
       "resetSent": "Jika ada akaun yang menggunakan alamat emel ini, kami akan menghantar pautan tetapan semula.",
       "verificationSent": "Semak peti masuk untuk mengesahkan emel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
       "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
+      "accountSignInConflict": "Akaun dengan alamat emel ini sudah wujud. Gunakan kaedah log masuk asal anda, contohnya Google.",
       "resetSend": "Hantar pautan tetapan semula",
       "verifyTitle": "Sahkan emel",
       "resetTitle": "Tetapkan kata laluan baharu",

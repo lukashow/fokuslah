@@ -26,6 +26,14 @@ type SignInContext = {
 };
 const loadFirebase = () => import('./firebase-client');
 const inputStyle = 'rounded-control border bg-background px-3 py-2';
+const PROVIDER_ACCOUNT_CONFLICT = 'auth/account-exists-with-different-credential';
+
+function credentialErrorCode(error: unknown): string {
+  if (error instanceof Error && 'code' in error && error.code === PROVIDER_ACCOUNT_CONFLICT) {
+    return PROVIDER_ACCOUNT_CONFLICT;
+  }
+  return authErrorCode(error, 'GENERIC');
+}
 
 export function FirebaseAuthRoute({ route }: { route: Route }) {
   const params = useSearchParams();
@@ -223,7 +231,7 @@ function FirebaseCredentials({
         }
       })
       .catch((reason: unknown) => {
-        if (mounted) setError(authErrorCode(reason, 'GENERIC'));
+        if (mounted) setError(credentialErrorCode(reason));
       });
     return () => {
       mounted = false;
@@ -237,7 +245,7 @@ function FirebaseCredentials({
     try {
       await action();
     } catch (reason) {
-      setError(authErrorCode(reason, 'GENERIC'));
+      setError(credentialErrorCode(reason));
     } finally {
       setBusy(false);
     }
@@ -351,6 +359,8 @@ function FirebaseCredentials({
   if (reauth && (!firebaseBrowserEnabled() || !appSession))
     return <p role="status">{t('sessionRequired')}</p>;
 
+  const accountConflict = error === PROVIDER_ACCOUNT_CONFLICT || error === 'AUTH_EMAIL_TAKEN';
+
   return (
     <div className="grid gap-4">
       <h1 className="text-3xl font-semibold">
@@ -365,7 +375,13 @@ function FirebaseCredentials({
         )}
       </h1>
       {notice && <p role="status">{t(notice)}</p>}
-      {error && <p role="alert">{tError(tError.has(error) ? error : 'GENERIC')}</p>}
+      {error && (
+        <p role="alert">
+          {accountConflict
+            ? t('accountSignInConflict')
+            : tError(tError.has(error) ? error : 'GENERIC')}
+        </p>
+      )}
       {proof ? (
         <PillButton
           disabled={busy}

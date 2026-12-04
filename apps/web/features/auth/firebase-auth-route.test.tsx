@@ -112,6 +112,27 @@ it.each(['login', 'forgot'] as const)('preserves explicit legacy %s URLs', async
   expect(fixture.returnedUser).not.toHaveBeenCalled();
 });
 
+it.each(['login', 'register'] as const)(
+  'explains the sign-in method conflict when a provider returns to %s',
+  async (route) => {
+    fixture.returnedUser.mockRejectedValueOnce(
+      Object.assign(new Error(), { code: 'auth/account-exists-with-different-credential' }),
+    );
+    await mount(route);
+    expect(container.querySelector('[role=alert]')?.textContent).toBe('accountSignInConflict');
+    expect(fixture.post).not.toHaveBeenCalled();
+    expect(fixture.session).not.toHaveBeenCalled();
+  },
+);
+
+it('keeps the generic error for an unrelated provider failure', async () => {
+  fixture.returnedUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/network-request-failed' }),
+  );
+  await mount('login');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+});
+
 async function submitEmailSignup() {
   await mount('register');
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -322,7 +343,9 @@ it.each(['google', 'disabled', 'email collision'])(
     brokerError(code);
     await mount('login');
     expect(container.querySelector('h1')?.textContent).toBe('loginTitle');
-    expect(container.querySelector('[role=alert]')?.textContent).toBe(code);
+    expect(container.querySelector('[role=alert]')?.textContent).toBe(
+      scenario === 'email collision' ? 'accountSignInConflict' : code,
+    );
     expect(fixture.post).toHaveBeenCalledTimes(1);
     expect(fixture.signOut).toHaveBeenCalledTimes(1);
     expect(fixture.session).not.toHaveBeenCalled();

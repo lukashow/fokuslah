@@ -560,6 +560,7 @@
       "resetSent": "如果此邮箱已注册，我们会发送密码重置链接。",
       "verificationSent": "请查看收件箱并验证邮箱，然后返回此处，使用相同的登录方式继续。",
       "githubEmailRequired": "GitHub 未提供可接收验证邮件的邮箱。请在 GitHub 使用可正常收信的邮箱，或选择其他登录方式。",
+      "accountSignInConflict": "此邮箱已注册。请使用您注册时选择的方式登录，例如 Google。",
       "resetSend": "发送密码重置链接",
       "verifyTitle": "验证邮箱",
       "resetTitle": "设置新密码",
