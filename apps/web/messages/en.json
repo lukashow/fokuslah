@@ -560,6 +560,7 @@
       "finishSignup": "Already verified? Sign in to finish",
       "resetSent": "If your Firebase account can receive email, a reset link will arrive.",
       "verificationSent": "Check your inbox, verify your email, then sign in to finish creating your account.",
+      "githubEmailRequired": "GitHub didn’t provide an email address that can receive verification mail. Use a reachable email address on GitHub or choose another sign-in method.",
       "resetSend": "Send password reset link",
       "verifyTitle": "Verify email",
       "resetTitle": "Set new Firebase password",
@@ -635,6 +636,7 @@
       "submitting": "Saving…",
       "missingToken": "This link is missing its token.",
       "requestNew": "Request a new link",
+      "success": "Password updated. Sign in with your new password.",
       "confirmPassword": "Confirm password"
     },
     "onboardingPlaceholder": {
@@ -1882,7 +1884,7 @@
           "heading": "Disclosure to third parties and transfers outside Malaysia",
           "body": {
             "0": "We do not sell or rent your personal data and do not disclose it to third parties for their own purposes. Your data is not used to train any third-party model.",
-            "1": "Screen relevance checks are performed by our configured AI provider, ILMU AI (YTL AI Labs), under instructions to minimize the data in each prompt, with training on API data disabled. Push notifications on Android are delivered through Google Firebase Cloud Messaging, which processes the delivery token outside Malaysia under Google's contractual safeguards. When Firebase sign-in is enabled, Firebase Authentication (Google LLC) processes your account email, provider identifier and authentication data. Google or GitHub processes its own sign-in. Firebase account data is deleted at final account purge. No Firebase Auth SDK runs on ordinary app pages.",
+            "1": "Screen relevance checks are performed by our configured AI provider, ILMU AI (YTL AI Labs), under instructions to minimize the data in each prompt, with training on API data disabled. Push notifications on Android are delivered through Google Firebase Cloud Messaging, which processes the delivery token outside Malaysia under Google's contractual safeguards. When Firebase sign-in is enabled, Firebase Authentication (Google LLC) processes your account email, provider identifier and authentication data. Google or GitHub processes its own sign-in. Linked Firebase account data is deleted at final Fokuslah! account purge. No Firebase Auth SDK runs on ordinary app pages.",
             "2": "Where personal data may be transferred to a place outside Malaysia, the transfer is made with your consent, to a provider bound to protect the data at a standard substantially similar to the PDPA, and limited to what the feature you enabled requires. The web and extension clients make no other third-party requests: no analytics, advertising or tracking scripts."
           }
         },
@@ -1896,7 +1898,7 @@
           "heading": "Retention and deletion",
           "body": {
             "0": "We keep your data only as long as your account is active or as needed for the purposes above, under our documented retention schedule. You can request deletion of your account in Settings: after a 30-day grace period during which you can cancel, your account and all owned data are hard-deleted.",
-            "1": "You can also export your data as an encrypted download, available once per day and retained for 7 days. Accounts that remain unverified for 7 days are deleted."
+            "1": "You can also export your data as an encrypted download, available once per day and retained for 7 days. Our nightly cleanup deletes Fokuslah! accounts that remain unverified for 7 days. If you start sign-up with Firebase but never finish creating a Fokuslah! account, the Firebase identity is not covered by this cleanup and is subject to the Firebase project's retention settings."
           }
         },
         "8": {
@@ -1943,7 +1945,7 @@
           "heading": "Your account",
           "body": {
             "0": "You must provide a valid email address and keep your password confidential. You are responsible for activity under your account.",
-            "1": "Accounts that remain unverified for 7 days are deleted. You may delete your account at any time from Settings; deletion proceeds after a 30-day grace period."
+            "1": "Fokuslah! accounts that remain unverified for 7 days are deleted. Unfinished Firebase sign-ups without a Fokuslah! account are subject to the Firebase project's retention settings. You may delete your Fokuslah! account at any time from Settings; deletion proceeds after a 30-day grace period."
           }
         },
         "2": {

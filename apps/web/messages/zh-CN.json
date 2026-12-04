@@ -560,6 +560,7 @@
       "finishSignup": "已验证？登录以完成注册",
       "resetSent": "如果你的 Firebase 账号可以接收邮件，你将收到重置链接。",
       "verificationSent": "请检查收件箱，验证邮箱，然后登录以完成账号创建。",
+      "githubEmailRequired": "GitHub 未提供可接收验证邮件的邮箱。请在 GitHub 使用可正常收信的邮箱，或选择其他登录方式。",
       "resetSend": "发送密码重置链接",
       "verifyTitle": "验证邮箱",
       "resetTitle": "设置新的 Firebase 密码",
@@ -635,6 +636,7 @@
       "submitting": "正在保存…",
       "missingToken": "链接缺少令牌。",
       "requestNew": "申请新链接",
+      "success": "密码已更新。请使用新密码登录。",
       "confirmPassword": "确认密码"
     },
     "onboardingPlaceholder": {
@@ -1882,7 +1884,7 @@
           "heading": "向第三方披露及跨境传输",
           "body": {
             "0": "我们不出售或出租你的个人资料，也不会将其披露给第三方供其自用。你的数据不会被用于训练任何第三方模型。",
-            "1": "屏幕相关性检查由我们配置的 AI 提供商 ILMU AI（YTL AI Labs）执行，其在指令下尽量减少每次提示中的数据，并已禁用对 API 数据的训练。Android 上的推送通知通过 Google Firebase Cloud Messaging 投递，其在马来西亚境外处理投递令牌，并受 Google 合同保障约束。 启用 Firebase 登录后，Firebase Authentication（Google LLC）会处理账号邮箱、提供商标识符和身份验证数据。Google 或 GitHub 处理各自的登录。Firebase 账号数据会在最终删除账号时移除。普通应用页面不会运行 Firebase Auth SDK。",
+            "1": "屏幕相关性检查由我们配置的 AI 提供商 ILMU AI（YTL AI Labs）执行，其在指令下尽量减少每次提示中的数据，并已禁用对 API 数据的训练。Android 上的推送通知通过 Google Firebase Cloud Messaging 投递，其在马来西亚境外处理投递令牌，并受 Google 合同保障约束。启用 Firebase 登录后，Firebase Authentication（Google LLC）会处理账号邮箱、提供商标识符和身份验证数据。Google 或 GitHub 处理各自的登录。永久删除 Fokuslah! 账号时，与其关联的 Firebase 账号数据也会被删除。普通应用页面不会运行 Firebase Auth SDK。",
             "2": "在个人资料可能传输到马来西亚境外的情况下，该传输基于你的同意进行，接收方须以与 PDPA 实质相当的标准保护数据，且仅限于你所启用功能所需。Web 和扩展客户端不会发起其他第三方请求：没有分析、广告或跟踪脚本。"
           }
         },
@@ -1896,7 +1898,7 @@
           "heading": "保留与删除",
           "body": {
             "0": "我们仅在账户有效期间或为上述目的所需期间保留你的数据，遵循已记录的保留计划。你可以在设置中申请删除账户：在可取消的 30 天宽限期后，你的账户及所有所属数据将被彻底删除。",
-            "1": "你也可以将数据导出为加密下载，每天一次，保留 7 天。7 天内未验证的账户将被删除。"
+            "1": "你也可以将数据导出为加密下载，每天一次，保留 7 天。系统每晚清理注册满 7 天仍未验证的 Fokuslah! 账号。如果你通过 Firebase 开始注册但未完成 Fokuslah! 账号创建，对应的 Firebase 身份不在此清理范围内，其保留期限取决于 Firebase 项目的数据保留设置。"
           }
         },
         "8": {
@@ -1943,7 +1945,7 @@
           "heading": "你的账户",
           "body": {
             "0": "你必须提供有效的电子邮箱地址并妥善保管密码。你对账户下的活动负责。",
-            "1": "7 天内未验证的账户将被删除。你可以随时在设置中删除账户；删除将在 30 天宽限期后执行。"
+            "1": "注册满 7 天仍未验证的 Fokuslah! 账号将被删除。未完成注册、未创建 Fokuslah! 账号的 Firebase 身份，按 Firebase 项目的数据保留设置处理。你可以随时在设置中删除 Fokuslah! 账号；删除将在 30 天宽限期后执行。"
           }
         },
         "2": {

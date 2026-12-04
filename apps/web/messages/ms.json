@@ -560,6 +560,7 @@
       "finishSignup": "Sudah disahkan? Log masuk untuk selesai",
       "resetSent": "Jika akaun Firebase anda boleh menerima emel, pautan tetapan semula akan dihantar.",
       "verificationSent": "Semak peti masuk, sahkan emel, kemudian log masuk untuk menyelesaikan penciptaan akaun.",
+      "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
       "resetSend": "Hantar pautan tetapan semula",
       "verifyTitle": "Sahkan emel",
       "resetTitle": "Tetapkan kata laluan Firebase baharu",
@@ -635,6 +636,7 @@
       "submitting": "Sedang menyimpan…",
       "missingToken": "Pautan ini tiada token.",
       "requestNew": "Minta pautan baharu",
+      "success": "Kata laluan dikemas kini. Log masuk dengan kata laluan baharu anda.",
       "confirmPassword": "Sahkan kata laluan"
     },
     "onboardingPlaceholder": {
@@ -1882,7 +1884,7 @@
           "heading": "Pendedahan kepada pihak ketiga dan pemindahan merentas sempadan",
           "body": {
             "0": "Kami tidak menjual atau menyewakan data peribadi anda dan tidak mendedahkannya kepada pihak ketiga untuk tujuan mereka sendiri. Data anda tidak digunakan untuk melatih mana-mana model pihak ketiga.",
-            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk Firebase diaktifkan, Firebase Authentication (Google LLC) memproses emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Data akaun Firebase dipadamkan pada pemadaman akhir. SDK Firebase Auth tidak berjalan pada halaman aplikasi biasa.",
+            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk Firebase diaktifkan, Firebase Authentication (Google LLC) memproses emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Data akaun Firebase yang dipautkan dipadamkan apabila akaun Fokuslah! dipadamkan secara kekal. SDK Firebase Auth tidak berjalan pada halaman aplikasi biasa.",
             "2": "Jika data peribadi mungkin dipindahkan ke tempat di luar Malaysia, pemindahan dibuat dengan persetujuan anda, kepada pembekal yang terikat melindungi data pada tahap yang hampir sama dengan PDPA, dan terhad kepada apa yang diperlukan oleh ciri yang anda aktifkan. Klien web dan sambungan tidak membuat permintaan pihak ketiga lain: tiada skrip analitik, pengiklanan atau penjejakan."
           }
         },
@@ -1896,7 +1898,7 @@
           "heading": "Pengekalan dan pemadaman",
           "body": {
             "0": "Kami menyimpan data anda hanya selagi akaun anda aktif atau selagi diperlukan untuk tujuan di atas, mengikut jadual pengekalan kami yang didokumenkan. Anda boleh meminta pemadaman akaun anda dalam Tetapan: selepas tempoh 30 hari yang boleh anda batalkan, akaun dan semua data milik anda dipadam sepenuhnya.",
-            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Akaun yang belum disahkan selama 7 hari akan dipadam."
+            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Pembersihan setiap malam memadamkan akaun Fokuslah! yang tidak disahkan selepas 7 hari. Jika anda memulakan pendaftaran melalui Firebase tetapi tidak selesai mencipta akaun Fokuslah!, identiti Firebase itu tidak termasuk dalam pembersihan ini dan tertakluk pada tetapan penyimpanan projek Firebase."
           }
         },
         "8": {
@@ -1943,7 +1945,7 @@
           "heading": "Akaun anda",
           "body": {
             "0": "Anda mesti memberikan alamat e-mel yang sah dan menjaga kerahsiaan kata laluan anda. Anda bertanggungjawab atas aktiviti dalam akaun anda.",
-            "1": "Akaun yang belum disahkan selama 7 hari akan dipadam. Anda boleh memadamkan akaun anda pada bila-bila masa dari Tetapan; pemadaman diteruskan selepas tempoh 30 hari."
+            "1": "Akaun Fokuslah! yang tidak disahkan selepas 7 hari akan dipadamkan. Pendaftaran Firebase yang belum selesai dan tidak menghasilkan akaun Fokuslah! tertakluk pada tetapan penyimpanan projek Firebase. Anda boleh memadamkan akaun Fokuslah! anda pada bila-bila masa dari Tetapan; pemadaman diteruskan selepas tempoh 30 hari."
           }
         },
         "2": {
