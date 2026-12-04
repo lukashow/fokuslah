@@ -47,7 +47,7 @@ export type SessionCommand =
   | { type: 'start' }
   | { type: 'pause' }
   | { type: 'extension-disconnected' }
-  | { type: 'resume' }
+  | { type: 'resume'; afterScreenPrivacyPause?: true }
   | { type: 'auto-pause'; violationId: string }
   | { type: 'auto-resume' }
   | { type: 'extend'; minutes: number }
@@ -204,7 +204,10 @@ export function transitionSession(
       };
     }
     case 'resume': {
-      if (!active || state.runState !== 'PAUSED') fail('SESSION_INVALID_TRANSITION');
+      const authorizedScreenRecovery =
+        command.afterScreenPrivacyPause && state.runState === 'AUTO_PAUSED';
+      if (!active || (state.runState !== 'PAUSED' && !authorizedScreenRecovery))
+        fail('SESSION_INVALID_TRANSITION');
       const boundary = state.pauseReason === 'PHASE_BOUNDARY';
       return {
         state: {

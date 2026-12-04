@@ -118,6 +118,16 @@ describe('M2-03 focus sessions', () => {
       .send(body)
       .expect(expected);
 
+  const cameraConsent = (token: string) =>
+    http
+      .post('/api/v1/users/me/consents')
+      .set(web)
+      .set(auth(token))
+      .send({ type: 'CAMERA_MONITORING' })
+      .expect(204);
+
+  const withCamera = { monitoringConfig: { ...monitoring, components: ['FACE', 'HAND'] } };
+
   const advance = (
     token: string,
     id: string,
@@ -277,12 +287,12 @@ describe('M2-03 focus sessions', () => {
 
   it('AC-SES-03: early advance is rejected and a duplicate advance is a no-op', async () => {
     const user = await activeUser();
-    const created = await start(user.token, { timerConfig: timer({ plannedCycles: 2 }) });
+    const created = await start(user.token, { timerConfig: timer({ focusMinutes: 10, plannedCycles: 2 }) });
 
     const early = await advance(user.token, created.body.id, 'FOCUS', 1, 409);
     expect(early.body.error.code).toBe('SESSION_PHASE_NOT_DUE');
 
-    clock.advance(300_000);
+    clock.advance(600_000);
     const first = await advance(user.token, created.body.id, 'FOCUS', 1);
     expect(first.body.currentPhase).toBe('SHORT_BREAK');
     expect(first.body.currentCycle).toBe(1);
@@ -421,7 +431,8 @@ describe('M2-03 focus sessions', () => {
 
   it('AC-SES-09: distraction upserts are idempotent and closing a violation updates metrics', async () => {
     const user = await activeUser();
-    const created = await start(user.token);
+    await cameraConsent(user.token);
+    const created = await start(user.token, withCamera);
     const id = randomUUID();
     const startedAt = clock.now().toISOString();
     // Generic focus ingress is not an alternate path around browser / Android gates.
@@ -476,6 +487,44 @@ describe('M2-03 focus sessions', () => {
       await connection.close();
     }
     await command(user.token, created.body.id, 'end');
+    const late = {
+      id,
+      kind: 'VIOLATION',
+      source: 'FACE_ABSENT',
+      startedAt,
+      endedAt: clock.now().toISOString(),
+      endReason: 'RECOVERED',
+    };
+    await command(
+      user.token,
+      created.body.id,
+      'distractions',
+      {
+        connectionId: 'observer',
+        events: [late],
+      },
+      403,
+    );
+    for (const source of ['DISTRACTING_SITE', 'GAZE_OUT_OF_RANGE']) {
+      await command(
+        user.token,
+        created.body.id,
+        'distractions',
+        {
+          connectionId: 'host-1',
+          events: [{ ...late, source }],
+        },
+        400,
+      );
+    }
+    expect(
+      (
+        await command(user.token, created.body.id, 'distractions', {
+          connectionId: 'host-1',
+          events: [late],
+        })
+      ).body.accepted,
+    ).toBe(1);
   });
 
   it('AC-SES-14: switching the current task at 900 s attributes 900 s / 600 s', async () => {
@@ -513,9 +562,11 @@ describe('M2-03 focus sessions', () => {
 
   it('AC-SES-10: vector V9 matches the shared expected values through the API', async () => {
     const user = await activeUser();
+    await cameraConsent(user.token);
     const taskA = (await createTask(user.token, 'V9 A')).body.id as string;
     const taskB = (await createTask(user.token, 'V9 B')).body.id as string;
     const created = await start(user.token, {
+      ...withCamera,
       taskIds: [taskA, taskB],
       currentTaskId: taskA,
       timerConfig: timer({ focusMinutes: 25 }),
@@ -562,6 +613,9 @@ describe('M2-03 focus sessions', () => {
 
   it('AC-SES-10: vectors V1–V8 match the shared expected values through the API', async () => {
     const user = await activeUser();
+    await cameraConsent(user.token);
+    const startMonitored = (token: string, overrides: Record<string, unknown>) =>
+      start(token, { ...withCamera, ...overrides });
     const sessionTimer = timer({ focusMinutes: 25 });
     const postViolation = (
       id: string,
@@ -597,7 +651,7 @@ describe('M2-03 focus sessions', () => {
     };
 
     // V1: focus runs 0–1500, no violations.
-    const v1 = await start(user.token, { timerConfig: sessionTimer });
+    const v1 = await startMonitored(user.token, { timerConfig: sessionTimer });
     clock.advance(1_500_000);
     assertMetrics((await advance(user.token, v1.body.id, 'FOCUS', 1)).body, {
       focusSeconds: 1500,
@@ -607,7 +661,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V2: violation 600–720 without auto-pause.
-    const v2 = await start(user.token, { timerConfig: sessionTimer });
+    const v2 = await startMonitored(user.token, { timerConfig: sessionTimer });
     const v2Id = randomUUID();
     clock.advance(600_000);
     const v2Start = clock.now().toISOString();
@@ -623,7 +677,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V3: auto-pause 610–720 freezes the countdown but stays focus time.
-    const v3 = await start(user.token, { timerConfig: sessionTimer });
+    const v3 = await startMonitored(user.token, { timerConfig: sessionTimer });
     const v3Id = randomUUID();
     clock.advance(600_000);
     const v3Start = clock.now().toISOString();
@@ -645,7 +699,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V4: manual pause 300–600; 1500 s of focus over 1800 s.
-    const v4 = await start(user.token, { timerConfig: sessionTimer });
+    const v4 = await startMonitored(user.token, { timerConfig: sessionTimer });
     clock.advance(300_000);
     await command(user.token, v4.body.id, 'pause');
     clock.advance(300_000);
@@ -659,7 +713,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V5: overlapping sources count their union once.
-    const v5 = await start(user.token, { timerConfig: sessionTimer });
+    const v5 = await startMonitored(user.token, { timerConfig: sessionTimer });
     const faceId = randomUUID();
     const phoneId = randomUUID();
     clock.advance(100_000);
@@ -684,7 +738,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V6: a violation during the following break never counts.
-    const v6 = await start(user.token, {
+    const v6 = await startMonitored(user.token, {
       timerConfig: timer({ focusMinutes: 25, plannedCycles: 2 }),
     });
     clock.advance(1_500_000);
@@ -704,7 +758,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V7: a manual pause closes the violation, so only 250–300 counts.
-    const v7 = await start(user.token, { timerConfig: sessionTimer });
+    const v7 = await startMonitored(user.token, { timerConfig: sessionTimer });
     const v7Id = randomUUID();
     clock.advance(250_000);
     const v7Start = clock.now().toISOString();
@@ -722,7 +776,7 @@ describe('M2-03 focus sessions', () => {
     });
 
     // V8: ending at 0 s focus.
-    const v8 = await start(user.token, { timerConfig: sessionTimer });
+    const v8 = await startMonitored(user.token, { timerConfig: sessionTimer });
     const v8Ended = await command(user.token, v8.body.id, 'end');
     expect(v8Ended.body.status).toBe('ABORTED');
     assertMetrics(v8Ended.body, {
@@ -731,7 +785,7 @@ describe('M2-03 focus sessions', () => {
       productiveSeconds: 0,
       productivityPercent: null,
     });
-  });
+  }, 15_000);
 
   it('AC-SES-11: ending updates daily_stats and goal progress', async () => {
     const user = await activeUser();

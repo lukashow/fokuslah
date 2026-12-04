@@ -14,13 +14,13 @@ import type {
   UpsertDistractionEventsInput,
 } from '@fokuslah/schemas';
 import {
+  BROWSER_ONLY_CONSENT_VERSION,
   CONSENT_VERSION,
   CLIENT_EVENT_FUTURE_SKEW_MS,
   SESSION_ABORT_RATIO,
   SESSION_EXTEND_OPTIONS_MINUTES,
   SESSION_HOST_LOST_SECONDS,
   SESSION_MAX_TASKS,
-  normalizeRegistrableDomain,
   SessionTransitionError,
   transitionSession,
   type FocusSessionEventType,
@@ -515,18 +515,24 @@ export class FocusSessionsService {
   ): Promise<{ accepted: number; metrics: SessionMetrics }> {
     await this.recoverBeforeCommand(userId, id);
     const result = await this.locked(userId, id, async (tx, row) => {
-      if (!row.endedAt) this.requireHost(row, input.connectionId);
-      // FR-ENF-08: only the platform-gated enforcement endpoint may record an intercept.
+      this.requireHost(row, input.connectionId);
+      const { components, browserOnlyConsentVersion } = row.monitoringConfig;
+      const allowedSources = new Set<UpsertDistractionEventsInput['events'][number]['source']>();
+      if (components.includes('FACE')) allowedSources.add('FACE_ABSENT').add('HEAD_OUT_OF_RANGE');
+      if (components.includes('GAZE')) allowedSources.add('GAZE_OUT_OF_RANGE');
+      if (components.includes('HAND')) allowedSources.add('HAND_IDLE').add('PHONE_IN_HAND');
+      if (components.includes('MOBILE_PRESENCE')) allowedSources.add('MOBILE_DISCONNECTED');
+      if (
+        components.includes('SCREEN') &&
+        browserOnlyConsentVersion === BROWSER_ONLY_CONSENT_VERSION
+      )
+        allowedSources.add('SCREEN_IRRELEVANT');
       if (
         input.events.some(
           (event) =>
             event.kind === 'INTERCEPT' ||
-            event.source === 'BLOCKED_SITE' ||
-            event.source === 'BLOCKED_APP' ||
-            (event.target != null &&
-              (event.source === 'SCREEN_IRRELEVANT' ||
-                (event.source === 'DISTRACTING_SITE' &&
-                  normalizeRegistrableDomain(event.target) !== event.target))),
+            !allowedSources.has(event.source) ||
+            (event.source === 'SCREEN_IRRELEVANT' && event.target != null),
         )
       )
         throw new AppException('VALIDATION_FAILED');
@@ -551,8 +557,7 @@ export class FocusSessionsService {
           platform: event.platform ?? null,
         };
       });
-      const fromScreen = (e: (typeof events)[number]) =>
-        e.source === 'DISTRACTING_SITE' || e.source === 'SCREEN_IRRELEVANT';
+      const fromScreen = (e: (typeof events)[number]) => e.source === 'SCREEN_IRRELEVANT';
       const floor =
         row.runState === 'PAUSED' && row.pauseReason === 'EXTENSION_DISCONNECTED'
           ? Infinity
@@ -759,7 +764,30 @@ export class FocusSessionsService {
       }
       const now = this.clock.now();
       const tasks = await this.repository.listSessionTasks(tx, row.id);
-      const { next } = this.transition(row, tasks, command, now);
+      let effective = command;
+      if (command.type === 'resume' && row.runState === 'AUTO_PAUSED') {
+        this.requireHost(row, connectionId);
+        const priorPause = (await this.repository.listEvents(tx, row.id))
+          .filter((event) => event.type === 'AUTO_PAUSED')
+          .at(-1);
+        const payload = priorPause?.payload;
+        const violationId = payload && 'violationId' in payload ? payload.violationId : undefined;
+        const episodes = await this.repository.listDistractions(tx, row.id);
+        if (
+          episodes.some((event) => event.kind === 'VIOLATION' && !event.endedAt) ||
+          !episodes.some(
+            (event) =>
+              event.id === violationId &&
+              event.kind === 'VIOLATION' &&
+              event.source === 'SCREEN_IRRELEVANT' &&
+              event.endedAt &&
+              event.endReason === 'SESSION_PAUSED',
+          )
+        )
+          throw new AppException('SESSION_INVALID_TRANSITION');
+        effective = { type: 'resume', afterScreenPrivacyPause: true };
+      }
+      const { next } = this.transition(row, tasks, effective, now);
       let lease: ScreenLease | undefined;
       if (
         next.runState === 'RUNNING' &&
@@ -1211,7 +1239,9 @@ export class FocusSessionsService {
     }
     if (
       components.includes('SCREEN') &&
-      (!preferences.screenConsentAt || preferences.screenConsentVersion !== CONSENT_VERSION)
+      (!preferences.screenConsentAt ||
+        preferences.screenConsentVersion !== CONSENT_VERSION ||
+        input.monitoringConfig.browserOnlyConsentVersion !== BROWSER_ONLY_CONSENT_VERSION)
     ) {
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     }
