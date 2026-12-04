@@ -3,6 +3,7 @@ export function contentSecurityPolicy(
   nonce: string,
   realtimeOrigin: string | undefined,
   dev: boolean,
+  firebaseAuth = false,
 ): string {
   const connect = ["'self'"];
   if (realtimeOrigin) {
@@ -10,6 +11,12 @@ export function contentSecurityPolicy(
     socket.protocol = socket.protocol === 'https:' ? 'wss:' : 'ws:';
     connect.push(realtimeOrigin, socket.origin);
   }
+  if (firebaseAuth)
+    connect.push(
+      'https://identitytoolkit.googleapis.com',
+      'https://securetoken.googleapis.com',
+      'https://apis.google.com',
+    );
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`,
@@ -19,7 +26,9 @@ export function contentSecurityPolicy(
     "media-src 'self' blob:",
     "font-src 'self'",
     `connect-src ${connect.join(' ')}`,
-    'frame-src https://www.youtube-nocookie.com',
+    firebaseAuth
+      ? "frame-src 'self' https://accounts.google.com"
+      : 'frame-src https://www.youtube-nocookie.com',
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
