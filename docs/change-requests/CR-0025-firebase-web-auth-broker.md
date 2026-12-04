@@ -40,4 +40,4 @@ The migration is additive for existing accounts. Both flags stay off; the real p
 
 ## 5. Application Log
 
-Approved and applied to the specifications on 2026-12-04. The two additive migrations preserve existing account credentials and refresh sessions. The approval does not enable either feature flag, authorize deployment, or clear real-provider staging acceptance.
+Approved and applied to the specifications on 2026-12-04. The two additive migrations preserve existing account credentials and refresh sessions. The approval does not enable either feature flag, authorize deployment, or clear real-provider staging acceptance. Local PostgreSQL migrations, 7 broker and 26 legacy API acceptance tests, and 10 Chromium/Firefox privacy checks passed. The browser fixture intercepts provider requests; it does not qualify delivery, real callbacks, or an upstream purge.
