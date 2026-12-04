@@ -7,6 +7,9 @@ export const FEATURE_FLAGS = {
   ENFORCEMENT: 'FEATURE_ENFORCEMENT',
   AI_PLANNING: 'FEATURE_AI_PLANNING',
   SOCIAL: 'FEATURE_SOCIAL',
+  /** CR-0023: client-only. Web build-time (NEXT_PUBLIC_FEATURE_SCREEN_BINDING, default off);
+   * with it off the web uses the direct browser-only setup flow. Server never gates on it. */
+  SCREEN_BINDING: 'FEATURE_SCREEN_BINDING',
 } as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[keyof typeof FEATURE_FLAGS];
