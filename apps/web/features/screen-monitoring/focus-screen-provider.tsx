@@ -32,12 +32,10 @@ export function FocusScreenProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (!source) return;
     const detach = source.start();
-    const drop = lease.subscribe(source.syncShare);
     return () => {
-      drop();
       detach();
     };
-  }, [source, lease]);
+  }, [source]);
   useEffect(() => {
     const stop = () => {
       lease.clear();
