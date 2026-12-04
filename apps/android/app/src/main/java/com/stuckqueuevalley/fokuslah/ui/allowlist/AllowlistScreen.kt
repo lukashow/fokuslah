@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
 
-/** Two-condition Android app allowlist editor (android-app.md §2, enforcement.md §3). */
+/** Two-condition Android app blocklist editor. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllowlistScreen(
@@ -158,7 +158,7 @@ fun AllowlistScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Switch(
-                                        checked = app.allowDuringFocus,
+                                        checked = app.blockDuringFocus,
                                         onCheckedChange = { onToggleFocus(app.packageName, it) },
                                         enabled = !app.isSystemCritical,
                                     )
@@ -173,7 +173,7 @@ fun AllowlistScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Switch(
-                                        checked = app.allowBeforeDailyGoal,
+                                        checked = app.blockBeforeDailyGoal,
                                         onCheckedChange = { onToggleDaily(app.packageName, it) },
                                         enabled = !app.isSystemCritical,
                                     )

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSuppressionMode
 import com.stuckqueuevalley.fokuslah.service.FokuslahAccessibilityService
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockSheet
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockUiState
@@ -53,6 +55,7 @@ fun HomeStatusScreen(
     onToggleFocusLock: (Boolean) -> Unit = {},
     onToggleDailyLock: (Boolean) -> Unit = {},
     onToggleSuppressNotifications: (Boolean) -> Unit = {},
+    onSelectNotificationSuppressionMode: (NotificationSuppressionMode) -> Unit = {},
     onOpenPermissions: () -> Unit,
     onOpenAllowlist: () -> Unit,
     onOpenLockdownScan: () -> Unit,
@@ -160,8 +163,14 @@ fun HomeStatusScreen(
                     }
 
                     if (isLocked && enf.suppressNotifications) {
+                        val snoozeRes = when (enf.notificationSuppressionMode) {
+                            NotificationSuppressionMode.BLOCKED_APPS ->
+                                R.string.home_notifications_snoozed_blocked_only
+                            NotificationSuppressionMode.ALL_NON_EXEMPT ->
+                                R.string.home_notifications_snoozed
+                        }
                         Text(
-                            text = stringResource(R.string.home_notifications_snoozed),
+                            text = stringResource(snoozeRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -232,6 +241,29 @@ fun HomeStatusScreen(
                             enabled = !state.policy.saving,
                             onCheckedChange = onToggleSuppressNotifications,
                         )
+                        if (state.policy.suppressNotifications) {
+                            Text(
+                                text = stringResource(R.string.notification_suppression_mode_title),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            PolicyRadioRow(
+                                label = stringResource(R.string.notification_suppression_mode_blocked_only),
+                                selected = state.policy.notificationSuppressionMode == NotificationSuppressionMode.BLOCKED_APPS,
+                                enabled = !state.policy.saving,
+                                onClick = {
+                                    onSelectNotificationSuppressionMode(NotificationSuppressionMode.BLOCKED_APPS)
+                                },
+                            )
+                            PolicyRadioRow(
+                                label = stringResource(R.string.notification_suppression_mode_all_non_exempt),
+                                selected = state.policy.notificationSuppressionMode == NotificationSuppressionMode.ALL_NON_EXEMPT,
+                                enabled = !state.policy.saving,
+                                onClick = {
+                                    onSelectNotificationSuppressionMode(NotificationSuppressionMode.ALL_NON_EXEMPT)
+                                },
+                            )
+                        }
                         if (state.policy.dailyGoalRequired) {
                             Text(
                                 text = stringResource(R.string.home_policy_daily_goal_required),
@@ -303,6 +335,31 @@ private fun PolicySwitchRow(
             checked = checked,
             enabled = enabled,
             onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
+private fun PolicyRadioRow(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            enabled = enabled,
+            onClick = onClick,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
         )
     }
 }

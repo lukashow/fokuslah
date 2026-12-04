@@ -57,9 +57,12 @@
       "error": "Tidak dapat menjana kod kunci. Cuba lagi."
     },
     "androidPolicy": "Sekatan telefon Android",
-    "androidFocus": "Sekat aplikasi Android yang mengganggu semasa fokus",
-    "androidDaily": "Sekat aplikasi Android sehingga sasaran harian tercapai",
-    "suppressNotifications": "Tunda pemberitahuan Android bukan penting semasa fokus"
+    "androidFocus": "Sekat aplikasi Android yang dipilih semasa fokus",
+    "androidDaily": "Sekat aplikasi Android yang dipilih sehingga sasaran harian tercapai",
+    "suppressNotifications": "Tunda pemberitahuan Android semasa fokus",
+    "notificationSuppressionMode": "Pemberitahuan yang hendak ditunda",
+    "notificationSuppressionBlockedOnly": "Aplikasi yang disekat sahaja",
+    "notificationSuppressionAllNonExempt": "Semua aplikasi (kecuali panggilan & penggera)"
   },
   "blockingLists": {
     "blockTitle": "Laman yang mengganggu",

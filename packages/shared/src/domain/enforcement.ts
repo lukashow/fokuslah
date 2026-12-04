@@ -1,5 +1,6 @@
 import { ENFORCEMENT_FOCUS_VALIDITY_MINUTES } from '../constants/limits';
 import type {
+  AndroidNotificationSuppressionMode,
   DistractionTargetType,
   ENFORCEMENT_OVERRIDE_KINDS,
   Locale,
@@ -20,6 +21,7 @@ export const DEFAULT_ANDROID_ENFORCEMENT_SETTINGS = {
   androidFocusEnabled: false,
   androidDailyEnabled: false,
   suppressNotifications: true,
+  notificationSuppressionMode: 'BLOCKED_APPS' as AndroidNotificationSuppressionMode,
 } as const;
 export const EMERGENCY_UNLOCK_PHRASES = {
   en: 'I choose to break my focus',
@@ -39,10 +41,11 @@ type AndroidRules = {
   focusEnabled: boolean;
   dailyEnabled: boolean;
   suppressNotifications: boolean;
+  notificationSuppressionMode?: AndroidNotificationSuppressionMode;
   rules: readonly {
     packageName: string;
-    allowDuringFocus: boolean;
-    allowBeforeDailyGoal: boolean;
+    blockDuringFocus: boolean;
+    blockBeforeDailyGoal: boolean;
   }[];
   systemCritical: readonly string[];
 };
@@ -82,15 +85,26 @@ const sorted = (items: readonly string[]) => [...new Set(items)].sort();
 function androidPolicy(policy: AndroidRules | undefined, focus: boolean, daily: boolean) {
   const f = !!policy?.focusEnabled && focus,
     d = !!policy?.dailyEnabled && daily;
+  const notificationSuppressionMode: AndroidNotificationSuppressionMode =
+    policy?.notificationSuppressionMode ??
+    DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.notificationSuppressionMode;
   if (!policy || (!f && !d))
-    return { active: false, allowedPackages: [], suppressNotifications: false };
-  const apps = policy.rules.filter(
-    (p) => (!f || p.allowDuringFocus) && (!d || p.allowBeforeDailyGoal),
-  );
+    return {
+      active: false,
+      blockedPackages: [],
+      suppressNotifications: false,
+      notificationSuppressionMode,
+    };
+  const critical = new Set(policy.systemCritical);
+  const blocked = policy.rules
+    .filter((p) => (f && p.blockDuringFocus) || (d && p.blockBeforeDailyGoal))
+    .map((p) => p.packageName)
+    .filter((pkg) => !critical.has(pkg));
   return {
     active: true,
-    allowedPackages: sorted([...policy.systemCritical, ...apps.map((p) => p.packageName)]),
+    blockedPackages: sorted(blocked),
     suppressNotifications: f && policy.suppressNotifications,
+    notificationSuppressionMode,
   };
 }
 

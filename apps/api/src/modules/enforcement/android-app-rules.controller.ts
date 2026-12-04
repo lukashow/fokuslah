@@ -16,7 +16,7 @@ import { EnforcementStateService } from './enforcement-state.service';
 
 type RuleListBody = z.input<typeof AndroidAppRuleListSchema>;
 
-/** P1 flat Android app allowlist rules (enforcement.md §6, behind FEATURE_ENFORCEMENT). */
+/** P1 flat Android app blocklist rules (behind FEATURE_ENFORCEMENT). */
 @ApiTags('Enforcement')
 @UseGuards(AndroidEnforcementGuard)
 @Controller('android-app-rules')
@@ -31,7 +31,7 @@ export class AndroidAppRulesController {
   @ClientTypes('WEB', 'ANDROID')
   @ApiOperation({
     operationId: 'androidAppRules_list',
-    summary: 'List your Android app allowlist rules',
+    summary: 'List your Android app blocklist rules',
   })
   @ZodResponse({ status: 200, type: AndroidAppRuleListDto })
   @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN')
@@ -43,7 +43,7 @@ export class AndroidAppRulesController {
   @ClientTypes('WEB', 'ANDROID')
   @ApiOperation({
     operationId: 'androidAppRules_replace',
-    summary: 'Replace your Android app allowlist rules',
+    summary: 'Replace your Android app blocklist rules',
   })
   @ZodResponse({ status: 200, type: AndroidAppRuleListDto })
   @ApiErrors(

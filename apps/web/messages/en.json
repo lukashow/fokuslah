@@ -57,9 +57,12 @@
       "error": "Could not create a lockdown code. Try again."
     },
     "androidPolicy": "Android phone blocking",
-    "androidFocus": "Block distracting Android apps during focus",
-    "androidDaily": "Block distracting Android apps until daily goal",
-    "suppressNotifications": "Snooze non-essential Android notifications during focus"
+    "androidFocus": "Block selected distracting Android apps during focus",
+    "androidDaily": "Block selected distracting Android apps until daily goal",
+    "suppressNotifications": "Snooze Android notifications during focus",
+    "notificationSuppressionMode": "Which notifications to snooze",
+    "notificationSuppressionBlockedOnly": "Blocked apps only",
+    "notificationSuppressionAllNonExempt": "All apps (except calls & alarms)"
   },
   "blockingLists": {
     "blockTitle": "Distraction sites",

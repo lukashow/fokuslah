@@ -254,7 +254,12 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
     await http
       .patch('/api/v1/enforcement/settings')
       .set({ ...web, ...auth(user.webToken) })
-      .send({ focusModeEnabled: true, androidFocusEnabled: true, suppressNotifications: true })
+      .send({
+        focusModeEnabled: true,
+        androidFocusEnabled: true,
+        suppressNotifications: true,
+        notificationSuppressionMode: 'BLOCKED_APPS',
+      })
       .expect(200);
 
     const rulesRes = await http
@@ -263,16 +268,16 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
       .send({
         rules: [
           {
-            packageName: 'com.notion.id',
-            label: 'Notion',
-            allowDuringFocus: true,
-            allowBeforeDailyGoal: true,
+            packageName: 'com.instagram.android',
+            label: 'Instagram',
+            blockDuringFocus: true,
+            blockBeforeDailyGoal: true,
           },
         ],
       })
       .expect(200);
     expect(rulesRes.body).toHaveLength(1);
-    expect(rulesRes.body[0].packageName).toBe('com.notion.id');
+    expect(rulesRes.body[0].packageName).toBe('com.instagram.android');
 
     const sessionId = await startFocusSession(user.webToken);
     const stateRes = await http
@@ -281,7 +286,8 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
       .expect(200);
     expect(stateRes.body.android.active).toBe(true);
     expect(stateRes.body.android.suppressNotifications).toBe(true);
-    expect(stateRes.body.android.allowedPackages).toContain('com.notion.id');
+    expect(stateRes.body.android.notificationSuppressionMode).toBe('BLOCKED_APPS');
+    expect(stateRes.body.android.blockedPackages).toContain('com.instagram.android');
 
     // AC-ENF-10: Trigger 10 s ack timeout before device acks → host warning + LOCKDOWN_FAILED notification.
     const hostStatusPromise = new Promise<{ deviceId: string; applied: boolean; version: number }>(
@@ -364,10 +370,10 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
       .send({
         rules: [
           {
-            packageName: 'com.notion.id',
-            label: 'Notion',
-            allowDuringFocus: true,
-            allowBeforeDailyGoal: false,
+            packageName: 'com.instagram.android',
+            label: 'Instagram',
+            blockDuringFocus: true,
+            blockBeforeDailyGoal: false,
             presetId: randomUUID(),
           },
         ],

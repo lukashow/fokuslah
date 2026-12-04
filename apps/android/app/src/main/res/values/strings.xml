@@ -100,7 +100,7 @@
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
     <string name="accessibility_service_label">Fokuslah! App Blocker</string>
-    <string name="accessibility_service_description">Detects which app is currently in the foreground during focus sessions so Fokuslah! can block non-allowed apps. Window content is never read.</string>
+    <string name="accessibility_service_description">Detects which app is currently in the foreground during focus sessions so Fokuslah! can block your selected distracting apps. Window content is never read.</string>
     <string name="notification_listener_label">Fokuslah! Notification Snooze</string>
     <string name="enforcement_error_disabled">Android app blocking is currently disabled on your account.</string>
 
@@ -110,10 +110,11 @@
     <string name="home_lock_daily_active">Daily goal lock active</string>
     <string name="home_lock_inactive">Apps unlocked</string>
     <string name="home_notifications_snoozed">Non-exempt notifications are snoozed while focus lock is active.</string>
+    <string name="home_notifications_snoozed_blocked_only">Notifications from blocked apps are snoozed while focus lock is active.</string>
     <string name="home_daily_goal_title">Today\'s focus goal</string>
     <string name="home_daily_goal_progress">%1$d / %2$d min</string>
     <string name="home_nav_permissions">Permissions &amp; setup</string>
-    <string name="home_nav_allowlist">Allowed apps</string>
+    <string name="home_nav_allowlist">Blocked apps</string>
     <string name="home_nav_lockdown_scan">Scan lockdown QR</string>
 
     <string name="permissions_intro">Grant these permissions so Fokuslah! can enforce your focus rules reliably.</string>
@@ -134,14 +135,14 @@
     <string name="disclosure_notification_body">Fokuslah! uses Notification Access solely to snooze non-exempt notifications via Android during an active focus lock. Fokuslah! never reads notification content, never cancels or reposts notifications, and stops renewing snoozes automatically when focus lock ends.</string>
     <string name="disclosure_continue">Continue to settings</string>
 
-    <string name="allowlist_title">Allowed apps</string>
+    <string name="allowlist_title">Blocked apps</string>
     <string name="allowlist_search">Search apps</string>
     <string name="allowlist_save">Save rules</string>
     <string name="allowlist_saving">Saving…</string>
-    <string name="allowlist_saved">App rules saved.</string>
-    <string name="allowlist_system_critical">Always allowed</string>
-    <string name="allowlist_during_focus">Allow during focus</string>
-    <string name="allowlist_before_daily_goal">Allow before daily goal</string>
+    <string name="allowlist_saved">Blocklist saved.</string>
+    <string name="allowlist_system_critical">Protected system app</string>
+    <string name="allowlist_during_focus">Block during focus</string>
+    <string name="allowlist_before_daily_goal">Block before daily goal</string>
     <string name="allowlist_error_limit">Maximum 300 app rules reached.</string>
     <string name="allowlist_error_network">Could not sync app rules. Please try again.</string>
 
@@ -181,7 +182,11 @@
     <string name="home_policy_title">Phone Blocking Policy</string>
     <string name="home_policy_focus_lock">Block distracting apps during focus sessions</string>
     <string name="home_policy_daily_lock">Block distracting apps until daily goal is met</string>
-    <string name="home_policy_suppress_notifications">Snooze non-essential notifications during focus</string>
+    <string name="home_policy_suppress_notifications">Snooze notifications during focus</string>
+    <string name="notification_suppression_mode_title">Notification snooze mode</string>
+    <string name="notification_suppression_mode_subtitle">Choose which notifications to snooze while focus lock is active. Calls and alarms are never snoozed.</string>
+    <string name="notification_suppression_mode_blocked_only">Blocked apps only</string>
+    <string name="notification_suppression_mode_all_non_exempt">All apps (except calls &amp; alarms)</string>
     <string name="home_policy_daily_goal_required">Set a daily focus goal on the web app before enabling daily lock.</string>
     <string name="home_policy_update_failed">Could not update blocking policy. Try again.</string>
     <string name="home_accessibility_inactive_title">App blocking service is not running</string>

@@ -50,7 +50,7 @@ class EnforcementFlowTest {
             focusSessionId = "5145ac7d-bcc9-4d85-bfd5-f83fe1d08a86",
             dailyLockActive = false,
             androidActive = true,
-            allowedPackages = listOf("com.notion.id"),
+            blockedPackages = listOf("com.instagram.android"),
             suppressNotifications = true,
         )
 

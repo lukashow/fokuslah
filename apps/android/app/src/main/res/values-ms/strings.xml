@@ -100,7 +100,7 @@
     <string name="common_back">Kembali</string>
     <string name="common_cancel">Batal</string>
     <string name="accessibility_service_label">Penyekat Aplikasi Fokuslah!</string>
-    <string name="accessibility_service_description">Mengesan aplikasi latar hadapan semasa sesi fokus untuk menyekat aplikasi tidak dibenarkan. Kandungan skrin tidak pernah dibaca.</string>
+    <string name="accessibility_service_description">Mengesan aplikasi latar hadapan semasa sesi fokus untuk menyekat aplikasi gangguan yang dipilih. Kandungan skrin tidak pernah dibaca.</string>
     <string name="notification_listener_label">Tunda Pemberitahuan Fokuslah!</string>
     <string name="enforcement_error_disabled">Sekatan aplikasi Android sedang dimatikan pada akaun anda.</string>
 
@@ -110,10 +110,11 @@
     <string name="home_lock_daily_active">Kunci matlamat harian aktif</string>
     <string name="home_lock_inactive">Aplikasi dibuka</string>
     <string name="home_notifications_snoozed">Pemberitahuan tidak dikecualikan ditunda semasa kunci fokus aktif.</string>
+    <string name="home_notifications_snoozed_blocked_only">Pemberitahuan daripada aplikasi yang disekat ditunda semasa kunci fokus aktif.</string>
     <string name="home_daily_goal_title">Matlamat fokus hari ini</string>
     <string name="home_daily_goal_progress">%1$d / %2$d min</string>
     <string name="home_nav_permissions">Kebenaran &amp; persediaan</string>
-    <string name="home_nav_allowlist">Aplikasi dibenarkan</string>
+    <string name="home_nav_allowlist">Aplikasi disekat</string>
     <string name="home_nav_lockdown_scan">Imbas QR kunci</string>
 
     <string name="permissions_intro">Berikan kebenaran ini supaya Fokuslah! dapat menguatkuasakan peraturan fokus dengan stabil.</string>
@@ -134,14 +135,14 @@
     <string name="disclosure_notification_body">Fokuslah! menggunakan Akses Pemberitahuan hanya untuk menunda pemberitahuan bukan kritikal melalui Android semasa kunci fokus aktif. Fokuslah! tidak pernah membaca atau membatalkan pemberitahuan anda.</string>
     <string name="disclosure_continue">Teruskan ke tetapan</string>
 
-    <string name="allowlist_title">Aplikasi dibenarkan</string>
+    <string name="allowlist_title">Aplikasi disekat</string>
     <string name="allowlist_search">Cari aplikasi</string>
     <string name="allowlist_save">Simpan peraturan</string>
     <string name="allowlist_saving">Menyimpan…</string>
-    <string name="allowlist_saved">Peraturan aplikasi disimpan.</string>
-    <string name="allowlist_system_critical">Sentiasa dibenarkan</string>
-    <string name="allowlist_during_focus">Benarkan semasa fokus</string>
-    <string name="allowlist_before_daily_goal">Benarkan sebelum matlamat harian</string>
+    <string name="allowlist_saved">Senarai sekatan disimpan.</string>
+    <string name="allowlist_system_critical">Aplikasi sistem dilindungi</string>
+    <string name="allowlist_during_focus">Sekat semasa fokus</string>
+    <string name="allowlist_before_daily_goal">Sekat sebelum matlamat harian</string>
     <string name="allowlist_error_limit">Had maksimum 300 peraturan aplikasi dicapai.</string>
     <string name="allowlist_error_network">Tidak dapat menyegerak peraturan aplikasi. Cuba lagi.</string>
 
@@ -181,7 +182,11 @@
     <string name="home_policy_title">Dasar Sekatan Telefon</string>
     <string name="home_policy_focus_lock">Sekat aplikasi gangguan semasa sesi fokus</string>
     <string name="home_policy_daily_lock">Sekat aplikasi gangguan sehingga matlamat harian dicapai</string>
-    <string name="home_policy_suppress_notifications">Tunda pemberitahuan bukan penting semasa fokus</string>
+    <string name="home_policy_suppress_notifications">Tunda pemberitahuan semasa fokus</string>
+    <string name="notification_suppression_mode_title">Mod tunda pemberitahuan</string>
+    <string name="notification_suppression_mode_subtitle">Pilih pemberitahuan yang hendak ditunda semasa kunci fokus aktif. Panggilan dan penggera tidak pernah ditunda.</string>
+    <string name="notification_suppression_mode_blocked_only">Aplikasi disekat sahaja</string>
+    <string name="notification_suppression_mode_all_non_exempt">Semua aplikasi (kecuali panggilan &amp; penggera)</string>
     <string name="home_policy_daily_goal_required">Tetapkan matlamat fokus harian di aplikasi web dahulu sebelum mengaktifkan sekatan harian.</string>
     <string name="home_policy_update_failed">Tidak dapat mengemas kini dasar sekatan. Cuba lagi.</string>
     <string name="home_accessibility_inactive_title">Perkhidmatan sekatan apl tidak aktif</string>

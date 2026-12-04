@@ -32,6 +32,7 @@ import com.stuckqueuevalley.fokuslah.ui.devices.DevicesViewModel
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanScreen
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanViewModel
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
+import com.stuckqueuevalley.fokuslah.ui.settings.NotificationSuppressionSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusScreen
@@ -133,6 +134,7 @@ fun FokuslahNavHost(
                 onToggleFocusLock = statusVm::toggleFocusLock,
                 onToggleDailyLock = statusVm::toggleDailyLock,
                 onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
+                onSelectNotificationSuppressionMode = statusVm::selectNotificationSuppressionMode,
                 onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
                 onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
                 onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
@@ -179,7 +181,9 @@ fun FokuslahNavHost(
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = hiltViewModel()
+            val notifVm: NotificationSuppressionSettingsViewModel = hiltViewModel()
             val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+            val notifState by notifVm.state.collectAsStateWithLifecycle()
             SettingsScreen(
                 isLoggingOut = isLoggingOut,
                 onLogoutClick = {
@@ -190,6 +194,8 @@ fun FokuslahNavHost(
                     }
                 },
                 onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                notificationSuppressionState = notifState,
+                onSelectNotificationSuppressionMode = notifVm::selectMode,
             )
         }
         composable(Routes.DEVICES) {

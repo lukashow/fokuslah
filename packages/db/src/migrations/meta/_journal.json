@@ -85,6 +85,13 @@
       "when": 1796267539995,
       "tag": "0011_android_enforcement",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796371631110,
+      "tag": "0012_android_blocklist_and_notification_mode",
+      "breakpoints": true
     }
   ]
 }

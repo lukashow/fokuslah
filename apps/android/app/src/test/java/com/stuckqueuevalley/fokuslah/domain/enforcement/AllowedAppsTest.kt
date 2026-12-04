@@ -17,15 +17,16 @@ class AllowedAppsTest {
     @Serializable
     private data class VectorRule(
         val packageName: String,
-        val allowDuringFocus: Boolean,
-        val allowBeforeDailyGoal: Boolean,
+        val blockDuringFocus: Boolean,
+        val blockBeforeDailyGoal: Boolean,
     )
 
     @Serializable
     private data class VectorExpected(
         val active: Boolean,
-        val allowedPackages: List<String>,
+        val blockedPackages: List<String>,
         val suppressNotifications: Boolean,
+        val notificationSuppressionMode: String,
     )
 
     @Serializable
@@ -36,6 +37,7 @@ class AllowedAppsTest {
         val androidFocusEnabled: Boolean,
         val androidDailyEnabled: Boolean,
         val suppressNotifications: Boolean,
+        val notificationSuppressionMode: String,
         val systemCritical: List<String>,
         val rules: List<VectorRule>,
         val expected: VectorExpected,
@@ -58,26 +60,34 @@ class AllowedAppsTest {
                 androidDailyEnabled = vector.androidDailyEnabled,
                 suppressNotifications = vector.suppressNotifications,
                 rules = vector.rules.map {
-                    AndroidAppRuleEntry(it.packageName, it.allowDuringFocus, it.allowBeforeDailyGoal)
+                    AndroidAppRuleEntry(it.packageName, it.blockDuringFocus, it.blockBeforeDailyGoal)
                 },
                 systemCritical = vector.systemCritical,
+                notificationSuppressionMode = NotificationSuppressionMode.fromWire(
+                    vector.notificationSuppressionMode,
+                ),
             )
             assertEquals("active mismatch in ${vector.name}", vector.expected.active, actual.active)
             assertEquals(
-                "allowedPackages mismatch in ${vector.name}",
-                vector.expected.allowedPackages,
-                actual.allowedPackages,
+                "blockedPackages mismatch in ${vector.name}",
+                vector.expected.blockedPackages,
+                actual.blockedPackages,
             )
             assertEquals(
                 "suppressNotifications mismatch in ${vector.name}",
                 vector.expected.suppressNotifications,
                 actual.suppressNotifications,
             )
+            assertEquals(
+                "notificationSuppressionMode mismatch in ${vector.name}",
+                NotificationSuppressionMode.fromWire(vector.expected.notificationSuppressionMode),
+                actual.notificationSuppressionMode,
+            )
         }
     }
 
     @Test
-    fun blocksDisallowedAppsWhileValidAndUnlocksWhenExpiredOrExempt() {
+    fun blocksBlacklistedAppsWhileValidAndUnlocksWhenExpiredOrExempt() {
         val now = 1_700_000_000_000L
         val state = PersistedEnforcementState(
             version = 10L,
@@ -87,12 +97,13 @@ class AllowedAppsTest {
             focusSessionId = "session-1",
             dailyLockActive = false,
             androidActive = true,
-            allowedPackages = listOf("com.notion.id", "com.android.settings"),
+            blockedPackages = listOf("com.instagram.android", "com.google.android.dialer"),
             suppressNotifications = true,
+            notificationSuppressionMode = NotificationSuppressionMode.BLOCKED_APPS,
         )
         val runtimeExempt = setOf("com.google.android.dialer", "com.stuckqueuevalley.fokuslah")
 
-        // AC-ENF-09: disallowed app blocked; dialer and allowed app open.
+        // AC-ENF-09: blocklisted app blocked; unlisted app, dialer, and own app remain open.
         assertTrue(AllowedApps.shouldBlockPackage("com.instagram.android", state, runtimeExempt, now + 1000L))
         assertFalse(AllowedApps.shouldBlockPackage("com.notion.id", state, runtimeExempt, now + 1000L))
         assertFalse(AllowedApps.shouldBlockPackage("com.google.android.dialer", state, runtimeExempt, now + 1000L))
@@ -108,29 +119,41 @@ class AllowedAppsTest {
     }
 
     @Test
-    fun snoozesBlockedAppNotificationsOnlyDuringUnexpiredFocusLockAndExemptsDialerCallAlarm() {
+    fun snoozesNotificationsAccordingToSuppressionModeAndExemptsDialerCallAlarm() {
         val now = 1_700_000_000_000L
-        val focusState = PersistedEnforcementState(
+        val blockedOnlyState = PersistedEnforcementState(
             version = 10L,
             computedAtEpochMs = now,
             validUntilEpochMs = now + 900_000L,
             focusLockActive = true,
             dailyLockActive = false,
             androidActive = true,
-            allowedPackages = listOf("com.notion.id"),
+            blockedPackages = listOf("com.instagram.android"),
             suppressNotifications = true,
+            notificationSuppressionMode = NotificationSuppressionMode.BLOCKED_APPS,
         )
         val runtimeExempt = setOf("com.google.android.dialer", "com.stuckqueuevalley.fokuslah")
 
-        // AC-AND-02: blocked app snoozed; dialer, allowed app, CALL, and ALARM exempt.
+        // BLOCKED_APPS mode: blocked app snoozed; unlisted app, dialer, CALL, and ALARM pass through.
         assertEquals(
             EnforcementConstants.NOTIFICATION_SNOOZE_SLICE_MS,
-            AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "social", focusState, runtimeExempt, now),
+            AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "social", blockedOnlyState, runtimeExempt, now),
         )
-        assertNull(AllowedApps.computeNotificationSnoozeMs("com.google.android.dialer", "msg", focusState, runtimeExempt, now))
-        assertNull(AllowedApps.computeNotificationSnoozeMs("com.notion.id", "msg", focusState, runtimeExempt, now))
-        assertNull(AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "call", focusState, runtimeExempt, now))
-        assertNull(AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "alarm", focusState, runtimeExempt, now))
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.notion.id", "msg", blockedOnlyState, runtimeExempt, now))
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.google.android.dialer", "msg", blockedOnlyState, runtimeExempt, now))
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "call", blockedOnlyState, runtimeExempt, now))
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.instagram.android", "alarm", blockedOnlyState, runtimeExempt, now))
+
+        // ALL_NON_EXEMPT mode: unlisted apps are also snoozed, while dialer/CALL/ALARM remain exempt.
+        val allNonExemptState = blockedOnlyState.copy(
+            notificationSuppressionMode = NotificationSuppressionMode.ALL_NON_EXEMPT,
+        )
+        assertEquals(
+            EnforcementConstants.NOTIFICATION_SNOOZE_SLICE_MS,
+            AllowedApps.computeNotificationSnoozeMs("com.notion.id", "msg", allNonExemptState, runtimeExempt, now),
+        )
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.google.android.dialer", "msg", allNonExemptState, runtimeExempt, now))
+        assertNull(AllowedApps.computeNotificationSnoozeMs("com.notion.id", "call", allNonExemptState, runtimeExempt, now))
 
         // Bounded by remaining lease when close to expiry, and null once expired (AC-AND-04).
         assertEquals(
@@ -138,23 +161,23 @@ class AllowedAppsTest {
             AllowedApps.computeNotificationSnoozeMs(
                 "com.instagram.android",
                 null,
-                focusState,
+                blockedOnlyState,
                 runtimeExempt,
-                focusState.validUntilEpochMs - 5_000L,
+                blockedOnlyState.validUntilEpochMs - 5_000L,
             ),
         )
         assertNull(
             AllowedApps.computeNotificationSnoozeMs(
                 "com.instagram.android",
                 null,
-                focusState,
+                blockedOnlyState,
                 runtimeExempt,
-                focusState.validUntilEpochMs,
+                blockedOnlyState.validUntilEpochMs,
             ),
         )
 
         // BR-ENF-11: daily lock alone never snoozes notifications.
-        val dailyOnly = focusState.copy(focusLockActive = false, dailyLockActive = true)
+        val dailyOnly = blockedOnlyState.copy(focusLockActive = false, dailyLockActive = true)
         assertNull(AllowedApps.computeNotificationSnoozeMs("com.instagram.android", null, dailyOnly, runtimeExempt, now))
     }
 

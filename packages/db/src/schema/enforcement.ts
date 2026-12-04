@@ -9,7 +9,11 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { enforcementOverrideKindEnum, webStrategyEnum } from '../enums';
+import {
+  androidNotificationSuppressionModeEnum,
+  enforcementOverrideKindEnum,
+  webStrategyEnum,
+} from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
 import { devices } from './devices';
 import { presets } from './presets';
@@ -26,6 +30,9 @@ export const enforcementSettings = pgTable('enforcement_settings', {
   dailyAccountabilityEnabled: boolean().notNull().default(false),
   androidDailyEnabled: boolean().notNull().default(false),
   suppressNotifications: boolean().notNull().default(true),
+  notificationSuppressionMode: androidNotificationSuppressionModeEnum()
+    .notNull()
+    .default('BLOCKED_APPS'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -38,8 +45,8 @@ export const androidAppRules = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     packageName: text().notNull(),
     label: text().notNull(),
-    allowDuringFocus: boolean().notNull().default(false),
-    allowBeforeDailyGoal: boolean().notNull().default(false),
+    blockDuringFocus: boolean().notNull().default(false),
+    blockBeforeDailyGoal: boolean().notNull().default(false),
     presetId: uuid().references(() => presets.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

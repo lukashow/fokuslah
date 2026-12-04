@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { WEB_STRATEGIES } from '@fokuslah/shared';
+import { ANDROID_NOTIFICATION_SUPPRESSION_MODES, WEB_STRATEGIES } from '@fokuslah/shared';
 import { hasErrorCode } from '@fokuslah/sdk';
 import { Failure, Loading, rowClass } from '@/components/catalog/presentation';
 import { Surface } from '@/components/design';
@@ -31,6 +31,7 @@ export function PolicySettings() {
     androidFocusEnabled,
     androidDailyEnabled,
     suppressNotifications,
+    notificationSuppressionMode,
   } = settings.data;
   const showAndroidPolicy = isAndroidEnforcementEnabled() && androidFocusEnabled !== undefined;
   const missing = goals.data.daily === null;
@@ -106,6 +107,27 @@ export function PolicySettings() {
                 onChange={(e) => save.mutate({ suppressNotifications: e.target.checked })}
               />
             </label>
+            {suppressNotifications ? (
+              <fieldset className="mt-1 grid gap-1.5 pl-2">
+                <legend className="text-sm font-medium">{t('notificationSuppressionMode')}</legend>
+                {ANDROID_NOTIFICATION_SUPPRESSION_MODES.map((mode) => (
+                  <label key={mode} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name="androidNotificationSuppressionMode"
+                      value={mode}
+                      checked={(notificationSuppressionMode ?? 'BLOCKED_APPS') === mode}
+                      onChange={() => save.mutate({ notificationSuppressionMode: mode })}
+                    />
+                    {t(
+                      mode === 'BLOCKED_APPS'
+                        ? 'notificationSuppressionBlockedOnly'
+                        : 'notificationSuppressionAllNonExempt',
+                    )}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
           </fieldset>
         ) : null}
       </fieldset>

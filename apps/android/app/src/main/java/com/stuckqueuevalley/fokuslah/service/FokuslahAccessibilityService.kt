@@ -23,7 +23,7 @@ import javax.inject.Inject
 
 /**
  * Observes `TYPE_WINDOW_STATE_CHANGED` and blocks foreground packages outside
- * `allowedPackages ∪ systemCritical` while an unexpired enforcement lease is active
+ * blocks packages in `blockedPackages \ systemCritical` while an unexpired enforcement lease is active
  * (FR-ENF-06, FR-AND-04, AC-AND-01/03/04, AC-ENF-09).
  */
 @AndroidEntryPoint

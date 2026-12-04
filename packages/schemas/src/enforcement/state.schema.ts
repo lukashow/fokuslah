@@ -1,4 +1,8 @@
-import { ENFORCEMENT_OVERRIDE_KINDS, WEB_STRATEGIES } from '@fokuslah/shared';
+import {
+  ANDROID_NOTIFICATION_SUPPRESSION_MODES,
+  ENFORCEMENT_OVERRIDE_KINDS,
+  WEB_STRATEGIES,
+} from '@fokuslah/shared';
 import { z } from 'zod';
 
 const instant = z.iso.datetime();
@@ -26,8 +30,9 @@ export const EnforcementStateSchema = z.strictObject({
   }),
   android: z.strictObject({
     active: z.boolean(),
-    allowedPackages: z.array(z.string()),
+    blockedPackages: z.array(z.string()),
     suppressNotifications: z.boolean(),
+    notificationSuppressionMode: z.enum(ANDROID_NOTIFICATION_SUPPRESSION_MODES),
   }),
 });
 export const EnforcementAckSchema = z.strictObject({

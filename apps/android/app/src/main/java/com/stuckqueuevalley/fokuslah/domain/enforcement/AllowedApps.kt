@@ -2,18 +2,19 @@ package com.stuckqueuevalley.fokuslah.domain.enforcement
 
 data class AndroidAppRuleEntry(
     val packageName: String,
-    val allowDuringFocus: Boolean,
-    val allowBeforeDailyGoal: Boolean,
+    val blockDuringFocus: Boolean,
+    val blockBeforeDailyGoal: Boolean,
 )
 
 data class AndroidPolicyResult(
     val active: Boolean,
-    val allowedPackages: List<String>,
+    val blockedPackages: List<String>,
     val suppressNotifications: Boolean,
+    val notificationSuppressionMode: NotificationSuppressionMode = NotificationSuppressionMode.BLOCKED_APPS,
 )
 
 /**
- * Pure Kotlin port of Android enforcement decision logic (BR-ENF-05, BR-ENF-06, BR-ENF-09,
+ * Pure Kotlin port of Android blocklist enforcement decision logic (BR-ENF-05, BR-ENF-06, BR-ENF-09,
  * BR-ENF-11, FR-AND-05, FR-AND-14). Zero Android framework imports so all rules run on the JVM
  * against the shared JSON vectors in `packages/shared/src/domain/__fixtures__/enforcement-vectors.json`.
  */
@@ -32,24 +33,30 @@ object AllowedApps {
         suppressNotifications: Boolean,
         rules: List<AndroidAppRuleEntry>,
         systemCritical: List<String>,
+        notificationSuppressionMode: NotificationSuppressionMode = NotificationSuppressionMode.BLOCKED_APPS,
     ): AndroidPolicyResult {
         val f = androidFocusEnabled && focusActive
         val d = androidDailyEnabled && dailyActive
         if (!f && !d) {
             return AndroidPolicyResult(
                 active = false,
-                allowedPackages = emptyList(),
+                blockedPackages = emptyList(),
                 suppressNotifications = false,
+                notificationSuppressionMode = notificationSuppressionMode,
             )
         }
-        val apps = rules
-            .filter { rule -> (!f || rule.allowDuringFocus) && (!d || rule.allowBeforeDailyGoal) }
+        val critical = systemCritical.toSet()
+        val blocked = rules
+            .filter { rule -> (f && rule.blockDuringFocus) || (d && rule.blockBeforeDailyGoal) }
             .map { it.packageName }
-        val allowed = (systemCritical + apps).toSet().sorted()
+            .filterNot { it in critical }
+            .toSet()
+            .sorted()
         return AndroidPolicyResult(
             active = true,
-            allowedPackages = allowed,
+            blockedPackages = blocked,
             suppressNotifications = f && suppressNotifications,
+            notificationSuppressionMode = notificationSuppressionMode,
         )
     }
 
@@ -67,7 +74,7 @@ object AllowedApps {
     /**
      * FR-ENF-06 / BR-ENF-05/06/09 / AC-AND-03/04 / AC-ENF-09:
      * Returns true iff [packageName] must be blocked right now.
-     * Expired or missing state always fails open (unlocked).
+     * Expired or missing state always fails open (unlocked); system-critical apps are never blocked.
      */
     fun shouldBlockPackage(
         packageName: String,
@@ -79,8 +86,7 @@ object AllowedApps {
         if (state == null || !state.androidActive) return false
         if (nowEpochMs >= state.validUntilEpochMs) return false
         if (packageName in runtimeExemptPackages) return false
-        if (packageName in state.allowedPackages) return false
-        return true
+        return packageName in state.blockedPackages
     }
 
     /**
@@ -89,8 +95,10 @@ object AllowedApps {
      * or null if it must pass through untouched.
      * - Applies ONLY under an active, unexpired focus lock with suppressNotifications=true.
      * - Daily lock alone never snoozes notifications.
-     * - Always exempts runtime system-critical packages (dialer, SMS, own app, etc.),
-     *   allowed packages, and categories CALL / ALARM.
+     * - Always exempts runtime system-critical packages (dialer, SMS, own app, etc.)
+     *   and categories CALL / ALARM.
+     * - In [NotificationSuppressionMode.BLOCKED_APPS], snoozes only packages in [PersistedEnforcementState.blockedPackages].
+     * - In [NotificationSuppressionMode.ALL_NON_EXEMPT], snoozes all non-exempt packages.
      */
     fun computeNotificationSnoozeMs(
         packageName: String,
@@ -107,7 +115,12 @@ object AllowedApps {
         if (remainingMs <= 0L) return null
         if (category?.lowercase() in exemptNotificationCategories) return null
         if (packageName in runtimeExemptPackages) return null
-        if (packageName in state.allowedPackages) return null
+        if (
+            state.notificationSuppressionMode == NotificationSuppressionMode.BLOCKED_APPS &&
+            packageName !in state.blockedPackages
+        ) {
+            return null
+        }
         return minOf(EnforcementConstants.NOTIFICATION_SNOOZE_SLICE_MS, remainingMs)
     }
 

@@ -7,6 +7,7 @@ import com.stuckqueuevalley.fokuslah.data.local.InterceptEntity
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
 import com.stuckqueuevalley.fokuslah.data.realtime.RealtimeCodec
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSuppressionMode
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
@@ -87,7 +88,8 @@ class EnforcementRepositoryTest {
         assertEquals(42L, persisted.version)
         assertTrue(persisted.androidActive)
         assertTrue(persisted.suppressNotifications)
-        assertEquals(listOf("com.android.settings", "com.notion.id"), persisted.allowedPackages)
+        assertEquals(listOf("com.instagram.android"), persisted.blockedPackages)
+        assertEquals(NotificationSuppressionMode.BLOCKED_APPS, persisted.notificationSuppressionMode)
 
         val stateReq = server.takeRequest()
         assertEquals("GET", stateReq.method)
@@ -260,8 +262,9 @@ class EnforcementRepositoryTest {
               },
               "android": {
                 "active": true,
-                "allowedPackages": ["com.android.settings", "com.notion.id"],
-                "suppressNotifications": true
+                "blockedPackages": ["com.instagram.android"],
+                "suppressNotifications": true,
+                "notificationSuppressionMode": "BLOCKED_APPS"
               }
             }
         """
