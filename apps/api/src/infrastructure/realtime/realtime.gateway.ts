@@ -39,7 +39,7 @@ type SocketUser = {
   authSessionId: string;
   clientType: AuthClientType;
 };
-type AuthenticatedSocket = Socket & { data: { user?: SocketUser } };
+type AuthenticatedSocket = Socket & { data: { user?: SocketUser; deviceId?: string } };
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
 const HEARTBEAT_MIN_INTERVAL_MS = 5000;
@@ -100,7 +100,27 @@ export class RealtimeGateway
         next();
       };
       if (user.clientType !== 'CAMERA_COMPANION') {
-        attach();
+        const devices = this.devicePresenceHandler();
+        if (devices && (user.clientType === 'EXTENSION' || user.clientType === 'ANDROID')) {
+          // Resolve registration before the Socket.IO connect packet. A rotating browser
+          // keeps its previous connection until a registered replacement has joined.
+          const required =
+            user.clientType === 'EXTENSION' &&
+            (socket.handshake.auth as { requireRegisteredDevice?: unknown })
+              .requireRegisteredDevice === true;
+          void devices
+            .findDeviceByAuthSession(user.id, user.authSessionId)
+            .then((device) => {
+              if (device?.userId === user.id)
+                (socket as AuthenticatedSocket).data.deviceId = device.id;
+              else if (required) {
+                next(reject('DEVICE_NOT_FOUND', 'Registered device required'));
+                return;
+              }
+              attach();
+            })
+            .catch(() => next(reject('INTERNAL_ERROR', 'Device registration unavailable')));
+        } else attach();
         return;
       }
       // realtime.md §2–3: a companion token is valid only while its auth session row is
@@ -136,7 +156,7 @@ export class RealtimeGateway
     void socket.join(`client:${user.id}:${user.clientType}`);
     // Device presence for EXTENSION and ANDROID sockets (FR-DEV-06).
     if (user.clientType === 'EXTENSION' || user.clientType === 'ANDROID') {
-      void this.bindDevicePresence(socket, user);
+      this.bindDevicePresence(socket, user);
     }
     // Use the signed client type, never a client-supplied room/device claim.
     if (
@@ -313,17 +333,19 @@ export class RealtimeGateway
     });
   }
 
-  private async bindDevicePresence(socket: AuthenticatedSocket, user: SocketUser): Promise<void> {
+  private bindDevicePresence(socket: AuthenticatedSocket, user: SocketUser): void {
+    const deviceId = socket.data.deviceId;
     const handler = this.devicePresenceHandler();
-    if (!handler) return;
-    const device = await handler.findDeviceByAuthSession(user.authSessionId);
-    if (!device) return;
-    socket.data.deviceId = device.id;
-    void socket.join(`device:${device.id}`);
-    await handler.deviceConnected(user.id, device.id);
-    socket.on('disconnect', () => {
-      void this.dispatch('device:disconnect', () => handler.deviceDisconnected(user.id, device.id));
+    if (!deviceId || !handler) return;
+    void socket.join(`device:${deviceId}`);
+    socket.once('disconnect', () => {
+      void this.dispatch('device:disconnect', () =>
+        handler.deviceDisconnected(user.id, deviceId, socket.id),
+      );
     });
+    void this.dispatch('device:connect', () =>
+      handler.deviceConnected(user.id, deviceId, socket.id),
+    );
   }
 
   private devicePresenceHandler(): RealtimeDevicePresenceHandler | undefined {

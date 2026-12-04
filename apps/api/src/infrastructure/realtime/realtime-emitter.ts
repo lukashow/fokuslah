@@ -210,6 +210,10 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server?.to(connectionId).emit(event, ...args);
   }
 
+  async deviceSocketCount(deviceId: string): Promise<number> {
+    return (await this.server?.in(`device:${deviceId}`).fetchSockets())?.length ?? 0;
+  }
+
   async deviceSocketIds(userId: string): Promise<Set<string>> {
     const server = this.server;
     if (!server) return new Set();

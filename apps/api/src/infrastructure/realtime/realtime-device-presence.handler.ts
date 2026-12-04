@@ -5,11 +5,14 @@
  */
 export interface RealtimeDevicePresenceHandler {
   /** Find the device bound to this auth session (undefined if none). */
-  findDeviceByAuthSession(authSessionId: string): Promise<{ id: string; userId: string } | undefined>;
+  findDeviceByAuthSession(
+    userId: string,
+    authSessionId: string,
+  ): Promise<{ id: string; userId: string } | undefined>;
   /** Mark a device as online and start the lastSeen heartbeat. */
-  deviceConnected(userId: string, deviceId: string): Promise<void>;
-  /** Mark a device as offline and stop its heartbeat. */
-  deviceDisconnected(userId: string, deviceId: string): Promise<void>;
+  deviceConnected(userId: string, deviceId: string, socketId: string): Promise<void>;
+  /** Release one authenticated socket; only the last one can take the device offline. */
+  deviceDisconnected(userId: string, deviceId: string, socketId: string): Promise<void>;
 }
 
 export const REALTIME_DEVICE_PRESENCE_HANDLER = Symbol('REALTIME_DEVICE_PRESENCE_HANDLER');

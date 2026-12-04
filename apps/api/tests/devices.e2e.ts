@@ -5,6 +5,7 @@ import { authSessions, devices, users, type Database } from '@fokuslah/db';
 import { DEVICE_ACTIVE_MAX, type AuthClientType } from '@fokuslah/shared';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
+import { io } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
@@ -23,6 +24,7 @@ describe('M7-02 device registration / AC-DEV-10', () => {
     env: ApiEnv,
     tokens: AuthTokenService;
   let owner: string, sid: string;
+  const clock = new FakeClock(now);
   const makeOwner = async () => {
     const id = randomUUID();
     await db.insert(users).values({
@@ -70,11 +72,11 @@ describe('M7-02 device registration / AC-DEV-10', () => {
   beforeAll(async () => {
     const m = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(Clock)
-      .useValue(new FakeClock(now))
+      .useValue(clock)
       .compile();
     app = m.createNestApplication<NestExpressApplication>({ logger: false });
     configureHttp(app);
-    await app.init();
+    await app.listen(0, '127.0.0.1');
     db = app.get(DB);
     tokens = app.get(AuthTokenService);
     env = app.get(API_ENV);
@@ -82,6 +84,7 @@ describe('M7-02 device registration / AC-DEV-10', () => {
   });
   beforeEach(async () => {
     env.FEATURE_BROWSER_ENFORCEMENT = true;
+    clock.setNow(now);
     owner = await makeOwner();
     sid = await login(owner);
   });
@@ -91,17 +94,72 @@ describe('M7-02 device registration / AC-DEV-10', () => {
     owners.clear();
   });
   afterAll(async () => app?.close());
+  it('regression: JWT rotation keeps a registered device online until its last socket closes (FR-DEV-06)', async () => {
+    const device = (await post(payload()).expect(201)).body as { id: string };
+    const url = await app.getUrl();
+    const makeSocket = (access: string, requireRegisteredDevice = false) =>
+      io(url, {
+        auth: { token: access, requireRegisteredDevice },
+        transports: ['websocket'],
+        forceNew: true,
+        reconnection: false,
+        autoConnect: false,
+      });
+    const waitForConnect = (client: ReturnType<typeof io>) =>
+      new Promise<void>((resolve, reject) => {
+        client.once('connect', resolve);
+        client.once('connect_error', reject);
+        client.connect();
+      });
+    const observer = makeSocket(token(owner, await login(owner, 'WEB'), 'WEB'));
+    const previous = makeSocket(token(), true);
+    const events: boolean[] = [];
+    observer.on('device:presence', (event: { deviceId: string; online: boolean }) => {
+      if (event.deviceId === device.id) events.push(event.online);
+    });
+    await waitForConnect(observer);
+    clock.advance(1000);
+    const replacement = makeSocket(token(), true);
+    const rejected = makeSocket(token(owner, await login(owner)), true);
+    try {
+      await expect(waitForConnect(rejected)).rejects.toThrow('Registered device required');
+      await waitForConnect(previous);
+      await expect.poll(() => [...events]).toEqual([true]);
+      await waitForConnect(replacement);
+      clock.advance(1000);
+      previous.disconnect();
+      await expect
+        .poll(async () => (await rows())[0]?.lastSeenAt?.toISOString())
+        .toBe(clock.now().toISOString());
+      const online = await http
+        .get(path)
+        .set('Authorization', 'Bearer ' + token())
+        .expect(200);
+      expect(online.body).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: device.id, online: true })]),
+      );
+      expect(events).toEqual([true]);
+      replacement.disconnect();
+      await expect.poll(() => [...events]).toEqual([true, false]);
+    } finally {
+      observer.disconnect();
+      previous.disconnect();
+      replacement.disconnect();
+      rejected.disconnect();
+    }
+  });
   it('checks the flag and signed client before registration, and validates the browser-only request', async () => {
     const body = payload();
     await http.post(path).send(body).expect(401);
     env.FEATURE_BROWSER_ENFORCEMENT = false;
-    expect((await post({}).expect(404)).body.error.code).toBe('FEATURE_DISABLED');
+    // Send a valid registration so DTO validation does not mask the policy check.
+    expect((await post(body).expect(404)).body.error.code).toBe('FEATURE_DISABLED');
     env.FEATURE_BROWSER_ENFORCEMENT = true;
     for (const client of ['WEB', 'CAMERA_COMPANION', 'ANDROID'] as const) {
-      const status = client === 'ANDROID' ? 404 : 403;
-      await post(body, token(owner, sid, client))
+      const denied = await post(body, token(owner, sid, client))
         .set('x-client-type', 'EXTENSION')
-        .expect(status);
+        .expect(403);
+      expect(denied.body.error.code).toBe('FORBIDDEN');
     }
     for (const invalid of [
       { ...body, platform: 'ANDROID' },

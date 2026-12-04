@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, lt, or } from 'drizzle-orm';
 import { authSessions, devices, users, type Database } from '@fokuslah/db';
 import type { AuthClientType } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
@@ -159,11 +159,18 @@ export class DevicesRepository {
     return device;
   }
 
-  async updateLastSeen(deviceId: string, now: Date) {
+  async updateLastSeen(userId: string, deviceId: string, now: Date) {
     await this.db
       .update(devices)
       .set({ lastSeenAt: now })
-      .where(and(eq(devices.id, deviceId), isNull(devices.revokedAt)));
+      .where(
+        and(
+          eq(devices.userId, userId),
+          eq(devices.id, deviceId),
+          isNull(devices.revokedAt),
+          or(isNull(devices.lastSeenAt), lt(devices.lastSeenAt, now)),
+        ),
+      );
   }
 
   async fcmTokensForUser(userId: string) {
@@ -171,19 +178,21 @@ export class DevicesRepository {
       .select({ id: devices.id, fcmToken: devices.fcmToken })
       .from(devices)
       .where(
-        and(
-          eq(devices.userId, userId),
-          eq(devices.type, 'ANDROID'),
-          isNull(devices.revokedAt),
-        ),
+        and(eq(devices.userId, userId), eq(devices.type, 'ANDROID'), isNull(devices.revokedAt)),
       );
   }
 
-  async findByAuthSession(authSessionId: string) {
+  async findByAuthSession(userId: string, authSessionId: string) {
     const [row] = await this.db
       .select({ id: devices.id, userId: devices.userId })
       .from(devices)
-      .where(and(eq(devices.authSessionId, authSessionId), isNull(devices.revokedAt)));
+      .where(
+        and(
+          eq(devices.userId, userId),
+          eq(devices.authSessionId, authSessionId),
+          isNull(devices.revokedAt),
+        ),
+      );
     return row;
   }
 
