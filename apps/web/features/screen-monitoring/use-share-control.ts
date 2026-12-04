@@ -54,9 +54,38 @@ export function useShareControl(
       setStoppedByConsent(false);
     }
   }, [session, consent]);
+  const leaseAcquired = useRef(false);
   useEffect(() => {
-    if (consent === false || (consent === true && !source.read(scope).fallbackLease)) stop();
-  }, [consent, binding.fallbackLease, stop]);
+    if (consent !== true) {
+      if (leaseAcquired.current) stop();
+      return;
+    }
+    // A navigation (setup → session) hands the live share over while the
+    // host-bound lease record is transiently missing client-side: the lease
+    // is pinned to the socket on the server (session start), so re-acquire
+    // instead of dropping the share the user just granted.
+    if (!source.read(scope).fallbackLease) {
+      // A live share without a client lease record is the navigation gap
+      // (setup → session): the lease is pinned server-side, so re-acquire
+      // instead of dropping the share the user just granted. The server
+      // stays the authority — a denied re-request still drops the share.
+      if (lease.for(owner, session)?.isLive()) {
+        if (!leaseAcquired.current) {
+          const reRequest = source.requestFallback?.(scope);
+          if (reRequest) {
+            leaseAcquired.current = true;
+            void reRequest.then((ok) => {
+              if (!ok && lease.for(owner, session)?.isLive()) stop();
+            });
+            return;
+          }
+        }
+      }
+      stop();
+      return;
+    }
+    leaseAcquired.current = true;
+  }, [consent, binding.fallbackLease, stop, session, owner, scope, source, lease]);
   const ready = () =>
     Boolean(
       owner &&
