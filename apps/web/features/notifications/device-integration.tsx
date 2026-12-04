@@ -41,8 +41,10 @@ export function DeviceIntegrationSettings() {
   return (
     <SettingsSection title={t('deviceIntegration')} description={t('installBody')}>
       <Surface className="flex flex-col gap-4" data-testid="device-integration">
+        <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
+          {t('installHeading')}
+        </h2>
         <div className="grid content-start gap-3">
-          <h3 className="text-sm font-semibold text-ink dark:text-white">{t('installHeading')}</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-2 rounded-lg border border-black/5 bg-white/80 p-3 dark:border-white/10 dark:bg-white/5">
               <span className="flex items-center gap-2 text-sm font-medium">
