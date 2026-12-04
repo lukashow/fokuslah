@@ -32,6 +32,7 @@ import com.stuckqueuevalley.fokuslah.ui.devices.DevicesViewModel
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanScreen
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanViewModel
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
+import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusScreen
@@ -101,7 +102,9 @@ fun FokuslahNavHost(
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.LOGIN) {
             val vm: LoginViewModel = hiltViewModel()
+            val endpointVm: EndpointSettingsViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
+            val endpointState by endpointVm.state.collectAsStateWithLifecycle()
             LoginScreen(
                 state = state,
                 onEmailChange = vm::onEmailChange,
@@ -110,7 +113,7 @@ fun FokuslahNavHost(
                 onRegisterClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
-                        Uri.parse("${BuildConfig.WEB_APP_URL}/register"),
+                        Uri.parse("${endpointVm.currentWebAppUrl}/register"),
                     )
                     runCatching { context.startActivity(intent) }
                 },
@@ -119,6 +122,12 @@ fun FokuslahNavHost(
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
                 },
+                endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
+                onOpenEndpointSettings = endpointVm::syncFromStorage,
+                onApiUrlChange = endpointVm::onApiUrlChange,
+                onWebAppUrlChange = endpointVm::onWebAppUrlChange,
+                onSaveEndpoints = { onSaved -> endpointVm.save { onSaved() } },
+                onResetEndpoints = { onReset -> endpointVm.resetToDefaults { onReset() } },
             )
         }
         composable(Routes.HOME) {
@@ -179,7 +188,9 @@ fun FokuslahNavHost(
         }
         composable(Routes.SETTINGS) {
             val vm: SettingsViewModel = hiltViewModel()
+            val endpointVm: EndpointSettingsViewModel = hiltViewModel()
             val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+            val endpointState by endpointVm.state.collectAsStateWithLifecycle()
             SettingsScreen(
                 isLoggingOut = isLoggingOut,
                 onLogoutClick = {
@@ -190,6 +201,27 @@ fun FokuslahNavHost(
                     }
                 },
                 onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
+                onApiUrlChange = endpointVm::onApiUrlChange,
+                onWebAppUrlChange = endpointVm::onWebAppUrlChange,
+                onSaveEndpoints = {
+                    endpointVm.save { loggedOut ->
+                        if (loggedOut) {
+                            navController.navigate(Routes.LOGIN) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    }
+                },
+                onResetEndpoints = {
+                    endpointVm.resetToDefaults { loggedOut ->
+                        if (loggedOut) {
+                            navController.navigate(Routes.LOGIN) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    }
+                },
             )
         }
         composable(Routes.DEVICES) {

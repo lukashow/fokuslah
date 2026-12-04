@@ -1,7 +1,8 @@
 package com.stuckqueuevalley.fokuslah.data.realtime
 
 import android.os.SystemClock
-import com.stuckqueuevalley.fokuslah.BuildConfig
+import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStorage
+import com.stuckqueuevalley.fokuslah.data.local.InMemoryEndpointConfigStorage
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCalibration
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionCheckReset
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionHandProfile
@@ -64,7 +65,11 @@ interface CompanionSocket {
  * this socket (AC-AND-11).
  */
 @Singleton
-class CompanionSocketClient @Inject constructor() : CompanionSocket {
+class CompanionSocketClient @Inject constructor(
+    private val endpointConfigStorage: EndpointConfigStorage,
+) : CompanionSocket {
+
+    constructor() : this(InMemoryEndpointConfigStorage())
 
     private val _state =
         MutableStateFlow<CompanionConnectionState>(CompanionConnectionState.Disconnected)
@@ -117,7 +122,7 @@ class CompanionSocketClient @Inject constructor() : CompanionSocket {
                 )
             }
 
-            val created = IO.socket(BuildConfig.REALTIME_URL, opts)
+            val created = IO.socket(endpointConfigStorage.currentRealtimeUrl, opts)
             created.io().on(Manager.EVENT_TRANSPORT) { transportArgs ->
                 val transport = transportArgs.firstOrNull() as? Transport ?: return@on
                 transport.on(Transport.EVENT_RESPONSE_HEADERS) { headerArgs ->

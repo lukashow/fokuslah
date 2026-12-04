@@ -188,6 +188,24 @@
     <string name="home_accessibility_inactive_body">The Accessibility service was stopped or interrupted by the system. Re-enable Fokuslah! in Accessibility settings for app blocking to work.</string>
     <string name="home_accessibility_inactive_action">Re-enable in permissions</string>
 
+    <!-- Server Endpoints -->
+    <string name="endpoints_title">Server Endpoints</string>
+    <string name="endpoints_button_login">Server endpoints</string>
+    <string name="endpoints_subtitle_debug">Override the API/Socket.IO server and web app URL for testing (http:// or https://).</string>
+    <string name="endpoints_subtitle_release">Override the API/Socket.IO server and web app URL for testing (https:// required).</string>
+    <string name="endpoints_api_label">API &amp; Realtime URL</string>
+    <string name="endpoints_web_label">Web App URL</string>
+    <string name="endpoints_default_hint">Default: %1$s</string>
+    <string name="endpoints_logout_notice">Changing the API URL signs you out so you can log in to the new server.</string>
+    <string name="endpoints_save">Save</string>
+    <string name="endpoints_reset">Reset to default</string>
+    <string name="endpoints_saved">Endpoints saved.</string>
+    <string name="endpoints_saved_logged_out">Endpoints saved. Please sign in to the new server.</string>
+    <string name="endpoints_reset_done">Restored default endpoints.</string>
+    <string name="endpoints_custom_active">Custom API: %1$s</string>
+    <string name="endpoints_error_invalid">Enter a valid URL (e.g. https://api.example.com).</string>
+    <string name="endpoints_error_https_required">Release builds require https:// URLs.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>

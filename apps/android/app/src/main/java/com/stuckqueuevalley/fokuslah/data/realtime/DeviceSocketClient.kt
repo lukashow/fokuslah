@@ -1,7 +1,8 @@
 package com.stuckqueuevalley.fokuslah.data.realtime
 
-import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.TokenAuthenticator
+import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStorage
+import com.stuckqueuevalley.fokuslah.data.local.InMemoryEndpointConfigStorage
 import com.stuckqueuevalley.fokuslah.data.local.TokenStorage
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.sdk.model.RealtimeCompanionOffer
@@ -30,7 +31,13 @@ class DeviceSocketClient @Inject constructor(
     private val tokenStorage: TokenStorage,
     private val tokenAuthenticator: TokenAuthenticator,
     @IoDispatcher private val io: CoroutineDispatcher,
+    private val endpointConfigStorage: EndpointConfigStorage,
 ) {
+    constructor(
+        tokenStorage: TokenStorage,
+        tokenAuthenticator: TokenAuthenticator,
+        io: CoroutineDispatcher,
+    ) : this(tokenStorage, tokenAuthenticator, io, InMemoryEndpointConfigStorage())
     private val _offers = MutableSharedFlow<RealtimeCompanionOffer>(extraBufferCapacity = 8)
     val offers: SharedFlow<RealtimeCompanionOffer> = _offers.asSharedFlow()
 
@@ -46,11 +53,13 @@ class DeviceSocketClient @Inject constructor(
     private val lock = Any()
     private var socket: Socket? = null
     private var activeToken: String? = null
+    private var activeUrl: String? = null
 
     suspend fun connect(forceReconnect: Boolean = false) {
         val token = tokenStorage.getAccessToken() ?: return
+        val realtimeUrl = endpointConfigStorage.currentRealtimeUrl
         synchronized(lock) {
-            if (!forceReconnect && socket != null && activeToken == token) {
+            if (!forceReconnect && socket != null && activeToken == token && activeUrl == realtimeUrl) {
                 if (socket?.connected() != true) {
                     socket?.connect()
                 }
@@ -69,7 +78,7 @@ class DeviceSocketClient @Inject constructor(
                 )
             }
 
-            val created = IO.socket(BuildConfig.REALTIME_URL, opts)
+            val created = IO.socket(realtimeUrl, opts)
             created.on(EVENT_COMPANION_OFFER) { args ->
                 val payload = RealtimeCodec.decodeOffer(args.firstOrNull()) ?: return@on
                 _offers.tryEmit(payload)
@@ -108,6 +117,7 @@ class DeviceSocketClient @Inject constructor(
             }
             socket = created
             activeToken = token
+            activeUrl = realtimeUrl
             created.connect()
         }
     }
@@ -132,6 +142,7 @@ class DeviceSocketClient @Inject constructor(
         socket?.disconnect()
         socket = null
         activeToken = null
+        activeUrl = null
     }
 
     companion object {

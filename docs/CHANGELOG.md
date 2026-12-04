@@ -21,6 +21,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Configurable API/realtime and web app endpoints in Settings and the Login screen for testing (English, Malay, Simplified Chinese), gated by `BuildConfig.ENABLE_CUSTOM_ENDPOINTS` (`FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS` env/Gradle override), enforcing `https://` in Release builds and automatically signing out when switching API servers.
 - **web:** Public legal pages: `/[locale]/privacy` and `/[locale]/terms`, linked from the landing footer legal bar, in English, Malay and Simplified Chinese. The privacy policy is grounded in the PRV rules and written as a PDPA (Malaysia, 2010) s.4 notice — controller identity, processing purposes, on-device guarantees, third-party disclosures (ILMU AI, FCM), cross-border transfer conditions, sensitive-data statement, retention/deletion, PDPA rights and complaint channel.
 
 - **api:** Authenticated users get relaxed rate limits (CR-0021): read-only requests (`GET`/`HEAD`/`OPTIONS`) are no longer throttled, write requests get the doubled per-user budget (240/min), `POST /auth/refresh` allows 60/min for a live session, and the inbound Socket.IO event budgets (`companion:signal`, `extension:active-tab`, `enforcement:ack`, calibration/hand-profile) are doubled. Anonymous limits are unchanged.

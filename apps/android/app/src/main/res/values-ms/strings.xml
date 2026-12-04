@@ -188,6 +188,24 @@
     <string name="home_accessibility_inactive_body">Perkhidmatan Kebolehcapaian telah dihentikan oleh sistem. Aktifkan semula Fokuslah! dalam tetapan Kebolehcapaian supaya sekatan apl berfungsi.</string>
     <string name="home_accessibility_inactive_action">Aktifkan semula dalam kebenaran</string>
 
+    <!-- Server Endpoints -->
+    <string name="endpoints_title">Titik Akhir Pelayan</string>
+    <string name="endpoints_button_login">Titik akhir pelayan</string>
+    <string name="endpoints_subtitle_debug">Gantikan URL pelayan API/Socket.IO dan aplikasi web untuk ujian (http:// atau https://).</string>
+    <string name="endpoints_subtitle_release">Gantikan URL pelayan API/Socket.IO dan aplikasi web untuk ujian (https:// diperlukan).</string>
+    <string name="endpoints_api_label">URL API &amp; Masa Nyata</string>
+    <string name="endpoints_web_label">URL Aplikasi Web</string>
+    <string name="endpoints_default_hint">Lalai: %1$s</string>
+    <string name="endpoints_logout_notice">Menukar URL API akan melog keluar akaun anda supaya anda boleh log masuk ke pelayan baharu.</string>
+    <string name="endpoints_save">Simpan</string>
+    <string name="endpoints_reset">Tetapkan semula</string>
+    <string name="endpoints_saved">Titik akhir disimpan.</string>
+    <string name="endpoints_saved_logged_out">Titik akhir disimpan. Sila log masuk ke pelayan baharu.</string>
+    <string name="endpoints_reset_done">Titik akhir lalai dipulihkan.</string>
+    <string name="endpoints_custom_active">API tersuai: %1$s</string>
+    <string name="endpoints_error_invalid">Masukkan URL yang sah (cth. https://api.example.com).</string>
+    <string name="endpoints_error_https_required">Binaan keluaran memerlukan URL https://.</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>
