@@ -14,7 +14,8 @@ export interface BindingSource {
   read(scope: BindingScope): ScreenBinding;
   subscribe(change: () => void): () => void;
   refresh(scope: BindingScope): void;
-  requestFallback?(scope: BindingScope): Promise<boolean>;
+  /** True for a grant, false for an explicit denial, undefined when proof is unavailable. */
+  requestFallback?(scope: BindingScope): Promise<boolean | undefined>;
   /** A setup choice was explicitly removed; not a setup-to-session navigation. */
   release?(scope: BindingScope): void;
   watch?(scope: BindingScope): () => void;

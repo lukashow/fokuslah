@@ -49,6 +49,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('AC-SCR-24 (web): browser-only lease channel', () => {
+  it('separates a timed-out acknowledgement from explicit denial', async () => {
+    const f = fixture();
+    f.src.refresh(scope);
+    f.emit.mockRejectedValueOnce(new Error('Timeout')).mockResolvedValueOnce(null);
+    expect(await f.src.requestFallback(scope)).toBeUndefined();
+    expect(await f.src.requestFallback(scope)).toBe(false);
+    expect(f.src.read(scope).fallbackLease).toBeUndefined();
+    f.stop();
+  });
   it('grants a lease only for the exact host scope and releases an abandoned acknowledgement', async () => {
     const f = fixture();
     f.src.refresh(scope);
@@ -62,6 +71,8 @@ describe('AC-SCR-24 (web): browser-only lease channel', () => {
         }),
     );
     const pending = f.src.requestFallback(scope);
+    expect(f.src.requestFallback(scope)).toBe(pending);
+    expect(f.emit).toHaveBeenCalledTimes(1);
     await Promise.resolve();
     f.src.refresh(scope); // still same scope, lease in flight
     settle?.({ leaseId });

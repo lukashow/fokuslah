@@ -15,6 +15,7 @@ export class SocketBinding implements BindingSource {
   private leaseId?: string;
   private status: ScreenBinding = unavailable;
   private epoch = 0;
+  private pending?: { epoch: number; sessionId?: string; reply: Promise<boolean | undefined> };
   private readonly watchers = new Set<() => void>();
   private readonly views = new Set<symbol>();
   constructor(
@@ -51,9 +52,19 @@ export class SocketBinding implements BindingSource {
     this.sessionId = undefined;
     this.publish(unavailable);
   };
-  requestFallback = async (scope: BindingScope) => {
-    if (!this.same(scope)) return false;
+  requestFallback = (scope: BindingScope): Promise<boolean | undefined> => {
+    if (!this.same(scope)) return Promise.resolve(undefined);
     const epoch = this.epoch;
+    if (this.pending && this.pending.epoch === epoch && this.pending.sessionId === scope.sessionId)
+      return this.pending.reply;
+    const pending = { epoch, sessionId: scope.sessionId, reply: this.grant(scope, epoch) };
+    this.pending = pending;
+    void pending.reply.finally(() => {
+      if (this.pending === pending) this.pending = undefined;
+    });
+    return pending.reply;
+  };
+  private async grant(scope: BindingScope, epoch: number) {
     try {
       const reply = BrowserOnlyLeaseReplySchema.safeParse(
         await this.socket.volatile.timeout(2500).emitWithAck('screen:fallback-lease', {
@@ -61,23 +72,26 @@ export class SocketBinding implements BindingSource {
           sessionId: scope.sessionId,
         }),
       );
-      if (!reply.success || !reply.data) return false;
       if (!this.same(scope) || epoch !== this.epoch || scope.sessionId !== this.sessionId) {
         if (
+          reply.success &&
+          reply.data &&
           this.socket.connected &&
           this.socket.id === scope.connection &&
           this.currentOwner() === scope.owner
         )
           this.socket.volatile.emit('screen:release', { bindingId: reply.data.leaseId });
-        return false;
+        return undefined;
       }
+      if (!reply.success) return undefined;
+      if (!reply.data) return false;
       this.publish({ ...unavailable, fallbackLease: reply.data.leaseId });
       this.leaseId = reply.data.leaseId;
       return true;
     } catch {
-      return false;
+      return undefined;
     }
-  };
+  }
   refresh = (scope: BindingScope) => {
     if (
       !this.socket.connected ||
