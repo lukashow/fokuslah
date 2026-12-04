@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------ |
-| Status                        | APPROVED                                                                       |
+| Status                        | APPLIED                                                                         |
 | Requested by                  | lukashow                                                                       |
 | Date                          | 2026-12-04                                                                     |
 | Phase                         | P1 (screen monitoring scope)                                                   |
@@ -60,6 +60,11 @@
 
 | Commit | Summary |
 | ------ | ------- |
-| —      | Proposed |
+| 2a351e7 / 3f7d4eb / 5923fa2 | schemas reduced to the lease channel; realtime catalog pruned; OpenAPI + SDK regenerated |
+| 8515fd6 … e6b2d0f | API: browser-only lease store/pairing/binding, lease-only socket handlers, loss-recovery removal, focus-session decoupling, browser-only uploads open, enrichment removed, consent cancel |
+| d8ce283 … b6c27b2 | web: lease-only binding source and socket channel, share control/runtime on the direct share, single-flow setup, host challenge + enrichment settings removed, copy reworded |
+| f756b83 / 92e9416 | extension: bound-tab runtime and pairing specs removed |
+
+**Staging amendment (user decision, 2026-12-04):** the M4-04 hold on browser-only uploads is lifted — checks run in the direct flow now; the local sensitive-screen veto worker ships with the M4-04 calibration release (BR-SCR-17 staging note, AC-SCR-24 staging note).
 
 `pnpm docs:check`: pass (run before commit)
