@@ -82,7 +82,7 @@
     "miniUnavailable": "Mini window unavailable. Use the controls on this page.",
     "fallbackProbing": "Checking for a bound extension before offering browser-only mode…",
     "fallbackRetry": "Screen monitoring could not start. Retry, or re-tick Screen to consent again.",
-    "fallbackDisclosure": "Your browser shares full-screen frames with Fokuslah and its configured AI provider for relevance checks. URLs, private tabs and sensitive sites cannot be detected automatically; the local filter can miss sensitive content — use Privacy Pause before opening it. Frames are checked, never stored.",
+    "fallbackDisclosure": "No local sensitive-content filter is active. URLs, private tabs and sensitive sites are not detected automatically. Use Privacy Pause (Alt+Shift+P) before opening sensitive content.",
     "fallbackAccept": "I consent for this session only",
     "fallbackUnavailable": "Screen checks unavailable: the screen authorization could not be confirmed. Retry to reconnect, or re-tick Screen to consent again.",
     "eyebrow": "Screen monitoring",
@@ -97,7 +97,7 @@
     "pickerError": "Screen sharing didn’t start. Choose a screen to try again.",
     "consent": {
       "title": "Allow screen checks?",
-      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and ILMU AI (YTL AI Labs) to check relevance to your tasks. Frames are not stored or logged.",
+      "explain": "During eligible focus intervals, Fokuslah! sends a reduced JPEG of your screen to its server and the configured AI provider to check relevance to your tasks. Frames are not stored or logged.",
       "quota": "Up to {limit} successful checks per local day. Failed checks do not use your quota.",
       "optional": "This is optional. It does not allow collecting browser titles or page content. You can revoke screen consent in monitoring settings.",
       "accept": "Allow screen checks",

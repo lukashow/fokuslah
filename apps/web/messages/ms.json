@@ -82,7 +82,7 @@
     "miniUnavailable": "Tetingkap mini tidak tersedia. Gunakan kawalan pada halaman ini.",
     "fallbackProbing": "Menyemak sama ada sambungan sudah dipadankan sebelum menawarkan mod pelayar sahaja…",
     "fallbackRetry": "Pemantauan skrin tidak dapat dimulakan. Cuba semula, atau tanda semula Skrin untuk bersetuju semula.",
-    "fallbackDisclosure": "Pelayar anda berkongsi bingkai skrin penuh dengan Fokuslah dan penyedia AI yang dikonfigurasi untuk semakan kaitan. URL, tab peribadi dan laman sensitif tidak dapat dikesan secara automatik; penapis setempat boleh terlepas kandungan sensitif — gunakan Jeda Privasi sebelum membukanya. Bingkai disemak, tidak pernah disimpan.",
+    "fallbackDisclosure": "Tiada penapis kandungan sensitif setempat yang aktif. URL, tab peribadi dan laman sensitif tidak dikesan secara automatik. Gunakan Jeda Privasi (Alt+Shift+P) sebelum membuka kandungan sensitif.",
     "fallbackAccept": "Saya bersetuju untuk sesi ini sahaja",
     "fallbackUnavailable": "Semakan skrin tidak tersedia: kebenaran skrin tidak dapat disahkan. Cuba semula untuk sambung semula, atau tandakan Skrin sekali lagi untuk bersetuju.",
     "eyebrow": "Pemantauan skrin",
@@ -97,7 +97,7 @@
     "pickerError": "Perkongsian skrin belum bermula. Pilih skrin untuk mencuba lagi.",
     "consent": {
       "title": "Benarkan semakan skrin?",
-      "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan ILMU AI (YTL AI Labs) untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
+      "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan penyedia AI yang dikonfigurasi untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
       "quota": "Sehingga {limit} semakan berjaya bagi setiap hari mengikut waktu tempatan. Semakan yang gagal tidak menggunakan kuota.",
       "optional": "Pilihan ini tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan di tetapan pemantauan.",
       "accept": "Benarkan semakan skrin",
