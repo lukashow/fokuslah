@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import android.provider.AlarmClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -25,7 +26,7 @@ data class LaunchableAppInfo(
 
 /**
  * Resolves runtime-exempt system-critical packages (BR-ENF-06, architecture/android.md §5):
- * default dialer, SMS, home launcher, active IME, settings, emergency, and Fokuslah itself.
+ * default dialer, SMS, clock/alarm, home launcher, active IME, settings, emergency, and Fokuslah itself.
  * Also lists user-launchable apps via MAIN/LAUNCHER intent query (no QUERY_ALL_PACKAGES).
  */
 @Singleton
@@ -88,6 +89,18 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
                 ?.let { exempt.add(it) }
         }
 
+        // System Clock / Alarm apps (covers OEM clocks that omit Notification.CATEGORY_ALARM)
+        for (action in listOf(AlarmClock.ACTION_SHOW_ALARMS, AlarmClock.ACTION_SET_ALARM)) {
+            runCatching {
+                context.packageManager.queryIntentActivities(
+                    Intent(action),
+                    PackageManager.MATCH_DEFAULT_ONLY,
+                ).forEach { info ->
+                    info.activityInfo?.packageName?.takeIf { it.isNotBlank() }?.let { exempt.add(it) }
+                }
+            }
+        }
+
         // Default input method (keyboard)
         runCatching {
             val ime = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
@@ -111,7 +124,7 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
         for (info in resolved) {
             val pkg = info.activityInfo?.packageName ?: continue
             if (pkg == context.packageName || byPackage.containsKey(pkg)) continue
-            val label = runCatching { info.loadLabel(pm)?.toString() }.getOrNull()
+            val label = runCatching { info.loadLabel(pm).toString() }.getOrNull()
                 ?.takeIf { it.isNotBlank() }
                 ?: pkg
             byPackage[pkg] = LaunchableAppInfo(
@@ -139,7 +152,14 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
             "com.android.dialer",
             "com.google.android.dialer",
             "com.android.mms",
-            "com.google.android.apps.messaging",
+            "com.android.apps.messaging",
+            "com.android.deskclock",
+            "com.google.android.deskclock",
+            "com.sec.android.app.clockpackage",
+            "com.oneplus.deskclock",
+            "com.coloros.alarmclock",
+            "com.huawei.deskclock",
+            "com.vivo.clock",
             "com.miui.screenshot",
             "com.miui.securitycenter",
             "com.android.screenshot",
