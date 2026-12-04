@@ -35,6 +35,7 @@ export function TodayHabits() {
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
         <Link
           href={APP_ROUTES.HABITS}
+          prefetch
           className={pillButtonClasses({ variant: 'ghost', size: 'sm' })}
         >
           <Icon name="arrow-right" className="size-4" />
@@ -57,6 +58,7 @@ export function TodayHabits() {
           <p className="text-sm text-muted-foreground">{t('empty')}</p>
           <Link
             href={APP_ROUTES.HABITS}
+            prefetch
             className={pillButtonClasses({ variant: 'outline', size: 'sm' })}
           >
             {t('create')}

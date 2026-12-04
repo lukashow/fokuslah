@@ -49,6 +49,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-2 whitespace-nowrap rounded-lg p-3 text-sm font-medium transition-colors',

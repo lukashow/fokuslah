@@ -15,6 +15,8 @@ export interface PillLinkProps {
   className?: string;
   /** Extra content rendered after the label (e.g. an icon or knob). */
   suffix?: ReactNode;
+  /** Prefetch the route on viewport (default true for snappy navigation). */
+  prefetch?: boolean;
 }
 
 /**
@@ -30,10 +32,12 @@ export function PillLink({
   size = 'md',
   className,
   suffix,
+  prefetch = true,
 }: PillLinkProps) {
   return (
     <Link
       href={href}
+      prefetch={prefetch}
       className={pillButtonClasses({
         variant,
         size,

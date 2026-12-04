@@ -67,6 +67,7 @@ export function TodayPlan() {
               <Badge variant={block.status === 'DONE' ? 'sage' : 'lavender'}>{block.status}</Badge>
               {block.status === 'PLANNED' ? (
                 <Link
+                  prefetch
                   href={`${APP_ROUTES.FOCUS}?taskBlockId=${block.id}&task=${block.taskId}`}
                   className="text-xs font-medium text-ink underline-offset-2 hover:underline dark:text-white"
                 >
@@ -95,6 +96,7 @@ export function TodayPlan() {
         )}
       </div>
       <Link
+        prefetch
         href={APP_ROUTES.CALENDAR}
         className={pillButtonClasses({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
       >

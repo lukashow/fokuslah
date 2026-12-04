@@ -36,6 +36,7 @@ export function CatalogSettingsLinks() {
             <Link
               key={href}
               href={href}
+              prefetch
               aria-current={current === href ? 'page' : undefined}
               className={pillButtonClasses({
                 variant: current === href ? 'primary' : 'outline',

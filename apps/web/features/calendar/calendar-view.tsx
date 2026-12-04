@@ -586,6 +586,7 @@ export function CalendarView() {
               {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
                 <div className="flex flex-col gap-2">
                   <Link
+                    prefetch
                     className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
                     href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
                   >

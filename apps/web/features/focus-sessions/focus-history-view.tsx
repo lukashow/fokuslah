@@ -44,6 +44,7 @@ export function FocusHistoryView() {
         <div className="flex flex-col items-start gap-3">
           <p className="text-sm text-muted-foreground">{t('empty')}</p>
           <Link
+            prefetch
             className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white"
             href={APP_ROUTES.FOCUS}
           >
@@ -74,6 +75,7 @@ export function FocusHistoryView() {
                   : t('productivity', { percent: Math.round(item.productivityPercent) })}
               </span>
               <Link
+                prefetch
                 className="inline-flex items-center gap-1 text-sm text-ink dark:text-white underline"
                 href={APP_ROUTES.FOCUS_SESSION_SUMMARY(item.id)}
                 aria-label={t('openSummary', { name: item.name })}

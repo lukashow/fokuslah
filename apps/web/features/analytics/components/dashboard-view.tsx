@@ -70,6 +70,7 @@ export function DashboardView() {
           <Badge variant="lavender">{t('quickFocus.label')}</Badge>
           <Link
             href={APP_ROUTES.FOCUS}
+            prefetch
             className="inline-flex items-center gap-2 text-sm font-medium text-ink dark:text-white"
           >
             <Icon name="player-play" className="size-4" />
@@ -91,6 +92,7 @@ export function DashboardView() {
             </div>
             <Link
               href={APP_ROUTES.FOCUS}
+              prefetch
               aria-label={t('presets.open')}
               className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10"
             >
@@ -101,6 +103,7 @@ export function DashboardView() {
           <div className="grid flex-1 grid-cols-3 gap-2">
             <Link
               href={APP_ROUTES.FOCUS}
+              prefetch
               className="flex flex-col gap-2 rounded-tile bg-lavender p-3 text-ink transition hover:brightness-[0.98]"
             >
               <h3 className="text-center text-xs font-semibold">{t('presets.classicTitle')}</h3>

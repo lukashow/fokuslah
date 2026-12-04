@@ -30,7 +30,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
               ? tError(code)
               : tError('GENERIC')}
         </p>
-        <Link className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.HISTORY}>
+        <Link prefetch className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.HISTORY}>
           {t('historyLink')}
         </Link>
       </div>
@@ -168,12 +168,14 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
 
       <div className="flex flex-wrap gap-3">
         <Link
+          prefetch
           className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
           href={APP_ROUTES.HISTORY}
         >
           {t('historyLink')}
         </Link>
         <Link
+          prefetch
           className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white"
           href={APP_ROUTES.FOCUS}
         >

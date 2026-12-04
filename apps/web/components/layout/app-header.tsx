@@ -60,6 +60,7 @@ export function AppHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'whitespace-nowrap rounded-control px-3.5 py-2 text-xs font-medium transition-colors sm:px-4 sm:text-sm',
@@ -102,6 +103,7 @@ export function AppHeader() {
         <div className="flex items-center gap-1.5 rounded-control border border-black/5 bg-white/90 py-1 pl-1.5 pr-1 shadow-sm dark:border-white/10 dark:bg-white/10">
           <Link
             href={APP_ROUTES.SETTINGS_PREFERENCES}
+            prefetch
             aria-label={`${initialsOf(displayName)} · ${t('actions.accountSettings')}`}
             className="grid size-8 place-items-center rounded-control bg-lavender text-xs font-semibold text-ink"
           >

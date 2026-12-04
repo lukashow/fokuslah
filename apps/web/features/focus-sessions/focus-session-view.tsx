@@ -218,7 +218,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t('error')}
         </p>
-        <Link className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.FOCUS}>
+        <Link prefetch className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.FOCUS}>
           {t('backToSetup')}
         </Link>
       </div>
