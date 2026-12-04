@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker. The extension-binding path (two-path setup, binding status) is hidden behind the new `FEATURE_SCREEN_BINDING` flag, default off.
+
 ### Fixed
 
 - **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
