@@ -81,8 +81,8 @@ export function DashboardView() {
       {active.data?.session ? <OngoingSessionBanner session={active.data.session} /> : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Focus sessions: three compact vertical cards in one row, minimal
-            height, so the section sits beside the goal progress. */}
+        {/* Focus sessions: three compact vertical cards in one row, stretching
+            to match the goal progress card beside it. */}
         <Surface className="flex flex-col gap-4 lg:col-span-4">
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -98,7 +98,7 @@ export function DashboardView() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid flex-1 grid-cols-3 gap-2">
             <Link
               href={APP_ROUTES.FOCUS}
               className="flex flex-col gap-2 rounded-tile bg-lavender p-3 text-ink transition hover:brightness-[0.98]"
