@@ -8,16 +8,21 @@ let pick: ReturnType<typeof vi.fn>;
 vi.mock('@/lib/api-client', () => ({
   api: { POST: (...args: unknown[]) => (consent(...args), Promise.resolve({ data: {} })) },
 }));
-vi.mock('@/lib/env', () => ({ isScreenBindingEnabled: () => bindingFlag }));
-let bindingFlag = false;
 vi.mock('@/providers/auth-provider', () => ({ useAuthStore: () => 'owner' }));
 vi.mock('@/stores/auth', () => ({
   getAuthStore: () => ({ getState: () => ({ session: { userId: 'owner' } }) }),
 }));
 vi.mock('@/features/users/hooks', () => ({ userKeys: { preferences: ['user'] } }));
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
 vi.mock('../use-share-control', () => ({
-  useShareControl: (_session: unknown, _connection: unknown, selected: boolean, browserOnly: boolean) => ({
+  useShareControl: (
+    _session: unknown,
+    _connection: unknown,
+    selected: boolean,
+    browserOnly: boolean,
+  ) => ({
     owner: 'owner',
     scope: { owner: 'owner', connection: 'conn' },
     source: { read: () => ({}), requestFallback: (...a: unknown[]) => requestFallback(...a) },
@@ -42,7 +47,6 @@ afterEach(() => vi.clearAllMocks());
 
 describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
   it('consent accept requests the browser-only lease and opens the picker in one gesture', async () => {
-    bindingFlag = false;
     requestFallback = vi.fn(() => Promise.resolve(true));
     pick = vi.fn();
     const hook = renderHook(() => useScreenSetup('conn'));
@@ -62,7 +66,6 @@ describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
   });
 
   it('flags an error when the browser-only lease is denied', async () => {
-    bindingFlag = false;
     requestFallback = vi.fn(() => Promise.resolve(false));
     pick = vi.fn();
     const hook = renderHook(() => useScreenSetup('conn'));
@@ -75,8 +78,7 @@ describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
     hook.unmount();
   });
 
-  it('keeps the two-path flow when the binding flag is on', async () => {
-    bindingFlag = true;
+  it('always takes the direct flow: consent, lease and picker, no binding mode', async () => {
     requestFallback = vi.fn(() => Promise.resolve(true));
     pick = vi.fn();
     const hook = renderHook(() => useScreenSetup('conn'));
@@ -85,9 +87,9 @@ describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
       await hook.result.current.accept();
     });
     await waitFor(() => expect(hook.result.current.selected).toBe(true));
-    expect(requestFallback).not.toHaveBeenCalled();
-    expect(pick).not.toHaveBeenCalled();
-    expect(hook.result.current.browserOnly).toBe(false);
+    expect(requestFallback).toHaveBeenCalledWith(hook.result.current.control.scope);
+    expect(pick).toHaveBeenCalledOnce();
+    expect(hook.result.current.browserOnly).toBe(true);
     hook.unmount();
   });
 });
