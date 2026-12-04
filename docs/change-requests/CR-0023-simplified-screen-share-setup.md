@@ -54,7 +54,7 @@
 
 ### 4.3 Risks & open points
 
-- Per-session consent every session (decision 2) means one dialog per session start — deliberate; can be relaxed later via CR if it feels heavy.
+- Per-session consent every session (decision 3) means one dialog per session start — deliberate; can be relaxed later via CR if it feels heavy.
 - The existing e2e `browser-only-screen.spec.ts` and unit tests for the two-path flow must be updated to the single-flow UI (flag-off default); a flag-on variant should cover the dormant bound path.
 - Server-side pairing/lease events stay live even with the flag off (contract unchanged); no user-visible path triggers them.
 - `screen-setup.tsx`'s `ScreenSetup` component is currently dead code after the Dec-3 merge; the new flow replaces the proctoring-panel inline UI and the dead component is removed.
@@ -66,8 +66,10 @@
 | 64d5d8a | Proposed |
 | 3cede7c | Applied rules: BR-SCR-15 amended, BR-SCR-10/11/13/14 flag-scoped, FR-SCR-10/16 amended, AC-SCR-23 added, SCREEN_BINDING flag |
 | 08a189b | Roadmap M4-05, PROJECT_STATE, CHANGELOG entries |
-| (branch) | feat(web): read NEXT_PUBLIC_FEATURE_SCREEN_BINDING build flag |
-| (branch) | feat(web): direct screen-share setup flow with single consent gesture |
-| (branch) | test(web): cover the direct screen-share setup flow |
+| d5e7e60 | feat(web): read NEXT_PUBLIC_FEATURE_SCREEN_BINDING build flag |
+| 76d107c | feat(web): direct screen-share setup flow with single consent gesture |
+| 1b50fcd | test(web): cover the direct screen-share setup flow |
+| 954c47c | docs(docs): mark cr-0023 applied |
+| 1644d4b | docs(docs): track m4-05 active work in project state |
 
 `pnpm docs:check`: pass (185 files, 610 IDs, 0 errors, 0 warnings)
