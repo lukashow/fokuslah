@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      {
+        source: '/__/auth/:asset',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
     ];
   },
   async rewrites() {

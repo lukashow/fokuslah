@@ -17,6 +17,13 @@ test.beforeAll(async () => {
   }
 });
 
+test('PRV-09: final OAuth helper response has no-referrer @smoke', async ({ request }) => {
+  // Unknown assets cannot reach an upstream provider, even in a Firebase-enabled build.
+  const response = await request.get('/__/auth/fixture-not-an-asset');
+  expect(response.status()).toBe(404);
+  expect(response.headers()['referrer-policy']).toBe('no-referrer');
+});
+
 test('PRV-09: Firebase auth uses an isolated document in both navigation directions @smoke', async ({
   context,
   page,
