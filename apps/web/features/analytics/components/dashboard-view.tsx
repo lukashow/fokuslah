@@ -156,7 +156,7 @@ export function DashboardView() {
                   key={index}
                   className="flex items-center gap-3 rounded-tile border border-black/5 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5"
                 >
-                  <Skeleton className="size-20 shrink-0 rounded-full" />
+                  <Skeleton className="size-20 shrink-0 rounded-lg" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <Skeleton className="h-3 w-1/2" />
                     <Skeleton className="h-6 w-16" />
