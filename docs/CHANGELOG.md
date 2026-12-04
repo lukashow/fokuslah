@@ -21,6 +21,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Removed
 
 - **screen monitoring:** The extension no longer participates in screen monitoring at all (CR-0024): extension binding, host challenge, tab signals and transient browser enrichment are removed from web, extension and API; screen checks rely on the captured image and the local sensitive-screen veto only. The extension keeps blocking, nudges, launcher and device registration.
+- **screen monitoring:** Browser-only screen checks now run in the direct flow (M4-04 hold lifted, CR-0024): ticking Screen with consent opens the picker immediately and AI screen checks upload; the local sensitive-screen veto worker ships with the M4-04 calibration release.
 
 ### Fixed
 
