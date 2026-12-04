@@ -25,6 +25,7 @@ export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
   manifestVersion: 3,
+  dev: { server: { port: 3001 } },
   manifest: ({ browser }) => ({
     ...(browser === 'firefox'
       ? {
