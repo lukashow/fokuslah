@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                             |
 | ----------------------------- | ----------------------------------------------------------------- |
-| Status                        | PROPOSED                                                          |
+| Status                        | APPLIED                                                            |
 | Requested by                  | lukashow                                                          |
 | Date                          | 2026-12-04                                                        |
 | Phase                         | P1 (screen monitoring scope)                                      |
@@ -63,6 +63,11 @@
 
 | Commit | Summary |
 | ------ | ------- |
-| —      | Proposed |
+| 64d5d8a | Proposed |
+| 3cede7c | Applied rules: BR-SCR-15 amended, BR-SCR-10/11/13/14 flag-scoped, FR-SCR-10/16 amended, AC-SCR-23 added, SCREEN_BINDING flag |
+| 08a189b | Roadmap M4-05, PROJECT_STATE, CHANGELOG entries |
+| (branch) | feat(web): read NEXT_PUBLIC_FEATURE_SCREEN_BINDING build flag |
+| (branch) | feat(web): direct screen-share setup flow with single consent gesture |
+| (branch) | test(web): cover the direct screen-share setup flow |
 
-`pnpm docs:check`: pass (run before commit)
+`pnpm docs:check`: pass (185 files, 610 IDs, 0 errors, 0 warnings)
