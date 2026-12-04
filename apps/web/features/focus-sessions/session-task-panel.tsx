@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
+import { SkeletonRows } from '@/components/design/skeleton';
 import { SESSION_MAX_TASKS } from '@fokuslah/shared';
 import type { SessionTaskPanel } from '@fokuslah/schemas';
 
@@ -112,7 +113,7 @@ export function SessionTaskPanel({
           <h2 id="session-task-selected" className="text-sm font-semibold text-ink dark:text-white">
             {t('selected')}
           </h2>
-          {panel.isLoading ? <p className="text-xs text-muted-foreground">{t('loading')}</p> : null}
+          {panel.isLoading ? <SkeletonRows count={3} /> : null}
           {selected.length === 0 && panel.isSuccess ? (
             <p className="text-xs text-muted-foreground">{t('empty')}</p>
           ) : null}

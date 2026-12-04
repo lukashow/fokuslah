@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
+import { SkeletonRows } from '@/components/design/skeleton';
 import { useFocusSessionHistoryQuery } from './hooks';
 
 export function FocusHistoryView() {
@@ -24,7 +25,7 @@ export function FocusHistoryView() {
         <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
       </header>
 
-      {history.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {history.isLoading ? <SkeletonRows count={6} /> : null}
       {history.isError ? (
         <div className="flex flex-col items-start gap-3">
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">

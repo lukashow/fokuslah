@@ -33,7 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { CheckboxItem } from '@/components/design';
+import { CheckboxItem, PageSkeleton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
@@ -232,7 +232,7 @@ export function FocusSetupForm() {
   });
 
   if (tasks.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (tasks.isError) {
     return (

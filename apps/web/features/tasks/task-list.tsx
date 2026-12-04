@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { TaskListQuery } from '@fokuslah/schemas';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, CheckboxItem, PillButton, Surface } from '@/components/design';
+import { Badge, CheckboxItem, PillButton, Surface, SkeletonRows } from '@/components/design';
 import { TaskAddForm } from './task-add-form';
 import {
   useReorderTasksMutation,
@@ -172,7 +172,7 @@ export function TaskList() {
             </div>
           </Surface>
 
-          {tasks.isLoading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+          {tasks.isLoading ? <SkeletonRows count={5} /> : null}
           {tasks.isError ? (
             <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
           ) : null}
@@ -287,9 +287,7 @@ export function TaskList() {
               {t('detail.close')}
             </PillButton>
           </div>
-          {detail.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t('loading')}</p>
-          ) : null}
+          {detail.isLoading ? <SkeletonRows count={3} /> : null}
           {detail.isError ? (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {t('error')}

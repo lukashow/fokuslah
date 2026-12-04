@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { GOAL_TARGET_MINUTE_BOUNDS, type GoalPeriod } from '@fokuslah/shared';
 import { Icon, NumberInput } from '@fokuslah/ui';
 import { GoalRing, useAnalyticsOverviewQuery } from '@/features/analytics';
-import { PillButton, Surface } from '@/components/design';
+import { PillButton, Surface, PageSkeleton } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import type { Goals } from '@fokuslah/schemas';
 import { useGoalsQuery, useReplaceGoalsMutation } from './hooks';
@@ -48,7 +48,7 @@ export function GoalsForm() {
   }, [goals.data]);
 
   if (goals.isLoading || !draft) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (goals.isError || !goals.data) {
     return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;

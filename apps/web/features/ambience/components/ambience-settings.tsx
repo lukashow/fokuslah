@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, Surface, SkeletonRows } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { useMediaAssetsQuery } from '../api/catalog';
@@ -81,7 +81,10 @@ export function AmbienceSettings() {
   return (
     <SettingsSection title={t('title')} description={t('body')}>
       {assets.isLoading || preferences.isLoading ? (
-        <Surface className="text-sm text-muted-foreground">{t('loading')}</Surface>
+        <div role="status" aria-label={t('loading')}>
+          <SkeletonRows count={3} />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
       ) : null}
       {assets.isError || preferences.isError || update.isError ? (
         <Surface role="alert" className="text-sm text-red-600 dark:text-red-400">

@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import type { GoalProgress } from '@fokuslah/schemas';
 import { Link } from '@/i18n/navigation';
 import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
+import { PageSkeleton } from '@/components/design/skeleton';
 import { formatClock } from './timer';
 import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
 
@@ -16,7 +17,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
   const detail = useFocusSessionQuery(sessionId);
 
   if (summary.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (summary.isError || !summary.data) {
     const code = summary.isError ? sessionErrorCode(summary.error) : 'GENERIC';

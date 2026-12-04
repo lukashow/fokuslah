@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { HABIT_HEATMAP_MONTHS } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
+import { Skeleton } from '@/components/design/skeleton';
 import { useHabitCheckInsQuery } from './hooks';
 import { heatmapLevel } from './progress';
 
@@ -52,7 +53,16 @@ export function HabitHeatmap({
     ...Array.from({ length: dayCount }, (_, index) => addDays(from, index)),
   ];
 
-  if (checkIns.isLoading) return <p className="text-xs text-muted-foreground">{t('loading')}</p>;
+  if (checkIns.isLoading) {
+    return (
+      <div role="status" aria-label={t('loading')} className="flex flex-wrap gap-1">
+        {Array.from({ length: 26 }, (_, index) => (
+          <Skeleton key={index} className="size-4" />
+        ))}
+        <span className="sr-only">{t('loading')}</span>
+      </div>
+    );
+  }
   if (checkIns.isError)
     return (
       <p role="alert" className="text-xs text-red-600 dark:text-red-400">

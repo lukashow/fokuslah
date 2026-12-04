@@ -9,7 +9,7 @@ import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import type { Components, View } from 'react-big-calendar';
 import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, PillButton, PillLink, Surface } from '@/components/design';
+import { Badge, PillButton, PillLink, Surface, Skeleton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -492,7 +492,23 @@ export function CalendarView() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
         <Surface className="min-w-0">
           {query.isLoading ? (
-            <p className="p-6 text-sm text-muted-foreground">{t('loading')}</p>
+            <div role="status" aria-label={t('loading')} className="p-4">
+              <div className="flex gap-1">
+                {Array.from({ length: 7 }, (_, index) => (
+                  <Skeleton key={index} className="h-16 flex-1" />
+                ))}
+              </div>
+              <div className="mt-1 flex flex-col gap-1">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="flex gap-1">
+                    {Array.from({ length: 7 }, (_, day) => (
+                      <Skeleton key={day} className="h-14 flex-1" />
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <span className="sr-only">{t('loading')}</span>
+            </div>
           ) : query.isError ? (
             <div className="flex flex-col gap-3 p-6">
               <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>

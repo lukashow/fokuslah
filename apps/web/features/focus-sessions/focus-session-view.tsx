@@ -10,6 +10,7 @@ import { useUiStore } from '@/stores/ui';
 import { FocusSessionScene } from './components/focus-session-scene';
 import { SceneDrawerHeader } from '@/features/ambience/components/scene-drawers';
 import { SessionHabits } from '@/features/habits';
+import { PageSkeleton } from '@/components/design/skeleton';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
@@ -209,7 +210,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   }, [immersiveNow, setImmersive]);
 
   if (detail.isLoading) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <PageSkeleton label={t('loading')} />;
   }
   if (detail.isError || !session) {
     return (
@@ -447,7 +448,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="stop-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
         >
           <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white dark:bg-[#121316] p-5">
             <h2 id="stop-session-title" className="text-lg font-semibold text-ink dark:text-white">
@@ -509,7 +510,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="skip-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
         >
           <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#121316]">
             <h2 id="skip-session-title" className="text-lg font-semibold text-ink dark:text-white">

@@ -27,3 +27,24 @@ export function SkeletonRows({ count = 3 }: { count?: number }) {
     </div>
   );
 }
+
+/**
+ * Full-page skeleton shown while a page's data (or the session restore)
+ * loads: heading + body line + card grid, mirroring the dashboard layout.
+ */
+export function PageSkeleton({ label }: { label?: string }) {
+  return (
+    <div role="status" aria-live="polite" aria-label={label} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+      </div>
+      <div className="grid gap-5 lg:grid-cols-12">
+        <Skeleton className="h-64 lg:col-span-4" />
+        <Skeleton className="h-64 lg:col-span-8" />
+        <Skeleton className="h-48 lg:col-span-12" />
+      </div>
+      {label ? <span className="sr-only">{label}</span> : null}
+    </div>
+  );
+}

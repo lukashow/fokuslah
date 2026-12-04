@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { PillButton, Surface } from '@/components/design';
+import { PillButton, Surface, Skeleton } from '@/components/design';
 import {
   useAnalyticsComparisonQuery,
   useAnalyticsDistractionsQuery,
@@ -86,13 +86,10 @@ export function AnalyticsView() {
         <div role="status" aria-label={t('loading')} className="flex flex-col gap-3">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
-              <div
-                key={index}
-                className="h-28 animate-pulse rounded-tile bg-black/5 dark:bg-white/10"
-              />
+              <Skeleton key={index} className="h-28" />
             ))}
           </div>
-          <div className="h-56 animate-pulse rounded-card bg-black/5 dark:bg-white/10" />
+          <Skeleton className="h-56" />
           <span className="sr-only">{t('loading')}</span>
         </div>
       ) : null}

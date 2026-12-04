@@ -1,6 +1,6 @@
 'use client';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { Badge, PillButton, Surface, SkeletonRows } from '@/components/design';
 import { useScreenHistory } from '../api/screen-checks';
 export function ScreenTimeline({ sessionId }: { sessionId: string }) {
   const t = useTranslations('screen'),
@@ -17,7 +17,10 @@ export function ScreenTimeline({ sessionId }: { sessionId: string }) {
         {t('timeline.title')}
       </h2>
       {list.isPending ? (
-        <p role="status">{t('loading')}</p>
+        <div role="status" aria-label={t('loading')}>
+          <SkeletonRows count={3} />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
       ) : list.isError ? (
         <div>
           <p role="alert">{t('error')}</p>
