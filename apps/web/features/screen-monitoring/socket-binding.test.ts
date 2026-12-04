@@ -105,4 +105,26 @@ describe('AC-SCR-24 (web): browser-only lease channel', () => {
     expect(f.emit).toHaveBeenCalledWith('screen:release', { bindingId: leaseId });
     f.stop();
   });
+
+  it('keeps the lease across a same-commit scope swap (share token attaches)', async () => {
+    const f = fixture();
+    // Setup scope: no share token yet.
+    const setup = { owner, connection };
+    const off = f.src.watch(setup);
+    f.emit.mockResolvedValueOnce({ leaseId });
+    expect(await f.src.requestFallback(setup)).toBe(true);
+    // The share attaches: useBinding's effect cleanup and re-watch run in one
+    // React commit, so the view set is transiently empty.
+    const withToken = { owner, connection, shareToken: 'tok' };
+    const resub = f.src.watch(withToken);
+    off();
+    await Promise.resolve(); // let the deferred reset microtask run
+    expect(f.src.read(withToken).fallbackLease).toBe(leaseId);
+    expect(f.emit).not.toHaveBeenCalledWith('screen:release', { bindingId: leaseId });
+    // A real teardown (no re-watch) still resets the binding locally.
+    resub();
+    await Promise.resolve();
+    expect(f.src.read(withToken).fallbackLease).toBeUndefined();
+    f.stop();
+  });
 });

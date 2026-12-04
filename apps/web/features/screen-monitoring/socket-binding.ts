@@ -99,7 +99,14 @@ export class SocketBinding implements BindingSource {
     this.refresh(scope);
     return () => {
       this.views.delete(view);
-      if (!this.views.size) this.reset();
+      if (this.views.size) return;
+      // A scope change (share token attaches, session transfer) runs this cleanup
+      // and the re-watch in the same React commit: defer the reset to a microtask
+      // so the transiently empty view set does not destroy a live lease.
+      const epoch = this.epoch;
+      queueMicrotask(() => {
+        if (!this.views.size && epoch === this.epoch) this.reset();
+      });
     };
   };
   release = (scope: BindingScope) => {
