@@ -819,8 +819,8 @@
       "deleteTitle": "Padam akaun",
       "deletePending": "Akaun anda dijadualkan untuk dipadam. Batalkan sebelum tempoh tangguh 30 hari tamat.",
       "cancelDeletion": "Batalkan pemadaman",
-      "deleteFirebase": "Sahkan dengan Firebase",
-      "deleteFirebaseBody": "Log masuk dengan Firebase untuk mengesahkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
+      "confirmSignIn": "Sahkan log masuk anda",
+      "confirmSignInBody": "Log masuk semula untuk mengesahkan pemadaman akaun. Anda mempunyai 30 hari untuk membatalkannya.",
       "deleteBody": "Masukkan kata laluan untuk menjadualkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
       "password": "Kata laluan",
       "deleteAction": "Jadualkan pemadaman",
@@ -1866,7 +1866,7 @@
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel dan nama paparan anda. Kami menyimpan cincangan kata laluan bagi akaun lama atau pengecam akaun Firebase bagi akaun yang menggunakan log masuk Firebase.",
+            "0": "Data akaun: alamat e-mel dan nama paparan anda. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."
@@ -1883,7 +1883,7 @@
           "heading": "Pendedahan kepada pihak ketiga dan pemindahan merentas sempadan",
           "body": {
             "0": "Kami tidak menjual atau menyewakan data peribadi anda dan tidak mendedahkannya kepada pihak ketiga untuk tujuan mereka sendiri. Data anda tidak digunakan untuk melatih mana-mana model pihak ketiga.",
-            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk Firebase diaktifkan, Firebase Authentication (Google LLC) memproses emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Data akaun Firebase yang dipautkan dipadamkan apabila akaun Fokuslah! dipadamkan secara kekal. SDK Firebase Auth tidak berjalan pada halaman aplikasi biasa.",
+            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui perkhidmatan Cloud Messaging Google, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk web melalui penyedia diaktifkan, Firebase Authentication (Google LLC) memproses alamat emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Akaun pengesahan yang dipautkan dipadamkan apabila akaun Fokuslah! dipadamkan secara kekal. Perisian penyedia pengesahan tidak berjalan pada halaman aplikasi biasa.",
             "2": "Jika data peribadi mungkin dipindahkan ke tempat di luar Malaysia, pemindahan dibuat dengan persetujuan anda, kepada pembekal yang terikat melindungi data pada tahap yang hampir sama dengan PDPA, dan terhad kepada apa yang diperlukan oleh ciri yang anda aktifkan. Klien web dan sambungan tidak membuat permintaan pihak ketiga lain: tiada skrip analitik, pengiklanan atau penjejakan."
           }
         },
@@ -1897,13 +1897,13 @@
           "heading": "Pengekalan dan pemadaman",
           "body": {
             "0": "Kami menyimpan data anda hanya selagi akaun anda aktif atau selagi diperlukan untuk tujuan di atas, mengikut jadual pengekalan kami yang didokumenkan. Anda boleh meminta pemadaman akaun anda dalam Tetapan: selepas tempoh 30 hari yang boleh anda batalkan, akaun dan semua data milik anda dipadam sepenuhnya.",
-            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Pembersihan setiap malam memadamkan akaun Fokuslah! yang tidak disahkan selepas 7 hari. Jika anda memulakan pendaftaran melalui Firebase tetapi tidak selesai mencipta akaun Fokuslah!, identiti Firebase itu tidak termasuk dalam pembersihan ini dan tertakluk pada tetapan penyimpanan projek Firebase."
+            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Pembersihan setiap malam memadamkan akaun Fokuslah! yang tidak disahkan selepas 7 hari. Jika anda memulakan pendaftaran tetapi tidak selesai mencipta akaun Fokuslah!, rekod log masuk yang dicipta oleh penyedia pengesahan tidak termasuk dalam pembersihan ini dan tertakluk pada tetapan penyimpanan projek penyedia tersebut."
           }
         },
         "8": {
           "heading": "Keselamatan",
           "body": {
-            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan akaun lama dicincang dengan bcrypt; kami tidak menerima atau menyimpan kata laluan Firebase; token penyegaran kami disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
+            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan akaun lama dicincang dengan bcrypt; pelayan kami tidak menerima atau menyimpan kata laluan yang diurus oleh penyedia pengesahan; token penyegaran kami disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
           }
         },
         "9": {
@@ -1944,7 +1944,7 @@
           "heading": "Akaun anda",
           "body": {
             "0": "Anda mesti memberikan alamat e-mel yang sah dan menjaga kerahsiaan kata laluan anda. Anda bertanggungjawab atas aktiviti dalam akaun anda.",
-            "1": "Akaun Fokuslah! yang tidak disahkan selepas 7 hari akan dipadamkan. Pendaftaran Firebase yang belum selesai dan tidak menghasilkan akaun Fokuslah! tertakluk pada tetapan penyimpanan projek Firebase. Anda boleh memadamkan akaun Fokuslah! anda pada bila-bila masa dari Tetapan; pemadaman diteruskan selepas tempoh 30 hari."
+            "1": "Akaun Fokuslah! yang tidak disahkan selepas 7 hari akan dipadamkan. Rekod log masuk daripada pendaftaran yang tidak menghasilkan akaun Fokuslah! tertakluk pada tetapan penyimpanan projek penyedia pengesahan. Anda boleh memadamkan akaun Fokuslah! anda pada bila-bila masa dari Tetapan; pemadaman diteruskan selepas tempoh 30 hari."
           }
         },
         "2": {

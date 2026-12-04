@@ -138,9 +138,9 @@ export function PrivacySettings() {
           </>
         ) : me.data?.firebaseSignIn ? (
           <>
-            <p className="text-sm text-muted-foreground">{t('deleteFirebaseBody')}</p>
+            <p className="text-sm text-muted-foreground">{t('confirmSignInBody')}</p>
             <Link href={APP_ROUTES.LOGIN + '?reauth=delete'} className="w-fit underline">
-              {t('deleteFirebase')}
+              {t('confirmSignIn')}
             </Link>
           </>
         ) : (
