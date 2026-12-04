@@ -10,11 +10,14 @@ const fixture = vi.hoisted(() => ({
   session: vi.fn(),
   replace: vi.fn(),
   signOut: vi.fn(),
+  createUser: vi.fn(),
+  signIn: vi.fn(),
   sendEmailVerification: vi.fn(),
   clearReturnedUser: vi.fn(),
+  query: '',
 }));
 
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(fixture.query) }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'zh-CN',
   useTranslations: () => Object.assign((key: string) => key, { has: () => true }),
@@ -27,8 +30,10 @@ vi.mock('@/providers/auth-provider', () => ({
     select: (state: { session: null; setSession: typeof fixture.session }) => unknown,
   ) => select({ session: null, setSession: fixture.session }),
 }));
-vi.mock('./login-form', () => ({ LoginForm: () => null }));
-vi.mock('./forgot-password-form', () => ({ ForgotPasswordForm: () => null }));
+vi.mock('./login-form', () => ({ LoginForm: () => <div data-testid="legacy-login" /> }));
+vi.mock('./forgot-password-form', () => ({
+  ForgotPasswordForm: () => <div data-testid="legacy-forgot" />,
+}));
 vi.mock('./register-form', () => ({ RegisterForm: () => null }));
 vi.mock('./verify-email-panel', () => ({ VerifyEmailPanel: () => null }));
 vi.mock('./firebase-client', () => ({
@@ -36,7 +41,12 @@ vi.mock('./firebase-client', () => ({
   clearReturnedUser: fixture.clearReturnedUser,
   githubEmailToken: (result: { emailProof?: string }) => result.emailProof,
   openFirebase: async () => ({}),
-  sdk: { signOut: fixture.signOut, sendEmailVerification: fixture.sendEmailVerification },
+  sdk: {
+    signOut: fixture.signOut,
+    sendEmailVerification: fixture.sendEmailVerification,
+    createUserWithEmailAndPassword: fixture.createUser,
+    signInWithEmailAndPassword: fixture.signIn,
+  },
 }));
 
 let container: HTMLDivElement;
@@ -69,6 +79,7 @@ async function mount(route: 'login' | 'register') {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  fixture.query = '';
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'test');
@@ -78,6 +89,106 @@ beforeEach(() => {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
+});
+
+it.each(['login', 'register'] as const)(
+  'shows all three choices on %s without mode links',
+  async (route) => {
+    await mount(route);
+    const choices = [...container.querySelectorAll('button')].map((button) => button.textContent);
+    expect(choices).toEqual([route === 'login' ? 'signIn' : 'continueEmail', 'google', 'github']);
+    expect(container.querySelector('input[type="email"]')).not.toBeNull();
+    expect(container.querySelector('input[type="password"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/forgot-password"]')).not.toBeNull();
+    expect(container.querySelector('a[href*="legacy="]')).toBeNull();
+    expect(container.querySelector('a[href*="finish="]')).toBeNull();
+  },
+);
+
+it.each(['login', 'forgot'] as const)('preserves explicit legacy %s URLs', async (route) => {
+  fixture.query = 'legacy=1';
+  await act(async () => root.render(<FirebaseAuthRoute route={route} />));
+  expect(container.querySelector(`[data-testid="legacy-${route}"]`)).not.toBeNull();
+  expect(fixture.returnedUser).not.toHaveBeenCalled();
+});
+
+async function submitEmailSignup() {
+  await mount('register');
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  if (!set) throw new Error('Native input setter missing');
+  for (const [type, value] of [
+    ['email', 'student@example.test'],
+    ['password', 'testPassword12'],
+  ]) {
+    const field = container.querySelector<HTMLInputElement>(`input[type="${type}"]`)!;
+    await act(async () => {
+      set.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  await act(async () =>
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+  );
+}
+
+it('resumes verified email registration on the same form and still requires Terms', async () => {
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/email-already-in-use' }),
+  );
+  fixture.signIn.mockResolvedValueOnce({
+    user: { emailVerified: true, getIdToken: async () => 'fixture-id' },
+  });
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await submitEmailSignup();
+  expect(fixture.signIn).toHaveBeenCalledOnce();
+  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
+    body: { intent: 'LOGIN', idToken: 'fixture-id' },
+  });
+  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+});
+
+it('does not try another sign-in path after an unrelated signup failure', async () => {
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/network-request-failed' }),
+  );
+  await submitEmailSignup();
+  expect(fixture.createUser).toHaveBeenCalledOnce();
+  expect(fixture.signIn).not.toHaveBeenCalled();
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+it('sends verification for a new email without exchanging an unverified identity', async () => {
+  fixture.createUser.mockResolvedValueOnce({ user: { emailVerified: false } });
+  await submitEmailSignup();
+  expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
+  expect(container.querySelector('[role=status]')?.textContent).toBe('verificationSent');
+  expect(fixture.signIn).not.toHaveBeenCalled();
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+it('signs in an existing account from the same email form without asking for Terms again', async () => {
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/email-already-in-use' }),
+  );
+  fixture.signIn.mockResolvedValueOnce({
+    user: { emailVerified: true, getIdToken: async () => 'fixture-id' },
+  });
+  fixture.post.mockResolvedValueOnce({
+    data: {
+      accessToken: 'fixture-app-token',
+      accessTokenExpiresAt: '2026-12-04T12:00:00Z',
+      user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: true } },
+    },
+  });
+  await submitEmailSignup();
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
+    body: { intent: 'LOGIN', idToken: 'fixture-id' },
+  });
+  expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
 });
 
 afterEach(async () => {
