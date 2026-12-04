@@ -5,6 +5,11 @@ export class ScreenLease {
   private entry?: { owner: string; session: string | null; share: ScreenShare; token: string };
   private cadence?: { owner: string; session: string; dispatch: { at: number } };
   private paused?: { owner: string; session: string };
+  private pendingDrop?: {
+    owner: string;
+    session: string | null;
+    timer: ReturnType<typeof setTimeout>;
+  };
   checksPaused(owner: string, session: string) {
     return this.paused?.owner === owner && this.paused.session === session;
   }
@@ -47,13 +52,32 @@ export class ScreenLease {
       this.notify();
     }
   }
+  cancelDrop(owner: string, session: string | null) {
+    if (this.pendingDrop?.owner === owner && this.pendingDrop.session === session) {
+      clearTimeout(this.pendingDrop.timer);
+      this.pendingDrop = undefined;
+    }
+  }
+  scheduleDrop(owner: string, session: string | null) {
+    this.cancelDrop(owner, session);
+    const timer = setTimeout(() => {
+      if (this.pendingDrop?.timer === timer) this.pendingDrop = undefined;
+      this.drop(owner, session);
+    }, 0);
+    this.pendingDrop = { owner, session, timer };
+  }
   drop(owner: string, session: string | null) {
+    this.cancelDrop(owner, session);
     if (this.entry?.owner === owner && this.entry.session === session) this.clear();
   }
   endShare(share: ScreenShare) {
     if (this.entry?.share === share) this.clear();
   }
   clear() {
+    if (this.pendingDrop) {
+      clearTimeout(this.pendingDrop.timer);
+      this.pendingDrop = undefined;
+    }
     const entry = this.entry;
     if (!entry) return;
     this.entry = undefined;

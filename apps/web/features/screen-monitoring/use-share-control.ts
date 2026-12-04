@@ -40,6 +40,7 @@ export function useShareControl(
     lease.drop(owner, session);
   }, [lease, owner, session]);
   useEffect(() => {
+    lease.cancelDrop(owner, session);
     const off = listenScreenStop(() => {
       revoked.current = true;
       setStoppedByConsent(true);
@@ -47,9 +48,10 @@ export function useShareControl(
     });
     return () => {
       off();
-      stop();
+      ++nonce.current;
+      lease.scheduleDrop(owner, session);
     };
-  }, [stop]);
+  }, [lease, owner, session, stop]);
   useEffect(() => {
     // Setup accepts a new grant only after a server-acknowledged disclosure.
     if (session === null && consent === true) {
