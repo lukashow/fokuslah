@@ -8,7 +8,6 @@ import { Icon } from '@fokuslah/ui';
 import { Badge, PillButton, Surface, SkeletonRows } from '@/components/design';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
-import { cn } from '@fokuslah/ui/lib/utils';
 
 /** Wire format of `GET /auth/sessions` (ISO lastUsedAt). */
 const AuthSessionsWireSchema = z.array(
