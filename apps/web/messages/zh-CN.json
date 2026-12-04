@@ -81,8 +81,8 @@
     "miniTitle": "屏幕隐私控制",
     "miniUnavailable": "迷你窗口不可用，请使用此页面上的控件。",
     "fallbackProbing": "正在检查是否已有绑定的扩展，完成后才可选择仅浏览器模式…",
-    "fallbackRetry": "主机授权尚未就绪。请等待浏览器配对完成后重试；已绑定的扩展需要先修复。",
-    "fallbackDisclosure": "没有扩展时，无法自动识别网址、隐私标签页或敏感网站。符合条件的画面将发送给 Fokuslah 及其配置的 AI 服务商。本地过滤器可能漏检；查看敏感内容前请暂停屏幕检查。过滤器通过验证前，屏幕检查保持停用。",
+    "fallbackRetry": "屏幕监控未能启动。请重试，或重新勾选“屏幕”以重新授权。",
+    "fallbackDisclosure": "您的浏览器将全屏帧共享给 Fokuslah 及其配置的 AI 提供商以进行相关性检查。URL、隐私标签页和敏感网站无法被自动检测；本地过滤器可能漏掉敏感内容——打开前请使用隐私暂停。帧仅用于检查，绝不存储。",
     "fallbackAccept": "我仅同意本次会话",
     "fallbackUnavailable": "屏幕检查不可用：敏感画面过滤器尚未就绪。不会采集或上传画面。",
     "eyebrow": "屏幕监测",
@@ -900,13 +900,15 @@
         "calibrateFirst": "需要校准",
         "pairFirst": "手机未配对",
         "screenReady": "屏幕共享就绪",
-        "screenPending": "设置未完成"
+        "screenPending": "设置未完成",
+        "calibrated": "已校准"
       },
       "setup": {
         "extensionHint": "安装并登录浏览器扩展，以在专注时启用拦截。",
         "comingSoon": "Android 应用拦截将随配套应用发布推出。",
         "calibrationHint": "请先校准摄像头：一个简短的引导流程会定位你的头部和视线。",
-        "calibrate": "打开校准"
+        "calibrate": "打开校准",
+        "recalibrate": "重新校准"
       }
     },
     "setup": {
@@ -1130,6 +1132,64 @@
         "extend": "延长 5 分钟",
         "skip": "跳过休息"
       }
+    }
+  },
+  "calibrate": {
+    "title": "校准你的摄像头",
+    "body": "一个简短的引导流程会记录你的头部和视线位置，让专注监测贴合你。",
+    "startCamera": "开启摄像头",
+    "stopCamera": "关闭摄像头",
+    "startCalibration": "开始校准",
+    "recalibrate": "重新校准",
+    "live": "实时",
+    "cameraIcon": "摄像头",
+    "cameraIdle": "摄像头已关闭。开启后即可开始。",
+    "cameraError": {
+      "denied": "摄像头权限被拒绝。请在浏览器设置中允许摄像头访问后重试。",
+      "camera": "未找到摄像头。连接网络摄像头后重试。",
+      "in-use": "摄像头正被其他应用占用。关闭后重试。",
+      "model": "监测模型加载失败。刷新页面后重试。"
+    },
+    "modelLoading": "正在加载人脸追踪模型…",
+    "modelError": "人脸追踪模型不可用。刷新页面后重试。",
+    "facePresent": "人脸可见",
+    "faceMissing": "画面中没有人脸",
+    "head": "头部在范围内",
+    "gaze": "视线在范围内",
+    "existingFound": "此设备已保存校准数据。重新校准将替换它。",
+    "liveReadings": "实时读数",
+    "boundsTitle": "已校准范围",
+    "savedLocally": "校准已保存在此设备上。开始专注时会提示使用。",
+    "localOnlyNote": "在配置文件保存功能可用之前，校准数据保留在此设备上。",
+    "acknowledgeSave": "保存到此设备",
+    "privacyTitle": "隐私",
+    "privacyBody": "摄像头画面只在此设备上处理。任何图像、帧或特征点都不会离开你的浏览器。",
+    "wizard": {
+      "head": {
+        "FORWARD": "目视前方圆点",
+        "LEFT": "将头部转到最左侧的工作位置",
+        "RIGHT": "将头部转到最右侧的工作位置",
+        "UP": "将头部仰到最上方的工作位置",
+        "DOWN": "将头部低到最下方的工作位置"
+      },
+      "gaze": {
+        "TL": "保持头部不动，看向左上圆点",
+        "TR": "保持头部不动，看向右上圆点",
+        "BL": "保持头部不动，看向左下圆点",
+        "BR": "保持头部不动，看向右下圆点"
+      },
+      "round": "第 {round} / {total} 轮",
+      "holdHint": "保持 {seconds} 秒 —— 请确保人脸可见。"
+    },
+    "consent": {
+      "eyebrow": "摄像头监测",
+      "title": "允许摄像头检查吗？",
+      "explain": "Fokuslah! 在此设备上处理你的摄像头画面，检查你在专注期间是否在场并看着屏幕。",
+      "onDevice": "画面永远不会离开此设备。只保存校准数值和分心事件。",
+      "optional": "这是可选功能。你可以随时在隐私设置中关闭。",
+      "accept": "我同意",
+      "cancel": "取消",
+      "error": "无法记录同意状态。请检查网络后重试。"
     }
   },
   "dashboard": {

@@ -81,8 +81,8 @@
     "miniTitle": "Kawalan privasi skrin",
     "miniUnavailable": "Tetingkap mini tidak tersedia. Gunakan kawalan pada halaman ini.",
     "fallbackProbing": "Menyemak sama ada sambungan sudah dipadankan sebelum menawarkan mod pelayar sahaja…",
-    "fallbackRetry": "Pajakan hos belum sedia. Tunggu sehingga proses pemadanan selesai, kemudian cuba lagi. Sambungan yang sudah dipadankan mesti dibaiki.",
-    "fallbackDisclosure": "Tanpa sambungan, URL, tab peribadi dan laman sensitif tidak dapat dikesan secara automatik. Bingkai yang layak akan dihantar kepada Fokuslah dan penyedia AI yang dikonfigurasi. Penapis setempat boleh terlepas kandungan sensitif; jeda semakan sebelum membukanya. Semakan skrin dinyahdayakan sehingga penapis disahkan.",
+    "fallbackRetry": "Pemantauan skrin tidak dapat dimulakan. Cuba semula, atau tanda semula Skrin untuk bersetuju semula.",
+    "fallbackDisclosure": "Pelayar anda berkongsi bingkai skrin penuh dengan Fokuslah dan penyedia AI yang dikonfigurasi untuk semakan kaitan. URL, tab peribadi dan laman sensitif tidak dapat dikesan secara automatik; penapis setempat boleh terlepas kandungan sensitif — gunakan Jeda Privasi sebelum membukanya. Bingkai disemak, tidak pernah disimpan.",
     "fallbackAccept": "Saya bersetuju untuk sesi ini sahaja",
     "fallbackUnavailable": "Semakan skrin tidak tersedia: penapis skrin sensitif belum disediakan. Tiada bingkai ditangkap atau dimuat naik.",
     "eyebrow": "Pemantauan skrin",
@@ -900,13 +900,15 @@
         "calibrateFirst": "Kalibrasi diperlukan",
         "pairFirst": "Telefon belum berpasangan",
         "screenReady": "Perkongsian skrin sedia",
-        "screenPending": "Persediaan belum selesai"
+        "screenPending": "Persediaan belum selesai",
+        "calibrated": "Dikalibrasi"
       },
       "setup": {
         "extensionHint": "Pasang dan log masuk ke sambungan pelayar untuk mengaktifkan sekatan semasa fokus.",
         "comingSoon": "Sekatan apl Android akan tiba bersama keluaran apl teman.",
         "calibrationHint": "Kalibrasi kamera web anda dahulu: aliran singkat memandu kedudukan kepala dan pandangan anda.",
-        "calibrate": "Buka kalibrasi"
+        "calibrate": "Buka kalibrasi",
+        "recalibrate": "Kalibrasi semula"
       }
     },
     "setup": {
@@ -1130,6 +1132,64 @@
         "extend": "panjangkan 5 min",
         "skip": "langkau rehat"
       }
+    }
+  },
+  "calibrate": {
+    "title": "Kalibrasi webcam anda",
+    "body": "Aliran berpanduan singkat menyesuaikan kedudukan kepala dan pandangan anda supaya pemantauan fokus tepat.",
+    "startCamera": "Mulakan kamera",
+    "stopCamera": "Hentikan kamera",
+    "startCalibration": "Mula kalibrasi",
+    "recalibrate": "Kalibrasi semula",
+    "live": "Langsung",
+    "cameraIcon": "Kamera",
+    "cameraIdle": "Kamera anda tertutup. Mulakannya untuk bermula.",
+    "cameraError": {
+      "denied": "Kebenaran kamera ditolak. Benarkan akses kamera dalam tetapan pelayar anda dan cuba lagi.",
+      "camera": "Tiada kamera ditemui. Sambungkan webcam dan cuba lagi.",
+      "in-use": "Kamera sedang digunakan aplikasi lain. Tutup ia dan cuba lagi.",
+      "model": "Model pemantauan tidak dapat dimuatkan. Muat semula halaman dan cuba lagi."
+    },
+    "modelLoading": "Memuatkan model penjejakan muka…",
+    "modelError": "Model penjejakan muka tidak tersedia. Muat semula halaman dan cuba lagi.",
+    "facePresent": "Muka kelihatan",
+    "faceMissing": "Tiada muka dalam bingkai",
+    "head": "Kepala dalam julat",
+    "gaze": "Pandangan dalam julat",
+    "existingFound": "Kalibrasi tersimpan wujud pada peranti ini. Kalibrasi semula untuk menggantikannya.",
+    "liveReadings": "Bacaan langsung",
+    "boundsTitle": "Julat terkalibrasi",
+    "savedLocally": "Kalibrasi disimpan pada peranti ini. Ia akan ditawarkan semasa anda memulakan sesi fokus.",
+    "localOnlyNote": "Kalibrasi disimpan pada peranti ini sehingga penyimpanan profil tersedia.",
+    "acknowledgeSave": "Simpan pada peranti ini",
+    "privacyTitle": "Privasi",
+    "privacyBody": "Bingkai kamera diproses pada peranti ini sahaja. Tiada imej, bingkai atau penanda ulang keluar dari pelayar anda.",
+    "wizard": {
+      "head": {
+        "FORWARD": "Pandang terus ke hadapan ke arah titik",
+        "LEFT": "Pusingkan kepala ke kedudukan kerja paling kiri",
+        "RIGHT": "Pusingkan kepala ke kedudukan kerja paling kanan",
+        "UP": "Condongkan kepala ke kedudukan kerja paling atas",
+        "DOWN": "Condongkan kepala ke kedudukan kerja paling bawah"
+      },
+      "gaze": {
+        "TL": "Kekalkan kepala tidak bergerak dan pandang titik kiri-atas",
+        "TR": "Kekalkan kepala tidak bergerak dan pandang titik kanan-atas",
+        "BL": "Kekalkan kepala tidak bergerak dan pandang titik kiri-bawah",
+        "BR": "Kekalkan kepala tidak bergerak dan pandang titik kanan-bawah"
+      },
+      "round": "Pusingan {round} daripada {total}",
+      "holdHint": "Kekal selama {seconds} saat — pastikan muka anda kelihatan."
+    },
+    "consent": {
+      "eyebrow": "Pemantauan kamera",
+      "title": "Benarkan semakan kamera?",
+      "explain": "Fokuslah! memproses webcam anda pada peranti ini untuk menyemak kehadiran dan pandangan anda semasa sesi fokus.",
+      "onDevice": "Bingkai tidak pernah keluar dari peranti ini. Hanya nombor kalibrasi dan acara gangguan disimpan.",
+      "optional": "Ini adalah pilihan. Anda boleh mematikannya pada bila-bila masa dalam tetapan Privasi.",
+      "accept": "Saya bersetuju",
+      "cancel": "Batal",
+      "error": "Persetujuan tidak dapat direkodkan. Semak sambungan anda dan cuba lagi."
     }
   },
   "dashboard": {
