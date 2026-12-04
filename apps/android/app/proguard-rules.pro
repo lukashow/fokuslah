@@ -29,9 +29,21 @@
 -dontwarn io.socket.**
 -dontwarn io.engineio.**
 
-# MediaPipe Tasks Vision
+# MediaPipe Tasks Vision, Protobuf Lite & Google Flogger
+# - MediaPipe builds calculator options via com.google.protobuf.Any and GeneratedMessageLite
+#   reflective field lookup (MessageSchema.reflectField).
+# - MediaPipe's Graph.<clinit> calls FluentLogger.forEnclosingClass(), which walks the
+#   stack trace and reflectively loads Flogger's AndroidPlatform; R8 obfuscation/inlining
+#   throws IllegalStateException ("no caller found on the stack").
 -keep class com.google.mediapipe.** { *; }
 -dontwarn com.google.mediapipe.**
+-keep class com.google.protobuf.** { *; }
+-keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-dontwarn com.google.protobuf.**
+-keep class com.google.common.flogger.** { *; }
+-dontwarn com.google.common.flogger.**
+-keep class org.tensorflow.lite.** { *; }
+-dontwarn org.tensorflow.lite.**
 
 # ML Kit Barcode
 -keep class com.google.mlkit.** { *; }
