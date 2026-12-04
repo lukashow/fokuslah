@@ -25,7 +25,7 @@ apps/extension/
 │   │   ├── enforcement/
 │   │   │   ├── rules.ts          # pure: EnforcementState → DNR rules (unit-tested)
 │   │   │   └── apply.ts          # updateDynamicRules diffing
-│   │   ├── tab-signals.ts        # active-tab domain tracking (P1)
+│   │   ├── tab-signals.ts        # removed (CR-0024: extension no longer participates in screen monitoring)
 │   │   ├── intercepts.ts         # batching + dedupe
 │   │   └── messages.ts           # Zod schemas for popup/options ↔ background runtime messages
 │   └── assets/                   # icons (16/32/48/128), CSS entry
@@ -39,7 +39,7 @@ Only the restricted WXT entrypoint for FR-ENF-13 is permitted. Gate eligibility 
 
 | Item                       | Value                                                | Reason                                                                                                |
 | -------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `permissions`              | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking; active-tab domain (P1)                                      |
+| `permissions`              | `storage`, `alarms`, `declarativeNetRequest`, `tabs` | persist state; periodic resync; blocking (the `tabs` permission is retained for DNR navigation matching only, CR-0024) |
 | `host_permissions`         | `<all_urls>`                                         | DNR redirect to the blocked page on any site; on Firefox requested at runtime from options/onboarding |
 | `web_accessible_resources` | `blocked.html` for `<all_urls>`                      | redirect target                                                                                       |
 | `background`               | Chrome: `service_worker`; Firefox: `scripts` (WXT)   |                                                                                                       |
@@ -57,7 +57,7 @@ No `notifications`, `cookies`, `history`, `webRequest` permissions.
 2. Socket events: `enforcement:state` → apply (if `version` newer) → `enforcement:ack`; `session:updated` → maintain session state required by background enforcement, SCREEN and verified blocked-page handling (not a popup timer); `notification:created` → badge count.
 3. MV3 service worker suspension: keep the socket alive with a 20 s ping while a SCREEN session is bound or a focus lock is active; `alarms` every 1 min: if socket disconnected → reconnect, revalidate readiness for any bound SCREEN session without resuming its timer, and fetch blocking state via `GET /enforcement/state`; if `validUntil` passed → clear rules (BR-ENF-09).
 4. DNR rules persist across worker restarts (dynamic rules); state copy stored in `storage.local` to recompute after restarts.
-5. Tab signals (P1): `tabs.onActivated` / `tabs.onUpdated (status complete)` → extract registrable domain locally → emit `extension:active-tab` only on domain change during a consented SCREEN focus interval on the bound installation. Filter sensitive/private or unknown eligibility before extracting or emitting a domain. Never send tab evidence solely because local blocking is enabled.
+5. **Removed by CR-0024:** the extension no longer emits `extension:active-tab` or participates in screen monitoring. Blocking stands alone.
 
 The authenticated installation advertises permission, ownership and rule readiness separately from the latest enforcement acknowledgment. The server binds readiness to the current host and processes last-socket loss per BR-SCR-11; another installation or stale acknowledgment cannot clear the pause.
 
@@ -73,7 +73,7 @@ Logged in: sign-out, one textual status, **Open Focus**, and **Blocking Settings
 | Connected                  | Required access is confirmed, this installation is registered and its authenticated socket is live. |
 | Disconnected               | Otherwise; never label missing or stale evidence healthy.                                           |
 
-Status is not proof of SCREEN binding/readiness, a DNR acknowledgment or an active lock. Missing optional nudge permission is disclosed in Options, not as a baseline failure. The toolbar notification badge remains independent.
+Status is not proof of a DNR acknowledgment or an active lock. Missing optional nudge permission is disclosed in Options, not as a baseline failure. The toolbar notification badge remains independent.
 
 Options is reachable from the popup for required/optional grant status, explicit grant/revoke actions and installation-local private-site exclusions. The private-site editor remains Options-only; do not sync its domains to web, API or logs. Neither surface displays timers, session details/controls, lock cards/countdowns or daily metrics, or duplicates web account settings.
 
