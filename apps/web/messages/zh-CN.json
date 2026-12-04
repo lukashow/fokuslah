@@ -1218,10 +1218,6 @@
       "extendedRatio": "50/10",
       "tasksRatio": "待办",
       "open": "打开专注设置",
-      "classicBody": "较短的番茄钟间隔，适合阅读、处理工单和日常工作。",
-      "classicDuration": "专注 25 分钟 / 休息 5 分钟",
-      "extendedBody": "更长的专注块，适合深度学习、写作和创作。",
-      "extendedDuration": "专注 50 分钟 / 休息 10 分钟",
       "customTitle": "自定义",
       "start": "开始"
     },

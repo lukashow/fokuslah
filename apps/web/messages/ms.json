@@ -1218,10 +1218,6 @@
       "extendedRatio": "50/10",
       "tasksRatio": "To-do",
       "open": "Buka persediaan fokus",
-      "classicBody": "Selang Pomodoro pendek untuk bacaan, tiket dan kerja harian.",
-      "classicDuration": "25m fokus / 5m rehat",
-      "extendedBody": "Blok lebih panjang untuk kajian mendalam, penulisan dan aliran kreatif.",
-      "extendedDuration": "50m fokus / 10m rehat",
       "customTitle": "Tersuai",
       "start": "Mula"
     },

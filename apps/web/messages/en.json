@@ -1218,10 +1218,6 @@
       "extendedRatio": "50/10",
       "tasksRatio": "To-do",
       "open": "Open focus setup",
-      "classicBody": "Short Pomodoro intervals for reading, tickets and everyday work.",
-      "classicDuration": "25m focus / 5m rest",
-      "extendedBody": "A longer block for deep study, writing and creative flow.",
-      "extendedDuration": "50m focus / 10m rest",
       "customTitle": "Custom",
       "start": "Start"
     },

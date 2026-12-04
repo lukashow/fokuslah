@@ -107,10 +107,6 @@ export function DashboardView() {
               <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
                 {t('presets.classicRatio')}
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="clock" className="size-3" />
-                {t('presets.classicDuration')}
-              </span>
             </Link>
 
             <Link
@@ -121,10 +117,6 @@ export function DashboardView() {
               <p className="grid flex-1 place-items-center text-center text-2xl font-semibold tabular-nums">
                 {t('presets.extendedRatio')}
               </p>
-              <span className="inline-flex items-center justify-center gap-1.5 border-t border-black/5 pt-2 text-[10px] font-medium">
-                <Icon name="clock" className="size-3" />
-                {t('presets.extendedDuration')}
-              </span>
             </Link>
 
             <button
