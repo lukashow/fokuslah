@@ -30,13 +30,13 @@ export function AmbienceSettings() {
         ? (normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl) ?? '')
         : '',
     );
-    setVolume(ambience.musicVolume);
+    setVolume(ambience.streamVolume ?? 50);
     store.setSelection({
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
       youtubeVideoId: ambience.backgroundYoutubeUrl,
     });
-    store.setVolume(ambience.musicVolume);
+    store.setStreamVolume(ambience.streamVolume ?? 50);
   }, [loaded, preferences.data, store]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
@@ -147,10 +147,10 @@ export function AmbienceSettings() {
             onChange={(event) => {
               const next = Number(event.target.value);
               setVolume(next);
-              store.setVolume(next);
+              store.setStreamVolume(next);
             }}
-            onPointerUp={() => save({ musicVolume: volume })}
-            onKeyUp={() => save({ musicVolume: volume })}
+            onPointerUp={() => save({ streamVolume: volume })}
+            onKeyUp={() => save({ streamVolume: volume })}
             className="flex-1 accent-current"
           />
         </label>
@@ -173,7 +173,6 @@ export function AmbienceSettings() {
             }`}
           >
             <span className="font-medium">{t('background.none')}</span>
-            <span className="text-[10px] text-muted-foreground">{t('background.noneBody')}</span>
           </button>
           {backgrounds.map((asset) => (
             <button

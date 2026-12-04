@@ -31,6 +31,7 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
       backgroundAssetId: ambience.backgroundAssetId,
       youtubeVideoId: videoId,
       volume: ambience.musicVolume,
+      streamVolume: ambience.streamVolume ?? 50,
     });
   }, [preferences.data, syncPreferences]);
 
@@ -40,8 +41,8 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const element = audio.current;
     if (!element) return;
-    element.volume = store.volume / 100;
-  }, [store.volume]);
+    element.volume = store.streamVolume / 100;
+  }, [store.streamVolume]);
 
   useEffect(() => {
     const element = audio.current;
@@ -153,18 +154,20 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
           </button>
           <label className="flex items-center gap-1">
             <span className="sr-only">{t('volume')}</span>
-            <Icon name={store.volume === 0 ? 'volume-off' : 'volume'} className="size-4" />
+            <Icon name={store.streamVolume === 0 ? 'volume-off' : 'volume'} className="size-4" />
             <input
               type="range"
               min={0}
               max={100}
-              value={store.volume}
+              value={store.streamVolume}
               aria-label={t('volume')}
-              onChange={(event) => store.setVolume(Number(event.target.value))}
+              onChange={(event) => store.setStreamVolume(Number(event.target.value))}
               onPointerUp={() =>
-                updatePreferences.mutate({ ambience: { musicVolume: store.volume } })
+                updatePreferences.mutate({ ambience: { streamVolume: store.streamVolume } })
               }
-              onKeyUp={() => updatePreferences.mutate({ ambience: { musicVolume: store.volume } })}
+              onKeyUp={() =>
+                updatePreferences.mutate({ ambience: { streamVolume: store.streamVolume } })
+              }
               className="w-16 accent-current"
             />
           </label>
