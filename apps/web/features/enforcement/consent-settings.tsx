@@ -7,7 +7,6 @@ import {
   screenPrefsKey,
   useScreenPreferences,
 } from '@/features/screen-monitoring/api/screen-checks';
-import { EnrichmentSettings } from '@/features/screen-monitoring/components/enrichment-settings';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
 import { getAuthStore } from '@/stores/auth';
@@ -75,7 +74,6 @@ export function BlockingPrivacySettings() {
         </PillButton>
         {save.isError && <p role="alert">{t('nudgeError')}</p>}
       </section>
-      <EnrichmentSettings granted={Boolean(prefs.data.browserEnrichmentConsentAt)} />
     </Surface>
   );
 }
