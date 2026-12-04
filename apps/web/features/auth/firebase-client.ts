@@ -29,7 +29,22 @@ export function openFirebase() {
 export async function returnedUser() {
   const auth = await openFirebase();
   redirectResult ??= sdk.getRedirectResult(auth);
-  return (await redirectResult)?.user ?? null;
+  return redirectResult;
+}
+
+export function clearReturnedUser() {
+  // Release the cached UserCredential once the mounted screen has consumed it.
+  redirectResult = Promise.resolve(null);
+}
+
+export function githubEmailToken(result: sdk.UserCredential): string | undefined {
+  if (
+    process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF !== 'true' ||
+    result.providerId !== 'github.com' ||
+    result.user.emailVerified
+  )
+    return undefined;
+  return sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken;
 }
 
 export async function providerRedirect(provider: 'google' | 'github') {
@@ -37,6 +52,8 @@ export async function providerRedirect(provider: 'google' | 'github') {
   const identity =
     provider === 'google' ? new sdk.GoogleAuthProvider() : new sdk.GithubAuthProvider();
   if (provider === 'google') identity.setCustomParameters({ prompt: 'select_account' });
+  else if (process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF === 'true')
+    identity.addScope('user:email');
   redirectResult = undefined;
   await sdk.signInWithRedirect(auth, identity);
 }
