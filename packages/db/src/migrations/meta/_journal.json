@@ -85,6 +85,20 @@
       "when": 1796267539995,
       "tag": "0011_android_enforcement",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796388654746,
+      "tag": "0012_firebase_web_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796389041593,
+      "tag": "0013_firebase_session_auth_time",
+      "breakpoints": true
     }
   ]
 }
