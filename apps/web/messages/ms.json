@@ -541,6 +541,35 @@
     "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
+    "firebase": {
+      "loginTitle": "Log masuk dengan Firebase",
+      "registerTitle": "Cipta akaun dengan Firebase",
+      "forgotTitle": "Tetapkan semula kata laluan Firebase",
+      "legacyLogin": "Kata laluan Fokuslah! sedia ada",
+      "legacyReset": "Tetapkan semula kata laluan Fokuslah! lama",
+      "google": "Teruskan dengan Google",
+      "github": "Teruskan dengan GitHub",
+      "email": "Emel",
+      "password": "Kata laluan",
+      "displayName": "Nama paparan",
+      "terms": "Saya menerima Terma semasa.",
+      "readTerms": "Baca Terma",
+      "createAccount": "Selesaikan penciptaan akaun",
+      "signIn": "Log masuk",
+      "sendVerification": "Hantar emel pengesahan",
+      "finishSignup": "Sudah disahkan? Log masuk untuk selesai",
+      "resetSent": "Jika akaun Firebase anda boleh menerima emel, pautan tetapan semula akan dihantar.",
+      "verificationSent": "Semak peti masuk, sahkan emel, kemudian log masuk untuk menyelesaikan penciptaan akaun.",
+      "resetSend": "Hantar pautan tetapan semula",
+      "verifyTitle": "Sahkan emel",
+      "resetTitle": "Tetapkan kata laluan Firebase baharu",
+      "verifyDone": "Emel disahkan. Log masuk semula untuk selesai.",
+      "resetDone": "Kata laluan dikemas kini. Log masuk dengan kata laluan baharu.",
+      "actionError": "Pautan tindakan atau kata laluan ini tidak boleh digunakan. Semak pautan atau minta yang baharu.",
+      "deleteTitle": "Sahkan identiti untuk memadamkan akaun",
+      "deleteConfirm": "Jadualkan pemadaman akaun",
+      "sessionRequired": "Log masuk ke sesi Fokuslah! sebelum mengesahkan pemadaman."
+    },
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {
       "title": "Selamat kembali",
@@ -636,6 +665,7 @@
     "AUTH_INVALID_CREDENTIALS": "Emel atau kata laluan salah.",
     "AUTH_EMAIL_NOT_VERIFIED": "Sahkan emel anda untuk meneruskan.",
     "AUTH_TOKEN_INVALID": "Pautan ini tidak sah atau telah tamat tempoh.",
+    "AUTH_FIREBASE_SIGNUP_REQUIRED": "Cipta akaun Fokuslah! anda dahulu.",
     "AUTH_ALREADY_VERIFIED": "Emel anda sudah disahkan.",
     "AUTH_REFRESH_INVALID": "Sesi anda telah tamat. Sila log masuk semula.",
     "AUTH_REFRESH_REUSED": "Sesi anda dibatalkan atas sebab keselamatan. Sila log masuk semula.",
@@ -788,6 +818,8 @@
       "deleteTitle": "Padam akaun",
       "deletePending": "Akaun anda dijadualkan untuk dipadam. Batalkan sebelum tempoh tangguh 30 hari tamat.",
       "cancelDeletion": "Batalkan pemadaman",
+      "deleteFirebase": "Sahkan dengan Firebase",
+      "deleteFirebaseBody": "Log masuk dengan Firebase untuk mengesahkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
       "deleteBody": "Masukkan kata laluan untuk menjadualkan pemadaman. Anda mempunyai 30 hari untuk membatalkan.",
       "password": "Kata laluan",
       "deleteAction": "Jadualkan pemadaman",
@@ -1820,7 +1852,7 @@
           "heading": "Tujuan pemprosesan",
           "body": {
             "0": "Kami memproses data peribadi anda untuk: menyediakan dan mengendalikan akaun anda; menjalankan sesi fokus beserta pemasa dan ringkasannya; menyimpan tugas, tabiat, kalendar dan matlamat yang anda cipta; mengira analitik dan kemajuan anda; melaksanakan pemantauan perhatian dan skrin yang anda setujui secara berasingan; menghantar pemberitahuan yang anda aktifkan; mengekalkan keselamatan dan ketersediaan perkhidmatan; serta mematuhi kewajipan undang-undang.",
-            "1": "Pemberian alamat e-mel, nama paparan dan kata laluan diperlukan untuk mencipta akaun: tanpanya kami tidak dapat mengendalikan perkhidmatan untuk anda. Semua data lain adalah pilihan dan hanya diproses apabila anda menciptanya atau bersetuju kepadanya."
+            "1": "Anda memerlukan alamat e-mel, nama paparan dan kaedah log masuk yang disokong untuk mencipta akaun. Log masuk melalui penyedia sosial tidak memerlukan kata laluan Fokuslah! yang berasingan. Data lain adalah pilihan dan diproses apabila anda menciptanya atau memberikan persetujuan."
           }
         },
         "2": {
@@ -1850,7 +1882,7 @@
           "heading": "Pendedahan kepada pihak ketiga dan pemindahan merentas sempadan",
           "body": {
             "0": "Kami tidak menjual atau menyewakan data peribadi anda dan tidak mendedahkannya kepada pihak ketiga untuk tujuan mereka sendiri. Data anda tidak digunakan untuk melatih mana-mana model pihak ketiga.",
-            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google.",
+            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui Google Firebase Cloud Messaging, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk Firebase diaktifkan, Firebase Authentication (Google LLC) memproses emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Data akaun Firebase dipadamkan pada pemadaman akhir. SDK Firebase Auth tidak berjalan pada halaman aplikasi biasa.",
             "2": "Jika data peribadi mungkin dipindahkan ke tempat di luar Malaysia, pemindahan dibuat dengan persetujuan anda, kepada pembekal yang terikat melindungi data pada tahap yang hampir sama dengan PDPA, dan terhad kepada apa yang diperlukan oleh ciri yang anda aktifkan. Klien web dan sambungan tidak membuat permintaan pihak ketiga lain: tiada skrip analitik, pengiklanan atau penjejakan."
           }
         },

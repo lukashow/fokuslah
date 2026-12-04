@@ -1,0 +1,44 @@
+/** Imported dynamically from the four auth pages only. */
+import { initializeApp, getApps } from 'firebase/app';
+import * as sdk from 'firebase/auth';
+
+const appName = 'fokuslah-web-auth';
+let opened: Promise<ReturnType<typeof sdk.getAuth>> | undefined;
+let redirectResult: ReturnType<typeof sdk.getRedirectResult> | undefined;
+
+export function openFirebase() {
+  return (opened ??= (async () => {
+    const app =
+      getApps().find((entry) => entry.name === appName) ??
+      initializeApp(
+        {
+          apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+          projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+          appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+          authDomain: window.location.host,
+        },
+        appName,
+      );
+    const auth = sdk.getAuth(app);
+    await sdk.setPersistence(auth, sdk.browserSessionPersistence);
+    auth.useDeviceLanguage();
+    return auth;
+  })());
+}
+
+export async function returnedUser() {
+  const auth = await openFirebase();
+  redirectResult ??= sdk.getRedirectResult(auth);
+  return (await redirectResult)?.user ?? null;
+}
+
+export async function providerRedirect(provider: 'google' | 'github') {
+  const auth = await openFirebase();
+  const identity =
+    provider === 'google' ? new sdk.GoogleAuthProvider() : new sdk.GithubAuthProvider();
+  if (provider === 'google') identity.setCustomParameters({ prompt: 'select_account' });
+  redirectResult = undefined;
+  await sdk.signInWithRedirect(auth, identity);
+}
+export { sdk };
+export type FirebaseUser = sdk.User;

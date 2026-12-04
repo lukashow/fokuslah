@@ -62,7 +62,7 @@ export function LoginForm() {
         <div className="flex justify-end">
           <Link
             className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-            href={APP_ROUTES.FORGOT_PASSWORD}
+            href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
           >
             {t('login.forgotPassword')}
           </Link>
