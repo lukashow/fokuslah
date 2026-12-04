@@ -45,6 +45,7 @@ export const ICONS = {
   moon: 'icon-[tabler--moon]',
   music: 'icon-[tabler--music]',
   pencil: 'icon-[tabler--pencil]',
+  radio: 'icon-[tabler--radio]',
   'player-pause': 'icon-[tabler--player-pause]',
   'player-play': 'icon-[tabler--player-play]',
   'player-skip-forward': 'icon-[tabler--player-skip-forward]',
