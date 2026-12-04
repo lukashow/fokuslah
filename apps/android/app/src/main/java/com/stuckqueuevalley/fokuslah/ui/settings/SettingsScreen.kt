@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,12 +27,19 @@ fun SettingsScreen(
     isLoggingOut: Boolean,
     onLogoutClick: () -> Unit,
     onDevicesClick: () -> Unit = {},
+    endpointState: EndpointSettingsState? = null,
+    onApiUrlChange: (String) -> Unit = {},
+    onWebAppUrlChange: (String) -> Unit = {},
+    onSaveEndpoints: () -> Unit = {},
+    onResetEndpoints: () -> Unit = {},
 ) {
     Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -52,9 +62,19 @@ fun SettingsScreen(
                 Text(stringResource(R.string.devices_title))
             }
 
+            if (endpointState != null) {
+                EndpointSettingsCard(
+                    state = endpointState,
+                    onApiUrlChange = onApiUrlChange,
+                    onWebAppUrlChange = onWebAppUrlChange,
+                    onSave = onSaveEndpoints,
+                    onReset = onResetEndpoints,
+                )
+            }
+
             OutlinedButton(
                 onClick = onLogoutClick,
-                enabled = !isLoggingOut,
+                enabled = !isLoggingOut && endpointState?.isSaving != true,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (isLoggingOut) {

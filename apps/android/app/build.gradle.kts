@@ -57,6 +57,7 @@ android {
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            buildConfigField("boolean", "ENABLE_CUSTOM_ENDPOINTS", "true")
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
         }
         release {
@@ -69,9 +70,14 @@ android {
             val webAppUrl = (System.getenv("FOKUSLAH_WEB_APP_URL")
                 ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: "https://fokuslah.lukas.how"
+            // Flip default to false (or set FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS=false) before Play Store release.
+            val enableCustomEndpoints = (System.getenv("FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS")
+                ?: project.findProperty("FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS") as String?)
+                ?.toBooleanStrictOrNull() ?: true
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
+            buildConfigField("boolean", "ENABLE_CUSTOM_ENDPOINTS", enableCustomEndpoints.toString())
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "false"
             isMinifyEnabled = true
             isShrinkResources = true

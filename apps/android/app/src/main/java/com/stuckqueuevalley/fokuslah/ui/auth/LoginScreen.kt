@@ -22,6 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,6 +34,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsDialog
+import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsState
 
 @Composable
 fun LoginScreen(
@@ -39,7 +45,15 @@ fun LoginScreen(
     onLogin: () -> Unit,
     onRegisterClick: () -> Unit,
     onLoginSuccess: () -> Unit,
+    endpointState: EndpointSettingsState? = null,
+    onOpenEndpointSettings: () -> Unit = {},
+    onApiUrlChange: (String) -> Unit = {},
+    onWebAppUrlChange: (String) -> Unit = {},
+    onSaveEndpoints: (onSaved: () -> Unit) -> Unit = {},
+    onResetEndpoints: (onReset: () -> Unit) -> Unit = {},
 ) {
+    var showEndpointDialog by remember { mutableStateOf(false) }
+
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) onLoginSuccess()
     }
@@ -128,6 +142,43 @@ fun LoginScreen(
             ) {
                 Text(stringResource(R.string.login_register))
             }
+
+            if (endpointState != null) {
+                TextButton(
+                    onClick = {
+                        onOpenEndpointSettings()
+                        showEndpointDialog = true
+                    },
+                    enabled = !state.isLoading,
+                ) {
+                    Text(stringResource(R.string.endpoints_button_login))
+                }
+                if (endpointState.activeConfig.isCustom) {
+                    Text(
+                        text = stringResource(
+                            R.string.endpoints_custom_active,
+                            endpointState.activeConfig.apiUrl,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         }
+    }
+
+    if (showEndpointDialog && endpointState != null) {
+        EndpointSettingsDialog(
+            state = endpointState,
+            onApiUrlChange = onApiUrlChange,
+            onWebAppUrlChange = onWebAppUrlChange,
+            onSave = {
+                onSaveEndpoints { showEndpointDialog = false }
+            },
+            onReset = {
+                onResetEndpoints { showEndpointDialog = false }
+            },
+            onDismiss = { showEndpointDialog = false },
+        )
     }
 }

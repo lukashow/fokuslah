@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.stuckqueuevalley.fokuslah.data.local.AndroidRuntimeExemptPackagesProvider
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStore
+import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStorage
+import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStore
 import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStorage
 import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStore
 import com.stuckqueuevalley.fokuslah.data.local.FokuslahDatabase
@@ -44,6 +46,11 @@ object StorageModule {
     @Singleton
     fun provideEnforcementStateStorage(@ApplicationContext context: Context): EnforcementStateStorage =
         EnforcementStateStore(context)
+
+    @Provides
+    @Singleton
+    fun provideEndpointConfigStorage(@ApplicationContext context: Context): EndpointConfigStorage =
+        EndpointConfigStore(context)
 
     @Provides
     @Singleton

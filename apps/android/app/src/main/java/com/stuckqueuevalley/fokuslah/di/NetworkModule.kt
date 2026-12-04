@@ -2,7 +2,9 @@ package com.stuckqueuevalley.fokuslah.di
 
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.AuthInterceptor
+import com.stuckqueuevalley.fokuslah.data.api.EndpointRewriteInterceptor
 import com.stuckqueuevalley.fokuslah.data.api.TokenAuthenticator
+import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
@@ -28,13 +30,17 @@ object NetworkModule {
 
     @Provides
     @Named("apiBaseUrl")
-    fun provideApiBaseUrl(): String = BuildConfig.API_URL
+    fun provideApiBaseUrl(endpointConfigStorage: EndpointConfigStorage): String =
+        endpointConfigStorage.currentApiUrl
 
     @Provides
     @Singleton
     @UnauthenticatedAuthApi
-    fun provideUnauthenticatedAuthApi(): AuthApi {
+    fun provideUnauthenticatedAuthApi(
+        endpointRewriteInterceptor: EndpointRewriteInterceptor,
+    ): AuthApi {
         val client = OkHttpClient.Builder()
+            .addInterceptor(endpointRewriteInterceptor)
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
                     .header("X-Client-Type", "ANDROID")
@@ -49,10 +55,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
+        endpointRewriteInterceptor: EndpointRewriteInterceptor,
         authInterceptor: AuthInterceptor,
         tokenAuthenticator: TokenAuthenticator,
     ): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(endpointRewriteInterceptor)
             .addInterceptor(authInterceptor)
             .authenticator(tokenAuthenticator)
             .build()
