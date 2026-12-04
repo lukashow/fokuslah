@@ -62,7 +62,10 @@ export function useScreenSetup(connection: string | undefined) {
       setDialog(false);
       void q.invalidateQueries({ queryKey: userKeys.preferences });
       // The same gesture records the per-session consent, acquires the
-      // browser-only lease and opens the picker.
+      // browser-only lease and opens the picker. The binding scope registers
+      // synchronously here: the watch effect only runs after a re-render, and
+      // this handler runs before `selected` flips.
+      control.source.refresh?.(control.scope);
       const ok = await control.source.requestFallback?.(control.scope);
       if (g !== generation.current || getAuthStore().getState().session?.userId !== owner) return;
       if (!ok) {
