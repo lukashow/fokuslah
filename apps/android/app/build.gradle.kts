@@ -63,9 +63,12 @@ android {
 
     buildTypes {
         debug {
-            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
-            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
-            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
+            val apiUrl = (System.getenv("ANDROID_API_URL")
+                ?: project.findProperty("FOKUSLAH_API_URL") as String?) ?: "http://10.0.2.2:4000"
+            val realtimeUrl = (System.getenv("ANDROID_REALTIME_URL")
+                ?: project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
+            val webAppUrl = (System.getenv("ANDROID_WEB_APP_URL")
+                ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "http://10.0.2.2:3000"
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")
@@ -73,13 +76,16 @@ android {
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
         }
         release {
-            val apiUrl = (System.getenv("FOKUSLAH_API_URL")
+            val apiUrl = (System.getenv("ANDROID_API_URL")
+                ?: System.getenv("FOKUSLAH_API_URL")
                 ?: project.findProperty("FOKUSLAH_API_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: "https://fokuslah-api.lukas.how"
-            val realtimeUrl = (System.getenv("FOKUSLAH_REALTIME_URL")
+            val realtimeUrl = (System.getenv("ANDROID_REALTIME_URL")
+                ?: System.getenv("FOKUSLAH_REALTIME_URL")
                 ?: project.findProperty("FOKUSLAH_REALTIME_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: apiUrl
-            val webAppUrl = (System.getenv("FOKUSLAH_WEB_APP_URL")
+            val webAppUrl = (System.getenv("ANDROID_WEB_APP_URL")
+                ?: System.getenv("FOKUSLAH_WEB_APP_URL")
                 ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?)
                 ?.takeIf { it.isNotBlank() } ?: "https://fokuslah.lukas.how"
             // Flip default to false (or set FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS=false) before Play Store release.
