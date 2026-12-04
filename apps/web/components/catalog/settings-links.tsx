@@ -10,7 +10,6 @@ import { isBrowserEnforcementEnabled } from '@/lib/env';
 export function CatalogSettingsLinks() {
   const current = usePathname();
   const t = useTranslations('catalog');
-  const settings = useTranslations('screen.settings');
   const blocking = useTranslations('blocking');
   const me = useMeQuery();
   const owner = useAuthStore((s) => s.session?.userId);
@@ -18,7 +17,7 @@ export function CatalogSettingsLinks() {
     <nav aria-label={t('links')} className="mb-4 flex flex-wrap gap-2">
       {[
         [APP_ROUTES.SETTINGS_DISTRACTIONS, t('targets.title')],
-        [APP_ROUTES.SETTINGS_MONITORING, settings('title')],
+        [APP_ROUTES.SETTINGS_DEVICES, t('devices')],
         [APP_ROUTES.SETTINGS_AMBIENCE, t('ambience')],
         [APP_ROUTES.SETTINGS_PRIVACY, t('privacy')],
         ...(isBrowserEnforcementEnabled()
