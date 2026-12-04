@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { rowClass } from '@/components/catalog/presentation';
-import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 
 const SUBSCRIPTION_ID_KEY = 'fokuslah.pushSubscriptionId';
@@ -201,44 +200,42 @@ export function PushSettings() {
   };
 
   return (
-    <SettingsSection title={t('browserPermissions')} description={t('browserPermissionsBody')}>
-      <Surface className="flex flex-col gap-4" data-testid="pwa-settings">
-        <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
-          {t('browserPermissions')}
-        </h2>
-        <div className="grid content-start gap-3">
-          <PermissionRow
-            icon="bell"
-            label={t('pushTitle')}
-            permission={supported ? permission : 'unsupported'}
-            busy={busy}
-            onGrant={() => void enable()}
-            requestLabel={t('enable')}
-          />
-          <PermissionRow
-            icon="camera"
-            label={t('cameraPermission')}
-            permission={cameraPermission}
-            busy={busy}
-            onGrant={() => void grantCamera()}
-            requestLabel={t('grantPermission')}
-          />
-          <PermissionRow
-            icon="device-desktop"
-            label={t('screenPermission')}
-            permission={screenPermission}
-            busy={busy}
-            onGrant={() => void grantScreen()}
-            requestLabel={t('grantPermission')}
-          />
-          {error ? (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-              {t('error')}
-            </p>
-          ) : null}
-          {enabled ? <p className="text-xs text-muted-foreground">{t('enabled')}</p> : null}
-        </div>
-      </Surface>
-    </SettingsSection>
+    <Surface className="flex flex-col gap-4" data-testid="pwa-settings">
+      <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
+        {t('browserPermissions')}
+      </h2>
+      <div className="grid content-start gap-3">
+        <PermissionRow
+          icon="bell"
+          label={t('pushTitle')}
+          permission={supported ? permission : 'unsupported'}
+          busy={busy}
+          onGrant={() => void enable()}
+          requestLabel={t('enable')}
+        />
+        <PermissionRow
+          icon="camera"
+          label={t('cameraPermission')}
+          permission={cameraPermission}
+          busy={busy}
+          onGrant={() => void grantCamera()}
+          requestLabel={t('grantPermission')}
+        />
+        <PermissionRow
+          icon="device-desktop"
+          label={t('screenPermission')}
+          permission={screenPermission}
+          busy={busy}
+          onGrant={() => void grantScreen()}
+          requestLabel={t('grantPermission')}
+        />
+        {error ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {t('error')}
+          </p>
+        ) : null}
+        {enabled ? <p className="text-xs text-muted-foreground">{t('enabled')}</p> : null}
+      </div>
+    </Surface>
   );
 }
