@@ -151,6 +151,7 @@ export function FocusProctoringPanel({
 
         <ProctoringItem
           checked={screen.selected}
+          showDetailsWhenUnchecked={screen.error || screen.control.failure || screen.control.notShared}
           ariaLabel={tScreenSetup('select')}
           onCheckedChange={(next) => {
             // screen.select() owns the whole flow: consent dialog when enabling,
@@ -170,13 +171,13 @@ export function FocusProctoringPanel({
           }
           statusTone={screen.selected && screen.control.share ? 'ready' : 'muted'}
         >
-          {screen.selected ? (
+          {screen.selected || screen.error || screen.control.failure || screen.control.notShared ? (
             <div className="grid justify-items-start gap-2">
               {screen.control.share ? (
                 <p role="status">
                   {tScreen(screen.control.share.surface === 'monitor' ? 'shared' : 'limited')}
                 </p>
-              ) : (
+              ) : screen.selected ? (
                 <PillButton
                   size="sm"
                   disabled={screen.control.picking}
@@ -184,7 +185,7 @@ export function FocusProctoringPanel({
                 >
                   {tScreen('share')}
                 </PillButton>
-              )}
+              ) : null}
               {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
               {screen.control.notShared ? <p role="status">{tScreen('notShared')}</p> : null}
               {screen.error && !screen.dialog ? (

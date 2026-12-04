@@ -5,16 +5,24 @@ import { ScreenLease } from './screen-lease';
 import { useShareControl } from './use-share-control';
 
 let lease: ScreenLease, binding: ScreenBinding;
+const requestFallback = vi.fn<() => Promise<boolean>>();
+const source = { read: () => binding, requestFallback };
 const owner = 'owner';
 vi.mock('@/providers/auth-provider', () => ({ useAuthStore: () => 'owner' }));
 vi.mock('@/stores/auth', () => ({
   getAuthStore: () => ({ getState: () => ({ session: { userId: 'owner' } }) }),
 }));
 vi.mock('./focus-screen-provider', () => ({
-  useBinding: () => ({ source: { read: () => binding }, binding }),
-  useScreenLease: () => ({ lease, share: lease.for('owner', null) }),
+  useBinding: () => ({ source, binding }),
+  useScreenLease: (owner: string, session: string | null) => ({
+    lease,
+    share: lease.for(owner, session),
+  }),
 }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  requestFallback.mockReset();
+});
 describe('AC-SCR-23/24: selecting the direct browser share', () => {
   it.each([
     ['NotAllowedError', true],
@@ -41,7 +49,7 @@ describe('AC-SCR-23/24: selecting the direct browser share', () => {
       hook.unmount();
     },
   );
-  it('attaches the live share while the same lease holds, and drops it when the lease is replaced', async () => {
+  it('attaches an authorized share and keeps it during active lease and consent refresh', async () => {
     lease = new ScreenLease();
     binding = { fallbackLease: 'lease-a', generation: 10 };
     class Track extends EventTarget {
@@ -66,30 +74,48 @@ describe('AC-SCR-23/24: selecting the direct browser share', () => {
     );
     vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
     vi.stubGlobal('BroadcastChannel', undefined);
-    const hook = renderHook(() => useShareControl(null, 'host', true));
-    let selecting: Promise<void> | undefined;
+    const hook = renderHook<ReturnType<typeof useShareControl>, { session: string | null; consent: boolean | undefined }>(
+      ({ session, consent }: { session: string | null; consent: boolean | undefined }) =>
+        useShareControl(session, 'host', consent),
+      { initialProps: { session: null, consent: true } },
+    );
+    let selecting: ReturnType<typeof hook.result.current.pick> | undefined;
     act(() => {
       selecting = hook.result.current.pick();
     });
     expect(getDisplayMedia).toHaveBeenCalledOnce();
     // A generation bump is expected during the picker; the lease id is what authorizes.
     binding = { fallbackLease: 'lease-a', generation: 12 };
-    hook.rerender();
+    hook.rerender({ session: null, consent: true });
     await act(async () => {
       choose?.(stream);
       await selecting;
     });
     expect(lease.for(owner, null)?.isLive() ?? false).toBe(true);
     expect(track.stop).not.toHaveBeenCalled();
-    // A lost lease (host socket invalidated) drops the acquired share: no
-    // dispatch can continue without server-acknowledged authorization.
+    lease.transfer(owner, 'active');
     binding = { generation: 13 };
-    hook.rerender();
+    let grant!: (value: boolean) => void;
+    const granted = new Promise<boolean>((resolve) => {
+      grant = resolve;
+    });
+    requestFallback.mockReturnValueOnce(granted);
+    hook.rerender({ session: 'active', consent: true });
+    hook.rerender({ session: 'active', consent: true });
+    expect(requestFallback).toHaveBeenCalledTimes(1);
+    expect(track.stop).not.toHaveBeenCalled();
+    hook.rerender({ session: 'active', consent: undefined });
     await act(async () => {
-      await Promise.resolve();
+      binding = { ...binding, fallbackLease: 'lease-2' };
+      grant(true);
+      await granted;
     });
     expect(hook.result.current.ready()).toBe(false);
-    expect(lease.for(owner, null)).toBeNull();
+    expect(lease.for(owner, 'active')?.isLive()).toBe(true);
+    hook.rerender({ session: 'active', consent: true });
+    expect(hook.result.current.ready()).toBe(true);
+    hook.rerender({ session: 'active', consent: false });
+    expect(lease.for(owner, 'active')).toBeNull();
     hook.unmount();
     expect(track.stop).toHaveBeenCalledOnce();
   });

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuthStore } from '@/providers/auth-provider';
 import { getAuthStore } from '@/stores/auth';
 import { openScreenShare, type ScreenShare } from './capture';
@@ -17,13 +17,16 @@ export function useShareControl(
   const owner = useAuthStore((s) => s.session?.userId) ?? '';
   const { lease, share } = useScreenLease(owner, session);
   const token = lease.shareToken(owner, session, share);
-  const scope = {
-    owner,
-    connection: connection ?? '',
-    ...(session ? { sessionId: session } : {}),
-    ...(token ? { shareToken: token } : {}),
-  };
-  const { source, binding } = useBinding(scope, consent === true);
+  const scope = useMemo(
+    () => ({
+      owner,
+      connection: connection ?? '',
+      ...(session ? { sessionId: session } : {}),
+      ...(token ? { shareToken: token } : {}),
+    }),
+    [owner, connection, session, token],
+  );
+  const { source, binding } = useBinding(scope, Boolean(owner && connection));
   const nonce = useRef(0),
     pending = useRef(false);
   const valid = useRef(consent);
@@ -46,7 +49,7 @@ export function useShareControl(
       off();
       stop();
     };
-  }, [stop, connection]);
+  }, [stop]);
   useEffect(() => {
     // Setup accepts a new grant only after a server-acknowledged disclosure.
     if (session === null && consent === true) {
@@ -54,38 +57,40 @@ export function useShareControl(
       setStoppedByConsent(false);
     }
   }, [session, consent]);
-  const leaseAcquired = useRef(false);
   useEffect(() => {
-    if (consent !== true) {
-      if (leaseAcquired.current) stop();
-      return;
-    }
-    // A navigation (setup → session) hands the live share over while the
-    // host-bound lease record is transiently missing client-side: the lease
-    // is pinned to the socket on the server (session start), so re-acquire
-    // instead of dropping the share the user just granted.
-    if (!source.read(scope).fallbackLease) {
-      // A live share without a client lease record is the navigation gap
-      // (setup → session): the lease is pinned server-side, so re-acquire
-      // instead of dropping the share the user just granted. The server
-      // stays the authority — a denied re-request still drops the share.
-      if (lease.for(owner, session)?.isLive()) {
-        if (!leaseAcquired.current) {
-          const reRequest = source.requestFallback?.(scope);
-          if (reRequest) {
-            leaseAcquired.current = true;
-            void reRequest.then((ok) => {
-              if (!ok && lease.for(owner, session)?.isLive()) stop();
-            });
-            return;
-          }
-        }
-      }
+    if (session && consent === false) {
       stop();
       return;
     }
-    leaseAcquired.current = true;
-  }, [consent, binding.fallbackLease, stop, session, owner, scope, source, lease]);
+    if (!session || !connection || consent !== true || !share || source.read(scope).fallbackLease)
+      return;
+    let current = true;
+    // Keep the transferred track while the server acknowledges the active scope.
+    void source.requestFallback?.(scope).then((ok) => {
+      if (
+        current &&
+        ok === false &&
+        valid.current === true &&
+        !source.read(scope).fallbackLease &&
+        lease.for(owner, session) === share
+      )
+        stop();
+    });
+    return () => {
+      current = false;
+    };
+  }, [
+    consent,
+    binding.fallbackLease,
+    stop,
+    session,
+    owner,
+    connection,
+    scope,
+    source,
+    lease,
+    share,
+  ]);
   const ready = () =>
     Boolean(
       owner &&
@@ -95,32 +100,40 @@ export function useShareControl(
       valid.current === true &&
       !!source.read(scope).fallbackLease,
     );
-  const pick = async () => {
-    if (pending.current || !ready()) return;
+  const pick = async (authorizeSetup?: () => Promise<boolean>) => {
+    if (pending.current || (!authorizeSetup && !ready())) return 'ignored';
+    if (authorizeSetup) revoked.current = false;
     const ticket = ++nonce.current,
       before = source.read(scope);
     const allowed = () =>
       ticket === nonce.current &&
-      ready() &&
-      source.read(scope).fallbackLease === before.fallbackLease;
+      !revoked.current &&
+      getAuthStore().getState().session?.userId === owner &&
+      (authorizeSetup || (ready() && source.read(scope).fallbackLease === before.fallbackLease));
     pending.current = true;
     setPicking(true);
     setOutcome('idle');
     let acquired: ScreenShare | undefined;
     try {
       acquired = await openScreenShare({
-        allowed,
+        allowed: () => Boolean(allowed()),
         onEnded: () => {
           if (acquired) lease.endShare(acquired);
         },
       });
-      if (!allowed() || !acquired.isLive()) {
+      // A native track may be acquired during the gesture, but never attached
+      // (and therefore never sampled) before the consent and lease are proved.
+      const authorized = allowed() && (!authorizeSetup || (await authorizeSetup()));
+      if (!authorized || !allowed() || !acquired.isLive() || !source.read(scope).fallbackLease) {
         acquired.stop();
-        return;
+        return 'failure';
       }
       lease.attach(owner, session, acquired);
+      return 'shared';
     } catch (error) {
+      acquired?.stop();
       if (allowed()) setOutcome(error instanceof ScreenNotShared ? 'notShared' : 'failure');
+      return error instanceof ScreenNotShared ? 'notShared' : 'failure';
     } finally {
       pending.current = false;
       setPicking(false);

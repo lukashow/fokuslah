@@ -54,25 +54,24 @@ export function useScreenSetup(connection: string | undefined) {
     if (pending || !owner) return;
     setPending(true);
     setError(false);
+    const current = () =>
+      g === generation.current && getAuthStore().getState().session?.userId === owner;
     try {
-      const r = await api.POST('/users/me/consents', { body: { type: 'SCREEN_MONITORING' } });
-      if (r.error) throw r.error;
-      if (g !== generation.current || getAuthStore().getState().session?.userId !== owner) return;
-      setConsentedOwner(owner);
+      const outcome = await control.pick(async () => {
+        if (!current()) return false;
+        const r = await api.POST('/users/me/consents', { body: { type: 'SCREEN_MONITORING' } });
+        if (r.error || !current()) return false;
+        void q.invalidateQueries({ queryKey: userKeys.preferences });
+        control.source.refresh(control.scope);
+        return Boolean((await control.source.requestFallback?.(control.scope)) && current());
+      });
+      if (!current()) return;
+      setConsentedOwner(outcome === 'shared' ? owner : null);
       setDialog(false);
-      void q.invalidateQueries({ queryKey: userKeys.preferences });
-      // The same gesture records the per-session consent, acquires the
-      // browser-only lease and opens the picker. The binding scope registers
-      // synchronously here: the watch effect only runs after a re-render, and
-      // this handler runs before `selected` flips.
-      control.source.refresh?.(control.scope);
-      const ok = await control.source.requestFallback?.(control.scope);
-      if (g !== generation.current || getAuthStore().getState().session?.userId !== owner) return;
-      if (!ok) {
+      if (outcome === 'failure') {
+        control.source.release?.(control.scope);
         setError(true);
-        return;
       }
-      control.pick();
     } catch {
       if (g === generation.current) setError(true);
     } finally {

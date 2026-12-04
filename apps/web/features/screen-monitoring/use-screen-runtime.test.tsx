@@ -73,7 +73,7 @@ function runtimeFixture(binding: ScreenBinding) {
     share,
     lease,
     ready: () => !!binding.fallbackLease,
-    pick: async () => {},
+    pick: async () => 'ignored' as const,
     picking: false,
     failure: false,
     notShared: false,

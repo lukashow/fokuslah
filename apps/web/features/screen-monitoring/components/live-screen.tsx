@@ -33,9 +33,9 @@ export function LiveScreen({
     [targets.data, targets.isSuccess, targets.isFetching],
   );
   const consent =
-    prefs.isPending || prefs.isFetching
+    prefs.isPending || prefs.isFetching || prefs.isError
       ? undefined
-      : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
+      : Boolean(prefs.data?.screenConsentAt);
   const c = useShareControl(session.id, connection, consent);
   const paused = useSyncExternalStore(
     c.lease.subscribe,

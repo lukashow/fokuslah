@@ -25,7 +25,11 @@ vi.mock('../use-share-control', () => ({
   ) => ({
     owner: 'owner',
     scope: { owner: 'owner', connection: 'conn' },
-    source: { read: () => ({}), requestFallback: (...a: unknown[]) => requestFallback(...a) },
+    source: {
+      read: () => ({}),
+      refresh: vi.fn(),
+      requestFallback: (...a: unknown[]) => requestFallback(...a),
+    },
     binding: { readiness: browserOnly || !selected ? 'MISSING' : 'READY' },
     lease: { for: vi.fn(() => null) },
     share: null,
@@ -46,9 +50,14 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 afterEach(() => vi.clearAllMocks());
 
 describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
+  const picker = () =>
+    vi.fn(async (authorize: () => Promise<boolean>) => {
+      expect(consent).not.toHaveBeenCalled();
+      return (await authorize()) ? 'shared' : 'failure';
+    });
   it('consent accept requests the browser-only lease and opens the picker in one gesture', async () => {
     requestFallback = vi.fn(() => Promise.resolve(true));
-    pick = vi.fn();
+    pick = picker();
     const hook = renderHook(() => useScreenSetup('conn'));
     act(() => hook.result.current.select());
     expect(hook.result.current.dialog).toBe(true);
@@ -67,29 +76,30 @@ describe('AC-SCR-23 (client): direct screen-share setup flow', () => {
 
   it('flags an error when the browser-only lease is denied', async () => {
     requestFallback = vi.fn(() => Promise.resolve(false));
-    pick = vi.fn();
+    pick = picker();
     const hook = renderHook(() => useScreenSetup('conn'));
     act(() => hook.result.current.select());
     await act(async () => {
       await hook.result.current.accept();
     });
     await waitFor(() => expect(hook.result.current.error).toBe(true));
-    expect(pick).not.toHaveBeenCalled();
+    expect(pick).toHaveBeenCalledOnce();
+    expect(hook.result.current.selected).toBe(false);
     hook.unmount();
   });
 
-  it('always takes the direct flow: consent, lease and picker, no binding mode', async () => {
+  it('leaves SCREEN unchecked and does not write consent when the picker is cancelled', async () => {
     requestFallback = vi.fn(() => Promise.resolve(true));
-    pick = vi.fn();
+    pick = vi.fn(async () => 'notShared');
     const hook = renderHook(() => useScreenSetup('conn'));
     act(() => hook.result.current.select());
     await act(async () => {
       await hook.result.current.accept();
     });
-    await waitFor(() => expect(hook.result.current.selected).toBe(true));
-    expect(requestFallback).toHaveBeenCalledWith(hook.result.current.control.scope);
+    expect(hook.result.current.selected).toBe(false);
+    expect(requestFallback).not.toHaveBeenCalled();
+    expect(consent).not.toHaveBeenCalled();
     expect(pick).toHaveBeenCalledOnce();
-    expect(hook.result.current.browserOnly).toBe(true);
     hook.unmount();
   });
 });

@@ -19,6 +19,7 @@ export function ProctoringItem({
   children,
   disabled,
   ariaLabel,
+  showDetailsWhenUnchecked = false,
 }: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
@@ -30,6 +31,7 @@ export function ProctoringItem({
   children?: React.ReactNode;
   disabled?: boolean;
   ariaLabel?: string;
+  showDetailsWhenUnchecked?: boolean;
 }) {
   return (
     <li className="flex flex-col">
@@ -55,7 +57,7 @@ export function ProctoringItem({
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         </div>
       </div>
-      {checked && children ? (
+      {(checked || showDetailsWhenUnchecked) && children ? (
         <div
           className={cn(
             'mx-4 mb-3.5 rounded-lg bg-black/[0.03] p-3 dark:bg-white/5',
