@@ -1865,7 +1865,7 @@
         "3": {
           "heading": "What we collect",
           "body": {
-            "0": "Account data: your email address, display name and password (hashed).",
+            "0": "Account data: your email address and display name. We store a password hash for legacy accounts or a Firebase account identifier for accounts that sign in with Firebase.",
             "1": "Productivity data you create: tasks, focus sessions and their summaries, habits, calendar availability and blocks, analytics derived from these, and your preferences.",
             "2": "Monitoring metadata: attention events, violations and alerts — counts and timestamps, not camera images. Tab signals from the browser extension are registrable domains only.",
             "3": "Technical data: audit logs without identifying content, and push notification tokens for devices you register."
@@ -1902,7 +1902,7 @@
         "8": {
           "heading": "Security",
           "body": {
-            "0": "We protect your personal data with the PDPA Security Principle: passwords are hashed with bcrypt; tokens are stored hashed; files and exports are encrypted at rest; transport is HTTPS-only in production; and access to your data is scoped to your account so other users cannot see or access it. We keep your data accurate and, where practical, let you correct it yourself."
+            "0": "We protect your personal data with the PDPA Security Principle: legacy passwords are hashed with bcrypt; we do not receive or store Firebase passwords; our refresh tokens are stored as hashes; files and exports are encrypted at rest; transport is HTTPS-only in production; and access to your data is scoped to your account so other users cannot see or access it. We keep your data accurate and, where practical, let you correct it yourself."
           }
         },
         "9": {

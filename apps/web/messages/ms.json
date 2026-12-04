@@ -1865,7 +1865,7 @@
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel, nama paparan dan kata laluan anda (dicincang).",
+            "0": "Data akaun: alamat e-mel dan nama paparan anda. Kami menyimpan cincangan kata laluan bagi akaun lama atau pengecam akaun Firebase bagi akaun yang menggunakan log masuk Firebase.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."
@@ -1902,7 +1902,7 @@
         "8": {
           "heading": "Keselamatan",
           "body": {
-            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan dicincang dengan bcrypt; token disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
+            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan akaun lama dicincang dengan bcrypt; kami tidak menerima atau menyimpan kata laluan Firebase; token penyegaran kami disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
           }
         },
         "9": {
