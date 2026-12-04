@@ -2341,6 +2341,7 @@ export interface components {
             id: string;
             /** Format: date-time */
             lastUsedAt: string;
+            userAgent: string | null;
         }[];
         AutoPauseFocusSessionDto: {
             connectionId?: string;
