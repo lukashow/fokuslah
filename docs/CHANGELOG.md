@@ -25,6 +25,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Screen monitoring:** New sessions honor the saved heartbeat, the live HUD exposes Privacy Pause, and an unavailable quota check has its own retry state.
+- **Focus sessions:** The summary offers retry when screen timeline eligibility could not load; summary and history preserve one-decimal productivity.
+- **Extension:** Options no longer offers a retired in-page reminder opt-in; existing grants can be withdrawn. Token rotation no longer marks a connected device offline.
+
 - **Screen monitoring:** Direct shares keep the native picker gesture and survive consent refresh and session navigation. Timed-out candidates release the capture slot without ending the share.
 - **Screen monitoring:** Direct checks validate the stored lease time and the session consent version. The consent dialog discloses the absence of a local sensitive-content filter, and the API rechecks authorization on every provider attempt.
 - **Focus sessions:** A host can explicitly resume after Privacy Pause closes an auto-pausing screen episode. Live and late distraction events must come from the session host and match its monitoring configuration.
