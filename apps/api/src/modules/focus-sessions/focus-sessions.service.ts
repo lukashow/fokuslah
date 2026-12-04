@@ -1,5 +1,4 @@
 import { ScreenBinding, type ScreenLease } from '../screen-monitoring/screen-binding';
-import { ScreenLossRecovery } from '../screen-monitoring/screen-loss-recovery';
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import type {
@@ -72,7 +71,6 @@ export class FocusSessionsService {
     private readonly clock: Clock,
     private readonly screenBinding: ScreenBinding,
     private readonly enforcement: EnforcementStateService,
-    private readonly losses: ScreenLossRecovery,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -194,9 +192,7 @@ export class FocusSessionsService {
   }
 
   async active(userId: string, connectionId?: string): Promise<FocusSessionStateInput | null> {
-    let row = await this.repository.findActive(userId);
-    if (this.isLiveScreen(row) && (await this.losses.applyOwner(userId)))
-      row = await this.repository.findActive(userId);
+    const row = await this.repository.findActive(userId);
     if (!row) return null;
     return this.stateOf(row, connectionId);
   }
@@ -216,9 +212,7 @@ export class FocusSessionsService {
 
   /** GET /focus-sessions/:id: live metrics for an active session (FR-SES-08). */
   async detail(userId: string, id: string, connectionId?: string) {
-    let row = await this.requireSession(userId, id);
-    if (this.isLiveScreen(row) && (await this.losses.applyOwner(userId)))
-      row = await this.requireSession(userId, id);
+    const row = await this.requireSession(userId, id);
     const [tasks, events, distractions] = await Promise.all([
       this.repository.sessionTasks(id),
       this.repository.events(id),
@@ -595,62 +589,12 @@ export class FocusSessionsService {
   // Watchdog entry points (BR-SES-14…16)
   // ---------------------------------------------------------------------------
 
-  /** AC-SCR-11: internal only. The presence authority must confirm the last
-   * socket of this session's bound installation, and supply its server loss
-   * time. A browser command, enforcement ack or arbitrary socket loss is not proof.
-   */
-  async pauseForExtensionLoss(
-    binding: { id?: string; userId: string; sessionId?: string; connectionId: string },
-    at: Date,
-  ): Promise<void> {
-    const { userId, sessionId, connectionId } = binding;
-    const updated = await this.repository.transaction(async (tx) => {
-      let id = sessionId;
-      if (!id) {
-        await this.repository.fenceScreenStart(userId, tx);
-        id = (await this.repository.findActive(userId, tx))?.id;
-      }
-      if (!id) return;
-      const row = await this.repository.lockSession(tx, userId, id);
-      if (
-        !row ||
-        row.status !== 'ACTIVE' ||
-        (row.hostConnectionId !== connectionId && !(sessionId && row.hostConnectionId === null)) ||
-        !row.monitoringConfig.components.includes('SCREEN') ||
-        row.runState === 'PAUSED' ||
-        at < row.runStateChangedAt
-      )
-        return;
-      if (binding.id && (await this.repository.hasPauseReceipt(tx, row.id, binding.id))) return;
-      const tasks = await this.repository.listSessionTasks(tx, row.id);
-      const { next } = this.transition(row, tasks, { type: 'extension-disconnected' }, at);
-      const paused = await this.persistState(tx, userId, row, next, at);
-      await this.repository.closeOpenViolations(tx, row.id, at, 'SESSION_PAUSED');
-      // Reuse the receipt as the event primary key, not new product metadata.
-      // A duplicate delivery after a same-millisecond resume cannot pause twice.
-      await this.repository.insertEvent(
-        tx,
-        row.id,
-        'PAUSED',
-        at,
-        { pauseReason: 'EXTENSION_DISCONNECTED' },
-        binding.id,
-      );
-      return paused;
-    });
-    if (!updated) return;
-    this.emitUpdated(userId, await this.stateOf(updated), updated.hostConnectionId);
-    await this.enforcement.changed(userId);
-    await this.flushDeferredSafe(userId);
-  }
-
   /** BR-SES-14: pause HOST_LOST backdated to the last heartbeat. */
   async applyHostLost(userId: string, id: string, at: Date): Promise<void> {
     await this.recoverBeforeCommand(userId, id);
     const changed = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row || row.status !== 'ACTIVE' || row.runState === 'PAUSED') return false;
-      await this.assertNoPendingLoss(row);
       const elapsed =
         row.phaseElapsedSeconds +
         Math.max(0, (at.getTime() - row.runStateChangedAt.getTime()) / 1000);
@@ -693,7 +637,6 @@ export class FocusSessionsService {
     const finished = await this.repository.transaction(async (tx) => {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row || row.status !== 'ACTIVE') return undefined;
-      await this.assertNoPendingLoss(row);
       const tasks = await this.repository.listSessionTasks(tx, row.id);
       const state = toSessionState(row, activeTaskIds(tasks));
       let next: SessionState;
@@ -732,7 +675,6 @@ export class FocusSessionsService {
     const result = await this.repository.transaction(async (tx) => {
       const current = await this.repository.lockSession(tx, userId, sessionId);
       if (!current || current.status !== 'ACTIVE') return undefined;
-      await this.assertNoPendingLoss(current);
       const now = this.clock.now();
       const heartbeat = current.lastHeartbeatAt?.getTime() ?? 0;
       const liveHost =
@@ -854,7 +796,6 @@ export class FocusSessionsService {
       const row = await this.repository.lockSession(tx, userId, id);
       if (!row) throw new AppException('SESSION_NOT_FOUND');
       const result = await run(tx, row);
-      await this.assertNoPendingLoss(row);
       return result;
     });
   }
@@ -1096,7 +1037,6 @@ export class FocusSessionsService {
       if (!row) throw new AppException('SESSION_NOT_FOUND');
       const command = await run(tx, row);
       await this.assertLeaseLive(command.lease);
-      await this.assertNoPendingLoss(row);
       const next = command.row;
       const enforcementChanged =
         row.status !== next.status ||
@@ -1175,20 +1115,9 @@ export class FocusSessionsService {
     return row;
   }
 
-  private isLiveScreen(row: FocusSessionRow | undefined): boolean {
-    return row?.status === 'ACTIVE' && row.monitoringConfig.components.includes('SCREEN');
+  private async recoverBeforeCommand(_userId: string, _id: string): Promise<void> {
+    // CR-0024: no extension loss receipts exist; nothing to recover.
   }
-  private async recoverBeforeCommand(userId: string, id: string): Promise<void> {
-    if (this.isLiveScreen(await this.repository.findById(userId, id)))
-      await this.losses.applyOwner(userId);
-  }
-  // The loss detector may have written a receipt after recovery and before the
-  // row lock. Roll this command back; never apply recovery recursively under a lock.
-  private async assertNoPendingLoss(row: FocusSessionRow): Promise<void> {
-    if (this.isLiveScreen(row) && (await this.losses.pending(row.userId)))
-      throw new AppException('SCREEN_EXTENSION_NOT_READY');
-  }
-
   private requireHost(row: FocusSessionRow, connectionId: string | undefined): void {
     // FR-SES-05: only the socket registered as host may advance or auto-pause.
     if (!connectionId || row.hostConnectionId !== connectionId) {
