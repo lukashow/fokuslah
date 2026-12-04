@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { FocusSessionListQuery, SessionEventPayload } from '@fokuslah/schemas';
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import {
-  calibrationProfiles,
   dailyStats,
   distractionEvents,
   focusSessionEvents,
@@ -540,15 +539,6 @@ export class FocusSessionsRepository {
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(${'screen-start:' + userId}, 0))`,
     );
-  }
-
-  async ownsCalibrationProfile(userId: string, id: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ id: calibrationProfiles.id })
-      .from(calibrationProfiles)
-      .where(and(eq(calibrationProfiles.userId, userId), eq(calibrationProfiles.id, id)))
-      .limit(1);
-    return Boolean(row);
   }
 
   /** Watchdog scan (BR-SES-14…16): system query, returns only active sessions. */

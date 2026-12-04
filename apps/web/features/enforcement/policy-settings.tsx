@@ -36,7 +36,7 @@ export function PolicySettings() {
   const missing = goals.data.daily === null;
   return (
     <Surface className="grid gap-4">
-      <h2 className="text-xl font-semibold">{t('policy')}</h2>
+      <h2 className="text-lg font-medium tracking-tight">{t('policy')}</h2>
       <fieldset disabled={save.isPending} className="grid gap-2">
         <legend className="sr-only">{t('policy')}</legend>
         <label className={rowClass}>

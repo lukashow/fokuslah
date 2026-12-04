@@ -53,7 +53,7 @@ export function BlockingPrivacySettings() {
   return (
     <Surface className="grid gap-5">
       <section aria-labelledby="blocking-nudge-title" className="grid justify-items-start gap-2">
-        <h2 id="blocking-nudge-title" className="text-xl font-semibold">
+        <h2 id="blocking-nudge-title" className="text-lg font-medium tracking-tight">
           {t('nudgeTitle')}
         </h2>
         <p id="blocking-nudge-disclosure" className="text-sm text-muted-foreground">

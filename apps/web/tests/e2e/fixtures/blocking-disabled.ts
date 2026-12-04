@@ -6,16 +6,20 @@ import { networkChecks } from './blocking-network';
 export async function verifyBlockingDisabled(page: Page, baseURL: string, accessToken: string) {
   const net = networkChecks(page, new URL(baseURL).origin);
   await page.goto('/en/settings/preferences');
-  // The settings sidebar replaced the old catalog pill links; same semantics:
-  // distraction targets reachable, website blocking absent when the feature is off.
+  // The whole App & Website Blocking section is flag-gated: with the feature
+  // off the sidebar link is absent and the section URL 404s.
   const navigation = page.getByRole('navigation', { name: en.settings.nav.label });
-  await expect(navigation.getByRole('link', { name: en.catalog.targets.title })).toBeVisible();
-  await expect(navigation.getByRole('link', { name: en.blocking.title })).toHaveCount(0);
-  const direct = await page.goto('/en/settings/blocking');
-  // Next can send a streamed 200 before a server notFound(); check the *rendered* surface too.
+  await expect(navigation.getByRole('link', { name: en.settings.nav.distractions })).toHaveCount(
+    0,
+  );
+  // Next can send a streamed 200 before a server notFound(); check the rendered surface.
+  const direct = await page.goto('/en/settings/distractions');
   expect(direct?.ok() || direct?.status() === 404).toBe(true);
   if (direct?.status() !== 404)
     await expect(page.getByRole('heading', { name: '404', exact: true })).toBeVisible();
+  const old = await page.goto('/en/settings/blocking');
+  expect(old?.status()).toBe(307);
+  await page.waitForURL('**/en/settings/distractions');
   await expect(page.getByRole('heading', { name: en.blocking.title })).toHaveCount(0);
   expect([...net.blockingReads]).toEqual([]);
   expect([...net.prohibited]).toEqual([]);

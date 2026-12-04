@@ -6883,7 +6883,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            /** @description MONITORING_CONSENT_REQUIRED */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7476,7 +7476,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            /** @description MONITORING_CONSENT_REQUIRED */
             422: {
                 headers: {
                     [name: string]: unknown;

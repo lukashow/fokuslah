@@ -37,7 +37,7 @@ if (enabled) {
         t = m.blocking,
         l = m.blockingLists;
       if (locale === 'ms') await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto('/' + locale + '/settings/blocking');
+      await page.goto('/' + locale + '/settings/distractions');
       const main = page.getByRole('main'),
         focus = main.getByRole('checkbox', { name: t.focus, exact: true }),
         daily = main.getByRole('checkbox', { name: t.daily, exact: true }),

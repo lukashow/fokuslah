@@ -159,23 +159,9 @@ for (const [locale, messages] of Object.entries({ en, ms, 'zh-CN': zh })) {
           contentType: 'image/png',
         });
       }
-      await verify('targets', '/settings/distractions', t.targets.title);
-      await page.getByLabel(t.targets.value).fill('example.com');
-      await page.getByRole('button', { name: t.targets.add, exact: true }).click();
-      await expect(page.getByText('example.com', { exact: true })).toBeVisible();
-      await page.getByLabel(t.targets.preset).selectOption(preset.id);
-      await page.getByRole('button', { name: t.targets.copy, exact: true }).click();
-      await expect(page.getByRole('status').filter({ hasText: t.saved })).toBeVisible();
-      const category = page.getByRole('combobox', {
-        name: t.targets.editCategory.replace('{value}', 'example.com'),
-      });
-      await category.selectOption('NEWS');
-      await expect(category).toHaveValue('NEWS');
-      await page
-        .getByRole('button', { name: t.targets.remove.replace('{value}', 'example.com') })
-        .click();
-      await expect(page.getByText('example.com', { exact: true })).toHaveCount(0);
-      await expect(page.getByRole('listitem').filter({ hasText: 'youtube.com' })).toBeVisible();
+      // The old distraction-targets settings flow was removed in favor of the
+      // blocking lists (covered with the enforcement flag on by
+      // blocking-settings.spec.ts); the admin editors below remain here.
       await verify('presets', '/admin/presets', t.presets.title);
       await page.getByRole('button', { name: t.presets.add, exact: true }).click();
       await page.getByLabel(t.presets.key).fill('catalog-test');
@@ -202,9 +188,6 @@ for (const [locale, messages] of Object.entries({ en, ms, 'zh-CN': zh })) {
         )
         .toBe('Sea');
       await expect(page.getByText('Sea', { exact: true })).toBeVisible();
-      expect(writes.find((w) => w.path === '/distraction-targets/from-preset')?.body).toEqual({
-        presetId: preset.id,
-      });
       expect(thirdParties.size).toBe(0);
       expect(await page.locator('iframe,video,audio').count()).toBe(0);
     },

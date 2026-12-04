@@ -1,14 +1,9 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useCatalogOwner } from '@/lib/catalog-query';
-import {
-  CatalogHeading,
-  Failure,
-  Loading,
-  SessionPending,
-} from '@/components/catalog/presentation';
+import { Failure, Loading, SessionPending } from '@/components/catalog/presentation';
+import { SettingsSection } from '@/components/layout/settings-section';
 import { hasErrorCode } from '@fokuslah/sdk';
-import { CatalogSettingsLinks } from '@/components/catalog/settings-links';
 import { useBlockingSettings, useLiveBlockingSettings } from './blocking-api';
 import { PolicySettings } from './policy-settings';
 import { UnlockSettings } from './unlock-settings';
@@ -30,15 +25,7 @@ function OwnerSettings() {
     );
   if (!access.isSuccess) return <Loading />;
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-5">
-      <CatalogSettingsLinks />
-      <CatalogHeading
-        icon="lock"
-        variant="lavender"
-        eyebrow={t('eyebrow')}
-        title={t('title')}
-        description={t('intro')}
-      />
+    <SettingsSection title={t('title')} description={t('intro')}>
       <div className="grid gap-4 lg:grid-cols-2">
         <PolicySettings />
         <RegistrationStatus />
@@ -48,7 +35,7 @@ function OwnerSettings() {
         <UnlockSettings />
         <BlockingPrivacySettings />
       </div>
-    </div>
+    </SettingsSection>
   );
 }
 export function BlockingSettings() {

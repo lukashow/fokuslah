@@ -275,10 +275,7 @@ export class FocusSessionsService {
     authSessionId?: string,
   ): Promise<FocusSessionStateInput> {
     const row = await this.requireSession(userId, id);
-    await this.validateMonitoring(userId, {
-      monitoringConfig: row.monitoringConfig,
-      calibrationProfileId: row.calibrationProfileId ?? undefined,
-    });
+    await this.validateMonitoring(userId, { monitoringConfig: row.monitoringConfig });
     return this.simpleCommand(userId, id, { type: 'resume' }, connectionId, { authSessionId });
   }
 
@@ -1194,10 +1191,14 @@ export class FocusSessionsService {
     );
   }
 
-  /** BR-MON-14/15: consent for selected components and an owned calibration profile. */
+  /** BR-MON-14: consent for the selected components. The camera calibration
+   * profile stays on the client (privacy: frames and derived calibration
+   * numbers never leave the device), so the server no longer requires or
+   * validates a `calibrationProfileId`; the field is accepted and echoed
+   * unchanged for backward compatibility. */
   private async validateMonitoring(
     userId: string,
-    input: Pick<StartFocusSessionInput, 'monitoringConfig' | 'calibrationProfileId'>,
+    input: Pick<StartFocusSessionInput, 'monitoringConfig'>,
   ): Promise<void> {
     const components = input.monitoringConfig.components;
     const preferences = await this.repository.preferences(userId);
@@ -1213,20 +1214,6 @@ export class FocusSessionsService {
       (!preferences.screenConsentAt || preferences.screenConsentVersion !== CONSENT_VERSION)
     ) {
       throw new AppException('MONITORING_CONSENT_REQUIRED');
-    }
-    const phoneHand =
-      components.length === 1 &&
-      components[0] === 'HAND' &&
-      input.monitoringConfig.handSource === 'PHONE_CAMERA';
-    if (camera && !phoneHand && !input.calibrationProfileId) {
-      throw new AppException('CALIBRATION_REQUIRED');
-    }
-    if (input.calibrationProfileId) {
-      const owned = await this.repository.ownsCalibrationProfile(
-        userId,
-        input.calibrationProfileId,
-      );
-      if (!owned) throw new AppException('CALIBRATION_REQUIRED');
     }
   }
 

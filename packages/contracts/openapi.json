@@ -14633,7 +14633,7 @@
                 }
               }
             },
-            "description": "MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED"
+            "description": "MONITORING_CONSENT_REQUIRED"
           }
         },
         "summary": "Start a focus session",
@@ -15489,7 +15489,7 @@
                 }
               }
             },
-            "description": "MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED"
+            "description": "MONITORING_CONSENT_REQUIRED"
           }
         },
         "summary": "Resume the session",

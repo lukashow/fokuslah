@@ -56,3 +56,6 @@ Thumbs.db
 
 # Local-only ADR 0021 evaluation assets
 /apps/web/public/models/screen-siglip-v1/
+
+# Local-only MediaPipe model staging (staged by tools/stage-face-landmarker.mjs)
+/apps/web/public/models/face-v1/
