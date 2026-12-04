@@ -1,0 +1,139 @@
+'use client';
+
+import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import type { PasswordValidationStatus } from 'firebase/auth';
+import { RegisterSchema } from '@fokuslah/schemas';
+import { Icon } from '@fokuslah/ui';
+
+const passwordSchema = RegisterSchema.shape.password;
+
+export function FirebasePasswordField({
+  value,
+  onChange,
+  rejected,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  rejected: boolean;
+}) {
+  const t = useTranslations('auth.firebase');
+  const id = useId();
+  const initialPolicy = useRef<Promise<PasswordValidationStatus> | null>(null);
+  const [status, setStatus] = useState<PasswordValidationStatus>();
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    void (async () => {
+      const { openFirebase, sdk } = await import('./firebase-client');
+      const auth = await openFirebase();
+      if (!current) return;
+      // A single initial request loads the policy. The SDK checks typed passwords locally.
+      initialPolicy.current ??= sdk.validatePassword(auth, '');
+      const initial = await initialPolicy.current;
+      if (!current) return;
+      const validation = value ? await sdk.validatePassword(auth, value) : initial;
+      if (current) {
+        setStatus(validation);
+        setUnavailable(false);
+      }
+    })().catch(() => {
+      if (current) {
+        setStatus(undefined);
+        setUnavailable(true);
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [value, rejected]);
+
+  const min = passwordSchema.minLength ?? 0;
+  const max = passwordSchema.maxLength ?? Number.MAX_SAFE_INTEGER;
+  const provider = status?.passwordPolicy.customStrengthOptions;
+  const effectiveMin = Math.max(min, provider?.minPasswordLength ?? min);
+  const effectiveMax = Math.min(max, provider?.maxPasswordLength ?? max);
+  const local = passwordSchema.safeParse(value);
+  const rules = [
+    {
+      key: 'local',
+      label: t('passwordRules.local'),
+      met: local.success || !local.error.issues.some((issue) => issue.code === 'invalid_format'),
+    },
+    {
+      key: 'min',
+      label: t('passwordRules.min', { count: effectiveMin }),
+      met: value.length >= effectiveMin,
+    },
+    {
+      key: 'max',
+      label: t('passwordRules.max', { count: effectiveMax }),
+      met: value.length <= effectiveMax,
+    },
+    { key: 'upper', label: t('passwordRules.upper'), met: status?.containsUppercaseLetter },
+    { key: 'lower', label: t('passwordRules.lower'), met: status?.containsLowercaseLetter },
+    { key: 'number', label: t('passwordRules.number'), met: status?.containsNumericCharacter },
+    {
+      key: 'special',
+      label: t('passwordRules.special'),
+      met: status?.containsNonAlphanumericCharacter,
+    },
+  ].filter((rule) => rule.met !== undefined);
+
+  return (
+    <div className="grid gap-2">
+      <label className="grid gap-1">
+        {t('password')}
+        <input
+          className="rounded-control border bg-background px-3 py-2 aria-invalid:border-destructive"
+          required
+          type="password"
+          autoComplete="new-password"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-describedby={id}
+          aria-invalid={rejected || undefined}
+        />
+      </label>
+      <div
+        id={id}
+        className="grid gap-2 rounded-tile border border-border bg-muted/40 px-3 py-3 text-sm"
+      >
+        <p className="font-medium text-foreground">{t('passwordRules.title')}</p>
+        {rejected && (
+          <p role="alert" className="text-sm text-destructive">
+            {t('passwordRules.policyRejected')}
+          </p>
+        )}
+        <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+          {rules.map((rule) => {
+            const state = !value ? 'pending' : rule.met ? 'met' : 'missing';
+            return (
+              <li
+                key={rule.key}
+                data-password-rule={rule.key}
+                data-state={state}
+                className="flex items-start gap-2 text-muted-foreground data-[state=missing]:text-destructive data-[state=met]:text-emerald-700 dark:data-[state=met]:text-emerald-400"
+              >
+                <Icon
+                  name={state === 'met' ? 'circle-check' : state === 'missing' ? 'x' : 'minus'}
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  <span className="sr-only">{t(`passwordRules.${state}`)} </span>
+                  {rule.label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {unavailable && (
+          <p role="status" className="text-xs text-muted-foreground">
+            {t('passwordRules.policyUnavailable')}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
