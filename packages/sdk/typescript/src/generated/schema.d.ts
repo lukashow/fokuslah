@@ -1994,7 +1994,7 @@ export interface components {
             license: string;
             sortOrder?: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             url: string;
         };
@@ -2021,7 +2021,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -2039,7 +2039,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -3325,7 +3325,7 @@ export interface components {
             license: string;
             sortOrder: number;
             /** @enum {string} */
-            source: "STATIC" | "YOUTUBE";
+            source: "STATIC" | "YOUTUBE" | "STREAM";
             title: string;
             /** Format: date-time */
             updatedAt: string;
@@ -4200,6 +4200,7 @@ export interface components {
                 /** Format: uuid */
                 musicAssetId?: string | null;
                 musicVolume?: number;
+                streamVolume?: number;
             };
             browserNudgesEnabled?: boolean;
             focusDefaults?: {
@@ -4325,6 +4326,7 @@ export interface components {
                 /** Format: uuid */
                 musicAssetId: string | null;
                 musicVolume: number;
+                streamVolume: number;
             };
             /** Format: date-time */
             browserEnrichmentConsentAt: string | null;

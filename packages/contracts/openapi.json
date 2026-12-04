@@ -496,7 +496,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -620,7 +621,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -693,7 +695,8 @@
             "source": {
               "enum": [
                 "STATIC",
-                "YOUTUBE"
+                "YOUTUBE",
+                "STREAM"
               ],
               "type": "string"
             },
@@ -6432,7 +6435,8 @@
           "source": {
             "enum": [
               "STATIC",
-              "YOUTUBE"
+              "YOUTUBE",
+              "STREAM"
             ],
             "type": "string"
           },
@@ -10361,6 +10365,11 @@
                 "maximum": 100,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "streamVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
               }
             },
             "type": "object"
@@ -10903,11 +10912,17 @@
                 "maximum": 100,
                 "minimum": 0,
                 "type": "integer"
+              },
+              "streamVolume": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
               }
             },
             "required": [
               "musicAssetId",
               "musicVolume",
+              "streamVolume",
               "backgroundAssetId",
               "backgroundYoutubeUrl"
             ],
