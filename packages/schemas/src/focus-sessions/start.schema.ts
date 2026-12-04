@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { createTimerConfigSchema } from '../common/timer-config.schema';
 import { MonitoringDefaultsSchema } from '../users/preferences.schema';
 
-/** A session snapshot, never a saved monitoring preference. Omission means extension-bound. */
+/** Keep old snapshots readable; the start request requires the current version for SCREEN. */
 export const SessionMonitoringConfigSchema = MonitoringDefaultsSchema.extend({
   browserOnlyConsentVersion: z.literal(BROWSER_ONLY_CONSENT_VERSION).optional(),
 }).refine((v) => !v.browserOnlyConsentVersion || v.components.includes('SCREEN'), {
@@ -37,6 +37,15 @@ export function createStartFocusSessionSchema(
       /** Socket id of the creating client, registered as the initial host (FR-SES-05). */
       connectionId: z.string().min(1).max(128).optional(),
     })
+    .refine(
+      (input) =>
+        !input.monitoringConfig.components.includes('SCREEN') ||
+        input.monitoringConfig.browserOnlyConsentVersion === BROWSER_ONLY_CONSENT_VERSION,
+      {
+        message: 'Current browser-only consent is required for SCREEN',
+        path: ['monitoringConfig', 'browserOnlyConsentVersion'],
+      },
+    )
     .refine(
       (input) =>
         !input.monitoringConfig.components.includes('SCREEN') ||

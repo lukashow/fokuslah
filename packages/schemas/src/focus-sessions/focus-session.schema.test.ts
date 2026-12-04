@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import { StartFocusSessionSchema } from './start.schema';
 import { AdvanceFocusSessionSchema, ExtendFocusSessionSchema } from './commands.schema';
 import { UpsertDistractionEventsSchema } from './distraction.schema';
@@ -41,7 +42,19 @@ describe('StartFocusSessionSchema', () => {
       ).success,
     ).toBe(true);
 
-    const screen = { ...monitoring, components: ['SCREEN'] };
+    const screen = {
+      ...monitoring,
+      components: ['SCREEN'],
+      browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION,
+    };
+    expect(
+      StartFocusSessionSchema.safeParse(
+        start({
+          monitoringConfig: { ...monitoring, components: ['SCREEN'] },
+          intendedActivity: 'Read chapter 3',
+        }),
+      ).success,
+    ).toBe(false);
     const missing = StartFocusSessionSchema.safeParse(start({ monitoringConfig: screen }));
     expect(missing.success).toBe(false);
     expect(
