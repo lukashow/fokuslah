@@ -59,3 +59,7 @@ Thumbs.db
 
 # Local-only MediaPipe model staging (staged by tools/stage-face-landmarker.mjs)
 /apps/web/public/models/face-v1/
+
+# Android release signing (local only, never commit)
+apps/android/keystore.properties
+apps/android/keystores/

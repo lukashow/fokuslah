@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -30,19 +31,30 @@ android {
     }
 
     signingConfigs {
-        val keystorePath = (System.getenv("KEYSTORE_FILE")
+        // Optional local signing properties, never committed (git-ignored).
+        // Copy keystore.properties.example and point it at your keystore.
+        val keystoreProperties = Properties().apply {
+            val propsFile = rootProject.file("keystore.properties")
+            if (propsFile.isFile) propsFile.inputStream().use { load(it) }
+        }
+        val keystorePath = (System.getenv("ANDROID_KEYSTORE_FILE")
+            ?: (keystoreProperties["RELEASE_KEYSTORE_FILE"] as String?)
             ?: (project.findProperty("RELEASE_KEYSTORE_FILE") as String?))
             ?.takeIf { it.isNotBlank() }
         if (keystorePath != null) {
             create("release") {
-                storeFile = file(keystorePath)
-                storePassword = (System.getenv("KEYSTORE_PASSWORD")
+                // Relative paths resolve against the android root, not the app module.
+                storeFile = rootProject.file(keystorePath)
+                storePassword = (System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                    ?: (keystoreProperties["RELEASE_KEYSTORE_PASSWORD"] as String?)
                     ?: (project.findProperty("RELEASE_KEYSTORE_PASSWORD") as String?))
                     ?.takeIf { it.isNotBlank() }
-                keyAlias = (System.getenv("KEY_ALIAS")
+                keyAlias = (System.getenv("ANDROID_KEY_ALIAS")
+                    ?: (keystoreProperties["RELEASE_KEY_ALIAS"] as String?)
                     ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?))
                     ?.takeIf { it.isNotBlank() }
-                keyPassword = (System.getenv("KEY_PASSWORD")
+                keyPassword = (System.getenv("ANDROID_KEY_PASSWORD")
+                    ?: (keystoreProperties["RELEASE_KEY_PASSWORD"] as String?)
                     ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?))
                     ?.takeIf { it.isNotBlank() }
             }
