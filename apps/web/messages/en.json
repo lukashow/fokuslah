@@ -1741,7 +1741,8 @@
       "apply": "Apply",
       "clear": "Clear",
       "youtubeSaved": "Saved video: {id}",
-      "selected": "Selected: {title}"
+      "selected": "Selected: {title}",
+      "noneBody": "Keep the scene plain and quiet."
     },
     "attributions": {
       "title": "Attributions",

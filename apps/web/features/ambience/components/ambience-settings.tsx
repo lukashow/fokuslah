@@ -162,31 +162,50 @@ export function AmbienceSettings() {
           <p className="text-xs text-muted-foreground">{t('background.body')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <PillButton
-            size="sm"
-            variant={!store.backgroundAssetId && !store.youtubeVideoId ? 'primary' : 'outline'}
+          <button
+            type="button"
             onClick={() => chooseBackground(null)}
+            aria-pressed={!store.backgroundAssetId && !store.youtubeVideoId}
+            className={`relative flex aspect-video w-32 flex-col items-center justify-center gap-1 rounded-lg text-left text-xs transition ${
+              !store.backgroundAssetId && !store.youtubeVideoId
+                ? 'border-2 border-dotted border-ink dark:border-white'
+                : 'border-2 border-dotted border-black/25 hover:border-ink/50 dark:border-white/30 dark:hover:border-white/50'
+            }`}
           >
-            {t('background.none')}
-          </PillButton>
+            <span className="font-medium">{t('background.none')}</span>
+            <span className="text-[10px] text-muted-foreground">{t('background.noneBody')}</span>
+            {!store.backgroundAssetId && !store.youtubeVideoId ? (
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 w-1.5 rounded-l-lg bg-ink dark:bg-white"
+              />
+            ) : null}
+          </button>
           {backgrounds.map((asset) => (
             <button
               key={asset.id}
               type="button"
               onClick={() => chooseBackground(asset.id)}
-              className={`overflow-hidden rounded-lg border-2 text-left ${
+              aria-pressed={store.backgroundAssetId === asset.id}
+              className={`relative aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
                 store.backgroundAssetId === asset.id
                   ? 'border-ink dark:border-white'
                   : 'border-transparent'
               }`}
             >
               {asset.kind === 'BACKGROUND_IMAGE' ? (
-                <img src={asset.url} alt="" className="h-20 w-32 object-cover" />
+                <img src={asset.url} alt="" className="size-full object-cover" />
               ) : (
-                <span className="grid h-20 w-32 place-items-center bg-black/5 text-xs">
+                <span className="grid size-full place-items-center bg-black/5 text-xs">
                   {t('background.video')}
                 </span>
               )}
+              {store.backgroundAssetId === asset.id ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-1.5 bg-ink dark:bg-white"
+                />
+              ) : null}
             </button>
           ))}
         </div>

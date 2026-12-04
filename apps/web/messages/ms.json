@@ -1741,7 +1741,8 @@
       "apply": "Guna",
       "clear": "Kosongkan",
       "youtubeSaved": "Video disimpan: {id}",
-      "selected": "Dipilih: {title}"
+      "selected": "Dipilih: {title}",
+      "noneBody": "Kekalkan suasana yang ringkas dan tenang."
     },
     "attributions": {
       "title": "Atribusi",
