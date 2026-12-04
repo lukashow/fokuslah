@@ -5,15 +5,14 @@ import { getAuthStore } from '@/stores/auth';
 import { openScreenShare, type ScreenShare } from './capture';
 import { useBinding, useScreenLease } from './focus-screen-provider';
 import { ScreenNotShared } from './capture/display-share';
-import { canPick } from './browser-binding';
 import { listenScreenStop } from './screen-consent';
 
-/** Picker is called from a button gesture only. Re-check after the user returns from the picker. */
+/** Picker is called from a button gesture only. Re-check after the user returns from the picker.
+ * CR-0024: browser-only is the only mode — the binding status is the fallback lease. */
 export function useShareControl(
   session: string | null,
   connection: string | undefined,
   consent: boolean | undefined,
-  browserOnly = false,
 ) {
   const owner = useAuthStore((s) => s.session?.userId) ?? '';
   const { lease, share } = useScreenLease(owner, session);
@@ -55,20 +54,17 @@ export function useShareControl(
       setStoppedByConsent(false);
     }
   }, [session, consent]);
-  const authorized = () =>
-    browserOnly ? !!source.read(scope).fallbackLease : source.read(scope).readiness === 'READY';
   useEffect(() => {
-    if (consent === false || (consent === true && !authorized())) stop();
-  }, [consent, binding.readiness, binding.fallbackLease, browserOnly, stop]);
+    if (consent === false || (consent === true && !source.read(scope).fallbackLease)) stop();
+  }, [consent, binding.fallbackLease, stop]);
   const ready = () =>
     Boolean(
       owner &&
       connection &&
       !revoked.current &&
       getAuthStore().getState().session?.userId === owner &&
-      (browserOnly
-        ? valid.current === true && !!source.read(scope).fallbackLease
-        : canPick(source.read(scope), valid.current === true)),
+      valid.current === true &&
+      !!source.read(scope).fallbackLease,
     );
   const pick = async () => {
     if (pending.current || !ready()) return;
@@ -77,7 +73,6 @@ export function useShareControl(
     const allowed = () =>
       ticket === nonce.current &&
       ready() &&
-      source.read(scope).bindingId === before.bindingId &&
       source.read(scope).fallbackLease === before.fallbackLease;
     pending.current = true;
     setPicking(true);
