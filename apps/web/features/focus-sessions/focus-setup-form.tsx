@@ -40,6 +40,7 @@ import { rememberHostSession } from './host-recovery';
 import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
 import { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { FocusProctoringPanel, type ProctoringSelection } from './components/focus-proctoring-panel';
+import { readCustomTimerQuery } from './components/custom-timer';
 import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
@@ -144,6 +145,15 @@ export function FocusSetupForm() {
   useEffect(() => {
     if (initialized.current || !tasks.isSuccess) return;
     initialized.current = true;
+    // Dashboard "Custom" card: prefill the timer from the ?timer=custom query.
+    const custom = readCustomTimerQuery(searchParams);
+    if (custom) {
+      setValue('timerConfig', {
+        ...timerConfig,
+        ...custom,
+        preset: null,
+      });
+    }
     const requested = requestedTaskId
       ? openTasks.find((task) => task.id === requestedTaskId)
       : undefined;
@@ -451,7 +461,7 @@ export function FocusSetupForm() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="ongoing-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
         >
           <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
             <h2
