@@ -38,8 +38,12 @@ import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
+import { useScreenPreferences } from '@/features/screen-monitoring/api/screen-checks';
 import { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
-import { FocusProctoringPanel, type ProctoringSelection } from './components/focus-proctoring-panel';
+import {
+  FocusProctoringPanel,
+  type ProctoringSelection,
+} from './components/focus-proctoring-panel';
 import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
@@ -72,6 +76,8 @@ export function FocusSetupForm() {
   const endSession = useEndFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
   const screen = useScreenSetup(connectionId);
+  const preferences = useScreenPreferences();
+  const savedHeartbeat = preferences.data?.monitoringDefaults.screenHeartbeatSeconds;
   const { register, handleSubmit, watch, setValue, formState } = useForm<
     SetupValues,
     unknown,
@@ -89,6 +95,11 @@ export function FocusSetupForm() {
     },
   });
   const initialized = useRef(false);
+  const heartbeatDirty = formState.dirtyFields.monitoringConfig?.screenHeartbeatSeconds;
+  useEffect(() => {
+    if (savedHeartbeat !== undefined && !heartbeatDirty)
+      setValue('monitoringConfig.screenHeartbeatSeconds', savedHeartbeat);
+  }, [heartbeatDirty, savedHeartbeat, setValue]);
 
   // FR-SES-02: entering the tab while a session is already running asks the
   // visitor to continue it on this device or end it, instead of a dead start.
@@ -191,7 +202,9 @@ export function FocusSetupForm() {
   const submit = handleSubmit((values) => {
     if (
       screen.selected &&
-      (!screen.control.ready() || !screen.control.lease.for(screen.control.owner, null))
+      (preferences.isPending ||
+        !screen.control.ready() ||
+        !screen.control.lease.for(screen.control.owner, null))
     )
       return;
     const intended = values.intendedActivity?.trim();
@@ -201,6 +214,9 @@ export function FocusSetupForm() {
       intendedActivity: intended ? intended : null,
       monitoringConfig: {
         ...values.monitoringConfig,
+        ...(!heartbeatDirty && savedHeartbeat !== undefined
+          ? { screenHeartbeatSeconds: savedHeartbeat }
+          : {}),
         ...(screen.browserOnly ? { browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION } : {}),
         components: [
           ...proctoring.components.filter((component) => component !== 'SCREEN'),
@@ -432,7 +448,8 @@ export function FocusSetupForm() {
           disabled={
             start.isPending ||
             screen.dialog ||
-            (screen.selected && (!screen.control.share || !screen.control.ready()))
+            (screen.selected &&
+              (preferences.isPending || !screen.control.share || !screen.control.ready()))
           }
         >
           {start.isPending ? t('starting') : t('start')}
@@ -523,4 +540,3 @@ function NumberField({
     </label>
   );
 }
-

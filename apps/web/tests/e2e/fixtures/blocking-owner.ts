@@ -82,6 +82,18 @@ export async function blockingOwner(page: Page, locale: Locale) {
   await setDaily(null);
   return {
     setDaily,
+    async setScreenHeartbeat(seconds: number) {
+      const result = await page.request.patch(path('/users/me/preferences'), {
+        headers,
+        data: {
+          monitoringDefaults: {
+            ...DEFAULT_PREFERENCES.monitoringDefaults,
+            screenHeartbeatSeconds: seconds,
+          },
+        },
+      });
+      expect(result.ok()).toBe(true);
+    },
     async registerBrowser() {
       const login = await page.request.post(path('/auth/login'), {
         headers: extension,
