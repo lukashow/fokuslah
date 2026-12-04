@@ -2,7 +2,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FocusSessionState, UserPreferences } from '@fokuslah/schemas';
-import { normalizeRegistrableDomain, SCREEN_HEARTBEAT_SECONDS } from '@fokuslah/shared';
 import { ViolationEngine } from '@/features/attention-monitoring/engine/violation-engine';
 import { focusSessionKeys } from '@/features/focus-sessions/keys';
 import { getAuthStore } from '@/stores/auth';
@@ -10,7 +9,7 @@ import { useScreenQuota, uploadScreen, screenPrefsKey } from './api/screen-check
 import { ScreenEvents } from './api/screen-events';
 import { ScreenHost, type ScreenHostState, type ScreenHostGate } from './capture';
 import type { useShareControl } from './use-share-control';
-import { listenEnrichmentStop, listenScreenStop, listenTargetChange } from './screen-consent';
+import { listenScreenStop, listenTargetChange } from './screen-consent';
 import { reviewedBoundDetector } from './capture/model-free-detector';
 import { createSiglipDetector } from './capture/siglip-detector';
 import { ScreenChime } from './screen-chime';
@@ -41,10 +40,10 @@ export function useScreenRuntime(
   const refresh = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
     const { share, owner, scope, source } = c;
-    // Until a calibrated projection bundle ships, browser-only mode has no sampler,
-    // tab subscription, enrichment channel, heartbeat or upload path.
-    if (s.monitoringConfig.browserOnlyConsentVersion || !share || !owner || !scope.connection)
-      return;
+    // CR-0024: browser-only is the only mode. The sampler, veto worker, heartbeat
+    // and upload path run directly on the consented share; there is no tab
+    // subscription, enrichment channel or privacy witness.
+    if (!share || !owner || !scope.connection) return;
     const chime = new ScreenChime();
     let alive = true,
       focus = false,
@@ -53,35 +52,16 @@ export function useScreenRuntime(
     let previous: readonly unknown[] = [];
     const now = () => Date.now() + latest.current.offset;
     let detectorProbe = false;
-    let tabWitness = false,
-      decidingTab: AbortController | undefined;
+    let decidingTab: AbortController | undefined;
     const engine = new ViolationEngine({
       now,
       nextId: () => crypto.randomUUID(),
       isTargetDomain: (domain) => latest.current.targetDomains?.has(domain) === true,
-      mayDecideTab: () => tabWitness,
+      mayDecideTab: () => false,
     });
     const episodes = new Map<string, NonNullable<typeof violation>>();
-    let domainEpoch: number | undefined, domains: ReadonlySet<string> | undefined;
-    let installation: string | undefined;
-    let lastObservedTab = -Infinity;
-    let deniedGeneration: number | undefined, retryPrivacy: number | undefined;
     engine.configure({ ...settings, components: ['SCREEN'] }, null);
     const prefsKey = screenPrefsKey(owner);
-    let revokedGrant: string | undefined;
-    let proof:
-      | {
-          generation: number;
-          used: boolean;
-          uploading: boolean;
-          read: (id: string) => Promise<string | null>;
-          close: () => void;
-        }
-      | undefined;
-    const discardProof = () => {
-      proof?.close();
-      proof = undefined;
-    };
     const verifiedConsent = () => {
       const prefs = q.getQueryState<UserPreferences>(prefsKey);
       return (
@@ -101,15 +81,10 @@ export function useScreenRuntime(
       latest.current.s.status === 'ACTIVE' &&
       latest.current.s.currentPhase === 'FOCUS' &&
       latest.current.s.runState !== 'PAUSED' &&
-      source.read(scope).privacy === 'ELIGIBLE' &&
-      deniedGeneration !== source.read(scope).generation &&
+      !!source.read(scope).fallbackLease &&
       latest.current.c.ready() &&
       getAuthStore().getState().session?.userId === owner;
     const checksPaused = () => c.lease.checksPaused(owner, s.id);
-    const enriched = () => {
-      const grant = q.getQueryData<UserPreferences>(prefsKey)?.browserEnrichmentConsentAt;
-      return !!grant && String(grant) !== revokedGrant && !checksPaused() && live();
-    };
     const sink = new ScreenEvents(
       s.id,
       scope.connection,
@@ -161,45 +136,13 @@ export function useScreenRuntime(
         () => engine.screenGeneration === generation && live(),
         () =>
           live() &&
-          binding.bindingId === source.read(scope).bindingId &&
-          binding.generation === source.read(scope).generation &&
+          binding.fallbackLease === source.read(scope).fallbackLease &&
           targets === latest.current.targetDomains,
       );
     };
-    const suppress = (gen: number) => {
-      deniedGeneration = gen;
-      window.clearTimeout(retryPrivacy);
-      retryPrivacy = window.setTimeout(
-        () => {
-          deniedGeneration = undefined;
-          update();
-        },
-        1000 * (settings.screenHeartbeatSeconds ?? SCREEN_HEARTBEAT_SECONDS),
-      );
-      update();
-    };
-    const assertSample = (signal: AbortSignal, generation: number) => {
-      if (
-        checksPaused() ||
-        !live() ||
-        signal.aborted ||
-        generation !== source.read(scope).generation
-      )
-        throw new DOMException('Screen scope ended', 'AbortError');
-    };
-    const verifySample = async (signal: AbortSignal) => {
+    const assertSample = (signal: AbortSignal) => {
       if (checksPaused() || !live() || signal.aborted)
         throw new DOMException('Screen scope ended', 'AbortError');
-      const gen = source.read(scope).generation;
-      const fresh = await source.confirmSample?.(scope, gen, signal);
-      assertSample(signal, gen);
-      if (fresh !== true) {
-        // Abort the scope before returning: an unavailable privacy witness is not a
-        // provider failure, missed user recovery, or a reason to charge quota.
-        suppress(gen);
-        throw new DOMException('Screen privacy unverified', 'AbortError');
-      }
-      return gen;
     };
     const createDetector = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
       ? createSiglipDetector
@@ -208,49 +151,20 @@ export function useScreenRuntime(
       detector: createDetector?.(async (signal) => {
         if (host.state.inFlight || decidingTab || detectorProbe) return undefined;
         detectorProbe = true;
-        let gen: number;
         try {
-          gen = await verifySample(signal);
-        } finally {
+          assertSample(signal);
           // Site enforcement must not wait for a visual grab/encode to finish.
+          return await share.capture(signal);
+        } finally {
           detectorProbe = false;
         }
-        assertSample(signal, gen);
-        const frame = await share.capture(signal);
-        assertSample(signal, gen);
-        return frame;
       }),
       engine,
       share: {
         ...share,
         capture: async (signal) => {
-          assertSample(signal, await verifySample(signal));
-          discardProof();
-          if (share.prepareProof && enriched()) {
-            const sample = new AbortController();
-            const cancel = () => sample.abort();
-            signal.addEventListener('abort', cancel, { once: true });
-            const close = () => {
-              cancel();
-              signal.removeEventListener('abort', cancel);
-            };
-            const read = share.prepareProof(sample.signal);
-            if (read)
-              proof = {
-                read,
-                close,
-                used: false,
-                uploading: false,
-                generation: source.read(scope).generation,
-              };
-            else close();
-          }
-          try {
-            return await share.capture(signal);
-          } catch (error) {
-            discardProof();
-            throw error;
-          }
+          assertSample(signal);
+          return await share.capture(signal);
         },
       },
       lastDispatch: c.lease.dispatchGuard(owner, s.id),
@@ -267,20 +181,14 @@ export function useScreenRuntime(
           void q.invalidateQueries({ queryKey: ['screen-quota', owner] });
       },
       upload: async (image, at, signal) => {
-        try {
-          if (checksPaused() || !live() || signal.aborted) throw new Error('Screen scope ended');
-          if (proof) proof.uploading = true;
-          return await uploadScreen(s.id, scope.connection, image, at, signal);
-        } finally {
-          discardProof();
-        }
+        if (checksPaused() || !live() || signal.aborted) throw new Error('Screen scope ended');
+        return await uploadScreen(s.id, scope.connection, image, at, signal);
       },
     });
     const update = () => {
       if (!alive) return;
       const { s: state, quota: remaining, consent: accepted } = latest.current;
       const binding = source.read(scope);
-      if (proof && (!enriched() || proof.generation !== binding.generation)) discardProof();
       const allowed =
         state.isHost && state.hostConnected && getAuthStore().getState().session?.userId === owner;
       const active =
@@ -290,7 +198,7 @@ export function useScreenRuntime(
         allowed &&
         accepted === true &&
         verifiedConsent() &&
-        binding.readiness === 'READY';
+        !!binding.fallbackLease;
       if (settings !== state.monitoringConfig) {
         output(engine.setFocusActive(false, now()));
         settings = state.monitoringConfig;
@@ -319,23 +227,10 @@ export function useScreenRuntime(
         latest.current.targetCatalog,
         settings,
         state.currentCycle,
-        binding.bindingId,
-        binding.generation,
+        binding.fallbackLease,
       ];
-      // Unlike AI, eligible tab signals do not consume quota or require an available worker.
-      // Invalidate rather than pretending the user navigated away on a technical/privacy gap.
-      if (
-        binding.bindingId !== installation ||
-        binding.generation !== domainEpoch ||
-        domains !== latest.current.targetDomains
-      ) {
-        output(engine.setTabEligible(false, now()));
-        installation = binding.bindingId;
-        lastObservedTab = -Infinity;
-        domainEpoch = binding.generation;
-        domains = latest.current.targetDomains;
-      }
-      output(engine.setTabEligible(active && !!domains && live(), now()));
+      // CR-0024: no tab signals exist; tab eligibility is permanently off.
+      output(engine.setTabEligible(false, now()));
       if (signals.some((v, i) => previous[i] !== v)) {
         revision++;
         previous = signals;
@@ -345,8 +240,8 @@ export function useScreenRuntime(
         focus: active && !checksPaused(),
         consent:
           accepted !== false && q.getQueryData<UserPreferences>(prefsKey)?.screenConsentAt !== null,
-        boundReady: binding.readiness === 'READY',
-        privacy: deniedGeneration === binding.generation ? 'UNKNOWN' : binding.privacy,
+        boundReady: !!binding.fallbackLease,
+        privacy: 'ELIGIBLE',
         contextKey: String(revision),
         screenHeartbeatSeconds: settings.screenHeartbeatSeconds,
         quotaAvailable: !!remaining.data && remaining.data.usedToday < remaining.data.limit,
@@ -359,98 +254,12 @@ export function useScreenRuntime(
       if (live()) output(engine.acknowledge(now()));
     };
     update();
-    const witnessTab = async () => {
-      const due = engine.pendingTabDecisionAt,
-        before = source.read(scope),
-        list = latest.current.targetDomains;
-      if (decidingTab || detectorProbe || !live() || !list || due === undefined || now() < due)
-        return;
-      const check = new AbortController();
-      decidingTab = check;
-      try {
-        const witness = lastObservedTab;
-        const ok =
-          Number.isFinite(witness) &&
-          (await source.confirmSample?.(
-            scope,
-            before.generation,
-            check.signal,
-            new Date(witness).toISOString(),
-          ));
-        const after = source.read(scope);
-        if (
-          check.signal.aborted ||
-          !live() ||
-          lastObservedTab !== witness ||
-          before.bindingId !== after.bindingId ||
-          before.generation !== after.generation ||
-          list !== latest.current.targetDomains ||
-          engine.pendingTabDecisionAt !== due
-        )
-          return;
-        if (ok !== true) {
-          suppress(before.generation);
-          return;
-        }
-        tabWitness = true;
-        output(engine.tick(now()));
-      } finally {
-        tabWitness = false;
-        decidingTab = undefined;
-      }
-    };
     const timer = window.setInterval(() => {
       void host.tick();
       if (live()) output(engine.tick(now()));
-      void witnessTab();
     }, 1000);
     const off = source.subscribe(update);
     const offPause = c.lease.subscribe(update);
-    const offProof = source.onSurfaceRequest?.(scope, async (requestId) => {
-      const p = proof;
-      if (
-        !p ||
-        !p.uploading ||
-        p.used ||
-        !enriched() ||
-        p.generation !== source.read(scope).generation
-      )
-        return null;
-      p.used = true;
-      const value = await p.read(requestId);
-      return proof === p && enriched() && p.generation === source.read(scope).generation
-        ? value
-        : null;
-    });
-    const noEnrichment = listenEnrichmentStop(() => {
-      revokedGrant = String(
-        q.getQueryData<UserPreferences>(prefsKey)?.browserEnrichmentConsentAt ?? '',
-      );
-      discardProof();
-      revision++;
-      update();
-    });
-    const offTabs = source.subscribeTab?.(scope, (signal) => {
-      if (
-        !live() ||
-        !latest.current.targetDomains ||
-        signal.generation !== source.read(scope).generation ||
-        !Number.isFinite(signal.at) ||
-        signal.at <= lastObservedTab ||
-        signal.at > now() ||
-        normalizeRegistrableDomain(signal.domain) !== signal.domain
-      )
-        return;
-      lastObservedTab = signal.at;
-      output(
-        engine.pushTab({
-          // Start grace at host acceptance, never backdate a late network packet into a violation.
-          t: now(),
-          domain: signal.domain,
-          generation: engine.screenGeneration,
-        }),
-      );
-    });
     const unsubPrefs = q.getQueryCache().subscribe((e) => {
       if (
         e.type === 'updated' &&
@@ -474,13 +283,8 @@ export function useScreenRuntime(
       chime.stop();
       refresh.current = () => undefined;
       window.clearInterval(timer);
-      window.clearTimeout(retryPrivacy);
       off();
       offPause();
-      offProof?.();
-      noEnrichment();
-      discardProof();
-      offTabs?.();
       unsubPrefs();
       unsub();
       unlisten();
