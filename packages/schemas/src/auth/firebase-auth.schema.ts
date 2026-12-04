@@ -21,4 +21,3 @@ export const FirebaseReauthSchema = z.strictObject({ idToken, githubAccessToken 
 export const FirebaseDeletionProofSchema = z.strictObject({
   proof: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
 });
-export type FirebaseDeletionProofInput = z.infer<typeof FirebaseDeletionProofSchema>;
