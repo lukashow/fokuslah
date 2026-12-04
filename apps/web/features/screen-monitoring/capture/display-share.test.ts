@@ -4,6 +4,7 @@ import { SCREEN_MAX_BYTES } from '@fokuslah/shared';
 import { openScreenShare, ScreenNotShared } from './display-share';
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -51,6 +52,33 @@ function encoder(data: Blob) {
   return { dimensions, encode, drawImage, bitmap, grabFrame };
 }
 describe('transient display capture (FR-SCR-01/02, PRV-02/03/09)', () => {
+  it('expires a hung grab in five seconds, disposes late pixels and permits a later capture', async () => {
+    vi.useFakeTimers();
+    const h = fixture();
+    const share = await h.open();
+    const a = encoder(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    const late = { ...a.bitmap, close: vi.fn() };
+    let finish!: (value: typeof late) => void;
+    a.grabFrame.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const failed = expect(share.capture(new AbortController().signal)).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    await failed;
+    expect(share.isLive()).toBe(true);
+    finish(late);
+    await Promise.resolve();
+    expect(late.close).toHaveBeenCalledTimes(1);
+    await expect(share.capture(new AbortController().signal)).resolves.toMatchObject({
+      type: 'image/jpeg',
+    });
+    share.stop();
+  });
   it('requires host readiness before the picker, refuses a late permission grant, and never asks for audio', async () => {
     const h = fixture();
     h.allowed.mockReturnValue(false);

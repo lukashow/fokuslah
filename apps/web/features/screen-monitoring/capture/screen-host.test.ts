@@ -113,6 +113,18 @@ function setup(
   };
 }
 describe('host evidence and changes', () => {
+  it('frees its dispatch slot after a candidate deadline and uploads on the next heartbeat', async () => {
+    const window: DispatchWindow = { at: -Infinity };
+    const h = setup(false, window);
+    h.capture.mockRejectedValueOnce(new DOMException('Screen sampling stopped', 'AbortError'));
+    await h.update();
+    expect(window.inFlight).toBeUndefined();
+    expect(h.upload).not.toHaveBeenCalled();
+    await h.tick(61_001);
+    expect(h.upload).toHaveBeenCalledTimes(1);
+    expect(h.stop).not.toHaveBeenCalled();
+    expect(window.inFlight).toBeUndefined();
+  });
   it('never samples or uploads in browser-only mode without a veto', async () => {
     const h = setup(false, undefined, { mode: 'BROWSER_ONLY' });
     await h.update();

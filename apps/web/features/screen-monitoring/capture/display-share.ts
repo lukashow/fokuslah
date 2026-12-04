@@ -6,10 +6,14 @@ import { prepareSurfaceProof } from './surface-proof';
 export class ScreenNotShared extends Error {}
 
 const stopped = () => new DOMException('Screen sampling stopped', 'AbortError');
+const CAPTURE_DEADLINE_MS = 5000;
 function pending<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   if (signal.aborted) return Promise.reject(stopped());
   return new Promise((resolve, reject) => {
-    const abort = () => reject(stopped());
+    const abort = () => {
+      signal.removeEventListener('abort', abort);
+      reject(stopped());
+    };
     signal.addEventListener('abort', abort, { once: true });
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
@@ -179,11 +183,13 @@ export async function openScreenShare({
       if (!isLive() || signal.aborted) throw stopped();
       const attempt = new AbortController();
       const abort = () => attempt.abort();
+      const timeout = setTimeout(abort, CAPTURE_DEADLINE_MS);
       signal.addEventListener('abort', abort, { once: true });
       lifetime.signal.addEventListener('abort', abort, { once: true });
       try {
         return await grab(stream, track, attempt.signal);
       } finally {
+        clearTimeout(timeout);
         attempt.abort();
         signal.removeEventListener('abort', abort);
         lifetime.signal.removeEventListener('abort', abort);
