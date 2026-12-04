@@ -743,8 +743,8 @@
       "label": "Bahagian tetapan",
       "general": "Umum",
       "goals": "Matlamat",
-      "distractions": "Sekatan Apl & Laman Web",
-      "monitoring": "Kebenaran pemantauan",
+      "distractions": "Sekatan App & Laman",
+      "devices": "Integrasi peranti",
       "ambience": "Suasana",
       "privacy": "Privasi & data"
     },
@@ -1815,7 +1815,14 @@
     "updateAvailable": "Versi baharu tersedia.",
     "reload": "Muat semula",
     "offlineTitle": "Anda di luar talian",
-    "offlineBody": "Sambung semula untuk meneruskan. Kerja yang disimpan akan disegerakkan apabila anda kembali."
+    "offlineBody": "Sambung semula untuk meneruskan. Kerja yang disimpan akan disegerakkan apabila anda kembali.",
+    "deviceIntegration": "Integrasi peranti",
+    "deviceIntegrationBody": "Pasang aplikasi dan sambungkan peranti pendamping anda.",
+    "installHeading": "Pasang Fokuslah",
+    "browserPermissions": "Kebenaran pelayar",
+    "browserPermissionsBody": "Berikan kebenaran pelayar yang diperlukan aplikasi. Setiap semakan membuka gesaan kebenaran pelayar sekali.",
+    "screenPermission": "Perkongsian skrin",
+    "unsupportedShort": "Tidak disokong"
   },
   "legal": {
     "privacy": {

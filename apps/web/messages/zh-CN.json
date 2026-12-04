@@ -744,7 +744,7 @@
       "general": "通用",
       "goals": "目标",
       "distractions": "应用与网站屏蔽",
-      "monitoring": "监控权限",
+      "devices": "设备集成",
       "ambience": "氛围",
       "privacy": "隐私与数据"
     },
@@ -1815,7 +1815,14 @@
     "updateAvailable": "有新版本可用。",
     "reload": "重新加载",
     "offlineTitle": "你已离线",
-    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。"
+    "offlineBody": "请重新连接以继续。保存的工作将在你返回时同步。",
+    "deviceIntegration": "设备集成",
+    "deviceIntegrationBody": "安装应用并连接你的配套设备。",
+    "installHeading": "安装 Fokuslah",
+    "browserPermissions": "浏览器权限",
+    "browserPermissionsBody": "授予应用所需的浏览器权限。每项检查只会打开一次浏览器权限提示。",
+    "screenPermission": "屏幕共享",
+    "unsupportedShort": "不支持"
   },
   "legal": {
     "privacy": {

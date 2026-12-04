@@ -744,7 +744,7 @@
       "general": "General",
       "goals": "Goals",
       "distractions": "App & Website Blocking",
-      "monitoring": "Monitoring permissions",
+      "devices": "Device integration",
       "ambience": "Ambience",
       "privacy": "Privacy & data"
     },
@@ -1815,7 +1815,14 @@
     "updateAvailable": "A new version is available.",
     "reload": "Reload",
     "offlineTitle": "You are offline",
-    "offlineBody": "Reconnect to continue. Your saved work will sync when you return."
+    "offlineBody": "Reconnect to continue. Your saved work will sync when you return.",
+    "deviceIntegration": "Device integration",
+    "deviceIntegrationBody": "Install the app and connect your companion devices.",
+    "installHeading": "Install Fokuslah",
+    "browserPermissions": "Browser permissions",
+    "browserPermissionsBody": "Grant the browser permissions the app needs. Each check opens your browser permission prompt once.",
+    "screenPermission": "Screen sharing",
+    "unsupportedShort": "Not supported"
   },
   "legal": {
     "privacy": {
