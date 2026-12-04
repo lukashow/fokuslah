@@ -48,3 +48,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0020](./CR-0020-task-hierarchy-subtask-deadlines.md)    | Task subtasks, hierarchical deadlines, and the unified task/planner model           | APPLIED  | P1 (M6-07); P3 re-spec     | 2026-12-03 |
 | [CR-0021](./CR-0021-visual-change-picker-timeline.md)       | Model-free visual change checks, quieter sharing, and an explainable Focus Timeline | APPLIED  | P1 (M4)                    | 2026-12-03 |
 | [CR-0022](./CR-0022-authenticated-rate-limit-relaxation.md) | Authenticated rate-limit relaxation (no throttle on reads, 2x on writes and socket events) | APPLIED  | P1                         | 2026-12-03 |
+| [CR-0023](./CR-0023-simplified-screen-share-setup.md)       | Simplified direct screen-share setup with extension binding behind a flag           | PROPOSED | P1 (M4)                    | 2026-12-04 |
