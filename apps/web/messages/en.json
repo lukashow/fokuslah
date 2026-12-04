@@ -137,6 +137,8 @@
       "SUPPRESSED": "The active browser page is private or hasn’t been classified yet. No screen frames are sampled.",
       "ACTIVE": "Screen checks active",
       "DEGRADED": "Screen checks are temporarily degraded.",
+      "QUOTA_LOADING": "Checking the daily screen-check limit…",
+      "QUOTA_UNAVAILABLE": "The daily screen-check limit could not be verified. Retry to continue screen checks.",
       "QUOTA_EXHAUSTED": "No screen checks remain today."
     },
     "settings": {
@@ -1087,7 +1089,7 @@
       "empty": "No sessions have ended yet.",
       "start": "Start a session",
       "notAvailable": "Not available",
-      "productivity": "{percent}% productive",
+      "productivity": "{percent} productive",
       "summary": "Summary",
       "openSummary": "Open the summary for {name}",
       "pagination": "History pages",

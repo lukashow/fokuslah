@@ -6,11 +6,13 @@ import type { GoalProgress } from '@fokuslah/schemas';
 import { Link } from '@/i18n/navigation';
 import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
 import { formatClock } from './timer';
+import { productivityFormat } from './productivity-format';
 import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
 
 export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
   const t = useTranslations('focus.summary');
   const tError = useTranslations('errors');
+  const tScreen = useTranslations('screen');
   const format = useFormatter();
   const summary = useFocusSessionSummaryQuery(sessionId);
   const detail = useFocusSessionQuery(sessionId);
@@ -73,7 +75,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
             value={
               metrics.productivityPercent === null
                 ? t('notAvailable')
-                : `${Math.round(metrics.productivityPercent)}%`
+                : format.number(metrics.productivityPercent / 100, productivityFormat)
             }
           />
           <Metric label={t('metrics.violations')} value={String(metrics.violationCount)} />
@@ -161,8 +163,29 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
         />
       </section>
 
-      {detail.data?.session.monitoringConfig.components.includes('SCREEN') && (
-        <ScreenTimeline sessionId={sessionId} />
+      {detail.data ? (
+        detail.data.session.monitoringConfig.components.includes('SCREEN') && (
+          <ScreenTimeline sessionId={sessionId} />
+        )
+      ) : (
+        <section
+          aria-labelledby="summary-screen-timeline"
+          className="grid justify-items-start gap-2"
+        >
+          <h2 id="summary-screen-timeline" className="text-lg font-semibold">
+            {tScreen('timeline.title')}
+          </h2>
+          {detail.isError ? (
+            <>
+              <p role="alert">{tScreen('error')}</p>
+              <button type="button" className="underline" onClick={() => void detail.refetch()}>
+                {tScreen('retry')}
+              </button>
+            </>
+          ) : (
+            <p role="status">{tScreen('loading')}</p>
+          )}
+        </section>
       )}
 
       <div className="flex flex-wrap gap-3">

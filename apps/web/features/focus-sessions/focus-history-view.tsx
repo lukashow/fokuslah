@@ -6,6 +6,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { useFocusSessionHistoryQuery } from './hooks';
+import { productivityFormat } from './productivity-format';
 
 export function FocusHistoryView() {
   const t = useTranslations('focus.history');
@@ -70,7 +71,9 @@ export function FocusHistoryView() {
               <span className="text-xs tabular-nums text-ink/80 dark:text-white/80">
                 {item.productivityPercent === null
                   ? t('notAvailable')
-                  : t('productivity', { percent: Math.round(item.productivityPercent) })}
+                  : t('productivity', {
+                      percent: format.number(item.productivityPercent / 100, productivityFormat),
+                    })}
               </span>
               <Link
                 className="inline-flex items-center gap-1 text-sm text-ink dark:text-white underline"

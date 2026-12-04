@@ -137,6 +137,8 @@
       "SUPPRESSED": "浏览器当前页面是隐私页面或尚未完成分类，不会采集屏幕画面。",
       "ACTIVE": "屏幕检查已启用",
       "DEGRADED": "屏幕检查暂时受限。",
+      "QUOTA_LOADING": "正在查询每日屏幕检查额度…",
+      "QUOTA_UNAVAILABLE": "无法确认每日屏幕检查额度。请重试以继续屏幕检查。",
       "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。"
     },
     "settings": {
@@ -1087,7 +1089,7 @@
       "empty": "还没有已结束的会话。",
       "start": "开始会话",
       "notAvailable": "不可用",
-      "productivity": "{percent}% 有效",
+      "productivity": "{percent} 有效",
       "summary": "总结",
       "openSummary": "打开 {name} 的总结",
       "pagination": "历史分页",

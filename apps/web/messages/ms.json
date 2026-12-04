@@ -137,6 +137,8 @@
       "SUPPRESSED": "Halaman pelayar yang aktif bersifat peribadi atau belum dikelaskan. Tiada imej skrin diambil.",
       "ACTIVE": "Semakan skrin aktif",
       "DEGRADED": "Semakan skrin terganggu buat sementara.",
+      "QUOTA_LOADING": "Menyemak had semakan skrin harian…",
+      "QUOTA_UNAVAILABLE": "Had semakan skrin harian tidak dapat disahkan. Cuba lagi untuk meneruskan semakan skrin.",
       "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis."
     },
     "settings": {
@@ -1087,7 +1089,7 @@
       "empty": "Belum ada sesi yang tamat.",
       "start": "Mulakan sesi",
       "notAvailable": "Tidak tersedia",
-      "productivity": "{percent}% produktif",
+      "productivity": "{percent} produktif",
       "summary": "Ringkasan",
       "openSummary": "Buka ringkasan {name}",
       "pagination": "Halaman sejarah",
