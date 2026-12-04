@@ -1,9 +1,9 @@
 'use client';
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import type { EnforcementState, UpdateEnforcementSettingsInput } from '@fokuslah/schemas';
 import {
-  BrowserInstallationsSchema,
   EnforcementSettingsSchema,
   EnforcementStateSchema,
 } from '@fokuslah/schemas';
@@ -18,6 +18,23 @@ async function body<T>(request: Promise<{ data?: T; error?: unknown }>): Promise
   if (response.data === undefined) throw new Error('Missing browser settings response');
   return response.data;
 }
+
+/**
+ * Wire format of `GET /devices/browser-installations`: the same rows as
+ * `BrowserInstallationsSchema` but with ISO strings, since the server schema
+ * decodes `Date` objects (API side) and cannot parse its own serialized
+ * response.
+ */
+const BrowserInstallationsWireSchema = z.array(
+  z.strictObject({
+    id: z.uuid(),
+    name: z.string(),
+    platform: z.enum(['CHROME', 'FIREFOX']),
+    appVersion: z.string(),
+    lastSeenAt: z.iso.datetime(),
+    online: z.boolean(),
+  }),
+);
 const keys = (owner?: string) => ['blocking', owner] as const;
 function useRead<T>(part: string, read: () => Promise<T>) {
   const owner = useCatalogOwner();
@@ -54,7 +71,9 @@ export const useBlockingState = () =>
   );
 export const useBrowserInstallations = () =>
   useRead('installations', async () =>
-    BrowserInstallationsSchema.parse(await body(api.GET('/devices/browser-installations', {}))),
+    BrowserInstallationsWireSchema.parse(
+      await body(api.GET('/devices/browser-installations', {})),
+    ),
   );
 function useWrite<Input, Output>(
   part: 'settings' | 'state',
