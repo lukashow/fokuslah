@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { TaskListQuery } from '@fokuslah/schemas';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, CheckboxItem, PillButton, Surface, SkeletonRows } from '@/components/design';
+import { Badge, PillButton, Surface, SkeletonRows, TodoCheckboxItem } from '@/components/design';
 import { TaskAddForm } from './task-add-form';
 import {
   useReorderTasksMutation,
@@ -191,7 +191,7 @@ export function TaskList() {
             onDrop={() => dropOn(task.id)}
             className={cn(draggingId === task.id && 'opacity-60')}
           >
-            <CheckboxItem
+            <TodoCheckboxItem
               checked={task.status === 'DONE'}
               ariaLabel={t('complete', { title: task.title })}
               onCheckedChange={() =>
@@ -240,7 +240,7 @@ export function TaskList() {
               >
                 ↓
               </button>
-            </CheckboxItem>
+            </TodoCheckboxItem>
           </li>
         ))}
       </ul>

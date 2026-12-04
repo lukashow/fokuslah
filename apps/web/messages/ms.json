@@ -932,7 +932,7 @@
         "label": "Apakah yang anda kerjakan?",
         "hint": "Pilih sehingga lima tugasan. Satu tugasan memberi pemantauan paling tepat.",
         "empty": "Belum ada tugasan terbuka. Anda masih boleh fokus tanpa tugasan.",
-        "current": "Tugasan semasa",
+        "current": "Tugasan semasa ({title})",
         "max": "Anda boleh memilih sehingga lima tugasan.",
         "count": "Tugasan dipilih: {count}"
       },

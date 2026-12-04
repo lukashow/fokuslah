@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { WEB_STRATEGIES } from '@fokuslah/shared';
 import { hasErrorCode } from '@fokuslah/sdk';
 import { Failure, Loading } from '@/components/catalog/presentation';
-import { CheckboxItem, Surface } from '@/components/design';
+import { CheckboxItem, RadioItem, Surface } from '@/components/design';
 import { useGoalsQuery } from '@/features/users/hooks';
 import { isAndroidEnforcementEnabled } from '@/lib/env';
 import { useBlockingSettings, useSaveBlockingSettings } from './blocking-api';
@@ -57,18 +57,16 @@ export function PolicySettings() {
           </p>
         )}
         <fieldset className="mt-2 grid gap-2">
-          <legend className="font-semibold">{t('strategy')}</legend>
+          <legend className="px-4 font-semibold">{t('strategy')}</legend>
           {WEB_STRATEGIES.map((s) => (
-            <label key={s} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="webStrategy"
-                value={s}
-                checked={webStrategy === s}
-                onChange={() => save.mutate({ webStrategy: s })}
-              />
-              {t(s === 'BLOCKLIST' ? 'blocklist' : 'allowlist')}
-            </label>
+            <RadioItem
+              key={s}
+              name="webStrategy"
+              value={s}
+              checked={webStrategy === s}
+              onChange={(value) => save.mutate({ webStrategy: value as (typeof WEB_STRATEGIES)[number] })}
+              label={t(s === 'BLOCKLIST' ? 'blocklist' : 'allowlist')}
+            />
           ))}
         </fieldset>
         {showAndroidPolicy ? (

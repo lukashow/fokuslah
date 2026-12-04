@@ -932,7 +932,7 @@
         "label": "What are you working on?",
         "hint": "Select up to five tasks. One task gives the most accurate proctoring.",
         "empty": "No open tasks yet. You can still focus without a task.",
-        "current": "Current task",
+        "current": "Current task ({title})",
         "max": "You can select up to five tasks.",
         "count": "Tasks selected: {count}"
       },

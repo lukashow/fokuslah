@@ -286,7 +286,7 @@ export function FocusSetupForm() {
                     disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
                     onCheckedChange={(next) => toggleTask(task.id, next)}
                     label={
-                      <label htmlFor={`task-${task.id}`} className="truncate">
+                      <label htmlFor={`task-${task.id}`} className="text-left">
                         {task.title}
                       </label>
                     }
@@ -296,6 +296,8 @@ export function FocusSetupForm() {
                         <input
                           type="radio"
                           name="current-task"
+                          aria-label={t('tasks.current', { title: task.title })}
+                          className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
                           checked={currentTaskId === task.id}
                           onChange={() => chooseCurrent(task.id)}
                         />
