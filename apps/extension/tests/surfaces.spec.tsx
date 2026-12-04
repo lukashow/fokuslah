@@ -85,7 +85,7 @@ describe('extension pages', () => {
       expect(renderToStaticMarkup(<Popup />)).not.toContain(en.openSettings.message);
     },
   );
-  it('shows optional nudge disclosure separately from account settings and site permissions', () => {
+  it('regression: retires reminder opt-in even when the account allows it (FR-ENF-13)', () => {
     fixture.state = { signedIn: true, enforcementAvailable: true };
     const html = renderToStaticMarkup(<Options />);
     expect(html).toContain(en.nudgeInfo.message);
@@ -94,7 +94,7 @@ describe('extension pages', () => {
     expect(html).toContain(en.nudgeAccountOff.message);
     expect(html).not.toContain('>' + en.nudgeOn.message + '</button>');
     fixture.state = { signedIn: true, enforcementAvailable: true, nudgeAccountEnabled: true };
-    expect(renderToStaticMarkup(<Options />)).toContain('>' + en.nudgeOn.message + '</button>');
+    expect(renderToStaticMarkup(<Options />)).not.toContain('>' + en.nudgeOn.message + '</button>');
   });
   it.each(['en', 'ms', 'zh-CN'] as const)(
     'describes account reminders as read-only and private sites as single-entry in %s',

@@ -5,8 +5,6 @@ import { message } from '../../ui/i18n';
 import { PrivateSitesForm } from '../../ui/private-sites-form';
 import {
   disableNudge,
-  enableNudge,
-  nudgePermissions,
   mayRequestSiteAccess,
   nudgeGrantState,
   offerNudgeWithdrawal,
@@ -72,13 +70,10 @@ export function Options() {
       setRequesting(false);
     }
   }
-  async function changeNudge(enable: boolean) {
-    if (enable && !available) return;
+  async function withdrawNudge() {
     setRequesting(true);
     setNudgeDeclined(false);
-    const optional = { permissions: nudgePermissions };
     const port = {
-      request: () => browser.permissions.request(optional),
       remove: () =>
         removeNudgeGrants(
           async () => (await browser.permissions.getAll()).permissions ?? [],
@@ -87,7 +82,7 @@ export function Options() {
       setPreference: (nudge: boolean) => ui.act({ type: 'PREFERENCE', nudge }),
     };
     try {
-      const ok = enable ? await enableNudge(port) : await disableNudge(port);
+      const ok = await disableNudge(port);
       setNudgeDeclined(!ok);
     } catch {
       setNudgeDeclined(true);
@@ -136,16 +131,8 @@ export function Options() {
         <h3>{message('nudgeBrowserLabel')}</h3>
         <p>{message('nudgeInfo')}</p>
         <p className="pill">{message(grantState)}</p>
-        {available && accountNudges && !(grantState === 'granted' && ui.snapshot?.nudge) && (
-          <Button
-            disabled={requesting || ui.busy || !access}
-            onClick={() => void changeNudge(true)}
-          >
-            {message('nudgeOn')}
-          </Button>
-        )}
         {offerNudgeWithdrawal(grantState, ui.snapshot?.nudge === true) && (
-          <Button disabled={requesting || ui.busy} onClick={() => void changeNudge(false)}>
+          <Button disabled={requesting || ui.busy} onClick={() => void withdrawNudge()}>
             {message('nudgeOff')}
           </Button>
         )}

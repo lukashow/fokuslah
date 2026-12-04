@@ -52,7 +52,7 @@ export async function enableNudge(port: PreferencePort): Promise<boolean> {
   }
 }
 
-export async function disableNudge(port: PreferencePort): Promise<boolean> {
+export async function disableNudge(port: Omit<PreferencePort, 'request'>): Promise<boolean> {
   let saved = false;
   let removed = false;
   try {
