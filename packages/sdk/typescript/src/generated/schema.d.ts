@@ -2893,6 +2893,7 @@ export interface components {
             proof: string;
         };
         FirebaseExchangeDto: {
+            githubAccessToken?: string;
             idToken: string;
             /** @enum {string} */
             intent: "LOGIN";
@@ -2900,6 +2901,7 @@ export interface components {
             /** @enum {boolean} */
             acceptTerms: true;
             displayName: string;
+            githubAccessToken?: string;
             idToken: string;
             /** @enum {string} */
             intent: "SIGNUP";
@@ -2909,6 +2911,7 @@ export interface components {
             timezone?: string;
         };
         FirebaseReauthDto: {
+            githubAccessToken?: string;
             idToken: string;
         };
         FixedBlockDto_Output: {

@@ -4215,6 +4215,13 @@
           {
             "additionalProperties": false,
             "properties": {
+              "githubAccessToken": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string",
+                "writeOnly": true
+              },
               "idToken": {
                 "maxLength": 16384,
                 "minLength": 1,
@@ -4246,6 +4253,13 @@
                 "maxLength": 50,
                 "minLength": 2,
                 "type": "string"
+              },
+              "githubAccessToken": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string",
+                "writeOnly": true
               },
               "idToken": {
                 "maxLength": 16384,
@@ -4290,6 +4304,13 @@
       "FirebaseReauthDto": {
         "additionalProperties": false,
         "properties": {
+          "githubAccessToken": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "writeOnly": true
+          },
           "idToken": {
             "maxLength": 16384,
             "minLength": 1,
