@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api-client';
+import { isScreenBindingEnabled } from '@/lib/env';
 import { userKeys } from '@/features/users/hooks';
 import { getAuthStore } from '@/stores/auth';
 import { useAuthStore } from '@/providers/auth-provider';
@@ -20,7 +21,10 @@ export function useScreenSetup(connection: string | undefined) {
     [error, setError] = useState(false);
   const q = useQueryClient();
   const [fallbackOwner, setFallbackOwner] = useState<string | null>(null);
-  const browserOnly = selected && fallbackOwner === ownerId;
+  // CR-0023: flag off = direct browser-only flow; flag on = the original
+  // two-path flow with the extension binding and explicit fallback consent.
+  const bindingMode = isScreenBindingEnabled();
+  const browserOnly = selected && (bindingMode ? fallbackOwner === ownerId : true);
   const control = useShareControl(null, connection, selected, browserOnly);
   const generation = useRef(0);
   useEffect(() => {
@@ -66,15 +70,28 @@ export function useScreenSetup(connection: string | undefined) {
       setConsentedOwner(owner);
       setDialog(false);
       void q.invalidateQueries({ queryKey: userKeys.preferences });
+      // CR-0023 direct flow: the same gesture that records the per-session
+      // consent also acquires the browser-only lease and opens the picker.
+      if (!bindingMode) {
+        const ok = await control.source.requestFallback?.(control.scope);
+        if (g !== generation.current || getAuthStore().getState().session?.userId !== owner)
+          return;
+        if (!ok) {
+          setError(true);
+          return;
+        }
+        control.pick();
+      }
     } catch {
       if (g === generation.current) setError(true);
-    } finally {
+      } finally {
       if (g === generation.current) setPending(false);
     }
   };
   return {
     selected,
     browserOnly,
+    bindingMode,
     acceptFallback: async () => {
       if (!selected || pending) return;
       const g = generation.current;

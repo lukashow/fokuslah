@@ -101,6 +101,7 @@
       "quota": "Up to {limit} successful checks per local day. Failed checks do not use your quota.",
       "optional": "This is optional. It does not allow collecting browser titles or page content. You can revoke screen consent in monitoring settings.",
       "accept": "Allow screen checks",
+      "acceptShare": "Allow and share my screen now",
       "cancel": "Not now"
     },
     "setup": {

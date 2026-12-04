@@ -169,9 +169,25 @@ export function FocusProctoringPanel({
         >
           {screen.selected ? (
             <div className="grid justify-items-start gap-2">
-              {screen.control.binding.readiness !== 'READY' ? (
+              {!screen.browserOnly && screen.control.binding.readiness !== 'READY' ? (
                 <>
                   <p role="status">{tScreen('binding.' + screen.control.binding.readiness)}</p>
+                  {screen.control.binding.readiness === 'MISSING' &&
+                    !screen.control.binding.bindingId && (
+                      <>
+                        <p>{tScreen('fallbackDisclosure')}</p>
+                        {screen.control.binding.probing && (
+                          <p role="status">{tScreen('fallbackProbing')}</p>
+                        )}
+                        <PillButton
+                          size="sm"
+                          disabled={screen.pending || screen.control.binding.probing}
+                          onClick={() => void screen.acceptFallback()}
+                        >
+                          {tScreen('fallbackAccept')}
+                        </PillButton>
+                      </>
+                    )}
                   <PillButton size="sm" variant="outline" onClick={screen.control.retry}>
                     {tScreen('retry')}
                   </PillButton>
@@ -190,6 +206,12 @@ export function FocusProctoringPanel({
                 </PillButton>
               )}
               {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
+              {screen.control.notShared ? (
+                <p role="status">{tScreen('notShared')}</p>
+              ) : null}
+              {screen.error && !screen.dialog ? (
+                <p role="alert">{tScreen('fallbackRetry')}</p>
+              ) : null}
             </div>
           ) : null}
         </ProctoringItem>
@@ -199,6 +221,7 @@ export function FocusProctoringPanel({
         <ScreenConsentDialog
           pending={screen.pending}
           failed={screen.error}
+          direct={!screen.bindingMode}
           onDismiss={screen.dismiss}
           onAccept={() => void screen.accept()}
         />

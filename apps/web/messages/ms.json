@@ -101,6 +101,7 @@
       "quota": "Sehingga {limit} semakan berjaya bagi setiap hari mengikut waktu tempatan. Semakan yang gagal tidak menggunakan kuota.",
       "optional": "Pilihan ini tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan di tetapan pemantauan.",
       "accept": "Benarkan semakan skrin",
+      "acceptShare": "Benarkan dan kongsi skrin saya sekarang",
       "cancel": "Bukan sekarang"
     },
     "setup": {
