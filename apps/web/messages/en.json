@@ -1971,5 +1971,20 @@
         }
       }
     }
+  },
+  "devices": {
+    "loggedInTitle": "Logged-in devices",
+    "loggedInBody": "Every device and browser currently signed in to your account.",
+    "loggedInError": "Sessions could not be loaded.",
+    "loggedInRetry": "Retry",
+    "loggedInEmpty": "No other devices are signed in.",
+    "loggedInLogoutError": "The device could not be signed out.",
+    "lastUsed": "Last active {time}",
+    "thisDevice": "This device",
+    "logout": "Log out",
+    "logoutDevice": "Log out {name}",
+    "logoutOthers": "Log out other devices",
+    "unknownBrowser": "Unknown browser",
+    "unknownOs": "Unknown OS"
   }
 }

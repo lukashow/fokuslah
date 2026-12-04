@@ -1971,5 +1971,20 @@
         }
       }
     }
+  },
+  "devices": {
+    "loggedInTitle": "已登录设备",
+    "loggedInBody": "当前登录到你账号的所有设备和浏览器。",
+    "loggedInError": "无法加载会话列表。",
+    "loggedInRetry": "重试",
+    "loggedInEmpty": "没有其他设备正在登录。",
+    "loggedInLogoutError": "无法退出该设备。",
+    "lastUsed": "最后活跃 {time}",
+    "thisDevice": "本设备",
+    "logout": "退出登录",
+    "logoutDevice": "退出 {name}",
+    "logoutOthers": "退出其他设备",
+    "unknownBrowser": "未知浏览器",
+    "unknownOs": "未知操作系统"
   }
 }

@@ -1971,5 +1971,20 @@
         }
       }
     }
+  },
+  "devices": {
+    "loggedInTitle": "Peranti log masuk",
+    "loggedInBody": "Semua peranti dan pelayar yang sedang log masuk ke akaun anda.",
+    "loggedInError": "Sesi tidak dapat dimuatkan.",
+    "loggedInRetry": "Cuba semula",
+    "loggedInEmpty": "Tiada peranti lain sedang log masuk.",
+    "loggedInLogoutError": "Peranti tidak dapat log keluar.",
+    "lastUsed": "Terakhir aktif {time}",
+    "thisDevice": "Peranti ini",
+    "logout": "Log keluar",
+    "logoutDevice": "Log keluar {name}",
+    "logoutOthers": "Log keluar peranti lain",
+    "unknownBrowser": "Pelayar tidak dikenali",
+    "unknownOs": "OS tidak dikenali"
   }
 }
