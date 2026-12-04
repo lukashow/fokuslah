@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
+import { getStorageToken, type ThrottlerStorage } from '@nestjs/throttler';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { eq } from 'drizzle-orm';
@@ -97,6 +98,40 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
     const unverified = await exchange(signup()).expect(403);
     expect(unverified.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
     expect(unverified.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('gates all disabled Firebase routes before authorization, validation and throttling', async () => {
+    const storage = app.get<ThrottlerStorage>(getStorageToken());
+    const increment = vi.spyOn(storage, 'increment');
+    const responses = [
+      await exchange({}, { Origin: 'https://other.example.test' }),
+      await http.post('/api/v1/auth/firebase/deletion-proof').send({}),
+      await http.post('/api/v1/users/me/deletion/firebase').send({}),
+    ];
+    for (const response of responses) {
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('FEATURE_DISABLED');
+    }
+    expect(increment).not.toHaveBeenCalled();
+
+    await http
+      .post('/api/v1/auth/login')
+      .send({ email: email(), password: legacy.password })
+      .expect(401);
+    expect(increment.mock.calls.some(([, , , , name]) => name === 'login-ip')).toBe(true);
+  });
+
+  it('keys enabled Firebase exchange and explicit signup separately from legacy login', async () => {
+    env.FEATURE_FIREBASE_AUTH = true;
+    vi.spyOn(broker, 'verify').mockRejectedValue(new AppException('AUTH_INVALID_CREDENTIALS'));
+    const increment = vi.spyOn(app.get<ThrottlerStorage>(getStorageToken()), 'increment');
+    await exchange(login()).expect(401);
+    await exchange(signup()).expect(401);
+    const names = increment.mock.calls.map(([, , , , name]) => name);
+    expect(names.filter((name) => name === 'firebase-ip')).toHaveLength(2);
+    expect(names.filter((name) => name === 'firebase-signup-ip')).toHaveLength(1);
+    expect(names).not.toContain('login-ip');
+    expect(names).not.toContain('login-ip-email');
   });
 
   it('requires explicit signup with current Terms and issues Web-only app sessions', async () => {
@@ -264,4 +299,41 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
     expect(removeIdentity).toHaveBeenLastCalledWith(user.uid);
     expect(await repository.findUser(id)).toBeUndefined();
   });
+
+  it.each(['logout', 'session revocation'])(
+    'rejects deletion issuance and consumption after %s',
+    async (kind) => {
+      env.FEATURE_FIREBASE_AUTH = true;
+      const user = sample();
+      vi.spyOn(broker, 'verify').mockResolvedValue(user);
+      const signed = await exchange(signup()).expect(200);
+      const owner = signed.body.user.id as string;
+      const token = signed.body.accessToken as string;
+      owners.add(owner);
+      const issue = () =>
+        http
+          .post('/api/v1/auth/firebase/deletion-proof')
+          .set(auth(token))
+          .send({ idToken: 'reauth-token' });
+      const { proof } = (await issue().expect(201)).body as { proof: string };
+      if (kind === 'logout') {
+        await http.post('/api/v1/auth/logout').set(auth(token)).expect(204);
+      } else {
+        const other = (await exchange(login()).expect(200)).body.accessToken as string;
+        const { body } = await http.get('/api/v1/auth/sessions').set(auth(token)).expect(200);
+        const current = (body as { current: boolean; id: string }[]).find(
+          (session) => session.current,
+        );
+        if (!current) throw new Error('Missing initiating session');
+        await http.delete(`/api/v1/auth/sessions/${current.id}`).set(auth(other)).expect(204);
+      }
+      await issue().expect(401);
+      await http
+        .post('/api/v1/users/me/deletion/firebase')
+        .set(auth(token))
+        .send({ proof })
+        .expect(401);
+      expect(await app.get(AccountRepository).findUser(owner)).toMatchObject({ status: 'ACTIVE' });
+    },
+  );
 });

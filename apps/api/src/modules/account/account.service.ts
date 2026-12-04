@@ -49,20 +49,27 @@ export class AccountService {
   }
 
   async requestFirebaseDeletion(userId: string, authSessionId: string, proof: string): Promise<Me> {
-    const user = await this.repository.findUser(userId);
+    const now = this.clock.now();
     if (
-      !user?.firebaseUid ||
-      user.passwordHash !== null ||
-      user.status !== 'ACTIVE' ||
-      !(await this.firebase.consumeDeletionProof(proof, userId, authSessionId))
+      !(await this.repository.markFirebaseDeletionPending(userId, authSessionId, now, () =>
+        this.firebase.consumeDeletionProof(proof, userId, authSessionId),
+      ))
     )
       throw new AppException('AUTH_INVALID_CREDENTIALS');
-    return this.scheduleDeletion(userId, authSessionId);
+    return this.finishSchedulingDeletion(userId, authSessionId, now);
   }
 
   private async scheduleDeletion(userId: string, authSessionId: string): Promise<Me> {
     const now = this.clock.now();
     await this.repository.setStatus(userId, 'PENDING_DELETION', now);
+    return this.finishSchedulingDeletion(userId, authSessionId, now);
+  }
+
+  private async finishSchedulingDeletion(
+    userId: string,
+    authSessionId: string,
+    now: Date,
+  ): Promise<Me> {
     await this.redis.del(`fokuslah:status:${userId}`);
     const active = await this.sessions.active(userId);
     if (active) {

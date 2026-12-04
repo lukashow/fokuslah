@@ -22,6 +22,7 @@ import { MeDto } from '../users/dto/users.dto';
 import { AppException } from '../../common/errors/app.exception';
 import { FirebaseDeletionProofDto } from '../auth/dto/auth.dto';
 import { AccountService } from './account.service';
+import { FirebaseAuthRoute } from '../auth/firebase-auth-feature.guard';
 import { DataExportDto, DataExportIdParamDto, RequestDeletionDto } from './dto/account.dto';
 
 /** Account deletion and data export (users.md §6, user-lifecycle UL-04/05). */
@@ -40,6 +41,7 @@ export class AccountController {
   }
 
   @Post('deletion/firebase')
+  @FirebaseAuthRoute()
   @HttpCode(202)
   @ApiOperation({
     summary: 'Request deletion using Firebase confirmation',

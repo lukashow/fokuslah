@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gte, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
   aiUsage,
@@ -92,6 +92,49 @@ export class AccountRepository {
     deletionRequestedAt: Date | null,
   ): Promise<void> {
     await this.db.update(users).set({ status, deletionRequestedAt }).where(eq(users.id, userId));
+  }
+
+  async markFirebaseDeletionPending(
+    userId: string,
+    sessionId: string,
+    now: Date,
+    consumeProof: () => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      // Lock the owner first, then the session, so revocation cannot race proof consumption.
+      const [owner] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, userId),
+            eq(users.status, 'ACTIVE'),
+            isNotNull(users.firebaseUid),
+            isNull(users.passwordHash),
+          ),
+        )
+        .for('update');
+      if (!owner) return false;
+      const [session] = await tx
+        .select({ id: authSessions.id })
+        .from(authSessions)
+        .where(
+          and(
+            eq(authSessions.id, sessionId),
+            eq(authSessions.userId, userId),
+            eq(authSessions.clientType, 'WEB'),
+            isNull(authSessions.revokedAt),
+            gt(authSessions.expiresAt, now),
+          ),
+        )
+        .for('update');
+      if (!session || !(await consumeProof())) return false;
+      await tx
+        .update(users)
+        .set({ status: 'PENDING_DELETION', deletionRequestedAt: now })
+        .where(eq(users.id, userId));
+      return true;
+    });
   }
 
   async revokeOtherSessions(

@@ -33,9 +33,11 @@ import { AuthService } from './auth.service';
 import {
   ForgotPasswordRateLimit,
   LoginRateLimit,
+  FirebaseExchangeRateLimit,
   RefreshRateLimit,
   RegisterRateLimit,
 } from './auth-rate-limit.decorator';
+import { FirebaseAuthRoute } from './firebase-auth-feature.guard';
 import {
   AuthResultDto,
   AuthSessionListDto,
@@ -107,7 +109,8 @@ export class AuthController {
 
   @Post('firebase')
   @Public()
-  @LoginRateLimit()
+  @FirebaseAuthRoute()
+  @FirebaseExchangeRateLimit()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
@@ -138,6 +141,7 @@ export class AuthController {
   }
 
   @Post('firebase/deletion-proof')
+  @FirebaseAuthRoute()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
     summary: 'Confirm a Firebase identity for account deletion',
@@ -152,8 +156,8 @@ export class AuthController {
   ) {
     this.requireWebOrigin(request);
     if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
-    const uid = await this.auth.firebaseDeletionUid(user.id);
     const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
+    const uid = await this.auth.firebaseDeletionUid(user.id, user.authSessionId);
     return {
       proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
     };

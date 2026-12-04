@@ -179,9 +179,17 @@ export class AuthService {
     );
   }
 
-  async firebaseDeletionUid(userId: string) {
+  async firebaseDeletionUid(userId: string, authSessionId: string) {
     const user = await this.repository.findUserById(userId);
     if (!user?.firebaseUid || user.passwordHash !== null || user.status !== 'ACTIVE')
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const session = await this.repository.findSessionByIdForUser(userId, authSessionId);
+    if (
+      !session ||
+      session.clientType !== 'WEB' ||
+      session.revokedAt ||
+      session.expiresAt <= this.clock.now()
+    )
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     return user.firebaseUid;
   }
