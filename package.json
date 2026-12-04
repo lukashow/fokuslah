@@ -22,6 +22,7 @@
     "db:seed": "pnpm --filter @fokuslah/db db:seed",
     "android:build": "cd apps/android && ./gradlew :app:assembleDebug",
     "android:run": "cd apps/android && ./gradlew :app:installDebug && adb shell am start -n com.stuckqueuevalley.fokuslah/.ui.MainActivity",
+	"android:build:release": "cd apps/android && ./gradlew :app:assembleRelease",
     "build:extension:chrome": "pnpm --filter @fokuslah/extension build",
     "build:extension:firefox": "pnpm --filter @fokuslah/extension build:firefox",
     "generate:openapi": "turbo run build --filter=@fokuslah/api && pnpm --filter @fokuslah/api openapi",
