@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { PushSettings } from '@/features/notifications';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from './hooks';
 
 const THEMES: Theme[] = ['LIGHT', 'DARK', 'SYSTEM'];
@@ -192,8 +191,6 @@ export function PreferencesForm() {
           </label>
         </Surface>
       </div>
-
-      <PushSettings />
 
       {update.isError ? (
         <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
