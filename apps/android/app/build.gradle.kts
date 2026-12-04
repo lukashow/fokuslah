@@ -60,9 +60,15 @@ android {
             manifestPlaceholders["USE_CLEARTEXT_TRAFFIC"] = "true"
         }
         release {
-            val apiUrl = (project.findProperty("FOKUSLAH_API_URL") as String?) ?: "https://fokuslah.app"
-            val realtimeUrl = (project.findProperty("FOKUSLAH_REALTIME_URL") as String?) ?: apiUrl
-            val webAppUrl = (project.findProperty("FOKUSLAH_WEB_APP_URL") as String?) ?: "https://fokuslah.app"
+            val apiUrl = (System.getenv("FOKUSLAH_API_URL")
+                ?: project.findProperty("FOKUSLAH_API_URL") as String?)
+                ?.takeIf { it.isNotBlank() } ?: "https://fokuslah-api.lukas.how"
+            val realtimeUrl = (System.getenv("FOKUSLAH_REALTIME_URL")
+                ?: project.findProperty("FOKUSLAH_REALTIME_URL") as String?)
+                ?.takeIf { it.isNotBlank() } ?: apiUrl
+            val webAppUrl = (System.getenv("FOKUSLAH_WEB_APP_URL")
+                ?: project.findProperty("FOKUSLAH_WEB_APP_URL") as String?)
+                ?.takeIf { it.isNotBlank() } ?: "https://fokuslah.lukas.how"
             buildConfigField("String", "API_URL", "\"$apiUrl\"")
             buildConfigField("String", "REALTIME_URL", "\"$realtimeUrl\"")
             buildConfigField("String", "WEB_APP_URL", "\"$webAppUrl\"")

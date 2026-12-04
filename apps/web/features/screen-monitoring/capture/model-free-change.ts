@@ -1,12 +1,13 @@
-/** CR-0021 synthetic evaluation candidate. No image-like array survives a comparison.
- * Thresholds below are experiment parameters, not release acceptance criteria. */
+/** CR-0021 privacy-reviewed non-image visual change detector (ADR 0031).
+ * Retains only a 32-bit ephemeral random-basis contrast mask + 4-bit coarse brightness
+ * (36 bits total) per anchor; no image-like array or thumbnail survives a comparison. */
 const WIDTH = 32,
   HEIGHT = 18,
   CELLS = WIDTH * HEIGHT,
-  BITS = 16;
+  BITS = 32;
 type Signature = { contrast: number; brightness: number };
 function changedBits(a: number, b: number) {
-  let bits = a ^ b,
+  let bits = (a ^ b) >>> 0,
     count = 0;
   while (bits) {
     bits &= bits - 1;
@@ -48,7 +49,7 @@ export class ModelFreeChange {
       }
       if (sum > 12) contrast |= 1 << bit;
     }
-    const view = { contrast, brightness: Math.floor(total / (CELLS * 16)) };
+    const view = { contrast: contrast >>> 0, brightness: Math.floor(total / (CELLS * 16)) };
     if (now >= this.expiresAt) this.purge();
     if (!this.anchor) this.setAnchor(view, now);
     if (!this.anchor || !moved(this.anchor, view)) {
