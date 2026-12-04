@@ -144,7 +144,7 @@ export const mediaAssets = pgTable(
     index('media_assets_kind_is_active_sort_order_idx').on(t.kind, t.isActive, t.sortOrder),
     check(
       'media_assets_source_url_chk',
-      sql`(${t.source} = 'STATIC' AND ${t.url} LIKE '/media/%') OR (${t.source} = 'YOUTUBE' AND ${t.url} ~ '^[a-zA-Z0-9_-]{11}$')`,
+      sql`(${t.source} = 'STATIC' AND ${t.kind} <> 'MUSIC' AND ${t.url} LIKE '/media/%') OR (${t.source} = 'STATIC' AND ${t.kind} = 'MUSIC' AND ${t.url} LIKE '/media/music/%') OR (${t.source} = 'STREAM' AND ${t.kind} = 'MUSIC' AND ${t.url} LIKE 'https://%') OR (${t.source} = 'YOUTUBE' AND ${t.url} ~ '^[a-zA-Z0-9_-]{11}$')`,
     ),
   ],
 );
