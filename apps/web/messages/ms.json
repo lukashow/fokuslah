@@ -1768,7 +1768,9 @@
       "empty": "Belum ada trek tersedia.",
       "builtIn": "Trek terbina dalam",
       "youtubeVolume": "Kelantangan video",
-      "youtubeVolumeHint": "Video suasana dimainkan senyap secara lalai."
+      "youtubeVolumeHint": "Video suasana dimainkan senyap secara lalai.",
+      "streamVolume": "Volume radio",
+      "streamVolumeHint": "Semasa radio dimainkan, video suasana kekal senyap."
     },
     "scene": {
       "drawerTitle": "Latar belakang suasana",

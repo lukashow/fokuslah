@@ -1768,7 +1768,9 @@
       "empty": "暂无可用曲目。",
       "builtIn": "内置曲目",
       "youtubeVolume": "视频音量",
-      "youtubeVolumeHint": "氛围视频默认静音播放。"
+      "youtubeVolumeHint": "氛围视频默认静音播放。",
+      "streamVolume": "电台音量",
+      "streamVolumeHint": "播放电台时，氛围视频保持静音。"
     },
     "scene": {
       "drawerTitle": "场景背景",

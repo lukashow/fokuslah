@@ -1768,7 +1768,9 @@
       "empty": "No tracks available yet.",
       "builtIn": "Built-in track",
       "youtubeVolume": "Video volume",
-      "youtubeVolumeHint": "The ambience video plays muted by default."
+      "youtubeVolumeHint": "The ambience video plays muted by default.",
+      "streamVolume": "Radio volume",
+      "streamVolumeHint": "While the radio plays, the ambience video stays muted."
     },
     "scene": {
       "drawerTitle": "Scene background",

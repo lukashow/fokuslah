@@ -24,7 +24,16 @@ export function SceneMusicDrawer() {
   const t = useTranslations('ambience.player');
   const tScene = useTranslations('ambience.scene');
   const store = useAmbienceStore();
+  const update = useUpdatePreferencesMutation();
+  const assets = useMediaAssetsQuery();
   const hasVideo = Boolean(store.youtubeVideoId);
+  const hasStream = (assets.data ?? []).some(
+    (asset) => asset.kind === 'MUSIC' && asset.source === 'STREAM',
+  );
+
+  // While the streaming radio is selected, the YouTube video keeps playing
+  // but is muted: its slider is forced to 0 and disabled.
+  const radioActive = store.currentId !== null || store.isPlaying;
 
   return (
     <div className="flex flex-col gap-2 p-4">
@@ -36,7 +45,10 @@ export function SceneMusicDrawer() {
               aria-hidden="true"
               className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-white dark:bg-white dark:text-ink"
             >
-              <Icon name={store.youtubeVolume > 0 ? 'volume' : 'volume-off'} className="size-4" />
+              <Icon
+                name={store.youtubeVolume > 0 ? 'volume' : 'volume-off'}
+                className="size-4"
+              />
             </span>
             <label className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="text-xs font-semibold">{t('youtubeVolume')}</span>
@@ -44,21 +56,55 @@ export function SceneMusicDrawer() {
                 type="range"
                 min={0}
                 max={100}
-                value={store.youtubeVolume}
+                value={radioActive && hasStream ? 0 : store.youtubeVolume}
                 aria-label={t('youtubeVolume')}
+                disabled={radioActive && hasStream}
                 onChange={(event) => store.setYoutubeVolume(Number(event.target.value))}
-                className="w-full accent-current"
+                className="w-full accent-current disabled:opacity-50"
               />
             </label>
             <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-              {store.youtubeVolume}
+              {radioActive && hasStream ? 0 : store.youtubeVolume}
             </span>
           </div>
           <p className="text-[11px] text-muted-foreground">{t('youtubeVolumeHint')}</p>
         </div>
-      ) : (
+      ) : null}
+      {hasStream ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3 rounded-lg bg-black/[0.03] p-3.5 dark:bg-white/5">
+            <span
+              aria-hidden="true"
+              className="grid size-8 shrink-0 place-items-center rounded-lg bg-sky text-ink"
+            >
+              <Icon name="radio" className="size-4" />
+            </span>
+            <label className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="text-xs font-semibold">{t('streamVolume')}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={store.streamVolume}
+                aria-label={t('streamVolume')}
+                onChange={(event) => store.setStreamVolume(Number(event.target.value))}
+                onPointerUp={() =>
+                  update.mutate({ ambience: { streamVolume: store.streamVolume } })
+                }
+                onKeyUp={() => update.mutate({ ambience: { streamVolume: store.streamVolume } })}
+                className="w-full accent-current"
+              />
+            </label>
+            <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+              {store.streamVolume}
+            </span>
+          </div>
+          <p className="text-[11px] text-muted-foreground">{t('streamVolumeHint')}</p>
+        </div>
+      ) : null}
+      {!hasVideo && !hasStream ? (
         <p className="text-xs text-muted-foreground">{tScene('noVideo')}</p>
-      )}
+      ) : null}
     </div>
   );
 }
