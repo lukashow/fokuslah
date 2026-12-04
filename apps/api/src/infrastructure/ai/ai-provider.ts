@@ -8,6 +8,8 @@ export type ScreenCallInput = {
   /** Caller-validated fresh JPEG; request memory only. */
   image: Uint8Array;
   signal?: AbortSignal;
+  /** Revalidate the live share and owner consent just before an outbound attempt. */
+  authorizeAttempt?: () => Promise<void>;
 };
 export type ScreenCallResult = {
   classification: ScreenClassification;

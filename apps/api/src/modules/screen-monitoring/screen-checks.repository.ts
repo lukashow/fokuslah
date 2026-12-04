@@ -8,7 +8,7 @@ import {
   userPreferences,
   type Database,
 } from '@fokuslah/db';
-import { CONSENT_VERSION } from '@fokuslah/shared';
+import { BROWSER_ONLY_CONSENT_VERSION, CONSENT_VERSION } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { screenEvidenceSigner } from './screen-evidence-revision';
@@ -69,9 +69,13 @@ export class ScreenChecksRepository {
     if (!s) throw new AppException('SESSION_NOT_FOUND');
     if (!connectionId || s.host !== connectionId) throw new AppException('SESSION_NOT_HOST');
     // CR-0024: browser-only is the only mode; the M4-04 staging hold on browser-only
-    // uploads is lifted (user-approved). The local veto worker (BR-SCR-17) still
-    // filters sensitive frames on the client before anything is sent.
-    if (!s.consentAt || s.version !== CONSENT_VERSION || !s.screen.components.includes('SCREEN'))
+    // uploads is lifted. There is no local sensitive-content filter during staging.
+    if (
+      !s.consentAt ||
+      s.version !== CONSENT_VERSION ||
+      !s.screen.components.includes('SCREEN') ||
+      s.screen.browserOnlyConsentVersion !== BROWSER_ONLY_CONSENT_VERSION
+    )
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     if (
       s.status !== 'ACTIVE' ||

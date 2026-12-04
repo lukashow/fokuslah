@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ScreenTrackRequestSchema, ScreenTrackReplySchema } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
-import { Clock } from '../../common/clock/clock';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 import { ScreenSessionAccessRepository } from './screen-session-access.repository';
 import { ScreenBindingStore } from './screen-binding-store';
@@ -23,8 +22,11 @@ export class ScreenBinding {
     private readonly store: ScreenBindingStore,
     private readonly io: RealtimeEmitter,
     private readonly access: ScreenSessionAccessRepository,
-    private readonly time: Clock,
   ) {}
+
+  watchConsent(owner: string, abort: () => void) {
+    return this.io.watchScreenConsent(owner, abort);
+  }
 
   async requireBrowserOnly(
     userId: string,
@@ -42,7 +44,7 @@ export class ScreenBinding {
       );
     };
     const lease = await read();
-    if (!lease) throw denied();
+    if (!lease || !Number.isFinite(lease.since)) throw denied();
     const abort = new AbortController();
     const recheck = async () => {
       if (abort.signal.aborted || !(await this.io.hasScreenSocket('auth:' + auth, host)))
@@ -64,7 +66,7 @@ export class ScreenBinding {
           s.browserOnly = s.browserOnly?.filter((x) => x.id !== lease.id || x.sessionId !== pinned);
         });
       },
-      eligibleSince: this.time.now(),
+      eligibleSince: new Date(lease.since),
       signal: abort.signal,
       recheck,
       pinSession: async (id) => {

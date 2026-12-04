@@ -140,6 +140,8 @@ export class AiSdkProvider implements AiProvider {
     };
     while (!signal.aborted) {
       try {
+        if (input.authorizeAttempt) await input.authorizeAttempt();
+        if (signal.aborted) break;
         const result = await this.generate(req);
         if (signal.aborted) break;
         account(result.usage);

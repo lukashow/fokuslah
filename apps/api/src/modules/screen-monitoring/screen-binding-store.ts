@@ -7,6 +7,7 @@ export interface BrowserOnlyLease {
   id: string;
   host: string;
   auth: string;
+  since: number;
   sessionId?: string;
 }
 export interface OwnerBindings {
@@ -45,10 +46,7 @@ export class ScreenBindingStore implements OnApplicationShutdown {
       const state = raw ? (JSON.parse(raw) as OwnerBindings) : blank();
       const result = fn(state);
       state.revision = randomUUID();
-      if (
-        await this.redis.eval(cas, 1, key, raw ?? '', JSON.stringify(state))
-      )
-        return result;
+      if (await this.redis.eval(cas, 1, key, raw ?? '', JSON.stringify(state))) return result;
     }
     throw new Error('Screen binding changed concurrently');
   }

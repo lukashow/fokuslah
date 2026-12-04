@@ -29,22 +29,23 @@ export class ScreenChecksService {
   ) {
     const owner = user.id;
     const read = (tx?: QuotaTx) => this.repository.snapshot(owner, sessionId, connectionId, tx);
-    const s = await read();
-    const lease = await this.binding.require(
-      owner,
-      user.authSessionId,
-      connectionId,
-      sessionId,
-      'upload',
-    );
+    const revocation = new AbortController();
+    const unwatch = await this.binding.watchConsent(owner, () => revocation.abort());
     try {
-      const signal = AbortSignal.any([caller, lease.signal]);
+      const s = await read();
+      const lease = await this.binding.require(
+        owner,
+        user.authSessionId,
+        connectionId,
+        sessionId,
+        'upload',
+      );
+      const signal = AbortSignal.any([caller, lease.signal, revocation.signal]);
       const received = this.clock.now();
       // Clamp per BR-GEN-02; reject evidence from an earlier consent, phase or share.
       const checkedAt = new Date(Math.min(Math.max(+capturedAt, +s.startedAt), +received + 5000));
-      const current = async (state: typeof s) => {
+      const current = (state: typeof s) => {
         if (
-          (lease.recheck && !(await lease.recheck())) ||
           signal.aborted ||
           +capturedAt < Math.max(state.since, +lease.eligibleSince) ||
           (state.latest && +state.latest >= +checkedAt) ||
@@ -53,16 +54,28 @@ export class ScreenChecksService {
         )
           throw new AppException('SESSION_INVALID_TRANSITION');
       };
-      await current(s);
+      const recheckTrack = async () => {
+        if (signal.aborted || !(await lease.recheck()) || signal.aborted)
+          throw new AppException('SESSION_INVALID_TRANSITION');
+      };
+      current(s); // Admission has already challenged the host's live track.
       const id = randomUUID();
       // CR-0024: no tab-context enrichment; classification uses the image only.
       const { classification, quota } = await this.ai.classify(
         owner,
-        { context: s.context, image, signal },
+        {
+          context: s.context,
+          image,
+          signal,
+          authorizeAttempt: async () => {
+            await recheckTrack();
+            current(await read());
+          },
+        },
         {
           commit: async (tx, classification) => {
-            const locked = await read(tx);
-            await current(locked);
+            await recheckTrack();
+            current(await read(tx));
             const now = this.clock.now();
             await this.repository.save(tx, {
               id,
@@ -78,8 +91,7 @@ export class ScreenChecksService {
                   : (this.env.AI_MODEL_SCREEN ?? 'unconfigured'),
               createdAt: now,
             });
-            if ((lease.recheck && !(await lease.recheck())) || signal.aborted)
-              throw new AppException('SESSION_INVALID_TRANSITION');
+            await recheckTrack();
           },
         },
       );
@@ -93,7 +105,7 @@ export class ScreenChecksService {
         quota,
       };
     } finally {
-      // No explicit release: the lease lives with the host socket (CR-0024).
+      unwatch();
     }
   }
 

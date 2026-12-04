@@ -162,6 +162,22 @@ describe('AiSdkProvider (offline)', () => {
     });
   });
 
+  it('rechecks authorization before a schema retry and never sends an image after revocation', async () => {
+    let revoked = false;
+    const transport = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      revoked = true;
+      return response('invalid structured verdict');
+    });
+    const authorizeAttempt = vi.fn(async () => {
+      if (revoked) throw new Error('consent revoked');
+    });
+    await expect(
+      new AiSdkProvider(ilmu, clock).classifyScreen({ ...input, authorizeAttempt }),
+    ).rejects.toMatchObject({ code: 'AI_PROVIDER_UNAVAILABLE' });
+    expect(authorizeAttempt).toHaveBeenCalledTimes(2);
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
   it('dispatches the configured ILMU default model and logs its resolved identity without fallback on redirect', async () => {
     const env = parseEnv({
       DATABASE_URL: 'postgres://localhost/test',

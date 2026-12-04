@@ -49,14 +49,15 @@ export class ScreenPairing {
     const id = randomUUID();
     return this.store.change(p.id, (s) => {
       if (
-        s.browserOnly?.some(
-          (x) => x.host === p.socket && x.sessionId && x.sessionId !== sessionId,
-        )
+        s.browserOnly?.some((x) => x.host === p.socket && x.sessionId && x.sessionId !== sessionId)
       )
         return null;
       const others = (s.browserOnly ?? []).filter((row) => row.host !== p.socket);
       if (others.length >= 32) return null;
-      s.browserOnly = [...others, { id, host: p.socket, auth: p.authSessionId, sessionId }];
+      s.browserOnly = [
+        ...others,
+        { id, host: p.socket, auth: p.authSessionId, sessionId, since: +this.time.now() },
+      ];
       return { leaseId: id };
     });
   }

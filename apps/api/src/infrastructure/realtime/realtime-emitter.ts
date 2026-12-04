@@ -10,6 +10,9 @@ import { SCREEN_INVALIDATIONS } from './screen-invalidation';
 export class RealtimeEmitter implements OnApplicationShutdown {
   private server?: Server;
   private subscriber?: Redis;
+  private screenSubscriber?: Redis;
+  private screenSubscription?: Promise<unknown>;
+  private readonly screenChecks = new Map<string, Set<() => void>>();
 
   constructor(@Inject(REDIS) private readonly publisher: Redis) {}
 
@@ -17,7 +20,54 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     this.server = server;
   }
   async cancelScreenConsent(owner: string) {
+    this.abortScreenChecks(owner);
     await this.publisher.publish(SCREEN_INVALIDATIONS, JSON.stringify([owner, 'base']));
+  }
+
+  private abortScreenChecks(owner: string) {
+    this.screenChecks.get(owner)?.forEach((abort) => abort());
+  }
+
+  async watchScreenConsent(owner: string, abort: () => void) {
+    if (!this.screenSubscriber) {
+      const subscriber = this.publisher.duplicate();
+      this.screenSubscriber = subscriber;
+      subscriber.on('error', () =>
+        Logger.warn('SCREEN cancellation subscription unavailable', 'Realtime'),
+      );
+      subscriber.on('close', () => {
+        for (const owner of this.screenChecks.keys()) this.abortScreenChecks(owner);
+      });
+      subscriber.on('message', (channel: string, value: string) => {
+        if (channel !== SCREEN_INVALIDATIONS) return;
+        try {
+          const decoded: unknown = JSON.parse(value);
+          if (Array.isArray(decoded) && decoded[1] === 'base' && typeof decoded[0] === 'string')
+            this.abortScreenChecks(decoded[0]);
+        } catch {
+          // Ignore malformed control messages without logging their payload.
+        }
+      });
+      this.screenSubscription = subscriber
+        .subscribe(SCREEN_INVALIDATIONS)
+        .catch((error: unknown) => {
+          subscriber.disconnect();
+          this.screenSubscriber = undefined;
+          this.screenSubscription = undefined;
+          throw error;
+        });
+    }
+    await this.screenSubscription;
+    if (this.screenSubscriber?.status !== 'ready')
+      throw new Error('SCREEN cancellation unavailable');
+    const waiting = this.screenChecks.get(owner) ?? new Set<() => void>();
+    this.screenChecks.set(owner, waiting);
+    waiting.add(abort);
+    return () => {
+      waiting.delete(abort);
+      if (!waiting.size && this.screenChecks.get(owner) === waiting)
+        this.screenChecks.delete(owner);
+    };
   }
 
   /** Private live delivery only. Never the user/session room, and no delivery queue. */
@@ -187,6 +237,8 @@ export class RealtimeEmitter implements OnApplicationShutdown {
   }
 
   onApplicationShutdown(): void {
+    for (const owner of this.screenChecks.keys()) this.abortScreenChecks(owner);
+    this.screenSubscriber?.disconnect();
     this.subscriber?.disconnect();
   }
 }

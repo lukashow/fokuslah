@@ -26,6 +26,8 @@ export class ScreenAiService {
       userId,
       async (signal) => {
         if (signal.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
+        await input.authorizeAttempt?.();
+        if (signal.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
         const output = await this.provider.classifyScreen({ ...input, signal });
         const parsed = ScreenClassificationSchema.safeParse(output.classification);
         if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
