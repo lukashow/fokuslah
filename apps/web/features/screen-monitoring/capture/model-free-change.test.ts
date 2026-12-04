@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ScreenCadence } from './cadence';
 import { ModelFreeChange } from './model-free-change';
-import { reviewedBoundDetector } from './model-free-detector';
+import { createModelFreeDetector, reviewedBoundDetector } from './model-free-detector';
 
 // Exact, image-like baselines are permitted only here, on generated fixtures.
 type Pixel = (x: number, y: number) => number;
@@ -49,15 +49,15 @@ const feed =
 // Seeded reproducibility for this synthetic comparison, never a production basis.
 function fresh() {
   let seed = 123;
-  const indices = Uint16Array.from({ length: 128 }, () => {
+  const indices = Uint16Array.from({ length: 256 }, () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed >>> 16;
   });
   return new ModelFreeChange(indices);
 }
 describe('synthetic reference vs model-free candidate (CR-0021)', () => {
-  it('keeps the live detector closed and distinguishes brightness even when dHash collides', () => {
-    expect(reviewedBoundDetector()).toBeUndefined();
+  it('enables the reviewed 32-bit bound detector and distinguishes brightness even when dHash collides', () => {
+    expect(reviewedBoundDetector()).toBe(createModelFreeDetector);
     expect(reference(dark, light)).toEqual({ bits: 0, mae: 190, frozen: false });
     expect(reference(dark, dark).frozen).toBe(true);
   });
