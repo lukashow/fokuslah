@@ -36,7 +36,9 @@ export const CreateMediaAssetSchema = z
     (v) =>
       v.source === 'STATIC'
         ? v.url.startsWith('/media/')
-        : v.kind === 'BACKGROUND_VIDEO' && normalizeYoutubeVideoId(v.url) !== null,
+        : v.source === 'STREAM'
+          ? v.url.startsWith('https://')
+          : v.kind === 'BACKGROUND_VIDEO' && normalizeYoutubeVideoId(v.url) !== null,
     { path: ['url'], message: 'Invalid media source' },
   );
 export const UpdateMediaAssetSchema = z
