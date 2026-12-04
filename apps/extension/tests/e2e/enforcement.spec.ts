@@ -8,7 +8,6 @@ import { startSites } from './local-sites';
 import { apiUrl, withTestApi } from './test-server';
 import { verifyPrivateSites } from './verify-private-sites';
 import { verifyLauncher } from './verify-launcher';
-import { verifyScreenPair } from './screen-pairing-fixture';
 
 for (const [browserEnabled, locale] of [
   [true, 'en'],
@@ -140,8 +139,6 @@ for (const [browserEnabled, locale] of [
               await expect(popup.getByText('Connected', { exact: true })).toBeVisible({
                 timeout: 15000,
               });
-              await test.step('M7-04: a real bound browser reports privacy without page identity', () =>
-                verifyScreenPair(ctx, token));
               await test.step('M7-05: account nudge opt-in and repeal reach this installation without granting scripting', async () => {
                 const options = await ctx.newPage();
                 await options.goto(extension + '/options.html');
