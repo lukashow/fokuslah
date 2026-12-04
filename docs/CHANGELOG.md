@@ -25,6 +25,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Web auth:** When enabled, a new GitHub user whose OAuth return reaches login can enter the existing signup form without restarting authorization; matching verified primary-email proof skips redundant verification (CR-0026).
 - **Screen monitoring:** New sessions honor the saved heartbeat, the live HUD exposes Privacy Pause, and an unavailable quota check has its own retry state.
 - **Focus sessions:** The summary offers retry when screen timeline eligibility could not load; summary and history preserve one-decimal productivity.
 - **Extension:** Options no longer offers a retired in-page reminder opt-in; existing grants can be withdrawn. Token rotation no longer marks a connected device offline.

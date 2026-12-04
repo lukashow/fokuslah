@@ -36,7 +36,7 @@ Offer Firebase email/password, Google and GitHub on Web only. Exchange a verifie
 | 3 | ADR 0032; ADR 0006; auth, database, overview, deployment, PRV-09 | Narrow approved architecture and provider requirements |
 | 4 | Roadmap, project state and changelog | Record default-off implementation and live readiness gates |
 
-The migration is additive for existing accounts. Both flags stay off; the real provider is never required in CI. Production setup requires a pinned Firebase project, owned callback domain, authorized providers and custom email action handler. Roll back exposure with the flags; keep identity and account data intact. Existing sessions are not Firebase sessions.
+The migration is additive for existing accounts. Both flags stay off; the real provider is never required in CI. Production setup requires a pinned Firebase project, owned callback domain, and authorized providers. Retain Firebase's default hosted email action handler per CR-0026. Keep identity and account data intact during rollback, and preserve an access path for any Firebase-only users. Existing sessions are not Firebase sessions.
 
 ## 5. Application Log
 

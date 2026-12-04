@@ -50,6 +50,8 @@
 
 For Firebase-linked accounts (CR-0025), the refresh cookie must come from the configured first-party Web origin. Store the Firebase `auth_time` on session creation, not rotation. Before rotation and grace replay, check the provider's current valid-since timestamp and disabled/deleted state. Revoke stale sessions and disconnect their sockets on detection; legacy refresh does not call Firebase.
 
+For enabled CR-0026 sign-in, the broker checks `/user` and `/user/emails` at GitHub using the short-lived provider credential. These are server-side calls only, with a shared timeout and redirects denied. The password and account-linking rules in FR-AUTH-15 remain unchanged.
+
 ## 3. Client Token Handling
 
 | Client           | Access token                                      | Refresh token                                                                                            | Notes                                                                                                                                    |

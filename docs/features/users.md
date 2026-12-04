@@ -36,6 +36,8 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 | FR-USR-11 | Data export per BR-DATA-04; download endpoint streams the decrypted JSON with `Content-Disposition: attachment; filename="fokuslah-export-{date}.json"`.                                                                                                                                                                                                                                                                                                                 |
 | FR-USR-12 | `lastActiveAt` updated at most hourly by an interceptor; never exposed to other users.                                                                                                                                                                                                                                                                                                                                                                                   |
 
+When enabled, CR-0026 permits the same GitHub email proof as FR-AUTH-15 for Firebase deletion reauthentication. The linked UID, recent sign-in, and single-use session binding required by FR-USR-10 still apply.
+
 ## 5. Data
 
 `User`, `UserPreferences`, `ProductivityGoal`, `GoalAchievement`, `DataExport`, `StoredObject` — [domain-model.md §2](../business/domain-model.md#2-identity--account-phase-1).
