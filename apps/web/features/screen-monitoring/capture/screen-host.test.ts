@@ -19,7 +19,7 @@ const eligible: ScreenHostGate = {
   boundReady: true,
   privacy: 'ELIGIBLE',
   contextKey: 'revision-1',
-  quotaAvailable: true,
+  quota: 'READY',
   quotaPeriod: 'day1',
 };
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -375,6 +375,18 @@ describe('host evidence and changes', () => {
   );
 });
 describe('fail-closed observation generations', () => {
+  it('regression: pending and unavailable quota block all pixels without reporting exhaustion (BR-SCR-07)', async () => {
+    const h = setup();
+    await h.update({ quota: 'LOADING' });
+    expect(h.host.state.status).toBe('QUOTA_LOADING');
+    await h.update({ quota: 'UNAVAILABLE' });
+    expect(h.host.state.status).toBe('QUOTA_UNAVAILABLE');
+    expect(h.capture).not.toHaveBeenCalled();
+    expect(h.upload).not.toHaveBeenCalled();
+    await h.update({ quota: 'READY' });
+    expect(h.upload).toHaveBeenCalledOnce();
+    expect(h.host.state.status).toBe('ACTIVE');
+  });
   it('never uploads if the shared engine paused between the sample and dispatch, before a UI refresh', async () => {
     const h = setup();
     let resolve!: (b: Blob) => void;
@@ -412,7 +424,9 @@ describe('fail-closed observation generations', () => {
     { host: false },
     { consent: false },
     { focus: false },
-    { quotaAvailable: false },
+    { quota: 'EXHAUSTED' } as const,
+    { quota: 'UNAVAILABLE' } as const,
+    { quota: 'LOADING' } as const,
   ])('never samples blocked state %o', async (gate) => {
     const h = setup(true);
     await h.update(gate);

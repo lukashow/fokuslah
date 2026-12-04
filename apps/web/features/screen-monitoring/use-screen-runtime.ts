@@ -141,7 +141,8 @@ export function useScreenRuntime(
       );
     };
     const assertSample = (signal: AbortSignal) => {
-      if (checksPaused() || !live() || signal.aborted)
+      const { data, isError } = latest.current.quota;
+      if (checksPaused() || !live() || signal.aborted || isError || !data || data.usedToday >= data.limit)
         throw new DOMException('Screen scope ended', 'AbortError');
     };
     const createDetector = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -181,7 +182,7 @@ export function useScreenRuntime(
           void q.invalidateQueries({ queryKey: ['screen-quota', owner] });
       },
       upload: async (image, at, signal) => {
-        if (checksPaused() || !live() || signal.aborted) throw new Error('Screen scope ended');
+        assertSample(signal);
         return await uploadScreen(s.id, scope.connection, image, at, signal);
       },
     });
@@ -244,7 +245,13 @@ export function useScreenRuntime(
         privacy: 'ELIGIBLE',
         contextKey: String(revision),
         screenHeartbeatSeconds: settings.screenHeartbeatSeconds,
-        quotaAvailable: !!remaining.data && remaining.data.usedToday < remaining.data.limit,
+        quota: remaining.isError
+          ? 'UNAVAILABLE'
+          : !remaining.data
+            ? 'LOADING'
+            : remaining.data.usedToday >= remaining.data.limit
+              ? 'EXHAUSTED'
+              : 'READY',
         ...(remaining.data ? { quotaPeriod: remaining.data.resetsAt } : {}),
       };
       host.update(gate);
@@ -298,7 +305,7 @@ export function useScreenRuntime(
   }, [s.id, c.share, c.owner, c.scope.connection, c.source, q]);
   useLayoutEffect(() => {
     refresh.current();
-  }, [s, consent, quota.data, c.binding, targetDomains, targetCatalog]);
+  }, [s, consent, quota.data, quota.isError, c.binding, targetDomains, targetCatalog]);
   // Recover a quota latch at the server's reset instant, never a client-guessed midnight.
   useEffect(() => {
     if (!quota.data || quota.data.usedToday < quota.data.limit) return;
@@ -306,5 +313,12 @@ export function useScreenRuntime(
     const timer = window.setTimeout(() => void quota.refetch(), Math.max(1000, until));
     return () => window.clearTimeout(timer);
   }, [quota.data, offset, quota.refetch]);
-  return { status, violation, error, quota: quota.data, acknowledge: () => acknowledge.current() };
+  return {
+    status,
+    violation,
+    error,
+    quota: quota.data,
+    refetchQuota: quota.refetch,
+    acknowledge: () => acknowledge.current(),
+  };
 }

@@ -6,7 +6,14 @@ import type { EngineOutput } from '../../attention-monitoring/engine/types';
 /** No identifiers from a tab, page, frame or prompt belong in this public state. */
 export type ScreenHostState = {
   mode: 'HEARTBEAT_ONLY' | 'CHANGE_DRIVEN';
-  status: 'SUSPENDED' | 'SUPPRESSED' | 'ACTIVE' | 'DEGRADED' | 'QUOTA_EXHAUSTED';
+  status:
+    | 'SUSPENDED'
+    | 'SUPPRESSED'
+    | 'ACTIVE'
+    | 'DEGRADED'
+    | 'QUOTA_LOADING'
+    | 'QUOTA_UNAVAILABLE'
+    | 'QUOTA_EXHAUSTED';
   inFlight: boolean;
   lastCheck?: Pick<ScreenCheckResult, 'checkedAt' | 'relevance' | 'category'>;
 };
@@ -18,7 +25,7 @@ export type ScreenHostGate = {
   privacy: 'ELIGIBLE' | 'EXCLUDED' | 'UNKNOWN';
   /** Opaque revision. Change on task, targets, config, tab, share or installation changes. */
   contextKey: string;
-  quotaAvailable: boolean;
+  quota: 'READY' | 'LOADING' | 'UNAVAILABLE' | 'EXHAUSTED';
   /** Validated monitoring snapshot; legacy sessions without this field use the shared default. */
   screenHeartbeatSeconds?: number;
   /** Authoritative status.resetsAt, not the client's guess at a user's midnight. */
