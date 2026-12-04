@@ -19,6 +19,7 @@ export function CheckboxItem({
   className,
   disabled,
   ariaLabel,
+  'aria-describedby': ariaDescribedby,
 }: {
   id?: string;
   checked: boolean;
@@ -31,11 +32,13 @@ export function CheckboxItem({
   disabled?: boolean;
   /** Accessible name for the checkbox control itself. */
   ariaLabel?: string;
+  /** Passed through to the checkbox control. */
+  'aria-describedby'?: string;
 }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]',
+        'flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.04]',
         className,
       )}
     >
@@ -45,10 +48,12 @@ export function CheckboxItem({
         disabled={disabled}
         onCheckedChange={(value) => onCheckedChange(value === true)}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedby}
+        className="mt-0.5"
       />
       <span
         className={cn(
-          'min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white',
+          'min-w-0 flex-1 text-sm font-medium text-ink dark:text-white',
           checked && 'text-muted-foreground line-through dark:text-muted-foreground',
         )}
       >
