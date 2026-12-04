@@ -16,7 +16,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker. The extension-binding path (two-path setup, binding status) is hidden behind the new `FEATURE_SCREEN_BINDING` flag, default off.
+- **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker.
+
+### Removed
+
+- **screen monitoring:** The extension no longer participates in screen monitoring at all (CR-0024): extension binding, host challenge, tab signals and transient browser enrichment are removed from web, extension and API; screen checks rely on the captured image and the local sensitive-screen veto only. The extension keeps blocking, nudges, launcher and device registration.
 
 ### Fixed
 
