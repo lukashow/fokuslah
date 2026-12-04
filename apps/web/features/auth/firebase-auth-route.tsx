@@ -16,6 +16,7 @@ import { LoginForm } from './login-form';
 import { RegisterForm } from './register-form';
 import { VerifyEmailPanel } from './verify-email-panel';
 import type { FirebaseUser } from './firebase-client';
+import { FirebasePasswordField } from './firebase-password-field';
 import { authErrorCode } from './hooks';
 
 type Route = 'login' | 'register' | 'forgot' | 'verify';
@@ -27,6 +28,15 @@ type SignInContext = {
 const loadFirebase = () => import('./firebase-client');
 const inputStyle = 'rounded-control border bg-background px-3 py-2';
 const PROVIDER_ACCOUNT_CONFLICT = 'auth/account-exists-with-different-credential';
+
+function passwordPolicyRejected(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (error.code === 'auth/password-does-not-meet-requirements' ||
+      error.code === 'auth/weak-password')
+  );
+}
 
 function credentialErrorCode(error: unknown): string {
   if (error instanceof Error && 'code' in error && error.code === PROVIDER_ACCOUNT_CONFLICT) {
@@ -245,7 +255,11 @@ function FirebaseCredentials({
     try {
       await action();
     } catch (reason) {
-      setError(credentialErrorCode(reason));
+      setError(
+        signup && !finishing && passwordPolicyRejected(reason)
+          ? 'policyRejected'
+          : credentialErrorCode(reason),
+      );
     } finally {
       setBusy(false);
     }
@@ -272,7 +286,7 @@ function FirebaseCredentials({
         return;
       }
       if (signup && !finishing && !RegisterSchema.shape.password.safeParse(password).success) {
-        setError('VALIDATION_FAILED');
+        setError('policyRejected');
         return;
       }
       const address = email.trim();
@@ -375,7 +389,7 @@ function FirebaseCredentials({
         )}
       </h1>
       {notice && <p role="status">{t(notice)}</p>}
-      {error && (
+      {error && error !== 'policyRejected' && (
         <p role="alert">
           {accountConflict
             ? t('accountSignInConflict')
@@ -439,19 +453,28 @@ function FirebaseCredentials({
                 onChange={(event) => setEmail(event.target.value)}
               />
             </label>
-            {!forgot && (
+            {signup && !finishing ? (
+              <FirebasePasswordField
+                value={password}
+                rejected={error === 'policyRejected'}
+                onChange={(value) => {
+                  setPassword(value);
+                  if (error === 'policyRejected') setError('');
+                }}
+              />
+            ) : !forgot ? (
               <label className="grid gap-1">
                 {t('password')}
                 <input
                   className={inputStyle}
                   type="password"
                   required
-                  autoComplete={signup && !finishing ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
               </label>
-            )}
+            ) : null}
             {!forgot && !reauth ? (
               <Link
                 href={APP_ROUTES.FORGOT_PASSWORD}
@@ -517,13 +540,13 @@ function FirebaseEmailAction({
 }) {
   const t = useTranslations('auth.firebase');
   const [password, setPassword] = useState('');
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error' | 'policyRejected'>('idle');
   const reset = mode === 'resetPassword';
   async function apply(event: FormEvent) {
     event.preventDefault();
     if (!code || state === 'busy') return;
     if (reset && !RegisterSchema.shape.password.safeParse(password).success) {
-      setState('error');
+      setState('policyRejected');
       return;
     }
     setState('busy');
@@ -535,8 +558,8 @@ function FirebaseEmailAction({
       setPassword('');
       window.history.replaceState(null, '', window.location.pathname + '?mode=' + mode);
       setState('done');
-    } catch {
-      setState('error');
+    } catch (reason) {
+      setState(reset && passwordPolicyRejected(reason) ? 'policyRejected' : 'error');
     }
   }
   return (
@@ -554,17 +577,14 @@ function FirebaseEmailAction({
           {(!code || state === 'error') && <p role="alert">{t('actionError')}</p>}
           <form className="grid gap-3" onSubmit={(event) => void apply(event)}>
             {reset && (
-              <label className="grid gap-1">
-                {t('password')}
-                <input
-                  className={inputStyle}
-                  required
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </label>
+              <FirebasePasswordField
+                value={password}
+                rejected={state === 'policyRejected'}
+                onChange={(value) => {
+                  setPassword(value);
+                  if (state === 'policyRejected') setState('idle');
+                }}
+              />
             )}
             <PillButton type="submit" disabled={!code || state === 'busy'}>
               {t(reset ? 'resetTitle' : 'verifyTitle')}

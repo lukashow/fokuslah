@@ -13,6 +13,8 @@ const fixture = vi.hoisted(() => ({
   createUser: vi.fn(),
   signIn: vi.fn(),
   sendEmailVerification: vi.fn(),
+  validatePassword: vi.fn(),
+  confirmPasswordReset: vi.fn(),
   clearReturnedUser: vi.fn(),
   query: '',
 }));
@@ -46,6 +48,8 @@ vi.mock('./firebase-client', () => ({
     sendEmailVerification: fixture.sendEmailVerification,
     createUserWithEmailAndPassword: fixture.createUser,
     signInWithEmailAndPassword: fixture.signIn,
+    validatePassword: fixture.validatePassword,
+    confirmPasswordReset: fixture.confirmPasswordReset,
   },
 }));
 
@@ -104,6 +108,78 @@ it.each(['login', 'register'] as const)(
     expect(container.querySelector('a[href*="finish="]')).toBeNull();
   },
 );
+
+async function enterPassword(value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  if (!setter) throw new Error('Native input setter missing');
+  const input = container.querySelector('input[autocomplete="new-password"]');
+  expect(input).not.toBeNull();
+  await act(async () => {
+    setter.call(input, value);
+    input?.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+it('renders an updating checklist from the provider policy on new-password fields only', async () => {
+  fixture.validatePassword.mockImplementation(async (_auth: unknown, value: string) => ({
+    passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
+    meetsMinPasswordLength: value.length >= 10,
+    containsUppercaseLetter: /[A-Z]/.test(value),
+    containsLowercaseLetter: /[a-z]/.test(value),
+    containsNumericCharacter: /[0-9]/.test(value),
+    containsNonAlphanumericCharacter: value.includes('!'),
+  }));
+  await mount('register');
+  expect(container.querySelector('input[aria-describedby]')).not.toBeNull();
+  expect(
+    container.querySelector('[data-password-rule="special"]')?.getAttribute('data-state'),
+  ).toBe('pending');
+  await enterPassword('Study123456');
+  expect(
+    container.querySelector('[data-password-rule="special"]')?.getAttribute('data-state'),
+  ).toBe('missing');
+  await enterPassword('Study123456!');
+  expect(
+    container.querySelector('[data-password-rule="special"]')?.getAttribute('data-state'),
+  ).toBe('met');
+  expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
+  fixture.validatePassword.mockClear();
+  await mount('login');
+  expect(container.querySelector('[data-password-rule]')).toBeNull();
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
+});
+
+it('keeps local guidance and does not block signup when policy lookup fails', async () => {
+  fixture.validatePassword.mockRejectedValue(new Error('unavailable'));
+  fixture.createUser.mockResolvedValueOnce({ user: { emailVerified: false } });
+  await submitEmailSignup();
+  expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
+  expect(container.textContent).toContain('policyUnavailable');
+  expect(fixture.validatePassword).toHaveBeenCalledOnce();
+  expect(fixture.createUser).toHaveBeenCalledOnce();
+});
+
+it('shows specific guidance when the provider rejects a proposed password', async () => {
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/password-does-not-meet-requirements' }),
+  );
+  await submitEmailSignup();
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('passwordRules.policyRejected');
+  expect(fixture.signIn).not.toHaveBeenCalled();
+});
+
+it('shows the checklist on the app-owned password reset action, but not email verification', async () => {
+  fixture.query = 'mode=resetPassword&oobCode=fixture';
+  await act(async () => root.render(<FirebaseAuthRoute route="verify" />));
+  await act(async () => await vi.dynamicImportSettled());
+  expect(
+    container.querySelector('input[autocomplete="new-password"][aria-describedby]'),
+  ).not.toBeNull();
+  expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
+  fixture.query = 'mode=verifyEmail&oobCode=fixture';
+  await act(async () => root.render(<FirebaseAuthRoute route="verify" />));
+  expect(container.querySelector('[data-password-rule]')).toBeNull();
+});
 
 it.each(['login', 'forgot'] as const)('preserves explicit legacy %s URLs', async (route) => {
   fixture.query = 'legacy=1';
