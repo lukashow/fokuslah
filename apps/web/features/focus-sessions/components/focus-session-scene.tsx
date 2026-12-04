@@ -32,7 +32,7 @@ export function FocusSessionScene({
   connectionId,
   header,
   children,
-  screenDrawer,
+  renderScreenHud,
   habitsDrawer,
 }: {
   session: FocusSessionState;
@@ -41,13 +41,14 @@ export function FocusSessionScene({
   /** The page header (title + subtitle) shares the top row with the HUD controls. */
   header?: React.ReactNode;
   children: React.ReactNode;
-  /** Live screen monitoring content (screen-monitoring feature). */
-  screenDrawer?: React.ReactNode;
+  /** The one screen runtime stays mounted in the HUD; only its details use the drawer. */
+  renderScreenHud?: (details: HTMLDivElement | null) => React.ReactNode;
   /** Due-habits content for the current phase (habits feature). */
   habitsDrawer?: React.ReactNode;
 }) {
   const t = useTranslations('focus.scene');
   const [drawers, setDrawers] = useState<SceneDrawerId[]>([]);
+  const [screenDetails, setScreenDetails] = useState<HTMLDivElement | null>(null);
   const overview = useAnalyticsOverviewQuery('DAILY');
   const taskPanel = useSessionTaskPanelQuery(session.id);
 
@@ -113,30 +114,35 @@ export function FocusSessionScene({
           stacked drawer rail anchors to the controls container, so open
           drawers always hang below the buttons. */}
         <div className="relative z-20 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">{header}</div>
+          <div className="grid min-w-0 flex-1 gap-2">
+            {header}
+            {renderScreenHud?.(screenDetails)}
+          </div>
           <div className="relative flex shrink-0 flex-col items-end">
             <div className="flex items-center gap-2">
-              {controls.map((button) => {
-                const active = drawers.includes(button.id);
-                return (
-                  <button
-                    key={button.id}
-                    type="button"
-                    title={button.label}
-                    aria-label={button.label}
-                    aria-pressed={active}
-                    onClick={() => toggle(button.id)}
-                    className={cn(
-                      'grid size-11 place-items-center rounded-card border transition',
-                      active
-                        ? 'border-ink bg-ink text-white shadow-md dark:border-white dark:bg-white dark:text-ink'
-                        : 'border-white/80 bg-white/90 text-ink shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md hover:brightness-95 dark:border-white/10 dark:bg-[#1d1e24]/90 dark:text-white dark:shadow-xl',
-                    )}
-                  >
-                    <Icon name={button.icon} className="size-4" />
-                  </button>
-                );
-              })}
+              {controls
+                .filter((button) => button.id !== 'screen' || renderScreenHud)
+                .map((button) => {
+                  const active = drawers.includes(button.id);
+                  return (
+                    <button
+                      key={button.id}
+                      type="button"
+                      title={button.label}
+                      aria-label={button.label}
+                      aria-pressed={active}
+                      onClick={() => toggle(button.id)}
+                      className={cn(
+                        'grid size-11 place-items-center rounded-card border transition',
+                        active
+                          ? 'border-ink bg-ink text-white shadow-md dark:border-white dark:bg-white dark:text-ink'
+                          : 'border-white/80 bg-white/90 text-ink shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md hover:brightness-95 dark:border-white/10 dark:bg-[#1d1e24]/90 dark:text-white dark:shadow-xl',
+                      )}
+                    >
+                      <Icon name={button.icon} className="size-4" />
+                    </button>
+                  );
+                })}
             </div>
 
             {/* The stacked drawer rail: open drawers pile up below the HUD
@@ -144,16 +150,10 @@ export function FocusSessionScene({
               content. Each newly opened drawer stacks below the previously
               opened one. */}
             <div className="design-scrollbar pointer-events-none absolute right-0 top-[calc(100%+0.75rem)] z-20 flex max-h-[60dvh] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-y-auto pb-1 sm:w-80">
-              {/* The screen drawer stays mounted (visually hidden when closed)
-                  so its runtime — sampling, heartbeat, uploads — keeps running
-                  while the drawer is closed; only the wrapper is hidden. */}
-              {screenDrawer ? (
-                <div
-                  className={drawers.includes('screen') ? 'contents' : 'hidden'}
-                  aria-hidden={!drawers.includes('screen')}
-                >
-                  <SceneDrawerCard onClose={() => close('screen')}>{screenDrawer}</SceneDrawerCard>
-                </div>
+              {renderScreenHud && drawers.includes('screen') ? (
+                <SceneDrawerCard onClose={() => close('screen')}>
+                  <div ref={setScreenDetails} />
+                </SceneDrawerCard>
               ) : null}
               {drawers
                 .filter((id) => id !== 'screen')

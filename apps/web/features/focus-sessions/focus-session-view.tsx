@@ -139,7 +139,11 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     if (!session || session.status !== 'ACTIVE') return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
-      if (target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      if (
+        event.defaultPrevented ||
+        (target instanceof HTMLElement &&
+          target.closest('input, textarea, select, button, a, [contenteditable="true"]'))
+      )
         return;
       if (event.code === 'Space') {
         event.preventDefault();
@@ -289,17 +293,18 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             </p>
           </header>
         }
-        screenDrawer={
-          screenRequired && session.isHost ? (
-            <SceneScreenDrawer>
-              <LiveScreen
-                session={session}
-                connection={connected && online ? connectionId : undefined}
-                offset={offset}
-                registerResume={registerResume}
-              />
-            </SceneScreenDrawer>
-          ) : null
+        renderScreenHud={
+          screenRequired && session.isHost
+            ? (details) => (
+                <LiveScreen
+                  session={session}
+                  connection={connected && online ? connectionId : undefined}
+                  offset={offset}
+                  registerResume={registerResume}
+                  details={details}
+                />
+              )
+            : undefined
         }
         habitsDrawer={
           <SceneHabitsDrawer>
@@ -557,17 +562,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           </div>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-/** Drawer wrapper for the live screen monitoring panel (sixth HUD widget). */
-function SceneScreenDrawer({ children }: { children: React.ReactNode }) {
-  const t = useTranslations('focus.scene');
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <SceneDrawerHeader title={t('drawer.screen')} />
-      {children}
     </div>
   );
 }

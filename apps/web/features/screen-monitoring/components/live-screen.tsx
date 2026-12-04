@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { createPortal } from 'react-dom';
 import type { FocusSessionState } from '@fokuslah/schemas';
 import { Badge, Surface, PillButton } from '@/components/design';
 import { useScreenPreferences } from '../api/screen-checks';
@@ -14,11 +15,13 @@ export function LiveScreen({
   connection,
   offset,
   registerResume,
+  details,
 }: {
   session: FocusSessionState;
   connection: string | undefined;
   offset: number;
   registerResume: (read: (() => boolean) | null) => void;
+  details: HTMLDivElement | null;
 }) {
   const t = useTranslations('screen'),
     category = useTranslations('catalog.category'),
@@ -52,7 +55,7 @@ export function LiveScreen({
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, [c.share, c.lease, c.owner, session.id]);
-  const { status, quota, violation, error, acknowledge } = useScreenRuntime(
+  const { status, quota, refetchQuota, violation, error, acknowledge } = useScreenRuntime(
     session,
     c,
     c.stoppedByConsent ? false : consent,
@@ -71,67 +74,87 @@ export function LiveScreen({
     session.name;
   const disconnected = session.pauseReason === 'EXTENSION_DISCONNECTED';
   return (
-    <Surface className="grid justify-items-start gap-3" aria-labelledby="screen-live-title">
-      <Badge variant={status?.status === 'ACTIVE' ? 'sage' : 'peach'}>{t('eyebrow')}</Badge>
-      <h2 className="text-xl font-semibold" id="screen-live-title">
-        {t('live.title')}
-      </h2>
-      {disconnected && <p role="status">{t('live.disconnect')}</p>}
-      {!consent || c.stoppedByConsent ? (
-        <p>{t(prefs.isPending ? 'loading' : 'live.noConsent')}</p>
-      ) : !c.ready() ? (
-        <>
-          {/* CR-0024: the lease is host-socket-bound; re-requesting it is the retry. */}
-          <p role="status">{t('fallbackUnavailable')}</p>
-          <PillButton
-            variant="outline"
-            size="sm"
-            onClick={() => void c.source.requestFallback?.(c.scope)}
-          >
-            {t('retry')}
-          </PillButton>
-        </>
-      ) : !c.share ? (
-        <>
-          <p>{t('live.stopped')}</p>
-          <PillButton size="sm" disabled={c.picking} onClick={() => void c.pick()}>
-            {t('resumeShare')}
-          </PillButton>
-        </>
-      ) : (
-        <>
-          <p role="status">
-            {paused ? t('live.privacyPaused') : t('live.' + (status?.status ?? 'SUSPENDED'))}
-          </p>
-          <PillButton
-            variant="outline"
-            size="sm"
-            aria-keyshortcuts="Alt+Shift+P"
-            onClick={() => c.lease.toggleChecks(c.owner, session.id)}
-          >
-            {t(paused ? 'live.resumeChecks' : 'live.pauseChecks')}
-          </PillButton>
-          <small>{t('live.pauseShortcut')}</small>
-          <PrivacyMini lease={c.lease} owner={c.owner} session={session.id} paused={paused} />
-          {c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
-          {status?.mode === 'HEARTBEAT_ONLY' && (
-            <p className="text-sm text-muted-foreground">{t('live.fallback')}</p>
-          )}
-        </>
-      )}
-      {status?.lastCheck && (
-        <p>
-          {t('live.last', {
-            at: format.dateTime(new Date(status.lastCheck.checkedAt), { timeStyle: 'short' }),
-            result: t('verdict.' + status.lastCheck.relevance),
-          })}
-        </p>
-      )}
-      {quota && (
-        <p className="text-sm text-muted-foreground">
-          {t('live.used', { used: quota.usedToday, limit: quota.limit })}
-        </p>
-      )}
+    <section
+      aria-label={t('live.title')}
+      className="w-fit max-w-full rounded-tile border bg-background/90 p-2 text-sm"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={status?.status === 'ACTIVE' && !paused ? 'sage' : 'peach'}>
+          {t('eyebrow')}
+        </Badge>
+        {disconnected && <p role="status">{t('live.disconnect')}</p>}
+        {paused && c.share ? (
+          <p role="status">{t('live.privacyPaused')}</p>
+        ) : consent === undefined ? (
+          <p role="status">{t(prefs.isError ? 'error' : 'loading')}</p>
+        ) : !consent || c.stoppedByConsent ? (
+          <p role="status">{t('live.noConsent')}</p>
+        ) : !c.ready() ? (
+          <>
+            {/* CR-0024: the lease is host-socket-bound; re-requesting it is the retry. */}
+            <p role="status">{t('fallbackUnavailable')}</p>
+            <PillButton
+              variant="outline"
+              size="sm"
+              onClick={() => void c.source.requestFallback?.(c.scope)}
+            >
+              {t('retry')}
+            </PillButton>
+          </>
+        ) : !c.share ? (
+          <>
+            <p role="status">{t('live.stopped')}</p>
+            <PillButton size="sm" disabled={c.picking} onClick={() => void c.pick()}>
+              {t('resumeShare')}
+            </PillButton>
+          </>
+        ) : (
+          <p role="status">{t('live.' + (status?.status ?? 'SUSPENDED'))}</p>
+        )}
+        {c.share && consent !== false && !c.stoppedByConsent && (
+          <>
+            <PillButton
+              variant="outline"
+              size="sm"
+              aria-keyshortcuts="Alt+Shift+P"
+              onClick={() => c.lease.toggleChecks(c.owner, session.id)}
+            >
+              {t(paused ? 'live.resumeChecks' : 'live.pauseChecks')}
+            </PillButton>
+            {status?.status === 'QUOTA_UNAVAILABLE' && !paused && (
+              <PillButton size="sm" variant="outline" onClick={() => void refetchQuota()}>
+                {t('retry')}
+              </PillButton>
+            )}
+            <small>{t('live.pauseShortcut')}</small>
+            <PrivacyMini lease={c.lease} owner={c.owner} session={session.id} paused={paused} />
+          </>
+        )}
+      </div>
+      {details &&
+        createPortal(
+          <Surface className="grid justify-items-start gap-3" aria-labelledby="screen-live-title">
+            <h2 className="text-lg font-semibold" id="screen-live-title">
+              {t('live.title')}
+            </h2>
+            {c.share && c.share.surface !== 'monitor' && <p>{t('limited')}</p>}
+            {status?.mode === 'HEARTBEAT_ONLY' && <p>{t('live.fallback')}</p>}
+            {status?.lastCheck && (
+              <p>
+                {t('live.last', {
+                  at: format.dateTime(new Date(status.lastCheck.checkedAt), { timeStyle: 'short' }),
+                  result: t('verdict.' + status.lastCheck.relevance),
+                })}
+              </p>
+            )}
+            {quota && (
+              <p className="text-sm text-muted-foreground">
+                {t('live.used', { used: quota.usedToday, limit: quota.limit })}
+              </p>
+            )}
+          </Surface>,
+          details,
+        )}
       {violation && session.monitoringConfig.alertTypes.includes('OVERLAY') && (
         <ScreenViolationDialog
           since={violation.since}
@@ -150,6 +173,6 @@ export function LiveScreen({
       )}
       {c.notShared && <p role="status">{t('notShared')}</p>}
       {(error || c.failure) && <p role="alert">{t(c.failure ? 'pickerError' : 'error')}</p>}
-    </Surface>
+    </section>
   );
 }
