@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------ |
-| Status                        | PROPOSED                                                                       |
+| Status                        | APPROVED                                                                       |
 | Requested by                  | lukashow                                                                       |
 | Date                          | 2026-12-04                                                                     |
 | Phase                         | P1 (screen monitoring scope)                                                   |
