@@ -1222,11 +1222,25 @@
       "classicDuration": "专注 25 分钟 / 休息 5 分钟",
       "extendedBody": "更长的专注块，适合深度学习、写作和创作。",
       "extendedDuration": "专注 50 分钟 / 休息 10 分钟",
-      "tasksTitle": "规划任务",
-      "tasksBody": "整理待办清单，让会话可以一键开始。",
-      "tasksMeta": "任务与优先级",
-      "openTasks": "打开任务",
+      "customTitle": "自定义",
+      "customMeta": "你的专属番茄钟",
       "start": "开始"
+    },
+    "custom": {
+      "eyebrow": "自定义番茄钟",
+      "title": "设置你的计时器",
+      "body": "为会话选择四个数字，它们会填入设置表单。",
+      "fields": {
+        "focusMinutes": "专注分钟数",
+        "shortBreakMinutes": "短休息分钟数",
+        "longBreakMinutes": "长休息分钟数",
+        "plannedCycles": "计划轮数"
+      },
+      "decrease": "减少{field}",
+      "increase": "增加{field}",
+      "boundsHint": "专注最长 180 分钟；最多 12 轮。",
+      "start": "开始",
+      "cancel": "取消"
     },
     "goals": {
       "title": "目标进度",

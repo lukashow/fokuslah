@@ -1222,11 +1222,25 @@
       "classicDuration": "25m focus / 5m rest",
       "extendedBody": "A longer block for deep study, writing and creative flow.",
       "extendedDuration": "50m focus / 10m rest",
-      "tasksTitle": "Plan your tasks",
-      "tasksBody": "Keep the to-do list tidy so a session can start with one click.",
-      "tasksMeta": "Tasks and priorities",
-      "openTasks": "Open tasks",
+      "customTitle": "Custom",
+      "customMeta": "Your own Pomodoro",
       "start": "Start"
+    },
+    "custom": {
+      "eyebrow": "Custom Pomodoro",
+      "title": "Set your timer",
+      "body": "Choose the four numbers for your session. They are applied to the setup form.",
+      "fields": {
+        "focusMinutes": "Focus minutes",
+        "shortBreakMinutes": "Short break minutes",
+        "longBreakMinutes": "Long break minutes",
+        "plannedCycles": "Planned cycles"
+      },
+      "decrease": "Decrease {field}",
+      "increase": "Increase {field}",
+      "boundsHint": "Focus up to 180 minutes; up to 12 cycles.",
+      "start": "Start",
+      "cancel": "Cancel"
     },
     "goals": {
       "title": "Goal progress",

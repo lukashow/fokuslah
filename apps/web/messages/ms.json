@@ -1222,11 +1222,25 @@
       "classicDuration": "25m fokus / 5m rehat",
       "extendedBody": "Blok lebih panjang untuk kajian mendalam, penulisan dan aliran kreatif.",
       "extendedDuration": "50m fokus / 10m rehat",
-      "tasksTitle": "Rancang tugasan anda",
-      "tasksBody": "Kekalkan senarai tugasan supaya sesi boleh dimulakan dengan satu klik.",
-      "tasksMeta": "Tugasan dan keutamaan",
-      "openTasks": "Buka tugasan",
+      "customTitle": "Tersuai",
+      "customMeta": "Pomodoro anda sendiri",
       "start": "Mula"
+    },
+    "custom": {
+      "eyebrow": "Pomodoro tersuai",
+      "title": "Tetapkan pemasa anda",
+      "body": "Pilih empat nombor untuk sesi anda. Nilai ini diisi dalam borang persediaan.",
+      "fields": {
+        "focusMinutes": "Minit fokus",
+        "shortBreakMinutes": "Minit rehat pendek",
+        "longBreakMinutes": "Minit rehat panjang",
+        "plannedCycles": "Kitaran dirancang"
+      },
+      "decrease": "Kurangkan {field}",
+      "increase": "Tambahkan {field}",
+      "boundsHint": "Fokus sehingga 180 minit; sehingga 12 kitaran.",
+      "start": "Mula",
+      "cancel": "Batal"
     },
     "goals": {
       "title": "Kemajuan sasaran",
