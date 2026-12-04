@@ -16,15 +16,15 @@ import { useSessionTaskPanelQuery } from '../hooks';
 import { SessionTaskPanel } from '../session-task-panel';
 import type { FocusSessionState } from '@fokuslah/schemas';
 
-export type SceneDrawerId = 'background' | 'music' | 'stats' | 'tasks';
+export type SceneDrawerId = 'background' | 'music' | 'stats' | 'tasks' | 'screen' | 'habits';
 
 /**
  * The immersive focus scene (WEB_DEMO FocusPage step 5): the rounded scene
- * container with its background, and the HUD — the four HUD controls on the
- * right (background, soundscapes, stats, tasks) with their stacked drawers
- * (the goals count lives inside the tasks drawer), and the session controls
- * in the middle. Widgets without a real backend (live camera, vision drawer,
- * telemetry) are intentionally not shown.
+ * container with its background, and the HUD — the six HUD controls on the
+ * right (background, soundscapes, stats, tasks, screen monitoring, due
+ * habits) with their stacked drawers (the goals count lives inside the tasks
+ * drawer), and the session controls in the middle. Widgets without a real
+ * backend (live camera, vision drawer, telemetry) are intentionally not shown.
  */
 export function FocusSessionScene({
   session,
@@ -32,6 +32,8 @@ export function FocusSessionScene({
   connectionId,
   header,
   children,
+  screenDrawer,
+  habitsDrawer,
 }: {
   session: FocusSessionState;
   immersive: boolean;
@@ -39,6 +41,10 @@ export function FocusSessionScene({
   /** The page header (title + subtitle) shares the top row with the HUD controls. */
   header?: React.ReactNode;
   children: React.ReactNode;
+  /** Live screen monitoring content (screen-monitoring feature). */
+  screenDrawer?: React.ReactNode;
+  /** Due-habits content for the current phase (habits feature). */
+  habitsDrawer?: React.ReactNode;
 }) {
   const t = useTranslations('focus.scene');
   const [drawers, setDrawers] = useState<SceneDrawerId[]>([]);
@@ -59,6 +65,8 @@ export function FocusSessionScene({
     { id: 'music', icon: 'music', label: t('drawer.music') },
     { id: 'stats', icon: 'chart-bar', label: t('drawer.stats') },
     { id: 'tasks', icon: 'list-check', label: t('drawer.tasks') },
+    { id: 'screen', icon: 'device-desktop', label: t('drawer.screen') },
+    { id: 'habits', icon: 'flame', label: t('drawer.habits') },
   ] as const;
 
   return (
@@ -136,29 +144,43 @@ export function FocusSessionScene({
               content. Each newly opened drawer stacks below the previously
               opened one. */}
             <div className="design-scrollbar pointer-events-none absolute right-0 top-[calc(100%+0.75rem)] z-20 flex max-h-[60dvh] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-y-auto pb-1 sm:w-80">
-              {drawers.map((id) => (
-                <SceneDrawerCard key={id} onClose={() => close(id)}>
-                  {id === 'background' ? <SceneBackgroundDrawer /> : null}
-                  {id === 'music' ? <SceneMusicDrawer /> : null}
-                  {id === 'stats' ? (
-                    <SceneStatsDrawer
-                      focusHours={focusHours}
-                      goalPct={goalPct}
-                      doneGoals={doneGoals}
-                      openGoals={goals.length - doneGoals}
-                    />
-                  ) : null}
-                  {id === 'tasks' ? (
-                    <SceneTasksDrawer
-                      sessionId={session.id}
-                      connectionId={connectionId}
-                      currentTaskId={session.currentTaskId}
-                      doneGoals={doneGoals}
-                      totalGoals={goals.length}
-                    />
-                  ) : null}
-                </SceneDrawerCard>
-              ))}
+              {/* The screen drawer stays mounted (visually hidden when closed)
+                  so its runtime — sampling, heartbeat, uploads — keeps running
+                  while the drawer is closed; only the wrapper is hidden. */}
+              {screenDrawer ? (
+                <div
+                  className={drawers.includes('screen') ? 'contents' : 'hidden'}
+                  aria-hidden={!drawers.includes('screen')}
+                >
+                  <SceneDrawerCard onClose={() => close('screen')}>{screenDrawer}</SceneDrawerCard>
+                </div>
+              ) : null}
+              {drawers
+                .filter((id) => id !== 'screen')
+                .map((id) => (
+                  <SceneDrawerCard key={id} onClose={() => close(id)}>
+                    {id === 'background' ? <SceneBackgroundDrawer /> : null}
+                    {id === 'music' ? <SceneMusicDrawer /> : null}
+                    {id === 'stats' ? (
+                      <SceneStatsDrawer
+                        focusHours={focusHours}
+                        goalPct={goalPct}
+                        doneGoals={doneGoals}
+                        openGoals={goals.length - doneGoals}
+                      />
+                    ) : null}
+                    {id === 'tasks' ? (
+                      <SceneTasksDrawer
+                        sessionId={session.id}
+                        connectionId={connectionId}
+                        currentTaskId={session.currentTaskId}
+                        doneGoals={doneGoals}
+                        totalGoals={goals.length}
+                      />
+                    ) : null}
+                    {id === 'habits' ? habitsDrawer : null}
+                  </SceneDrawerCard>
+                ))}
             </div>
           </div>
         </div>

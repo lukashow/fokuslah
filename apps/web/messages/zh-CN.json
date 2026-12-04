@@ -1115,7 +1115,9 @@
         "background": "场景背景",
         "music": "专注音景",
         "stats": "专注统计",
-        "tasks": "会话任务"
+        "tasks": "会话任务",
+        "screen": "屏幕监测",
+        "habits": "到期习惯"
       },
       "stats": {
         "title": "专注统计",

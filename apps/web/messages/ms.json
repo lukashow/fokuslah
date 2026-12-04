@@ -1115,7 +1115,9 @@
         "background": "Latar belakang suasana",
         "music": "Landskap bunyi fokus",
         "stats": "Statistik fokus",
-        "tasks": "Tugas sesi"
+        "tasks": "Tugas sesi",
+        "screen": "Pemantauan skrin",
+        "habits": "Tabiat tertunggak"
       },
       "stats": {
         "title": "Statistik fokus",

@@ -1115,7 +1115,9 @@
         "background": "Scene background",
         "music": "Focus soundscapes",
         "stats": "Focus stats",
-        "tasks": "Session tasks"
+        "tasks": "Session tasks",
+        "screen": "Screen monitoring",
+        "habits": "Due habits"
       },
       "stats": {
         "title": "Focus stats",

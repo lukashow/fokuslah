@@ -166,6 +166,10 @@ test('habits: only due habits appear in the active session and can be checked of
   await page.getByRole('button', { name: 'Start session' }).click();
   await expect(page).toHaveURL(/\/en\/focus\/session\/[0-9a-f-]+$/);
   const sessionUrl = page.url();
+  // Due habits now live behind the habits HUD widget (sixth drawer).
+  await page
+    .getByRole('button', { name: 'Due habits' })
+    .click();
   await expect(page.getByTestId('session-habits')).toContainText('Water');
   await expect(page.getByTestId('session-habits')).not.toContainText('Workout');
 

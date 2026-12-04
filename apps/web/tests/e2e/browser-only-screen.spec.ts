@@ -48,6 +48,8 @@ test('@smoke M4-04 browser-only consent, retained share, keyboard pause and seal
   await expect(page.getByRole('alert').filter({ hasText: en.screen.pickerError })).toBeVisible();
   await share.click();
   await page.getByRole('button', { name: en.focus.setup.start, exact: true }).click();
+  // Live screen monitoring is the sixth HUD widget: open its drawer.
+  await page.getByRole('button', { name: en.focus.scene.drawer.screen }).click();
   await expect(page.getByText(en.screen.fallbackUnavailable)).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: en.screen.live.pauseChecks, exact: true }).click();
   await expect(page.getByText(en.screen.live.privacyPaused)).toBeVisible();

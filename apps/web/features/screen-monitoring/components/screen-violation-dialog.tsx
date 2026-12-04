@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Badge, PillButton } from '@/components/design';
 export function ScreenViolationDialog({
@@ -27,7 +28,9 @@ export function ScreenViolationDialog({
       window.clearInterval(timer);
     };
   }, []);
-  return (
+  // Portal to the body: the live-screen drawer may be visually hidden when
+  // closed, and a display:none ancestor would suppress the modal top layer.
+  return createPortal(
     <dialog
       ref={dialog}
       data-confirmed-violation="true"
@@ -50,6 +53,7 @@ export function ScreenViolationDialog({
         </span>
         <PillButton onClick={acknowledge}>{t('imBack')}</PillButton>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
