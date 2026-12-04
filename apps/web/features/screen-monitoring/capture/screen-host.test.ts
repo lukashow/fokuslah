@@ -366,6 +366,12 @@ describe('host evidence and changes', () => {
       await h.tick(300000);
       await h.update({ contextKey: 'new' });
       expect(h.host.state.status).toBe('QUOTA_EXHAUSTED');
+      // A failed refresh is retryable even when an earlier response exhausted
+      // that period. Recovery in the same known period must not reopen sampling.
+      await h.update({ quota: 'UNAVAILABLE' });
+      expect(h.host.state.status).toBe('QUOTA_UNAVAILABLE');
+      await h.update();
+      expect(h.host.state.status).toBe('QUOTA_EXHAUSTED');
       expect(h.capture).toHaveBeenCalledTimes(1);
       h.upload.mockImplementation(async () => h.result('RELEVANT'));
       await h.update({ quotaPeriod: 'day2' });

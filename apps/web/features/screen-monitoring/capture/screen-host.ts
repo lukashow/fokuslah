@@ -48,9 +48,9 @@ export class ScreenHost {
     if (this.ports.visualPrivacy?.mode === 'BROWSER_ONLY' && !this.ports.visualPrivacy.inspect)
       return 'SUPPRESSED';
     if (g.privacy !== 'ELIGIBLE') return 'SUPPRESSED';
-    if (this.exhausted || g.quota === 'EXHAUSTED') return 'QUOTA_EXHAUSTED';
     if (g.quota === 'LOADING') return 'QUOTA_LOADING';
     if (g.quota === 'UNAVAILABLE') return 'QUOTA_UNAVAILABLE';
+    if (this.exhausted || g.quota === 'EXHAUSTED') return 'QUOTA_EXHAUSTED';
     return this.degraded ? 'DEGRADED' : 'ACTIVE';
   }
   get state(): ScreenHostState {
