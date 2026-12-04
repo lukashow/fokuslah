@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { isReviewedTabContext } from '@fokuslah/shared';
 import { type CurrentUser } from '../../common/auth/current-user.decorator';
 import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
@@ -56,36 +55,14 @@ export class ScreenChecksService {
       };
       await current(s);
       const id = randomUUID();
-      let enriched = false;
+      // CR-0024: no tab-context enrichment; classification uses the image only.
       const { classification, quota } = await this.ai.classify(
         owner,
         { context: s.context, image, signal },
         {
-          beforeDispatch: async () => {
-            const state = await read();
-            await current(state);
-            if (
-              !s.enrichmentGrant ||
-              state.enrichmentGrant !== s.enrichmentGrant ||
-              !lease.contextForCheck ||
-              (this.env.AI_PROVIDER !== 'mock' && !this.env.AI_PROVIDER_RETENTION_VERIFIED)
-            )
-              return;
-            // No tab metadata is accepted from the HTTP caller. Only ask for it on
-            // an eligible, metered fresh check; omit on missing or ambiguous proof.
-            const context = await lease.contextForCheck();
-            const latest = await read();
-            await current(latest);
-            if (latest.enrichmentGrant !== s.enrichmentGrant || !isReviewedTabContext(context))
-              return;
-            enriched = true;
-            return context;
-          },
           commit: async (tx, classification) => {
             const locked = await read(tx);
             await current(locked);
-            if (enriched && locked.enrichmentGrant !== s.enrichmentGrant)
-              throw new AppException('SESSION_INVALID_TRANSITION');
             const now = this.clock.now();
             await this.repository.save(tx, {
               id,
@@ -116,7 +93,7 @@ export class ScreenChecksService {
         quota,
       };
     } finally {
-      lease.release?.();
+      // No explicit release: the lease lives with the host socket (CR-0024).
     }
   }
 

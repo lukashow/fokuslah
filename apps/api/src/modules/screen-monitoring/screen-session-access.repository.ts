@@ -45,22 +45,6 @@ export class ScreenSessionAccessRepository {
     return Boolean(row);
   }
 
-  async enrichmentAllowed(userId: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ id: userPreferences.userId })
-      .from(userPreferences)
-      .where(
-        and(
-          eq(userPreferences.userId, userId),
-          isNotNull(userPreferences.screenConsentAt),
-          eq(userPreferences.screenConsentVersion, CONSENT_VERSION),
-          isNotNull(userPreferences.browserEnrichmentConsentAt),
-          eq(userPreferences.browserEnrichmentConsentVersion, CONSENT_VERSION),
-        ),
-      );
-    return Boolean(row);
-  }
-
   async observe(userId: string, hostConnectionId: string): Promise<{ sessionId: string } | null> {
     const [row] = await this.db
       .select({ id: focusSessions.id, config: focusSessions.monitoringConfig })
