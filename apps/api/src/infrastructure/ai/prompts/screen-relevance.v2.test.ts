@@ -53,18 +53,13 @@ describe(SCREEN_PROMPT_VERSION, () => {
     expect(JSON.parse(json)).toMatchObject({ intendedActivity: injection });
   });
 
-  it('AC-SCR-15: independently rejects arbitrary titles, extra fields and mismatched templates', () => {
+  it('AC-SCR-15 (CR-0024): no tab context exists, so no tab data can reach the prompt', () => {
     const route = { domain: 'github.com', routeTemplate: '/explore', pageType: 'discovery' };
-    for (const value of [
-      { ...route, title: 'Private workbook' },
-      { ...route, rawPath: '/settings/tokens?private' },
-      { ...route, domain: 'unreviewed.example' },
-    ]) {
-      expect(buildScreenPrompt({ ...session, reviewedTabContext: value })).toEqual(
-        buildScreenPrompt(session),
-      );
-    }
-    expect(buildScreenPrompt({ ...session, reviewedTabContext: route }).text).toContain('/explore');
+    // Even if a caller smuggles tab-shaped data, the prompt builder ignores it.
+    expect(buildScreenPrompt({ ...session, ...({ reviewedTabContext: route } as object) })).toEqual(
+      buildScreenPrompt(session),
+    );
+    expect(buildScreenPrompt(session).text).not.toContain('/explore');
   });
 
   it('limits topics per task and bounds combined UTF-8 text without dropping task or target identities', () => {

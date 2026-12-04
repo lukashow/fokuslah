@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ScreenClassificationSchema, type ScreenClassification } from '@fokuslah/schemas';
-import type { RedactedTabContext } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { AI_PROVIDER, type AiProvider, type ScreenCallInput } from './ai-provider';
 import type { QuotaTx } from './quota.repository';
@@ -20,20 +19,14 @@ export class ScreenAiService {
     userId: string,
     input: ScreenCallInput,
     hooks?: {
-      beforeDispatch: () => Promise<RedactedTabContext | undefined>;
       commit: (tx: QuotaTx, verdict: ScreenClassification) => Promise<void>;
     },
   ) {
     const { value, quota } = await this.quota.runScreenCheck(
       userId,
       async (signal) => {
-        const reviewedTabContext = await hooks?.beforeDispatch();
         if (signal.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
-        const output = await this.provider.classifyScreen({
-          ...input,
-          context: reviewedTabContext ? { ...input.context, reviewedTabContext } : input.context,
-          signal,
-        });
+        const output = await this.provider.classifyScreen({ ...input, signal });
         const parsed = ScreenClassificationSchema.safeParse(output.classification);
         if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
         return {

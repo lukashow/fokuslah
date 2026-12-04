@@ -1,8 +1,6 @@
 import {
   SCREEN_PROMPT_TEXT_TOKEN_BUDGET,
   SCREEN_PROMPT_TOPICS_MAX,
-  isReviewedTabContext,
-  type RedactedTabContext,
   type DistractionCategory,
   type DistractionTargetType,
   type SessionCategory,
@@ -22,8 +20,6 @@ export interface ScreenPromptInput {
     current: boolean;
   }[];
   targets: readonly { type: DistractionTargetType; value: string; category: DistractionCategory }[];
-  /** Optional, ephemeral projection from a one-use same-surface receipt. */
-  reviewedTabContext?: RedactedTabContext;
 }
 
 const system = [
@@ -47,7 +43,6 @@ export function buildScreenPrompt(input: ScreenPromptInput): { system: string; t
     category: input.category,
     tasks,
     targets: input.targets.map(({ type, value, category }) => ({ type, value, category })),
-    tabContext: undefined as RedactedTabContext | undefined,
   };
   const render = () => {
     const json = JSON.stringify(payload).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
@@ -62,12 +57,6 @@ export function buildScreenPrompt(input: ScreenPromptInput): { system: string; t
   if (!withinBudget(text)) {
     // Never silently lose a selected task or target, dispatch oversized content, or echo the input.
     throw new AppException('VALIDATION_FAILED');
-  }
-  if (isReviewedTabContext(input.reviewedTabContext)) {
-    payload.tabContext = input.reviewedTabContext;
-    const enriched = render();
-    if (withinBudget(enriched)) text = enriched;
-    else payload.tabContext = undefined;
   }
   // Fill optional topics round-robin so an earlier task cannot monopolize the remaining budget.
   for (let i = 0; i < SCREEN_PROMPT_TOPICS_MAX; i++) {
