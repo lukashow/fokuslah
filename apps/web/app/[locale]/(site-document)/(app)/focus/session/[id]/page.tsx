@@ -9,5 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FocusSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <FocusSessionView sessionId={id} />;
+  return (
+    <FocusSessionView sessionId={id} />
+  );
 }
