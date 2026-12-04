@@ -1,10 +1,10 @@
 # ADR 0031: Model-free visual change scheduling
 
-**Accepted for extension-bound production (CR-0021, 2026-12-04).**
+**Accepted for production (CR-0021, 2026-12-04); applies to direct browser-only SCREEN under CR-0024.**
 
 ## Context and decision
 
-A locally detected change can schedule a fresh check; only the server classifies relevance. For eligible extension-bound sessions run a lightweight JS worker (`model-free.worker.ts`), no model or remote assets. Capture only after fresh eligibility and abort on host/share/generation loss or Privacy Pause. A candidate must persist for about two seconds; coalesce requests into ScreenCadence. Keep the 5 s dispatch floor, one in flight, fresh confirmation and eligible heartbeat. A detector failure degrades to eligible heartbeat-only and cannot enable unbound dispatch.
+A locally detected change can schedule a fresh check; only the server classifies relevance. For eligible direct browser-only SCREEN sessions run a lightweight JS worker (`model-free.worker.ts`), no model or remote assets. Capture only after fresh eligibility and abort on host/share/generation loss or Privacy Pause. A candidate must persist for about two seconds; coalesce requests into ScreenCadence. Keep the 5 s dispatch floor, one in flight, fresh confirmation and eligible heartbeat. A detector failure degrades to eligible heartbeat-only and cannot grant capture or upload eligibility. The host must still hold the direct screen lease and have current consent, quota and a live share; the worker does not read extension, URL or tab signals.
 
 Exact horizontal dHash (64 comparisons) and 32×18 block MAE (mean absolute difference in 0–255 luminance units) are a reference on synthetic frames only. Retaining prior block grids or screen images is prohibited. The accepted production signature (`ModelFreeChange`) retains only **36 bits (4.5 bytes)** per anchor in worker RAM: a 32-bit unsigned contrast bitmask computed over an ephemeral per-generation random cell-pair basis (`crypto.getRandomValues(new Uint16Array(256))`) plus a 4-bit coarse mean brightness (`0..15`). It triggers when Hamming distance ≥ 4 or brightness delta ≥ 2, settles at Hamming ≤ 1 and brightness delta ≤ 1 for ≥ 2000 ms, auto-purges after 60 s TTL or any invalidation, zeroes transient pixel buffers (`pixels.fill(0)`, `bitmap.close()`, `canvas.width = canvas.height = 0`), and never stores, transmits, or logs signatures. Only readiness and scheduling notifications reach the host.
 
@@ -20,4 +20,4 @@ Exact horizontal dHash (64 comparisons) and 32×18 block MAE (mean absolute diff
 
 ## Consequences and alternatives
 
-Extension-bound production uses the 32-bit zero-model worker via `reviewedBoundDetector()` and falls back cleanly to eligible heartbeat-only if the worker fails or `OffscreenCanvas` is unavailable. Exact grid retention and dispatching on motion alone remain rejected. ADR 0021 remains localhost-only for semantic detection and ADR 0029 still governs sensitive-screen vetoes; this adds no sampling permission.
+Direct browser-only production uses the 32-bit zero-model worker via `reviewedBoundDetector()` (the historical name is not an extension requirement) and falls back cleanly to eligible heartbeat-only if the worker fails or `OffscreenCanvas` is unavailable. Exact grid retention and dispatching on motion alone remain rejected. ADR 0021 remains localhost-only for semantic detection and ADR 0029 still governs sensitive-screen vetoes; this adds no sampling permission.
