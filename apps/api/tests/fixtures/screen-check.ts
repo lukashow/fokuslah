@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { focusSessions, userPreferences, users, type Database } from '@fokuslah/db';
-import { CONSENT_VERSION } from '@fokuslah/shared';
+import { BROWSER_ONLY_CONSENT_VERSION, CONSENT_VERSION } from '@fokuslah/shared';
 import { DEFAULT_PREFERENCES, UserPreferencesSchema } from '@fokuslah/schemas';
 import type { AuthTokenService } from '../../src/modules/auth/auth-token.service';
 
@@ -64,7 +64,11 @@ export async function screenFixture(db: Database, tokens: AuthTokenService, now:
     name: 'private session',
     category: 'STUDY',
     intendedActivity: '[mock:irrelevant] Study algebra',
-    monitoringConfig: { ...monitoringDefaults, components: ['SCREEN'] },
+    monitoringConfig: {
+      ...monitoringDefaults,
+      components: ['SCREEN'],
+      browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION,
+    },
     timerConfig: focusDefaults,
     isMonitored: true,
     hostConnectionId: host,

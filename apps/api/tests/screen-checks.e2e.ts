@@ -30,9 +30,23 @@ import { AuthTokenService } from '../src/modules/auth/auth-token.service';
 import { FocusSessionsRepository } from '../src/modules/focus-sessions/focus-sessions.repository';
 import { FocusSessionsService } from '../src/modules/focus-sessions/focus-sessions.service';
 import { ScreenSessionAccessRepository } from '../src/modules/screen-monitoring/screen-session-access.repository';
-import { CONSENT_VERSION } from '@fokuslah/shared';
+import { BROWSER_ONLY_CONSENT_VERSION, CONSENT_VERSION } from '@fokuslah/shared';
 import { ScreenBinding } from '../src/modules/screen-monitoring/screen-binding';
+import { ScreenPairing } from '../src/modules/screen-monitoring/screen-pairing';
+import { RealtimeEmitter } from '../src/infrastructure/realtime/realtime-emitter';
+import { SCREEN_INVALIDATIONS } from '../src/infrastructure/realtime/screen-invalidation';
+import { QuotaRepository } from '../src/infrastructure/ai/quota.repository';
+import { REDIS } from '../src/infrastructure/redis/redis.module';
+import type Redis from 'ioredis';
 import { screenFixture, syntheticJpeg } from './fixtures/screen-check';
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { resolve, promise };
+}
 
 describe('screen checks: real multipart, database and metered mock provider', () => {
   const now = new Date('2026-01-01T00:00:00.000Z'),
@@ -98,17 +112,170 @@ describe('screen checks: real multipart, database and metered mock provider', ()
     mime = 'image/jpeg',
     sessionId = fixture.sessionId,
     host = fixture.host,
+    capturedAt = clock.now().toISOString(),
   ) =>
     http
       .post('/api/v1/screen-checks')
       .query({ connectionId: host })
       .set(auth())
       .field('sessionId', sessionId)
-      .field('capturedAt', clock.now().toISOString())
+      .field('capturedAt', capturedAt)
       .attach('image', image, { filename: 'private-canary.jpg', contentType: mime });
+
+  const issueLease = async () => {
+    const emitter = app.get(RealtimeEmitter);
+    vi.spyOn(emitter, 'hasScreenSocket').mockResolvedValue(true);
+    vi.spyOn(emitter, 'screenReply').mockImplementation(async (_host, _event, request) => ({
+      requestId: request.requestId,
+      ok: true,
+    }));
+    const grant = await app.get(ScreenPairing).issueBrowserOnly(
+      {
+        id: fixture.id,
+        authSessionId: fixture.authSessionId,
+        clientType: 'WEB',
+        socket: fixture.host,
+      },
+      fixture.sessionId,
+    );
+    expect(grant?.leaseId).toBeTruthy();
+  };
+
+  it('regression: a real stored lease accepts earlier capture but rejects pre-lease evidence', async () => {
+    clock.advance(1000);
+    await issueLease();
+    const earlier = now.toISOString();
+    const capturedAt = clock.now().toISOString();
+    clock.advance(115);
+    const provider = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
+    const send = (at: string) =>
+      upload(syntheticJpeg, 'image/jpeg', fixture.sessionId, fixture.host, at);
+    await send(earlier).expect(409);
+    expect(provider).not.toHaveBeenCalled();
+    const accepted = await send(capturedAt).expect(201);
+    expect(accepted.body).toMatchObject({ checkedAt: capturedAt, relevance: 'IRRELEVANT' });
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect((await http.get(path()).set(auth()).expect(200)).body).toHaveLength(1);
+  });
+
+  it('regression: owner revocation published while waiting for quota prevents dispatch', async () => {
+    await issueLease();
+    const quota = app.get(QuotaRepository);
+    const day = quota.localDate.bind(quota);
+    const entered = deferred<undefined>();
+    const release = deferred<undefined>();
+    vi.spyOn(quota, 'localDate').mockImplementationOnce(async (...args) => {
+      entered.resolve(undefined);
+      await release.promise;
+      return day(...args);
+    });
+    const provider = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
+    const result = upload().then((response) => response);
+    try {
+      expect(
+        await Promise.race([
+          entered.promise.then(() => 'quota'),
+          result.then(() => 'early response'),
+        ]),
+      ).toBe('quota');
+      await db
+        .update(userPreferences)
+        .set({ screenConsentAt: null })
+        .where(eq(userPreferences.userId, fixture.id));
+      await app
+        .get<Redis>(REDIS)
+        .publish(SCREEN_INVALIDATIONS, JSON.stringify([fixture.id, 'base']));
+    } finally {
+      release.resolve(undefined);
+    }
+    expect((await result).status).toBeGreaterThanOrEqual(400);
+    expect(provider).not.toHaveBeenCalled();
+    expect((await http.get(path()).set(auth()).expect(200)).body).toEqual([]);
+  });
+
+  it('regression: published revocation aborts a provider that is already running', async () => {
+    await issueLease();
+    const entered = deferred<AbortSignal>();
+    const provider = app.get<AiProvider>(AI_PROVIDER);
+    const classify = provider.classifyScreen.bind(provider);
+    vi.spyOn(provider, 'classifyScreen').mockImplementationOnce(async (input) => {
+      if (!input.signal) throw new Error('Expected a cancellation signal');
+      entered.resolve(input.signal);
+      await new Promise<void>((resolve) =>
+        input.signal?.addEventListener('abort', () => resolve(), { once: true }),
+      );
+      return classify(input);
+    });
+    const result = upload().then((response) => response);
+    const signal = await Promise.race([entered.promise, result.then(() => undefined)]);
+    expect(signal).toBeDefined();
+    await db
+      .update(userPreferences)
+      .set({ screenConsentAt: null })
+      .where(eq(userPreferences.userId, fixture.id));
+    await app.get<Redis>(REDIS).publish(SCREEN_INVALIDATIONS, JSON.stringify([fixture.id, 'base']));
+    await expect.poll(() => signal?.aborted, { timeout: 3000 }).toBe(true);
+    expect((await result).status).toBeGreaterThanOrEqual(400);
+    expect((await http.get(path()).set(auth()).expect(200)).body).toEqual([]);
+  });
+
+  it('regression: legacy SCREEN history remains readable but uploads require the session grant', async () => {
+    const [session] = await db
+      .select()
+      .from(focusSessions)
+      .where(eq(focusSessions.id, fixture.sessionId));
+    expect(session?.monitoringConfig.browserOnlyConsentVersion).toBe(BROWSER_ONLY_CONSENT_VERSION);
+    const { browserOnlyConsentVersion: _version, ...legacy } = session!.monitoringConfig;
+    await db
+      .update(focusSessions)
+      .set({ monitoringConfig: legacy })
+      .where(eq(focusSessions.id, fixture.sessionId));
+    ready();
+    await upload().expect(422);
+    await http.get(path()).set(auth()).expect(200);
+  });
+
+  it('regression: a technical screen closure needs explicit recovery by the host', async () => {
+    await issueLease();
+    const route = '/api/v1/focus-sessions/' + fixture.sessionId;
+    const id = randomUUID(),
+      startedAt = clock.now().toISOString();
+    const event = { id, kind: 'VIOLATION', source: 'SCREEN_IRRELEVANT', startedAt };
+    await http
+      .post(route + '/distractions')
+      .set(auth())
+      .send({ connectionId: fixture.host, events: [event] })
+      .expect(200);
+    await http
+      .post(route + '/auto-pause')
+      .set(auth())
+      .send({ connectionId: fixture.host, distractionEventId: id })
+      .expect(200);
+    const resume = (connectionId: string) =>
+      http
+        .post(route + '/resume')
+        .set(auth())
+        .query({ connectionId });
+    await resume(fixture.host).expect(409);
+    clock.advance(1000);
+    await http
+      .post(route + '/distractions')
+      .set(auth())
+      .send({
+        connectionId: fixture.host,
+        events: [{ ...event, endedAt: clock.now().toISOString(), endReason: 'SESSION_PAUSED' }],
+      })
+      .expect(200);
+    expect((await http.get(route).set(auth()).expect(200)).body.session.runState).toBe(
+      'AUTO_PAUSED',
+    );
+    await resume(randomUUID()).expect(403);
+    expect((await resume(fixture.host).expect(200)).body.runState).toBe('RUNNING');
+  });
 
   it('AC-SCR-24 (api): browser-only lease release closes open evidence once; only explicit ready Resume restarts', async () => {
     const service = app.get(FocusSessionsService);
+    await issueLease();
     const p = {
       id: randomUUID(),
       userId: fixture.id,
@@ -181,7 +348,7 @@ describe('screen checks: real multipart, database and metered mock provider', ()
     expect(classify).not.toHaveBeenCalled();
   });
 
-  it('AC-SCR-15 (CR-0024): a lease revoked during the provider call discards result and charge', async () => {
+  it('AC-SCR-15 (CR-0024): consent revoked during the provider call discards result and charge', async () => {
     ready();
     const provider = app.get<AiProvider>(AI_PROVIDER);
     const orig = provider.classifyScreen.bind(provider);
@@ -192,7 +359,7 @@ describe('screen checks: real multipart, database and metered mock provider', ()
         .where(eq(userPreferences.userId, fixture.id));
       return orig(input);
     });
-    expect((await upload().expect(409)).body.error.code).toBe('SESSION_INVALID_TRANSITION');
+    expect((await upload().expect(422)).body.error.code).toBe('MONITORING_CONSENT_REQUIRED');
     const status = await http.get('/api/v1/screen-monitoring/status').set(auth()).expect(200);
     expect(status.body.usedToday).toBe(0);
     expect(
@@ -330,7 +497,14 @@ describe('screen checks: real multipart, database and metered mock provider', ()
     await http
       .post(route)
       .set(auth())
-      .send({ ...input, monitoringConfig: { ...input.monitoringConfig, components: [] } })
+      .send({
+        ...input,
+        monitoringConfig: {
+          ...input.monitoringConfig,
+          components: [],
+          browserOnlyConsentVersion: undefined,
+        },
+      })
       .expect(201);
   });
   it('rechecks SCREEN consent after setup preflight and rolls back a start revoked during writes', async () => {
@@ -341,10 +515,11 @@ describe('screen checks: real multipart, database and metered mock provider', ()
       .returning();
     const repo = app.get(FocusSessionsRepository),
       c = new AbortController();
-    vi.spyOn(app.get(ScreenBinding), 'require').mockResolvedValue({
+    vi.spyOn(app.get(ScreenBinding), 'requireBrowserOnly').mockResolvedValue({
       signal: c.signal,
       eligibleSince: now,
       recheck: async () => true,
+      pinSession: async () => undefined,
     } as never);
     const start = () =>
       http.post('/api/v1/focus-sessions').set(auth()).send({
@@ -381,6 +556,12 @@ describe('screen checks: real multipart, database and metered mock provider', ()
     async (action) => {
       const repo = app.get(FocusSessionsRepository),
         c = ready();
+      vi.spyOn(app.get(ScreenBinding), 'requireBrowserOnly').mockResolvedValue({
+        signal: c.signal,
+        eligibleSince: now,
+        recheck: async () => true,
+        pinSession: async () => undefined,
+      });
       const at = eq(focusSessions.id, fixture.sessionId);
       const [s] = await db.select().from(focusSessions).where(at);
       const [before] = await db
@@ -416,7 +597,7 @@ describe('screen checks: real multipart, database and metered mock provider', ()
   );
   it('AC-SCR-06: break, missing readiness, wrong host, withdrawn consent and another owner never classify', async () => {
     const classify = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'classifyScreen');
-    expect((await upload().expect(403)).body.error.code).toBe('FORBIDDEN');
+    expect((await upload().expect(409)).body.error.code).toBe('SCREEN_EXTENSION_NOT_READY');
     ready();
     const other = await makeFixture();
     await upload(syntheticJpeg, 'image/jpeg', other.sessionId).expect(404);
