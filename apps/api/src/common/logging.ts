@@ -10,6 +10,7 @@ const privateFields = [
   'passwordHash',
   'token',
   'idToken',
+  'githubAccessToken',
   'proof',
   'refreshToken',
   'accessToken',

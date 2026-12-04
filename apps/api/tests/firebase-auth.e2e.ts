@@ -110,7 +110,7 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
     const signed = await exchange(signup()).expect(200);
     const id = signed.body.user.id as string;
     owners.add(id);
-    expect(verify).toHaveBeenCalledWith('mock-id-token');
+    expect(verify).toHaveBeenCalledWith('mock-id-token', undefined);
     expect(signed.body).not.toHaveProperty('refreshToken');
     expect(signed.body.user).toMatchObject({
       id,

@@ -9,6 +9,7 @@ import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { REDIS, RedisModule } from '../../infrastructure/redis/redis.module';
 import { generateToken, hashToken } from './auth-token.service';
+import { confirmGitHubEmail } from './github-email-proof';
 
 const credentials = z.object({
   project_id: z.string(),
@@ -50,7 +51,7 @@ export class FirebaseBroker {
     }
   }
 
-  async verify(idToken: string): Promise<FirebaseIdentity> {
+  async verify(idToken: string, githubAccessToken?: string): Promise<FirebaseIdentity> {
     if (!this.env.FEATURE_FIREBASE_AUTH) throw new AppException('FEATURE_DISABLED');
     const admin = this.admin();
     const claims = await admin.verifyIdToken(idToken, true).catch(() => {
@@ -59,7 +60,17 @@ export class FirebaseBroker {
     if (!['password', 'google.com', 'github.com'].includes(claims.firebase.sign_in_provider))
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     const email = z.email().max(254).safeParse(claims.email?.trim().toLowerCase());
-    if (claims.email_verified !== true || !email.success)
+    if (!email.success) throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
+    const githubEmailConfirmed =
+      claims.email_verified !== true &&
+      this.env.FEATURE_FIREBASE_GITHUB_EMAIL_PROOF &&
+      claims.firebase.sign_in_provider === 'github.com' &&
+      (await confirmGitHubEmail(
+        githubAccessToken,
+        claims.firebase.identities?.['github.com'],
+        email.data,
+      ));
+    if (claims.email_verified !== true && !githubEmailConfirmed)
       throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
     return { uid: claims.uid, email: email.data, authenticatedAt: claims.auth_time };
   }

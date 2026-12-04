@@ -117,6 +117,7 @@ const schema = z
     VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
     VAPID_SUBJECT: z.string().trim().min(3).optional(),
     FEATURE_FIREBASE_AUTH: flag.default(false),
+    FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: flag.default(false),
     FIREBASE_AUTH_PROJECT_ID: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z

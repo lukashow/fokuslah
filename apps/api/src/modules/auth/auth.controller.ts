@@ -132,7 +132,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ) {
     this.requireWebOrigin(request);
-    const identity = await this.firebase.verify(body.idToken);
+    const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
     const result = await this.auth.exchangeFirebase(identity, body, this.client(request));
     return this.respond(result, request, response);
   }
@@ -153,7 +153,7 @@ export class AuthController {
     this.requireWebOrigin(request);
     if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
     const uid = await this.auth.firebaseDeletionUid(user.id);
-    const identity = await this.firebase.verify(body.idToken);
+    const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
     return {
       proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
     };
