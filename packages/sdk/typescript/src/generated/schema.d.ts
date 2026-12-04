@@ -229,6 +229,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/firebase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange Firebase identity for a Web session */
+        post: operations["auth_firebase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/firebase/deletion-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a Firebase identity for account deletion */
+        post: operations["auth_firebaseDeletionProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -1730,6 +1764,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/deletion/firebase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request deletion using Firebase confirmation */
+        post: operations["users_requestFirebaseDeletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/exports": {
         parameters: {
             query?: never;
@@ -2309,6 +2360,8 @@ export interface components {
                 /** Format: email */
                 email: string;
                 emailVerified: boolean;
+                /** @enum {boolean} */
+                firebaseSignIn?: true;
                 /** Format: uuid */
                 id: string;
                 onboarding: {
@@ -2823,7 +2876,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "SCREEN_EXTENSION_NOT_READY" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "HABIT_CHECKIN_NOT_FOUND" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
+                code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "GONE" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "AI_PROVIDER_UNAVAILABLE" | "FEATURE_DISABLED" | "AUTH_EMAIL_TAKEN" | "AUTH_TERMS_OUTDATED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_EMAIL_NOT_VERIFIED" | "AUTH_FIREBASE_SIGNUP_REQUIRED" | "AUTH_ALREADY_VERIFIED" | "AUTH_TOKEN_INVALID" | "AUTH_REFRESH_INVALID" | "AUTH_REFRESH_REUSED" | "AUTH_SESSION_NOT_FOUND" | "ACCOUNT_PENDING_DELETION" | "ACCOUNT_NOT_PENDING_DELETION" | "USER_PUBLIC_NAME_TAKEN" | "USER_PUBLIC_NAME_REQUIRED" | "EXPORT_LIMIT_REACHED" | "EXPORT_NOT_FOUND" | "EXPORT_EXPIRED" | "SESSION_ALREADY_ACTIVE" | "SESSION_NOT_FOUND" | "SESSION_INVALID_TRANSITION" | "SESSION_NOT_HOST" | "SESSION_PHASE_NOT_DUE" | "SESSION_NOT_IN_FOCUS" | "SESSION_NOT_ENDED" | "SESSION_EXTENSION_LIMIT" | "SESSION_TASK_LIMIT" | "SESSION_TASK_INVALID" | "MONITORING_CONSENT_REQUIRED" | "CALIBRATION_REQUIRED" | "CALIBRATION_PROFILE_NOT_FOUND" | "CALIBRATION_PROFILE_LIMIT" | "CALIBRATION_PROFILE_NAME_TAKEN" | "SCREEN_IMAGE_INVALID" | "SCREEN_EXTENSION_NOT_READY" | "DISTRACTION_TARGET_NOT_FOUND" | "DISTRACTION_TARGET_EXISTS" | "DISTRACTION_TARGET_LIMIT" | "PAIRING_CODE_INVALID" | "PAIRING_ACCOUNT_MISMATCH" | "DEVICE_LIMIT" | "DEVICE_NOT_FOUND" | "COMPANION_OFFER_NOT_FOUND" | "COMPANION_OFFER_CLOSED" | "TASK_NOT_FOUND" | "TASK_LIMIT" | "TASK_INVALID_STATUS" | "HABIT_NOT_FOUND" | "HABIT_LIMIT" | "HABIT_CHECKIN_DATE_INVALID" | "HABIT_CHECKIN_NOT_FOUND" | "CALENDAR_EVENT_NOT_FOUND" | "CALENDAR_RANGE_TOO_LARGE" | "CALENDAR_SLOT_CONFLICT" | "AVAILABILITY_OVERLAP" | "AVAILABILITY_LIMIT" | "FIXED_BLOCK_NOT_FOUND" | "FIXED_BLOCK_LIMIT" | "FLEXIBLE_BLOCK_NOT_FOUND" | "FLEXIBLE_BLOCK_LIMIT" | "FLEXIBLE_PLACEMENT_NOT_FOUND" | "TASK_BLOCK_NOT_FOUND" | "TASK_BLOCK_OVERLAP" | "TASK_BLOCK_INVALID_STATUS" | "ANALYTICS_RANGE_TOO_LARGE" | "NOTIFICATION_NOT_FOUND" | "PUSH_SUBSCRIPTION_NOT_FOUND" | "ALLOWLIST_ENTRY_EXISTS" | "ALLOWLIST_LIMIT" | "ANDROID_RULE_LIMIT" | "PRESET_NOT_FOUND" | "PRESET_ACTIVE" | "ENFORCEMENT_DAILY_GOAL_REQUIRED" | "ENFORCEMENT_PHRASE_MISMATCH" | "ENFORCEMENT_UNLOCK_LIMIT" | "ENFORCEMENT_UNLOCK_NOT_ALLOWED" | "AI_QUOTA_EXCEEDED" | "AI_INVALID_OUTPUT" | "AI_JOB_NOT_FOUND" | "AI_JOB_ALREADY_RUNNING" | "LARGE_TASK_NOT_FOUND" | "LARGE_TASK_LIMIT" | "LARGE_TASK_INVALID_STATE" | "LARGE_TASK_DEADLINE_UNCONFIRMED" | "LARGE_TASK_DEADLINE_IN_PAST" | "LARGE_TASK_NO_ITEMS" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_LIMIT" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_TYPE_UNSUPPORTED" | "STORAGE_QUOTA_EXCEEDED" | "ROOM_NOT_FOUND" | "ROOM_FULL" | "ROOM_CLOSED" | "ROOM_INVITE_INVALID" | "ROOM_FORBIDDEN" | "ROOM_ALREADY_JOINED" | "ROOM_TIMER_INVALID_TRANSITION" | "LEADERBOARD_NOT_ELIGIBLE";
                 details?: unknown;
                 message: string;
                 requestId: string;
@@ -2832,6 +2885,31 @@ export interface components {
         ExtendFocusSessionDto: {
             /** @enum {integer} */
             minutes: 5 | 10 | 15;
+        };
+        FirebaseDeletionProofDto: {
+            proof: string;
+        };
+        FirebaseDeletionProofDto_Output: {
+            proof: string;
+        };
+        FirebaseExchangeDto: {
+            idToken: string;
+            /** @enum {string} */
+            intent: "LOGIN";
+        } | {
+            /** @enum {boolean} */
+            acceptTerms: true;
+            displayName: string;
+            idToken: string;
+            /** @enum {string} */
+            intent: "SIGNUP";
+            /** @enum {string} */
+            locale?: "en" | "ms" | "zh-CN";
+            termsVersion: string;
+            timezone?: string;
+        };
+        FirebaseReauthDto: {
+            idToken: string;
         };
         FixedBlockDto_Output: {
             /** @enum {string} */
@@ -3286,6 +3364,8 @@ export interface components {
             /** Format: email */
             email: string;
             emailVerified: boolean;
+            /** @enum {boolean} */
+            firebaseSignIn?: true;
             /** Format: uuid */
             id: string;
             onboarding: {
@@ -5087,6 +5167,133 @@ export interface operations {
             };
         };
     };
+    auth_firebase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirebaseExchangeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResultDto_Output"];
+                };
+            };
+            /** @description AUTH_TERMS_OUTDATED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_EMAIL_NOT_VERIFIED, FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_EMAIL_TAKEN, AUTH_FIREBASE_SIGNUP_REQUIRED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_firebaseDeletionProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirebaseReauthDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirebaseDeletionProofDto_Output"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_EMAIL_NOT_VERIFIED, FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     auth_forgotPassword: {
         parameters: {
             query?: never;
@@ -5232,6 +5439,15 @@ export interface operations {
             };
             /** @description AUTH_TERMS_OUTDATED, VALIDATION_FAILED */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9023,6 +9239,65 @@ export interface operations {
             };
             /** @description ACCOUNT_NOT_PENDING_DELETION */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_requestFirebaseDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirebaseDeletionProofDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FEATURE_DISABLED */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
