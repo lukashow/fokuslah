@@ -4,7 +4,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import type Redis from 'ioredis';
 import type { Server } from 'socket.io';
 import { REDIS } from '../redis/redis.module';
-import { SCREEN_INVALIDATIONS, type ScreenInvalidation } from './screen-invalidation';
+import { SCREEN_INVALIDATIONS } from './screen-invalidation';
 
 @Injectable()
 export class RealtimeEmitter implements OnApplicationShutdown {
@@ -16,9 +16,8 @@ export class RealtimeEmitter implements OnApplicationShutdown {
   bind(server: Server): void {
     this.server = server;
   }
-  async cancelScreenConsent(owner: string, enrichmentOnly: boolean) {
-    const message: ScreenInvalidation = [owner, enrichmentOnly ? 'enrichment' : 'base'];
-    await this.publisher.publish(SCREEN_INVALIDATIONS, JSON.stringify(message));
+  async cancelScreenConsent(owner: string) {
+    await this.publisher.publish(SCREEN_INVALIDATIONS, JSON.stringify([owner, 'base']));
   }
 
   /** Private live delivery only. Never the user/session room, and no delivery queue. */
@@ -36,14 +35,11 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     return id ? sockets.some((socket) => socket.id === id) : sockets.length !== 0;
   }
 
-  async screenReply<
-    K extends
-      | 'screen:context-request'
-      | 'screen:surface-request'
-      | 'screen:privacy-request'
-      | 'screen:ready-request'
-      | 'screen:track-request',
-  >(id: string, event: K, request: Parameters<ServerToClientEvents[K]>[0]): Promise<unknown> {
+  async screenReply<K extends 'screen:track-request'>(
+    id: string,
+    event: K,
+    request: Parameters<ServerToClientEvents[K]>[0],
+  ): Promise<unknown> {
     try {
       const answers: unknown[] | undefined = await this.server
         ?.to(id)
