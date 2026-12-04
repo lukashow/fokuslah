@@ -33,6 +33,8 @@ export function LoginForm() {
         </p>
       </header>
 
+      {params.get('reset') === 'success' ? <p role="status">{t('reset.success')}</p> : null}
+
       <AuthForm
         labels={{ email: t('login.email'), password: t('login.password') }}
         submit={t('login.submit')}

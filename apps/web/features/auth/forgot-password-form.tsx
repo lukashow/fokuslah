@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
         <p className="text-sm text-muted-foreground">{t('forgot.sent')}</p>
         <Link
           className="text-sm font-medium text-ink underline dark:text-white"
-          href={APP_ROUTES.LOGIN}
+          href={`${APP_ROUTES.LOGIN}?legacy=1`}
         >
           {t('forgot.backToLogin')}
         </Link>
@@ -73,7 +73,7 @@ export function ForgotPasswordForm() {
       ) : null}
       <Link
         className="text-xs text-muted-foreground underline hover:text-ink"
-        href={APP_ROUTES.LOGIN}
+        href={`${APP_ROUTES.LOGIN}?legacy=1`}
       >
         {t('forgot.backToLogin')}
       </Link>

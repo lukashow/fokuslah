@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { TERMS_VERSION } from '@fokuslah/shared';
 
 /**
  * AC-AUTH-11: register → verify via the mailed link → onboarding page.
@@ -22,7 +23,7 @@ interface MailpitMessage {
 }
 
 /** Polls Mailpit until the verification mail for `email` arrives; returns its link. */
-async function waitForVerificationLink(email: string): Promise<string> {
+async function waitForMailedLink(email: string, path: string): Promise<string> {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     const response = await fetch(`${mailpit}/api/v1/messages?limit=50`);
@@ -35,13 +36,14 @@ async function waitForVerificationLink(email: string): Promise<string> {
         const full = (await detail.json()) as MailpitMessage;
         // Quoted-printable soft breaks and =3D escapes.
         const body = (full.Text ?? '').replace(/=\n/g, '').replace(/=3D/g, '=');
-        const link = body.match(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/);
-        if (link) return link[0];
+        for (const [link] of body.matchAll(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/g)) {
+          if (new URL(link).pathname.endsWith(path)) return link;
+        }
       }
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`No verification mail for ${email} within 30 s.`);
+  throw new Error(`No mail carrying a ${path} link within 30 s.`);
 }
 
 test('AC-AUTH-11: register, verify through the mailed link and reach onboarding', async ({
@@ -64,7 +66,7 @@ test('AC-AUTH-11: register, verify through the mailed link and reach onboarding'
 
   // The mailed link carries the token; verify through the web route so the
   // browser receives the session cookie on the web origin.
-  const link = await waitForVerificationLink(email);
+  const link = await waitForMailedLink(email, '/verify-email');
   const token = new URL(link).searchParams.get('token');
   expect(token).toBeTruthy();
   await page.goto(`/en/verify-email?token=${token}`);
@@ -73,6 +75,76 @@ test('AC-AUTH-11: register, verify through the mailed link and reach onboarding'
   await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
 
   await request.dispose();
+});
+
+test('AC-AUTH-12: legacy password recovery stays on legacy login with Firebase Web enabled @smoke', async ({
+  baseURL,
+  context,
+  page,
+  request,
+}) => {
+  test.skip(
+    process.env.NEXT_PUBLIC_FEATURE_FIREBASE_AUTH !== 'true',
+    'Requires a synthetic Firebase-enabled Web build',
+  );
+  const origin = new URL(baseURL ?? '').origin;
+  await context.route('**/*', (route) =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+  );
+  const email = `legacy-reset-${crypto.randomUUID()}@example.test`;
+  const initial = 'legacyOriginal12';
+  const updated = 'legacyUpdated34';
+  const registered = await request.post('/api/v1/auth/register', {
+    data: {
+      email,
+      password: initial,
+      displayName: 'Legacy recovery',
+      acceptTerms: true,
+      termsVersion: TERMS_VERSION,
+    },
+  });
+  expect(registered.status()).toBe(201);
+  const verification = await waitForMailedLink(email, '/verify-email');
+  const verified = await request.post('/api/v1/auth/verify-email', {
+    data: {
+      token: new URL(verification).searchParams.get('token'),
+    },
+  });
+  expect(verified.status()).toBe(200);
+
+  await page.goto('/en/reset-password');
+  await page.getByRole('link', { name: 'Request a new link' }).click();
+  await expect(page).toHaveURL(/\/en\/forgot-password\?legacy=1$/);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByRole('button', { name: 'Send reset link' }).click();
+  await expect(page.getByText('If an account exists, we sent a reset link.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to sign in' })).toHaveAttribute(
+    'href',
+    '/en/login?legacy=1',
+  );
+  const mailedReset = await waitForMailedLink(email, '/reset-password');
+  const resetToken = new URL(mailedReset).searchParams.get('token');
+  expect(resetToken).toBeTruthy();
+  await page.goto(`/en/reset-password?token=${resetToken}`);
+  await page.getByLabel('New password', { exact: true }).fill(updated);
+  await page.getByLabel('Confirm password', { exact: true }).fill(updated);
+  const response = page.waitForResponse(
+    (candidate) => new URL(candidate.url()).pathname === '/api/v1/auth/reset-password',
+  );
+  await page.getByRole('button', { name: 'Set new password' }).click();
+  expect((await response).status()).toBe(204);
+  await expect(page).toHaveURL(/\/en\/login\?reset=success&legacy=1$/);
+  await expect(page.getByRole('status')).toHaveText(
+    'Password updated. Sign in with your new password.',
+  );
+
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(initial);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Incorrect email or password.', { exact: true })).toBeVisible();
+  await page.getByLabel('Password', { exact: true }).fill(updated);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/onboarding$/);
 });
 
 test('AC-AUTH-01: register rejects a weak password and a mismatched confirmation', async ({
