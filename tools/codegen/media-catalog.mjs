@@ -35,6 +35,19 @@ for (const asset of source.assets) {
   ids.add(asset.id);
   if (!kinds.has(asset.kind)) throw new Error(`Invalid media kind: ${asset.kind}`);
   if (!Number.isInteger(asset.sortOrder)) throw new Error(`Invalid sort order: ${asset.sortOrder}`);
+  if (typeof asset.title !== 'string' || !asset.title.trim())
+    throw new Error(`Missing title: ${asset.url}`);
+  if (typeof asset.license !== 'string' || !asset.license.trim())
+    throw new Error(`Missing license: ${asset.url}`);
+  // STREAM assets point at external https radio streams and skip the local
+  // manifest checks; everything else must be a registered /media file.
+  if (asset.source === 'STREAM') {
+    if (asset.kind !== 'MUSIC') throw new Error(`Streaming assets must be MUSIC: ${asset.url}`);
+    if (!asset.url.startsWith('https://')) throw new Error(`Invalid stream url: ${asset.url}`);
+    if (seen.has(asset.url)) throw new Error(`Duplicate media url: ${asset.url}`);
+    seen.add(asset.url);
+    continue;
+  }
   if (typeof asset.url !== 'string' || !asset.url.startsWith('/media/'))
     throw new Error(`Invalid media url: ${asset.url}`);
   if (seen.has(asset.url)) throw new Error(`Duplicate media url: ${asset.url}`);
@@ -62,7 +75,7 @@ export const mediaAssetSeeds: (typeof mediaAssets.$inferInsert)[] = ${JSON.strin
   assets.map((asset) => ({
     id: asset.id,
     kind: asset.kind,
-    source: 'STATIC',
+    source: asset.source === 'STREAM' ? 'STREAM' : 'STATIC',
     title: asset.title,
     url: asset.url,
     license: asset.license,

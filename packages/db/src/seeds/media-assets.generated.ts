@@ -31,5 +31,35 @@ export const mediaAssetSeeds: (typeof mediaAssets.$inferInsert)[] = [
     "license": "Pixabay Content License",
     "attribution": "danyvin",
     "sortOrder": 10
+  },
+  {
+    "id": "a1f0d1c2-3b4e-4f5a-9a6b-7c8d9e0f1a2b",
+    "kind": "MUSIC",
+    "source": "STREAM",
+    "title": "Lofi Radio",
+    "url": "https://boxradio-edge-00.streamafrica.net/lofi",
+    "license": "Public stream",
+    "attribution": null,
+    "sortOrder": 11
+  },
+  {
+    "id": "b2e1c1d3-4c5f-4a6b-8b7c-9d0e1f2a3b4c",
+    "kind": "MUSIC",
+    "source": "STREAM",
+    "title": "Chill Lounge",
+    "url": "https://rtlberlin.streamabc.net/rtlb-lounge-mp3-192-4025764?sABC=6o12p226%230%233osn3012sp44q083r3259p97716q8o12%23&aw_0_1st.playerid=&amsparams=playerid:;skey:1796391462",
+    "license": "Public stream",
+    "attribution": null,
+    "sortOrder": 12
+  },
+  {
+    "id": "c3d2e1e4-5d6a-4b7c-9c8d-0e1f2a3b4c5d",
+    "kind": "MUSIC",
+    "source": "STREAM",
+    "title": "Synthwave Radio",
+    "url": "https://radio.plaza.one/mp3",
+    "license": "Public stream",
+    "attribution": null,
+    "sortOrder": 13
   }
 ];
