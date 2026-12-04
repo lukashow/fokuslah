@@ -292,6 +292,7 @@ export class UsersService {
       role: user.role,
       status: user.status,
       emailVerified: user.emailVerifiedAt !== null,
+      ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
       userCategory: user.userCategory,
       onboardingCompleted: completed,
       onboarding: { completed, nextStep: nextStepOf(user, periods) },

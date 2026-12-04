@@ -9,6 +9,8 @@ const privateFields = [
   'currentPassword',
   'passwordHash',
   'token',
+  'idToken',
+  'proof',
   'refreshToken',
   'accessToken',
   'code',

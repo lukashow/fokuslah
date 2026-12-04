@@ -1,6 +1,9 @@
 import {
   AuthResultSchema,
   AuthSessionListSchema,
+  FirebaseDeletionProofSchema,
+  FirebaseExchangeSchema,
+  FirebaseReauthSchema,
   ForgotPasswordSchema,
   LoginSchema,
   RefreshTokenSchema,
@@ -9,6 +12,16 @@ import {
   VerifyEmailSchema,
 } from '@fokuslah/schemas';
 import { createZodDto } from 'nestjs-zod';
+
+export const FirebaseExchangeDto = Object.defineProperty(
+  createZodDto(FirebaseExchangeSchema),
+  'name',
+  {
+    value: 'FirebaseExchangeDto',
+  },
+);
+export class FirebaseReauthDto extends createZodDto(FirebaseReauthSchema) {}
+export class FirebaseDeletionProofDto extends createZodDto(FirebaseDeletionProofSchema) {}
 
 export class RegisterDto extends createZodDto(RegisterSchema) {}
 export class LoginDto extends createZodDto(LoginSchema) {}

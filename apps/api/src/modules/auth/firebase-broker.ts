@@ -1,0 +1,130 @@
+import { Inject, Injectable, Module } from '@nestjs/common';
+import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
+import type Redis from 'ioredis';
+import { z } from 'zod';
+import { AUTH_FIREBASE_REAUTH_SECONDS } from '@fokuslah/shared';
+import { AppException } from '../../common/errors/app.exception';
+import { Clock } from '../../common/clock/clock';
+import { API_ENV, type ApiEnv } from '../../config/env';
+import { REDIS, RedisModule } from '../../infrastructure/redis/redis.module';
+import { generateToken, hashToken } from './auth-token.service';
+
+const credentials = z.object({
+  project_id: z.string(),
+  client_email: z.email(),
+  private_key: z.string().min(1),
+});
+const providerError = z.object({ code: z.string() });
+
+export type FirebaseIdentity = { uid: string; email: string; authenticatedAt: number };
+
+@Injectable()
+export class FirebaseBroker {
+  constructor(
+    @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly clock: Clock,
+  ) {}
+
+  private admin(): Auth {
+    const project = this.env.FIREBASE_AUTH_PROJECT_ID;
+    const encoded = this.env.FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64;
+    if (!project || !encoded) throw new AppException('FEATURE_DISABLED');
+    const name = 'fokuslah-web-auth-' + project;
+    const existing = getApps().find((app) => app.name === name);
+    if (existing) return getAuth(existing);
+    try {
+      const input: unknown = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
+      const data = credentials.parse(input);
+      if (data.project_id !== project) throw new Error('Wrong project');
+      const account: ServiceAccount = {
+        projectId: project,
+        clientEmail: data.client_email,
+        privateKey: data.private_key,
+      };
+      return getAuth(initializeApp({ credential: cert(account), projectId: project }, name));
+    } catch {
+      // Cloud credential errors are intentionally not forwarded or logged.
+      throw new AppException('FEATURE_DISABLED');
+    }
+  }
+
+  async verify(idToken: string): Promise<FirebaseIdentity> {
+    if (!this.env.FEATURE_FIREBASE_AUTH) throw new AppException('FEATURE_DISABLED');
+    const admin = this.admin();
+    const claims = await admin.verifyIdToken(idToken, true).catch(() => {
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    });
+    if (!['password', 'google.com', 'github.com'].includes(claims.firebase.sign_in_provider))
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const email = z.email().max(254).safeParse(claims.email?.trim().toLowerCase());
+    if (claims.email_verified !== true || !email.success)
+      throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
+    return { uid: claims.uid, email: email.data, authenticatedAt: claims.auth_time };
+  }
+
+  async issueDeletionProof(
+    identity: FirebaseIdentity,
+    uid: string,
+    owner: string,
+    session: string,
+  ) {
+    const now = Math.floor(this.clock.now().getTime() / 1000);
+    const age = now - identity.authenticatedAt;
+    if (
+      identity.uid !== uid ||
+      !Number.isFinite(age) ||
+      age < 0 ||
+      age >= AUTH_FIREBASE_REAUTH_SECONDS
+    )
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const proof = generateToken();
+    await this.redis.set(
+      this.proofKey(proof, owner, session),
+      '1',
+      'EX',
+      AUTH_FIREBASE_REAUTH_SECONDS - age,
+    );
+    return proof;
+  }
+
+  async consumeDeletionProof(proof: string, owner: string, session: string) {
+    if (!this.env.FEATURE_FIREBASE_AUTH) throw new AppException('FEATURE_DISABLED');
+    return (await this.redis.getdel(this.proofKey(proof, owner, session))) === '1';
+  }
+
+  private proofKey(proof: string, owner: string, session: string) {
+    return 'fokuslah:firebase:deletion:' + hashToken(JSON.stringify([owner, session, proof]));
+  }
+
+  async identityStillCurrent(uid: string, authenticatedAt: Date): Promise<boolean> {
+    try {
+      const user = await this.admin().getUser(uid);
+      if (user.disabled) return false;
+      // Firebase omits this field when it has not recorded a revocation boundary.
+      if (!user.tokensValidAfterTime) return true;
+      const validSince = Date.parse(user.tokensValidAfterTime);
+      return Number.isFinite(validSince) && +authenticatedAt >= validSince;
+    } catch (error) {
+      const code = providerError.safeParse(error);
+      if (code.success && code.data.code === 'auth/user-not-found') return false;
+      // An unavailable provider is not evidence of revocation. Do not rotate or revoke.
+      throw new AppException('INTERNAL_ERROR');
+    }
+  }
+
+  async deleteIdentity(uid: string): Promise<void> {
+    // Already scheduled deletion must be honored even if new sign-ins are switched off.
+    try {
+      await this.admin().deleteUser(uid);
+    } catch (error) {
+      const result = providerError.safeParse(error);
+      if (!result.success || result.data.code !== 'auth/user-not-found') throw error;
+    }
+  }
+}
+
+@Module({ imports: [RedisModule], providers: [Clock, FirebaseBroker], exports: [FirebaseBroker] })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Nest uses this module class as its DI boundary.
+export class FirebaseBrokerModule {}
