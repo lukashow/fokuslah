@@ -369,6 +369,7 @@ export class AuthService {
       id: session.id,
       clientType: session.clientType,
       deviceLabel: session.deviceLabel,
+      userAgent: session.userAgent,
       lastUsedAt: session.lastUsedAt,
       current: session.id === currentAuthSessionId,
     }));
