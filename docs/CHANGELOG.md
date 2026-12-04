@@ -25,6 +25,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Screen monitoring:** Direct shares keep the native picker gesture and survive consent refresh and session navigation. Timed-out candidates release the capture slot without ending the share.
+- **Screen monitoring:** Direct checks validate the stored lease time and the session consent version. The consent dialog discloses the absence of a local sensitive-content filter, and the API rechecks authorization on every provider attempt.
+- **Focus sessions:** A host can explicitly resume after Privacy Pause closes an auto-pausing screen episode. Live and late distraction events must come from the session host and match its monitoring configuration.
+
 - **android:** Keep Protobuf Lite, Google Flogger, and TensorFlow Lite classes in R8 ProGuard rules so MediaPipe on-device hand detection initializes cleanly in minified Release builds (M8-04).
 - **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
 
