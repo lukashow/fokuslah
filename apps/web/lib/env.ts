@@ -50,10 +50,3 @@ export function isAndroidEnforcementEnabled(): boolean {
     .parse(process.env.NEXT_PUBLIC_FEATURE_ENFORCEMENT);
   return flag === 'true' || flag === '1';
 }
-
-/** CR-0023: build-time client flag. Off (default) = direct browser-only screen setup;
- * on = the original extension-bound two-path setup. Server never gates on it. */
-export function isScreenBindingEnabled(): boolean {
-  const flag = process.env.NEXT_PUBLIC_FEATURE_SCREEN_BINDING;
-  return flag === 'true' || flag === '1';
-}
