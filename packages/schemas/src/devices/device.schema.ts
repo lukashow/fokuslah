@@ -84,8 +84,14 @@ export type UpdateDeviceInput = z.output<typeof UpdateDeviceSchema>;
 export type Device = z.output<typeof DeviceSchema>;
 export type DeviceWithPresence = z.output<typeof DeviceWithPresenceSchema>;
 
-/** Settings shows registrations, not presence, permission, or enforcement readiness. */
-export const BrowserInstallationSchema = DeviceSchema.pick({ id: true, name: true }).extend({
+/** Settings shows registrations (not permission or enforcement readiness); presence is included. */
+export const BrowserInstallationSchema = DeviceSchema.pick({
+  id: true,
+  name: true,
+  appVersion: true,
+  lastSeenAt: true,
+}).extend({
   platform: RegisterBrowserExtensionSchema.shape.platform,
+  online: z.boolean(),
 });
 export const BrowserInstallationsSchema = z.array(BrowserInstallationSchema);
