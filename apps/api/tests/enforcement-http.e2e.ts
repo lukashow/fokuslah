@@ -64,6 +64,9 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     http = request(app.getHttpServer());
   });
   beforeEach(async () => {
+    // These browser boundary assertions must not depend on the workstation's flags.
+    env.FEATURE_BROWSER_ENFORCEMENT = false;
+    env.FEATURE_ENFORCEMENT = false;
     owner = await fixture();
   });
   afterEach(async () => {

@@ -457,6 +457,13 @@ describe('M2-05 analytics', () => {
   it('FR-ANL-06: distraction breakdown counts sources and targets', async () => {
     const user = await activeUser();
     clock.setNow(new Date('2026-12-01T02:00:00.000Z'));
+    // Ingestion only accepts FACE_ABSENT for sessions configured to monitor FACE.
+    await http
+      .post('/api/v1/users/me/consents')
+      .set(web)
+      .set(auth(user.token))
+      .send({ type: 'CAMERA_MONITORING' })
+      .expect(204);
     const created = await http
       .post('/api/v1/focus-sessions')
       .set(web)
@@ -465,7 +472,7 @@ describe('M2-05 analytics', () => {
         name: 'Distracted session',
         category: 'STUDY',
         timerConfig: timer(30),
-        monitoringConfig: monitoring,
+        monitoringConfig: { ...monitoring, components: ['FACE'] },
         connectionId: 'host-1',
       })
       .expect(201);
