@@ -15,7 +15,7 @@ vi.mock('./focus-screen-provider', () => ({
   useScreenLease: () => ({ lease, share: lease.for('owner', null) }),
 }));
 afterEach(() => vi.unstubAllGlobals());
-describe('AC-SCR-10: selecting the native share', () => {
+describe('AC-SCR-23/24: selecting the direct browser share', () => {
   it.each([
     ['NotAllowedError', true],
     ['AbortError', true],
@@ -24,12 +24,7 @@ describe('AC-SCR-10: selecting the native share', () => {
     'keeps a retryable picker outcome without masking device problems: %s',
     async (name, neutral) => {
       lease = new ScreenLease();
-      binding = {
-        bindingId: crypto.randomUUID(),
-        readiness: 'READY',
-        privacy: 'ELIGIBLE',
-        generation: 1,
-      };
+      binding = { fallbackLease: crypto.randomUUID(), generation: 1 };
       const getDisplayMedia = vi
         .fn()
         .mockRejectedValue(new DOMException('synthetic', String(name)));
@@ -46,62 +41,56 @@ describe('AC-SCR-10: selecting the native share', () => {
       hook.unmount();
     },
   );
-  it.each([false, true])(
-    'tolerates picker blur/document changes but not replacement of the paired installation (%s)',
-    async (replace) => {
-      lease = new ScreenLease();
-      binding = {
-        bindingId: crypto.randomUUID(),
-        readiness: 'READY',
-        privacy: 'ELIGIBLE',
-        generation: 10,
-      };
-      class Track extends EventTarget {
-        readyState = 'live';
-        stop = vi.fn(() => {
-          this.readyState = 'ended';
-        });
-        getSettings = () => ({ displaySurface: 'monitor' });
-      }
-      const track = new Track(),
-        stream = {
-          getTracks: () => [track],
-          getVideoTracks: () => [track],
-          getAudioTracks: () => [],
-        };
-      let choose: ((result: typeof stream) => void) | undefined;
-      const getDisplayMedia = vi.fn(
-        () =>
-          new Promise<typeof stream>((resolve) => {
-            choose = resolve;
-          }),
-      );
-      vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
-      vi.stubGlobal('BroadcastChannel', undefined);
-      const hook = renderHook(() => useShareControl(null, 'host', true));
-      let selecting: Promise<void> | undefined;
-      act(() => {
-        selecting = hook.result.current.pick();
+  it('attaches the live share while the same lease holds, and drops it when the lease is replaced', async () => {
+    lease = new ScreenLease();
+    binding = { fallbackLease: 'lease-a', generation: 10 };
+    class Track extends EventTarget {
+      readyState = 'live';
+      stop = vi.fn(() => {
+        this.readyState = 'ended';
       });
-      expect(getDisplayMedia).toHaveBeenCalledOnce();
-      // The OS picker takes focus; the bound extension temporarily cannot classify its active page.
-      binding = { ...binding, privacy: 'UNKNOWN', generation: 11 };
-      hook.rerender();
-      binding = {
-        ...binding,
-        generation: 12,
-        ...(replace ? { bindingId: crypto.randomUUID() } : {}),
-        privacy: 'ELIGIBLE',
+      getSettings = () => ({ displaySurface: 'monitor' });
+    }
+    const track = new Track(),
+      stream = {
+        getTracks: () => [track],
+        getVideoTracks: () => [track],
+        getAudioTracks: () => [],
       };
-      hook.rerender();
-      await act(async () => {
-        choose?.(stream);
-        await selecting;
-      });
-      expect(lease.for(owner, null)?.isLive() ?? false).toBe(!replace);
-      expect(track.stop).toHaveBeenCalledTimes(replace ? 1 : 0);
-      hook.unmount();
-      expect(track.stop).toHaveBeenCalledOnce();
-    },
-  );
+    let choose: ((result: typeof stream) => void) | undefined;
+    const getDisplayMedia = vi.fn(
+      () =>
+        new Promise<typeof stream>((resolve) => {
+          choose = resolve;
+        }),
+    );
+    vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
+    vi.stubGlobal('BroadcastChannel', undefined);
+    const hook = renderHook(() => useShareControl(null, 'host', true));
+    let selecting: Promise<void> | undefined;
+    act(() => {
+      selecting = hook.result.current.pick();
+    });
+    expect(getDisplayMedia).toHaveBeenCalledOnce();
+    // A generation bump is expected during the picker; the lease id is what authorizes.
+    binding = { fallbackLease: 'lease-a', generation: 12 };
+    hook.rerender();
+    await act(async () => {
+      choose?.(stream);
+      await selecting;
+    });
+    expect(lease.for(owner, null)?.isLive() ?? false).toBe(true);
+    expect(track.stop).not.toHaveBeenCalled();
+    // A lost lease (host socket invalidated) drops the acquired share: no
+    // dispatch can continue without server-acknowledged authorization.
+    binding = { generation: 13 };
+    hook.rerender();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(hook.result.current.ready()).toBe(false);
+    expect(lease.for(owner, null)).toBeNull();
+    hook.unmount();
+    expect(track.stop).toHaveBeenCalledOnce();
+  });
 });

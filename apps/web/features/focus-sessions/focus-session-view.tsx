@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { useUiStore } from '@/stores/ui';
 import { FocusSessionScene } from './components/focus-session-scene';
+import { SceneDrawerHeader } from '@/features/ambience/components/scene-drawers';
 import { SessionHabits } from '@/features/habits';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
@@ -288,6 +289,23 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             </p>
           </header>
         }
+        screenDrawer={
+          screenRequired && session.isHost ? (
+            <SceneScreenDrawer>
+              <LiveScreen
+                session={session}
+                connection={connected && online ? connectionId : undefined}
+                offset={offset}
+                registerResume={registerResume}
+              />
+            </SceneScreenDrawer>
+          ) : null
+        }
+        habitsDrawer={
+          <SceneHabitsDrawer>
+            <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />
+          </SceneHabitsDrawer>
+        }
       >
         <section aria-label={t('timerLabel')} className="relative z-10 flex flex-1 flex-col gap-5">
           {!online ? (
@@ -400,16 +418,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               </div>
             ) : null}
           </div>
-
-          {screenRequired && session.isHost && (
-            <LiveScreen
-              session={session}
-              connection={connected && online ? connectionId : undefined}
-              offset={offset}
-              registerResume={registerResume}
-            />
-          )}
-          <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />
 
           {mutationError ? (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -549,6 +557,28 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Drawer wrapper for the live screen monitoring panel (sixth HUD widget). */
+function SceneScreenDrawer({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('focus.scene');
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <SceneDrawerHeader title={t('drawer.screen')} />
+      {children}
+    </div>
+  );
+}
+
+/** Drawer wrapper for the due-habits panel (fifth HUD widget). */
+function SceneHabitsDrawer({ children }: { children: React.ReactNode }) {
+  const t = useTranslations('focus.scene');
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <SceneDrawerHeader title={t('drawer.habits')} />
+      {children}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export function RegistrationStatus() {
     devices = useBrowserInstallations();
   return (
     <Surface className="grid content-start gap-3">
-      <h2 className="text-xl font-semibold">{t('installations')}</h2>
+      <h2 className="text-lg font-medium tracking-tight">{t('installations')}</h2>
       <p className="text-sm text-muted-foreground">{t('statusHelp')}</p>
       {devices.isPending ? (
         <Loading />

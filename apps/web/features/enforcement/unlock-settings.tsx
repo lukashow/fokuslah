@@ -50,7 +50,7 @@ export function UnlockSettings() {
   const required = EMERGENCY_UNLOCK_PHRASES[prefs.data.locale];
   return (
     <Surface className="grid content-start gap-4">
-      <h2 className="text-xl font-semibold">{t('unlocks')}</h2>
+      <h2 className="text-lg font-medium tracking-tight">{t('unlocks')}</h2>
       {fresh ? (
         <p className="text-sm">
           {t('policyStatus', {
@@ -148,7 +148,7 @@ export function UnlockSettings() {
             });
           }}
         >
-          <h3 id="emergency-heading" className="text-xl font-semibold">
+          <h3 id="emergency-heading" className="text-lg font-medium tracking-tight">
             {t('emergency')}
           </h3>
           <p>{t('emergencyHint')}</p>

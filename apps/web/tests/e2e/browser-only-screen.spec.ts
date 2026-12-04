@@ -38,18 +38,18 @@ test('@smoke M4-04 browser-only consent, retained share, keyboard pause and seal
   });
   await page.goto('/en/focus');
   await page.getByRole('checkbox', { name: en.screen.setup.select }).click();
-  await page.getByRole('button', { name: en.screen.consent.accept }).click();
-  const accept = page.getByRole('button', { name: en.screen.fallbackAccept });
-  await expect(accept).toBeEnabled({ timeout: 45000 });
-  await accept.click();
-  const share = page.getByRole('button', { name: en.screen.share, exact: true });
-  await share.click();
+  // CR-0023 direct flow: one button records consent, takes the browser-only
+  // lease and opens the picker. The first attempt is the cancelled fixture.
+  await page.getByRole('button', { name: en.screen.consent.acceptShare }).click();
   await expect(page.getByRole('status').filter({ hasText: en.screen.notShared })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: en.screen.pickerError })).toHaveCount(0);
+  const share = page.getByRole('button', { name: en.screen.share, exact: true });
   await share.click();
   await expect(page.getByRole('alert').filter({ hasText: en.screen.pickerError })).toBeVisible();
   await share.click();
   await page.getByRole('button', { name: en.focus.setup.start, exact: true }).click();
+  // Live screen monitoring is the sixth HUD widget: open its drawer.
+  await page.getByRole('button', { name: en.focus.scene.drawer.screen }).click();
   await expect(page.getByText(en.screen.fallbackUnavailable)).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: en.screen.live.pauseChecks, exact: true }).click();
   await expect(page.getByText(en.screen.live.privacyPaused)).toBeVisible();

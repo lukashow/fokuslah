@@ -21,7 +21,7 @@ function ListPanel({ allow, children }: { allow?: boolean; children: ReactNode }
     <section aria-labelledby={id}>
       <Surface className="grid gap-4">
         <div className="grid gap-1">
-          <h2 id={id} className="text-xl font-semibold tracking-tight">
+          <h2 id={id} className="text-lg font-medium tracking-tight">
             {t(allow ? 'allowTitle' : 'blockTitle')}
           </h2>
           <p className="max-w-prose text-sm text-muted-foreground">

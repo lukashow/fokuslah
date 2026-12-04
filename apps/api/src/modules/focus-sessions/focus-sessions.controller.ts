@@ -54,7 +54,6 @@ export class FocusSessionsController {
     'SESSION_ALREADY_ACTIVE',
     'SCREEN_EXTENSION_NOT_READY',
     'MONITORING_CONSENT_REQUIRED',
-    'CALIBRATION_REQUIRED',
     'TASK_NOT_FOUND',
     'SESSION_TASK_LIMIT',
     'SESSION_TASK_INVALID',
@@ -193,7 +192,6 @@ export class FocusSessionsController {
     'SESSION_INVALID_TRANSITION',
     'MONITORING_CONSENT_REQUIRED',
     'SCREEN_EXTENSION_NOT_READY',
-    'CALIBRATION_REQUIRED',
   )
   async resume(
     @CurrentUser() user: User,

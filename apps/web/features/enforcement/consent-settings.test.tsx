@@ -64,7 +64,10 @@ it('uses only the nudge preference, independently of browser enrichment and SCRE
     body: { browserNudgesEnabled: false },
     signal: expect.any(AbortSignal),
   });
-  expect(screen.getByRole('button', { name: 'screen.settings.enrichmentRevoke' })).toBeDefined();
+  // CR-0024: enrichment settings no longer exist in this panel.
+  expect(
+    screen.queryByRole('button', { name: 'screen.settings.enrichmentRevoke' }),
+  ).toBeNull();
   expect(requests.POST).not.toHaveBeenCalled();
   expect(requests.DELETE).not.toHaveBeenCalled();
 });
@@ -116,5 +119,5 @@ it('a failed account update leaves the server state visible and reports failure'
   fireEvent.click(nudge);
   expect((await screen.findByRole('alert')).textContent).toBe('blocking.privacy.nudgeError');
   expect(nudge.getAttribute('aria-checked')).toBe('false');
-  expect(screen.getByRole('button', { name: 'screen.settings.enrichmentGrant' })).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'screen.settings.enrichmentGrant' })).toBeNull();
 });

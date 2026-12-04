@@ -20,8 +20,6 @@ import { createPolicyLease } from './policy-lease';
 import { senderPage, permits } from './sender';
 import { createNudgePresenter } from './nudge/presenter';
 import { createSessionDisplay } from './session';
-import { createBoundTab } from './monitoring/bound-tab';
-import { isFocusHost } from './monitoring/page-eligibility';
 import { createPrivateSites } from './monitoring/private-sites';
 
 const repeatAlarm = 'fokuslah.sync';
@@ -79,53 +77,9 @@ export function startBackground(config: {
   let lastAck: EnforcementAckInput | null = null;
   let expiryTimer: ReturnType<typeof setTimeout> | undefined;
   const hasSiteAccess = () => browser.permissions.contains({ origins: ['<all_urls>'] });
-  let rulesReady = false,
-    invalidateTab = () => {};
+  let rulesReady = false;
+  const invalidateTab = () => {};
   const privateSites = createPrivateSites(local, api.owner, () => invalidateTab());
-  const screen = createBoundTab({
-    webOrigin: new URL(config.webUrl).origin,
-    identity: () => (socket?.connected && api.owner() ? deviceId : null),
-    async isHostTab(id) {
-      const tab = await browser.tabs.get(id);
-      return !!(
-        tab.id === id &&
-        tab.incognito === false &&
-        tab.discarded === false &&
-        tab.status === 'complete' &&
-        !tab.pendingUrl &&
-        tab.url &&
-        isFocusHost(tab.url, new URL(config.webUrl).origin)
-      );
-    },
-    async frame(pairOnly = false) {
-      const win = await browser.windows.getLastFocused();
-      if (!win.focused || win.id === undefined) return { win, tab: {} };
-      const host = new URL(config.webUrl);
-      const tabs = await browser.tabs.query({
-        active: true,
-        windowId: win.id,
-        ...(pairOnly ? { url: host.protocol + '//' + host.hostname + '/*/focus*' } : {}),
-      });
-      return { win, tab: tabs.length === 1 ? (tabs[0] ?? {}) : {} };
-    },
-    async readiness() {
-      if (!(await browser.permissions.contains({ permissions: ['tabs'], origins: ['<all_urls>'] })))
-        return 'PERMISSION';
-      const policy = lease.current();
-      return rulesReady && policy && policy.owner === api.owner() && policy.deviceId === deviceId
-        ? 'READY'
-        : 'ERROR';
-    },
-    send: (key, body) => {
-      if (socket?.connected) socket.emit(key, body);
-    },
-    isPrivate: privateSites.has,
-    clearNudges: nudge.clear,
-    now: Date.now,
-  });
-  invalidateTab = () => {
-    void screen.refresh();
-  };
   // A web-accessible page cannot gain account details/control by typing its own URL.
   // Keep only ephemeral, browser-attributed denied domains; never keep attempted URLs.
   const blockedViews = new Map<
@@ -143,7 +97,6 @@ export function startBackground(config: {
   }
   async function reset() {
     accountNudges.invalidate();
-    screen.reset();
     rulesReady = false;
     privateSites.clear();
     socket?.disconnect();
@@ -279,33 +232,6 @@ export function startBackground(config: {
         await accountNudges.refresh();
       });
     });
-    live.on('screen:bound', (raw: unknown) => {
-      if (socket === live) screen.bound(raw);
-    });
-    live.on('screen:observe', (raw: unknown) => {
-      if (socket === live) screen.observe(raw);
-    });
-    live.on('screen:release', (raw: unknown) => {
-      if (socket === live) screen.released(raw);
-    });
-    live.on('screen:context-request', (raw: unknown, ack: unknown) => {
-      if (socket !== live || !live.connected || typeof ack !== 'function') return;
-      void screen.context(raw).then((result) => {
-        if (socket === live && live.connected) ack(result);
-      });
-    });
-    live.on('screen:privacy-request', (raw: unknown, ack: unknown) => {
-      if (socket !== live || !live.connected || typeof ack !== 'function') return;
-      void screen.verifyPrivacy(raw).then((result) => {
-        if (socket === live && live.connected) ack(result);
-      });
-    });
-    live.on('screen:ready-request', (raw: unknown, ack: unknown) => {
-      if (socket !== live || !live.connected || typeof ack !== 'function') return;
-      void screen.verifyReady(raw).then((result) => {
-        if (socket === live && live.connected) ack(result);
-      });
-    });
     const event = (action: () => Promise<void>) => {
       void serial(async () => {
         if (socket !== live || !api.owner()) return;
@@ -337,7 +263,6 @@ export function startBackground(config: {
     );
     live.on('connect', () =>
       event(async () => {
-        screen.connect();
         await fetchState();
         await accountNudges.refresh();
         await flush();
@@ -348,7 +273,6 @@ export function startBackground(config: {
       if (socket === live) {
         accountNudges.invalidate();
         consent.unavailable();
-        screen.reset();
       }
       // Transport loss is offline; an explicit server revocation needs reauthentication now.
       if (reason === 'io server disconnect') event(() => sync(true));
@@ -568,7 +492,6 @@ export function startBackground(config: {
     return true;
   });
   browser.tabs.onUpdated.addListener((id, change, tab) => {
-    if (change.url || change.status || change.discarded !== undefined) screen.updated(id, tab);
     if (change.url || change.status === 'loading') blockedViews.delete(id);
     if (tab.incognito === false)
       rules.observeNavigation(
@@ -578,24 +501,18 @@ export function startBackground(config: {
       );
   });
   browser.tabs.onRemoved.addListener((id) => {
-    screen.removed(id);
     blockedViews.delete(id);
     rules.forgetTab(id);
   });
-  browser.tabs.onActivated.addListener(() => {
-    void screen.refresh();
-  });
-  browser.windows.onFocusChanged.addListener((id) => screen.focusChanged(id));
   browser.tabs.onReplaced?.addListener((_added, removed) => {
-    screen.removed(removed);
-    void screen.refresh();
+    blockedViews.delete(removed);
+    rules.forgetTab(removed);
   });
   browser.alarms.onAlarm.addListener(({ name }) => {
     if (name === expiryAlarm) void expire().catch(() => {});
     if (name === repeatAlarm) void serial(() => sync()).catch(() => {});
   });
   browser.permissions.onRemoved.addListener(() => {
-    screen.lostPermission();
     void nudge.clear();
     void hasSiteAccess()
       .then((granted) => {
@@ -614,7 +531,6 @@ export function startBackground(config: {
   // Real traffic over the existing authenticated socket; an identical ACK is idempotent
   // on the server. Never emit session:heartbeat as though this companion held the host.
   setInterval(() => {
-    screen.heartbeat();
     if (socket?.connected && lease.current()?.state.focusLock.active && lastAck)
       socket.volatile.emit('enforcement:ack', lastAck);
   }, 20000);

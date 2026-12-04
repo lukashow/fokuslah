@@ -8,7 +8,6 @@ import { useScreenPreferences } from '../api/screen-checks';
 import { PillButton, Surface } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { notifyScreenStop } from '../screen-consent';
-import { EnrichmentSettings } from './enrichment-settings';
 export function ScreenSettings() {
   const t = useTranslations('screen'),
     prefs = useScreenPreferences(),
@@ -46,9 +45,6 @@ export function ScreenSettings() {
           <p>{t('settings.off')}</p>
         )}
         {failed && <p role="alert">{t('settings.revokeError')}</p>}
-        {prefs.isSuccess && (
-          <EnrichmentSettings granted={Boolean(prefs.data.browserEnrichmentConsentAt)} />
-        )}
       </Surface>
     </SettingsSection>
   );

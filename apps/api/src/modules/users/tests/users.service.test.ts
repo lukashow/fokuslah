@@ -81,18 +81,12 @@ describe('UsersService.preferences', () => {
     });
     expect(repository.clearConsent).not.toHaveBeenCalled();
   });
-  it.each(['SCREEN_MONITORING', 'BROWSER_ENRICHMENT'] as const)(
-    'aborts corresponding in-flight leases after clearing %s',
-    async (type) => {
-      const { service, repository, realtime } = build();
-      await service.clearConsent('user-1', type);
-      expect(repository.clearConsent).toHaveBeenCalledWith('user-1', type);
-      expect(realtime.cancelScreenConsent).toHaveBeenCalledWith(
-        'user-1',
-        type === 'BROWSER_ENRICHMENT',
-      );
-    },
-  );
+  it('clearing SCREEN_MONITORING invalidates the screen consent channel', async () => {
+    const { service, repository, realtime } = build();
+    await service.clearConsent('user-1', 'SCREEN_MONITORING');
+    expect(repository.clearConsent).toHaveBeenCalledWith('user-1', 'SCREEN_MONITORING');
+    expect(realtime.cancelScreenConsent).toHaveBeenCalledWith('user-1');
+  });
   it.each([
     [null, null],
     ['retired-version', null],

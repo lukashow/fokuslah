@@ -100,4 +100,4 @@ Unit: code generation alphabet/length, hashing. API e2e: AC-DEV-01…10 (concurr
 
 For browser registration, verify that competing live logins leave the original binding intact; after sign-out or expiry, the new login receives the original device ID. Retrying from either login never reverses explicit device removal.
 
-**SCREEN setup:** Registration alone never proves readiness. Browser-only SCREEN neither creates a device binding nor substitutes another browser's installation; see BR-SCR-15.
+**SCREEN setup:** Registration alone never proves readiness (CR-0024: SCREEN is browser-only; the extension has no screen role). See BR-SCR-15.

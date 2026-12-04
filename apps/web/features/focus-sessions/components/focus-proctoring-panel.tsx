@@ -9,6 +9,7 @@ import { isBrowserEnforcementEnabled } from '@/lib/env';
 import { useRouter } from '@/i18n/navigation';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { ScreenConsentDialog } from '@/features/screen-monitoring/components/consent-dialog';
+import { useLocalWebcamCalibration } from '@/features/attention-monitoring/components/use-local-webcam-calibration';
 import type { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { ProctoringItem } from './proctoring-item';
 
@@ -54,6 +55,9 @@ export function FocusProctoringPanel({
 
   const faceOrGaze = selection.components.includes('FACE') || selection.components.includes('GAZE');
   const hand = selection.components.includes('HAND');
+  // Web-only M3-03 slice: a locally saved calibration means the method is
+  // ready to use; the server profile check lands with the profile API.
+  const { calibrated: webcamCalibrated } = useLocalWebcamCalibration();
 
   return (
     <Surface radius="tile" className="flex flex-col gap-3">
@@ -67,9 +71,7 @@ export function FocusProctoringPanel({
       <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
         <ProctoringItem
           checked={selection.browserBlocking}
-          onCheckedChange={(next) =>
-            onSelectionChange({ ...selection, browserBlocking: next })
-          }
+          onCheckedChange={(next) => onSelectionChange({ ...selection, browserBlocking: next })}
           title={t('methods.browserBlocking')}
           description={t('methods.browserBlockingBody')}
           status={
@@ -116,7 +118,8 @@ export function FocusProctoringPanel({
           }}
           title={t('methods.faceGaze')}
           description={t('methods.faceGazeBody')}
-          status={t('status.calibrateFirst')}
+          status={webcamCalibrated ? t('status.calibrated') : t('status.calibrateFirst')}
+          statusTone={webcamCalibrated ? 'ready' : 'warn'}
         >
           <p className="text-xs text-muted-foreground">{t('setup.calibrationHint')}</p>
           <PillButton
@@ -125,7 +128,7 @@ export function FocusProctoringPanel({
             className="mt-2 w-fit"
             onClick={() => router.push(APP_ROUTES.FOCUS_CALIBRATE)}
           >
-            {t('setup.calibrate')}
+            {webcamCalibrated ? t('setup.recalibrate') : t('setup.calibrate')}
           </PillButton>
         </ProctoringItem>
 
@@ -169,14 +172,7 @@ export function FocusProctoringPanel({
         >
           {screen.selected ? (
             <div className="grid justify-items-start gap-2">
-              {screen.control.binding.readiness !== 'READY' ? (
-                <>
-                  <p role="status">{tScreen('binding.' + screen.control.binding.readiness)}</p>
-                  <PillButton size="sm" variant="outline" onClick={screen.control.retry}>
-                    {tScreen('retry')}
-                  </PillButton>
-                </>
-              ) : screen.control.share ? (
+              {screen.control.share ? (
                 <p role="status">
                   {tScreen(screen.control.share.surface === 'monitor' ? 'shared' : 'limited')}
                 </p>
@@ -190,6 +186,10 @@ export function FocusProctoringPanel({
                 </PillButton>
               )}
               {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
+              {screen.control.notShared ? <p role="status">{tScreen('notShared')}</p> : null}
+              {screen.error && !screen.dialog ? (
+                <p role="alert">{tScreen('fallbackRetry')}</p>
+              ) : null}
             </div>
           ) : null}
         </ProctoringItem>
@@ -199,6 +199,7 @@ export function FocusProctoringPanel({
         <ScreenConsentDialog
           pending={screen.pending}
           failed={screen.error}
+          direct
           onDismiss={screen.dismiss}
           onAccept={() => void screen.accept()}
         />
@@ -212,7 +213,8 @@ function PhoneCompanionSetup() {
   const t = useTranslations('companion');
   const tError = useTranslations('errors');
   const { state, offer, cancel, busy, errorCode, secondsLeft } = useCompanionOffer();
-  const canWithdraw = state.kind === 'waiting' || state.kind === 'accepted' || state.kind === 'expired';
+  const canWithdraw =
+    state.kind === 'waiting' || state.kind === 'accepted' || state.kind === 'expired';
 
   return (
     <div className="grid content-start gap-2">
@@ -234,17 +236,35 @@ function PhoneCompanionSetup() {
       ) : null}
       <div className="flex flex-wrap gap-2">
         {state.kind === 'idle' || state.kind === 'expired' || state.kind === 'disconnected' ? (
-          <PillButton type="button" size="sm" variant="outline" disabled={busy} onClick={() => void offer()}>
+          <PillButton
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void offer()}
+          >
             {t('use')}
           </PillButton>
         ) : null}
         {state.kind === 'waiting' || state.kind === 'accepted' ? (
-          <PillButton type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void cancel()}>
+          <PillButton
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => void cancel()}
+          >
             {t('cancel')}
           </PillButton>
         ) : null}
         {canWithdraw ? (
-          <PillButton type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void cancel()}>
+          <PillButton
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => void cancel()}
+          >
             {t('continueWithout')}
           </PillButton>
         ) : null}

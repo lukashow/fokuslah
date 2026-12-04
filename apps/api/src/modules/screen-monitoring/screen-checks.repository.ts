@@ -60,8 +60,6 @@ export class ScreenChecksRepository {
         startedAt: focusSessions.startedAt,
         consentAt: userPreferences.screenConsentAt,
         version: userPreferences.screenConsentVersion,
-        enrichmentAt: userPreferences.browserEnrichmentConsentAt,
-        enrichmentVersion: userPreferences.browserEnrichmentConsentVersion,
         preferenceRevision: sql<string>`${userPreferences}.xmin::text`,
       })
       .from(focusSessions)
@@ -70,8 +68,9 @@ export class ScreenChecksRepository {
     const [s] = await (tx ? q.for('share') : q);
     if (!s) throw new AppException('SESSION_NOT_FOUND');
     if (!connectionId || s.host !== connectionId) throw new AppException('SESSION_NOT_HOST');
-    // Staging gate: no verified offline text projections yet. Never trust upload metadata here.
-    if (s.screen.browserOnlyConsentVersion) throw new AppException('FORBIDDEN');
+    // CR-0024: browser-only is the only mode; the M4-04 staging hold on browser-only
+    // uploads is lifted (user-approved). The local veto worker (BR-SCR-17) still
+    // filters sensitive frames on the client before anything is sent.
     if (!s.consentAt || s.version !== CONSENT_VERSION || !s.screen.components.includes('SCREEN'))
       throw new AppException('MONITORING_CONSENT_REQUIRED');
     if (
@@ -131,8 +130,6 @@ export class ScreenChecksRepository {
     ]);
     return {
       revision,
-      enrichmentGrant:
-        s.enrichmentAt && s.enrichmentVersion === CONSENT_VERSION ? s.preferenceRevision : null,
       since: Math.max(+s.phaseAt, +s.runningSince, +s.consentAt),
       startedAt: s.startedAt,
       latest: latest[0]?.at,

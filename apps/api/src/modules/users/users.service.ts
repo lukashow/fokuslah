@@ -164,8 +164,7 @@ export class UsersService {
   async clearConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.clearConsent(userId, type);
-    if (type === 'SCREEN_MONITORING' || type === 'BROWSER_ENRICHMENT')
-      await this.realtime.cancelScreenConsent(userId, type === 'BROWSER_ENRICHMENT');
+    if (type === 'SCREEN_MONITORING') await this.realtime.cancelScreenConsent(userId);
     this.realtime.toUser(userId, 'user:updated', { changed: ['preferences'] });
   }
 

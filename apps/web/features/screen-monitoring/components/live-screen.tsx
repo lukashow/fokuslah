@@ -36,8 +36,7 @@ export function LiveScreen({
     prefs.isPending || prefs.isFetching
       ? undefined
       : !prefs.isError && Boolean(prefs.data?.screenConsentAt);
-  const browserOnly = !!session.monitoringConfig.browserOnlyConsentVersion;
-  const c = useShareControl(session.id, connection, consent, browserOnly);
+  const c = useShareControl(session.id, connection, consent);
   const paused = useSyncExternalStore(
     c.lease.subscribe,
     () => c.lease.checksPaused(c.owner, session.id),
@@ -82,11 +81,12 @@ export function LiveScreen({
         <p>{t(prefs.isPending ? 'loading' : 'live.noConsent')}</p>
       ) : !c.ready() ? (
         <>
-          <p role="status">{t('binding.' + c.binding.readiness)}</p>
+          {/* CR-0024: the lease is host-socket-bound; re-requesting it is the retry. */}
+          <p role="status">{t('fallbackUnavailable')}</p>
           <PillButton
             variant="outline"
             size="sm"
-            onClick={() => (browserOnly ? void c.source.requestFallback?.(c.scope) : c.retry())}
+            onClick={() => void c.source.requestFallback?.(c.scope)}
           >
             {t('retry')}
           </PillButton>
@@ -100,7 +100,6 @@ export function LiveScreen({
         </>
       ) : (
         <>
-          {browserOnly && <p role="status">{t('fallbackUnavailable')}</p>}
           <p role="status">
             {paused ? t('live.privacyPaused') : t('live.' + (status?.status ?? 'SUSPENDED'))}
           </p>

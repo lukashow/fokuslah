@@ -3543,33 +3543,6 @@ export interface components {
                 mode: "OFF" | "BLOCKLIST" | "ALLOWLIST";
             };
         };
-        RealtimeExtensionActiveTab: {
-            /** Format: date-time */
-            at: string;
-            domain: string;
-            /** Format: uuid */
-            sessionId?: string;
-        };
-        RealtimeExtensionPair: {
-            /** Format: uuid */
-            challenge: string;
-            /** Format: uuid */
-            deviceId: string;
-        };
-        RealtimeExtensionPresence: {
-            /** Format: uuid */
-            deviceId: string;
-        };
-        RealtimeExtensionPrivacy: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: int64 */
-            generation: number;
-            /** @enum {string} */
-            privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
-            /** @enum {string} */
-            readiness: "READY" | "PERMISSION" | "ERROR";
-        };
         RealtimeLargeTaskUpdated: unknown;
         RealtimeNotificationCreated: {
             bodyKey: string;
@@ -3601,106 +3574,17 @@ export interface components {
         RealtimeRoomParticipantStatus: unknown;
         RealtimeRoomState: unknown;
         RealtimeRoomTimer: unknown;
-        RealtimeScreenBound: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: uuid */
-            challenge: string;
-        };
-        RealtimeScreenContextRequest: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: int64 */
-            generation: number;
-            /** Format: uuid */
-            requestId: string;
-            /** Format: uuid */
-            sessionId: string;
-        };
         RealtimeScreenFallbackLease: {
             /** @enum {string} */
             consentVersion: "2026-12-03";
             /** Format: uuid */
             sessionId?: string;
         };
-        RealtimeScreenObserve: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: uuid */
-            sessionId: string | null;
-        };
-        RealtimeScreenPair: {
-            /** Format: uuid */
-            challenge: string;
-        };
-        RealtimeScreenPrivacyRequest: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: int64 */
-            generation: number;
-            /** Format: uuid */
-            requestId: string;
-            /** Format: uuid */
-            sessionId: string;
-            /** Format: date-time */
-            tabAt?: string;
-        };
-        RealtimeScreenReadyRequest: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: uuid */
-            requestId: string;
-        };
-        RealtimeScreenRefresh: {
-            /** Format: uuid */
-            bindingId: string;
-        };
         RealtimeScreenRelease: {
             /** Format: uuid */
             bindingId: string;
         };
-        RealtimeScreenSample: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: int64 */
-            generation: number;
-            /** Format: uuid */
-            sessionId: string;
-            /** Format: date-time */
-            tabAt?: string;
-        };
-        RealtimeScreenShare: {
-            /** Format: uuid */
-            bindingId: string;
-            live: boolean;
-            /** Format: int64 */
-            sequence?: number;
-        };
-        RealtimeScreenStatus: {
-            /** Format: uuid */
-            bindingId: string | null;
-            /** Format: uuid */
-            challenge?: string;
-            /** Format: int64 */
-            generation: number;
-            /** @enum {string} */
-            privacy: "ELIGIBLE" | "EXCLUDED" | "UNKNOWN";
-            /** @enum {string} */
-            readiness: "READY" | "MISSING" | "BUSY" | "PERMISSION" | "ERROR";
-        };
-        RealtimeScreenSurfaceRequest: {
-            /** Format: uuid */
-            bindingId: string;
-            /** Format: int64 */
-            generation: number;
-            /** Format: uuid */
-            requestId: string;
-            /** Format: uuid */
-            sessionId: string;
-        };
         RealtimeScreenTrackRequest: {
-            /** Format: uuid */
-            bindingId: string;
             /** Format: uuid */
             requestId: string;
         };
@@ -6999,7 +6883,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            /** @description MONITORING_CONSENT_REQUIRED */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7592,7 +7476,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description MONITORING_CONSENT_REQUIRED, CALIBRATION_REQUIRED */
+            /** @description MONITORING_CONSENT_REQUIRED */
             422: {
                 headers: {
                     [name: string]: unknown;

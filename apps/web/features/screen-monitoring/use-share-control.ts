@@ -5,15 +5,14 @@ import { getAuthStore } from '@/stores/auth';
 import { openScreenShare, type ScreenShare } from './capture';
 import { useBinding, useScreenLease } from './focus-screen-provider';
 import { ScreenNotShared } from './capture/display-share';
-import { canPick } from './browser-binding';
 import { listenScreenStop } from './screen-consent';
 
-/** Picker is called from a button gesture only. Re-check after the user returns from the picker. */
+/** Picker is called from a button gesture only. Re-check after the user returns from the picker.
+ * CR-0024: browser-only is the only mode — the binding status is the fallback lease. */
 export function useShareControl(
   session: string | null,
   connection: string | undefined,
   consent: boolean | undefined,
-  browserOnly = false,
 ) {
   const owner = useAuthStore((s) => s.session?.userId) ?? '';
   const { lease, share } = useScreenLease(owner, session);
@@ -55,20 +54,46 @@ export function useShareControl(
       setStoppedByConsent(false);
     }
   }, [session, consent]);
-  const authorized = () =>
-    browserOnly ? !!source.read(scope).fallbackLease : source.read(scope).readiness === 'READY';
+  const leaseAcquired = useRef(false);
   useEffect(() => {
-    if (consent === false || (consent === true && !authorized())) stop();
-  }, [consent, binding.readiness, binding.fallbackLease, browserOnly, stop]);
+    if (consent !== true) {
+      if (leaseAcquired.current) stop();
+      return;
+    }
+    // A navigation (setup → session) hands the live share over while the
+    // host-bound lease record is transiently missing client-side: the lease
+    // is pinned to the socket on the server (session start), so re-acquire
+    // instead of dropping the share the user just granted.
+    if (!source.read(scope).fallbackLease) {
+      // A live share without a client lease record is the navigation gap
+      // (setup → session): the lease is pinned server-side, so re-acquire
+      // instead of dropping the share the user just granted. The server
+      // stays the authority — a denied re-request still drops the share.
+      if (lease.for(owner, session)?.isLive()) {
+        if (!leaseAcquired.current) {
+          const reRequest = source.requestFallback?.(scope);
+          if (reRequest) {
+            leaseAcquired.current = true;
+            void reRequest.then((ok) => {
+              if (!ok && lease.for(owner, session)?.isLive()) stop();
+            });
+            return;
+          }
+        }
+      }
+      stop();
+      return;
+    }
+    leaseAcquired.current = true;
+  }, [consent, binding.fallbackLease, stop, session, owner, scope, source, lease]);
   const ready = () =>
     Boolean(
       owner &&
       connection &&
       !revoked.current &&
       getAuthStore().getState().session?.userId === owner &&
-      (browserOnly
-        ? valid.current === true && !!source.read(scope).fallbackLease
-        : canPick(source.read(scope), valid.current === true)),
+      valid.current === true &&
+      !!source.read(scope).fallbackLease,
     );
   const pick = async () => {
     if (pending.current || !ready()) return;
@@ -77,7 +102,6 @@ export function useShareControl(
     const allowed = () =>
       ticket === nonce.current &&
       ready() &&
-      source.read(scope).bindingId === before.bindingId &&
       source.read(scope).fallbackLease === before.fallbackLease;
     pending.current = true;
     setPicking(true);

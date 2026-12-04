@@ -6,11 +6,14 @@ import { Badge, PillButton } from '@/components/design';
 export function ScreenConsentDialog({
   pending,
   failed,
+  direct = false,
   onAccept,
   onDismiss,
 }: {
   pending: boolean;
   failed: boolean;
+  /** CR-0023 direct flow: combined disclosure, one button records consent and opens the picker. */
+  direct?: boolean;
   onAccept: () => void;
   onDismiss: () => void;
 }) {
@@ -37,11 +40,12 @@ export function ScreenConsentDialog({
       </h2>
       <p className="mt-2 text-sm">{t('consent.explain')}</p>
       <p className="mt-2 text-sm">{t('consent.quota', { limit: AI_QUOTA_SCREEN_CHECK })}</p>
+      {direct && <p className="mt-2 text-sm">{t('fallbackDisclosure')}</p>}
       <p className="my-3 text-sm text-muted-foreground">{t('consent.optional')}</p>
       {failed && <p role="alert">{t('error')}</p>}
       <div className="flex flex-wrap gap-2">
         <PillButton disabled={pending} onClick={onAccept}>
-          {t('consent.accept')}
+          {direct ? t('consent.acceptShare') : t('consent.accept')}
         </PillButton>
         <PillButton disabled={pending} variant="outline" onClick={onDismiss}>
           {t('consent.cancel')}

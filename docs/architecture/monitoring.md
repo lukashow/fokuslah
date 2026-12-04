@@ -74,7 +74,7 @@ type EngineOutput =
 
 `ViolationEngine` API: `configure(monitoringConfig, calibrationProfile)`, `setFocusActive(boolean, t)`, `pushSignal(frame)`, `pushScreen(result)`, `pushTab(signal)`, `pushPresence(signal)`, `acknowledge(t)`, `tick(t)` → `EngineOutput[]`. Deterministic: same inputs ⇒ same outputs.
 
-The host injects the adjusted clock, event-ID factory and owner-scoped domain matcher. It calls `setFocusActive(false, effectiveTime, reason)` on break, manual/technical pause or end; a violation-driven auto-pause remains a focus interval. `setScreenEligible` starts or invalidates a live evidence generation. Dispatchers capture `screenGeneration` before asynchronous work and return that generation with the result; callbacks from an old share or before a pause cannot count after resume. A tab is compared immediately, not retained. The controller owns consent, authenticated binding, capture, transport, and explicit resume; none run inside the engine.
+The host injects the adjusted clock, event-ID factory and owner-scoped domain matcher. It calls `setFocusActive(false, effectiveTime, reason)` on break, manual/technical pause or end; a violation-driven auto-pause remains a focus interval. `setScreenEligible` starts or invalidates a live evidence generation. Dispatchers capture `screenGeneration` before asynchronous work and return that generation with the result; callbacks from an old share or before a pause cannot count after resume. A tab is compared immediately, not retained. The controller owns consent, capture, transport, and explicit resume; none run inside the engine.
 
 ### Optional Android pickup input (P2; not the camera or presence input)
 
@@ -84,7 +84,7 @@ Coalesce the same camera/phone episode in either arrival order. Confirmed bound 
 
 ### Screen worker (separate from camera feature extraction)
 
-Use only the consented screen stream. In bound mode the host checks page eligibility before sampling, passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. Only in bound mode, if local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. [ADR 0021](../adr/0021-local-screen-change-worker.md) selects Transformers.js for loopback evaluation; production model staging requires privacy, redistribution and device review.
+Use only the consented screen stream (browser-only mode only, CR-0024; there is no bound mode). The host passes a transient frame to the change detector and releases its buffers; the worker returns change/no-change, not embeddings or verdicts. While eligible, coalesce changes, heartbeat and fresh confirmation per BR-SCR-01/04. If local inference fails or stalls, indicate heartbeat-only mode with fresh confirmation still available. The cache follows BR-SCR-12; evaluate one last signature with a 60 s TTL, not a retained frame or an approved embedding store. Ignore obsolete generations even if a worker finishes after stop. [ADR 0021](../adr/0021-local-screen-change-worker.md) selects Transformers.js for loopback evaluation; production model staging requires privacy, redistribution and device review.
 
 ## 3. Feature Extraction (web worker: face; Android companion: hands and phone)
 
