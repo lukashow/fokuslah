@@ -157,3 +157,41 @@ export function useLiveBlockingSettings() {
     };
   }, [cache, owner, socket]);
 }
+
+/** Revoke one browser installation (settings remove, FR-DEV-07). */
+export function useLogoutInstallation() {
+  const owner = useCatalogOwner();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.DELETE('/devices/{id}', { params: { path: { id } } });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      if (!owner) return;
+      void cache.invalidateQueries({ queryKey: [...keys(owner), 'installations'] });
+    },
+  });
+}
+
+/** Revoke every listed browser installation (logout from all devices). */
+export function useLogoutAllInstallations() {
+  const owner = useCatalogOwner();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.GET('/devices/browser-installations', {});
+      if (error) throw error;
+      const ids = BrowserInstallationsWireSchema.parse(data).map((row) => row.id);
+      const results = await Promise.allSettled(
+        ids.map((id) => api.DELETE('/devices/{id}', { params: { path: { id } } })),
+      );
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length) throw new Error(`Failed to remove ${failed.length} installation(s)`);
+    },
+    onSuccess: () => {
+      if (!owner) return;
+      void cache.invalidateQueries({ queryKey: [...keys(owner), 'installations'] });
+    },
+  });
+}
