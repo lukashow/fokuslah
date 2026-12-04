@@ -42,11 +42,12 @@ vi.mock('./firebase-client', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-function githubReturn() {
+function githubReturn(email: string | null = 'private@example.test') {
   fixture.returnedUser.mockResolvedValue({
     providerId: 'github.com',
     emailProof: 'fixture-proof',
     user: {
+      email,
       emailVerified: false,
       displayName: 'Test Student',
       getIdToken: async () => 'fixture-id',
@@ -143,6 +144,41 @@ it('keeps verification email when the GitHub proof is rejected', async () => {
   expect(fixture.post).toHaveBeenCalledTimes(1);
   expect(fixture.session).not.toHaveBeenCalled();
 });
+
+it('keeps GitHub proof for a signup retry after a transient failure', async () => {
+  githubReturn();
+  fixture.post.mockRejectedValueOnce(new TypeError('network unavailable')).mockResolvedValueOnce({
+    data: {
+      accessToken: 'fixture-app-token',
+      accessTokenExpiresAt: '2026-12-04T12:00:00Z',
+      user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: false } },
+    },
+  });
+  await mount('register');
+  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+  const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  await act(async () => terms.click());
+  await act(async () => submit.click());
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+  await act(async () => submit.click());
+  expect(fixture.post).toHaveBeenCalledTimes(2);
+  for (const [, request] of fixture.post.mock.calls) {
+    expect(request.body).toMatchObject({ intent: 'SIGNUP', githubAccessToken: 'fixture-proof' });
+  }
+  expect(fixture.replace).toHaveBeenCalledWith('/onboarding');
+});
+
+it.each([null, '42+student@USERS.NOREPLY.GITHUB.COM'])(
+  'shows a recovery instruction instead of attempting email verification for %s',
+  async (email) => {
+    githubReturn(email);
+    await mount('register');
+    expect(container.querySelector('[role=status]')?.textContent).toBe('githubEmailRequired');
+    expect(fixture.post).not.toHaveBeenCalled();
+    expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
+    expect(fixture.signOut).toHaveBeenCalledOnce();
+  },
+);
 
 it('signs an existing GitHub user in without showing the Terms form', async () => {
   githubReturn();

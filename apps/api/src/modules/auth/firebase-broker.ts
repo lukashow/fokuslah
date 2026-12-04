@@ -3,7 +3,7 @@ import { cert, getApps, initializeApp, type ServiceAccount } from 'firebase-admi
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import type Redis from 'ioredis';
 import { z } from 'zod';
-import { AUTH_FIREBASE_REAUTH_SECONDS } from '@fokuslah/shared';
+import { AUTH_FIREBASE_REAUTH_SECONDS, hasUsableGitHubEmail } from '@fokuslah/shared';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
@@ -61,6 +61,8 @@ export class FirebaseBroker {
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     const email = z.email().max(254).safeParse(claims.email?.trim().toLowerCase());
     if (!email.success) throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
+    if (claims.firebase.sign_in_provider === 'github.com' && !hasUsableGitHubEmail(email.data))
+      throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
     const githubEmailConfirmed =
       claims.email_verified !== true &&
       this.env.FEATURE_FIREBASE_GITHUB_EMAIL_PROOF &&

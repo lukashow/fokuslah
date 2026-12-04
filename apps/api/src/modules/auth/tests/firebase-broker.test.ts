@@ -83,6 +83,19 @@ describe('FirebaseBroker identity verification', () => {
     visibility: 'private',
   };
 
+  it.each([undefined, '42+student@users.noreply.github.com'])(
+    'fails closed for a missing or no-reply GitHub address (%s)',
+    async (email) => {
+      provider.verifyIdToken.mockResolvedValue({ ...claims(true, 'github.com'), email });
+      const fetchGitHub = vi.fn();
+      vi.stubGlobal('fetch', fetchGitHub);
+      await expect(broker.verify('fixture-id', 'fixture-github-token')).rejects.toMatchObject({
+        code: 'AUTH_EMAIL_NOT_VERIFIED',
+      });
+      expect(fetchGitHub).not.toHaveBeenCalled();
+    },
+  );
+
   it('accepts GitHub proof only for the signed-in GitHub identity and matching verified primary email', async () => {
     const github = new FirebaseBroker(
       { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true },

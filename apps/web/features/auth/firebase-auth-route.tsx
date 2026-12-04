@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
+import { APP_ROUTES, TERMS_VERSION, hasUsableGitHubEmail } from '@fokuslah/shared';
 import { type Locale } from '@fokuslah/shared';
 import { FirebaseExchangeSchema, RegisterSchema } from '@fokuslah/schemas';
 import { PillButton } from '@/components/design';
@@ -73,7 +73,7 @@ function FirebaseCredentials({
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser>();
   const [proof, setProof] = useState('');
-  const [notice, setNotice] = useState<'verificationSent' | 'resetSent'>();
+  const [notice, setNotice] = useState<'verificationSent' | 'resetSent' | 'githubEmailRequired'>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const handledReturn = useRef(false);
@@ -123,6 +123,13 @@ function FirebaseCredentials({
 
   const finish = useCallback(
     async (user: FirebaseUser, githubAccessToken?: string, githubReturn = false) => {
+      if (githubReturn && !hasUsableGitHubEmail(user.email)) {
+        const { sdk, openFirebase } = await loadFirebase();
+        clearSignupProof();
+        setNotice('githubEmailRequired');
+        await sdk.signOut(await openFirebase());
+        return;
+      }
       if (!user.emailVerified && !githubAccessToken && !reauth) {
         await sendVerification(user);
         return;
@@ -178,7 +185,18 @@ function FirebaseCredentials({
             : APP_ROUTES.ONBOARDING,
       );
     },
-    [signup, reauth, appSession, router, setSession, next, locale, sendVerification, prepareSignup],
+    [
+      signup,
+      reauth,
+      appSession,
+      router,
+      setSession,
+      next,
+      locale,
+      sendVerification,
+      prepareSignup,
+      clearSignupProof,
+    ],
   );
 
   useEffect(() => {
@@ -272,13 +290,23 @@ function FirebaseCredentials({
         setError('VALIDATION_FAILED');
         return;
       }
-      clearSignupProof();
-      const { data, error } = await api.POST('/auth/firebase', { body: body.data });
+      const { data, error, response } = await api.POST('/auth/firebase', { body: body.data });
       if (!data && authErrorCode(error, 'GENERIC') === 'AUTH_EMAIL_NOT_VERIFIED') {
         await sendVerification(firebaseUser);
         return;
       }
-      if (!data) throw error;
+      if (!data) {
+        if (
+          response &&
+          response.status >= 400 &&
+          response.status < 500 &&
+          ![408, 429].includes(response.status)
+        ) {
+          clearSignupProof();
+        }
+        throw error;
+      }
+      clearSignupProof();
       const { sdk, openFirebase } = await loadFirebase();
       await sdk.signOut(await openFirebase());
       setSession({
