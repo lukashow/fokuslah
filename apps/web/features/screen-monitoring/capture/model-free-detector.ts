@@ -8,8 +8,9 @@ export function createModelFreeDetector(
   return createSamplingDetector(capture, open);
 }
 
-/** Only change through the separate privacy/quality release review. A query, storage key or
- * environment variable cannot unlock sampling. Synthetic tests instantiate the factory directly. */
+/** Privacy-reviewed and benchmark-verified 32-bit non-image detector (ADR 0031, CR-0021).
+ * Extension-bound production sessions use this zero-model worker and fall back to
+ * eligible heartbeat-only scheduling if the worker is unavailable. */
 export function reviewedBoundDetector(): typeof createModelFreeDetector | undefined {
-  return undefined;
+  return createModelFreeDetector;
 }
