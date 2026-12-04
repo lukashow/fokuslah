@@ -166,7 +166,7 @@ export function AmbienceSettings() {
             type="button"
             onClick={() => chooseBackground(null)}
             aria-pressed={!store.backgroundAssetId && !store.youtubeVideoId}
-            className={`relative flex aspect-video w-32 flex-col items-center justify-center gap-1 rounded-lg text-left text-xs transition ${
+            className={`flex aspect-video w-32 flex-col items-center justify-center gap-1 rounded-lg text-left text-xs transition ${
               !store.backgroundAssetId && !store.youtubeVideoId
                 ? 'border-2 border-dotted border-ink dark:border-white'
                 : 'border-2 border-dotted border-black/25 hover:border-ink/50 dark:border-white/30 dark:hover:border-white/50'
@@ -174,12 +174,6 @@ export function AmbienceSettings() {
           >
             <span className="font-medium">{t('background.none')}</span>
             <span className="text-[10px] text-muted-foreground">{t('background.noneBody')}</span>
-            {!store.backgroundAssetId && !store.youtubeVideoId ? (
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-1.5 rounded-l-lg bg-ink dark:bg-white"
-              />
-            ) : null}
           </button>
           {backgrounds.map((asset) => (
             <button
@@ -187,7 +181,7 @@ export function AmbienceSettings() {
               type="button"
               onClick={() => chooseBackground(asset.id)}
               aria-pressed={store.backgroundAssetId === asset.id}
-              className={`relative aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
+              className={`aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
                 store.backgroundAssetId === asset.id
                   ? 'border-ink dark:border-white'
                   : 'border-transparent'
@@ -200,12 +194,6 @@ export function AmbienceSettings() {
                   {t('background.video')}
                 </span>
               )}
-              {store.backgroundAssetId === asset.id ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-0 w-1.5 bg-ink dark:bg-white"
-                />
-              ) : null}
             </button>
           ))}
         </div>
