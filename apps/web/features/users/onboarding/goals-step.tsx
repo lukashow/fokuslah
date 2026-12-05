@@ -6,7 +6,7 @@ import { GOAL_TARGET_MINUTE_BOUNDS } from '@fokuslah/shared';
 import { NumberInput } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { PillButton } from '@/components/design';
-import { hoursLabel, rankForMinutes } from './types';
+import { RANK_TONES, goalStrengthPercent, hoursLabel, rankForMinutes } from './types';
 
 const DAILY_MIN = 15;
 const DAILY_MAX = 360;
@@ -88,13 +88,19 @@ export function GoalsStep({
               animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2 rounded-control bg-sage px-3 py-1 text-xs font-semibold text-ink"
+              className={cn(
+                'inline-flex items-center gap-2 rounded-control px-3 py-1 text-xs font-semibold transition-colors',
+                RANK_TONES[rank],
+              )}
             >
               {t(`rank.${rank}.title`)}
               <span className="font-normal opacity-70">{t(`rank.${rank}.hint`)}</span>
             </motion.span>
           </AnimatePresence>
         </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t('strength', { percent: goalStrengthPercent(dailyMinutes) })}
+        </p>
       </div>
 
       <div className="rounded-tile border border-black/10 dark:border-white/15">

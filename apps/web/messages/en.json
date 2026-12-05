@@ -791,7 +791,8 @@
         "monthly": "Monthly target (minutes)",
         "decrease": "Decrease",
         "increase": "Increase"
-      }
+      },
+      "strength": "Your study time is higher than {percent}% of a 6-hour focus day."
     },
     "schedule": {
       "eyebrow": "Your week",

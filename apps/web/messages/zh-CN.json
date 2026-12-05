@@ -791,7 +791,8 @@
         "monthly": "每月目标（分钟）",
         "decrease": "减少",
         "increase": "增加"
-      }
+      },
+      "strength": "你的学习时长超过了 6 小时专注日的 {percent}%。"
     },
     "schedule": {
       "eyebrow": "你的一周",

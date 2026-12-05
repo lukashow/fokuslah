@@ -59,6 +59,26 @@ export function rankForMinutes(minutes: number): GoalRank {
   return GOAL_RANKS.find((rank) => minutes <= rank.maxMinutes)?.id ?? 'GRANDMASTER';
 }
 
+/** Low-tier sage → high-tier peach, using only the existing palette tokens. */
+export const RANK_TONES: Record<GoalRank, string> = {
+  SPROUT: 'bg-sage text-ink',
+  MAKER: 'bg-sky text-ink',
+  ARCHITECT: 'bg-lavender text-ink',
+  GRANDMASTER: 'bg-peach text-ink ring-1 ring-inset ring-ink/15',
+};
+
+/** A full focus day used as the comparison baseline for the strength line. */
+export const FOCUS_DAY_BENCHMARK_MINUTES = 360;
+
+/**
+ * Percentage of a 6-hour focus day covered by the chosen daily target. This is
+ * a local, honest comparison — it never claims a population percentile.
+ */
+export function goalStrengthPercent(minutes: number): number {
+  const percent = ((minutes - 15) / (FOCUS_DAY_BENCHMARK_MINUTES - 15)) * 100;
+  return Math.max(0, Math.min(100, Math.round(percent)));
+}
+
 /** Summarises the chosen days for the Mad-Libs sentence and the launch pill. */
 export function describeDays(days: readonly Weekday[]): 'NONE' | DayPreset | 'CUSTOM' {
   const set = new Set(days);

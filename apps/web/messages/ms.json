@@ -791,7 +791,8 @@
         "monthly": "Sasaran bulanan (minit)",
         "decrease": "Kurangkan",
         "increase": "Tambah"
-      }
+      },
+      "strength": "Masa belajar anda lebih tinggi daripada {percent}% hari fokus 6 jam."
     },
     "schedule": {
       "eyebrow": "Minggu anda",
