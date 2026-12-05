@@ -11,7 +11,7 @@ import {
 
 let inFlight = false;
 
-function authHint() {
+export function authHint() {
   return document.cookie.split(';').some((part) => part.trim() === 'fk_auth=1');
 }
 

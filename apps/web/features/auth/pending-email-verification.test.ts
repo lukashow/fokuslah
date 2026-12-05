@@ -39,7 +39,11 @@ describe('pending email verification', () => {
   });
 
   it('uses the same-origin localized continuation, not the OAuth handler', () => {
-    expect(emailActionSettings('ms')).toEqual({
+    expect(emailActionSettings('ms', 'verifyEmail')).toEqual({
+      url: location.origin + '/ms/auth/action?flow=verifyEmail',
+      handleCodeInApp: false,
+    });
+    expect(emailActionSettings('ms', 'resetPassword')).toEqual({
       url: location.origin + '/ms/auth/action',
       handleCodeInApp: false,
     });

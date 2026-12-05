@@ -1,5 +1,7 @@
 import { LOCALES, type Locale } from '@fokuslah/shared';
 
+export const VERIFICATION_CONTINUE_QUERY = '?flow=verifyEmail';
+
 /** CR-0025: exact localized app routes; no prefix match (including verify-email/pending). */
 const authRoutes = new Set([
   '/login',
@@ -22,7 +24,13 @@ export function emailActionLocale(
   if (language || !allowedOrigin || typeof continueUrl !== 'string') return language;
   try {
     const url = new URL(continueUrl);
-    if (url.origin !== allowedOrigin || url.username || url.password || url.search || url.hash)
+    if (
+      url.origin !== allowedOrigin ||
+      url.username ||
+      url.password ||
+      (url.search && url.search !== VERIFICATION_CONTINUE_QUERY) ||
+      url.hash
+    )
       return;
     return LOCALES.find((locale) => url.pathname === '/' + locale + '/auth/action');
   } catch {

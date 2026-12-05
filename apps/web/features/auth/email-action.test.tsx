@@ -33,6 +33,7 @@ vi.mock('./firebase-client', () => ({
   },
 }));
 vi.mock('./complete-email-verification', () => ({
+  authHint: () => document.cookie.split(';').some((part) => part.trim() === 'fk_auth=1'),
   completeEmailVerification: f.complete,
   authDestination: () => '/onboarding',
 }));
@@ -54,6 +55,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   f.channel = Object.assign(new EventTarget(), { close: vi.fn() });
   getAuthStore().getState().clearSession();
+  document.cookie = 'fk_auth=; Max-Age=0; path=/';
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   host = document.createElement('div');
   document.body.append(host);
@@ -65,12 +67,8 @@ afterEach(async () => {
   host.remove();
   vi.unstubAllGlobals();
 });
-async function render(mode = 'verifyEmail') {
-  history.replaceState(
-    { nextState: true },
-    '',
-    '/en/auth/action?mode=' + mode + '&oobCode=fixture',
-  );
+async function render(mode = 'verifyEmail', query = '?mode=' + mode + '&oobCode=fixture') {
+  history.replaceState({ nextState: true }, '', '/en/auth/action' + query);
   await act(async () =>
     root.render(
       <StrictMode>
@@ -92,6 +90,51 @@ it('applies one valid verification code without clicks and falls back with no pe
   expect(f.replace).not.toHaveBeenCalled();
 });
 
+it('regression: a hosted verification handoff does not look like an expired link (CR-0029)', async () => {
+  await render('verifyEmail', '?flow=verifyEmail');
+  expect(host.querySelector('[role=alert]')).toBeNull();
+  expect(host.querySelector('[role=status]')?.textContent).toBe('verificationContinueInSignup');
+  expect(f.check).not.toHaveBeenCalled();
+  expect(f.apply).not.toHaveBeenCalled();
+  expect(f.refresh).not.toHaveBeenCalled();
+});
+
+it('shows accessible progress until the verification code has been applied', async () => {
+  let finish: (() => void) | undefined;
+  f.apply.mockImplementationOnce(() => new Promise<void>((resolve) => (finish = resolve)));
+  await render();
+  expect(host.querySelector('[role=status]')?.textContent).toBe('checkingAction');
+  expect(host.querySelector('[role=alert]')).toBeNull();
+  await act(async () => finish?.());
+  expect(host.querySelector('[role=status]')?.textContent).toBe('verifiedContinue');
+});
+
+it.each([true, false])(
+  'regression: a consumed verification link only restores a verified matching session: %s (CR-0029)',
+  async (matches) => {
+    document.cookie = 'fk_auth=1; path=/';
+    f.apply.mockRejectedValueOnce({ code: 'auth/invalid-action-code' });
+    f.refresh.mockResolvedValueOnce({
+      data: {
+        accessToken: 'test-token',
+        accessTokenExpiresAt: '2026-12-05',
+        user: {
+          id: 'expected',
+          email: matches ? 'fixture@example.test' : 'unrelated@example.test',
+          emailVerified: true,
+          firebaseSignIn: true,
+        },
+      },
+    });
+    await render();
+    expect(f.refresh).toHaveBeenCalledOnce();
+    expect(f.replace).toHaveBeenCalledTimes(matches ? 1 : 0);
+    expect(host.querySelector('[role=alert]')).toBeNull();
+    if (!matches)
+      expect(host.querySelector('[role=status]')?.textContent).toBe('verificationContinueInSignup');
+  },
+);
+
 it('navigates after a successful same-tab exchange', async () => {
   f.complete.mockResolvedValueOnce({
     accessToken: 'app-token',
@@ -109,6 +152,7 @@ it.each([
   f.check.mockRejectedValueOnce({ code });
   await render();
   expect(host.querySelector('[role=alert]')?.textContent).toBe(key);
+  expect(host.textContent).toContain('verificationTabHint');
   expect(f.apply).not.toHaveBeenCalled();
   expect(f.complete).not.toHaveBeenCalled();
 });

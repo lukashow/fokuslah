@@ -604,6 +604,8 @@
       "signupDetailsRequired": "Terima Terma semasa untuk mencipta akaun baharu.",
       "checkingAction": "Sedang menyemak pautan e-mel anda…",
       "verifiedContinue": "E-mel disahkan! Log masuk untuk meneruskan.",
+      "verificationContinueInSignup": "Kembali ke tab pendaftaran asal untuk meneruskan. Jika anda sudah menutupnya, log masuk di bawah.",
+      "verificationTabHint": "Jika tab pendaftaran asal menunjukkan e-mel anda sudah disahkan, teruskan di sana tanpa menggunakan pautan ini lagi.",
       "actionExpired": "Pautan e-mel ini telah tamat tempoh. Minta pautan baharu dan cuba lagi.",
       "actionInvalid": "Pautan e-mel ini tidak sah atau sudah digunakan.",
       "actionRetry": "Pautan e-mel anda tidak dapat disemak. Semak sambungan anda dan cuba lagi.",

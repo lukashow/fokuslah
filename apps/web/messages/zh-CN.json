@@ -604,6 +604,8 @@
       "signupDetailsRequired": "请接受当前条款以创建新账号。",
       "checkingAction": "正在检查邮件链接…",
       "verifiedContinue": "邮箱已验证！请登录以继续。",
+      "verificationContinueInSignup": "请返回原来的注册标签页继续。如果已关闭该标签页，请在下方登录。",
+      "verificationTabHint": "如果原来的注册标签页已显示邮箱验证成功，可直接在该页面继续，无需再次打开此链接。",
       "actionExpired": "此邮件链接已过期。请获取新链接后重试。",
       "actionInvalid": "此邮件链接无效或已被使用。",
       "actionRetry": "暂时无法检查邮件链接。请检查网络连接后重试。",

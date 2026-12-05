@@ -262,7 +262,7 @@ function FirebaseCredentials({
           if (!attempt.isActive()) return;
           auth.languageCode = locale;
           const dispatchedAt = Date.now();
-          await sdk.sendEmailVerification(user, emailActionSettings(locale));
+          await sdk.sendEmailVerification(user, emailActionSettings(locale, 'verifyEmail'));
           if (!attempt.isActive()) return;
           pending = rememberPendingVerification(user.uid, signupDetails, dispatchedAt);
           setWaiting(pending);
@@ -531,7 +531,11 @@ function FirebaseCredentials({
       auth.languageCode = locale;
       if (forgot) {
         try {
-          await sdk.sendPasswordResetEmail(auth, email.trim(), emailActionSettings(locale));
+          await sdk.sendPasswordResetEmail(
+            auth,
+            email.trim(),
+            emailActionSettings(locale, 'resetPassword'),
+          );
         } catch (reason) {
           if (
             !(reason instanceof Error) ||

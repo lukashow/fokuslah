@@ -604,6 +604,8 @@
       "signupDetailsRequired": "Accept the current Terms to create a new account.",
       "checkingAction": "Checking your email link…",
       "verifiedContinue": "Email verified! Sign in to continue.",
+      "verificationContinueInSignup": "Return to your original signup tab to continue. If you closed it, sign in below.",
+      "verificationTabHint": "If your original signup tab says your email is verified, you can continue there without using this link again.",
       "actionExpired": "This email link has expired. Request a new one and try again.",
       "actionInvalid": "This email link is invalid or has already been used.",
       "actionRetry": "Could not check your email link. Check your connection and try again.",

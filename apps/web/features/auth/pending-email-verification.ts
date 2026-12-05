@@ -1,6 +1,7 @@
 import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
 import { RegisterSchema } from '@fokuslah/schemas';
 import { z } from 'zod';
+import { VERIFICATION_CONTINUE_QUERY } from '@/lib/firebase-auth-boundary';
 
 export const VERIFICATION_TTL = 5 * 60_000;
 export const VERIFICATION_INTERVAL = 15_000;
@@ -106,9 +107,12 @@ export function rememberPendingVerification(
   }
 }
 
-export function emailActionSettings(locale: string) {
+export function emailActionSettings(locale: string, mode: 'verifyEmail' | 'resetPassword') {
+  const url = new URL('/' + locale + APP_ROUTES.EMAIL_ACTION, window.location.origin);
+  // A hosted handler can verify the address before forwarding to the continuation URL.
+  if (mode === 'verifyEmail') url.search = VERIFICATION_CONTINUE_QUERY;
   return {
-    url: new URL('/' + locale + APP_ROUTES.EMAIL_ACTION, window.location.origin).href,
+    url: url.href,
     handleCodeInApp: false,
   };
 }

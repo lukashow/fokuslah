@@ -35,6 +35,12 @@ it('chooses a supported action locale without accepting external continuation UR
   const origin = 'https://app.example';
   expect(emailActionLocale('ms', 'https://foreign.example/en/auth/action', origin)).toBe('ms');
   expect(emailActionLocale(undefined, origin + '/zh-CN/auth/action', origin)).toBe('zh-CN');
+  expect(emailActionLocale(undefined, origin + '/ms/auth/action?flow=verifyEmail', origin)).toBe(
+    'ms',
+  );
+  expect(
+    emailActionLocale(undefined, origin + '/ms/auth/action?flow=verifyEmail&next=/focus', origin),
+  ).toBeUndefined();
   expect(
     emailActionLocale(undefined, 'https://foreign.example/en/auth/action', origin),
   ).toBeUndefined();

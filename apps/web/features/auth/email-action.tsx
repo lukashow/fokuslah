@@ -6,13 +6,17 @@ import { APP_ROUTES, type Locale } from '@fokuslah/shared';
 import { RegisterSchema, type AuthResult } from '@fokuslah/schemas';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
-import { emailActionLocale } from '@/lib/firebase-auth-boundary';
+import { emailActionLocale, VERIFICATION_CONTINUE_QUERY } from '@/lib/firebase-auth-boundary';
 import { getAuthStore } from '@/stores/auth';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AuthProgress } from './auth-progress';
 import { AuthErrorAlert } from './auth-error-alert';
 import { FirebasePasswordField } from './firebase-password-field';
-import { authDestination, completeEmailVerification } from './complete-email-verification';
+import {
+  authDestination,
+  authHint,
+  completeEmailVerification,
+} from './complete-email-verification';
 import {
   notifyVerification,
   sameVerifiedEmail,
@@ -20,10 +24,11 @@ import {
 } from './pending-email-verification';
 
 type Action = { mode: 'verifyEmail' | 'resetPassword'; code: string };
-type State = 'checking' | 'reset' | 'verified' | 'done' | 'expired' | 'invalid' | 'retry';
+type Failure = 'expired' | 'invalid' | 'retry';
+type State = 'checking' | 'reset' | 'verified' | 'handoff' | 'done' | Failure;
 const loadFirebase = () => import('./firebase-client');
 
-function readAction(locale: Locale): { action?: Action; locale: Locale } {
+function readAction(locale: Locale) {
   const url = new URL(location.href);
   const mode = url.searchParams.get('mode');
   const code = url.searchParams.get('oobCode');
@@ -32,17 +37,21 @@ function readAction(locale: Locale): { action?: Action; locale: Locale } {
     url.searchParams.get('continueUrl'),
     location.origin,
   );
+  const action: Action | undefined =
+    code && code.length <= 4096 && (mode === 'verifyEmail' || mode === 'resetPassword')
+      ? { mode, code }
+      : undefined;
+  const handoff = url.search === VERIFICATION_CONTINUE_QUERY;
   history.replaceState(history.state, '', url.pathname);
   return {
-    action:
-      code && code.length <= 4096 && (mode === 'verifyEmail' || mode === 'resetPassword')
-        ? { mode, code }
-        : undefined,
+    action,
+    handoff,
+    isVerification: mode === 'verifyEmail',
     locale: actionLocale ?? locale,
   };
 }
 
-function actionError(reason: unknown): State {
+function actionError(reason: unknown): Failure {
   if (typeof reason === 'object' && reason !== null && 'code' in reason) {
     if (reason.code === 'auth/expired-action-code') return 'expired';
     if (reason.code === 'auth/network-request-failed' || reason.code === 'auth/too-many-requests')
@@ -61,13 +70,18 @@ async function applyAction(action: Action) {
   const info = await sdk.checkActionCode(auth, action.code);
   const email = info.data.email;
   if (info.operation !== 'VERIFY_EMAIL' || !email) throw new Error('Invalid email action');
-  await sdk.applyActionCode(auth, action.code);
-  return email;
+  try {
+    await sdk.applyActionCode(auth, action.code);
+    return { email };
+  } catch (reason) {
+    return { email, failure: actionError(reason) };
+  }
 }
 
 export function EmailAction() {
   const originalLocale = useLocale() as Locale;
   const [locale, setLocale] = useState(originalLocale);
+  const [isVerification, setIsVerification] = useState(false);
   const t = useTranslations('auth.firebase');
   const router = useRouter();
   const [state, setState] = useState<State>('checking');
@@ -89,16 +103,20 @@ export function EmailAction() {
   });
 
   useEffect(() => {
-    const { action, locale } = (input.current ??= readAction(originalLocale));
-    queueMicrotask(() => setLocale(locale));
+    const { action, locale, handoff, isVerification } = (input.current ??=
+      readAction(originalLocale));
+    queueMicrotask(() => {
+      setLocale(locale);
+      setIsVerification(isVerification);
+    });
     if (!action) {
-      queueMicrotask(() => setState('invalid'));
+      queueMicrotask(() => setState(handoff ? 'handoff' : 'invalid'));
       return;
     }
     if (task.current?.attempt !== attempt) task.current = { attempt, result: applyAction(action) };
     const abort = new AbortController();
     const channel = verificationChannel();
-    let verifiedEmail: string | undefined;
+    let expectedEmail: string | undefined;
     let restoring = false;
     let routed = false;
     function route(data: AuthResult) {
@@ -106,15 +124,8 @@ export function EmailAction() {
       routed = true;
       goToSession(data, locale);
     }
-    async function restore(event: MessageEvent<unknown>) {
-      if (
-        event.data !== 'signed-in' ||
-        !verifiedEmail ||
-        restoring ||
-        routed ||
-        abort.signal.aborted
-      )
-        return;
+    async function restore() {
+      if (!expectedEmail || restoring || routed || abort.signal.aborted) return;
       restoring = true;
       try {
         const { data } = await api.POST('/auth/refresh', { signal: abort.signal });
@@ -122,7 +133,7 @@ export function EmailAction() {
         if (
           data?.user.firebaseSignIn &&
           data.user.emailVerified &&
-          sameVerifiedEmail(data.user.email, verifiedEmail) &&
+          sameVerifiedEmail(data.user.email, expectedEmail) &&
           (!session || session.userId === data.user.id)
         )
           route(data);
@@ -132,23 +143,31 @@ export function EmailAction() {
         restoring = false;
       }
     }
-    channel?.addEventListener('message', restore);
+    channel?.addEventListener('message', (event: MessageEvent<unknown>) => {
+      if (event.data === 'signed-in') void restore();
+    });
     void task.current.result.then(
-      async (email) => {
+      async (result) => {
         if (abort.signal.aborted) return;
-        if (!email) {
+        if (!result) {
           setState('reset');
           return;
         }
-        verifiedEmail = email;
-        input.current = undefined;
-        notifyVerification('verified');
+        const { email, failure } = result;
+        expectedEmail = email;
+        if (failure !== 'retry') input.current = undefined;
+        if (!failure) notifyVerification('verified');
+        // If verification won a race in another tab, use only independently verified
+        // provider state or an existing matching first-party session to continue.
         try {
           const data = await completeEmailVerification(locale, abort.signal, email);
           if (data) route(data);
-          else if (!abort.signal.aborted && !routed) setState('verified');
         } catch {
-          if (!abort.signal.aborted && !routed) setState('verified');
+          /* The existing session or a manual sign-in can still continue. */
+        }
+        if (failure && !abort.signal.aborted && authHint()) await restore();
+        if (!abort.signal.aborted && !routed) {
+          setState(failure === 'invalid' ? 'handoff' : (failure ?? 'verified'));
         }
       },
       (reason: unknown) => {
@@ -212,7 +231,9 @@ export function EmailAction() {
       <h1 className="text-3xl font-semibold">
         {t(state === 'reset' || state === 'done' ? 'resetTitle' : 'verifyTitle')}
       </h1>
-      {state === 'verified' || state === 'done' ? (
+      {state === 'handoff' ? (
+        <p role="status">{t('verificationContinueInSignup')}</p>
+      ) : state === 'verified' || state === 'done' ? (
         <p role="status">{t(state === 'done' ? 'resetDone' : 'verifiedContinue')}</p>
       ) : state === 'reset' ? (
         <form className="grid gap-3" onSubmit={(event) => void reset(event)}>
@@ -239,6 +260,9 @@ export function EmailAction() {
                 : 'actionInvalid',
           )}
         </AuthErrorAlert>
+      )}
+      {isVerification && (state === 'expired' || state === 'invalid' || state === 'retry') && (
+        <p className="text-sm text-muted-foreground">{t('verificationTabHint')}</p>
       )}
       {state === 'retry' && (
         <PillButton
