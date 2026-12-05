@@ -69,6 +69,19 @@ export const ReorderTasksSchema = z.strictObject({
   ids: z.array(z.uuid()).min(1).max(2000),
 });
 
+/** `POST /tasks/fill`: fill task priority and estimate from its title. */
+export const TaskFillRequestSchema = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+});
+
+export const TaskFillResultSchema = z.strictObject({
+  priority: z.enum(TASK_PRIORITIES),
+  estimatedMinutes: z.int().min(5).max(600),
+});
+
+export type TaskFillRequest = z.infer<typeof TaskFillRequestSchema>;
+export type TaskFillResult = z.infer<typeof TaskFillResultSchema>;
+
 /** `GET /tasks/panel?sessionId=` (FR-TLS-05a). */
 export const TaskSummarySchema = z.object({
   id: z.uuid(),
