@@ -1,5 +1,5 @@
 {
-  "id": "43f3881e-178e-408a-a2f1-98f8282d27a0",
+  "id": "209e8eec-2e72-4378-aeed-c0354720d186",
   "prevId": "76493432-8416-4ee5-bac2-f096acf22d7f",
   "version": "7",
   "dialect": "postgresql",
@@ -4211,7 +4211,7 @@
       "checkConstraints": {
         "media_assets_source_url_chk": {
           "name": "media_assets_source_url_chk",
-          "value": "(\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"kind\" <> 'MUSIC' AND \"media_assets\".\"url\" LIKE '/media/%') OR (\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"kind\" = 'MUSIC' AND \"media_assets\".\"url\" LIKE '/media/music/%') OR (\"media_assets\".\"source\" = 'STREAM' AND \"media_assets\".\"kind\" = 'MUSIC' AND \"media_assets\".\"url\" LIKE 'https://%') OR (\"media_assets\".\"source\" = 'YOUTUBE' AND \"media_assets\".\"url\" ~ '^[a-zA-Z0-9_-]{11}$')"
+          "value": "(\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"url\" LIKE '/media/%') OR (\"media_assets\".\"source\" = 'YOUTUBE' AND \"media_assets\".\"url\" ~ '^[a-zA-Z0-9_-]{11}$')"
         }
       },
       "isRLSEnabled": false
@@ -6269,7 +6269,7 @@
     "public.media_source": {
       "name": "media_source",
       "schema": "public",
-      "values": ["STATIC", "YOUTUBE"]
+      "values": ["STATIC", "YOUTUBE", "STREAM"]
     },
     "public.monitoring_component": {
       "name": "monitoring_component",
