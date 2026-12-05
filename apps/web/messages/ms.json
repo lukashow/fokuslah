@@ -1478,6 +1478,7 @@
       "unknownTask": "Tugasan",
       "startedAt": "Dimulakan {date}",
       "notAvailable": "Tidak tersedia",
+      "productiveShare": "{percent}% daripada fokus",
       "metrics": {
         "title": "Metrik",
         "focus": "Masa fokus",
@@ -1773,7 +1774,15 @@
       "productivity": "Produktiviti",
       "completion": "Pencapaian sasaran",
       "noGoal": "Tiada sasaran",
-      "notAvailable": "—"
+      "notAvailable": "—",
+      "ofFocus": "{percent}% daripada fokus",
+      "unproductive": "{duration} tidak produktif",
+      "monitored": "{percent}% dipantau",
+      "target": "Sasaran: {minutes} min",
+      "live": "Sesi langsung",
+      "onTrack": "Mengikut jadual",
+      "behind": "Ketinggalan",
+      "detailHint": "Produktiviti hanya mengira fokus yang dipantau."
     },
     "trend": {
       "title": "Trend",
@@ -1783,7 +1792,10 @@
       "productivity": "Produktiviti %",
       "date": "Tarikh",
       "notAvailable": "—",
-      "tableCaption": "Nilai trend sebagai jadual"
+      "tableCaption": "Nilai trend sebagai jadual",
+      "monitoredNote": "{percent}% julat ini dipantau.",
+      "minutesAxis": "Minit",
+      "productivityAxis": "Produktiviti mengikut tempoh"
     },
     "hours": {
       "title": "Waktu dalam sehari",
@@ -1796,11 +1808,16 @@
       "focus": "Minit fokus",
       "productive": "Minit produktif",
       "productivity": "Produktiviti %",
-      "tooltipNoData": "Jam {hour}: fokus terpantau tidak mencukupi"
+      "tooltipNoData": "Jam {hour}: fokus terpantau tidak mencukupi",
+      "monitoredNote": "{percent}% julat ini dipantau.",
+      "totalFocus": "{minutes} min jumlah fokus"
     },
     "distractions": {
       "title": "Gangguan",
+      "subtitle": "Di mana perhatian anda tergelincir.",
       "empty": "Tiada gangguan dalam tempoh ini.",
+      "emptyBody": "Kekalkan persediaan yang sama untuk tempoh seterusnya.",
+      "totalTime": "Masa gangguan",
       "bySource": "Mengikut sumber",
       "byCategory": "Mengikut kategori",
       "topTargets": "Sasaran teratas",
@@ -1892,6 +1909,19 @@
       "points": " mata",
       "previous": "Tempoh sebelumnya: {percent} produktiviti · {productiveMinutes} min produktif",
       "notAvailable": "—"
+    },
+    "highlights": {
+      "title": "Sorotan",
+      "empty": "Selesaikan sesi untuk membuka sorotan.",
+      "focusTime": "Anda fokus {hours}j {minutes}m dalam tempoh ini.",
+      "productiveShare": "{percent}% masa fokus anda adalah produktif.",
+      "activeDays": "Anda mempunyai masa produktif pada {active} daripada {total} hari.",
+      "bestDay": "Hari terbaik anda ialah {date}, dengan {minutes} minit produktif.",
+      "bestHour": "Jam paling produktif anda ialah {hour}:00.",
+      "topDistraction": "Gangguan utama anda ialah {source} ({count} kali).",
+      "comparisonUp": "Masa produktif meningkat {minutes} minit berbanding tempoh sebelumnya.",
+      "comparisonDown": "Masa produktif menurun {minutes} minit berbanding tempoh sebelumnya.",
+      "monitored": "{percent}% masa fokus anda dipantau."
     },
     "insights": {
       "title": "Pandangan",

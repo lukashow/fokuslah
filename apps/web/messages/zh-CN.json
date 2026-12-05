@@ -1478,6 +1478,7 @@
       "unknownTask": "任务",
       "startedAt": "开始于 {date}",
       "notAvailable": "不可用",
+      "productiveShare": "占专注的 {percent}%",
       "metrics": {
         "title": "指标",
         "focus": "专注时间",
@@ -1773,7 +1774,15 @@
       "productivity": "专注效率",
       "completion": "目标完成度",
       "noGoal": "未设置目标",
-      "notAvailable": "—"
+      "notAvailable": "—",
+      "ofFocus": "占专注的 {percent}%",
+      "unproductive": "{duration} 非生产",
+      "monitored": "已监测 {percent}%",
+      "target": "目标：{minutes} 分钟",
+      "live": "实时会话",
+      "onTrack": "进展顺利",
+      "behind": "落后",
+      "detailHint": "生产力仅统计已监测的专注时间。"
     },
     "trend": {
       "title": "趋势",
@@ -1783,7 +1792,10 @@
       "productivity": "专注效率 %",
       "date": "日期",
       "notAvailable": "—",
-      "tableCaption": "趋势数据表"
+      "tableCaption": "趋势数据表",
+      "monitoredNote": "此范围中 {percent}% 的时间已监测。",
+      "minutesAxis": "分钟",
+      "productivityAxis": "各时段生产力"
     },
     "hours": {
       "title": "一天中的时段",
@@ -1796,11 +1808,16 @@
       "focus": "专注分钟",
       "productive": "高效分钟",
       "productivity": "高效占比 %",
-      "tooltipNoData": "{hour} 点：受监控的专注时间不足"
+      "tooltipNoData": "{hour} 点：受监控的专注时间不足",
+      "monitoredNote": "此范围中 {percent}% 的时间已监测。",
+      "totalFocus": "共 {minutes} 分钟专注"
     },
     "distractions": {
       "title": "分心记录",
+      "subtitle": "注意力在哪里溜走。",
       "empty": "此周期没有分心记录。",
+      "emptyBody": "下一个周期保持同样的安排。",
+      "totalTime": "干扰时长",
       "bySource": "按来源",
       "byCategory": "按类别",
       "topTargets": "主要目标",
@@ -1892,6 +1909,19 @@
       "points": " 个百分点",
       "previous": "上一周期：{percent} 专注效率 · {productiveMinutes} 分钟高效",
       "notAvailable": "—"
+    },
+    "highlights": {
+      "title": "亮点",
+      "empty": "完成一次会话即可解锁亮点。",
+      "focusTime": "本周期你专注了 {hours} 小时 {minutes} 分钟。",
+      "productiveShare": "你的专注时间中有 {percent}% 是高效的。",
+      "activeDays": "{total} 天中有 {active} 天有高效时间。",
+      "bestDay": "你最好的一天是 {date}，高效 {minutes} 分钟。",
+      "bestHour": "你最高效的小时是 {hour}:00。",
+      "topDistraction": "你最大的干扰是 {source}（{count} 次）。",
+      "comparisonUp": "高效时间比上一周期增加了 {minutes} 分钟。",
+      "comparisonDown": "高效时间比上一周期减少了 {minutes} 分钟。",
+      "monitored": "你的专注时间中有 {percent}% 已监测。"
     },
     "insights": {
       "title": "洞察",

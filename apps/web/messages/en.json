@@ -1478,6 +1478,7 @@
       "unknownTask": "Task",
       "startedAt": "Started {date}",
       "notAvailable": "Not available",
+      "productiveShare": "{percent}% of focus",
       "metrics": {
         "title": "Metrics",
         "focus": "Focus time",
@@ -1773,7 +1774,15 @@
       "productivity": "Productivity",
       "completion": "Goal completion",
       "noGoal": "No goal",
-      "notAvailable": "—"
+      "notAvailable": "—",
+      "ofFocus": "{percent}% of focus",
+      "unproductive": "{duration} unproductive",
+      "monitored": "{percent}% monitored",
+      "target": "Target: {minutes} min",
+      "live": "Live session",
+      "onTrack": "On track",
+      "behind": "Behind",
+      "detailHint": "Productivity counts monitored focus only."
     },
     "trend": {
       "title": "Trend",
@@ -1783,7 +1792,10 @@
       "productivity": "Productivity %",
       "date": "Date",
       "notAvailable": "—",
-      "tableCaption": "Trend values as a table"
+      "tableCaption": "Trend values as a table",
+      "monitoredNote": "{percent}% of this range was monitored.",
+      "minutesAxis": "Minutes",
+      "productivityAxis": "Productivity by bucket"
     },
     "hours": {
       "title": "Hours of the day",
@@ -1796,11 +1808,16 @@
       "focus": "Focus minutes",
       "productive": "Productive minutes",
       "productivity": "Productivity %",
-      "tooltipNoData": "Hour {hour}: not enough monitored focus"
+      "tooltipNoData": "Hour {hour}: not enough monitored focus",
+      "monitoredNote": "{percent}% of this range was monitored.",
+      "totalFocus": "{minutes} min total focus"
     },
     "distractions": {
       "title": "Distractions",
+      "subtitle": "Where your attention slipped.",
       "empty": "No distractions in this period.",
+      "emptyBody": "Keep the same setup for the next period.",
+      "totalTime": "Distraction time",
       "bySource": "By source",
       "byCategory": "By category",
       "topTargets": "Top targets",
@@ -1892,6 +1909,19 @@
       "points": " pp",
       "previous": "Previous period: {percent} productivity · {productiveMinutes} min productive",
       "notAvailable": "—"
+    },
+    "highlights": {
+      "title": "Highlights",
+      "empty": "Complete a session to unlock highlights.",
+      "focusTime": "You focused {hours}h {minutes}m in this period.",
+      "productiveShare": "{percent}% of your focus time was productive.",
+      "activeDays": "You had productive time on {active} of {total} days.",
+      "bestDay": "Your best day was {date}, with {minutes} productive minutes.",
+      "bestHour": "Your most productive hour was {hour}:00.",
+      "topDistraction": "Your top distraction was {source} ({count} times).",
+      "comparisonUp": "Productive time is up {minutes} minutes from the previous period.",
+      "comparisonDown": "Productive time is down {minutes} minutes from the previous period.",
+      "monitored": "{percent}% of your focus time was monitored."
     },
     "insights": {
       "title": "Insights",

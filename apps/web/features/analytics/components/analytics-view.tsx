@@ -23,7 +23,9 @@ import { TrendChart } from './trend-chart';
 import { HoursHeatmap } from './hours-heatmap';
 import { DistractionBreakdown } from './distraction-breakdown';
 import { ComparisonCard } from './comparison-card';
+import { HighlightsCard } from './highlights-card';
 import { InsightList } from './insight-list';
+import { SessionHistorySection } from '@/features/focus-sessions/session-history-section';
 
 export function AnalyticsView() {
   const t = useTranslations('analytics');
@@ -97,7 +99,8 @@ export function AnalyticsView() {
         <Zone>
           <PeriodSwitcher
             view={view}
-            anchor={anchor}
+            from={range.from}
+            to={range.to}
             periodLabel={t(`period.range.${view}`)}
             onView={setView}
             onShift={(direction) => {
@@ -145,6 +148,17 @@ export function AnalyticsView() {
                   <Surface>
                     {comparison.data ? <ComparisonCard comparison={comparison.data} /> : null}
                   </Surface>
+                  {trends.data && hours.data && distractions.data && comparison.data ? (
+                    <Surface>
+                      <HighlightsCard
+                        overview={overview.data}
+                        trend={trends.data}
+                        hours={hours.data}
+                        distractions={distractions.data}
+                        comparison={comparison.data}
+                      />
+                    </Surface>
+                  ) : null}
                   <Surface>
                     {insights.data ? <InsightList insights={insights.data} /> : null}
                   </Surface>
@@ -152,6 +166,9 @@ export function AnalyticsView() {
               </div>
             </div>
           ) : null}
+        </Zone>
+        <Zone>
+          <SessionHistorySection />
         </Zone>
       </DashboardZones>
     </SkeletonHandoff>
