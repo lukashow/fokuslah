@@ -14,6 +14,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- **web:** Settings → Preferences offers **Reset onboarding**, with a confirmation dialog, to restart the guided setup at step 1 without deleting goals, consents, calendar or paired devices (FR-USR-13).
+
 ### Changed
 
 - **Web auth:** New password forms show a localized checklist as users type, including the configured password requirements when available (CR-0025).

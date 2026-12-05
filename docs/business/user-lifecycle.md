@@ -47,7 +47,7 @@ Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = nul
 | 5. Android app setup    | Offer the Android app for hand detection and app blocking (sign in on the phone)                                               | Optional, skippable                                           | `devices`                                                                                                                          |
 | 6. First session        | Explain the workflow (pick a task → calibrate → focus); CTA "Start first session"                                              | —                                                             | Sets `onboardingCompletedAt` when the user reaches this step                                                                       |
 
-Users may leave onboarding at any step; the next login resumes at the first incomplete step. Completed steps can be revisited in Settings.
+Users may leave onboarding at any step; the next login resumes at the first incomplete step. Completed steps can be revisited in Settings. Settings → Preferences → Reset onboarding restarts the flow at step 1 by clearing the completion marker and category; goals, consents, calendar availability and devices are kept.
 
 ## 3. Hard Deletion
 
