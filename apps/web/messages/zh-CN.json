@@ -1331,14 +1331,23 @@
         "WORK": "工作",
         "PERSONAL_PROJECT": "个人项目"
       },
-      "intendedActivity": "计划进行的活动",
+      "intendedActivity": "会话描述",
+      "intendedActivityPlaceholder": "例如：起草第三章大纲并检查引言。",
       "tasks": {
         "label": "你在做什么？",
-        "hint": "最多选择五个任务。只选一个任务可以得到最准确的监督。",
+        "hint": "最多选择五个任务。拖动已选任务来安排你的处理顺序。",
         "empty": "还没有未完成任务。你也可以不选任务直接专注。",
-        "current": "当前任务（{title}）",
         "max": "最多可以选择五个任务。",
-        "count": "已选择任务：{count}"
+        "count": "已选择任务：{count}",
+        "selected": "已选任务",
+        "available": "可选任务",
+        "selectedEmpty": "还没有选择任务。",
+        "availableEmpty": "所有未完成任务都已选择。",
+        "reorder": "拖动以重新排序",
+        "moveUp": "上移 {title}",
+        "moveDown": "下移 {title}",
+        "select": "选择 {title}",
+        "deselect": "从会话中移除 {title}"
       },
       "timer": {
         "label": "计时器",

@@ -1331,14 +1331,23 @@
         "WORK": "Kerja",
         "PERSONAL_PROJECT": "Projek peribadi"
       },
-      "intendedActivity": "Aktiviti yang dimaksudkan",
+      "intendedActivity": "Penerangan sesi",
+      "intendedActivityPlaceholder": "cth. Draf rangka bab 3 dan semak pengenalan.",
       "tasks": {
         "label": "Apakah yang anda kerjakan?",
-        "hint": "Pilih sehingga lima tugasan. Satu tugasan memberi pemantauan paling tepat.",
+        "hint": "Pilih sehingga lima tugasan. Seret tugasan yang dipilih ke susunan anda akan kerjakan.",
         "empty": "Belum ada tugasan terbuka. Anda masih boleh fokus tanpa tugasan.",
-        "current": "Tugasan semasa ({title})",
         "max": "Anda boleh memilih sehingga lima tugasan.",
-        "count": "Tugasan dipilih: {count}"
+        "count": "Tugasan dipilih: {count}",
+        "selected": "Tugasan dipilih",
+        "available": "Tugasan tersedia",
+        "selectedEmpty": "Belum ada tugasan dipilih.",
+        "availableEmpty": "Semua tugasan terbuka telah dipilih.",
+        "reorder": "Seret untuk menyusun",
+        "moveUp": "Alih {title} ke atas",
+        "moveDown": "Alih {title} ke bawah",
+        "select": "Pilih {title}",
+        "deselect": "Buang {title} daripada sesi"
       },
       "timer": {
         "label": "Pemasa",

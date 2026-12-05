@@ -1331,14 +1331,23 @@
         "WORK": "Work",
         "PERSONAL_PROJECT": "Personal project"
       },
-      "intendedActivity": "Intended activity",
+      "intendedActivity": "Session description",
+      "intendedActivityPlaceholder": "e.g. Draft the outline for chapter 3 and review the introduction.",
       "tasks": {
         "label": "What are you working on?",
-        "hint": "Select up to five tasks. One task gives the most accurate proctoring.",
+        "hint": "Select up to five tasks. Drag the selected ones into the order you will work through them.",
         "empty": "No open tasks yet. You can still focus without a task.",
-        "current": "Current task ({title})",
         "max": "You can select up to five tasks.",
-        "count": "Tasks selected: {count}"
+        "count": "Tasks selected: {count}",
+        "selected": "Selected tasks",
+        "available": "Available tasks",
+        "selectedEmpty": "No tasks selected yet.",
+        "availableEmpty": "All open tasks are selected.",
+        "reorder": "Drag to reorder",
+        "moveUp": "Move {title} up",
+        "moveDown": "Move {title} down",
+        "select": "Select {title}",
+        "deselect": "Remove {title} from the session"
       },
       "timer": {
         "label": "Timer",
