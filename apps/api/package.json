@@ -5,6 +5,7 @@
   "scripts": {
     "build": "nest build && node ../../tools/codegen/media-manifest.mjs --copy-api",
     "dev": "nest start --watch",
+    "dev:https": "nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/main",
     "test": "vitest run",
