@@ -18,7 +18,7 @@
 
 ## 2. Scope
 
-Offer Firebase email/password, Google and GitHub on Web only. Exchange a verified ID token for the current Fokuslah! Web session. New users accept current Terms and supply a display name. Existing accounts are never attached by email. No local password is created for Firebase users. The legacy Web password sign-in and recovery paths remain for existing accounts. Do not change Extension, Android, FCM, realtime or monitoring.
+Offer Firebase email/password, Google and GitHub on Web only. Exchange a verified ID token for the current Fokuslah! Web session. New users accept current Terms and supply a display name. CR-0027 adds an explicit social signup action before redirect that may reuse the provider display name. Existing accounts are never attached by email. No local password is created for Firebase users. The legacy Web password sign-in and recovery paths remain for existing accounts. Do not change Extension, Android, FCM, realtime or monitoring.
 
 ## 3. Decisions
 

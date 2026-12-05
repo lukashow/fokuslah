@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Improve sign-in form contrast and password controls, and allow Terms-confirmed social signup before redirect (CR-0027).
+
 - **Web auth:** New password forms show a localized checklist as users type, including the configured password requirements when available (CR-0025).
 - **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker.
 - **web:** The dashboard "Focus sessions" third card is now **Custom**: it opens a dialog collecting the four Pomodoro numbers (focus minutes, short break, long break, planned cycles) and deep-links to the focus setup form with the custom timer prefilled (was the To-do/tasks card).

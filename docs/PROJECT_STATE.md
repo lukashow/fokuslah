@@ -13,7 +13,7 @@
 **Team:** Stuck Queue Valley
 **Current phase:** Phase 1 — MVP foundation in progress
 **Current milestone:** M3 — On-device Attention Monitoring
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 ## 1. Summary
 
@@ -233,6 +233,8 @@ One row per work item currently in progress or paused (written by agents via the
 All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons and no third-party client requests. Also: nestjs-zod, SDK generation & contracts role, Socket.IO + Redis + BullMQ, on-device MediaPipe monitoring, AI SDK + hybrid screen monitoring, WXT, Android stack, local encrypted storage, LiveKit, Web Push + FCM, Compose-on-VPS deployment, next-intl (en/ms/zh-CN). Product decisions (individual users only — no teams/projects, email/password only, daily/weekly/monthly goals, productivity formula, retention 12 months + 30-day deletion grace, opt-in leaderboards, admin presets + AI quotas, P1 calendar with availability/fixed/flexible time and task blocks, session task selection with current-task attribution and task panel, P3 AI planner for large tasks with deterministic spreading scheduler) are reflected in `docs/product/`, `docs/business/` and `docs/features/`.
 
 ## 5. Status Log
+
+- 2026-12-05 — **M1-04 / CR-0027** approved and applied. Explicit social signup may begin before OAuth redirect; returning users keep the existing sign-in path and new users without prior consent confirm afterward.
 
 - 2026-12-05 — **M1-04 / CR-0026** approved for production rollout scope and consolidated with CR-0025 for dedicated review. Keep all Firebase flags off and use Firebase's default hosted email handler. No production enablement or deployment was performed.
 
