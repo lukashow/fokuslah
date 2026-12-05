@@ -44,6 +44,11 @@ describe('AI dispatch configuration', () => {
       /^Invalid API environment: AI_PROVIDER_RETENTION_VERIFIED$/,
     );
   });
+  it('defaults the text/JSON model to ilmu-glm-5.3-flash', () => {
+    expect(parseEnv(base).AI_MODEL_TEXT).toBe('ilmu-glm-5.3-flash');
+    expect(parseEnv({ ...base, AI_MODEL_TEXT: 'text-fixture' }).AI_MODEL_TEXT).toBe('text-fixture');
+  });
+
   it('bounds the timeout and quota and rejects unconfigured provider names', () => {
     expect(parseEnv({ ...base, AI_QUOTA_SCREEN_CHECK: '42' }).AI_QUOTA_SCREEN_CHECK).toBe(42);
     for (const [field, value] of [
@@ -92,6 +97,14 @@ describe('AI dispatch configuration', () => {
     }
   });
 
+  const anthropic = {
+    ...base,
+    AI_PROVIDER: 'anthropic',
+    ANTHROPIC_BASE_URL: 'https://gateway.example/v1',
+    ANTHROPIC_API_KEY: 'fixture',
+    ANTHROPIC_MODEL: 'custom-model',
+    AI_PROVIDER_RETENTION_VERIFIED: 'true',
+  };
   it.each([
     'http://api.example/v1',
     'https:example.com',
@@ -103,5 +116,23 @@ describe('AI dispatch configuration', () => {
     expect(() => parseEnv({ ...ilmu, ILMU_API_BASE_URL: url })).toThrow(
       /^Invalid API environment: ILMU_API_BASE_URL$/,
     );
+    expect(() => parseEnv({ ...anthropic, ANTHROPIC_BASE_URL: url })).toThrow(
+      /^Invalid API environment: ANTHROPIC_BASE_URL$/,
+    );
+  });
+
+  it('requires the custom Anthropic gateway and resolves its model', () => {
+    expect(parseEnv(anthropic).AI_MODEL_SCREEN).toBe('custom-model');
+    expect(parseEnv({ ...anthropic, AI_MODEL_SCREEN: 'screen-model' }).AI_MODEL_SCREEN).toBe(
+      'screen-model',
+    );
+    for (const field of [
+      'ANTHROPIC_BASE_URL',
+      'ANTHROPIC_API_KEY',
+      'ANTHROPIC_MODEL',
+      'AI_PROVIDER_RETENTION_VERIFIED',
+    ]) {
+      expect(() => parseEnv({ ...anthropic, [field]: undefined })).toThrow(field);
+    }
   });
 });

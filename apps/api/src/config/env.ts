@@ -21,7 +21,7 @@ const flag = z
   .transform((value) => value === '1' || value === 'true');
 
 // Treat the override as a credential destination, not an arbitrary URL to repair.
-const ilmuBase = z.string().refine((value) => {
+const httpsBase = z.string().refine((value) => {
   if (!/^https:\/\/[^/@?#\\\s]+(?:\/[^?#\\\s]*)?$/.test(value)) return false;
   return URL.canParse(value) && Boolean(new URL(value).hostname);
 });
@@ -90,11 +90,17 @@ const schema = z
     OPENAPI_GENERATE: flag.default(false),
     SWAGGER_ENABLED: flag.optional(),
     E2E_SHORT_TIMERS: flag.default(false),
-    AI_PROVIDER: z.enum(['mock', 'openai', 'ilmu']).optional(),
+    AI_PROVIDER: z.enum(['mock', 'openai', 'ilmu', 'anthropic']).optional(),
     AI_MODEL_SCREEN: z.string().trim().optional(),
+    /** Text/JSON generation model for AI-integration features. */
+    AI_MODEL_TEXT: z.string().trim().default('ilmu-glm-5.3-flash'),
     OPENAI_API_KEY: z.string().trim().optional(),
     ILMU_API_KEY: z.string().trim().optional(),
-    ILMU_API_BASE_URL: ilmuBase.default('https://api.ilmu.ai/v1'),
+    ILMU_API_BASE_URL: httpsBase.default('https://api.ilmu.ai/v1'),
+    // Custom Anthropic-format gateway: base URL, key and model are operator settings.
+    ANTHROPIC_BASE_URL: httpsBase.optional(),
+    ANTHROPIC_API_KEY: z.string().trim().optional(),
+    ANTHROPIC_MODEL: z.string().trim().optional(),
     AI_PROVIDER_RETENTION_VERIFIED: flag.default(false),
     AI_TIMEOUT_MS: z.coerce
       .number()
@@ -150,11 +156,18 @@ const schema = z
       .optional(),
   })
   .superRefine((env, ctx) => {
-    if (env.AI_PROVIDER === 'openai' || env.AI_PROVIDER === 'ilmu') {
+    if (['openai', 'ilmu', 'anthropic'].includes(env.AI_PROVIDER ?? '')) {
       const fields =
         env.AI_PROVIDER === 'openai'
           ? (['OPENAI_API_KEY', 'AI_MODEL_SCREEN', 'AI_PROVIDER_RETENTION_VERIFIED'] as const)
-          : (['ILMU_API_KEY', 'AI_PROVIDER_RETENTION_VERIFIED'] as const);
+          : env.AI_PROVIDER === 'ilmu'
+            ? (['ILMU_API_KEY', 'AI_PROVIDER_RETENTION_VERIFIED'] as const)
+            : ([
+                'ANTHROPIC_BASE_URL',
+                'ANTHROPIC_API_KEY',
+                'ANTHROPIC_MODEL',
+                'AI_PROVIDER_RETENTION_VERIFIED',
+              ] as const);
       for (const field of fields) {
         if (!env[field])
           ctx.addIssue({
@@ -273,7 +286,11 @@ export function parseEnv(input: Record<string, string | undefined>) {
   return {
     ...env,
     AI_MODEL_SCREEN:
-      env.AI_PROVIDER === 'ilmu' ? env.AI_MODEL_SCREEN || 'ilmu-vision-v1.3' : env.AI_MODEL_SCREEN,
+      env.AI_PROVIDER === 'ilmu'
+        ? env.AI_MODEL_SCREEN || 'ilmu-vision-v1.3'
+        : env.AI_PROVIDER === 'anthropic'
+          ? env.AI_MODEL_SCREEN || env.ANTHROPIC_MODEL
+          : env.AI_MODEL_SCREEN,
     // Deployments not using SCREEN can boot without credentials, but cannot dispatch AI calls.
     AI_PROVIDER:
       env.AI_PROVIDER ??
