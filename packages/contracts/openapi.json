@@ -18285,6 +18285,26 @@
       }
     },
     "/api/v1/users/me/onboarding": {
+      "delete": {
+        "operationId": "users_resetOnboarding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Reset onboarding",
+        "tags": [
+          "Users"
+        ]
+      },
       "patch": {
         "operationId": "users_onboarding",
         "parameters": [],
