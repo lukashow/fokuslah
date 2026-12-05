@@ -9,7 +9,7 @@ import { PillButton } from '@/components/design';
 import { RANK_TONES, goalStrengthPercent, hoursLabel, rankForMinutes } from './types';
 
 const DAILY_MIN = 15;
-const DAILY_MAX = 360;
+const DAILY_MAX = 960; // 16h
 const DAILY_STEP = 15;
 
 export function GoalsStep({
@@ -113,9 +113,9 @@ export function GoalsStep({
 
       <div className="flex flex-col gap-3">
         <PillButton
-          variant="ghost"
+          variant="primary"
           size="sm"
-          className="w-fit px-0 hover:bg-transparent"
+          className="w-fit px-2 hover:bg-transparent"
           aria-expanded={customBreakdown}
           onClick={onToggleCustom}
         >

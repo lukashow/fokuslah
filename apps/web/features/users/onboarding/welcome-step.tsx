@@ -110,8 +110,8 @@ export function WelcomeStep({
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-medium text-ink dark:text-white">
+      <fieldset className="flex flex-col">
+        <legend className="text-sm font-medium text-ink dark:text-white pb-2">
           {t('aimsLabel')}{' '}
           <span className="font-normal text-muted-foreground">{t('optional')}</span>
         </legend>
