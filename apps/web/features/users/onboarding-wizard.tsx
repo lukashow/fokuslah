@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import {
   APP_ROUTES,
+  GOAL_TARGET_MINUTE_BOUNDS,
   type FocusAim,
   type OnboardingStep,
   type UserCategory,
@@ -194,9 +195,16 @@ function OnboardingFlow({
     if (index === 4) return saveTerms();
   };
 
+  const goalsInvalid =
+    draft.weeklyMinutes < GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.min ||
+    draft.weeklyMinutes > GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.max ||
+    draft.monthlyMinutes < GOAL_TARGET_MINUTE_BOUNDS.MONTHLY.min ||
+    draft.monthlyMinutes > GOAL_TARGET_MINUTE_BOUNDS.MONTHLY.max;
+
   const nextDisabled =
     busy ||
     (index === 0 && !draft.category) ||
+    (index === 1 && goalsInvalid) ||
     (index === 2 && (draft.days.length === 0 || draft.startTime === draft.endTime)) ||
     (index === 4 && !draft.termsAccepted);
 
@@ -324,7 +332,7 @@ function OnboardingFlow({
 
           <div className="flex flex-wrap items-center justify-end gap-2">
             {index === 3 ? (
-              <PillButton variant="ghost" size="sm" disabled={busy} onClick={advance}>
+              <PillButton variant="ghost" size="sm" disabled={busy} onClick={saveEcosystem}>
                 {t('skipForNow')}
               </PillButton>
             ) : null}
