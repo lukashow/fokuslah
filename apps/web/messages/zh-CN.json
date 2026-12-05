@@ -594,6 +594,7 @@
       "signIn": "登录",
       "resetSent": "如果此邮箱已注册，我们会发送密码重置链接。",
       "signingIn": "正在为你登录…",
+      "creatingAccount": "正在为你创建账号…",
       "waitingTitle": "请查看收件箱",
       "waitingForVerification": "请打开邮件中的验证链接。保持此标签页打开，验证邮箱后你将自动登录。",
       "checkVerification": "检查验证状态",

@@ -218,6 +218,7 @@ function FirebaseCredentials({
   const signup = route === 'register';
   const forgot = route === 'forgot';
   const [showReturn, setShowReturn] = useState(false);
+  const [signupNavigating, setSignupNavigating] = useState(false);
   const settleSession = useCallback(
     (data: AuthResult) => {
       setSession({
@@ -336,6 +337,7 @@ function FirebaseCredentials({
       clearSignupProof();
       const { sdk, openFirebase } = await loadFirebase();
       await sdk.signOut(await openFirebase());
+      setSignupNavigating(true);
       setFirebaseUser(undefined);
       setSession({
         accessToken: data.accessToken,
@@ -609,6 +611,9 @@ function FirebaseCredentials({
   if (reauth && (!firebaseBrowserEnabled() || !appSession))
     return <p role="status">{t('sessionRequired')}</p>;
 
+  if (signupNavigating || (firebaseUser && busy))
+    return <AuthProgress label={t('creatingAccount')} />;
+
   if (showReturn && restoring) return <AuthProgress label={t('signingIn')} />;
 
   if (waiting)
@@ -825,10 +830,10 @@ function FirebaseCredentials({
           </form>
         </>
       )}
-      {!reauth && (
+      {!reauth && !firebaseUser && (
         <nav className="flex flex-wrap justify-center gap-x-1.5 text-center text-sm text-muted-foreground">
-          {!firebaseUser && !forgot && t(signup ? 'hasAccount' : 'noAccount')}
-          {route === 'login' && !firebaseUser ? (
+          {!forgot && t(signup ? 'hasAccount' : 'noAccount')}
+          {route === 'login' ? (
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.REGISTER}
@@ -836,7 +841,7 @@ function FirebaseCredentials({
             >
               {t('signupLink')}
             </Link>
-          ) : route !== 'login' ? (
+          ) : (
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.LOGIN}
@@ -844,7 +849,7 @@ function FirebaseCredentials({
             >
               {t('signIn')}
             </Link>
-          ) : null}
+          )}
         </nav>
       )}
     </div>

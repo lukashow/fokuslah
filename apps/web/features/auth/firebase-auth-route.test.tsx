@@ -153,6 +153,7 @@ it.each(['login', 'register'] as const)(
     else expect(terms?.checked).toBe(false);
     expect(container.querySelector('input[name="displayName"]')).toBeNull();
     expect(container.querySelector('input[type="password"]')).not.toBeNull();
+    expect(Boolean(container.querySelector('a[href="/login"]'))).toBe(route === 'register');
     expect(Boolean(container.querySelector('a[href="/forgot-password"]'))).toBe(route === 'login');
     expect(container.querySelector('a[href*="legacy="]')).toBeNull();
     expect(container.querySelector('a[href*="finish="]')).toBeNull();
@@ -563,6 +564,44 @@ it('opens the Terms form on a register return only after LOGIN reports signup re
   });
 });
 
+it('regression: omits the redundant sign-in link on signup confirmation only (CR-0030)', async () => {
+  githubReturn();
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await mount('register');
+
+  expect(container.querySelector('input[type=checkbox]')).not.toBeNull();
+  expect(container.querySelector('a[href="/login"]')).toBeNull();
+});
+
+it('regression: holds signup progress until the onboarding transition (CR-0030)', async () => {
+  githubReturn();
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await mount('login');
+  const result = Promise.withResolvers<typeof authenticated>();
+  fixture.post.mockReturnValueOnce(result.promise);
+  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]');
+  const submit = container.querySelector<HTMLButtonElement>('button[type=submit]');
+  expect(terms).not.toBeNull();
+  expect(submit).not.toBeNull();
+
+  await act(async () => terms?.click());
+  await act(async () => submit?.click());
+
+  expect(container.querySelector('[role=status]')?.textContent).toBe('creatingAccount');
+  expect(container.querySelector('form')).toBeNull();
+  await act(async () =>
+    result.resolve({
+      data: {
+        ...authenticated.data,
+        user: { ...authenticated.data.user, onboarding: { completed: false } },
+      },
+    }),
+  );
+  expect(fixture.replace).toHaveBeenCalledWith('/onboarding');
+  expect(container.querySelector('[role=status]')?.textContent).toBe('creatingAccount');
+  expect(container.querySelector('form')).toBeNull();
+});
+
 it('keeps verification email when the GitHub proof is rejected', async () => {
   githubReturn();
   brokerError('AUTH_EMAIL_NOT_VERIFIED');
@@ -591,7 +630,10 @@ it('keeps GitHub proof for a signup retry after a transient failure', async () =
   expect(container.querySelector('[role=alert]')?.textContent).toBe(
     'credentialErrors.signupFailed',
   );
-  await act(async () => submit.click());
+  expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(true);
+  const retry = container.querySelector<HTMLButtonElement>('button[type=submit]');
+  expect(retry?.disabled).toBe(false);
+  await act(async () => retry?.click());
   expect(fixture.post).toHaveBeenCalledTimes(3);
   for (const [, request] of fixture.post.mock.calls.slice(1)) {
     expect(request.body).toMatchObject({ intent: 'SIGNUP', githubAccessToken: 'fixture-proof' });
