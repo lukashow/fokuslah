@@ -48,7 +48,7 @@
 5. Else generate a new refresh token, move the old hash to history, store the new hash, extend `expiresAt`, update `lastUsedAt`, issue a new access token.
 6. Concurrency grace: if two refreshes with the same token arrive within 10 s (common with multiple tabs), the second receives the same new token pair (cached in Redis for 10 s keyed by old hash) instead of triggering reuse detection.
 
-CR-0030: Firebase Web registration can omit the display name. A new account created without it receives a first-party session and a resumable profile-name step; that step uses the same-origin profile API and never loads Firebase. Valid older pending verification records can still complete under the original consent limits; pending records must never extend the TTL or recover cancelled consent.
+CR-0031: Firebase Web sends verified identities through `LOGIN` to find an existing UID-linked account. A new identity submits `SIGNUP` only from the combined display-name and Terms form. Pending email state is scoped to a UID, project and expiry; older consent in that state is ignored. The first-party password-reset form validates the provider code before accepting a new password and does not issue a session. Accounts created without a name under CR-0030 retain the resumable same-origin profile step.
 
 For Firebase-linked accounts (CR-0025), the refresh cookie must come from the configured first-party Web origin. Store the Firebase `auth_time` on session creation, not rotation. Before rotation and grace replay, check the provider's current valid-since timestamp and disabled/deleted state. Revoke stale sessions and disconnect their sockets on detection; legacy refresh does not call Firebase.
 

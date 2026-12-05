@@ -16,7 +16,7 @@ The product will be developed incrementally across six phases.
 
 ### 1. User Management & Preferences
 
-- User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow. CR-0030 signs in verified returning Firebase Web users from either auth entry point and collects new users' display name in first-time onboarding.
+- User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow. Verified returning Web users sign in from either auth entry point. Under CR-0031, new Firebase Web users verify their provider identity first, then enter their display name and accept current Terms before Fokuslah! creates an account. Existing CR-0030 users with a pending name keep their resumable onboarding step.
 - Email verification and account authentication.
 - Password recovery and reset.
 - Daily, weekly, and monthly productivity time goals.

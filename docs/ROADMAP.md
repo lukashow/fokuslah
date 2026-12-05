@@ -41,7 +41,7 @@
 | M1-01 Auth                                  | [features/auth.md](./features/auth.md)                                                                                     | AC-AUTH-01…11 pass                                                             |
 | M1-02 Notifications core                    | [features/notifications.md](./features/notifications.md) (in-app, email, DND/throttle logic; Web Push in M6)               | AC-NTF-01, 03, 06, 07 pass; email templates for P1 critical types in 3 locales |
 | M1-03 Users, preferences, goals, onboarding | [features/users.md](./features/users.md) (the `WEEK` step is a skippable placeholder until M5; deletion/export jobs in M6) | AC-USR-01…05, 09 pass                                                          |
-| M1-04 Firebase Web broker (CR-0025, CR-0026, CR-0029, CR-0030) | [Auth](./features/auth.md), ADR 0032 | AC-AUTH-12 (including first-party email actions, return status and pending-session cleanup), AC-USR-05 for the Firebase Web name step, legacy auth and deletion tests; local emulator smoke tests use CR-0028; real provider acceptance stays separate. All Firebase flags off by default. |
+| M1-04 Firebase Web broker (CR-0025, CR-0026, CR-0029, CR-0030, CR-0031) | [Auth](./features/auth.md), ADR 0032 | AC-AUTH-12 (including combined setup, theme-matched loading and first-party password reset), AC-USR-05 for legacy pending-name accounts, legacy auth and deletion tests; local emulator smoke tests use CR-0028; real provider acceptance stays separate. All Firebase flags off by default. |
 
 ### M2 — Tasks, Focus Sessions & Analytics
 

@@ -97,6 +97,8 @@ Server data is never copied into Zustand (use Query cache). Stores persist only 
 
 `AuthProvider` on mount: `POST /api/v1/auth/refresh` → success: set token, fetch `GET /users/me`, connect socket; failure: unauthenticated. `(app)/layout` renders `AuthGate` (client) that redirects to `/login?next=…` when unauthenticated, to `/verify-email/pending` when unverified, to `/onboarding` when onboarding incomplete. `proxy.ts` only redirects obviously signed-out users (no `fk_auth` cookie) away from `(app)` routes to avoid a flash; it never decides authorization. CR-0029 keeps `/[locale]/auth/action` in the isolated auth document root, strips sensitive query values from client history, and provides localized restoration and action statuses.
 
+CR-0031 persists only the validated auth appearance selection in a first-party preference cookie. The isolated auth root resolves explicit Light/Dark on the server. System appearance uses a fixed script with the existing CSP nonce before first paint; it reads only the local color-scheme media query. Signed-in pages remain driven by account preferences.
+
 ## 9. i18n
 
 next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. Messages namespaced by feature (`focusSessions.active.pauseButton`). Server Components use `getTranslations`, Client Components `useTranslations`. Dates/numbers via `useFormatter`. Error codes translated from `errors.<CODE>`. Missing keys fail the `pnpm i18n:check` script (compares key sets across locales). See [ADR 0018](../adr/0018-i18n-next-intl.md).
