@@ -49,6 +49,7 @@ export interface SessionCookies {
 }
 
 const dayMs = 24 * 60 * 60 * 1000;
+const pendingDisplayName = 'Fokuslah member';
 
 @Injectable()
 export class AuthService {
@@ -138,7 +139,8 @@ export class AuthService {
           firebaseUid: identity.uid,
           email: identity.email,
           passwordHash: null,
-          displayName: input.displayName,
+          displayName: input.displayName ?? pendingDisplayName,
+          displayNameRequired: input.displayName === undefined,
           timezone: input.timezone ?? 'Asia/Kuala_Lumpur',
           locale: input.locale,
           termsVersion: TERMS_VERSION,
@@ -583,6 +585,7 @@ export class AuthService {
       onboarding: {
         completed: user.onboardingCompletedAt !== null,
         nextStep: nextStepOf(user, periods),
+        ...(user.displayNameRequired ? { displayNameRequired: true as const } : {}),
       },
       preferences,
     };

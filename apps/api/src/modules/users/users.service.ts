@@ -13,6 +13,7 @@ import {
 import {
   GoalsSchema,
   UpdateGoalsSchema,
+  UpdateMeSchema,
   UserPreferencesSchema,
   type GoalProgress,
   type Goals,
@@ -63,7 +64,12 @@ export class UsersService {
   }
 
   async updateMe(userId: string, patch: UpdateMeInput): Promise<MeResponse> {
-    await this.requireRecord(userId);
+    const { user } = await this.requireRecord(userId);
+    if (user.displayNameRequired && patch.displayName !== undefined) {
+      const name = UpdateMeSchema.shape.displayName.safeParse(patch.displayName.trim());
+      if (!name.success) throw new AppException('VALIDATION_FAILED');
+      patch = { ...patch, displayName: name.data };
+    }
     await this.repository.updateProfile(userId, patch);
     this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
     return this.me(userId);
@@ -125,7 +131,8 @@ export class UsersService {
   }
 
   async onboarding(userId: string, input: OnboardingStepInput): Promise<MeResponse> {
-    await this.requireRecord(userId);
+    const { user } = await this.requireRecord(userId);
+    if (user.displayNameRequired) throw new AppException('VALIDATION_FAILED');
     const now = this.clock.now();
     switch (input.step) {
       case 'CATEGORY': {
@@ -295,7 +302,11 @@ export class UsersService {
       ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
       userCategory: user.userCategory,
       onboardingCompleted: completed,
-      onboarding: { completed, nextStep: nextStepOf(user, periods) },
+      onboarding: {
+        completed,
+        nextStep: nextStepOf(user, periods),
+        ...(user.displayNameRequired ? { displayNameRequired: true as const } : {}),
+      },
       preferences: {
         locale: preferences.locale,
         theme: preferences.theme,

@@ -46,7 +46,11 @@ export class UsersRepository {
       const [row] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
       return row;
     }
-    const [row] = await this.db.update(users).set(patch).where(eq(users.id, userId)).returning();
+    const [row] = await this.db
+      .update(users)
+      .set({ ...patch, ...(patch.displayName === undefined ? {} : { displayNameRequired: false }) })
+      .where(eq(users.id, userId))
+      .returning();
     return row;
   }
 

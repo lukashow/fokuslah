@@ -174,6 +174,41 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
       .expect(404);
   });
 
+  it('CR-0030: retains the name requirement across sign-in until the owner saves a valid name', async () => {
+    env.FEATURE_FIREBASE_AUTH = true;
+    const identity = sample();
+    vi.spyOn(broker, 'verify').mockResolvedValue(identity);
+    const signed = await exchange({
+      ...signup(),
+      displayName: undefined,
+    }).expect(200);
+    const id = signed.body.user.id as string;
+    owners.add(id);
+    expect(signed.body.user.onboarding).toMatchObject({ displayNameRequired: true });
+    expect(signed.body.user.displayName).not.toContain(identity.email.split('@')[0]);
+
+    const resume = await exchange(login()).expect(200);
+    expect(resume.body.user.id).toBe(id);
+    expect(resume.body.user.onboarding.displayNameRequired).toBe(true);
+    const headers = auth(resume.body.accessToken);
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(headers)
+      .send({ step: 'FIRST_SESSION' })
+      .expect(400);
+    await http.patch('/api/v1/users/me').set(headers).send({ displayName: '  ' }).expect(400);
+    const saved = await http
+      .patch('/api/v1/users/me')
+      .set(headers)
+      .send({ displayName: '  Local Student  ' })
+      .expect(200);
+    expect(saved.body.displayName).toBe('Local Student');
+    expect(saved.body.onboarding).not.toHaveProperty('displayNameRequired');
+    const again = await exchange(login()).expect(200);
+    expect(again.body.user.onboarding).not.toHaveProperty('displayNameRequired');
+    expect(again.body.user.displayName).toBe('Local Student');
+  });
+
   it('requires a first-party Web cookie even during rotation grace and invalidates reset sessions', async () => {
     env.FEATURE_FIREBASE_AUTH = true;
     const user = sample();

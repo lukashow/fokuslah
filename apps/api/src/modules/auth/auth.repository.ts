@@ -26,6 +26,7 @@ export interface CreateUserData {
   passwordHash: string | null;
   firebaseUid?: string;
   displayName: string;
+  displayNameRequired?: boolean;
   timezone: string;
   locale?: Locale;
   termsVersion: string;
@@ -94,6 +95,7 @@ export class AuthRepository {
           email: data.email,
           passwordHash: data.passwordHash,
           displayName: data.displayName,
+          displayNameRequired: data.displayNameRequired,
           firebaseUid: data.firebaseUid,
           status: data.firebaseUid ? 'ACTIVE' : 'PENDING_VERIFICATION',
           emailVerifiedAt: data.firebaseUid ? data.termsAcceptedAt : null,
