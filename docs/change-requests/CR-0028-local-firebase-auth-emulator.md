@@ -2,7 +2,7 @@
 
 | Field                         | Value                        |
 | ----------------------------- | ---------------------------- |
-| Status                        | PROPOSED                     |
+| Status                        | APPROVED                     |
 | Requested by                  | Fokuslah! maintainer         |
 | Date                          | 2026-12-05                   |
 | Phase                         | P1 (M1-04 developer tooling) |
@@ -85,7 +85,7 @@
 | --- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | 1   | Who can use the emulator?              | API development/test and Web development only, with literal loopback hosts and a valid port. Reject the API variable in production even if the broker flag is off.                                                                                                                                       | User                                                                  |
 | 2   | Where do tooling and credentials live? | On-demand CLI, root emulator config, commented examples, and a demo project with no service-account key or staging/production config. Both broker flags are opt-in locally; both GitHub proof flags stay off locally.                                                                                    | User constraints; local isolation details proposed                    |
-| 3   | How does the auth boundary work?       | Allow only the validated emulator origin on development auth documents; do not widen other routes or route local emulator traffic through the deployed Firebase helper. Ignore emulator URLs in non-development Web builds. A bad or missing origin for the demo setup must not fall back to cloud Auth. | Proposed; see [ADR 0033](../adr/0033-local-firebase-auth-emulator.md) |
+| 3   | How does the auth boundary work?       | Allow only the validated emulator origin on development auth documents; do not widen other routes or route local emulator traffic through the deployed Firebase helper. Ignore emulator URLs in non-development Web builds. A bad or missing origin for the demo setup must not fall back to cloud Auth. | Approved; see [ADR 0033](../adr/0033-local-firebase-auth-emulator.md) |
 
 ## 4. Impact Analysis
 
@@ -118,8 +118,8 @@ No effects on product scope, user lifecycle, domain model, persisted data schema
 
 - The Admin SDK uses the process-level emulator setting. Test that the effective SDK setting cannot disagree with the validated setting. Tests must not leak this environment variable across cases.
 - Keep GitHub's real verified-primary-email check out of emulator mode; simulated sign-in is not a pass for production OAuth or GitHub proof.
-- The default cloud auth CSP does not include the emulator. Verify the real browser redirect and return flow before deciding any additional local CSP directive is needed.
+- Browser testing confirmed that the Firebase SDK's emulated redirect return still loads its Google-hosted iframe bootstrap. The requester approved that narrow script allowance for development auth documents only on 2026-12-05. Do not allow cloud Auth API or live OAuth provider traffic in emulator mode.
 
 ## 5. Application Log
 
-Pending approval. No spec or application changes applied.
+Approved by the requester on 2026-12-05, including the loopback-only auth document policy and no cloud fallback for the demo project.

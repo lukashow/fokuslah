@@ -92,6 +92,8 @@ The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in de
 
 `REFRESH_TOKEN_SECRET` and `JWT_EXPIRATION` from the scaffold `.env.example` are **replaced** by the variables above.
 
+For the opt-in local broker (CR-0028, [ADR 0033](../adr/0033-local-firebase-auth-emulator.md)), validate the Admin SDK emulator host at startup even when the broker is off. Only an explicit loopback host in development/test permits a project-only Admin app. The API rejects the variable in production. The browser may use the emulator only in a development auth document. The broker still requires verified email, UID matching, and explicit signup with Terms, and still issues ordinary Fokuslah! sessions. See the [local runbook](./deployment.md#local-firebase-auth-emulator-cr-0028).
+
 ## 6. Revocation Matrix
 
 | Event                      | Revoked                     |

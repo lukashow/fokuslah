@@ -1,6 +1,6 @@
 # ADR 0033: Local Firebase Auth Emulator
 
-**Status:** Proposed with [CR-0028](../change-requests/CR-0028-local-firebase-auth-emulator.md).
+**Status:** Accepted on 2026-12-05 with [CR-0028](../change-requests/CR-0028-local-firebase-auth-emulator.md).
 
 ## Context
 
@@ -12,7 +12,7 @@ Use the [Firebase Auth Emulator](https://firebase.google.com/docs/emulator-suite
 
 Reject presence of the emulator host variable at API startup in production, regardless of flags. In development and test the server accepts only `localhost:<port>` and `127.0.0.1:<port>` and may use a project-only Admin app. Validate the process setting used by the Admin SDK; do not allow a remote or unvalidated target. Require the pinned project ID even in emulator mode.
 
-Only a development Web build may connect to the emulator. A valid endpoint is a loopback HTTP origin with an explicit valid port. Wire only that origin into the necessary CSP directives for development auth pages. Do not add it to ordinary app pages, and do not use the cloud helper or cloud requests as a fallback in the demo setup. Leave deployed flags, credentials, verification and CSP unchanged.
+Only a development Web build may connect to the emulator. A valid endpoint is a loopback HTTP origin with an explicit valid port. Wire only that origin into the necessary CSP directives for development auth pages. Do not add it to ordinary app pages, and do not use the cloud helper, cloud Auth APIs, or real provider sign-in as a fallback in the demo setup. For simulated social sign-in, permit the Firebase SDK redirect resolver's required Google-hosted bootstrap scripts on these development auth documents only. Allow the exact loader and module path in script CSP, not the entire host, and grant no additional cloud connection origins. Leave deployed flags, credentials, verification and CSP unchanged.
 
 ## Consequences
 

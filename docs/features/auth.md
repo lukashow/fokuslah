@@ -106,7 +106,7 @@ Legacy forms use `react-hook-form` + `zodResolver` with the shared schemas. Brok
 | AC-AUTH-09 | The 6th login attempt within one minute for the same IP+email returns 429.                                                                                             |
 | AC-AUTH-10 | No response body, log line, or error ever contains a password, password hash, raw refresh token (other than the issuing response), or raw action token.                |
 | AC-AUTH-11 | Web e2e: register → verify (via Mailpit link) → onboarding page is shown.                                                                                              |
-| AC-AUTH-12 | Verify Firebase exchange, legacy sign-in, no session on invalid or unverified tokens, no email auto-linking, current Terms, Web-only refresh, and provider revocation. Verify that both browsers preserve the document privacy boundary and that the provider return uses the existing JWT session. For CR-0027, test both providers with and without fresh pre-redirect Terms consent, and verify returning users sign in without accepting Terms again. |
+| AC-AUTH-12 | Verify Firebase exchange, legacy sign-in, no session on invalid or unverified tokens, no email auto-linking, current Terms, Web-only refresh, and provider revocation. Verify that both browsers preserve the document privacy boundary and that the provider return uses the existing JWT session. For CR-0027, test both providers with and without fresh pre-redirect Terms consent, and verify returning users sign in without accepting Terms again. For CR-0028, smoke-test local email signup/verification and returning sign-in, plus simulated Google and GitHub, without live provider requests. This does not qualify real providers. |
 
 ## 11. Test Requirements
 

@@ -88,6 +88,35 @@ The API `FEATURE_FIREBASE_AUTH` and Web build `NEXT_PUBLIC_FEATURE_FIREBASE_AUTH
 
 Keep Firebase's default hosted email action URL for verification and password reset. Do not set the custom email action URL to the app route or the OAuth callback. Test real provider callbacks and delivered email in the approved environment before enabling any production flag. Verify final purge against a disposable fixture. Existing Mailpit tests never contact Firebase. Keep staging accounts, secrets, and environment-specific files out of release artifacts.
 
+### Local Firebase Auth Emulator (CR-0028)
+
+Use this option with local PostgreSQL and Redis only. Run the Web and API processes on the host. No Firebase Console project, hosting, service-account credentials, or shared users are needed. Start from a working local checkout using the root `.env` for the API and `apps/web/.env.local` for Web. Use fresh local files or remove any live provider configuration before continuing.
+
+Set these overrides in the root `.env`:
+
+```dotenv
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+FIREBASE_AUTH_PROJECT_ID=demo-fokuslah
+FEATURE_FIREBASE_AUTH=true
+FEATURE_FIREBASE_GITHUB_EMAIL_PROOF=false
+```
+
+Leave `FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64` empty or unset. Set these values in `apps/web/.env.local`:
+
+```dotenv
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-fokuslah
+NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:demo
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
+NEXT_PUBLIC_FEATURE_FIREBASE_AUTH=true
+NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF=false
+```
+
+1. In PowerShell at the checkout root, run `docker compose up -d postgres redis` and `pnpm db:migrate` if your local database is not initialized. Never point the local app at a shared database.
+2. In a separate PowerShell window at the checkout root, run `npx.cmd firebase-tools emulators:start --only auth --project demo-fokuslah`. Auth binds only to port 9099 on loopback and the Emulator UI to port 4001. Port 4000 is reserved for the API.
+3. Run `pnpm dev` in another window. Open `http://localhost:3000/en/register`. Use a fictional email; open the verification link printed by the emulator, then return to the app to finish signup. The emulator does not send real email. Sign out and log back in. Use the emulator's local picker for simulated Google and GitHub, not real provider credentials. Social redirect completion needs internet access to the SDK bootstrap scripts at `apis.google.com`; credential exchange stays on loopback.
+4. Press Ctrl+C in the emulator and app windows to stop them. Emulator identities are ephemeral by default; Fokuslah! accounts and sessions persist in the local database. Use a fresh local test email after restarting the emulator unless you have preserved its data. Never import production identity data.
+
 ## 5. CI/CD (`.github/workflows/`)
 
 | Workflow      | Trigger                      | Steps                                                                                                                                                                                                                   |
