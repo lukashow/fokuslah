@@ -390,6 +390,7 @@ export class HabitsService {
     return {
       id: row.id,
       name: row.name,
+      description: row.description,
       icon: row.icon,
       frequency: row.frequency,
       timesPerWeek: row.timesPerWeek,

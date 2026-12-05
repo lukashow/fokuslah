@@ -284,6 +284,33 @@ describe('M6-01 habits', () => {
     expect(all).toHaveLength(2);
   });
 
+  it('FR-TLS-11: habits keep their description through create, list and update', async () => {
+    const user = await activeUser();
+    const created = (
+      await createHabit(user.token, {
+        ...daily('Walk'),
+        description: 'A short walk after lunch.',
+      }).expect(201)
+    ).body as { id: string; description: string };
+    expect(created.description).toBe('A short walk after lunch.');
+
+    const list = (await http.get('/api/v1/habits').set(web).set(auth(user.token)).expect(200))
+      .body as { id: string; description: string }[];
+    expect(list.find((row) => row.id === created.id)?.description).toBe(
+      'A short walk after lunch.',
+    );
+
+    const updated = (
+      await http
+        .patch(`/api/v1/habits/${created.id}`)
+        .set(web)
+        .set(auth(user.token))
+        .send({ description: 'Ten minutes, outside.' })
+        .expect(200)
+    ).body as { description: string };
+    expect(updated.description).toBe('Ten minutes, outside.');
+  });
+
   it('habits are owner-scoped', async () => {
     const owner = await activeUser();
     const other = await activeUser();
