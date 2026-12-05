@@ -44,8 +44,7 @@ async function registerAndVerify(page: Page): Promise<string> {
   await page.goto('/en/register');
   await page.getByLabel(/Email/i).fill(email);
   await page.getByLabel(/display name/i).fill('M1-03 Web');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i)
-    .fill(password);
+  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
   await page.getByLabel(/confirm password/i).fill(password);
   await page.getByLabel(/terms/i).check();
   await page.getByRole('button', { name: /create account/i }).click();
@@ -71,20 +70,29 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
 }) => {
   await registerAndVerify(page);
 
-  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Welcome to Fokuslah!/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Student' }).click();
-  await expect(page.getByLabel(/daily goal/i)).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  await expect(page.getByText(/Weekly planning arrives with the calendar/i)).toBeVisible();
+  await expect(page.getByLabel(/Daily focus target in minutes/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: /When does focus come naturally/i }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: /Stay in flow across your devices/i }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
-  await expect(page.getByText(/permissions are requested when you first need them/i)).toBeVisible();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByLabel(/Terms of Service and Privacy Policy/i).check();
+  await page.getByRole('button', { name: 'Complete setup' }).click();
 
-  await page.getByRole('button', { name: 'Start my first session' }).click();
-  await expect(page.getByText('Your setup is complete.')).toBeVisible();
+  await page.getByRole('button', { name: 'Jump straight to home' }).click();
+  await expect(page).toHaveURL(/\/en\/dashboard/, { timeout: 15_000 });
 });
 
 test.use({ trace: 'off' }); // Real login, refresh cookies and mailbox links are never traced here.
@@ -93,7 +101,7 @@ test(
     (browserEnabled ? '' : '; M7-05 default off'),
   async ({ page, baseURL }) => {
     const email = await registerAndVerify(page);
-    await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to Fokuslah!/ })).toBeVisible();
 
     await page.getByRole('button', { name: /sign ?out/i }).click();
     await expect(page).toHaveURL(/\/en\/login/);
