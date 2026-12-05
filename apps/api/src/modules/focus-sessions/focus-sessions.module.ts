@@ -7,9 +7,11 @@ import { AnalyticsModule } from '../analytics/analytics.module';
 import { UsersModule } from '../users/users.module';
 import { EnforcementStateModule } from '../enforcement/enforcement-state.module';
 import { Clock } from '../../common/clock/clock';
+import { AiModule } from '../../infrastructure/ai/ai.module';
 import { FocusSessionsController } from './focus-sessions.controller';
 import { FocusSessionsRepository } from './focus-sessions.repository';
 import { FocusSessionsService } from './focus-sessions.service';
+import { SessionDraftService } from './session-draft.service';
 import { SessionWatchdogService } from './session-watchdog.service';
 
 import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module';
@@ -23,11 +25,13 @@ import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module'
     NotificationsModule,
     UsersModule,
     AnalyticsModule,
+    AiModule,
   ],
   controllers: [FocusSessionsController],
   providers: [
     FocusSessionsRepository,
     FocusSessionsService,
+    SessionDraftService,
     SessionWatchdogService,
     Clock,
     { provide: REALTIME_SESSION_HANDLER, useExisting: FocusSessionsService },

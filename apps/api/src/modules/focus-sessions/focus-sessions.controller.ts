@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
 import { ZodResponse } from 'nestjs-zod';
@@ -7,12 +8,14 @@ import type {
   FocusSessionDetailSchema,
   FocusSessionListSchema,
   FocusSessionStateSchema,
+  SessionDraftSchema,
   SessionSummarySchema,
   UpsertDistractionEventsResultSchema,
 } from '@fokuslah/schemas';
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { FocusSessionsService } from './focus-sessions.service';
+import { SessionDraftService } from './session-draft.service';
 import {
   ActiveFocusSessionDto,
   AdvanceFocusSessionDto,
@@ -26,7 +29,9 @@ import {
   FocusSessionListDto,
   FocusSessionListQueryDto,
   FocusSessionStateDto,
+  GenerateSessionDraftDto,
   SessionConnectionQueryDto,
+  SessionDraftDto,
   SessionSummaryDto,
   SetCurrentTaskDto,
   SetSessionTasksDto,
@@ -40,12 +45,16 @@ type ActiveBody = z.input<typeof ActiveFocusSessionSchema>;
 type ListBody = z.input<typeof FocusSessionListSchema>;
 type DetailBody = z.input<typeof FocusSessionDetailSchema>;
 type SummaryBody = z.input<typeof SessionSummarySchema>;
+type DraftBody = z.input<typeof SessionDraftSchema>;
 type DistractionResultBody = z.input<typeof UpsertDistractionEventsResultSchema>;
 
 @ApiTags('Focus sessions')
 @Controller('focus-sessions')
 export class FocusSessionsController {
-  constructor(private readonly sessions: FocusSessionsService) {}
+  constructor(
+    private readonly sessions: FocusSessionsService,
+    private readonly drafts: SessionDraftService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Start a focus session', operationId: 'focusSessions_start' })
@@ -66,6 +75,26 @@ export class FocusSessionsController {
       body,
       user.clientType === 'WEB' ? user.authSessionId : undefined,
     )) as unknown as StateBody;
+  }
+
+  @Post('generate')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Generate focus session copy from selected tasks',
+    operationId: 'focusSessions_generateDraft',
+  })
+  @ZodResponse({ status: 200, type: SessionDraftDto })
+  @ApiErrors(
+    'TASK_NOT_FOUND',
+    'SESSION_TASK_INVALID',
+    'AI_PROVIDER_UNAVAILABLE',
+    'AI_INVALID_OUTPUT',
+    'VALIDATION_FAILED',
+    'RATE_LIMITED',
+  )
+  async generateDraft(@CurrentUser() user: User, @Body() body: GenerateSessionDraftDto) {
+    return (await this.drafts.generate(user.id, body.taskIds)) as unknown as DraftBody;
   }
 
   // Literal paths are declared before `:id` so they are never captured as ids.
