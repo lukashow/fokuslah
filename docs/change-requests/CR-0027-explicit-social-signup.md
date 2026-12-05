@@ -15,7 +15,7 @@ Store only the chosen provider, current Terms version and a five-minute expiry i
 
 ## Impact
 
-- FR-AUTH-15 and AC-AUTH-12: define the explicit pre-redirect submission and retain the post-redirect fallback.
+- FR-AUTH-15 and AC-AUTH-12: define the explicit pre-redirect submission and retain the post-redirect fallback. [CR-0029](./CR-0029-first-party-email-actions.md) adds a return status without changing those consent rules.
 - ADR 0032 and CR-0025/0026: this is an additional explicit submission path; verified-identity, GitHub proof and Terms requirements are unchanged.
 - Web: shared auth layout, localized copy and offline icons. The legal privacy disclosure remains unchanged.
 

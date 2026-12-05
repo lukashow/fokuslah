@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Show progress after Google or GitHub returns, handle verification and password-reset links on the app, and finish sign-in within five minutes when the original signup tab is still active. Release flags remain off (CR-0029).
+
 - **web:** Make local auth previews non-interactive for account actions, keep password guidance available without a live policy lookup, and explain sign-in failures by action (CR-0027).
 
 - **web:** Give login and registration more space, add language selection, show password rules on demand, and keep pre-redirect Terms consent on registration only (CR-0027).

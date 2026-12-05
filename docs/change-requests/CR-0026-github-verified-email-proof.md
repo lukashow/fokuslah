@@ -23,7 +23,7 @@ Allow users who sign in with GitHub to skip a redundant verification email when 
 | Order | Documents / surfaces                                                      | Change                                                                                                                            |
 | ----- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | User lifecycle UL-01 / UL-04; FR-AUTH-15 / AC-AUTH-12; FR-USR-10          | Define acceptable GitHub proof, verification fallback, explicit signup recovery, and unchanged deletion ownership checks.         |
-| 2     | ADR 0032, auth/deployment/observability architecture, PRV-09              | Record server-only GitHub proof, redaction, the default hosted email action handler, and independently default-off API/Web flags. |
+| 2     | ADR 0032, auth/deployment/observability architecture, PRV-09              | Record server-only GitHub proof, redaction, the default hosted email action handler (the separate [CR-0029](./CR-0029-first-party-email-actions.md) rollout can opt in to the first-party handler), and independently default-off API/Web flags. |
 | 3     | Auth schemas, generated OpenAPI/SDK, API broker, Web auth pages and tests | Add the optional write-only proof field and the GitHub signup recovery. No database migration beyond CR-0025.                     |
 | 4     | Roadmap, project state, changelog                                         | Record the release candidate and keep the production activation gate explicit.                                                    |
 

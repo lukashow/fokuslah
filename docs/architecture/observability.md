@@ -2,6 +2,8 @@
 
 > **Authority:** Logging, health checks, auditing, and error reporting. Scope is intentionally minimal (single VPS). OpenTelemetry, Prometheus, and Sentry are **not** used in Phases 1–5; adding them requires approval.
 
+The CR-0029 email action document must not enter request telemetry or access logs with its query string. Suppress action-request URLs in Next's incoming request logger. The versioned Caddy runtime logger filters action-code and continuation query values and omits the referrer. Verify the deployed edge and any additional sink before rollout. Do not log `oobCode` or callback credentials.
+
 ## 1. Logging (API)
 
 | Item                  | Decision                                                                                                                                                                                                     |

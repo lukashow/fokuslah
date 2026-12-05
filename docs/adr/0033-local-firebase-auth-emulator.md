@@ -16,7 +16,7 @@ Only a development Web build may connect to the emulator. A valid endpoint is a 
 
 ## Consequences
 
-Developers test signup, verification, login, and simulated Google and GitHub without creating staging accounts. Provider acceptance and mail delivery still need separate verification. Emulated identities must never be trusted by a deployed instance. No changes to JWTs, sessions, API contracts, database schema or other clients.
+Developers test signup, verification, login, and simulated Google and GitHub without creating staging accounts. Provider acceptance and mail delivery still need separate verification. For CR-0029, pass the emulator-issued code to the localhost email action document; this does not change the emulator-only network boundary. Emulated identities must never be trusted by a deployed instance. No changes to JWTs, sessions, API contracts, database schema or other clients.
 
 ## Alternatives considered
 
