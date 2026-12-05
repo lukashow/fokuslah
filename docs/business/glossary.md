@@ -9,6 +9,8 @@
 | Term                | Identifier         | Definition                                                                                                                                                                                         |
 | ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | User                | `User`             | A person with a Fokuslah! account. Every user-owned resource belongs to exactly one user.                                                                                                          |
+| Sign-in method | — | An existing password or an approved Web identity (Google, GitHub, or email/password) that opens the same Fokuslah! account. |
+| Account linking | — | The owner authorizes an additional sign-in method on the existing account; no data or accounts are merged. |
 | Admin               | `UserRole.ADMIN`   | A seeded operator account that manages global presets and catalogs. Admins cannot self-register.                                                                                                   |
 | Focus Session       | `FocusSession`     | A Pomodoro-structured block of work consisting of alternating focus and break phases. The central entity of the product. Also called "session" in UI copy. Never confuse with an **Auth Session**. |
 | Auth Session        | `AuthSession`      | A login on one client (web, extension, Android, camera companion) represented by a rotating refresh-token family. Stored in table `auth_sessions`.                                                 |

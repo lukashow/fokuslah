@@ -124,6 +124,8 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 
 ---
 
+CR-0033 is an M1-04 follow-up. Done when AC-AUTH-13 passes locally and the separate live-provider and production rollout gates are recorded.
+
 ## Phase 2
 
 ### M14 — Android P2 Extras & Release 2.0

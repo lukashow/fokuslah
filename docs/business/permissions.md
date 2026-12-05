@@ -32,6 +32,8 @@ Endpoints opt out of the verification gate with `@AllowUnverified()` and out of 
 
 Public auth routes (`register`, `login`, `refresh`, `verify-email`, `forgot-password`, `reset-password`) carry no status gate; they are listed above for completeness. `GET /auth/sessions` and `DELETE /auth/sessions/:id` are session administration, not sign-in or recovery: they require `ACTIVE` and are the endpoint pair that exercises the verification gate end to end. Signing out is never gated — a blocked logout would leave the client holding a live refresh cookie.
 
+CR-0033: Only the owner of an active Web account may add a sign-in method after proving the original sign-in and the new identity. The session must still be active at completion. This rule also applies to administrators; ADMIN grants no exception or role change.
+
 ## 3. Ownership Rule (applies to every owned entity)
 
 1. Every query for an owned entity MUST filter by `userId = currentUser.id` **in the repository query itself** (not after fetching).

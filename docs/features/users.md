@@ -39,6 +39,8 @@ Manage the signed-in user's profile, application preferences (theme, language, t
 
 When enabled, CR-0026 permits the same GitHub email proof as FR-AUTH-15 for Firebase deletion reauthentication. The linked UID, recent sign-in, and single-use session binding required by FR-USR-10 still apply. Confirm that the owning Web session is unexpired and unrevoked when issuing and consuming the proof.
 
+CR-0033: Authenticated Web Settings may display the owner’s sign-in methods and link to a first-party auth document for FR-AUTH-16. Existing legacy account deletion and recovery remain available after linking; verify provider cleanup for any linked identity.
+
 ## 5. Data
 
 `User`, `UserPreferences`, `ProductivityGoal`, `GoalAchievement`, `DataExport`, `StoredObject` — [domain-model.md §2](../business/domain-model.md#2-identity--account-phase-1).
