@@ -6052,6 +6052,25 @@
         ],
         "type": "object"
       },
+      "GenerateSessionDraftDto": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
+        ],
+        "type": "object"
+      },
       "GoalsDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -8880,6 +8899,35 @@
         ],
         "type": "object"
       },
+      "SessionDraftDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "description"
+        ],
+        "type": "object"
+      },
       "SessionSummaryDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -9796,6 +9844,43 @@
           "completedAt",
           "createdInSessionId",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "TaskFillRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "TaskFillResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "estimatedMinutes": {
+            "maximum": 600,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "priority": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "priority",
+          "estimatedMinutes"
         ],
         "type": "object"
       },
@@ -15155,6 +15240,78 @@
         ]
       }
     },
+    "/api/v1/focus-sessions/generate": {
+      "post": {
+        "operationId": "focusSessions_generateDraft",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSessionDraftDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDraftDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "TASK_NOT_FOUND"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Generate focus session copy from selected tasks",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
     "/api/v1/focus-sessions/{id}": {
       "get": {
         "operationId": "focusSessions_detail",
@@ -17737,6 +17894,68 @@
           }
         },
         "summary": "Create a task",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/fill": {
+      "post": {
+        "operationId": "tasks_fill",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskFillRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskFillResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Fill task priority and estimate from the title",
         "tags": [
           "Tasks"
         ]

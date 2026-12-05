@@ -956,6 +956,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus-sessions/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate focus session copy from selected tasks */
+        post: operations["focusSessions_generateDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions/{id}": {
         parameters: {
             query?: never;
@@ -1635,6 +1652,23 @@ export interface paths {
         put?: never;
         /** Create a task */
         post: operations["tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill task priority and estimate from the title */
+        post: operations["tasks_fill"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3279,6 +3313,9 @@ export interface components {
             /** Format: uuid */
             presetId: string;
         };
+        GenerateSessionDraftDto: {
+            taskIds: string[];
+        };
         GoalsDto_Output: {
             daily: number | null;
             monthly: number | null;
@@ -3915,6 +3952,12 @@ export interface components {
             /** Format: int64 */
             usedToday: number;
         };
+        SessionDraftDto_Output: {
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            description: string;
+            name: string;
+        };
         SessionSummaryDto_Output: {
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
@@ -4117,6 +4160,14 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
             title: string;
+        };
+        TaskFillRequestDto: {
+            title: string;
+        };
+        TaskFillResultDto_Output: {
+            estimatedMinutes: number;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
         };
         TaskListDto_Output: {
             items: {
@@ -7166,6 +7217,65 @@ export interface operations {
             };
         };
     };
+    focusSessions_generateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateSessionDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDraftDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     focusSessions_detail: {
         parameters: {
             query?: {
@@ -8947,6 +9057,56 @@ export interface operations {
             };
             /** @description TASK_LIMIT */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_fill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskFillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskFillResultDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
