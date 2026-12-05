@@ -549,6 +549,18 @@
   },
   "auth": {
     "firebase": {
+      "credentialErrors": {
+        "wrongPassword": "Kata laluan tidak betul. Sila cuba lagi.",
+        "invalidCredential": "E-mel atau kata laluan tidak betul.",
+        "userNotFound": "Tiada akaun ditemui untuk alamat e-mel ini.",
+        "invalidEmail": "Sila masukkan alamat e-mel yang sah.",
+        "rateLimited": "Terlalu banyak percubaan gagal. Tunggu beberapa minit dan cuba lagi.",
+        "emailTaken": "Akaun dengan alamat e-mel ini sudah wujud. Cuba log masuk.",
+        "emailNotVerified": "Sila sahkan alamat e-mel anda sebelum log masuk.",
+        "network": "Sambungan gagal. Semak sambungan anda dan cuba lagi.",
+        "accountDisabled": "Akaun ini dinyahaktifkan. Hubungi pihak sokongan untuk bantuan.",
+        "signupRequired": "Selesai mencipta akaun anda sebelum log masuk."
+      },
       "loginSubtitle": "Log masuk untuk kembali ke sesi fokus anda.",
       "registerSubtitle": "Cipta akaun untuk mula fokus.",
       "showPassword": "Tunjukkan kata laluan",
@@ -559,8 +571,8 @@
       "hasAccount": "Sudah ada akaun?",
       "noAccount": "Belum ada akaun?",
       "signupLink": "Daftar",
-      "loginTitle": "Log masuk",
-      "registerTitle": "Cipta akaun",
+      "loginTitle": "Selamat kembali",
+      "registerTitle": "Cipta akaun anda",
       "forgotTitle": "Tetapkan semula kata laluan anda",
       "forgotLink": "Lupa kata laluan?",
       "or": "atau",
@@ -571,9 +583,8 @@
       "displayName": "Nama paparan",
       "terms": "Saya menerima Terma semasa.",
       "readTerms": "Baca Terma",
-      "createAccount": "Selesaikan penciptaan akaun",
+      "createAccount": "Cipta akaun",
       "signIn": "Log masuk",
-      "continueEmail": "Teruskan dengan emel",
       "resetSent": "Jika ada akaun yang menggunakan alamat emel ini, kami akan menghantar pautan tetapan semula.",
       "verificationSent": "Semak peti masuk untuk mengesahkan emel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
       "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
@@ -591,7 +602,7 @@
         "met": "Dipenuhi:",
         "missing": "Belum dipenuhi:",
         "policyUnavailable": "Syarat tambahan kata laluan tidak dapat dimuatkan. Anda masih boleh meneruskan; pelayan akan menyemak kata laluan anda.",
-        "policyRejected": "Kata laluan anda belum memenuhi syarat. Semak senarai di bawah."
+        "policyRejected": "Kata laluan anda tidak memenuhi semua syarat di bawah."
       },
       "resetSend": "Hantar pautan tetapan semula",
       "verifyTitle": "Sahkan emel",

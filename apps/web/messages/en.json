@@ -549,6 +549,18 @@
   },
   "auth": {
     "firebase": {
+      "credentialErrors": {
+        "wrongPassword": "Incorrect password. Please try again.",
+        "invalidCredential": "Incorrect email or password.",
+        "userNotFound": "No account found with this email.",
+        "invalidEmail": "Please enter a valid email address.",
+        "rateLimited": "Too many failed attempts. Please wait a few minutes and try again.",
+        "emailTaken": "An account with this email already exists. Try signing in instead.",
+        "emailNotVerified": "Please verify your email address before signing in.",
+        "network": "Could not connect. Check your connection and try again.",
+        "accountDisabled": "This account is disabled. Contact support for help.",
+        "signupRequired": "Finish creating your account before signing in."
+      },
       "loginSubtitle": "Sign in to get back to your focus sessions.",
       "registerSubtitle": "Create an account to start focusing.",
       "showPassword": "Show password",
@@ -559,8 +571,8 @@
       "hasAccount": "Already have an account?",
       "noAccount": "Don’t have an account?",
       "signupLink": "Sign up",
-      "loginTitle": "Sign in",
-      "registerTitle": "Create an account",
+      "loginTitle": "Welcome back",
+      "registerTitle": "Create your account",
       "forgotTitle": "Reset your password",
       "forgotLink": "Forgot password?",
       "or": "or",
@@ -571,9 +583,8 @@
       "displayName": "Display name",
       "terms": "I accept the current Terms.",
       "readTerms": "Read Terms",
-      "createAccount": "Finish creating your account",
+      "createAccount": "Create account",
       "signIn": "Sign in",
-      "continueEmail": "Continue with email",
       "resetSent": "If an account exists for that email, we’ll send a reset link.",
       "verificationSent": "Check your inbox to verify your email, then return here and use the same sign-in method to continue.",
       "githubEmailRequired": "GitHub didn’t provide an email address that can receive verification mail. Use a reachable email address on GitHub or choose another sign-in method.",
@@ -591,7 +602,7 @@
         "met": "Met:",
         "missing": "Not met:",
         "policyUnavailable": "Extra password requirements couldn’t be loaded. You can still continue; the server will check your password.",
-        "policyRejected": "Your password doesn’t meet the requirements. Check the list below."
+        "policyRejected": "Your password does not meet all requirements below."
       },
       "resetSend": "Send password reset link",
       "verifyTitle": "Verify email",

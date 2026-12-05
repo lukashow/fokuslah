@@ -6,6 +6,7 @@ import type { PasswordValidationStatus } from 'firebase/auth';
 import { RegisterSchema } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { AuthPasswordInput } from './auth-password-input';
+import { AuthErrorAlert } from './auth-error-alert';
 
 const passwordSchema = RegisterSchema.shape.password;
 
@@ -23,8 +24,11 @@ export function FirebasePasswordField({
   const initialPolicy = useRef<Promise<PasswordValidationStatus> | null>(null);
   const [status, setStatus] = useState<PasswordValidationStatus>();
   const [unavailable, setUnavailable] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
+    if (!activated && !rejected && !value) return;
     let current = true;
     void (async () => {
       const { openFirebase, sdk } = await import('./firebase-client');
@@ -48,7 +52,7 @@ export function FirebasePasswordField({
     return () => {
       current = false;
     };
-  }, [value, rejected]);
+  }, [activated, value, rejected]);
 
   const min = passwordSchema.minLength ?? 0;
   const max = passwordSchema.maxLength ?? Number.MAX_SAFE_INTEGER;
@@ -81,56 +85,64 @@ export function FirebasePasswordField({
       met: status?.containsNonAlphanumericCharacter,
     },
   ].filter((rule) => rule.met !== undefined);
+  const showRules = focused || rejected || (value.length > 0 && rules.some((rule) => !rule.met));
 
   return (
-    <div className="grid gap-2">
+    <div
+      className="grid gap-2"
+      onFocus={() => {
+        setActivated(true);
+        setFocused(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+    >
       <AuthPasswordInput
         label={t('password')}
         required
         autoComplete="new-password"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-describedby={id}
+        aria-describedby={showRules ? id : undefined}
         aria-invalid={rejected || undefined}
       />
-      <div
-        id={id}
-        className="grid gap-2 rounded-tile border border-border bg-muted/40 px-3 py-3 text-sm"
-      >
-        <p className="font-medium text-foreground">{t('passwordRules.title')}</p>
-        {rejected && (
-          <p role="alert" className="text-sm text-destructive">
-            {t('passwordRules.policyRejected')}
-          </p>
-        )}
-        <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
-          {rules.map((rule) => {
-            const state = !value ? 'pending' : rule.met ? 'met' : 'missing';
-            return (
-              <li
-                key={rule.key}
-                data-password-rule={rule.key}
-                data-state={state}
-                className="flex items-start gap-2 text-muted-foreground data-[state=missing]:text-destructive data-[state=met]:text-emerald-700 dark:data-[state=met]:text-emerald-400"
-              >
-                <Icon
-                  name={state === 'met' ? 'circle-check' : state === 'missing' ? 'x' : 'minus'}
-                  className="mt-0.5 size-4 shrink-0"
-                />
-                <span>
-                  <span className="sr-only">{t(`passwordRules.${state}`)} </span>
-                  {rule.label}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {unavailable && (
-          <p role="status" className="text-xs text-muted-foreground">
-            {t('passwordRules.policyUnavailable')}
-          </p>
-        )}
-      </div>
+      {showRules && (
+        <div
+          id={id}
+          className="grid gap-2 rounded-tile border border-border bg-muted/40 px-3 py-3 text-sm"
+        >
+          <p className="font-medium text-foreground">{t('passwordRules.title')}</p>
+          {rejected && <AuthErrorAlert>{t('passwordRules.policyRejected')}</AuthErrorAlert>}
+          <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+            {rules.map((rule) => {
+              const state = !value ? 'pending' : rule.met ? 'met' : 'missing';
+              return (
+                <li
+                  key={rule.key}
+                  data-password-rule={rule.key}
+                  data-state={state}
+                  className="flex items-start gap-2 text-muted-foreground data-[state=missing]:text-destructive data-[state=met]:text-emerald-700 dark:data-[state=met]:text-emerald-400"
+                >
+                  <Icon
+                    name={state === 'met' ? 'circle-check' : state === 'missing' ? 'x' : 'minus'}
+                    className="mt-0.5 size-4 shrink-0"
+                  />
+                  <span>
+                    <span className="sr-only">{t(`passwordRules.${state}`)} </span>
+                    {rule.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {unavailable && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {t('passwordRules.policyUnavailable')}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

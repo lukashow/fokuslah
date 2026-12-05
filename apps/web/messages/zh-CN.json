@@ -549,6 +549,18 @@
   },
   "auth": {
     "firebase": {
+      "credentialErrors": {
+        "wrongPassword": "密码不正确，请重试。",
+        "invalidCredential": "邮箱或密码不正确。",
+        "userNotFound": "未找到使用该邮箱的账号。",
+        "invalidEmail": "请输入有效的邮箱地址。",
+        "rateLimited": "尝试次数过多，请稍后再试。",
+        "emailTaken": "该邮箱已注册，请直接登录。",
+        "emailNotVerified": "请先验证邮箱地址，再登录。",
+        "network": "连接失败，请检查网络连接后重试。",
+        "accountDisabled": "此账号已停用，请联系支持人员。",
+        "signupRequired": "请先完成账号注册，再登录。"
+      },
       "loginSubtitle": "登录后继续你的专注会话。",
       "registerSubtitle": "创建账号，开始专注。",
       "showPassword": "显示密码",
@@ -571,9 +583,8 @@
       "displayName": "显示名称",
       "terms": "我同意当前条款。",
       "readTerms": "阅读条款",
-      "createAccount": "完成账号创建",
+      "createAccount": "创建账号",
       "signIn": "登录",
-      "continueEmail": "使用邮箱继续",
       "resetSent": "如果此邮箱已注册，我们会发送密码重置链接。",
       "verificationSent": "请查看收件箱并验证邮箱，然后返回此处，使用相同的登录方式继续。",
       "githubEmailRequired": "GitHub 未提供可接收验证邮件的邮箱。请在 GitHub 使用可正常收信的邮箱，或选择其他登录方式。",
@@ -591,7 +602,7 @@
         "met": "已满足：",
         "missing": "未满足：",
         "policyUnavailable": "暂时无法加载额外的密码要求。你仍可继续，服务器会检查密码。",
-        "policyRejected": "密码不符合要求。请查看下方清单。"
+        "policyRejected": "密码未满足以下要求。"
       },
       "resetSend": "发送密码重置链接",
       "verifyTitle": "验证邮箱",

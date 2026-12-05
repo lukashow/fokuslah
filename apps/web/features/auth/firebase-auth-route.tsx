@@ -20,6 +20,7 @@ import type { FirebaseUser } from './firebase-client';
 import { FirebasePasswordField } from './firebase-password-field';
 import { authErrorCode } from './hooks';
 import { AuthPasswordInput, authInputClass as inputStyle } from './auth-password-input';
+import { AuthErrorAlert } from './auth-error-alert';
 import {
   rememberSocialSignup,
   suggestedDisplayName,
@@ -46,9 +47,34 @@ function passwordPolicyRejected(error: unknown): boolean {
   );
 }
 
+const credentialErrors: Readonly<Record<string, string>> = {
+  'auth/wrong-password': 'wrongPassword',
+  'auth/invalid-credential': 'invalidCredential',
+  'auth/invalid-login-credentials': 'invalidCredential',
+  AUTH_INVALID_CREDENTIALS: 'invalidCredential',
+  'auth/user-not-found': 'userNotFound',
+  'auth/invalid-email': 'invalidEmail',
+  'auth/too-many-requests': 'rateLimited',
+  RATE_LIMITED: 'rateLimited',
+  '429': 'rateLimited',
+  'auth/email-already-in-use': 'emailTaken',
+  AUTH_EMAIL_TAKEN: 'emailTaken',
+  AUTH_EMAIL_NOT_VERIFIED: 'emailNotVerified',
+  'auth/network-request-failed': 'network',
+  'auth/user-disabled': 'accountDisabled',
+  AUTH_FIREBASE_SIGNUP_REQUIRED: 'signupRequired',
+};
+
 function credentialErrorCode(error: unknown): string {
-  if (error instanceof Error && 'code' in error && error.code === PROVIDER_ACCOUNT_CONFLICT) {
-    return PROVIDER_ACCOUNT_CONFLICT;
+  if (typeof error === 'object' && error !== null) {
+    if ('status' in error && error.status === 429) return '429';
+    if (
+      'code' in error &&
+      typeof error.code === 'string' &&
+      (error.code === PROVIDER_ACCOUNT_CONFLICT || Object.hasOwn(credentialErrors, error.code))
+    ) {
+      return error.code;
+    }
   }
   return authErrorCode(error, 'GENERIC');
 }
@@ -307,7 +333,9 @@ function FirebaseCredentials({
               : result.providerId === 'google.com'
                 ? 'google'
                 : undefined;
-          const preapprovedSignup = takeSocialSignup(reauth ? undefined : socialProvider);
+          const preapprovedSignup = takeSocialSignup(
+            signup && !reauth ? socialProvider : undefined,
+          );
           await finish(result.user, {
             githubAccessToken: firebase.githubEmailToken(result),
             socialProvider,
@@ -324,7 +352,7 @@ function FirebaseCredentials({
     return () => {
       mounted = false;
     };
-  }, [appSession, finish, forgot, reauth]);
+  }, [appSession, finish, forgot, reauth, signup]);
 
   async function perform(action: () => Promise<void>) {
     if (busy) return;
@@ -382,7 +410,19 @@ function FirebaseCredentials({
             reason.code === 'auth/email-already-in-use'
           ))
             throw reason;
-          result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          try {
+            result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          } catch (signInError) {
+            if (
+              [
+                'auth/wrong-password',
+                'auth/invalid-credential',
+                'auth/invalid-login-credentials',
+              ].includes(credentialErrorCode(signInError))
+            )
+              throw reason;
+            throw signInError;
+          }
           resumeEmailSignup = true;
         }
       } else {
@@ -406,7 +446,7 @@ function FirebaseCredentials({
   function startSocial(provider: SocialProvider) {
     void perform(async () => {
       const { providerRedirect } = await loadFirebase();
-      rememberSocialSignup(provider, !reauth && socialTerms);
+      rememberSocialSignup(provider, signup && !reauth && socialTerms);
       try {
         await providerRedirect(provider);
       } catch (reason) {
@@ -419,33 +459,40 @@ function FirebaseCredentials({
   if (reauth && (!firebaseBrowserEnabled() || !appSession))
     return <p role="status">{t('sessionRequired')}</p>;
 
-  const accountConflict = error === PROVIDER_ACCOUNT_CONFLICT || error === 'AUTH_EMAIL_TAKEN';
+  const accountConflict = error === PROVIDER_ACCOUNT_CONFLICT;
+  const credentialError = Object.hasOwn(credentialErrors, error)
+    ? credentialErrors[error]
+    : undefined;
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-3xl font-semibold">
-        {t(
-          reauth
-            ? 'deleteTitle'
-            : signup || firebaseUser
-              ? 'registerTitle'
-              : forgot
-                ? 'forgotTitle'
-                : 'loginTitle',
+    <div className="mx-auto w-full max-w-[420px] space-y-6">
+      <header className="space-y-2 text-center">
+        <h1 className="text-3xl font-semibold">
+          {t(
+            reauth
+              ? 'deleteTitle'
+              : signup || firebaseUser
+                ? 'registerTitle'
+                : forgot
+                  ? 'forgotTitle'
+                  : 'loginTitle',
+          )}
+        </h1>
+        {!reauth && !forgot && !firebaseUser && (
+          <p className="text-sm text-muted-foreground">
+            {t(signup ? 'registerSubtitle' : 'loginSubtitle')}
+          </p>
         )}
-      </h1>
-      {!reauth && !forgot && !firebaseUser && (
-        <p className="text-sm text-muted-foreground">
-          {t(signup ? 'registerSubtitle' : 'loginSubtitle')}
-        </p>
-      )}
+      </header>
       {notice && <p role="status">{t(notice)}</p>}
       {error && error !== 'policyRejected' && (
-        <p role="alert">
+        <AuthErrorAlert>
           {accountConflict
             ? t('accountSignInConflict')
-            : tError(tError.has(error) ? error : 'GENERIC')}
-        </p>
+            : credentialError
+              ? t('credentialErrors.' + credentialError)
+              : tError(tError.has(error) ? error : 'GENERIC')}
+        </AuthErrorAlert>
       )}
       {proof ? (
         <PillButton
@@ -462,7 +509,7 @@ function FirebaseCredentials({
           {t('deleteConfirm')}
         </PillButton>
       ) : firebaseUser ? (
-        <form onSubmit={register} className="grid gap-3">
+        <form onSubmit={register} className="grid gap-4">
           <label className="grid gap-1">
             {t('displayName')}
             <input
@@ -486,7 +533,11 @@ function FirebaseCredentials({
               {t('readTerms')}
             </Link>
           </label>
-          <PillButton type="submit" disabled={busy || !acceptTerms}>
+          <PillButton
+            type="submit"
+            className="h-12 w-full rounded-xl"
+            disabled={busy || !acceptTerms}
+          >
             {t('createAccount')}
           </PillButton>
         </form>
@@ -498,7 +549,7 @@ function FirebaseCredentials({
                 <PillButton
                   key={provider}
                   variant="outline"
-                  className="w-full border-border bg-background text-foreground hover:bg-muted/60 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10"
+                  className="h-12 w-full rounded-xl border-border bg-background text-foreground hover:bg-muted/60 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10"
                   disabled={busy}
                   onClick={() => startSocial(provider)}
                 >
@@ -507,7 +558,7 @@ function FirebaseCredentials({
                     className="size-5"
                   />
                   {t(
-                    socialTerms && !reauth
+                    signup && socialTerms && !reauth
                       ? provider === 'google'
                         ? 'signupGoogle'
                         : 'signupGithub'
@@ -515,15 +566,17 @@ function FirebaseCredentials({
                   )}
                 </PillButton>
               ))}
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
-              >
-                {t('or')}
-              </div>
             </div>
           )}
-          <form onSubmit={submit} className="grid gap-3">
+          {!forgot && (
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+            >
+              {t('or')}
+            </div>
+          )}
+          <form onSubmit={submit} className="grid gap-4">
             <label className="grid gap-1">
               {t('email')}
               <input
@@ -561,7 +614,7 @@ function FirebaseCredentials({
                 {t('forgotLink')}
               </Link>
             ) : null}
-            {!reauth && !forgot && (
+            {signup && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <label className="inline-flex items-center gap-2">
                   <input
@@ -577,25 +630,25 @@ function FirebaseCredentials({
                 </Link>
               </div>
             )}
-            <PillButton type="submit" disabled={busy}>
-              {t(forgot ? 'resetSend' : signup ? 'continueEmail' : 'signIn')}
+            <PillButton type="submit" className="mt-2 h-12 w-full rounded-xl" disabled={busy}>
+              {t(forgot ? 'resetSend' : signup ? 'createAccount' : 'signIn')}
             </PillButton>
           </form>
         </>
       )}
       {!reauth && (
-        <nav className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap justify-center gap-x-1.5 text-center text-sm text-muted-foreground">
           {!firebaseUser && !forgot && t(signup ? 'hasAccount' : 'noAccount')}
           {route === 'login' && !firebaseUser ? (
             <Link
-              className="font-medium text-foreground underline underline-offset-2"
+              className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.REGISTER}
             >
               {t('signupLink')}
             </Link>
           ) : route !== 'login' ? (
             <Link
-              className="font-medium text-foreground underline underline-offset-2"
+              className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.LOGIN}
             >
               {t('signIn')}
