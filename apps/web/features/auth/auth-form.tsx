@@ -130,7 +130,7 @@ export function AuthForm({
         </div>
       ) : null}
       {children}
-      <PillButton type="submit" size="lg" disabled={busy} className="w-full px-6">
+      <PillButton type="submit" size="lg" disabled={busy} className="h-12 w-full rounded-xl px-4">
         {busy ? submitting : submit}
       </PillButton>
     </form>

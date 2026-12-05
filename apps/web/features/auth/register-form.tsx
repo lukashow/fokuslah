@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
 import { AuthForm } from './auth-form';
+import { AuthErrorAlert } from './auth-error-alert';
 import { authErrorCode, useRegisterMutation } from './hooks';
 
 /**
@@ -19,7 +20,7 @@ export function RegisterForm() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-2 text-center">
         <p className="text-xs font-medium tracking-wide text-muted-foreground">
           {t('register.eyebrow')}
         </p>
@@ -60,18 +61,18 @@ export function RegisterForm() {
           }
         }}
       >
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
           <input type="checkbox" name="acceptTerms" required className="accent-ink" />
           {t('register.acceptTerms')}
         </label>
       </AuthForm>
 
       {register.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <AuthErrorAlert>
           {tError(authErrorCode(register.error, 'VALIDATION_FAILED'))}
-        </p>
+        </AuthErrorAlert>
       ) : null}
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+      <p className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
         <span
           aria-hidden="true"
           className="grid size-4 place-items-center rounded-full border border-current text-[10px]"
@@ -79,7 +80,10 @@ export function RegisterForm() {
           i
         </span>
         {t('register.hasAccount')}{' '}
-        <Link className="font-medium text-ink underline dark:text-white" href={APP_ROUTES.LOGIN}>
+        <Link
+          className="font-semibold text-ink underline-offset-2 hover:underline dark:text-white"
+          href={APP_ROUTES.LOGIN}
+        >
           {t('register.loginLink')}
         </Link>
       </p>

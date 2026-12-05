@@ -5,7 +5,7 @@ import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 
 export const authInputClass =
-  'auth-input w-full rounded-control border border-border bg-muted/40 px-4 py-2.5 text-foreground placeholder:text-muted-foreground dark:border-white/15 dark:bg-white/5 aria-invalid:border-destructive';
+  'auth-input h-12 w-full rounded-xl border border-border bg-muted/40 px-4 py-3 text-foreground placeholder:text-muted-foreground dark:border-white/15 dark:bg-white/5 aria-invalid:border-destructive';
 
 export function AuthPasswordInput({
   label,
