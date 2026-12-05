@@ -17,6 +17,7 @@ import {
   useFocusSessionSummaryQuery,
 } from '@/features/focus-sessions/hooks';
 import { usePreferencesQuery } from '@/features/users';
+import { GuidedTour } from '@/features/dashboard-tour';
 import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
@@ -102,7 +103,10 @@ export function DashboardView() {
               </h1>
               <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </div>
-            <div className="flex items-center gap-2 rounded-control border border-white/80 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90">
+            <div
+              data-tour="quick-focus"
+              className="flex items-center gap-2 rounded-control border border-white/80 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90"
+            >
               <Badge variant="lavender">{t('quickFocus.label')}</Badge>
               <Link
                 href={APP_ROUTES.FOCUS}
@@ -120,7 +124,7 @@ export function DashboardView() {
 
         {/* Zone 2: top KPI row — preset cards + goal progress. */}
         <Zone>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div data-tour="summary" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Focus sessions: three compact vertical cards in one row, stretching
                 to match the goal progress card beside it. */}
             <Surface className="flex flex-col gap-4 lg:col-span-4">
@@ -226,7 +230,7 @@ export function DashboardView() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Second row: today's plan (spans 2 rows), then today's habits and
                 hydration stacked (one row each), then last session (spans 2 rows). */}
-            <div className="lg:col-span-5 lg:row-span-2">
+            <div data-tour="plan" className="lg:col-span-5 lg:row-span-2">
               <TodayPlan />
             </div>
 
@@ -298,6 +302,7 @@ export function DashboardView() {
           </div>
         </Zone>
       </DashboardZones>
+      <GuidedTour />
     </SkeletonHandoff>
   );
 }
