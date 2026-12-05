@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                      |
 | ----------------------------- | -------------------------------------------------------------------------- |
-| Status                        | APPROVED                                                                   |
+| Status                        | APPLIED                                                                    |
 | Requested by                  | User                                                                       |
 | Date                          | 2026-12-05                                                                 |
 | Phase                         | P1 (M1-04)                                                                 |
@@ -45,12 +45,12 @@ Clarification for item 3:
 | #   | Question                                | Decision                                                                                                             | Decided by |
 | --- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
 | 1   | Where should Terms be shown?            | Alongside the display-name field; not on the initial Firebase Web signup form.                                       | User       |
-| 2   | When should the app account be created? | After the combined screen is submitted with valid current Terms and a verified identity. No provisional app session. | Proposed   |
-| 3   | Can the provider verify email first?    | Allow a temporary provider authentication record and email verification before the combined screen.                  | Proposed   |
+| 2   | When should the app account be created? | After the combined screen is submitted with valid current Terms and a verified identity. No provisional app session. | User       |
+| 3   | Can the provider verify email first?    | Allow a temporary provider authentication record and email verification before the combined screen.                  | User       |
 | 4   | Which appearance should progress use?   | Match Light/Dark/System from the current browser from the first visible paint, including a fresh auth document.      | User       |
 | 5   | How should Sign in be displayed?        | Full-width outlined secondary link under the reset submission.                                                       | User       |
-| 6   | What proves inbox ownership for reset?  | The validated one-time reset link, not a second verification email.                                                  | Proposed   |
-| 7   | Reveal whether an account exists?       | Keep public responses indistinguishable; make next steps clearer and use local Emulator UI for fixture diagnostics.  | Proposed   |
+| 6   | What proves inbox ownership for reset?  | The validated one-time reset link, not a second verification email.                                                  | User       |
+| 7   | Reveal whether an account exists?       | Keep public responses indistinguishable; make next steps clearer and use local Emulator UI for fixture diagnostics.  | User       |
 
 ## 4. Impact analysis
 
@@ -90,3 +90,5 @@ Public recovery stays less specific for legitimate users who mistype an address,
 - 2026-12-06: Added theme-matched loading, a boxed Sign in link, first-party reset-link verification, and clearer non-enumerating recovery copy. Proposed only; no application, specification, or production configuration changes.
 - 2026-12-06: Clarified that a valid reset link opens the themed Fokuslah! new-password form directly after the loading state, not a provider screen or the signup verification flow.
 - 2026-12-06: Approved for implementation and localhost verification; leave production flags off and do not push or deploy.
+- 2026-12-06: Applied the approved scope to the feature, lifecycle, architecture and roadmap docs. Verified on localhost with the demo project in Chromium and Firefox: email signup held the session until name and Terms, reset opened the themed first-party page, the old password and reused link were rejected, and the new password signed in. Simulated Google signup also passed in Chromium, with no unexpected app requests. Real provider and live mail-template qualification remain open; no flags or templates were enabled in production.
+- Verification: 397 Web tests passed on the commit candidate. Web lint/typecheck, `pnpm i18n:check` and `pnpm docs:check` passed. An off-flag Chromium preview rendered legacy login with no provider requests; the email-action route returned `404` with `no-store` and `no-referrer`.

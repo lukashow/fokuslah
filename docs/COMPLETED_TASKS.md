@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-03 — **Source-built production Docker stack runnable.**
+
 - 2026-12-03 — M4-04 implementation reviewed through `996ef7e`: fresh per-session consent, owner/socket/session host lease, Privacy Pause and fail-closed sensitive-screen veto interface. Signed-in synthetic-share tests passed in Chromium and Firefox (2/2; one picker, zero uploads), plus localized browser cases (6/6). Scoped formatting, repository lint/typecheck, unit suites, codegen drift and locale checks passed. Repository-wide formatting still reports unrelated drift. Native PiP UI and real-model accuracy are not covered by the synthetic-share checks.
 - 2026-12-03 — CR-0019 approved: M4-04 added to the joint P1 gate. No runtime, staging or feature-flag change.
 

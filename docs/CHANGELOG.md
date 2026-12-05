@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Finish new Firebase Web signup with display name and Terms after identity verification, keep the selected theme through loading, and set a new password on the branded first-party page (CR-0031).
+
 - **web:** Sign in returning Firebase Web users from either auth page, and ask new users for a display name only after sign-in, in first-time onboarding (CR-0030).
 
 - **web:** Show progress after Google or GitHub returns, handle verification and password-reset links on the app, and finish sign-in within five minutes when the original signup tab is still active. Release flags remain off (CR-0029).

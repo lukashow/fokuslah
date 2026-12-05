@@ -96,7 +96,9 @@ With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm d
 
 With that disposable stack running, execute `node --import tsx apps/web/tests/local/auth-emulator-smoke.ts` from the root. The smoke check asserts the two app listener addresses, simulated signup and the dark-mode login and dashboard CTA contrast. It creates a fictional emulator account.
 
-For CR-0031, run `node --import tsx apps/web/tests/local/auth-reset-smoke.ts` with the disposable stack. It tests a fictional signup and opens a fresh reset code on the first-party form in Chromium and Firefox. In a manual test, use the `mode=resetPassword` and `oobCode` from the local emulator on `http://127.0.0.1:3000/en/auth/action`; enter the new password in the form, not in the URL. The raw emulator URL is a debug action, not the Fokuslah! page. Verify the reset rather than signing another device in. Do not save or share the code. No production template, origin, or flag changes are part of this localhost test.
+For CR-0031, run `node --import tsx apps/web/tests/local/auth-reset-smoke.ts` with the disposable stack. It tests a fictional signup and opens a fresh reset code on the first-party form in Chromium and Firefox. In a manual test, open `/en/auth/action` on the Web origin printed by the launcher, with the `mode=resetPassword` and `oobCode` from the local emulator. Enter the new password in the form, not in the URL. The raw emulator URL is a debug action, not the Fokuslah! page. Do not save or share the code. No production template, origin, or flag changes are part of this localhost test.
+
+Use the exact Web origin printed by the launcher for reset links and both smoke checks. If it prints `http://127.0.0.1:3000`, set `$env:FOKUSLAH_LOCAL_WEB_URL='http://127.0.0.1:3000'` in the PowerShell test terminal. The default is `http://localhost:3000`; the two hosts do not share the app's auth cookies or origin authorization.
 
 #### Manual setup
 
