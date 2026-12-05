@@ -90,6 +90,10 @@ Keep Firebase's default hosted email action URL for verification and password re
 
 ### Local Firebase Auth Emulator (CR-0028)
 
+With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm dev:auth` from the repository root. This builds the workspace packages, starts disposable local PostgreSQL and Redis, applies the database migrations, and runs the Auth Emulator, Web and API in one terminal. It uses the demo project and does not edit either local env file. Open [local signup](http://localhost:3000/en/register) when Web is ready. Press Enter in the launcher terminal to stop the stack. Test accounts and database contents are not kept. If the terminal was forcibly closed, run `pnpm dev:auth --stop` to remove any leftover launcher containers. Do not expose the development servers through a tunnel. The first run can require downloads.
+
+#### Manual setup
+
 Use this option with local PostgreSQL and Redis only. Run the Web and API processes on the host. No Firebase Console project, hosting, service-account credentials, or shared users are needed. Start from a working local checkout using the root `.env` for the API and `apps/web/.env.local` for Web. Use fresh local files or remove any live provider configuration before continuing.
 
 Set these overrides in the root `.env`:

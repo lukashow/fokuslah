@@ -50,7 +50,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
-- **Developer tooling:** Test local email signup, verification, and simulated Google/GitHub sign-in without staging accounts or Firebase credentials (CR-0028).
+- **Developer tooling:** Run `pnpm dev:auth` to test local email signup, verification, and simulated Google/GitHub sign-in without staging accounts or Firebase credentials (CR-0028).
 
 - Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
 
