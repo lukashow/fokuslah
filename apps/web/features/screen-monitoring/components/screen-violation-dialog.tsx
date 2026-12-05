@@ -38,7 +38,7 @@ export function ScreenViolationDialog({
       aria-labelledby="screen-alert-heading"
       aria-describedby="screen-alert-message"
       onCancel={(e) => e.preventDefault()}
-      className="fixed inset-0 m-auto w-[min(92vw,28rem)] rounded-card bg-background p-6 text-foreground shadow-lg backdrop:bg-black/60"
+      className="dialog-anim fixed inset-0 m-auto w-[min(92vw,28rem)] rounded-card bg-background p-6 text-foreground shadow-lg backdrop:bg-black/60"
     >
       <div className="grid justify-items-start gap-4">
         <Badge variant="peach">{t('title')}</Badge>

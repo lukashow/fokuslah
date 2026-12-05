@@ -143,6 +143,66 @@
     animation: float-slow 8s ease-in-out infinite;
   }
 
+  /*
+   * Native <dialog> open/close transition (CR-UI). Matches the dashboard
+   * motion profile: 220ms, cubic-bezier(0.22, 1, 0.36, 1), micro-displacement
+   * (y 6px), opacity only — no springs, scale or blur. The backdrop fades in
+   * over 120ms. `@starting-style` gives the entry its initial keyframe;
+   * `transition-behavior: allow-discrete` lets the exit transition run
+   * before display:none lands. Reduced-motion: 100ms opacity-only.
+   */
+  dialog.dialog-anim,
+  dialog.dialog-anim::backdrop {
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      overlay-display 0.22s allow-discrete,
+      display 0.22s allow-discrete;
+  }
+
+  dialog.dialog-anim {
+    @starting-style {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  dialog.dialog-anim[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  dialog.dialog-anim:not([open]) {
+    opacity: 0;
+    translate: 0 6px;
+    display: none;
+    transition:
+      opacity 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      overlay-display 0.12s allow-discrete,
+      display 0.12s allow-discrete;
+  }
+
+  dialog.dialog-anim::backdrop {
+    @starting-style {
+      opacity: 0;
+    }
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.dialog-anim,
+    dialog.dialog-anim::backdrop {
+      transition: opacity 0.1s allow-discrete, display 0.1s allow-discrete;
+    }
+    dialog.dialog-anim {
+      @starting-style {
+        opacity: 0;
+        translate: 0 0;
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-float {
       animation: none;

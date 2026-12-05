@@ -132,7 +132,7 @@ export function UnlockSettings() {
           if (submitting.current) e.preventDefault();
         }}
         aria-labelledby="emergency-heading"
-        className="m-auto w-[min(28rem,90vw)] rounded-panel border border-border bg-background p-6 text-foreground backdrop:bg-black/40"
+        className="dialog-anim m-auto w-[min(28rem,90vw)] rounded-panel border border-border bg-background p-6 text-foreground backdrop:bg-black/40"
       >
         <form
           className="grid gap-4"

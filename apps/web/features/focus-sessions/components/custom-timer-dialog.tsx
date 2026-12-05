@@ -44,7 +44,7 @@ export function CustomTimerDialog({ onDismiss }: { onDismiss: () => void }) {
         event.preventDefault();
         onDismiss();
       }}
-      className="m-auto w-[min(92vw,28rem)] rounded-card border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
+      className="dialog-anim m-auto w-[min(92vw,28rem)] rounded-card border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
     >
       <Badge variant="ink">{t('eyebrow')}</Badge>
       <h2 id="custom-timer-title" className="mt-4 text-2xl font-semibold">
