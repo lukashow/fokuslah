@@ -6864,6 +6864,44 @@
         ],
         "type": "object"
       },
+      "PickSessionTasksRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
+        ],
+        "type": "object"
+      },
+      "PickSessionTasksResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
+        ],
+        "type": "object"
+      },
       "PresetDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -15307,6 +15345,78 @@
           }
         },
         "summary": "Generate focus session copy from selected tasks",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/pick-tasks": {
+      "post": {
+        "operationId": "focusSessions_pickTasks",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickSessionTasksRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickSessionTasksResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "TASK_NOT_FOUND"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Pick a focused task set from candidate tasks",
         "tags": [
           "Focus sessions"
         ]

@@ -973,6 +973,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus-sessions/pick-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pick a focused task set from candidate tasks */
+        post: operations["focusSessions_pickTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions/{id}": {
         parameters: {
             query?: never;
@@ -3494,6 +3511,12 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             url: string;
+        };
+        PickSessionTasksRequestDto: {
+            taskIds: string[];
+        };
+        PickSessionTasksResultDto_Output: {
+            taskIds: string[];
         };
         PresetDto_Output: {
             /** @enum {string|null} */
@@ -7236,6 +7259,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionDraftDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_pickTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickSessionTasksRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickSessionTasksResultDto_Output"];
                 };
             };
             /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
