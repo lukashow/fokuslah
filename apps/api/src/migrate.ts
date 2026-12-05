@@ -23,8 +23,8 @@ async function run(): Promise<void> {
   }
 }
 
-// Never print a database error, query parameters or credentials.
-void run().catch(() => {
-  process.stderr.write('Migration failed. Check DATABASE_URL and packages/db/src/migrations.\n');
+void run().catch((error) => {
+  // Surface the migration error for diagnosis; never print credentials or query params.
+  process.stderr.write(`Migration failed: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 });
