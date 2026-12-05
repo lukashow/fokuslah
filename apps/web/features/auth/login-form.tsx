@@ -3,6 +3,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
+import { legacyLoginTarget } from '@/lib/firebase-auth-boundary';
 import { AuthForm } from './auth-form';
 import { AuthErrorAlert } from './auth-error-alert';
 import { authErrorCode, useLoginMutation } from './hooks';
@@ -16,9 +17,7 @@ export function LoginForm() {
   const login = useLoginMutation();
 
   // Only same-origin relative `next` targets are honoured (user flows §2).
-  const next = params.get('next');
-  const target =
-    next && next.startsWith('/') && !next.startsWith('//') ? next : APP_ROUTES.DASHBOARD;
+  const target = legacyLoginTarget(params.get('next')) ?? APP_ROUTES.DASHBOARD;
 
   return (
     <div className="flex w-full flex-col gap-6">

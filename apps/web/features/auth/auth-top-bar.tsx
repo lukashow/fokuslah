@@ -6,11 +6,24 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { BrandLogo } from '@/components/layout/brand-logo';
+import { rebaseAuthNext } from '@/lib/firebase-auth-boundary';
 import { LocaleMenu } from '@/components/layout/locale-menu';
 import { getThemeStore, useIsDark } from '@/stores/theme';
 
 function AuthLocaleMenu() {
-  return <LocaleMenu compact query={useSearchParams().toString()} />;
+  const search = useSearchParams();
+  return (
+    <LocaleMenu
+      compact
+      queryForLocale={(locale) => {
+        const params = new URLSearchParams(search.toString());
+        const next = rebaseAuthNext(params.get('next'), locale);
+        if (next) params.set('next', next);
+        else params.delete('next');
+        return params.toString();
+      }}
+    />
+  );
 }
 
 /** Brand, home link and appearance controls above the auth forms. */

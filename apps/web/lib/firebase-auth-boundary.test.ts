@@ -5,6 +5,8 @@ import {
   firebaseBrowserEnabled,
   firebaseLoginTarget,
   isFirebaseAuthRoute,
+  legacyLoginTarget,
+  rebaseAuthNext,
 } from './firebase-auth-boundary';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -37,6 +39,26 @@ it('accepts the localized continuation and rejects ambiguous redirect destinatio
   ])
     expect(firebaseLoginTarget(unsafe, 'en')).toBeUndefined();
 });
+it('rebases a safe continuation and rejects ambiguous or external targets', () => {
+  const target = rebaseAuthNext('/en/focus?tab=week#timer', 'ms');
+  expect(target).toBe('/ms/focus?tab=week#timer');
+  expect(firebaseLoginTarget(target ?? null, 'ms')).toBe('/focus?tab=week#timer');
+  expect(legacyLoginTarget(target ?? null)).toBe('/focus?tab=week#timer');
+  expect(rebaseAuthNext('/dashboard?tab=week', 'ms')).toBe('/dashboard?tab=week');
+  for (const next of [
+    'https://other.test/focus',
+    '//other.test/focus',
+    '/\\other.test/focus',
+    '/en//other.test/focus',
+    '/en/%2f%2fother.test',
+    '/en/../focus',
+    '/en/./focus',
+  ]) {
+    expect(rebaseAuthNext(next, 'ms')).toBeUndefined();
+    expect(legacyLoginTarget(next)).toBeUndefined();
+  }
+});
+
 it('preserves the normal CSP and enables limited auth CSP only with full config', () => {
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'false');
   expect(firebaseBrowserEnabled()).toBe(false);

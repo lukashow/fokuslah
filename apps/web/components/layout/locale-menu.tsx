@@ -18,8 +18,8 @@ const shortLabels: Record<Locale, string> = { en: 'EN', ms: 'BM', 'zh-CN': 'ф╕нц
 
 export function LocaleMenu({
   compact = false,
-  query = '',
-}: { compact?: boolean; query?: string } = {}) {
+  queryForLocale,
+}: { compact?: boolean; queryForLocale?: (locale: Locale) => string } = {}) {
   const t = useTranslations('shell');
   const current = useLocale() as Locale;
   const pathname = usePathname();
@@ -75,6 +75,7 @@ export function LocaleMenu({
         >
           {LOCALES.map((language) => {
             const active = language === current;
+            const query = queryForLocale?.(language);
             return (
               <Link
                 key={language}

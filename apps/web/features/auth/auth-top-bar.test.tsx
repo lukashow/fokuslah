@@ -4,7 +4,8 @@ import { expect, it, vi } from 'vitest';
 import { AuthTopBar } from './auth-top-bar';
 
 vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams('next=%2Fzh-CN%2Fdashboard&legacy=1'),
+  useSearchParams: () =>
+    new URLSearchParams('next=%2Fen%2Ffocus%3Ftab%3Dweek&legacy=1&reauth=delete'),
 }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
@@ -48,7 +49,9 @@ it('renders the language switch next to theme and preserves the auth query', asy
     await act(async () => locale?.click());
     const links = [...element.querySelectorAll('a[role="menuitemradio"]')];
     expect(links.map((link) => link.textContent)).toEqual(['EN', 'BM', '中文']);
-    expect(links[2]?.getAttribute('href')).toBe('/zh-CN/login?next=%2Fzh-CN%2Fdashboard&legacy=1');
+    expect(links[2]?.getAttribute('href')).toBe(
+      '/zh-CN/login?next=%2Fzh-CN%2Ffocus%3Ftab%3Dweek&legacy=1&reauth=delete',
+    );
   } finally {
     await act(async () => root.unmount());
     element.remove();
