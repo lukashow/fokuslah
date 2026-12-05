@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Give login and registration more space, add language selection, show password rules on demand, and keep pre-redirect Terms consent on registration only (CR-0027).
+
 - **web:** Improve sign-in form contrast and password controls, and allow Terms-confirmed social signup before redirect (CR-0027).
 
 - **Web auth:** New password forms show a localized checklist as users type, including the configured password requirements when available (CR-0025).

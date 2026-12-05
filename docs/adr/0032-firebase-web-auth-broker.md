@@ -22,4 +22,4 @@ No changes to Extension, Android, realtime, monitoring, JWT formats or refresh-f
 
 Replacing Fokuslah! sessions or enabling Firebase globally: rejected. Duplicating or synchronizing passwords: rejected. Automatic email linking: rejected.
 
-CR-0027 allows the explicit social signup action before provider redirect. The same-tab intent has a five-minute expiry, is bound to the provider and current Terms version, contains no token or identity data, and is consumed once. The broker still verifies the identity and accepts an explicit SIGNUP request only with the current Terms and a valid display name.
+CR-0027 allows the explicit social signup action before provider redirect on Web registration only; a new social identity on Web login always requires confirmation after redirect. The same-tab intent has a five-minute expiry, is bound to the provider and current Terms version, contains no token or identity data, and is consumed once. The broker still verifies the identity and accepts an explicit SIGNUP request only with the current Terms and a valid display name.

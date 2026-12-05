@@ -234,6 +234,8 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-05 — **M1-04 / CR-0027** auth polish: keep pre-redirect Terms on registration only, preserve the auth route on language switch, and improve spacing, password guidance and error copy.
+
 - 2026-12-05 — **M1-04 / CR-0027** approved and applied. Explicit social signup may begin before OAuth redirect; returning users keep the existing sign-in path and new users without prior consent confirm afterward.
 
 - 2026-12-05 — **M1-04 / CR-0026** approved for production rollout scope and consolidated with CR-0025 for dedicated review. Keep all Firebase flags off and use Firebase's default hosted email handler. No production enablement or deployment was performed.
