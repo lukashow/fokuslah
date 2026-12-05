@@ -54,4 +54,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0026](./CR-0026-github-verified-email-proof.md) | Verified GitHub primary email and explicit signup recovery | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0027](./CR-0027-explicit-social-signup.md) | Explicit social signup before provider redirect | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0028](./CR-0028-local-firebase-auth-emulator.md) | Local Firebase Auth Emulator | APPLIED | P1 (M1-04) | 2026-12-05 |
-| [CR-0029](./CR-0029-first-party-email-actions.md) | First-party email actions and smoother Web auth returns | PROPOSED | P1 (M1-04) | 2026-12-05 |
+| [CR-0029](./CR-0029-first-party-email-actions.md) | First-party email actions and smoother Web auth returns | APPLIED | P1 (M1-04) | 2026-12-05 |

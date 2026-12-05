@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-03 — **M4-01 done; milestone M4 complete.** Updated en/ms/zh-CN screen-monitoring and browser-context consent copy to name ILMU AI (YTL AI Labs), recorded operator retention confirmation (`docs.ilmu.ai/docs/terms`), and recorded external ILMU evaluations (`ilmu-glm-5.3-flash`, `screen-relevance.v2`: 100-screenshot eval 92/100 default 960 px / 86/100 with `reasoning_effort: low`; 90-video 270-frame eval under 2-consecutive rule 83/90 = 92.2%, 0/45 false positives, 0 errors, ~2.7 s/frame; all media kept outside Git). Resolved Known Issues #9, #28, and #29.
+
 - 2026-12-03 — **M7-01…M7-05 done; milestone M7 complete.** Manual Firefox MV3 acceptance signed off (16/16 Pass in [firefox-checklist.md](../apps/extension/tests/manual/firefox-checklist.md) on Firefox Desktop Windows at `ea0ae23`), and live Docker Redis restart-durability verified (`docker compose restart redis` + fresh `ScreenLossRecovery` replayed exactly 1 pause at the original disconnect cutoff with zero duplicate pauses). Firefox manifest now carries `extension@fokuslah.lukas.how` and `data_collection_permissions`. Both enforcement flags remain off by default.
 
 - 2026-12-03 — **ADR 0021 accepted; M4-03 local detector implemented on a branch.** Chromium and Firefox ran the same-origin q8 SigLIP worker, restarted it, and failed locally on missing graph/WASM. Web lint, typecheck, 189 unit tests, evaluation build, docs checks and 7 focused Playwright tests passed. No third-party browser requests observed. Production staging remains blocked on signature privacy, redistribution and supported-device/quality review.
