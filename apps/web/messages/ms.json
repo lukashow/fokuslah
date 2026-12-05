@@ -789,6 +789,19 @@
         "label": "Minggu bermula pada",
         "MONDAY": "Isnin",
         "SUNDAY": "Ahad"
+      },
+      "reset": {
+        "title": "Tetapkan semula orientasi",
+        "body": "Mulakan semula persediaan berpandukan dari langkah pertama. Matlamat, persetujuan, kalendar dan peranti yang disambungkan anda dikekalkan.",
+        "action": "Tetapkan semula orientasi",
+        "dialog": {
+          "eyebrow": "Orientasi",
+          "title": "Tetapkan semula orientasi?",
+          "body": "Ini memulakan semula persediaan berpandukan dari awal. Matlamat, persetujuan, kalendar dan peranti yang disambungkan anda tidak akan dipadamkan.",
+          "confirm": "Ya, tetapkan semula",
+          "cancel": "Batal",
+          "error": "Orientasi tidak dapat ditetapkan semula. Sila cuba lagi."
+        }
       }
     },
     "nav": {

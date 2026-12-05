@@ -789,6 +789,19 @@
         "label": "Week starts on",
         "MONDAY": "Monday",
         "SUNDAY": "Sunday"
+      },
+      "reset": {
+        "title": "Reset onboarding",
+        "body": "Start the guided setup again from the first step. Your goals, consents, calendar and connected devices are kept.",
+        "action": "Reset onboarding",
+        "dialog": {
+          "eyebrow": "Onboarding",
+          "title": "Reset onboarding?",
+          "body": "This restarts the guided setup from the beginning. Your goals, consents, calendar and connected devices will not be deleted.",
+          "confirm": "Yes, reset onboarding",
+          "cancel": "Cancel",
+          "error": "Onboarding could not be reset. Please try again."
+        }
       }
     },
     "nav": {
