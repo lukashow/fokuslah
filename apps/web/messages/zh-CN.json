@@ -600,7 +600,7 @@
       "cancelVerification": "取消",
       "verificationExpired": "自动登录已超时。你仍可验证邮箱，然后正常登录。",
       "verificationRetry": "暂时无法检查验证状态。请重试，或在验证邮箱后登录。",
-      "signupDetailsRequired": "请输入显示名称并接受当前条款以创建账号。",
+      "signupDetailsRequired": "请接受当前条款以创建新账号。",
       "checkingAction": "正在检查邮件链接…",
       "verifiedContinue": "邮箱已验证！请登录以继续。",
       "actionExpired": "此邮件链接已过期。请获取新链接后重试。",

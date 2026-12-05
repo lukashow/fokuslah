@@ -12,7 +12,8 @@ const schema = z.object({
   suspended: z.literal(true).optional(),
   signup: z
     .object({
-      displayName: RegisterSchema.shape.displayName,
+      // Read names from already-issued links; new signup attempts only save Terms.
+      displayName: RegisterSchema.shape.displayName.optional(),
       termsVersion: z.literal(TERMS_VERSION),
     })
     .optional(),

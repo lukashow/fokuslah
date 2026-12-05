@@ -65,13 +65,3 @@ export function takeSocialSignup(provider?: SocialProvider): boolean {
     return false;
   }
 }
-
-export function suggestedDisplayName(name: string | null, email: string | null): string {
-  const displayName = name?.replace(/\p{C}/gu, '').trim().slice(0, 50) ?? '';
-  if (displayName.length >= 2) return displayName;
-  const prefix = (email?.split('@')[0] ?? '')
-    .replace(/[^\p{L}\p{N}_-]+/gu, ' ')
-    .trim()
-    .slice(0, 50);
-  return prefix.length >= 2 ? prefix : '';
-}

@@ -86,7 +86,9 @@ export async function completeEmailVerification(
             ? {
                 idToken,
                 intent: 'SIGNUP',
-                displayName: pending.signup.displayName,
+                ...(pending.signup.displayName === undefined
+                  ? {}
+                  : { displayName: pending.signup.displayName }),
                 acceptTerms: true,
                 termsVersion: TERMS_VERSION,
                 locale,

@@ -600,7 +600,7 @@
       "cancelVerification": "Cancel",
       "verificationExpired": "Automatic sign-in expired. You can still verify your email, then sign in normally.",
       "verificationRetry": "Could not check your verification yet. Try again or sign in after verifying your email.",
-      "signupDetailsRequired": "Enter a display name and accept the current Terms to create an account.",
+      "signupDetailsRequired": "Accept the current Terms to create a new account.",
       "checkingAction": "Checking your email link…",
       "verifiedContinue": "Email verified! Sign in to continue.",
       "actionExpired": "This email link has expired. Request a new one and try again.",
