@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { useCompanionOffer } from '@/features/devices/hooks';
 import { useBrowserInstallations } from '@/features/enforcement/blocking-api';
@@ -60,7 +61,7 @@ export function FocusProctoringPanel({
   const { calibrated: webcamCalibrated } = useLocalWebcamCalibration();
 
   return (
-    <Surface radius="tile" className="flex flex-col gap-3">
+    <Surface radius="tile" className="flex flex-col gap-5">
       <div>
         <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
           {t('title')}
@@ -68,133 +69,156 @@ export function FocusProctoringPanel({
         <p className="text-xs text-muted-foreground">{t('body')}</p>
       </div>
 
-      <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-        <ProctoringItem
-          checked={selection.browserBlocking}
-          onCheckedChange={(next) => onSelectionChange({ ...selection, browserBlocking: next })}
-          title={t('methods.browserBlocking')}
-          description={t('methods.browserBlockingBody')}
-          status={
-            isBrowserEnforcementEnabled()
-              ? extensionReady
-                ? t('status.extensionReady')
-                : t('status.extensionMissing')
-              : t('status.unavailable')
-          }
-          statusTone={extensionReady ? 'ready' : 'warn'}
-        >
-          {isBrowserEnforcementEnabled() && !extensionReady ? (
-            <p className="text-xs text-muted-foreground">{t('setup.extensionHint')}</p>
-          ) : null}
-        </ProctoringItem>
-
-        <ProctoringItem
-          checked={selection.mobileAppBlocking}
-          onCheckedChange={(next) => onSelectionChange({ ...selection, mobileAppBlocking: next })}
-          title={t('methods.mobileAppBlocking')}
-          description={t('methods.mobileAppBlockingBody')}
-          status={t('status.unavailable')}
-        >
-          <p className="text-xs text-muted-foreground">{t('setup.comingSoon')}</p>
-        </ProctoringItem>
-
-        <ProctoringItem
-          checked={faceOrGaze}
-          onCheckedChange={(next) => {
-            // FACE and GAZE move together in the pre-focus checklist: both
-            // need the same webcam calibration (attention-monitoring §3).
-            const nextComponents = next
-              ? [
-                  ...selection.components.filter(
-                    (component) => component !== 'FACE' && component !== 'GAZE',
-                  ),
-                  'FACE' as const,
-                  'GAZE' as const,
-                ]
-              : selection.components.filter(
-                  (component) => component !== 'FACE' && component !== 'GAZE',
-                );
-            onSelectionChange({ ...selection, components: nextComponents });
-          }}
-          title={t('methods.faceGaze')}
-          description={t('methods.faceGazeBody')}
-          status={webcamCalibrated ? t('status.calibrated') : t('status.calibrateFirst')}
-          statusTone={webcamCalibrated ? 'ready' : 'warn'}
-        >
-          <p className="text-xs text-muted-foreground">{t('setup.calibrationHint')}</p>
-          <PillButton
-            size="sm"
-            variant="outline"
-            className="mt-2 w-fit"
-            onClick={() => router.push(APP_ROUTES.FOCUS_CALIBRATE)}
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.monitoring')}</h3>
+        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+          <ProctoringItem
+            checked={screen.selected}
+            showDetailsWhenUnchecked={screen.error || screen.control.failure || screen.control.notShared}
+            ariaLabel={tScreenSetup('select')}
+            onCheckedChange={(next) => {
+              screen.select();
+              toggle('SCREEN', next);
+            }}
+            title={t('methods.screen')}
+            description={t('methods.screenBody')}
+            status={
+              screen.selected && screen.control.share
+                ? t('status.screenReady')
+                : screen.selected
+                  ? t('status.screenPending')
+                  : undefined
+            }
+            statusTone={screen.selected && screen.control.share ? 'ready' : 'muted'}
           >
-            {webcamCalibrated ? t('setup.recalibrate') : t('setup.calibrate')}
-          </PillButton>
-        </ProctoringItem>
+            {screen.selected || screen.error || screen.control.failure || screen.control.notShared ? (
+              <div className="grid justify-items-start gap-2">
+                {screen.control.share ? (
+                  <p role="status">
+                    {tScreen(screen.control.share.surface === 'monitor' ? 'shared' : 'limited')}
+                  </p>
+                ) : screen.selected ? (
+                  <PillButton
+                    size="sm"
+                    disabled={screen.control.picking}
+                    onClick={() => void screen.control.pick()}
+                  >
+                    {tScreen('share')}
+                  </PillButton>
+                ) : null}
+                {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
+                {screen.control.notShared ? <p role="status">{tScreen('notShared')}</p> : null}
+                {screen.error && !screen.dialog ? (
+                  <p role="alert">{tScreen('fallbackRetry')}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </ProctoringItem>
 
-        <ProctoringItem
-          checked={hand}
-          onCheckedChange={(next) => toggle('HAND', next)}
-          title={t('methods.hand')}
-          description={t('methods.handBody')}
-          status={
-            companion.state.kind === 'connected'
-              ? tCompanion('connected')
-              : companion.state.kind === 'waiting' || companion.state.kind === 'accepted'
-                ? tCompanion('waitingStatus')
-                : t('status.pairFirst')
-          }
-          statusTone={companion.state.kind === 'connected' ? 'ready' : 'muted'}
-        >
-          <PhoneCompanionSetup />
-        </ProctoringItem>
+          <ProctoringItem
+            checked={faceOrGaze}
+            onCheckedChange={(next) => {
+              const nextComponents = next
+                ? [
+                    ...selection.components.filter(
+                      (component) => component !== 'FACE' && component !== 'GAZE',
+                    ),
+                    'FACE' as const,
+                    'GAZE' as const,
+                  ]
+                : selection.components.filter(
+                    (component) => component !== 'FACE' && component !== 'GAZE',
+                  );
+              onSelectionChange({ ...selection, components: nextComponents });
+            }}
+            title={t('methods.faceGaze')}
+            description={t('methods.faceGazeBody')}
+            status={webcamCalibrated ? t('status.calibrated') : t('status.calibrateFirst')}
+            statusTone={webcamCalibrated ? 'ready' : 'warn'}
+          >
+            <p className="text-xs text-muted-foreground">{t('setup.calibrationHint')}</p>
+            <PillButton
+              size="sm"
+              variant="outline"
+              className="mt-2 w-fit"
+              onClick={() => router.push(APP_ROUTES.FOCUS_CALIBRATE)}
+            >
+              {webcamCalibrated ? t('setup.recalibrate') : t('setup.calibrate')}
+            </PillButton>
+          </ProctoringItem>
+        </ul>
+      </div>
 
-        <ProctoringItem
-          checked={screen.selected}
-          showDetailsWhenUnchecked={screen.error || screen.control.failure || screen.control.notShared}
-          ariaLabel={tScreenSetup('select')}
-          onCheckedChange={(next) => {
-            // screen.select() owns the whole flow: consent dialog when enabling,
-            // teardown (stop + release) when disabling. The checked state follows
-            // screen.selected so a cancelled consent leaves the box unchecked.
-            screen.select();
-            toggle('SCREEN', next);
-          }}
-          title={t('methods.screen')}
-          description={t('methods.screenBody')}
-          status={
-            screen.selected && screen.control.share
-              ? t('status.screenReady')
-              : screen.selected
-                ? t('status.screenPending')
-                : undefined
-          }
-          statusTone={screen.selected && screen.control.share ? 'ready' : 'muted'}
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.extension')}</h3>
+        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+          <ProctoringItem
+            checked={selection.browserBlocking}
+            onCheckedChange={(next) => onSelectionChange({ ...selection, browserBlocking: next })}
+            title={t('methods.browserBlocking')}
+            description={t('methods.browserBlockingBody')}
+            status={
+              isBrowserEnforcementEnabled()
+                ? extensionReady
+                  ? t('status.extensionReady')
+                  : t('status.extensionMissing')
+                : t('status.unavailable')
+            }
+            statusTone={extensionReady ? 'ready' : 'warn'}
+          >
+            {isBrowserEnforcementEnabled() && !extensionReady ? (
+              <p className="text-xs text-muted-foreground">{t('setup.extensionHint')}</p>
+            ) : null}
+          </ProctoringItem>
+        </ul>
+        <a
+          href="/downloads/fokuslah-extension-chrome.zip"
+          download
+          className="inline-flex w-fit items-center gap-1.5 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium text-ink hover:bg-black/5 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
         >
-          {screen.selected || screen.error || screen.control.failure || screen.control.notShared ? (
-            <div className="grid justify-items-start gap-2">
-              {screen.control.share ? (
-                <p role="status">
-                  {tScreen(screen.control.share.surface === 'monitor' ? 'shared' : 'limited')}
-                </p>
-              ) : screen.selected ? (
-                <PillButton
-                  size="sm"
-                  disabled={screen.control.picking}
-                  onClick={() => void screen.control.pick()}
-                >
-                  {tScreen('share')}
-                </PillButton>
-              ) : null}
-              {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
-              {screen.control.notShared ? <p role="status">{tScreen('notShared')}</p> : null}
-              {screen.error && !screen.dialog ? (
-                <p role="alert">{tScreen('fallbackRetry')}</p>
-              ) : null}
-            </div>
-          ) : null}
-        </ProctoringItem>
-      </ul>
+          <Icon name="download" className="size-3.5" />
+          {t('setup.downloadExtension')}
+        </a>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.phone')}</h3>
+        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+          <ProctoringItem
+            checked={selection.mobileAppBlocking}
+            onCheckedChange={(next) => onSelectionChange({ ...selection, mobileAppBlocking: next })}
+            title={t('methods.mobileAppBlocking')}
+            description={t('methods.mobileAppBlockingBody')}
+            status={t('status.unavailable')}
+          >
+            <p className="text-xs text-muted-foreground">{t('setup.comingSoon')}</p>
+          </ProctoringItem>
+
+          <ProctoringItem
+            checked={hand}
+            onCheckedChange={(next) => toggle('HAND', next)}
+            title={t('methods.hand')}
+            description={t('methods.handBody')}
+            status={
+              companion.state.kind === 'connected'
+                ? tCompanion('connected')
+                : companion.state.kind === 'waiting' || companion.state.kind === 'accepted'
+                  ? tCompanion('waitingStatus')
+                  : t('status.pairFirst')
+            }
+            statusTone={companion.state.kind === 'connected' ? 'ready' : 'muted'}
+          >
+            <PhoneCompanionSetup />
+          </ProctoringItem>
+        </ul>
+        <a
+          href="/downloads/android-latest"
+          className="inline-flex w-fit items-center gap-1.5 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium text-ink hover:bg-black/5 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
+        >
+          <Icon name="download" className="size-3.5" />
+          {t('setup.downloadApk')}
+        </a>
+      </div>
 
       {screen.dialog ? (
         <ScreenConsentDialog

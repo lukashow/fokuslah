@@ -939,6 +939,11 @@
     "proctoring": {
       "title": "Pemantauan Fokus",
       "body": "Pilih cara Fokuslah memantau anda sepanjang sesi ini. Kaedah yang diaktifkan akan disediakan sekarang.",
+      "sections": {
+        "monitoring": "Skrin & Kamera",
+        "extension": "Sambungan Pelayar",
+        "phone": "Sambungan Telefon"
+      },
       "methods": {
         "browserBlocking": "Sekatan pelayar",
         "browserBlockingBody": "Senarai gangguan anda disekat oleh sambungan pelayar.",
@@ -966,7 +971,9 @@
         "comingSoon": "Sekatan apl Android akan tiba bersama keluaran apl teman.",
         "calibrationHint": "Kalibrasi kamera web anda dahulu: aliran singkat memandu kedudukan kepala dan pandangan anda.",
         "calibrate": "Buka kalibrasi",
-        "recalibrate": "Kalibrasi semula"
+        "recalibrate": "Kalibrasi semula",
+        "downloadExtension": "Muat turun Sambungan Chrome",
+        "downloadApk": "Muat turun APK Android"
       }
     },
     "setup": {

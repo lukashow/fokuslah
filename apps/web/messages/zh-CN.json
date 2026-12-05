@@ -939,6 +939,11 @@
     "proctoring": {
       "title": "专注监考",
       "body": "选择 Fokuslah 在本次会话中的监督方式。启用的项目现在就会进行设置。",
+      "sections": {
+        "monitoring": "屏幕与摄像头",
+        "extension": "浏览器扩展",
+        "phone": "手机扩展"
+      },
       "methods": {
         "browserBlocking": "浏览器拦截",
         "browserBlockingBody": "浏览器扩展会拦截你的干扰网站列表。",
@@ -966,7 +971,9 @@
         "comingSoon": "Android 应用拦截将随配套应用发布推出。",
         "calibrationHint": "请先校准摄像头：一个简短的引导流程会定位你的头部和视线。",
         "calibrate": "打开校准",
-        "recalibrate": "重新校准"
+        "recalibrate": "重新校准",
+        "downloadExtension": "下载 Chrome 扩展",
+        "downloadApk": "下载 Android APK"
       }
     },
     "setup": {
