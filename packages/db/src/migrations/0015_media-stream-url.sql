@@ -1,2 +1,3 @@
-ALTER TABLE "media_assets" DROP CONSTRAINT "media_assets_source_url_chk";--> statement-breakpoint
+-- The constraint is dropped in 0014_media-stream-source.sql (before the enum
+-- type swap); re-create it here with the STREAM branch included.
 ALTER TABLE "media_assets" ADD CONSTRAINT "media_assets_source_url_chk" CHECK (("media_assets"."source" = 'STATIC' AND "media_assets"."kind" <> 'MUSIC' AND "media_assets"."url" LIKE '/media/%') OR ("media_assets"."source" = 'STATIC' AND "media_assets"."kind" = 'MUSIC' AND "media_assets"."url" LIKE '/media/music/%') OR ("media_assets"."source" = 'STREAM' AND "media_assets"."kind" = 'MUSIC' AND "media_assets"."url" LIKE 'https://%') OR ("media_assets"."source" = 'YOUTUBE' AND "media_assets"."url" ~ '^[a-zA-Z0-9_-]{11}$'));
