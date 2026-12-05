@@ -2186,7 +2186,8 @@
       "emptyDrafts": "没有习惯了。请添加或返回。",
       "saveAll": "保存全部习惯",
       "saving": "保存中…",
-      "saveError": "无法保存计划，请重试。"
+      "saveError": "无法保存计划，请重试。",
+      "limitError": "最多只能保留 {max} 个活跃习惯。请先归档或删除一些，再保存此计划。"
     },
     "form": {
       "editTitle": "编辑习惯",

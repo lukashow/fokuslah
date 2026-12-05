@@ -2186,7 +2186,8 @@
       "emptyDrafts": "Tiada tabiat lagi. Tambah satu atau kembali.",
       "saveAll": "Simpan semua tabiat",
       "saving": "Menyimpan…",
-      "saveError": "Pelan tidak dapat disimpan. Cuba lagi."
+      "saveError": "Pelan tidak dapat disimpan. Cuba lagi.",
+      "limitError": "Anda boleh menyimpan sehingga {max} tabiat aktif. Arkibkan atau buang beberapa sebelum menyimpan pelan ini."
     },
     "form": {
       "editTitle": "Sunting tabiat",

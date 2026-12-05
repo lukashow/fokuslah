@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  HABIT_ACTIVE_MAX,
   HABIT_ICON_NAMES,
   addLocalDateDays,
   type HabitIconName,
@@ -379,14 +380,26 @@ export function HabitsView() {
     });
   };
 
+  const activeCount = (habits.data ?? []).filter((habit) => !habit.archivedAt).length;
+  const overLimit = activeCount + plannedHabits.length > HABIT_ACTIVE_MAX;
+
   const savePlan = async () => {
+    if (overLimit) return;
     setSaving(true);
     setSaveError(false);
     try {
-      for (const draft of plannedHabits) await create.mutateAsync(draft);
+      // Keep only the drafts that were not saved so a retry never duplicates
+      // habits that already made it to the server.
+      for (const [index, draft] of plannedHabits.entries()) {
+        try {
+          await create.mutateAsync(draft);
+        } catch {
+          setPlannedHabits(plannedHabits.slice(index));
+          setSaveError(true);
+          return;
+        }
+      }
       closeAll();
-    } catch {
-      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -696,7 +709,11 @@ export function HabitsView() {
               {plannedHabits.length === 0 ? (
                 <p className="mt-3 text-sm text-muted-foreground">{t('builder.emptyDrafts')}</p>
               ) : null}
-              {saveError ? (
+              {overLimit ? (
+                <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  {t('builder.limitError', { max: HABIT_ACTIVE_MAX })}
+                </p>
+              ) : saveError ? (
                 <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
                   {t('builder.saveError')}
                 </p>
@@ -720,7 +737,7 @@ export function HabitsView() {
                   <PillButton
                     size="sm"
                     variant="sage"
-                    disabled={saving || plannedHabits.length === 0}
+                    disabled={saving || plannedHabits.length === 0 || overLimit}
                     onClick={() => void savePlan()}
                   >
                     {saving ? t('builder.saving') : t('builder.saveAll')}

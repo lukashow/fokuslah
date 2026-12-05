@@ -2186,7 +2186,8 @@
       "emptyDrafts": "No habits left. Add one or go back.",
       "saveAll": "Save all habits",
       "saving": "Saving…",
-      "saveError": "Could not save the plan. Try again."
+      "saveError": "Could not save the plan. Try again.",
+      "limitError": "You can keep up to {max} active habits. Archive or remove some before saving this plan."
     },
     "form": {
       "editTitle": "Edit habit",
