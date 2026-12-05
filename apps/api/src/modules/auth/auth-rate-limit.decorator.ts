@@ -27,7 +27,7 @@ const digest = (value: string): string => createHash('sha256').update(value).dig
 
 /** Throttler hands us `Record<string, unknown>`; treat it as the express request. */
 type AnyRequest = Record<string, unknown> &
-  Partial<Request> & { body?: { email?: unknown; refreshToken?: unknown } };
+  Partial<Request> & { body?: { email?: unknown; refreshToken?: unknown; intent?: unknown } };
 
 const emailOf = (req: AnyRequest): string =>
   typeof req.body?.email === 'string' ? req.body.email.toLowerCase() : '';
@@ -62,6 +62,23 @@ export const LoginRateLimit = (): MethodDecorator & ClassDecorator =>
 export const RegisterRateLimit = (): MethodDecorator & ClassDecorator =>
   Throttle({
     'register-ip': {
+      limit: AUTH_REGISTER_IP_PER_HOUR,
+      ttl: hour,
+      getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
+      generateKey: keyGenerator,
+    },
+  } as Record<string, ThrottlerOptions>);
+
+/** Firebase uses its own IP budget; explicit signup also gets the registration cap. */
+export const FirebaseExchangeRateLimit = (): MethodDecorator & ClassDecorator =>
+  Throttle({
+    'firebase-ip': {
+      limit: AUTH_LOGIN_IP_PER_MINUTE,
+      ttl: minute,
+      getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
+      generateKey: keyGenerator,
+    },
+    'firebase-signup-ip': {
       limit: AUTH_REGISTER_IP_PER_HOUR,
       ttl: hour,
       getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
@@ -172,6 +189,20 @@ export const AUTH_ROUTE_THROTTLERS: ThrottlerOptions[] = [
     ttl: hour,
     limit: AUTH_REGISTER_IP_PER_HOUR,
     skipIf: skipUndecorated('register-ip'),
+  },
+  {
+    name: 'firebase-ip',
+    ttl: minute,
+    limit: AUTH_LOGIN_IP_PER_MINUTE,
+    skipIf: skipUndecorated('firebase-ip'),
+  },
+  {
+    name: 'firebase-signup-ip',
+    ttl: hour,
+    limit: AUTH_REGISTER_IP_PER_HOUR,
+    skipIf: (context) =>
+      skipUndecorated('firebase-signup-ip')(context) ||
+      context.switchToHttp().getRequest<AnyRequest>().body?.intent !== 'SIGNUP',
   },
   {
     name: 'forgot-email',

@@ -23,7 +23,8 @@ import {
 
 export interface CreateUserData {
   email: string;
-  passwordHash: string;
+  passwordHash: string | null;
+  firebaseUid?: string;
   displayName: string;
   timezone: string;
   locale?: Locale;
@@ -36,6 +37,7 @@ export interface CreateSessionData {
   clientType: AuthClientType;
   familyId?: string;
   refreshTokenHash: string;
+  firebaseAuthenticatedAt?: Date;
   expiresAt: Date;
   ipHash?: string;
   userAgent?: string;
@@ -63,6 +65,11 @@ export class AuthRepository {
     return user;
   }
 
+  async findUserByFirebaseUid(uid: string): Promise<UserRow | undefined> {
+    const [user] = await this.db.select().from(users).where(eq(users.firebaseUid, uid)).limit(1);
+    return user;
+  }
+
   async findUserById(id: string): Promise<UserRow | undefined> {
     const [user] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
     return user;
@@ -87,7 +94,9 @@ export class AuthRepository {
           email: data.email,
           passwordHash: data.passwordHash,
           displayName: data.displayName,
-          status: 'PENDING_VERIFICATION',
+          firebaseUid: data.firebaseUid,
+          status: data.firebaseUid ? 'ACTIVE' : 'PENDING_VERIFICATION',
+          emailVerifiedAt: data.firebaseUid ? data.termsAcceptedAt : null,
           termsVersion: data.termsVersion,
           termsAcceptedAt: data.termsAcceptedAt,
         })
@@ -117,6 +126,7 @@ export class AuthRepository {
         clientType: data.clientType,
         familyId: data.familyId ?? crypto.randomUUID(),
         refreshTokenHash: data.refreshTokenHash,
+        firebaseAuthenticatedAt: data.firebaseAuthenticatedAt,
         expiresAt: data.expiresAt,
         lastUsedAt: new Date(),
         ipHash: data.ipHash,

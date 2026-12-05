@@ -34,6 +34,7 @@ export const authSessions = pgTable(
     deviceLabel: text(),
     familyId: uuid().notNull(),
     refreshTokenHash: text().notNull(),
+    firebaseAuthenticatedAt: timestamp({ withTimezone: true }),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     lastUsedAt: timestamp({ withTimezone: true }).notNull(),
     revokedAt: timestamp({ withTimezone: true }),

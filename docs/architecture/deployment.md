@@ -82,6 +82,12 @@ The example lists tool/test-only switches separately (`OPENAPI_GENERATE`, `E2E_S
 
 Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 
+### Firebase Web broker (CR-0025 and CR-0026)
+
+The API `FEATURE_FIREBASE_AUTH` and Web build `NEXT_PUBLIC_FEATURE_FIREBASE_AUTH` default off. The optional GitHub proof has separate API `FEATURE_FIREBASE_GITHUB_EMAIL_PROOF` and Web build `NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF` gates, also default off. Pin matching project IDs across the build, Web runtime helper and API. Compose maps the canonical public `APP_URL` to `WEB_APP_URL`; include that exact HTTPS origin in API `CORS_ORIGINS`. Use a dedicated Auth service account for the API; keep it separate from FCM and never in public build arguments. Configure Email/Password, Google and GitHub, with the public app host as authorized domain and the exact first-party `/__/auth/handler` callback. The Web runtime proxies only the reserved helper resources to the pinned Firebase project; in the helper CSP, allow only the required Google Identity Toolkit path on `www.googleapis.com`.
+
+Keep Firebase's default hosted email action URL for verification and password reset. Do not set the custom email action URL to the app route or the OAuth callback. Test real provider callbacks and delivered email in the approved environment before enabling any production flag. Verify final purge against a disposable fixture. Existing Mailpit tests never contact Firebase. Keep staging accounts, secrets, and environment-specific files out of release artifacts.
+
 ## 5. CI/CD (`.github/workflows/`)
 
 | Workflow      | Trigger                      | Steps                                                                                                                                                                                                                   |

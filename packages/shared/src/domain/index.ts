@@ -6,3 +6,4 @@ export * from './defaults';
 export * from './enforcement';
 export * from './habits';
 export * from './pairing-code';
+export * from './firebase-email';

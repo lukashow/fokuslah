@@ -15,6 +15,7 @@ import { AppExceptionFilter } from './common/errors/app-exception.filter';
 import { JwtAuthGuard } from './common/auth/jwt-auth.guard';
 import { AccountStatusGuard } from './common/auth/account-status.guard';
 import { AUTH_ROUTE_THROTTLERS } from './modules/auth/auth-rate-limit.decorator';
+import { FirebaseAuthFeatureGuard } from './modules/auth/firebase-auth-feature.guard';
 import { PAIRING_ROUTE_THROTTLERS } from './modules/devices/pairing-rate-limit.decorator';
 import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
@@ -91,7 +92,9 @@ export const skipAuthenticatedReads = (context: ExecutionContext): boolean => {
   ],
   providers: [
     Clock,
-    // Authentication first: the throttler keys authenticated budgets by user id.
+    // Disabled Firebase routes must not reach authentication, validation or rate limiters.
+    { provide: APP_GUARD, useClass: FirebaseAuthFeatureGuard },
+    // Authenticate before throttling so authenticated budgets are keyed by user id.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AccountStatusGuard },

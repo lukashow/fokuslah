@@ -1,5 +1,5 @@
 {
-  "id": "af3637b2-6eff-4538-a995-d8992c78406f",
+  "id": "3f516be2-9a36-4053-815c-177715f9d9df",
   "prevId": "bac79f18-056f-4c7a-b309-b352724b17c8",
   "version": "7",
   "dialect": "postgresql",
@@ -1019,7 +1019,13 @@
           "name": "password_hash",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "firebase_uid": {
+          "name": "firebase_uid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "display_name": {
           "name": "display_name",
@@ -1117,6 +1123,21 @@
           "method": "btree",
           "with": {}
         },
+        "users_firebase_uid_uq": {
+          "name": "users_firebase_uid_uq",
+          "columns": [
+            {
+              "expression": "firebase_uid",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "users_status_deletion_requested_idx": {
           "name": "users_status_deletion_requested_idx",
           "columns": [
@@ -1143,7 +1164,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "users_auth_identity_chk": {
+          "name": "users_auth_identity_chk",
+          "value": "(\"users\".\"password_hash\" IS NULL) <> (\"users\".\"firebase_uid\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.distraction_events": {
@@ -6586,8 +6612,7 @@
       "schema": "public",
       "values": [
         "STATIC",
-        "YOUTUBE",
-        "STREAM"
+        "YOUTUBE"
       ]
     },
     "public.monitoring_component": {

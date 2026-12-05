@@ -1,0 +1,199 @@
+import type Redis from 'ioredis';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Clock } from '../../../common/clock/clock';
+import { parseEnv } from '../../../config/env';
+import { FirebaseBroker } from '../firebase-broker';
+
+const provider = vi.hoisted(() => ({
+  verifyIdToken: vi.fn(),
+  getUser: vi.fn(),
+}));
+
+vi.mock('firebase-admin/app', () => ({
+  getApps: () => [{ name: 'fokuslah-web-auth-qa-auth-fixture' }],
+}));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => provider }));
+
+describe('FirebaseBroker identity verification', () => {
+  const env = parseEnv({
+    DATABASE_URL: 'postgresql://localhost/db',
+    REDIS_URL: 'redis://localhost:6379',
+    JWT_ACCESS_SECRET: 's'.repeat(32),
+    NODE_ENV: 'test',
+    FEATURE_FIREBASE_AUTH: 'true',
+    FIREBASE_AUTH_PROJECT_ID: 'qa-auth-fixture',
+    FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64: 'fixture',
+  });
+  const broker = new FirebaseBroker(env, {} as Redis, {} as Clock);
+  const authTime = new Date('2026-12-04T00:00:00Z');
+  function claims(verified: boolean, signInProvider: string) {
+    return {
+      uid: 'fixture-uid',
+      email: ' Test@Example.test ',
+      email_verified: verified,
+      auth_time: +authTime / 1000,
+      firebase: { sign_in_provider: signInProvider },
+    };
+  }
+
+  beforeEach(() => vi.resetAllMocks());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['password', 'google.com', 'github.com'])('checks revocation for %s', async (method) => {
+    provider.verifyIdToken.mockResolvedValue(claims(true, method));
+    await expect(broker.verify('fixture-token')).resolves.toEqual({
+      uid: 'fixture-uid',
+      email: 'test@example.test',
+      authenticatedAt: +authTime / 1000,
+    });
+    expect(provider.verifyIdToken).toHaveBeenCalledWith('fixture-token', true);
+  });
+
+  it('rejects a revoked token, an unverified email, and an unsupported provider', async () => {
+    provider.verifyIdToken
+      .mockRejectedValueOnce(new Error('fixture revoked'))
+      .mockResolvedValueOnce(claims(false, 'github.com'))
+      .mockResolvedValueOnce(claims(true, 'anonymous'));
+    await expect(broker.verify('fixture')).rejects.toMatchObject({
+      code: 'AUTH_INVALID_CREDENTIALS',
+    });
+    await expect(broker.verify('fixture')).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+    await expect(broker.verify('fixture')).rejects.toMatchObject({
+      code: 'AUTH_INVALID_CREDENTIALS',
+    });
+  });
+
+  function githubClaims() {
+    return {
+      ...claims(false, 'github.com'),
+      firebase: { sign_in_provider: 'github.com', identities: { 'github.com': ['42'] } },
+    };
+  }
+
+  function response(value: unknown) {
+    return new Response(JSON.stringify(value), { status: 200 });
+  }
+
+  const primary = {
+    email: 'test@example.test',
+    primary: true,
+    verified: true,
+    visibility: 'private',
+  };
+
+  it.each([undefined, '42+student@users.noreply.github.com'])(
+    'fails closed for a missing or no-reply GitHub address (%s)',
+    async (email) => {
+      provider.verifyIdToken.mockResolvedValue({ ...claims(true, 'github.com'), email });
+      const fetchGitHub = vi.fn();
+      vi.stubGlobal('fetch', fetchGitHub);
+      await expect(broker.verify('fixture-id', 'fixture-github-token')).rejects.toMatchObject({
+        code: 'AUTH_EMAIL_NOT_VERIFIED',
+      });
+      expect(fetchGitHub).not.toHaveBeenCalled();
+    },
+  );
+
+  it('accepts GitHub proof only for the signed-in GitHub identity and matching verified primary email', async () => {
+    const github = new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true },
+      {} as Redis,
+      {} as Clock,
+    );
+    provider.verifyIdToken.mockResolvedValue(githubClaims());
+    const fetchGitHub = vi
+      .fn()
+      .mockResolvedValueOnce(response({ id: 42 }))
+      .mockResolvedValueOnce(response([primary]));
+    vi.stubGlobal('fetch', fetchGitHub);
+    await expect(github.verify('fixture-id', 'fixture-github-token')).resolves.toEqual({
+      uid: 'fixture-uid',
+      email: 'test@example.test',
+      authenticatedAt: +authTime / 1000,
+    });
+    expect(provider.verifyIdToken).toHaveBeenCalledWith('fixture-id', true);
+    expect(fetchGitHub.mock.calls.map(([url]) => url)).toEqual([
+      'https://api.github.com/user',
+      'https://api.github.com/user/emails?per_page=100',
+    ]);
+    expect(fetchGitHub).toHaveBeenNthCalledWith(
+      1,
+      'https://api.github.com/user',
+      expect.objectContaining({ redirect: 'error' }),
+    );
+  });
+
+  it.each([
+    ['wrong GitHub identity', 99, [primary]],
+    ['unverified primary email', 42, [{ ...primary, verified: false }]],
+    ['verified secondary email', 42, [{ ...primary, primary: false }]],
+    ['different primary email', 42, [{ ...primary, email: 'other@example.test' }]],
+    ['ambiguous primary email', 42, [primary, primary]],
+  ])('falls back to email verification for %s', async (_reason, id, emails) => {
+    const github = new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true },
+      {} as Redis,
+      {} as Clock,
+    );
+    provider.verifyIdToken.mockResolvedValue(githubClaims());
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(response({ id })).mockResolvedValueOnce(response(emails)),
+    );
+    await expect(github.verify('fixture-id', 'fixture-github-token')).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+  });
+
+  it.each([
+    ['feature disabled', false, githubClaims(), 'fixture-github-token'],
+    ['missing proof', true, githubClaims(), undefined],
+    ['wrong provider', true, claims(false, 'google.com'), 'fixture-github-token'],
+  ])('does not call GitHub when %s', async (_reason, enabled, tokenClaims, accessToken) => {
+    const github = new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: enabled },
+      {} as Redis,
+      {} as Clock,
+    );
+    provider.verifyIdToken.mockResolvedValue(tokenClaims);
+    const fetchGitHub = vi.fn();
+    vi.stubGlobal('fetch', fetchGitHub);
+    await expect(github.verify('fixture-id', accessToken)).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+    expect(fetchGitHub).not.toHaveBeenCalled();
+  });
+
+  it('preserves the fallback when GitHub is unavailable', async () => {
+    const github = new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true },
+      {} as Redis,
+      {} as Clock,
+    );
+    provider.verifyIdToken.mockResolvedValue(githubClaims());
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('fixture unavailable')));
+    await expect(github.verify('fixture-id', 'fixture-github-token')).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+  });
+
+  it('distinguishes an omitted valid-since from a later revocation and unavailable provider', async () => {
+    provider.getUser
+      .mockResolvedValueOnce({ disabled: false })
+      .mockResolvedValueOnce({
+        disabled: false,
+        tokensValidAfterTime: new Date(+authTime + 1000).toUTCString(),
+      })
+      .mockResolvedValueOnce({ disabled: true })
+      .mockRejectedValueOnce({ code: 'auth/user-not-found' })
+      .mockRejectedValueOnce(new Error('fixture unavailable'));
+    await expect(broker.identityStillCurrent('fixture-uid', authTime)).resolves.toBe(true);
+    for (let attempt = 0; attempt < 3; attempt++)
+      await expect(broker.identityStillCurrent('fixture-uid', authTime)).resolves.toBe(false);
+    await expect(broker.identityStillCurrent('fixture-uid', authTime)).rejects.toMatchObject({
+      code: 'INTERNAL_ERROR',
+    });
+  });
+});

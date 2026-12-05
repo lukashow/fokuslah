@@ -11,7 +11,7 @@ Let users securely create an account with email and password, verify their email
 ## 2. Scope
 
 **In:** register, email verification (link), resend verification, login, refresh, logout, logout-all, forgot/reset password, change password (in `users`), list/revoke auth sessions, admin seeding.
-**Out:** OAuth / social login (rejected, ADR 0006), 2FA, magic links, phone numbers, SSO.
+**Out:** direct client OAuth tokens as app sessions, account linking, Firebase-native Extension/Android login, 2FA, magic links, phone numbers, SSO. CR-0025 adds default-off Firebase Web identity exchange for email/password, Google and GitHub.
 
 ## 3. User Flows
 
@@ -38,6 +38,11 @@ Let users securely create an account with email and password, verify their email
 | FR-AUTH-12 | Rate limits (per [standards/security.md](../standards/security.md)): login 5/min per IP+email and 20/min per IP; register 5/hour per IP; forgot-password 3/hour per email; refresh 30/min per auth session — 60/min while the presented token maps to a live session (CR-0021). Exceeding → `429 RATE_LIMITED` with `Retry-After`. |
 | FR-AUTH-13 | Audit logs: `AUTH_REGISTERED`, `AUTH_EMAIL_VERIFIED`, `AUTH_LOGIN`, `AUTH_LOGIN_FAILED` (no password, email hashed), `AUTH_REFRESH_REUSED`, `AUTH_PASSWORD_RESET`, `AUTH_LOGOUT_ALL`.                                                                                                                                              |
 | FR-AUTH-14 | An admin account is created/updated idempotently by `pnpm db:seed` from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (status `ACTIVE`, verified, onboarding completed).                                                                                                                                                                      |
+| FR-AUTH-15 | Firebase Web broker (CR-0025): verify issuer, signature, expiry and revocation in the pinned project, require verified email, and match by UID only. Explicit signup requires current Terms and profile. Login never creates an account, matching email never links, and no Fokuslah! password is created for Firebase users. Require a first-party Web refresh cookie; upstream credential revocation invalidates stale local sessions on refresh, including reuse grace. Legacy sign-in and recovery remain distinct. |
+
+When CR-0026 is enabled, FR-AUTH-15 also accepts a server-confirmed, verified GitHub primary email that matches the email and GitHub account ID in the signed Firebase claims. Otherwise, keep the Firebase verification email for a reachable address; missing or GitHub no-reply addresses receive recovery guidance instead. A GitHub return on login that receives `AUTH_FIREBASE_SIGNUP_REQUIRED` may open the signup form but still requires explicit acceptance of current Terms. AC-AUTH-12 also covers both proof outcomes and the signup recovery.
+
+FR-AUTH-12 applies a separate Firebase exchange quota of 20/min per IP and a further 5/hour per IP on explicit Firebase signup. Disabled Firebase endpoints return `404 FEATURE_DISABLED` before debiting auth or global rate limits.
 
 ## 5. Data
 
@@ -58,6 +63,8 @@ Let users securely create an account with email and password, verify their email
 | `POST /auth/reset-password`      | Public                    | `ResetPasswordSchema` `{ token, password }`  | `204`                       | `AUTH_TOKEN_INVALID`                                           |
 | `GET /auth/sessions`             | Auth                      | —                                            | `200 AuthSessionListSchema` | —                                                              |
 | `DELETE /auth/sessions/:id`      | Auth                      | —                                            | `204`                       | `AUTH_SESSION_NOT_FOUND`                                       |
+| `POST /auth/firebase` | Public, Web Origin only | `FirebaseExchangeSchema` | `200 AuthResultSchema`, Web cookie only | `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_NOT_VERIFIED`, `AUTH_EMAIL_TAKEN`, `AUTH_FIREBASE_SIGNUP_REQUIRED`, `AUTH_TERMS_OUTDATED`, `FEATURE_DISABLED` |
+| `POST /auth/firebase/deletion-proof` | Current Web session | `FirebaseReauthSchema` | `201 FirebaseDeletionProofSchema` | `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_NOT_VERIFIED`, `FEATURE_DISABLED` |
 
 `AuthResultSchema` = `{ accessToken, accessTokenExpiresAt, refreshToken?: string (non-web only), user: MeSchema }`. `MeSchema` is defined in `users` (id, email, displayName, role, status, emailVerified, userCategory, onboardingCompleted, preferences summary: locale, theme, timezone).
 
@@ -76,7 +83,7 @@ None. On `logout-all` and on session revocation, the server disconnects affected
 | `/forgot-password`, `/reset-password?token=` | Forms                                                                         | success, invalid token                                         |
 | `/settings/security`                         | Change password (users feature), active sessions list with revoke, logout-all | —                                                              |
 
-All forms use `react-hook-form` + `zodResolver` with the shared schemas. Errors are mapped from error codes to i18n messages.
+Legacy forms use `react-hook-form` + `zodResolver` with the shared schemas. Broker signup uses the shared exchange schema; no broker form renders outside the four approved Web auth routes. Errors are mapped from error codes to i18n messages.
 
 ## 9. Platform Notes
 
@@ -99,6 +106,7 @@ All forms use `react-hook-form` + `zodResolver` with the shared schemas. Errors 
 | AC-AUTH-09 | The 6th login attempt within one minute for the same IP+email returns 429.                                                                                             |
 | AC-AUTH-10 | No response body, log line, or error ever contains a password, password hash, raw refresh token (other than the issuing response), or raw action token.                |
 | AC-AUTH-11 | Web e2e: register → verify (via Mailpit link) → onboarding page is shown.                                                                                              |
+| AC-AUTH-12 | Verify Firebase exchange, legacy sign-in, no session on invalid or unverified tokens, no email auto-linking, current Terms, Web-only refresh, and provider revocation. Verify that both browsers preserve the document privacy boundary and that the provider return uses the existing JWT session. |
 
 ## 11. Test Requirements
 

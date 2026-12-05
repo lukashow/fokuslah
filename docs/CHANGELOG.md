@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **Web auth:** New password forms show a localized checklist as users type, including the configured password requirements when available (CR-0025).
 - **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker.
 - **web:** The dashboard "Focus sessions" third card is now **Custom**: it opens a dialog collecting the four Pomodoro numbers (focus minutes, short break, long break, planned cycles) and deep-links to the focus setup form with the custom timer prefilled (was the To-do/tasks card).
 
@@ -26,6 +27,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **Web auth:** When an email is already associated with another sign-in method, the alert tells users to use their original method instead of asking them to retry (CR-0025, CR-0026).
+- **Web auth:** Sign-in and registration show email, Google and GitHub together with Fokuslah! wording. Verified email registrations can finish from the same form; legacy password URLs still work, and the authentication provider is named only in the privacy notice (CR-0025, CR-0026).
+- **Firebase Web auth:** Isolate the default-off broker from legacy login quotas, bind deletion confirmation to a live session, preserve legacy password recovery, harden the OAuth helper, and make GitHub signup retry and email recovery clearer (CR-0025, CR-0026).
+- **Web auth:** When enabled, a new GitHub user whose OAuth return reaches login can enter the existing signup form without restarting authorization; matching verified primary-email proof skips redundant verification (CR-0026).
 - **Screen monitoring:** New sessions honor the saved heartbeat, the live HUD exposes Privacy Pause, and an unavailable quota check has its own retry state.
 - **Focus sessions:** The summary offers retry when screen timeline eligibility could not load; summary and history preserve one-decimal productivity.
 - **Extension:** Options no longer offers a retired in-page reminder opt-in; existing grants can be withdrawn. Token rotation no longer marks a connected device offline.
@@ -38,6 +43,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
 
 ### Added
+
+- Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
 
 - **android:** Configurable API/realtime and web app endpoints in Settings and the Login screen for testing (English, Malay, Simplified Chinese), gated by `BuildConfig.ENABLE_CUSTOM_ENDPOINTS` (`FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS` env/Gradle override), enforcing `https://` in Release builds and automatically signing out when switching API servers.
 - **web:** Public legal pages: `/[locale]/privacy` and `/[locale]/terms`, linked from the landing footer legal bar, in English, Malay and Simplified Chinese. The privacy policy is grounded in the PRV rules and written as a PDPA (Malaysia, 2010) s.4 notice — controller identity, processing purposes, on-device guarantees, third-party disclosures (ILMU AI, FCM), cross-border transfer conditions, sensitive-data statement, retention/deletion, PDPA rights and complaint channel.

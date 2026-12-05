@@ -116,6 +116,21 @@ const schema = z
     VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
     VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
     VAPID_SUBJECT: z.string().trim().min(3).optional(),
+    FEATURE_FIREBASE_AUTH: flag.default(false),
+    FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: flag.default(false),
+    FIREBASE_AUTH_PROJECT_ID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .trim()
+        .regex(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/)
+        .optional(),
+    ),
+    FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64: z
+      .string()
+      .trim()
+      .transform((value) => value || undefined)
+      .optional(),
     FCM_SERVICE_ACCOUNT_JSON_BASE64: z
       .string()
       .trim()
@@ -138,6 +153,25 @@ const schema = z
       }
     }
     if (env.NODE_ENV !== 'production') return;
+    if (env.FEATURE_FIREBASE_AUTH) {
+      const origin = new URL(env.WEB_APP_URL);
+      if (origin.protocol !== 'https:' || !env.CORS_ORIGINS?.includes(origin.origin))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['WEB_APP_URL'],
+          message: 'must be the public HTTPS Web origin listed in CORS_ORIGINS',
+        });
+      for (const field of [
+        'FIREBASE_AUTH_PROJECT_ID',
+        'FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64',
+      ] as const)
+        if (!env[field])
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: 'required for Firebase Web broker',
+          });
+    }
     if (env.AI_PROVIDER === 'mock')
       ctx.addIssue({
         code: 'custom',

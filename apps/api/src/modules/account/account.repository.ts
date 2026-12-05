@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
   aiUsage,
@@ -92,6 +92,49 @@ export class AccountRepository {
     deletionRequestedAt: Date | null,
   ): Promise<void> {
     await this.db.update(users).set({ status, deletionRequestedAt }).where(eq(users.id, userId));
+  }
+
+  async markFirebaseDeletionPending(
+    userId: string,
+    sessionId: string,
+    now: Date,
+    consumeProof: () => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      // Lock the owner first, then the session, so revocation cannot race proof consumption.
+      const [owner] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, userId),
+            eq(users.status, 'ACTIVE'),
+            isNotNull(users.firebaseUid),
+            isNull(users.passwordHash),
+          ),
+        )
+        .for('update');
+      if (!owner) return false;
+      const [session] = await tx
+        .select({ id: authSessions.id })
+        .from(authSessions)
+        .where(
+          and(
+            eq(authSessions.id, sessionId),
+            eq(authSessions.userId, userId),
+            eq(authSessions.clientType, 'WEB'),
+            isNull(authSessions.revokedAt),
+            gt(authSessions.expiresAt, now),
+          ),
+        )
+        .for('update');
+      if (!session || !(await consumeProof())) return false;
+      await tx
+        .update(users)
+        .set({ status: 'PENDING_DELETION', deletionRequestedAt: now })
+        .where(eq(users.id, userId));
+      return true;
+    });
   }
 
   async revokeOtherSessions(
@@ -469,6 +512,49 @@ export class AccountRepository {
     return counts;
   }
 
+  async cancelDeletionWithinGrace(userId: string, now: Date): Promise<boolean> {
+    const [changed] = await this.db
+      .update(users)
+      .set({ status: 'ACTIVE', deletionRequestedAt: null, updatedAt: now })
+      .where(
+        and(
+          eq(users.id, userId),
+          eq(users.status, 'PENDING_DELETION'),
+          gte(users.deletionRequestedAt, new Date(+now - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000)),
+        ),
+      )
+      .returning({ id: users.id });
+    return Boolean(changed);
+  }
+
+  async purgeIfDue(
+    userId: string,
+    now: Date,
+    deleteIdentity: (uid: string) => Promise<void>,
+  ): Promise<boolean> {
+    const due = or(
+      and(
+        eq(users.status, 'PENDING_DELETION'),
+        lt(users.deletionRequestedAt, new Date(+now - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000)),
+      ),
+      and(
+        eq(users.status, 'PENDING_VERIFICATION'),
+        lt(users.createdAt, new Date(+now - UNVERIFIED_ACCOUNT_PURGE_DAYS * 86_400_000)),
+      ),
+    );
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ firebaseUid: users.firebaseUid })
+        .from(users)
+        .where(and(eq(users.id, userId), due))
+        .for('update');
+      if (!row) return false;
+      if (row.firebaseUid) await deleteIdentity(row.firebaseUid);
+      await tx.delete(users).where(eq(users.id, userId));
+      return true;
+    });
+  }
+
   async dueForPurge(now: Date): Promise<string[]> {
     const cutoff = new Date(now.getTime() - ACCOUNT_DELETION_GRACE_DAYS * 86_400_000);
     const rows = await this.db
@@ -499,10 +585,6 @@ export class AccountRepository {
       .from(storedObjects)
       .where(eq(storedObjects.userId, userId));
     return rows.map((row) => row.id);
-  }
-
-  async purgeUser(userId: string): Promise<void> {
-    await this.db.delete(users).where(eq(users.id, userId));
   }
 
   async expireExports(

@@ -19,7 +19,10 @@ import {
 } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { MeDto } from '../users/dto/users.dto';
+import { AppException } from '../../common/errors/app.exception';
+import { FirebaseDeletionProofDto } from '../auth/dto/auth.dto';
 import { AccountService } from './account.service';
+import { FirebaseAuthRoute } from '../auth/firebase-auth-feature.guard';
 import { DataExportDto, DataExportIdParamDto, RequestDeletionDto } from './dto/account.dto';
 
 /** Account deletion and data export (users.md §6, user-lifecycle UL-04/05). */
@@ -35,6 +38,20 @@ export class AccountController {
   @ApiErrors('AUTH_INVALID_CREDENTIALS', 'VALIDATION_FAILED')
   requestDeletion(@CurrentUser() user: User, @Body() body: RequestDeletionDto) {
     return this.account.requestDeletion(user.id, user.authSessionId, body);
+  }
+
+  @Post('deletion/firebase')
+  @FirebaseAuthRoute()
+  @HttpCode(202)
+  @ApiOperation({
+    summary: 'Request deletion using Firebase confirmation',
+    operationId: 'users_requestFirebaseDeletion',
+  })
+  @ZodResponse({ status: 202, type: MeDto })
+  @ApiErrors('AUTH_INVALID_CREDENTIALS', 'FORBIDDEN', 'FEATURE_DISABLED', 'VALIDATION_FAILED')
+  requestFirebaseDeletion(@CurrentUser() user: User, @Body() body: FirebaseDeletionProofDto) {
+    if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    return this.account.requestFirebaseDeletion(user.id, user.authSessionId, body.proof);
   }
 
   @Delete('deletion')

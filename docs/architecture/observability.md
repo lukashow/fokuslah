@@ -10,7 +10,7 @@
 | Levels                | `LOG_LEVEL` env (`debug` dev, `info` prod)                                                                                                                                                                   |
 | Request logging       | method, route pattern (not raw URL with ids/query), status, duration, `requestId`, `userId` (if authenticated), `clientType`                                                                                 |
 | Correlation           | `X-Request-Id` (accepted or generated ULID), propagated into job data and socket handlers (`socketId`)                                                                                                       |
-| Redaction (mandatory) | `req.headers.authorization`, `req.headers.cookie`, `res.headers["set-cookie"]`, `*.password`, `*.currentPassword`, `*.token`, `*.refreshToken`, `*.accessToken`, `*.code`, `*.image`, `*.fcmToken`, `*.keys` |
+| Redaction (mandatory) | `req.headers.authorization`, `req.headers.cookie`, `res.headers["set-cookie"]`, `*.password`, `*.currentPassword`, `*.token`, `*.refreshToken`, `*.accessToken`, `*.idToken`, `*.githubAccessToken`, `*.proof`, `*.code`, `*.image`, `*.fcmToken`, `*.keys` |
 | Bodies                | Never logged. Upload endpoints never log content.                                                                                                                                                            |
 | PII                   | Emails only in audit logs and only hashed (SHA-256 with `AUDIT_HASH_SALT`) in failure logs                                                                                                                   |
 

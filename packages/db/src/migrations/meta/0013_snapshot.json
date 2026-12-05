@@ -1,6 +1,6 @@
 {
-  "id": "bb813aee-6ac6-4234-a9de-f559f81ab5ca",
-  "prevId": "af3637b2-6eff-4538-a995-d8992c78406f",
+  "id": "76493432-8416-4ee5-bac2-f096acf22d7f",
+  "prevId": "3f516be2-9a36-4053-815c-177715f9d9df",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -267,6 +267,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "firebase_authenticated_at": {
+          "name": "firebase_authenticated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "expires_at": {
           "name": "expires_at",
@@ -1019,7 +1025,13 @@
           "name": "password_hash",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "firebase_uid": {
+          "name": "firebase_uid",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "display_name": {
           "name": "display_name",
@@ -1117,6 +1129,21 @@
           "method": "btree",
           "with": {}
         },
+        "users_firebase_uid_uq": {
+          "name": "users_firebase_uid_uq",
+          "columns": [
+            {
+              "expression": "firebase_uid",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "users_status_deletion_requested_idx": {
           "name": "users_status_deletion_requested_idx",
           "columns": [
@@ -1143,7 +1170,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "users_auth_identity_chk": {
+          "name": "users_auth_identity_chk",
+          "value": "(\"users\".\"password_hash\" IS NULL) <> (\"users\".\"firebase_uid\" IS NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.distraction_events": {
@@ -4368,7 +4400,7 @@
       "checkConstraints": {
         "media_assets_source_url_chk": {
           "name": "media_assets_source_url_chk",
-          "value": "(\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"kind\" <> 'MUSIC' AND \"media_assets\".\"url\" LIKE '/media/%') OR (\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"kind\" = 'MUSIC' AND \"media_assets\".\"url\" LIKE '/media/music/%') OR (\"media_assets\".\"source\" = 'STREAM' AND \"media_assets\".\"kind\" = 'MUSIC' AND \"media_assets\".\"url\" LIKE 'https://%') OR (\"media_assets\".\"source\" = 'YOUTUBE' AND \"media_assets\".\"url\" ~ '^[a-zA-Z0-9_-]{11}$')"
+          "value": "(\"media_assets\".\"source\" = 'STATIC' AND \"media_assets\".\"url\" LIKE '/media/%') OR (\"media_assets\".\"source\" = 'YOUTUBE' AND \"media_assets\".\"url\" ~ '^[a-zA-Z0-9_-]{11}$')"
         }
       },
       "isRLSEnabled": false
@@ -6586,8 +6618,7 @@
       "schema": "public",
       "values": [
         "STATIC",
-        "YOUTUBE",
-        "STREAM"
+        "YOUTUBE"
       ]
     },
     "public.monitoring_component": {

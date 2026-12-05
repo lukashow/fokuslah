@@ -1,0 +1,1 @@
+ALTER TABLE "auth_sessions" ADD COLUMN "firebase_authenticated_at" timestamp with time zone;

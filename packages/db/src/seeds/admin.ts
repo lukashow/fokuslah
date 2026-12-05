@@ -67,7 +67,7 @@ export async function seedAdmin(
     .where(eq(users.email, admin.email))
     .for('update');
   // Refuse to elevate an existing user's account or silently reactivate deletion.
-  if (!account || account.role !== 'ADMIN' || account.status !== 'ACTIVE')
+  if (!account?.passwordHash || account.role !== 'ADMIN' || account.status !== 'ACTIVE')
     throw new Error('Seed account conflict');
   if (!(await hasher.verify(admin.password, account.passwordHash))) {
     await tx

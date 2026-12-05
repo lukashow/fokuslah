@@ -62,7 +62,8 @@ System: AuditLog, LeaderboardEntry (P4)
 | Attribute             | Type            | Rules                                                                                                   |
 | --------------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
 | email                 | string          | Unique, stored lower-cased, trimmed. Max 254.                                                           |
-| passwordHash          | string          | bcrypt cost 12. Never returned by any API.                                                              |
+| firebaseUid | string or null | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for legacy accounts. |
+| passwordHash          | string or null  | bcrypt cost 12 for legacy accounts; null for Firebase accounts. Never returned by any API. |
 | displayName           | string          | 2–50 chars.                                                                                             |
 | role                  | `UserRole`      | `USER` (default) or `ADMIN`. `ADMIN` only via seed.                                                     |
 | status                | `UserStatus`    | `PENDING_VERIFICATION` → `ACTIVE` → `PENDING_DELETION`. See [`user-lifecycle.md`](./user-lifecycle.md). |

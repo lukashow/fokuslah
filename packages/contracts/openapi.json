@@ -1957,6 +1957,12 @@
               "emailVerified": {
                 "type": "boolean"
               },
+              "firebaseSignIn": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
               "id": {
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -4066,6 +4072,7 @@
                   "AUTH_TERMS_OUTDATED",
                   "AUTH_INVALID_CREDENTIALS",
                   "AUTH_EMAIL_NOT_VERIFIED",
+                  "AUTH_FIREBASE_SIGNUP_REQUIRED",
                   "AUTH_ALREADY_VERIFIED",
                   "AUTH_TOKEN_INVALID",
                   "AUTH_REFRESH_INVALID",
@@ -4197,6 +4204,144 @@
         },
         "required": [
           "minutes"
+        ],
+        "type": "object"
+      },
+      "FirebaseDeletionProofDto": {
+        "additionalProperties": false,
+        "properties": {
+          "proof": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proof"
+        ],
+        "type": "object"
+      },
+      "FirebaseDeletionProofDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "proof": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proof"
+        ],
+        "type": "object"
+      },
+      "FirebaseExchangeDto": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "githubAccessToken": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string",
+                "writeOnly": true
+              },
+              "idToken": {
+                "maxLength": 16384,
+                "minLength": 1,
+                "type": "string"
+              },
+              "intent": {
+                "enum": [
+                  "LOGIN"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "intent",
+              "idToken"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "acceptTerms": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              "displayName": {
+                "maxLength": 50,
+                "minLength": 2,
+                "type": "string"
+              },
+              "githubAccessToken": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string",
+                "writeOnly": true
+              },
+              "idToken": {
+                "maxLength": 16384,
+                "minLength": 1,
+                "type": "string"
+              },
+              "intent": {
+                "enum": [
+                  "SIGNUP"
+                ],
+                "type": "string"
+              },
+              "locale": {
+                "enum": [
+                  "en",
+                  "ms",
+                  "zh-CN"
+                ],
+                "type": "string"
+              },
+              "termsVersion": {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              "timezone": {
+                "maxLength": 64,
+                "type": "string"
+              }
+            },
+            "required": [
+              "displayName",
+              "acceptTerms",
+              "termsVersion",
+              "intent",
+              "idToken"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "FirebaseReauthDto": {
+        "additionalProperties": false,
+        "properties": {
+          "githubAccessToken": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "writeOnly": true
+          },
+          "idToken": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "idToken"
         ],
         "type": "object"
       },
@@ -6288,6 +6433,12 @@
             "type": "string"
           },
           "emailVerified": {
+            "type": "boolean"
+          },
+          "firebaseSignIn": {
+            "enum": [
+              true
+            ],
             "type": "boolean"
           },
           "id": {
@@ -12284,6 +12435,161 @@
         ]
       }
     },
+    "/api/v1/auth/firebase": {
+      "post": {
+        "operationId": "auth_firebase",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseExchangeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_TERMS_OUTDATED"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_EMAIL_NOT_VERIFIED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_EMAIL_TAKEN, AUTH_FIREBASE_SIGNUP_REQUIRED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [],
+        "summary": "Exchange Firebase identity for a Web session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/deletion-proof": {
+      "post": {
+        "operationId": "auth_firebaseDeletionProof",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseReauthDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirebaseDeletionProofDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_EMAIL_NOT_VERIFIED, FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "Confirm a Firebase identity for account deletion",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/forgot-password": {
       "post": {
         "operationId": "auth_forgotPassword",
@@ -12467,6 +12773,16 @@
               }
             },
             "description": "AUTH_TERMS_OUTDATED, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
           },
           "409": {
             "content": {
@@ -17720,6 +18036,78 @@
           }
         },
         "summary": "Request account deletion",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/deletion/firebase": {
+      "post": {
+        "operationId": "users_requestFirebaseDeletion",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseDeletionProofDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "Request deletion using Firebase confirmation",
         "tags": [
           "Users"
         ]

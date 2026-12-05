@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { Link } from '@/i18n/navigation';
 import type { DataExport } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface, SkeletonRows } from '@/components/design';
@@ -133,6 +135,13 @@ export function PrivacySettings() {
             >
               {t('cancelDeletion')}
             </PillButton>
+          </>
+        ) : me.data?.firebaseSignIn ? (
+          <>
+            <p className="text-sm text-muted-foreground">{t('confirmSignInBody')}</p>
+            <Link href={APP_ROUTES.LOGIN + '?reauth=delete'} className="w-fit underline">
+              {t('confirmSignIn')}
+            </Link>
           </>
         ) : (
           <>

@@ -548,6 +548,51 @@
     "secondarySignedIn": "Take me there!"
   },
   "auth": {
+    "firebase": {
+      "loginTitle": "Sign in",
+      "registerTitle": "Create an account",
+      "forgotTitle": "Reset your password",
+      "forgotLink": "Forgot password?",
+      "or": "or",
+      "google": "Continue with Google",
+      "github": "Continue with GitHub",
+      "email": "Email",
+      "password": "Password",
+      "displayName": "Display name",
+      "terms": "I accept the current Terms.",
+      "readTerms": "Read Terms",
+      "createAccount": "Finish creating your account",
+      "signIn": "Sign in",
+      "continueEmail": "Continue with email",
+      "resetSent": "If an account exists for that email, we’ll send a reset link.",
+      "verificationSent": "Check your inbox to verify your email, then return here and use the same sign-in method to continue.",
+      "githubEmailRequired": "GitHub didn’t provide an email address that can receive verification mail. Use a reachable email address on GitHub or choose another sign-in method.",
+      "accountSignInConflict": "An account with this email already exists. Sign in using the method you originally used, such as Google.",
+      "passwordRules": {
+        "title": "Password requirements",
+        "local": "A letter and a number",
+        "min": "At least {count} characters",
+        "max": "No more than {count} characters",
+        "upper": "An uppercase letter",
+        "lower": "A lowercase letter",
+        "number": "A number",
+        "special": "A special character, such as ! or #",
+        "pending": "Not checked yet:",
+        "met": "Met:",
+        "missing": "Not met:",
+        "policyUnavailable": "Extra password requirements couldn’t be loaded. You can still continue; the server will check your password.",
+        "policyRejected": "Your password doesn’t meet the requirements. Check the list below."
+      },
+      "resetSend": "Send password reset link",
+      "verifyTitle": "Verify email",
+      "resetTitle": "Set a new password",
+      "verifyDone": "Email verified. Sign in again to finish.",
+      "resetDone": "Password updated. Sign in with your new password.",
+      "actionError": "This action link or password could not be used. Check the link or request a new one.",
+      "deleteTitle": "Confirm your sign-in",
+      "deleteConfirm": "Schedule account deletion",
+      "sessionRequired": "Sign in to your Fokuslah! session before confirming deletion."
+    },
     "footer": "Local attention & deep work suite",
     "login": {
       "title": "Welcome back",
@@ -613,6 +658,7 @@
       "submitting": "Saving…",
       "missingToken": "This link is missing its token.",
       "requestNew": "Request a new link",
+      "success": "Password updated. Sign in with your new password.",
       "confirmPassword": "Confirm password"
     },
     "onboardingPlaceholder": {
@@ -643,6 +689,7 @@
     "AUTH_INVALID_CREDENTIALS": "Incorrect email or password.",
     "AUTH_EMAIL_NOT_VERIFIED": "Verify your email to continue.",
     "AUTH_TOKEN_INVALID": "This link is invalid or has expired.",
+    "AUTH_FIREBASE_SIGNUP_REQUIRED": "Create your Fokuslah! account first.",
     "AUTH_ALREADY_VERIFIED": "Your email is already verified.",
     "AUTH_REFRESH_INVALID": "Your session has expired. Please sign in again.",
     "AUTH_REFRESH_REUSED": "Your session was revoked for security reasons. Please sign in again.",
@@ -795,6 +842,8 @@
       "deleteTitle": "Delete account",
       "deletePending": "Your account is scheduled for deletion. Cancel before the 30-day grace period ends.",
       "cancelDeletion": "Cancel deletion",
+      "confirmSignIn": "Confirm your sign-in",
+      "confirmSignInBody": "Sign in again to confirm account deletion. You have 30 days to cancel.",
       "deleteBody": "Enter your password to schedule deletion. You have 30 days to cancel.",
       "password": "Password",
       "deleteAction": "Schedule deletion",
@@ -1846,7 +1895,7 @@
           "heading": "Purposes of processing",
           "body": {
             "0": "We process your personal data to: provide and operate your account; run focus sessions and their timers and summaries; store the tasks, habits, calendar and goals you create; compute your analytics and progress; perform the attention and screen monitoring you separately consent to; deliver the notifications you enable; keep the service secure and available; and comply with legal obligations.",
-            "1": "Providing your email address, display name and password is required to create an account: without them we cannot operate the service for you. All other data is optional and only processed when you create it or consent to it."
+            "1": "Creating an account requires an email address, a display name, and a supported way to sign in. Social sign-in does not require a separate Fokuslah! password. Other data is optional and processed when you create it or consent to it."
           }
         },
         "2": {
@@ -1859,7 +1908,7 @@
         "3": {
           "heading": "What we collect",
           "body": {
-            "0": "Account data: your email address, display name and password (hashed).",
+            "0": "Account data: your email address and display name. We store a password hash for legacy accounts or an authentication provider’s account identifier for accounts that use provider-managed sign-in.",
             "1": "Productivity data you create: tasks, focus sessions and their summaries, habits, calendar availability and blocks, analytics derived from these, and your preferences.",
             "2": "Monitoring metadata: attention events, violations and alerts — counts and timestamps, not camera images. Tab signals from the browser extension are registrable domains only.",
             "3": "Technical data: audit logs without identifying content, and push notification tokens for devices you register."
@@ -1876,7 +1925,7 @@
           "heading": "Disclosure to third parties and transfers outside Malaysia",
           "body": {
             "0": "We do not sell or rent your personal data and do not disclose it to third parties for their own purposes. Your data is not used to train any third-party model.",
-            "1": "Screen relevance checks are performed by our configured AI provider, ILMU AI (YTL AI Labs), under instructions to minimize the data in each prompt, with training on API data disabled. Push notifications on Android are delivered through Google Firebase Cloud Messaging, which processes the delivery token outside Malaysia under Google's contractual safeguards.",
+            "1": "Screen relevance checks are performed by our configured AI provider, ILMU AI (YTL AI Labs), under instructions to minimize the data in each prompt, with training on API data disabled. Push notifications on Android are delivered through Google’s Cloud Messaging service, which processes the delivery token outside Malaysia under Google’s contractual safeguards. When provider-managed Web sign-in is enabled, Firebase Authentication (Google LLC) processes your account email, provider identifier and authentication data. Google or GitHub processes its own sign-in. The linked authentication account is deleted when the Fokuslah! account is permanently deleted. The authentication provider’s software does not run on ordinary app pages.",
             "2": "Where personal data may be transferred to a place outside Malaysia, the transfer is made with your consent, to a provider bound to protect the data at a standard substantially similar to the PDPA, and limited to what the feature you enabled requires. The web and extension clients make no other third-party requests: no analytics, advertising or tracking scripts."
           }
         },
@@ -1890,13 +1939,13 @@
           "heading": "Retention and deletion",
           "body": {
             "0": "We keep your data only as long as your account is active or as needed for the purposes above, under our documented retention schedule. You can request deletion of your account in Settings: after a 30-day grace period during which you can cancel, your account and all owned data are hard-deleted.",
-            "1": "You can also export your data as an encrypted download, available once per day and retained for 7 days. Accounts that remain unverified for 7 days are deleted."
+            "1": "You can also export your data as an encrypted download, available once per day and retained for 7 days. Our nightly cleanup deletes Fokuslah! accounts that remain unverified for 7 days. If you start signing up but never finish creating a Fokuslah! account, any sign-in record created by the authentication provider is outside this cleanup and subject to that provider’s project retention settings."
           }
         },
         "8": {
           "heading": "Security",
           "body": {
-            "0": "We protect your personal data with the PDPA Security Principle: passwords are hashed with bcrypt; tokens are stored hashed; files and exports are encrypted at rest; transport is HTTPS-only in production; and access to your data is scoped to your account so other users cannot see or access it. We keep your data accurate and, where practical, let you correct it yourself."
+            "0": "We protect your personal data with the PDPA Security Principle: legacy passwords are hashed with bcrypt; our servers do not receive or store passwords managed by the authentication provider; our refresh tokens are stored as hashes; files and exports are encrypted at rest; transport is HTTPS-only in production; and access to your data is scoped to your account so other users cannot see or access it. We keep your data accurate and, where practical, let you correct it yourself."
           }
         },
         "9": {
@@ -1937,7 +1986,7 @@
           "heading": "Your account",
           "body": {
             "0": "You must provide a valid email address and keep your password confidential. You are responsible for activity under your account.",
-            "1": "Accounts that remain unverified for 7 days are deleted. You may delete your account at any time from Settings; deletion proceeds after a 30-day grace period."
+            "1": "Fokuslah! accounts that remain unverified for 7 days are deleted. Sign-in records from unfinished registrations without a Fokuslah! account are subject to the authentication provider’s project retention settings. You may delete your Fokuslah! account at any time from Settings; deletion proceeds after a 30-day grace period."
           }
         },
         "2": {

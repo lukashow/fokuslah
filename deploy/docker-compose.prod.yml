@@ -45,6 +45,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: '4000'
+      WEB_APP_URL: ${APP_URL:?Set APP_URL to the canonical public Web origin}
       # Caddy is the only proxy hop, inside this compose network. Trust only
       # the Docker bridge ranges so `req.ip` is the real client (the
       # per-IP rate limits key on it), never arbitrary forwarding headers.
@@ -67,6 +68,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      FEATURE_FIREBASE_AUTH: ${FEATURE_FIREBASE_AUTH:-false}
+      FIREBASE_AUTH_PROJECT_ID: ${FIREBASE_AUTH_PROJECT_ID:-}
     # Build-time NEXT_PUBLIC_* values are baked into the image (frontend.md
     # §13); they are set via --build-arg in the build commands, not here.
     healthcheck:
