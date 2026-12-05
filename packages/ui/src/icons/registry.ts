@@ -6,6 +6,7 @@
 export const ICONS = {
   'alert-triangle': 'icon-[tabler--alert-triangle]',
   'arrow-left': 'icon-[tabler--arrow-left]',
+  archive: 'icon-[tabler--archive]',
   'arrow-right': 'icon-[tabler--arrow-right]',
   bell: 'icon-[tabler--bell]',
   briefcase: 'icon-[tabler--briefcase]',
