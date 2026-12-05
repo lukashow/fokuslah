@@ -16,7 +16,8 @@ async function bootstrap(): Promise<void> {
     if (env.SWAGGER_ENABLED) {
       SwaggerModule.setup('api/docs', app, () => createApiDocument(app));
     }
-    await app.listen(env.PORT);
+    if (env.FIREBASE_AUTH_EMULATOR_HOST) await app.listen(env.PORT, '127.0.0.1');
+    else await app.listen(env.PORT);
   } catch (error) {
     await app.close();
     throw error;
