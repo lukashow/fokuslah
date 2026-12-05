@@ -42,6 +42,8 @@ Let users securely create an account with email and password, verify their email
 
 When CR-0026 is enabled, FR-AUTH-15 also accepts a server-confirmed, verified GitHub primary email that matches the email and GitHub account ID in the signed Firebase claims. Otherwise, keep the Firebase verification email for a reachable address; missing or GitHub no-reply addresses receive recovery guidance instead. A GitHub return on login that receives `AUTH_FIREBASE_SIGNUP_REQUIRED` may open the signup form but still requires explicit acceptance of current Terms. AC-AUTH-12 also covers both proof outcomes and the signup recovery.
 
+A verified email/password sign-in on `/login` that finds no local account may open the same explicit signup form (display name + current Terms); the credential is kept only for that submission and no account is created before it.
+
 FR-AUTH-12 applies a separate Firebase exchange quota of 20/min per IP and a further 5/hour per IP on explicit Firebase signup. Disabled Firebase endpoints return `404 FEATURE_DISABLED` before debiting auth or global rate limits.
 
 ## 5. Data
