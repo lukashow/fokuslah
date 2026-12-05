@@ -2,7 +2,7 @@
 
 | Field                         | Value                        |
 | ----------------------------- | ---------------------------- |
-| Status                        | APPROVED                     |
+| Status                        | APPLIED                      |
 | Requested by                  | Fokuslah! maintainer         |
 | Date                          | 2026-12-05                   |
 | Phase                         | P1 (M1-04 developer tooling) |
@@ -122,4 +122,15 @@ No effects on product scope, user lifecycle, domain model, persisted data schema
 
 ## 5. Application Log
 
-Approved by the requester on 2026-12-05, including the loopback-only auth document policy and no cloud fallback for the demo project.
+Approved by the requester on 2026-12-05. The follow-up approval permits only the SDK redirect bootstrap scripts on development auth documents.
+
+| Commit     | Summary                                                                     |
+| ---------- | --------------------------------------------------------------------------- |
+| `1ac8ca82` | Apply local-only requirements and the bootstrap exception.                  |
+| `02b8f5ca` | Add loopback emulator config and commented setup values.                    |
+| `3074ce89` | Validate the API environment and isolate the emulator Admin broker.         |
+| `4966be26` | Connect Web Auth once per SDK instance; constrain CSP and the helper route. |
+
+Verification: Chromium and Firefox each passed email verification through a local link, simulated Google/GitHub signup, logout and returning login. Signup and returning login each returned HTTP 200; logout returned 204. Ordinary pages lacked the emulator and bootstrap CSP sources; the first-party cloud helper returned 404. Email sent no external browser requests; social needed only the approved SDK bootstrap and no cloud Auth or live OAuth calls.
+
+The API auth tests passed 47/47, Web unit tests passed 328/328, API and Web lint/typecheck passed, and `pnpm docs:check` passed (192 files, 0 errors and warnings). The full API suite had 382 passes and six pre-existing UsersService `streamVolume` failures reproduced on unchanged `master`. A production-mode API process rejected `FIREBASE_AUTH_EMULATOR_HOST` with the broker flag off and exited 1. No release flags or contracts changed.

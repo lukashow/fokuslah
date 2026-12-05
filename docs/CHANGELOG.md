@@ -50,6 +50,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **Developer tooling:** Test local email signup, verification, and simulated Google/GitHub sign-in without staging accounts or Firebase credentials (CR-0028).
+
 - Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
 
 - **android:** Configurable API/realtime and web app endpoints in Settings and the Login screen for testing (English, Malay, Simplified Chinese), gated by `BuildConfig.ENABLE_CUSTOM_ENDPOINTS` (`FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS` env/Gradle override), enforcing `https://` in Release builds and automatically signing out when switching API servers.

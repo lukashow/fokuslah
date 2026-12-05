@@ -53,4 +53,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0025](./CR-0025-firebase-web-auth-broker.md) | Firebase Web authentication broker | APPLIED | P1 (M1-04) | 2026-12-04 |
 | [CR-0026](./CR-0026-github-verified-email-proof.md) | Verified GitHub primary email and explicit signup recovery | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0027](./CR-0027-explicit-social-signup.md) | Explicit social signup before provider redirect | APPLIED | P1 (M1-04) | 2026-12-05 |
-| [CR-0028](./CR-0028-local-firebase-auth-emulator.md) | Local Firebase Auth Emulator | APPROVED | P1 (M1-04) | 2026-12-05 |
+| [CR-0028](./CR-0028-local-firebase-auth-emulator.md) | Local Firebase Auth Emulator | APPLIED | P1 (M1-04) | 2026-12-05 |
