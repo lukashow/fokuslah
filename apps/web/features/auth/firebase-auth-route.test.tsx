@@ -792,6 +792,38 @@ it('does not exchange while a duplicate tab holds the email verification lock', 
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
+it('regression: leaving signup during account creation disarms verification (CR-0029)', async () => {
+  const user = {
+    uid: 'abandoned-signup',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  const create = Promise.withResolvers<{ user: typeof user }>();
+  fixture.createUser.mockReturnValueOnce(create.promise);
+  window.history.replaceState(null, '', '/zh-CN/register');
+  await submitEmailSignup();
+
+  expect(fixture.createUser).toHaveBeenCalledOnce();
+  expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
+  const login = container.querySelector<HTMLAnchorElement>('a[href="/login"]');
+  expect(login).not.toBeNull();
+
+  // The App Router has started navigation but has not changed the URL or unmounted yet.
+  await act(async () => login?.click());
+  expect(window.location.pathname).toBe('/zh-CN/register');
+  await act(async () => {
+    fixture.auth.currentUser = user;
+    create.resolve({ user });
+  });
+
+  expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
+  expect(readPendingVerification()).toBeUndefined();
+  expect(container.textContent).not.toContain('verificationSent');
+  expect(fixture.signOut).toHaveBeenCalledExactlyOnceWith(fixture.auth);
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
 it.each(['navigation starts', 'route changes'] as const)(
   'regression: leaving signup before the verification email resolves disarms auto-login (CR-0029, %s)',
   async (navigation) => {

@@ -44,7 +44,13 @@ import {
 } from './social-signup-intent';
 
 type Route = 'login' | 'register' | 'forgot' | 'verify';
+type VerificationAttempt = {
+  cancel: () => void;
+  isActive: () => boolean;
+  release: () => void;
+};
 type SignInContext = {
+  verificationAttempt?: VerificationAttempt;
   githubAccessToken?: string;
   socialProvider?: SocialProvider;
   preapprovedSignup?: boolean;
@@ -54,6 +60,12 @@ type SignInContext = {
 };
 const loadFirebase = () => import('./firebase-client');
 const PROVIDER_ACCOUNT_CONFLICT = 'auth/account-exists-with-different-credential';
+
+async function signOutAbandonedUser(user: FirebaseUser) {
+  const { sdk, openFirebase } = await loadFirebase();
+  const auth = await openFirebase();
+  if (auth.currentUser === user) await sdk.signOut(auth);
+}
 
 function passwordPolicyRejected(error: unknown): boolean {
   return (
@@ -165,17 +177,35 @@ function FirebaseCredentials({
   const actionInFlight = useRef(false);
   const handledReturn = useRef(false);
   const activeRef = useRef(false);
-  const verificationSend = useRef<AbortController>(undefined);
-  const cancelVerificationSend = useCallback(() => verificationSend.current?.abort(), []);
+  const verification = useRef<VerificationAttempt>(undefined);
+  const cancelVerification = useCallback(() => verification.current?.cancel(), []);
+  const beginVerification = useCallback(() => {
+    cancelVerification();
+    const controller = new AbortController();
+    const path = location.pathname;
+    const attempt: VerificationAttempt = {
+      cancel: () => controller.abort(),
+      isActive: () =>
+        activeRef.current &&
+        verification.current === attempt &&
+        !controller.signal.aborted &&
+        location.pathname === path,
+      release: () => {
+        if (verification.current === attempt) verification.current = undefined;
+      },
+    };
+    verification.current = attempt;
+    return attempt;
+  }, [cancelVerification]);
   useLayoutEffect(() => {
     activeRef.current = true;
-    window.addEventListener('pagehide', cancelVerificationSend);
+    window.addEventListener('pagehide', cancelVerification);
     return () => {
       activeRef.current = false;
-      cancelVerificationSend();
-      window.removeEventListener('pagehide', cancelVerificationSend);
+      cancelVerification();
+      window.removeEventListener('pagehide', cancelVerification);
     };
-  }, [cancelVerificationSend]);
+  }, [cancelVerification]);
   const disabled = busy || restoring;
   const signupGitHubProof = useRef<{ token: string; expiresAt: number }>(undefined);
   const signupProofTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -207,41 +237,39 @@ function FirebaseCredentials({
   useEffect(() => clearSignupProof, [clearSignupProof]);
 
   const sendVerification = useCallback(
-    async (user: FirebaseUser, signupDetails?: PendingVerification['signup']) => {
-      clearSignupProof();
-      cancelVerificationSend();
-      const attempt = new AbortController();
-      verificationSend.current = attempt;
-      const path = location.pathname;
-      const isActive = () =>
-        activeRef.current &&
-        verificationSend.current === attempt &&
-        !attempt.signal.aborted &&
-        location.pathname === path;
-      if (isActive()) clearPendingVerification();
+    async (
+      user: FirebaseUser,
+      signupDetails?: PendingVerification['signup'],
+      submission?: VerificationAttempt,
+    ) => {
+      const attempt = submission ?? beginVerification();
+      if (attempt.isActive()) {
+        clearSignupProof();
+        clearPendingVerification();
+      }
       try {
         const { sdk, openFirebase } = await loadFirebase();
         const auth = await openFirebase();
         let pending: PendingVerification | undefined;
         try {
-          if (!isActive()) return;
+          if (!attempt.isActive()) return;
           auth.languageCode = locale;
           const dispatchedAt = Date.now();
           await sdk.sendEmailVerification(user, emailActionSettings(locale));
-          if (!isActive()) return;
+          if (!attempt.isActive()) return;
           pending = rememberPendingVerification(user.uid, signupDetails, dispatchedAt);
           setWaiting(pending);
           setNotice('verificationSent');
         } finally {
-          if (isActive()) setFirebaseUser(undefined);
+          if (attempt.isActive()) setFirebaseUser(undefined);
           // Abandon only the SDK session that started this attempt, not a newer sign-in.
-          if (!pending && (isActive() || auth.currentUser === user)) await sdk.signOut(auth);
+          if (!pending && auth.currentUser === user) await sdk.signOut(auth);
         }
       } finally {
-        if (verificationSend.current === attempt) verificationSend.current = undefined;
+        if (!submission) attempt.release();
       }
     },
-    [cancelVerificationSend, clearSignupProof, locale, setWaiting],
+    [beginVerification, clearSignupProof, locale, setWaiting],
   );
 
   const prepareSignup = useCallback(
@@ -263,9 +291,17 @@ function FirebaseCredentials({
   );
 
   const submitSignup = useCallback(
-    async (user: FirebaseUser, name: string, accepted: boolean, githubAccessToken?: string) => {
+    async (
+      user: FirebaseUser,
+      name: string,
+      accepted: boolean,
+      githubAccessToken?: string,
+      attempt?: VerificationAttempt,
+    ) => {
+      const idToken = await user.getIdToken(true);
+      if (attempt && !attempt.isActive()) return signOutAbandonedUser(user);
       const body = FirebaseExchangeSchema.safeParse({
-        idToken: await user.getIdToken(true),
+        idToken,
         githubAccessToken,
         intent: 'SIGNUP',
         displayName: name.trim(),
@@ -280,7 +316,11 @@ function FirebaseCredentials({
       }
       const { data, error, response } = await api.POST('/auth/firebase', { body: body.data });
       if (!data && authErrorCode(error, 'GENERIC') === 'AUTH_EMAIL_NOT_VERIFIED') {
-        await sendVerification(user, { displayName: name.trim(), termsVersion: TERMS_VERSION });
+        await sendVerification(
+          user,
+          { displayName: name.trim(), termsVersion: TERMS_VERSION },
+          attempt,
+        );
         return;
       }
       if (!data) {
@@ -323,6 +363,7 @@ function FirebaseCredentials({
         preapprovedSignup,
         resumeEmailSignup,
         emailPassword,
+        verificationAttempt,
       }: SignInContext = {},
     ) => {
       if (socialProvider === 'github' && !hasUsableGitHubEmail(user.email)) {
@@ -333,7 +374,7 @@ function FirebaseCredentials({
         return;
       }
       if (!user.emailVerified && !githubAccessToken && !reauth) {
-        await sendVerification(user);
+        await sendVerification(user, undefined, verificationAttempt);
         return;
       }
       if (signup && !resumeEmailSignup && !socialProvider) {
@@ -342,6 +383,7 @@ function FirebaseCredentials({
       }
       const { sdk, openFirebase } = await loadFirebase();
       const idToken = await user.getIdToken(true);
+      if (verificationAttempt && !verificationAttempt.isActive()) return signOutAbandonedUser(user);
       if (reauth) {
         if (!appSession) throw new Error('First-party session required');
         const { data, error } = await api.POST('/auth/firebase/deletion-proof', {
@@ -358,7 +400,7 @@ function FirebaseCredentials({
       if (!data) {
         const code = authErrorCode(error, 'GENERIC');
         if (githubAccessToken && code === 'AUTH_EMAIL_NOT_VERIFIED') {
-          await sendVerification(user);
+          await sendVerification(user, undefined, verificationAttempt);
           return;
         }
         // An authenticated identity can finish signup; only a separate explicit
@@ -455,24 +497,30 @@ function FirebaseCredentials({
     };
   }, [appSession, finish, forgot, reauth, signup]);
 
-  async function perform(action: () => Promise<void>) {
+  async function perform(
+    action: (attempt: VerificationAttempt | undefined) => Promise<void>,
+    trackSignup = false,
+  ) {
     if (disabled || actionInFlight.current) return;
     if (isAuthUiPreview()) {
       setError('previewOnly');
       return;
     }
     actionInFlight.current = true;
+    const attempt = trackSignup ? beginVerification() : undefined;
     setBusy(true);
     setError('');
     try {
-      await action();
+      await action(attempt);
     } catch (reason) {
+      if (attempt && !attempt.isActive()) return;
       setError(
         signup && !finishing && passwordPolicyRejected(reason)
           ? 'policyRejected'
           : credentialErrorCode(reason),
       );
     } finally {
+      attempt?.release();
       actionInFlight.current = false;
       setBusy(false);
     }
@@ -480,9 +528,10 @@ function FirebaseCredentials({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void perform(async () => {
+    void perform(async (attempt) => {
       const { sdk, openFirebase } = await loadFirebase();
       const auth = await openFirebase();
+      if (attempt && !attempt.isActive()) return;
       auth.languageCode = locale;
       if (forgot) {
         try {
@@ -520,6 +569,7 @@ function FirebaseCredentials({
         try {
           result = await sdk.createUserWithEmailAndPassword(auth, address, password);
         } catch (reason) {
+          if (attempt && !attempt.isActive()) return;
           // The same form can finish a previous email signup after verification.
           // The provider must authenticate the original email/password pair first.
           if (!(
@@ -546,12 +596,22 @@ function FirebaseCredentials({
       } else {
         result = await sdk.signInWithEmailAndPassword(auth, address, password);
       }
+      if (attempt && !attempt.isActive()) {
+        if (auth.currentUser === result.user) await sdk.signOut(auth);
+        return;
+      }
       setPassword('');
-      if (details && !result.user.emailVerified) await sendVerification(result.user, details);
+      if (details && !result.user.emailVerified)
+        await sendVerification(result.user, details, attempt);
       else if (details && !resumeEmailSignup)
-        await submitSignup(result.user, details.displayName, true);
-      else await finish(result.user, { resumeEmailSignup, emailPassword: true });
-    });
+        await submitSignup(result.user, details.displayName, true, undefined, attempt);
+      else
+        await finish(result.user, {
+          resumeEmailSignup,
+          emailPassword: true,
+          verificationAttempt: attempt,
+        });
+    }, signup);
   }
 
   const register = (event: FormEvent) => {
@@ -596,7 +656,7 @@ function FirebaseCredentials({
         <PillButton
           variant="outline"
           onClick={() => {
-            cancelVerificationSend();
+            cancelVerification();
             cancel();
             setNotice(undefined);
           }}
@@ -791,7 +851,7 @@ function FirebaseCredentials({
               {!forgot && !reauth && !signup ? (
                 <Link
                   href={APP_ROUTES.FORGOT_PASSWORD}
-                  onNavigate={cancelVerificationSend}
+                  onNavigate={cancelVerification}
                   className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
                 >
                   {t('forgotLink')}
@@ -832,7 +892,7 @@ function FirebaseCredentials({
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.REGISTER}
-              onNavigate={cancelVerificationSend}
+              onNavigate={cancelVerification}
             >
               {t('signupLink')}
             </Link>
@@ -840,7 +900,7 @@ function FirebaseCredentials({
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.LOGIN}
-              onNavigate={cancelVerificationSend}
+              onNavigate={cancelVerification}
             >
               {t('signIn')}
             </Link>
