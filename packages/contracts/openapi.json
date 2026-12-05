@@ -3437,6 +3437,10 @@
             "minimum": 1,
             "type": "integer"
           },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
           "frequency": {
             "enum": [
               "DAILY",
@@ -6146,6 +6150,107 @@
         ],
         "type": "object"
       },
+      "HabitPlanDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "habits": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "dailyTarget": {
+                  "default": 1,
+                  "maximum": 30,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "description": {
+                  "default": "",
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                "frequency": {
+                  "enum": [
+                    "DAILY",
+                    "WEEKLY",
+                    "MONTHLY"
+                  ],
+                  "type": "string"
+                },
+                "icon": {
+                  "default": "target",
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "reminderTimes": {
+                  "default": [],
+                  "items": {
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "type": "string"
+                  },
+                  "maxItems": 3,
+                  "type": "array"
+                },
+                "remindersEnabled": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "timesPerMonth": {
+                  "default": null,
+                  "maximum": 31,
+                  "minimum": 1,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "timesPerWeek": {
+                  "default": null,
+                  "maximum": 7,
+                  "minimum": 1,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "icon",
+                "frequency",
+                "dailyTarget",
+                "timesPerWeek",
+                "timesPerMonth",
+                "reminderTimes",
+                "remindersEnabled"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "habits"
+        ],
+        "type": "object"
+      },
+      "HabitPlanRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "maxLength": 300,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
       "HabitWithStatsDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -6181,6 +6286,10 @@
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
           },
           "frequency": {
             "enum": [
@@ -6328,6 +6437,7 @@
         "required": [
           "id",
           "name",
+          "description",
           "icon",
           "frequency",
           "timesPerWeek",
@@ -10580,6 +10690,10 @@
             "maximum": 30,
             "minimum": 1,
             "type": "integer"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
           },
           "frequency": {
             "enum": [
@@ -16684,6 +16798,68 @@
           }
         },
         "summary": "Create a habit",
+        "tags": [
+          "Habits"
+        ]
+      }
+    },
+    "/api/v1/habits/plan": {
+      "post": {
+        "operationId": "habits_plan",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitPlanRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitPlanDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Plan habits from a target",
         "tags": [
           "Habits"
         ]

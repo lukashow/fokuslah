@@ -1280,6 +1280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/habits/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan habits from a target */
+        post: operations["habits_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/habits/{id}": {
         parameters: {
             query?: never;
@@ -2791,6 +2808,7 @@ export interface components {
             activeTo?: string | null;
             /** @default 1 */
             dailyTarget: number;
+            description?: string;
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
@@ -3368,6 +3386,30 @@ export interface components {
             /** Format: int64 */
             sequence: number;
         };
+        HabitPlanDto_Output: {
+            habits: {
+                /** @default 1 */
+                dailyTarget: number;
+                /** @default  */
+                description: string;
+                /** @enum {string} */
+                frequency: "DAILY" | "WEEKLY" | "MONTHLY";
+                /** @default target */
+                icon: string;
+                name: string;
+                /** @default [] */
+                reminderTimes: string[];
+                /** @default true */
+                remindersEnabled: boolean;
+                /** @default null */
+                timesPerMonth: number | null;
+                /** @default null */
+                timesPerWeek: number | null;
+            }[];
+        };
+        HabitPlanRequestDto: {
+            target: string;
+        };
         HabitWithStatsDto_Output: {
             activeFrom: string | null;
             activeTo: string | null;
@@ -3379,6 +3421,7 @@ export interface components {
             currentStreak: number;
             /** Format: int64 */
             dailyTarget: number;
+            description: string;
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             /** Format: int64 */
@@ -4358,6 +4401,7 @@ export interface components {
             activeTo?: string | null;
             archived?: boolean;
             dailyTarget?: number;
+            description?: string;
             /** @enum {string} */
             frequency?: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
@@ -8243,6 +8287,56 @@ export interface operations {
             };
             /** @description HABIT_LIMIT */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    habits_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitPlanRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitPlanDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
