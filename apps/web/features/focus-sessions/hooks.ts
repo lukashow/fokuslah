@@ -40,7 +40,12 @@ function publishState(queries: QueryClient, state: FocusSessionState) {
   );
   queries.setQueriesData<ActiveFocusSession>(
     { queryKey: focusSessionKeys.activeRoot },
-    (current) => (current?.session?.id === state.id ? { ...current, session: state } : current),
+    (current) => {
+      if (current?.session?.id !== state.id) return current;
+      // An ended session must never linger in the "active" cache: the setup
+      // screen would keep offering to continue a session that no longer exists.
+      return state.status === 'ACTIVE' ? { ...current, session: state } : { session: null };
+    },
   );
   void queries.invalidateQueries({ queryKey: focusSessionKeys.panelRoot });
   void queries.invalidateQueries({ queryKey: ['tasks'] });
@@ -257,6 +262,9 @@ export function useEndFocusSessionMutation() {
     },
     onSuccess: (state) => {
       publishState(queries, state);
+      // The realtime `session:ended` event may arrive after the client already
+      // navigated back; refetch the active slot instead of trusting the cache.
+      void queries.invalidateQueries({ queryKey: focusSessionKeys.activeRoot });
       void queries.invalidateQueries({ queryKey: focusSessionKeys.historyRoot });
     },
   });

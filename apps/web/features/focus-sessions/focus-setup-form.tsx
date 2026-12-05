@@ -118,7 +118,9 @@ export function FocusSetupForm() {
 
   // FR-SES-02: entering the tab while a session is already running asks the
   // visitor to continue it on this device or end it, instead of a dead start.
-  const ongoing = active.data?.session ?? null;
+  // Only an ACTIVE row may block setup; a just-ended session can briefly survive
+  // in a stale cache and must not keep the continue/end dialog open.
+  const ongoing = active.data?.session?.status === 'ACTIVE' ? active.data.session : null;
   const [askedOngoing, setAskedOngoing] = useState(false);
   const showOngoingDialog =
     ongoing !== null && !askedOngoing && !start.isPending && !endSession.isPending;
