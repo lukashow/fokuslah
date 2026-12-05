@@ -3,6 +3,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TERMS_VERSION } from '@fokuslah/shared';
 import { FirebaseAuthRoute } from './firebase-auth-route';
+import { hasOAuthReturn, rememberOAuthReturn } from './oauth-return';
+import { readPendingVerification } from './pending-email-verification';
+import { getAuthStore } from '@/stores/auth';
 import { rememberSocialSignup, takeSocialSignup } from './social-signup-intent';
 
 const fixture = vi.hoisted(() => ({
@@ -18,6 +21,15 @@ const fixture = vi.hoisted(() => ({
   confirmPasswordReset: vi.fn(),
   clearReturnedUser: vi.fn(),
   providerRedirect: vi.fn(),
+  auth: {
+    currentUser: null as null | {
+      uid: string;
+      emailVerified: boolean;
+      reload: () => Promise<void>;
+      getIdToken: () => Promise<string>;
+    },
+    authStateReady: async () => undefined,
+  },
   query: '',
 }));
 
@@ -46,7 +58,7 @@ vi.mock('./firebase-client', () => ({
   githubEmailToken: (result: { emailProof?: string }) =>
     process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF === 'true' ? result.emailProof : undefined,
   providerRedirect: fixture.providerRedirect,
-  openFirebase: async () => ({}),
+  openFirebase: async () => fixture.auth,
   sdk: {
     signOut: fixture.signOut,
     sendEmailVerification: fixture.sendEmailVerification,
@@ -88,9 +100,19 @@ async function mount(route: 'login' | 'register') {
 beforeEach(() => {
   vi.resetAllMocks();
   fixture.query = '';
+  fixture.auth.currentUser = null;
+  document.cookie = 'fk_auth=; Max-Age=0; path=/';
   sessionStorage.clear();
+  getAuthStore().setState({ session: null, restored: true });
   window.history.replaceState(null, '', '/');
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: async (_name: string, _options: unknown, callback: (lock: object) => unknown) =>
+        callback({}),
+    },
+  });
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'test');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'test');
@@ -233,6 +255,7 @@ it('regression: a new password rejection retries the failed provider policy look
   await focusNewPassword();
   expect(container.textContent).toContain('passwordRules.localTitle');
   await enterPassword('study123456');
+  await consentToEmailSignup();
   const form = container.querySelector('form');
   await act(async () => form?.dispatchEvent(new Event('submit', { bubbles: true })));
   await vi.waitFor(() => expect(container.textContent).toContain('passwordRules.title'));
@@ -286,8 +309,20 @@ it('uses a sign-in-specific fallback for an unknown provider failure', async () 
   );
 });
 
+async function consentToEmailSignup() {
+  const name = container.querySelector<HTMLInputElement>('input[name="displayName"]');
+  const toggle = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  await act(async () => {
+    set?.call(name, 'Test Student');
+    name?.dispatchEvent(new Event('input', { bubbles: true }));
+    toggle?.click();
+  });
+}
+
 async function submitEmailSignup() {
   await mount('register');
+  await consentToEmailSignup();
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   if (!set) throw new Error('Native input setter missing');
   for (const [type, value] of [
@@ -335,10 +370,17 @@ it('does not try another sign-in path after an unrelated signup failure', async 
 });
 
 it('sends verification for a new email without exchanging an unverified identity', async () => {
-  fixture.createUser.mockResolvedValueOnce({ user: { emailVerified: false } });
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: async () => undefined,
+    getIdToken: async () => 'fixture-id',
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
   await submitEmailSignup();
   expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
-  expect(container.querySelector('[role=status]')?.textContent).toBe('verificationSent');
+  expect(container.querySelector('[role=status]')?.textContent).toBe('waitingForVerification');
   expect(fixture.signIn).not.toHaveBeenCalled();
   expect(fixture.post).not.toHaveBeenCalled();
 });
@@ -581,6 +623,115 @@ it.each(['google', 'github'] as const)(
     expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
   },
 );
+
+it('holds the dedicated OAuth status and clears the marker on cancellation', async () => {
+  const pending = Promise.withResolvers<null>();
+  rememberOAuthReturn('github');
+  fixture.returnedUser.mockReturnValueOnce(pending.promise);
+  await mount('login');
+  expect(container.querySelector('[role=status]')?.textContent).toBe('signingIn');
+  expect(container.querySelector('form')).toBeNull();
+  await act(async () => pending.resolve(null));
+  expect(hasOAuthReturn()).toBe(false);
+  expect(container.querySelector('form')).not.toBeNull();
+});
+
+it('completes a verification on focus with the original profile, then immediately clears it', async () => {
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  expect(readPendingVerification()?.signup?.displayName).toBe('Test Student');
+  expect(fixture.signOut).not.toHaveBeenCalled();
+  user.reload.mockImplementation(async () => {
+    user.emailVerified = true;
+  });
+  fixture.post.mockResolvedValueOnce(authenticated);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(user.getIdToken).toHaveBeenCalledWith(true);
+  expect(fixture.post).toHaveBeenCalledOnce();
+  expect(fixture.post.mock.calls[0]?.[1].body).toMatchObject({
+    intent: 'SIGNUP',
+    acceptTerms: true,
+    displayName: 'Test Student',
+  });
+  expect(fixture.signOut).toHaveBeenCalledOnce();
+  expect(readPendingVerification()).toBeUndefined();
+  expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
+});
+
+it('ignores a stale auth cookie after server confirmation without reusing another account', async () => {
+  document.cookie = 'fk_auth=1; path=/';
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  user.reload.mockImplementation(async () => {
+    user.emailVerified = true;
+  });
+  fixture.post
+    .mockResolvedValueOnce({ response: { status: 401 } })
+    .mockResolvedValueOnce(authenticated);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(fixture.post.mock.calls.map(([path]) => path)).toEqual([
+    '/auth/refresh',
+    '/auth/firebase',
+  ]);
+  expect(readPendingVerification()).toBeUndefined();
+});
+
+it('does not exchange while a duplicate tab holds the email verification lock', async () => {
+  const request = vi.fn(
+    async (_name: string, _options: unknown, callback: (lock: null) => unknown) => callback(null),
+  );
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  user.emailVerified = true;
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(request).toHaveBeenCalledWith(
+    'fokuslah-verified-email-exchange',
+    { ifAvailable: true },
+    expect.any(Function),
+  );
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+it('clears a waiting signup when the browser navigates back to an unrelated route', async () => {
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  await act(async () => {
+    history.pushState(null, '', '/en/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  expect(readPendingVerification()).toBeUndefined();
+  expect(fixture.signOut).toHaveBeenCalledOnce();
+  expect(fixture.post).not.toHaveBeenCalled();
+});
 
 it('regression: disables retries while restoring a provider return (CR-0027)', async () => {
   const pending = Promise.withResolvers<null>();
