@@ -2363,6 +2363,7 @@ export interface components {
                 emailVerified: boolean;
                 /** @enum {boolean} */
                 firebaseSignIn?: true;
+                focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
                 /** Format: uuid */
                 id: string;
                 onboarding: {
@@ -2383,7 +2384,7 @@ export interface components {
                 /** @enum {string} */
                 status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
                 /** @enum {string|null} */
-                userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+                userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
             };
         };
         AuthSessionListDto_Output: {
@@ -3375,6 +3376,7 @@ export interface components {
             emailVerified: boolean;
             /** @enum {boolean} */
             firebaseSignIn?: true;
+            focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
             /** Format: uuid */
             id: string;
             onboarding: {
@@ -3395,7 +3397,7 @@ export interface components {
             /** @enum {string} */
             status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
             /** @enum {string|null} */
-            userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+            userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
         };
         MediaAssetDto_Output: {
             attribution: string | null;
@@ -4274,7 +4276,7 @@ export interface components {
         UpdateMeDto: {
             displayName?: string;
             /** @enum {string|null} */
-            userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+            userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
         };
         UpdatePreferencesDto: {
             ambience?: {
