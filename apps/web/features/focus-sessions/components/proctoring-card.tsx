@@ -48,7 +48,7 @@ export function ProctoringCard({
           'dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:focus-visible:ring-white/60',
           selected &&
-            'border-ink/40 bg-black/[0.04] hover:border-ink/40 dark:border-white dark:bg-white/[0.1] dark:hover:border-white dark:hover:bg-white/[0.12]',
+            'border-lavender bg-lavender text-ink hover:border-lavender hover:bg-lavender dark:border-lavender/40 dark:bg-lavender/20 dark:text-white dark:hover:border-lavender/50 dark:hover:bg-lavender/25',
         )}
       >
         <span className="whitespace-nowrap text-sm font-medium text-ink dark:text-white">
