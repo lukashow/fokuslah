@@ -125,14 +125,24 @@ services:
         NEXT_PUBLIC_FEATURE_AI_PLANNING: ${FEATURE_AI_PLANNING:-false}
         NEXT_PUBLIC_FEATURE_SOCIAL: ${FEATURE_SOCIAL:-false}
         NEXT_PUBLIC_LIVEKIT_URL: ${LIVEKIT_URL:-}
+        # Firebase Auth (CR-0025 / CR-0026): baked into the web image at build time.
+        NEXT_PUBLIC_FEATURE_FIREBASE_AUTH: ${NEXT_PUBLIC_FEATURE_FIREBASE_AUTH:-false}
+        NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF: ${NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF:-false}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
     image: fokuslah-web:prod
     restart: unless-stopped
+    env_file: .env.prod
     environment:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: '1'
       NEXT_PUBLIC_REALTIME_URL: ${REALTIME_URL:-http://localhost:51246}
       API_INTERNAL_URL: http://api:4000
       PLAYWRIGHT_API_REWRITE: '1'
+      # Firebase Auth runtime flags (server-side flags read by the web container).
+      FEATURE_FIREBASE_AUTH: ${FEATURE_FIREBASE_AUTH:-false}
+      FIREBASE_AUTH_PROJECT_ID: ${FIREBASE_AUTH_PROJECT_ID:-}
     ports:
       - '51245:3000'
     depends_on:
