@@ -1,0 +1,63 @@
+'use client';
+
+import { Icon, type IconName } from '@fokuslah/ui';
+import { cn } from '@fokuslah/ui/lib/utils';
+
+/**
+ * One proctoring method in the Focus Proctoring grid: title on top, a single
+ * method icon in the middle and a ready/not-ready status line at the bottom.
+ * Activating the card runs the method's setup flow when it is not ready yet,
+ * otherwise it toggles whether the method is part of the session.
+ */
+export function ProctoringCard({
+  icon,
+  title,
+  status,
+  ready,
+  selected,
+  onActivate,
+}: {
+  icon: IconName;
+  title: string;
+  /** "Shared", "Not calibrated yet", … — always paired with the ready flag. */
+  status: string;
+  ready: boolean;
+  selected: boolean;
+  onActivate: () => void;
+}) {
+  return (
+    <li className="flex">
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onActivate}
+        className={cn(
+          'flex h-full w-full flex-col justify-between gap-4 rounded-tile border p-4 text-left transition-colors',
+          'border-black/10 bg-black/[0.02] hover:border-black/25 hover:bg-black/[0.04]',
+          'dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:focus-visible:ring-white/60',
+          selected &&
+            'border-ink/40 bg-black/[0.04] hover:border-ink/40 dark:border-white dark:bg-white/[0.1] dark:hover:border-white dark:hover:bg-white/[0.12]',
+        )}
+      >
+        <span className="text-sm font-medium text-ink dark:text-white">{title}</span>
+        <Icon
+          name={icon}
+          className={cn(
+            'my-1 size-9 self-center',
+            selected ? 'text-ink dark:text-white' : 'text-ink/60 dark:text-white/60',
+          )}
+        />
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 text-xs font-medium',
+            ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+          )}
+        >
+          <Icon name={ready ? 'circle-check' : 'circle-x'} className="size-4" />
+          {status}
+        </span>
+      </button>
+    </li>
+  );
+}
