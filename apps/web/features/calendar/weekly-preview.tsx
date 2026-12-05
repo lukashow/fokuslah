@@ -178,13 +178,16 @@ export function WeeklyPreview({ windows }: { windows: readonly AvailabilityWindo
   });
 
   const components = {
-    event: (props: { event: PreviewEvent }) => (
-      <SegmentEventContent segment={props.event} labels={labels} compact />
-    ),
+    event: (props: { event: PreviewEvent }) => {
+      // Availability is pure shading: its title and RBC's time label would
+      // overlap the fixed and flexible blocks layered on top.
+      if (props.event.kind === 'availability') return null;
+      return <SegmentEventContent segment={props.event} labels={labels} compact />;
+    },
   } as unknown as Components<PreviewEvent>;
 
   return (
-    <Surface className="flex min-w-0 flex-col gap-3">
+    <Surface className="flex h-full min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-normal text-ink dark:text-white">{tSetup('preview.title')}</h2>
         <div className="flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">

@@ -173,15 +173,28 @@
  * surface as the calendar page, scaled down to sit beside the availability
  * editor without changing the full calendar's dimensions. */
 .calendar-preview .rbc-calendar {
-  @apply h-[420px] min-h-0 text-[11px];
+  @apply h-[420px] min-h-0 overflow-hidden text-[11px];
 }
 
 .calendar-preview .rbc-time-view {
   @apply min-h-0;
 }
 
+/* Keep the preview scrollable without a gutter: the scrollbar would make the
+ * body columns narrower than the day headers and shift the whole grid. */
 .calendar-preview .rbc-time-content {
-  @apply overflow-y-auto;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.calendar-preview .rbc-time-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* RBC prints the range inside every block; the preview keeps only the title
+ * so availability shading and the fixed/flexible layers stay legible. */
+.calendar-preview .rbc-event-label {
+  display: none;
 }
 
 .calendar-preview .rbc-header {
