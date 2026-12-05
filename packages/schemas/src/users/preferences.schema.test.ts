@@ -3,6 +3,7 @@ import {
   AmbienceSettingsSchema,
   DEFAULT_PREFERENCES,
   NotificationSettingsSchema,
+  UpdateUserPreferencesSchema,
   UserPreferencesSchema,
 } from './preferences.schema';
 
@@ -52,6 +53,34 @@ describe('AmbienceSettingsSchema', () => {
         ...base,
         backgroundYoutubeUrl: 'https://evil.com/youtube.com/x',
       }),
+    ).toThrow();
+  });
+
+  it('starts on no background with the account default YouTube link saved', () => {
+    const ambience = DEFAULT_PREFERENCES.ambience;
+    expect(ambience.backgroundScene).toBe('NONE');
+    expect(ambience.backgroundYoutubeUrl).toBe('zhDwjnYZiCo');
+    expect(ambience.backgroundSettings).toEqual({
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      temperature: 0,
+      blur: 0,
+    });
+  });
+});
+
+describe('UpdateUserPreferencesSchema', () => {
+  it('accepts a partial background adjustment patch', () => {
+    const parsed = UpdateUserPreferencesSchema.parse({
+      ambience: { backgroundSettings: { brightness: 120 } },
+    });
+    expect(parsed.ambience?.backgroundSettings).toEqual({ brightness: 120 });
+  });
+
+  it('rejects an out-of-range background adjustment', () => {
+    expect(() =>
+      UpdateUserPreferencesSchema.parse({ ambience: { backgroundSettings: { blur: 99 } } }),
     ).toThrow();
   });
 });
