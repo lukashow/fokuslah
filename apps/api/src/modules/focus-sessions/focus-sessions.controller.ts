@@ -9,6 +9,7 @@ import type {
   FocusSessionListSchema,
   FocusSessionStateSchema,
   PickSessionTasksResultSchema,
+  SessionAiSummarySchema,
   SessionDraftSchema,
   SessionSummarySchema,
   UpsertDistractionEventsResultSchema,
@@ -16,6 +17,7 @@ import type {
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { FocusSessionsService } from './focus-sessions.service';
+import { SessionAiSummaryService } from './session-ai-summary.service';
 import { SessionDraftService } from './session-draft.service';
 import { SessionTaskPickerService } from './session-task-picker.service';
 import {
@@ -34,6 +36,7 @@ import {
   GenerateSessionDraftDto,
   PickSessionTasksRequestDto,
   PickSessionTasksResultDto,
+  SessionAiSummaryDto,
   SessionConnectionQueryDto,
   SessionDraftDto,
   SessionSummaryDto,
@@ -49,6 +52,7 @@ type ActiveBody = z.input<typeof ActiveFocusSessionSchema>;
 type ListBody = z.input<typeof FocusSessionListSchema>;
 type DetailBody = z.input<typeof FocusSessionDetailSchema>;
 type SummaryBody = z.input<typeof SessionSummarySchema>;
+type AiSummaryBody = z.input<typeof SessionAiSummarySchema>;
 type DraftBody = z.input<typeof SessionDraftSchema>;
 type PickTasksBody = z.input<typeof PickSessionTasksResultSchema>;
 type DistractionResultBody = z.input<typeof UpsertDistractionEventsResultSchema>;
@@ -60,6 +64,7 @@ export class FocusSessionsController {
     private readonly sessions: FocusSessionsService,
     private readonly drafts: SessionDraftService,
     private readonly picker: SessionTaskPickerService,
+    private readonly aiSummary: SessionAiSummaryService,
   ) {}
 
   @Post()
@@ -146,6 +151,26 @@ export class FocusSessionsController {
   @ApiErrors('SESSION_NOT_FOUND', 'SESSION_NOT_ENDED')
   async summary(@CurrentUser() user: User, @Param() params: FocusSessionIdParamDto) {
     return (await this.sessions.summary(user.id, params.id)) as unknown as SummaryBody;
+  }
+
+  @Post(':id/ai-summary')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Generate an AI summary for an ended session',
+    operationId: 'focusSessions_aiSummary',
+  })
+  @ZodResponse({ status: 200, type: SessionAiSummaryDto })
+  @ApiErrors(
+    'SESSION_NOT_FOUND',
+    'SESSION_NOT_ENDED',
+    'AI_PROVIDER_UNAVAILABLE',
+    'AI_INVALID_OUTPUT',
+    'VALIDATION_FAILED',
+    'RATE_LIMITED',
+  )
+  async generateAiSummary(@CurrentUser() user: User, @Param() params: FocusSessionIdParamDto) {
+    return (await this.aiSummary.generate(user.id, params.id)) as unknown as AiSummaryBody;
   }
 
   @Get(':id')

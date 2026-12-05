@@ -14,6 +14,7 @@ import {
   IdParamSchema,
   PickSessionTasksRequestSchema,
   PickSessionTasksResultSchema,
+  SessionAiSummarySchema,
   SessionDraftSchema,
   SetCurrentTaskSchema,
   SessionConnectionQuerySchema,
@@ -52,6 +53,7 @@ export class GenerateSessionDraftDto extends createZodDto(GenerateSessionDraftSc
 export class SessionDraftDto extends createZodDto(SessionDraftSchema) {}
 export class PickSessionTasksRequestDto extends createZodDto(PickSessionTasksRequestSchema) {}
 export class PickSessionTasksResultDto extends createZodDto(PickSessionTasksResultSchema) {}
+export class SessionAiSummaryDto extends createZodDto(SessionAiSummarySchema) {}
 export class AdvanceFocusSessionDto extends createZodDto(AdvanceFocusSessionSchema) {}
 export class ExtendFocusSessionDto extends createZodDto(ExtendFocusSessionSchema) {}
 export class EndFocusSessionDto extends createZodDto(EndFocusSessionSchema) {}
