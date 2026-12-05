@@ -2,9 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPROVED |
 | Requested by | Requester |
 | Date | 2026-12-06 |
+| Approved by | Requester, 2026-12-06 |
 | Phase | P1 · M1-04 follow-up |
 | Type | CHANGE_BEHAVIOR |
 | Breaking for implemented code | No; additive, default-off account-linking rollout |
