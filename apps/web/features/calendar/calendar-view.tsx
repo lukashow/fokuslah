@@ -10,6 +10,7 @@ import type { Components, View } from 'react-big-calendar';
 import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, PillButton, PillLink, Surface, Skeleton } from '@/components/design';
+import { DashboardZones, SkeletonHandoff, Zone } from '@/components/motion/dashboard-motion';
 import { useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -140,13 +141,7 @@ function DayColumnTestid({
   );
 }
 
-function TaskChip({
-  task,
-  onPick,
-}: {
-  task: DragTask;
-  onPick: (task: DragTask) => void;
-}) {
+function TaskChip({ task, onPick }: { task: DragTask; onPick: (task: DragTask) => void }) {
   return (
     <button
       type="button"
@@ -447,256 +442,300 @@ export function CalendarView() {
   const rbcDate = useMemo(() => wallDate(date), [date]);
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-normal tracking-tight text-ink dark:text-white">
-            {t('title')}
-          </h1>
-          <p className="text-xs text-muted-foreground sm:text-sm">{t('subtitle')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <PillButton variant="ghost" onClick={() => shift(-1)} aria-label={t('previous')}>
-            ‹
-          </PillButton>
-          <PillButton variant="ghost" onClick={() => navigate(today)}>
-            {t('today')}
-          </PillButton>
-          <PillButton variant="ghost" onClick={() => shift(1)} aria-label={t('next')}>
-            ›
-          </PillButton>
-          <div className="flex gap-1" role="group" aria-label={t('viewLabel')}>
-            {VIEWS.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={view === mode}
-                onClick={() => navigate(date, mode)}
-                className={cn(
-                  'rounded-control px-3 py-1.5 text-xs font-medium transition-colors',
-                  view === mode
-                    ? 'bg-ink text-white dark:bg-white dark:text-ink'
-                    : 'bg-white/70 text-muted-foreground hover:bg-white dark:bg-white/10 dark:text-muted-foreground dark:hover:bg-white/20',
-                )}
-              >
-                {t(`views.${mode}`)}
-              </button>
-            ))}
-          </div>
-          <PillLink href={APP_ROUTES.CALENDAR_SETUP} variant="primary" size="sm">
-            {t('setup')}
-          </PillLink>
-        </div>
-      </header>
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <Surface className="min-w-0">
-          {query.isLoading ? (
-            <div role="status" aria-label={t('loading')} className="p-4">
+    <SkeletonHandoff
+      loading={query.isLoading}
+      skeleton={
+        <div className="flex flex-col gap-5">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-9 w-56" />
+              <Skeleton className="h-4 w-72 max-w-full" />
+            </div>
+          </header>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <div role="status" aria-label={t('loading')} className="flex flex-col gap-1 p-4">
               <div className="flex gap-1">
                 {Array.from({ length: 7 }, (_, index) => (
                   <Skeleton key={index} className="h-16 flex-1" />
                 ))}
               </div>
-              <div className="mt-1 flex flex-col gap-1">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className="flex gap-1">
-                    {Array.from({ length: 7 }, (_, day) => (
-                      <Skeleton key={day} className="h-14 flex-1" />
-                    ))}
-                  </div>
-                ))}
-              </div>
+              {Array.from({ length: 6 }, (_, index) => (
+                <div key={index} className="flex gap-1">
+                  {Array.from({ length: 7 }, (_, day) => (
+                    <Skeleton key={day} className="h-14 flex-1" />
+                  ))}
+                </div>
+              ))}
               <span className="sr-only">{t('loading')}</span>
             </div>
-          ) : query.isError ? (
-            <div className="flex flex-col gap-3 p-6">
-              <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
-              <PillButton onClick={() => query.refetch()}>{t('retry')}</PillButton>
+          </div>
+        </div>
+      }
+    >
+      <DashboardZones className="flex flex-col gap-5">
+        <Zone>
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-3xl font-normal tracking-tight text-ink dark:text-white">
+                {t('title')}
+              </h1>
+              <p className="text-xs text-muted-foreground sm:text-sm">{t('subtitle')}</p>
             </div>
-          ) : (
-            <DragAndDropCalendar
-              localizer={calendarLocalizerFor(WEEK_START_INDEX[weekStartsOn])}
-              events={interactive}
-              backgroundEvents={background}
-              view={view}
-              date={rbcDate}
-              onNavigate={(nextDate: Date) => navigate(wallIso(nextDate))}
-              onView={(nextView: View) => navigate(date, nextView as CalendarViewMode)}
-              startAccessor="start"
-              endAccessor="end"
-              tooltipAccessor={(event: CalendarEvent) => labels.block(event)}
-              step={15}
-              timeslots={4}
-              min={wallTime(0, 0)}
-              max={wallTime(23, 59)}
-              scrollToTime={wallTime(8, 0)}
-              views={VIEWS as View[]}
-              components={components}
-              eventPropGetter={eventPropGetter}
-              dayPropGetter={dayPropGetter}
-              formats={{ timeGutterFormat: (value: Date) => hourLabel(value) }}
-              messages={{ showMore: (target: number) => t('showMore', { count: target }) }}
-              selectable
-              resizable
-              onEventDrop={onEventDrop}
-              onEventResize={onEventDrop}
-              onDropFromOutside={onDropFromOutside}
-              dragFromOutsideItem={() => externalDragPreview}
-            />
-          )}
-        </Surface>
-
-        <div className="flex flex-col gap-3">
-          <Surface variant="plain" className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.free')}</h2>
-            <p className="text-2xl font-normal text-ink dark:text-white">
-              {Math.round((freeMinutes / 60) * 10) / 10} h
-            </p>
-            <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="size-2 rounded-full bg-sky" /> {t('legend.event')}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="size-2 rounded-full bg-ink" /> {t('legend.taskBlock')}
-              </span>
-            </div>
-          </Surface>
-
-          {selected ? (
-            <Surface
-              variant="plain"
-              className="flex flex-col gap-2"
-              data-testid="calendar-selection"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-ink dark:text-white">{selected.title}</h2>
-                <Badge variant="lavender">{t(`legend.${KIND_LABEL[selected.kind]}`)}</Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {selected.date} · {wallTimeLabel(selected.startMinutes)}–
-                {wallTimeLabel(selected.endMinutes)}
-              </p>
-              {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
-                <div className="flex flex-col gap-2">
-                  <Link
-                    prefetch
-                    className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
-                    href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
-                  >
-                    {t('panel.start')}
-                  </Link>
-                  <div className="flex gap-2">
-                    <PillButton
-                      variant="ghost"
-                      className="flex-1"
-                      disabled={updateBlock.isPending}
-                      onClick={() =>
-                        updateBlock.mutate({
-                          id: selected.id.split(':')[1],
-                          patch: { status: 'DONE' },
-                        })
-                      }
-                    >
-                      {t('panel.done')}
-                    </PillButton>
-                    <PillButton
-                      variant="ghost"
-                      className="flex-1"
-                      disabled={updateBlock.isPending}
-                      onClick={() =>
-                        updateBlock.mutate({
-                          id: selected.id.split(':')[1],
-                          patch: { status: 'CANCELLED' },
-                        })
-                      }
-                    >
-                      {t('panel.cancel')}
-                    </PillButton>
-                  </div>
-                  <PillButton
-                    variant="ghost"
-                    disabled={deleteBlock.isPending}
-                    onClick={() => deleteBlock.mutate(selected.id.split(':')[1])}
-                  >
-                    {t('panel.delete')}
-                  </PillButton>
-                </div>
-              ) : null}
-              <PillButton variant="ghost" onClick={() => setSelectedId(null)}>
-                {t('panel.close')}
+            <div className="flex flex-wrap items-center gap-2">
+              <PillButton variant="ghost" onClick={() => shift(-1)} aria-label={t('previous')}>
+                ‹
               </PillButton>
-            </Surface>
-          ) : null}
-
-          <Surface variant="plain" className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-ink dark:text-white">{t('panel.tasks')}</h2>
-            <p className="text-[11px] text-muted-foreground">{t('panel.dragHint')}</p>
-            <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
-              {(() => {
-                const groups = groupTasksByDeadline(
-                  (tasks.data?.items ?? [])
-                    .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
-                    .map((task) => ({
-                      id: task.id,
-                      title: task.title,
-                      dueDate: task.dueDate,
-                      estimatedMinutes: task.estimatedMinutes,
-                    })),
-                );
-                if (groups.length === 0) return null;
-                return groups.map((group) => (
-                  <div key={group.dueDate ?? 'none'} className="flex flex-col gap-1.5">
-                    <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      {group.dueDate ? deadlineLabel(group.dueDate) : t('panel.noDeadline')}
-                    </h3>
-                    {group.tasks.map((task) => (
-                      <TaskChip key={task.id} task={task} onPick={setPendingTask} />
+              <PillButton variant="ghost" onClick={() => navigate(today)}>
+                {t('today')}
+              </PillButton>
+              <PillButton variant="ghost" onClick={() => shift(1)} aria-label={t('next')}>
+                ›
+              </PillButton>
+              <div className="flex gap-1" role="group" aria-label={t('viewLabel')}>
+                {VIEWS.map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={view === mode}
+                    onClick={() => navigate(date, mode)}
+                    className={cn(
+                      'rounded-control px-3 py-1.5 text-xs font-medium transition-colors',
+                      view === mode
+                        ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                        : 'bg-white/70 text-muted-foreground hover:bg-white dark:bg-white/10 dark:text-muted-foreground dark:hover:bg-white/20',
+                    )}
+                  >
+                    {t(`views.${mode}`)}
+                  </button>
+                ))}
+              </div>
+              <PillLink href={APP_ROUTES.CALENDAR_SETUP} variant="primary" size="sm">
+                {t('setup')}
+              </PillLink>
+            </div>
+          </header>
+        </Zone>
+        <Zone>
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+            <Surface className="min-w-0">
+              {query.isLoading ? (
+                <div role="status" aria-label={t('loading')} className="p-4">
+                  <div className="flex gap-1">
+                    {Array.from({ length: 7 }, (_, index) => (
+                      <Skeleton key={index} className="h-16 flex-1" />
                     ))}
                   </div>
-                ));
-              })()}
-            </div>
-          </Surface>
-
-          {unplaced.length > 0 ? (
-            <Surface variant="peach" className="flex flex-col gap-1">
-              <h2 className="text-sm font-semibold text-ink">{t('panel.unplaced')}</h2>
-              <ul className="flex flex-col gap-1 text-xs text-ink">
-                {unplaced.map((item) => (
-                  <li key={item.id}>
-                    {item.title} · {t('panel.weekOf', { week: item.weekStart })}
-                  </li>
-                ))}
-              </ul>
+                  <div className="mt-1 flex flex-col gap-1">
+                    {Array.from({ length: 6 }, (_, index) => (
+                      <div key={index} className="flex gap-1">
+                        {Array.from({ length: 7 }, (_, day) => (
+                          <Skeleton key={day} className="h-14 flex-1" />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <span className="sr-only">{t('loading')}</span>
+                </div>
+              ) : query.isError ? (
+                <div className="flex flex-col gap-3 p-6">
+                  <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
+                  <PillButton onClick={() => query.refetch()}>{t('retry')}</PillButton>
+                </div>
+              ) : (
+                <DragAndDropCalendar
+                  localizer={calendarLocalizerFor(WEEK_START_INDEX[weekStartsOn])}
+                  events={interactive}
+                  backgroundEvents={background}
+                  view={view}
+                  date={rbcDate}
+                  onNavigate={(nextDate: Date) => navigate(wallIso(nextDate))}
+                  onView={(nextView: View) => navigate(date, nextView as CalendarViewMode)}
+                  startAccessor="start"
+                  endAccessor="end"
+                  tooltipAccessor={(event: CalendarEvent) => labels.block(event)}
+                  step={15}
+                  timeslots={4}
+                  min={wallTime(0, 0)}
+                  max={wallTime(23, 59)}
+                  scrollToTime={wallTime(8, 0)}
+                  views={VIEWS as View[]}
+                  components={components}
+                  eventPropGetter={eventPropGetter}
+                  dayPropGetter={dayPropGetter}
+                  formats={{ timeGutterFormat: (value: Date) => hourLabel(value) }}
+                  messages={{ showMore: (target: number) => t('showMore', { count: target }) }}
+                  selectable
+                  resizable
+                  onEventDrop={onEventDrop}
+                  onEventResize={onEventDrop}
+                  onDropFromOutside={onDropFromOutside}
+                  dragFromOutsideItem={() => externalDragPreview}
+                />
+              )}
             </Surface>
-          ) : null}
-        </div>
-      </div>
 
-      {view === 'month' ? (
-        <details className="rounded-tile border border-black/5 p-3 text-sm dark:border-white/10">
-          <summary className="cursor-pointer font-medium text-ink dark:text-white">
-            {t('month.list')}
-          </summary>
-          <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-            {days.map((day) => {
-              const stat = monthStats.get(day) ?? { blocks: 0, minutes: 0 };
-              return (
-                <li key={day}>
-                  {t('month.summary', { date: day, blocks: stat.blocks, minutes: stat.minutes })}
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      ) : null}
-    </div>
+            <div className="flex flex-col gap-3">
+              <Surface variant="plain" className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold text-ink dark:text-white">
+                  {t('panel.free')}
+                </h2>
+                <p className="text-2xl font-normal text-ink dark:text-white">
+                  {Math.round((freeMinutes / 60) * 10) / 10} h
+                </p>
+                <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="size-2 rounded-full bg-sky" /> {t('legend.event')}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="size-2 rounded-full bg-ink" /> {t('legend.taskBlock')}
+                  </span>
+                </div>
+              </Surface>
+
+              {selected ? (
+                <Surface
+                  variant="plain"
+                  className="flex flex-col gap-2"
+                  data-testid="calendar-selection"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-sm font-semibold text-ink dark:text-white">
+                      {selected.title}
+                    </h2>
+                    <Badge variant="lavender">{t(`legend.${KIND_LABEL[selected.kind]}`)}</Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {selected.date} · {wallTimeLabel(selected.startMinutes)}–
+                    {wallTimeLabel(selected.endMinutes)}
+                  </p>
+                  {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        prefetch
+                        className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
+                        href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
+                      >
+                        {t('panel.start')}
+                      </Link>
+                      <div className="flex gap-2">
+                        <PillButton
+                          variant="ghost"
+                          className="flex-1"
+                          disabled={updateBlock.isPending}
+                          onClick={() =>
+                            updateBlock.mutate({
+                              id: selected.id.split(':')[1],
+                              patch: { status: 'DONE' },
+                            })
+                          }
+                        >
+                          {t('panel.done')}
+                        </PillButton>
+                        <PillButton
+                          variant="ghost"
+                          className="flex-1"
+                          disabled={updateBlock.isPending}
+                          onClick={() =>
+                            updateBlock.mutate({
+                              id: selected.id.split(':')[1],
+                              patch: { status: 'CANCELLED' },
+                            })
+                          }
+                        >
+                          {t('panel.cancel')}
+                        </PillButton>
+                      </div>
+                      <PillButton
+                        variant="ghost"
+                        disabled={deleteBlock.isPending}
+                        onClick={() => deleteBlock.mutate(selected.id.split(':')[1])}
+                      >
+                        {t('panel.delete')}
+                      </PillButton>
+                    </div>
+                  ) : null}
+                  <PillButton variant="ghost" onClick={() => setSelectedId(null)}>
+                    {t('panel.close')}
+                  </PillButton>
+                </Surface>
+              ) : null}
+
+              <Surface variant="plain" className="flex flex-col gap-2">
+                <h2 className="text-sm font-semibold text-ink dark:text-white">
+                  {t('panel.tasks')}
+                </h2>
+                <p className="text-[11px] text-muted-foreground">{t('panel.dragHint')}</p>
+                <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
+                  {(() => {
+                    const groups = groupTasksByDeadline(
+                      (tasks.data?.items ?? [])
+                        .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
+                        .map((task) => ({
+                          id: task.id,
+                          title: task.title,
+                          dueDate: task.dueDate,
+                          estimatedMinutes: task.estimatedMinutes,
+                        })),
+                    );
+                    if (groups.length === 0) return null;
+                    return groups.map((group) => (
+                      <div key={group.dueDate ?? 'none'} className="flex flex-col gap-1.5">
+                        <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          {group.dueDate ? deadlineLabel(group.dueDate) : t('panel.noDeadline')}
+                        </h3>
+                        {group.tasks.map((task) => (
+                          <TaskChip key={task.id} task={task} onPick={setPendingTask} />
+                        ))}
+                      </div>
+                    ));
+                  })()}
+                </div>
+              </Surface>
+
+              {unplaced.length > 0 ? (
+                <Surface variant="peach" className="flex flex-col gap-1">
+                  <h2 className="text-sm font-semibold text-ink">{t('panel.unplaced')}</h2>
+                  <ul className="flex flex-col gap-1 text-xs text-ink">
+                    {unplaced.map((item) => (
+                      <li key={item.id}>
+                        {item.title} · {t('panel.weekOf', { week: item.weekStart })}
+                      </li>
+                    ))}
+                  </ul>
+                </Surface>
+              ) : null}
+            </div>
+          </div>
+
+          {view === 'month' ? (
+            <details className="rounded-tile border border-black/5 p-3 text-sm dark:border-white/10">
+              <summary className="cursor-pointer font-medium text-ink dark:text-white">
+                {t('month.list')}
+              </summary>
+              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
+                {days.map((day) => {
+                  const stat = monthStats.get(day) ?? { blocks: 0, minutes: 0 };
+                  return (
+                    <li key={day}>
+                      {t('month.summary', {
+                        date: day,
+                        blocks: stat.blocks,
+                        minutes: stat.minutes,
+                      })}
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ) : null}
+        </Zone>
+      </DashboardZones>
+    </SkeletonHandoff>
   );
 }
