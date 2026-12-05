@@ -57,6 +57,17 @@ const duration = z
   .string()
   .regex(/^\d+[smhd]$/, "Expected a duration like '15m' or '30d'")
   .transform((value) => value);
+const firebaseAuthEmulatorHost = z.string().refine((value) => {
+  const match = /^(?:127\.0\.0\.1|localhost):([1-9][0-9]{0,4})$/.exec(value);
+  return match?.[0] === value && Number(match[1]) <= 65535;
+});
+
+function rejectProductionAuthEmulator(input: Record<string, string | undefined>): void {
+  // Firebase Admin reads this process setting itself, independently of the broker flag.
+  if (input.NODE_ENV === 'production' && input.FIREBASE_AUTH_EMULATOR_HOST !== undefined)
+    throw new Error('Invalid API environment: FIREBASE_AUTH_EMULATOR_HOST');
+}
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -118,6 +129,7 @@ const schema = z
     VAPID_SUBJECT: z.string().trim().min(3).optional(),
     FEATURE_FIREBASE_AUTH: flag.default(false),
     FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: flag.default(false),
+    FIREBASE_AUTH_EMULATOR_HOST: firebaseAuthEmulatorHost.optional(),
     FIREBASE_AUTH_PROJECT_ID: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z
@@ -152,6 +164,20 @@ const schema = z
           });
       }
     }
+    if (env.FEATURE_FIREBASE_AUTH) {
+      if (!env.FIREBASE_AUTH_PROJECT_ID)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_AUTH_PROJECT_ID'],
+          message: 'required for Firebase Web broker',
+        });
+      if (!env.FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64 && !env.FIREBASE_AUTH_EMULATOR_HOST)
+        ctx.addIssue({
+          code: 'custom',
+          path: ['FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64'],
+          message: 'required unless using the local Auth Emulator',
+        });
+    }
     if (env.NODE_ENV !== 'production') return;
     if (env.FEATURE_FIREBASE_AUTH) {
       const origin = new URL(env.WEB_APP_URL);
@@ -161,16 +187,6 @@ const schema = z
           path: ['WEB_APP_URL'],
           message: 'must be the public HTTPS Web origin listed in CORS_ORIGINS',
         });
-      for (const field of [
-        'FIREBASE_AUTH_PROJECT_ID',
-        'FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64',
-      ] as const)
-        if (!env[field])
-          ctx.addIssue({
-            code: 'custom',
-            path: [field],
-            message: 'required for Firebase Web broker',
-          });
     }
     if (env.AI_PROVIDER === 'mock')
       ctx.addIssue({
@@ -245,6 +261,7 @@ const schema = z
   });
 
 export function parseEnv(input: Record<string, string | undefined>) {
+  rejectProductionAuthEmulator(input);
   const result = schema.safeParse(input);
   if (!result.success) {
     // Report names only: URL validators and user-supplied values may contain credentials.
@@ -274,6 +291,7 @@ export type ApiEnv = ReturnType<typeof parseEnv>;
 
 export function loadEnv(): ApiEnv {
   if (process.env.OPENAPI_GENERATE === '1') {
+    rejectProductionAuthEmulator(process.env);
     // Standalone metadata generation needs neither credentials nor local services.
     return parseEnv({
       OPENAPI_GENERATE: '1',
