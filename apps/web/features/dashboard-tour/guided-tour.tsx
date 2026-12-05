@@ -7,23 +7,38 @@ import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 
 /**
- * First-run dashboard tour. `nextstepjs` is not part of the approved dependency
- * set (architecture/overview.md §8), so this is a small dependency-free
- * spotlight tour with the same contract: the launch screen stores a pending
- * flag, and the dashboard consumes it once. Steps skip themselves when their
- * anchor is absent (for example on a narrow layout).
+ * Dependency-free spotlight tour used across the app. `nextstepjs` is not part
+ * of the approved dependency set (architecture/overview.md §8), so this keeps
+ * the same contract: onboarding stores one persistent opt-in, and each tab
+ * shows its own short tour the first time it is opened after that opt-in.
  */
 export const TOUR_PENDING_KEY = 'fokuslah:onboarding-tour';
 
-const STEPS = [
-  { id: 'nav', selector: '[data-tour="nav"]' },
-  { id: 'focus', selector: '[data-tour="quick-focus"]' },
-  { id: 'summary', selector: '[data-tour="summary"]' },
-  { id: 'plan', selector: '[data-tour="plan"]' },
-] as const;
+export interface GuidedTourStep {
+  id: string;
+  selector: string;
+  titleKey: string;
+  bodyKey: string;
+}
 
-export function GuidedTour() {
-  const t = useTranslations('dashboard.tour');
+const SEEN_PREFIX = 'fokuslah:tour-seen:';
+const seenKey = (tourId: string) => `${SEEN_PREFIX}${tourId}`;
+
+/** Called when onboarding is restarted with the guide, so every tab re-introduces itself. */
+export function resetSeenTours(): void {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith(SEEN_PREFIX)) localStorage.removeItem(key);
+  }
+}
+
+export function GuidedTour({
+  tourId,
+  steps,
+}: {
+  tourId: string;
+  steps: readonly GuidedTourStep[];
+}) {
+  const t = useTranslations('tour');
   const [active, setActive] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -31,21 +46,20 @@ export function GuidedTour() {
 
   useEffect(() => {
     setMounted(true);
-    if (localStorage.getItem(TOUR_PENDING_KEY) === '1') {
-      // Consume immediately so a reload never restarts the tour unexpectedly.
-      localStorage.removeItem(TOUR_PENDING_KEY);
-      setActive(true);
-    }
-  }, []);
+    if (localStorage.getItem(TOUR_PENDING_KEY) !== '1') return;
+    if (localStorage.getItem(seenKey(tourId)) === '1') return;
+    setActive(true);
+  }, [tourId]);
 
   const finish = useCallback(() => {
+    localStorage.setItem(seenKey(tourId), '1');
     setActive(false);
     setRect(null);
-  }, []);
+  }, [tourId]);
 
   useEffect(() => {
     if (!active) return;
-    const step = STEPS[index];
+    const step = steps[index];
     if (!step) {
       finish();
       return;
@@ -53,7 +67,7 @@ export function GuidedTour() {
     const measure = () => {
       const element = document.querySelector(step.selector);
       if (!element) {
-        if (index < STEPS.length - 1) setIndex((current) => current + 1);
+        if (index < steps.length - 1) setIndex((current) => current + 1);
         else finish();
         return;
       }
@@ -66,21 +80,18 @@ export function GuidedTour() {
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
     };
-  }, [active, index, finish]);
+  }, [active, index, steps, finish]);
 
   if (!mounted || !active || !rect) return null;
 
-  const step = STEPS[index];
+  const step = steps[index];
   const tooltipWidth = 320;
   const above = rect.bottom + 220 > window.innerHeight;
   const top = above
     ? Math.max(12, rect.top - 200)
     : Math.min(window.innerHeight - 210, rect.bottom + 14);
-  const left = Math.min(
-    Math.max(12, rect.left),
-    Math.max(12, window.innerWidth - tooltipWidth - 12),
-  );
-  const last = index === STEPS.length - 1;
+  const left = Math.min(Math.max(12, rect.left), Math.max(12, window.innerWidth - tooltipWidth - 12));
+  const last = index === steps.length - 1;
 
   return createPortal(
     <div className="fixed inset-0 z-[70] pointer-events-none">
@@ -104,7 +115,7 @@ export function GuidedTour() {
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            {t('step', { current: index + 1, total: STEPS.length })}
+            {t('step', { current: index + 1, total: steps.length })}
           </span>
           <button
             type="button"
@@ -116,9 +127,9 @@ export function GuidedTour() {
           </button>
         </div>
         <h2 id="guided-tour-title" className="mt-2 text-lg font-semibold tracking-tight">
-          {t(`steps.${step.id}.title`)}
+          {t(step.titleKey)}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t(`steps.${step.id}.body`)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t(step.bodyKey)}</p>
         <div className="mt-4 flex items-center justify-between gap-2">
           <PillButton variant="ghost" size="sm" onClick={finish}>
             {t('skip')}

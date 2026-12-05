@@ -8,6 +8,7 @@ import { usePathname } from '@/i18n/navigation';
 import { useIsDark } from '@/stores/theme';
 import { useUiStore } from '@/stores/ui';
 import { AppHeader } from './app-header';
+import { TabTour } from '@/features/dashboard-tour';
 
 /**
  * Authenticated application chrome migrated from the supplied UI: a soft aura
@@ -53,9 +54,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <AppHeader />
           </div>
         )}
-        <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          data-tour="main"
+          className="min-w-0 focus:outline-none"
+        >
           {children}
         </main>
+        <TabTour />
       </div>
     </div>
   );

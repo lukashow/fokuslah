@@ -17,7 +17,6 @@ import {
   useFocusSessionSummaryQuery,
 } from '@/features/focus-sessions/hooks';
 import { usePreferencesQuery } from '@/features/users';
-import { GuidedTour } from '@/features/dashboard-tour';
 import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
@@ -302,7 +301,6 @@ export function DashboardView() {
           </div>
         </Zone>
       </DashboardZones>
-      <GuidedTour />
     </SkeletonHandoff>
   );
 }
