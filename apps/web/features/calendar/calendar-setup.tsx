@@ -20,6 +20,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  TimePicker,
 } from '@fokuslah/ui';
 import { APP_ROUTES } from '@fokuslah/shared';
 import {
@@ -32,12 +33,9 @@ import {
   useFlexibleBlocksQuery,
   useReplaceAvailabilityMutation,
 } from './hooks';
+import { findAvailabilityOverlaps } from './availability';
 
 const COLORS = ['lavender', 'sky', 'sage', 'peach', 'rose', 'amber', 'violet', 'slate'] as const;
-const TIMES = Array.from({ length: 96 }, (_, index) => {
-  const minutes = index * 15;
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-});
 
 interface AvailabilityDraft {
   weekday: Weekday;
@@ -66,6 +64,14 @@ export function CalendarSetup() {
       endTime: window.endTime,
       isPreferred: window.isPreferred,
     }));
+
+  // FR-CAL-03: mirror the server's overlap check so the user sees the conflict
+  // before saving (cross-midnight and week-wrap included).
+  const availabilityOverlaps = findAvailabilityOverlaps(drafts);
+  const conflictingRows = new Set(
+    availabilityOverlaps.flatMap((overlap) => [overlap.firstIndex, overlap.secondIndex]),
+  );
+  const hasAvailabilityOverlap = availabilityOverlaps.length > 0;
 
   const [fixed, setFixed] = useState({
     title: '',
@@ -147,8 +153,12 @@ export function CalendarSetup() {
                   className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground"
                 >
                   {t(field === 'startTime' ? 'from' : 'to')}
-                  <Select
+                  <TimePicker
                     value={window[field]}
+                    invalid={conflictingRows.has(index)}
+                    aria-label={`${t(`weekdays.${window.weekday}`)} ${t(
+                      field === 'startTime' ? 'from' : 'to',
+                    )}`}
                     onValueChange={(value) =>
                       setWindows(
                         drafts.map((item, position) =>
@@ -156,18 +166,7 @@ export function CalendarSetup() {
                         ),
                       )
                     }
-                  >
-                    <SelectTrigger className="w-auto px-2 py-1.5">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TIMES.map((time) => (
-                        <SelectItem key={time} value={time}>
-                          {time}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                 </label>
               ))}
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -190,9 +189,19 @@ export function CalendarSetup() {
               >
                 {t('remove')}
               </PillButton>
+              {conflictingRows.has(index) ? (
+                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/20 dark:text-red-300">
+                  {t('availability.overlapRow')}
+                </span>
+              ) : null}
             </div>
           ))}
         </div>
+        {hasAvailabilityOverlap ? (
+          <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+            {t('availability.overlap')}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <PillButton
             variant="ghost"
@@ -209,8 +218,11 @@ export function CalendarSetup() {
           <PillButton
             size="sm"
             data-testid="availability-save"
-            disabled={replaceAvailability.isPending}
-            onClick={() => replaceAvailability.mutate({ windows: drafts })}
+            disabled={replaceAvailability.isPending || hasAvailabilityOverlap}
+            onClick={() => {
+              if (hasAvailabilityOverlap) return;
+              replaceAvailability.mutate({ windows: drafts });
+            }}
           >
             {t('save')}
           </PillButton>
@@ -290,21 +302,11 @@ export function CalendarSetup() {
               className="flex flex-col gap-1 text-xs font-medium text-muted-foreground"
             >
               {t(field === 'startTime' ? 'from' : 'to')}
-              <Select
+              <TimePicker
+                className="w-full"
                 value={fixed[field]}
                 onValueChange={(value) => setFixed({ ...fixed, [field]: value })}
-              >
-                <SelectTrigger className="px-3 py-2">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIMES.map((time) => (
-                    <SelectItem key={time} value={time}>
-                      {time}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -426,21 +428,11 @@ export function CalendarSetup() {
               className="flex flex-col gap-1 text-xs font-medium text-muted-foreground"
             >
               {t(field === 'windowStart' ? 'from' : 'to')}
-              <Select
+              <TimePicker
+                className="w-full"
                 value={flexible[field]}
                 onValueChange={(value) => setFlexible({ ...flexible, [field]: value })}
-              >
-                <SelectTrigger className="px-3 py-2">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIMES.map((time) => (
-                    <SelectItem key={time} value={time}>
-                      {time}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             </label>
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
