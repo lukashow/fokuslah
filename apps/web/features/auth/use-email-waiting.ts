@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthResult } from '@fokuslah/schemas';
-import type { Locale } from '@fokuslah/shared';
 import { firebaseBrowserEnabled } from '@/lib/firebase-auth-boundary';
 import {
   clearPendingVerification,
@@ -13,19 +12,20 @@ import {
   VERIFICATION_INTERVAL,
   type PendingVerification,
 } from './pending-email-verification';
-import { completeEmailVerification, discardPendingEmail } from './complete-email-verification';
-import { authErrorCode } from './hooks';
+import {
+  completeEmailVerification,
+  discardPendingEmail,
+  type VerifiedSignup,
+} from './complete-email-verification';
 
 export function useEmailWaiting(
   enabled: boolean,
-  locale: Locale,
   onSuccess: (data: AuthResult) => void,
+  onSignupRequired: (signup: VerifiedSignup) => void,
 ) {
   const sdkEnabled = firebaseBrowserEnabled();
   const [waiting, setWaiting] = useState<PendingVerification>();
-  const [waitingError, setWaitingError] = useState<
-    'verificationExpired' | 'verificationRetry' | 'signupRequired'
-  >();
+  const [waitingError, setWaitingError] = useState<'verificationExpired' | 'verificationRetry'>();
   const controller = useRef<AbortController>(undefined);
   const retry = useRef<() => void>(undefined);
 
@@ -64,7 +64,7 @@ export function useEmailWaiting(
       if (abort.signal.aborted) return;
       if (Date.now() >= waiting.expiresAt) return expire();
       setWaitingError(undefined);
-      void completeEmailVerification(locale, abort.signal)
+      void completeEmailVerification(abort.signal)
         .then((result) => {
           if (abort.signal.aborted) return;
           if (!result) {
@@ -72,14 +72,12 @@ export function useEmailWaiting(
             return;
           }
           setWaiting(undefined);
-          onSuccess(result);
+          if ('signupUser' in result) onSignupRequired(result);
+          else onSuccess(result);
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           if (abort.signal.aborted) return;
-          if (authErrorCode(error, 'GENERIC') === 'AUTH_FIREBASE_SIGNUP_REQUIRED') {
-            setWaitingError('signupRequired');
-            cancel();
-          } else setWaitingError('verificationRetry');
+          setWaitingError('verificationRetry');
         });
     };
     const visible = () => {
@@ -142,7 +140,7 @@ export function useEmailWaiting(
       channel?.close();
       queueMicrotask(onTraversal);
     };
-  }, [cancel, enabled, locale, onSuccess, sdkEnabled, waiting]);
+  }, [cancel, enabled, onSignupRequired, onSuccess, sdkEnabled, waiting]);
 
   return { waiting, setWaiting, waitingError, cancel, retry };
 }

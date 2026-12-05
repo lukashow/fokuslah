@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TERMS_VERSION } from '@fokuslah/shared';
 import {
   emailActionSettings,
   readPendingVerification,
@@ -20,11 +19,7 @@ afterEach(() => {
 
 describe('pending email verification', () => {
   it('expires exactly five minutes after dispatch and never renews on read', () => {
-    rememberPendingVerification(
-      'fixture',
-      { displayName: 'Name', termsVersion: TERMS_VERSION },
-      9500,
-    );
+    rememberPendingVerification('fixture', 9500);
     vi.setSystemTime(9500 + VERIFICATION_TTL - 1);
     expect(readPendingVerification()?.uid).toBe('fixture');
     vi.setSystemTime(9500 + VERIFICATION_TTL);
@@ -36,6 +31,23 @@ describe('pending email verification', () => {
     rememberPendingVerification('fixture');
     vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'different-project');
     expect(readPendingVerification()).toBeUndefined();
+  });
+
+  it('does not recover the name or Terms from a legacy pending record', () => {
+    sessionStorage.setItem(
+      'fokuslah-pending-email',
+      JSON.stringify({
+        uid: 'fixture',
+        project: 'project-fixture',
+        expiresAt: 10_000 + VERIFICATION_TTL,
+        signup: { displayName: 'Old consent', termsVersion: 'old' },
+      }),
+    );
+    expect(readPendingVerification()).toEqual({
+      uid: 'fixture',
+      project: 'project-fixture',
+      expiresAt: 10_000 + VERIFICATION_TTL,
+    });
   });
 
   it('uses the same-origin localized continuation, not the OAuth handler', () => {

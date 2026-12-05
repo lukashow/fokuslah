@@ -1,7 +1,9 @@
 import type { AuthResult } from '@fokuslah/schemas';
-import { APP_ROUTES, TERMS_VERSION, type Locale } from '@fokuslah/shared';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { api } from '@/lib/api-client';
 import { getAuthStore } from '@/stores/auth';
+import type { FirebaseUser } from './firebase-client';
+import { authErrorCode } from './hooks';
 import {
   clearPendingVerification,
   readPendingVerification,
@@ -10,6 +12,8 @@ import {
 } from './pending-email-verification';
 
 let inFlight = false;
+
+export type VerifiedSignup = { signupUser: FirebaseUser; expiresAt: number };
 
 export function authHint() {
   return document.cookie.split(';').some((part) => part.trim() === 'fk_auth=1');
@@ -29,10 +33,9 @@ export function authDestination(user: AuthResult['user']) {
 }
 
 export async function completeEmailVerification(
-  locale: Locale,
   signal: AbortSignal,
   email?: string,
-): Promise<AuthResult | undefined> {
+): Promise<AuthResult | VerifiedSignup | undefined> {
   const pending = readPendingVerification();
   if (!pending || inFlight || signal.aborted || firstPartySessionPresent() || !navigator.locks)
     return;
@@ -82,20 +85,18 @@ export async function completeEmailVerification(
           return;
         const { data, error } = await api.POST('/auth/firebase', {
           signal,
-          body: pending.signup
-            ? {
-                idToken,
-                intent: 'SIGNUP',
-                ...(pending.signup.displayName === undefined
-                  ? {}
-                  : { displayName: pending.signup.displayName }),
-                acceptTerms: true,
-                termsVersion: TERMS_VERSION,
-                locale,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              }
-            : { idToken, intent: 'LOGIN' },
+          body: { idToken, intent: 'LOGIN' },
         });
+        if (!data && authErrorCode(error, 'GENERIC') === 'AUTH_FIREBASE_SIGNUP_REQUIRED') {
+          if (
+            !signal.aborted &&
+            !firstPartySessionPresent() &&
+            auth.currentUser === user &&
+            readPendingVerification()?.expiresAt === pending.expiresAt
+          )
+            return { signupUser: user, expiresAt: pending.expiresAt };
+          return;
+        }
         if (!data) throw error;
         clearPendingVerification();
         // The cookie was issued already; an SDK cleanup error must not retry the exchange.

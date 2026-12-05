@@ -8,7 +8,11 @@ import { EmailAction } from '@/features/auth/email-action';
 import { AuthProgress } from '@/features/auth/auth-progress';
 
 type Props = {
-  searchParams: Promise<{ lang?: string | string[]; continueUrl?: string | string[] }>;
+  searchParams: Promise<{
+    lang?: string | string[];
+    continueUrl?: string | string[];
+    mode?: string | string[];
+  }>;
 };
 
 function EmailActionLoading() {
@@ -18,13 +22,14 @@ function EmailActionLoading() {
 
 async function LocalizedEmailAction({ searchParams }: Props) {
   // Never pass the email action code as a server prop.
-  const { lang, continueUrl } = await searchParams;
+  const { lang, continueUrl, mode } = await searchParams;
   const locale = emailActionLocale(lang, continueUrl, getPublicWebEnv().appOrigin);
-  if (!locale) return <EmailAction />;
+  const initialReset = mode === 'resetPassword';
+  if (!locale) return <EmailAction initialReset={initialReset} />;
   const { auth } = await getMessages({ locale });
   return (
     <NextIntlClientProvider locale={locale} messages={{ auth }}>
-      <EmailAction />
+      <EmailAction initialReset={initialReset} />
     </NextIntlClientProvider>
   );
 }

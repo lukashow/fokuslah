@@ -6,10 +6,15 @@ import { APP_ROUTES, type Locale } from '@fokuslah/shared';
 import { RegisterSchema, type AuthResult } from '@fokuslah/schemas';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
-import { emailActionLocale, VERIFICATION_CONTINUE_QUERY } from '@/lib/firebase-auth-boundary';
+import {
+  emailActionLocale,
+  isAuthUiPreview,
+  VERIFICATION_CONTINUE_QUERY,
+} from '@/lib/firebase-auth-boundary';
 import { getAuthStore } from '@/stores/auth';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AuthProgress } from './auth-progress';
+import { authActionClass, authSecondaryLinkClass } from './auth-action-styles';
 import { AuthErrorAlert } from './auth-error-alert';
 import { FirebasePasswordField } from './firebase-password-field';
 import {
@@ -47,6 +52,7 @@ function readAction(locale: Locale) {
     action,
     handoff,
     isVerification: mode === 'verifyEmail',
+    isReset: mode === 'resetPassword',
     locale: actionLocale ?? locale,
   };
 }
@@ -78,10 +84,11 @@ async function applyAction(action: Action) {
   }
 }
 
-export function EmailAction() {
+export function EmailAction({ initialReset = false }: { initialReset?: boolean }) {
   const originalLocale = useLocale() as Locale;
   const [locale, setLocale] = useState(originalLocale);
   const [isVerification, setIsVerification] = useState(false);
+  const [isReset, setIsReset] = useState(initialReset);
   const t = useTranslations('auth.firebase');
   const router = useRouter();
   const [state, setState] = useState<State>('checking');
@@ -101,15 +108,19 @@ export function EmailAction() {
     });
     router.replace(authDestination(data.user), { locale });
   });
+  const goToSetup = useEffectEvent((locale: Locale) => {
+    router.replace(APP_ROUTES.REGISTER + '?finish=1', { locale });
+  });
 
   useEffect(() => {
-    const { action, locale, handoff, isVerification } = (input.current ??=
+    const { action, locale, handoff, isVerification, isReset } = (input.current ??=
       readAction(originalLocale));
     queueMicrotask(() => {
       setLocale(locale);
       setIsVerification(isVerification);
+      setIsReset(isReset);
     });
-    if (!action) {
+    if (!action || isAuthUiPreview()) {
       queueMicrotask(() => setState(handoff ? 'handoff' : 'invalid'));
       return;
     }
@@ -160,8 +171,12 @@ export function EmailAction() {
         // If verification won a race in another tab, use only independently verified
         // provider state or an existing matching first-party session to continue.
         try {
-          const data = await completeEmailVerification(locale, abort.signal, email);
-          if (data) route(data);
+          const data = await completeEmailVerification(abort.signal, email);
+          if (data && 'signupUser' in data) {
+            if (abort.signal.aborted || routed) return;
+            routed = true;
+            goToSetup(locale);
+          } else if (data) route(data);
         } catch {
           /* The existing session or a manual sign-in can still continue. */
         }
@@ -225,11 +240,12 @@ export function EmailAction() {
     }
   }
 
-  if (state === 'checking') return <AuthProgress label={t('checkingAction')} />;
+  if (state === 'checking')
+    return <AuthProgress label={t(isReset ? 'checkingResetLink' : 'checkingAction')} />;
   return (
     <div className="grid gap-4">
-      <h1 className="text-3xl font-semibold">
-        {t(state === 'reset' || state === 'done' ? 'resetTitle' : 'verifyTitle')}
+      <h1 className="text-center text-3xl font-semibold">
+        {t(isReset ? 'resetTitle' : 'verifyTitle')}
       </h1>
       {state === 'handoff' ? (
         <p role="status">{t('verificationContinueInSignup')}</p>
@@ -239,6 +255,7 @@ export function EmailAction() {
         <form className="grid gap-3" onSubmit={(event) => void reset(event)}>
           {resetError && <AuthErrorAlert>{t('actionRetry')}</AuthErrorAlert>}
           <FirebasePasswordField
+            label={t('newPassword')}
             value={password}
             rejected={rejected}
             onChange={(value) => {
@@ -246,8 +263,8 @@ export function EmailAction() {
               setRejected(false);
             }}
           />
-          <PillButton type="submit" disabled={saving}>
-            {t('resetTitle')}
+          <PillButton type="submit" className={authActionClass} disabled={saving}>
+            {t('saveNewPassword')}
           </PillButton>
         </form>
       ) : (
@@ -275,7 +292,12 @@ export function EmailAction() {
         </PillButton>
       )}
       {state !== 'reset' && (
-        <Link href={APP_ROUTES.LOGIN} locale={locale} prefetch={false} className="underline">
+        <Link
+          href={APP_ROUTES.LOGIN}
+          locale={locale}
+          prefetch={false}
+          className={isReset ? authSecondaryLinkClass : 'underline'}
+        >
           {t('signIn')}
         </Link>
       )}

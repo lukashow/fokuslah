@@ -83,7 +83,7 @@ it('applies one valid verification code without clicks and falls back with no pe
   await render();
   expect(f.check).toHaveBeenCalledOnce();
   expect(f.apply).toHaveBeenCalledExactlyOnceWith({}, 'fixture');
-  expect(f.complete).toHaveBeenCalledWith('en', expect.any(AbortSignal), 'fixture@example.test');
+  expect(f.complete).toHaveBeenCalledWith(expect.any(AbortSignal), 'fixture@example.test');
   expect(location.search).toBe('');
   expect(history.state).toEqual({ nextState: true });
   expect(host.textContent).toContain('verifiedContinue');
@@ -144,6 +144,41 @@ it('navigates after a successful same-tab exchange', async () => {
   await render();
   expect(f.replace).toHaveBeenCalledExactlyOnceWith('/onboarding', { locale: 'en' });
 });
+
+it('continues a verified signup to explicit setup instead of opening an app session', async () => {
+  f.complete.mockResolvedValueOnce({
+    signupUser: { uid: 'fixture' },
+    expiresAt: Date.now() + 10_000,
+  });
+  await render();
+  expect(f.replace).toHaveBeenCalledExactlyOnceWith('/register?finish=1', { locale: 'en' });
+  expect(getAuthStore().getState().session).toBeNull();
+});
+
+it('keeps the reset form hidden while it validates the link', async () => {
+  const validation = Promise.withResolvers<string>();
+  f.verifyReset.mockReturnValueOnce(validation.promise);
+  await render('resetPassword');
+  expect(host.querySelector('[role=status]')?.textContent).toBe('checkingResetLink');
+  expect(host.querySelector('input[type=password]')).toBeNull();
+  await act(async () => validation.resolve('fixture@example.test'));
+  expect(host.querySelector('input[type=password]')).not.toBeNull();
+  expect(host.textContent).toContain('saveNewPassword');
+  expect(f.apply).not.toHaveBeenCalled();
+  expect(f.complete).not.toHaveBeenCalled();
+});
+
+it.each(['auth/expired-action-code', 'auth/invalid-action-code'])(
+  'rejects a reset link before offering a password field: %s',
+  async (code) => {
+    f.verifyReset.mockRejectedValueOnce({ code });
+    await render('resetPassword');
+    expect(host.querySelector('input[type=password]')).toBeNull();
+    expect(host.querySelector('a[href="/forgot-password"]')).not.toBeNull();
+    expect(f.confirmReset).not.toHaveBeenCalled();
+    expect(f.apply).not.toHaveBeenCalled();
+  },
+);
 
 it.each([
   ['auth/expired-action-code', 'actionExpired'],

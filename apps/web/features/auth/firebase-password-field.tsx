@@ -15,10 +15,12 @@ export function FirebasePasswordField({
   value,
   onChange,
   rejected,
+  label,
 }: {
   value: string;
   onChange: (value: string) => void;
   rejected: boolean;
+  label?: string;
 }) {
   const t = useTranslations('auth.firebase');
   const id = useId();
@@ -107,11 +109,22 @@ export function FirebasePasswordField({
         setFocused(true);
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        const target = event.relatedTarget;
+        if (event.currentTarget.contains(target)) return;
+        if (
+          target instanceof HTMLButtonElement &&
+          target.type === 'submit' &&
+          target.form === event.currentTarget.closest('form')
+        ) {
+          // Don't move the submit button between pointer-down and click.
+          target.addEventListener('blur', () => setFocused(false), { once: true });
+        } else {
+          setFocused(false);
+        }
       }}
     >
       <AuthPasswordInput
-        label={t('password')}
+        label={label ?? t('password')}
         required
         autoComplete="new-password"
         value={value}

@@ -52,7 +52,7 @@ it.each([
     const now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
     expect(
-      rememberPendingVerification('pending', undefined, expired ? now - VERIFICATION_TTL + 1 : now),
+      rememberPendingVerification('pending', expired ? now - VERIFICATION_TTL + 1 : now),
     ).toBeDefined();
     clock.mockReturnValue(now + 2);
     expect(sessionStorage.length).toBe(1);

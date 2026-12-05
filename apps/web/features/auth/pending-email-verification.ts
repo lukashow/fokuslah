@@ -1,5 +1,4 @@
-import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
-import { RegisterSchema } from '@fokuslah/schemas';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { z } from 'zod';
 import { VERIFICATION_CONTINUE_QUERY } from '@/lib/firebase-auth-boundary';
 
@@ -11,13 +10,6 @@ const schema = z.object({
   project: z.string().min(1),
   expiresAt: z.number().int(),
   suspended: z.literal(true).optional(),
-  signup: z
-    .object({
-      // Read names from already-issued links; new signup attempts only save Terms.
-      displayName: RegisterSchema.shape.displayName.optional(),
-      termsVersion: z.literal(TERMS_VERSION),
-    })
-    .optional(),
 });
 export type PendingVerification = z.infer<typeof schema>;
 
@@ -86,17 +78,12 @@ export function suspendPendingVerification() {
   }
 }
 
-export function rememberPendingVerification(
-  uid: string,
-  signup?: PendingVerification['signup'],
-  dispatchedAt = Date.now(),
-) {
+export function rememberPendingVerification(uid: string, dispatchedAt = Date.now()) {
   clearPendingVerification();
   const state = schema.safeParse({
     uid,
     project: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     expiresAt: dispatchedAt + VERIFICATION_TTL,
-    signup,
   });
   if (!state.success || state.data.expiresAt <= Date.now()) return;
   try {
