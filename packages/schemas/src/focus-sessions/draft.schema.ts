@@ -15,3 +15,15 @@ export const GenerateSessionDraftSchema = z.strictObject({
 });
 
 export type GenerateSessionDraftInput = z.infer<typeof GenerateSessionDraftSchema>;
+
+/** `POST /focus-sessions/pick-tasks`: AI picks a focused working set. */
+export const PickSessionTasksRequestSchema = z.strictObject({
+  taskIds: z.array(z.uuid()).min(1).max(100),
+});
+
+export const PickSessionTasksResultSchema = z.strictObject({
+  taskIds: z.array(z.uuid()).min(1).max(SESSION_MAX_TASKS),
+});
+
+export type PickSessionTasksRequest = z.infer<typeof PickSessionTasksRequestSchema>;
+export type PickSessionTasksResult = z.infer<typeof PickSessionTasksResultSchema>;
