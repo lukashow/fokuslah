@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { AnimatePresence } from 'framer-motion';
 import { Icon, Kbd } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import {
@@ -11,6 +12,7 @@ import {
   SceneMusicDrawer,
 } from '@/features/ambience/components/scene-drawers';
 import { FocusSceneBackdrop } from '@/features/ambience/components/scene-backdrop';
+import { ModalPanel } from '@/components/motion/dashboard-motion';
 import { useAnalyticsOverviewQuery } from '@/features/analytics';
 import { useSessionTaskPanelQuery } from '../hooks';
 import { SessionTaskPanel } from '../session-task-panel';
@@ -150,37 +152,39 @@ export function FocusSessionScene({
               content. Each newly opened drawer stacks below the previously
               opened one. */}
             <div className="design-scrollbar pointer-events-none absolute right-0 top-[calc(100%+0.75rem)] z-20 flex max-h-[60dvh] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-y-auto pb-1 sm:w-80">
-              {renderScreenHud && drawers.includes('screen') ? (
-                <SceneDrawerCard onClose={() => close('screen')}>
-                  <div ref={setScreenDetails} />
-                </SceneDrawerCard>
-              ) : null}
-              {drawers
-                .filter((id) => id !== 'screen')
-                .map((id) => (
-                  <SceneDrawerCard key={id} onClose={() => close(id)}>
-                    {id === 'background' ? <SceneBackgroundDrawer /> : null}
-                    {id === 'music' ? <SceneMusicDrawer /> : null}
-                    {id === 'stats' ? (
-                      <SceneStatsDrawer
-                        focusHours={focusHours}
-                        goalPct={goalPct}
-                        doneGoals={doneGoals}
-                        openGoals={goals.length - doneGoals}
-                      />
-                    ) : null}
-                    {id === 'tasks' ? (
-                      <SceneTasksDrawer
-                        sessionId={session.id}
-                        connectionId={connectionId}
-                        currentTaskId={session.currentTaskId}
-                        doneGoals={doneGoals}
-                        totalGoals={goals.length}
-                      />
-                    ) : null}
-                    {id === 'habits' ? habitsDrawer : null}
+              <AnimatePresence initial={false}>
+                {renderScreenHud && drawers.includes('screen') ? (
+                  <SceneDrawerCard key="screen" onClose={() => close('screen')}>
+                    <div ref={setScreenDetails} />
                   </SceneDrawerCard>
-                ))}
+                ) : null}
+                {drawers
+                  .filter((id) => id !== 'screen')
+                  .map((id) => (
+                    <SceneDrawerCard key={id} onClose={() => close(id)}>
+                      {id === 'background' ? <SceneBackgroundDrawer /> : null}
+                      {id === 'music' ? <SceneMusicDrawer /> : null}
+                      {id === 'stats' ? (
+                        <SceneStatsDrawer
+                          focusHours={focusHours}
+                          goalPct={goalPct}
+                          doneGoals={doneGoals}
+                          openGoals={goals.length - doneGoals}
+                        />
+                      ) : null}
+                      {id === 'tasks' ? (
+                        <SceneTasksDrawer
+                          sessionId={session.id}
+                          connectionId={connectionId}
+                          currentTaskId={session.currentTaskId}
+                          doneGoals={doneGoals}
+                          totalGoals={goals.length}
+                        />
+                      ) : null}
+                      {id === 'habits' ? habitsDrawer : null}
+                    </SceneDrawerCard>
+                  ))}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -217,7 +221,7 @@ function SceneDrawerCard({
 }) {
   const t = useTranslations('focus.scene');
   return (
-    <section className="pointer-events-auto relative w-full rounded-card border border-white/80 bg-white/90 text-ink shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 dark:text-white dark:shadow-xl">
+    <ModalPanel className="pointer-events-auto relative w-full rounded-card border border-white/80 bg-white/90 text-ink shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 dark:text-white dark:shadow-xl">
       {children}
       <button
         type="button"
@@ -227,7 +231,7 @@ function SceneDrawerCard({
       >
         <Icon name="x" className="size-3.5" />
       </button>
-    </section>
+    </ModalPanel>
   );
 }
 
