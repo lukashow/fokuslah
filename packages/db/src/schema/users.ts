@@ -42,6 +42,7 @@ export const users = pgTable(
     passwordHash: text(),
     firebaseUid: text(),
     displayName: text().notNull(),
+    displayNameRequired: boolean().notNull().default(false),
     role: userRoleEnum().notNull().default('USER'),
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),
     emailVerifiedAt: timestamp({ withTimezone: true }),

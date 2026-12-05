@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "display_name_required" boolean DEFAULT false NOT NULL;
