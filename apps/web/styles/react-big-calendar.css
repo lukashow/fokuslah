@@ -76,13 +76,13 @@
   @apply bg-sage/70;
 }
 .rbc-event-week-fixed {
-  @apply border border-lavender bg-lavender/80;
+  @apply border border-lavender bg-lavender/80 text-ink;
 }
 .rbc-event-week-event {
-  @apply border border-sky bg-sky/80;
+  @apply border border-sky bg-sky/80 text-ink;
 }
 .rbc-event-week-flexible {
-  @apply border border-dashed border-violet-400 bg-white/70 dark:bg-white/10;
+  @apply border border-dashed border-violet-400 bg-white/70 text-ink dark:bg-white/10 dark:text-white;
 }
 .rbc-event-week-taskBlock {
   @apply bg-ink text-white dark:bg-white dark:text-ink;
