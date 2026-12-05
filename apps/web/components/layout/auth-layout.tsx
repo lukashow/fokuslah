@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { AuthIllustration } from '@/features/auth/auth-illustration';
+import { CanyonIllustration } from '@/features/auth/canyon-illustration';
+import { CanyonTimeProvider } from '@/features/auth/canyon-time';
 import { AuthTopBar } from '@/features/auth/auth-top-bar';
 
 /**
@@ -24,17 +25,19 @@ export default async function AuthLayout({
   const t = await getTranslations('auth');
 
   return (
-    <div className="grid min-h-dvh grid-cols-1 bg-mist text-ink transition-colors dark:bg-[#121316] dark:text-white lg:grid-cols-2">
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="flex flex-col justify-between px-6 py-7 focus:outline-none sm:px-14 lg:px-20"
-      >
-        <AuthTopBar persistAppearance={persistAppearance} />
-        <div className="mx-auto my-auto w-full max-w-[420px] py-12">{children}</div>
-        <p className="text-[11px] text-muted-foreground">{t('footer')}</p>
-      </main>
-      <AuthIllustration />
-    </div>
+    <CanyonTimeProvider>
+      <div className="grid min-h-dvh grid-cols-1 bg-mist text-ink transition-colors dark:bg-[#121316] dark:text-white lg:grid-cols-2">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex flex-col justify-between px-6 py-7 focus:outline-none sm:px-14 lg:px-20"
+        >
+          <AuthTopBar persistAppearance={persistAppearance} />
+          <div className="mx-auto my-auto w-full max-w-[420px] py-12">{children}</div>
+          <p className="text-[11px] text-muted-foreground">{t('footer')}</p>
+        </main>
+        <CanyonIllustration />
+      </div>
+    </CanyonTimeProvider>
   );
 }
