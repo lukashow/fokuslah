@@ -24,6 +24,10 @@ Of that original request, this proposal covers item 3. Removing the redundant li
 > 3. for reset password, is it a bug here? a reset link bring me to here. FOr reset password, it will bring to another page that require to verify their email first, after success, enter the new password.
 > 4. if an account doesnt exist request for a reset, output a msg said "this account doesnt ecist" something like this
 
+Clarification for item 3:
+
+> can we makethe 3 after click the verification link, it send the user to a page to enter new password implement by us allign with the theme and style
+
 ## 2. Interpretation
 
 - For Firebase Web email/password, Google, and GitHub, remove the Terms checkbox from the initial registration screen. If a verified identity is already linked to an eligible Fokuslah! account, sign in directly without asking for Terms or a name.
@@ -33,7 +37,7 @@ Of that original request, this proposal covers item 3. Removing the redundant li
 - Do not ask for Terms again from an existing account, including CR-0030 accounts still waiting to save a name. Preserve their current name-step behavior, verified GitHub proof rules, first-party route restrictions, and default-off flags. Legacy signup, Android, and the extension are unchanged.
 - **Theme during loading.** Use the same resolved appearance as the auth page for initial and in-flow loading states: respect an explicit Light or Dark choice already saved in this browser, and follow the existing System/default behavior otherwise. Carry that appearance through provider returns, signup handoffs, and email-action documents, including the first visible paint before client hydration. Reuse existing theme tokens and the CSP nonce policy; do not fetch account preferences on a public auth page.
 - **Forgot-password layout.** Put the **Sign in** return action below the reset-link submission in a full-width, outlined secondary control that matches the form and existing theme. Keep it a keyboard-accessible navigation link, distinct from the primary **Send password reset link** action, in both request and confirmation states.
-- **Password-reset link.** Open a localized Fokuslah! action page that shows progress while it validates the reset code. Access to the valid one-time link proves control of the inbox for this reset; do not require a second email, apply a signup-verification code, or change the account's verification status. Only then show the new-password form. On success, show confirmation and a way back to Sign in; do not create a session. On an expired, used, or invalid link, offer a new reset request. Preserve first-party action-page handling and existing session-revocation behavior.
+- **Password-reset link.** Open the Fokuslah!-built, localized `/[locale]/auth/action` page in the same branded auth layout as Sign in. Show “Checking your reset link…” while validating the one-time code. On success, automatically replace the loader on that page with **Set a new password**, reusing the themed password field, show/hide control, password requirements, and primary action styling. The user enters the password only on this first-party form, never on a provider-hosted screen or in a URL. Access to the valid reset link proves control of the inbox for this reset; do not require a second email, apply a signup-verification code, or change the account's verification status. The signup email verification link remains a separate flow and never opens this form. On success, show confirmation and a way back to Sign in; do not create a session. On an expired, used, or invalid link, offer a new reset request. Preserve existing session-revocation behavior.
 - **Reset requests for missing accounts.** Keep the same public confirmation for syntactically valid addresses whether an account exists or not. An explicit “account doesn't exist” response would let someone check who is registered and conflicts with the no-enumeration rule. Improve the generic message with next steps: check spam, check the email address, or try the original sign-in method. Local developers can check fixture accounts in the Auth Emulator UI without adding an app lookup or changing production protections.
 
 ## 3. Decisions
@@ -84,3 +88,4 @@ Public recovery stays less specific for legitimate users who mistype an address,
 
 - 2026-12-05: Initial signup and Terms proposal.
 - 2026-12-06: Added theme-matched loading, a boxed Sign in link, first-party reset-link verification, and clearer non-enumerating recovery copy. Proposed only; no application, specification, or production configuration changes.
+- 2026-12-06: Clarified that a valid reset link opens the themed Fokuslah! new-password form directly after the loading state, not a provider screen or the signup verification flow.
