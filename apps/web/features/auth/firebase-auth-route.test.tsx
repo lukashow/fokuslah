@@ -173,15 +173,42 @@ it('renders an updating checklist from the provider policy on new-password field
   expect(fixture.validatePassword).not.toHaveBeenCalled();
 });
 
-it('keeps the policy-unavailable notice out of the initial render and leaves signup usable', async () => {
-  fixture.validatePassword.mockRejectedValue(new Error('unavailable'));
+it('keeps local rules on failure and loads the additional rules on the next focus', async () => {
+  fixture.validatePassword
+    .mockRejectedValueOnce(new Error('temporarily unavailable'))
+    .mockResolvedValue({
+      passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
+      containsUppercaseLetter: false,
+    });
   await mount('register');
-  expect(container.textContent).not.toContain('policyUnavailable');
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
   await focusNewPassword();
   expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
-  expect(container.textContent).toContain('policyUnavailable');
-  expect(fixture.validatePassword).toHaveBeenCalledOnce();
-  expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+  expect(container.querySelector('[data-password-rule="upper"]')).toBeNull();
+  expect(container.textContent).not.toContain('policyUnavailable');
+  expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
+  await act(async () => container.querySelector<HTMLInputElement>('input[type="email"]')?.focus());
+  await focusNewPassword();
+  expect(fixture.validatePassword).toHaveBeenCalledTimes(2);
+  expect(container.querySelector('[data-password-rule="upper"]')).not.toBeNull();
+});
+
+it('keeps the preview offline and explains why account actions do not run', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'fokuslah-auth-ui-fixture');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_APP_ID', '1:123:web:abcdef');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'fake-api-key');
+  await act(async () => root.render(<FirebaseAuthRoute route="register" />));
+  await focusNewPassword();
+  expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
+  expect(fixture.returnedUser).not.toHaveBeenCalled();
+  const social = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'google',
+  );
+  await act(async () => social?.click());
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('credentialErrors.previewOnly');
+  expect(fixture.providerRedirect).not.toHaveBeenCalled();
+  expect(fixture.post).not.toHaveBeenCalled();
 });
 
 it('shows specific guidance when the provider rejects a proposed password', async () => {
@@ -228,12 +255,14 @@ it.each(['login', 'register'] as const)(
   },
 );
 
-it('keeps the generic error for an unrelated provider failure', async () => {
+it('uses a sign-in-specific fallback for an unknown provider failure', async () => {
   fixture.returnedUser.mockRejectedValueOnce(
     Object.assign(new Error(), { code: 'auth/unknown-provider-error' }),
   );
   await mount('login');
-  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe(
+    'credentialErrors.signInFailed',
+  );
 });
 
 async function submitEmailSignup() {
@@ -399,7 +428,9 @@ it('keeps GitHub proof for a signup retry after a transient failure', async () =
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
   await act(async () => terms.click());
   await act(async () => submit.click());
-  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe(
+    'credentialErrors.signupFailed',
+  );
   await act(async () => submit.click());
   expect(fixture.post).toHaveBeenCalledTimes(3);
   for (const [, request] of fixture.post.mock.calls.slice(1)) {
@@ -597,6 +628,8 @@ it.each([
   ['auth/user-not-found', 'userNotFound'],
   ['auth/invalid-email', 'invalidEmail'],
   ['auth/network-request-failed', 'network'],
+  ['auth/invalid-api-key', 'configuration'],
+  ['auth/operation-not-allowed', 'methodUnavailable'],
   ['auth/too-many-requests', 'rateLimited'],
   ['auth/email-already-in-use', 'emailTaken'],
   ['429', 'rateLimited'],

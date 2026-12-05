@@ -550,6 +550,13 @@
   "auth": {
     "firebase": {
       "credentialErrors": {
+        "configuration": "Sign-in isn’t configured for this site. Contact the site administrator.",
+        "methodUnavailable": "This sign-in option is currently unavailable. Choose another way to sign in.",
+        "serviceUnavailable": "The sign-in service is temporarily unavailable. Please try again in a moment.",
+        "previewOnly": "This local preview only shows the screens. Sign-in and account creation are disabled.",
+        "signInFailed": "We couldn’t sign you in. Try again or choose another sign-in method.",
+        "signupFailed": "We couldn’t create your account. Try again or choose another signup method.",
+        "resetFailed": "We couldn’t request a password reset. Please try again.",
         "wrongPassword": "Incorrect password. Please try again.",
         "invalidCredential": "Incorrect email or password.",
         "userNotFound": "No account found with this email.",
@@ -601,7 +608,6 @@
         "pending": "Not checked yet:",
         "met": "Met:",
         "missing": "Not met:",
-        "policyUnavailable": "Extra password requirements couldn’t be loaded. You can still continue; the server will check your password.",
         "policyRejected": "Your password does not meet all requirements below."
       },
       "resetSend": "Send password reset link",

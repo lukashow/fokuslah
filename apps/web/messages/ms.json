@@ -550,6 +550,13 @@
   "auth": {
     "firebase": {
       "credentialErrors": {
+        "configuration": "Log masuk belum dikonfigurasi untuk laman ini. Hubungi pentadbir laman.",
+        "methodUnavailable": "Pilihan log masuk ini tidak tersedia buat masa ini. Pilih cara lain untuk log masuk.",
+        "serviceUnavailable": "Perkhidmatan log masuk tergendala buat sementara. Sila cuba sebentar lagi.",
+        "previewOnly": "Pratonton setempat ini hanya memaparkan skrin. Log masuk dan penciptaan akaun dilumpuhkan.",
+        "signInFailed": "Log masuk tidak berjaya. Cuba lagi atau pilih cara lain untuk log masuk.",
+        "signupFailed": "Akaun tidak dapat dicipta. Cuba lagi atau pilih cara pendaftaran yang lain.",
+        "resetFailed": "Permintaan tetapan semula kata laluan tidak berjaya. Sila cuba lagi.",
         "wrongPassword": "Kata laluan tidak betul. Sila cuba lagi.",
         "invalidCredential": "E-mel atau kata laluan tidak betul.",
         "userNotFound": "Tiada akaun ditemui untuk alamat e-mel ini.",
@@ -601,7 +608,6 @@
         "pending": "Belum disemak:",
         "met": "Dipenuhi:",
         "missing": "Belum dipenuhi:",
-        "policyUnavailable": "Syarat tambahan kata laluan tidak dapat dimuatkan. Anda masih boleh meneruskan; pelayan akan menyemak kata laluan anda.",
         "policyRejected": "Kata laluan anda tidak memenuhi semua syarat di bawah."
       },
       "resetSend": "Hantar pautan tetapan semula",

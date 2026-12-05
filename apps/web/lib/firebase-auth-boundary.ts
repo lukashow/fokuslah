@@ -37,3 +37,12 @@ export function firebaseBrowserEnabled(): boolean {
     )
   );
 }
+
+/** Recognize the exact dummy configuration used by the local UI preview. */
+export function isAuthUiPreview(): boolean {
+  return (
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === 'fokuslah-auth-ui-fixture' &&
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID === '1:123:web:abcdef' &&
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY === 'fake-api-key'
+  );
+}

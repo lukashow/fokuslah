@@ -7,6 +7,7 @@ import { RegisterSchema } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { AuthPasswordInput } from './auth-password-input';
 import { AuthErrorAlert } from './auth-error-alert';
+import { isAuthUiPreview } from '@/lib/firebase-auth-boundary';
 
 const passwordSchema = RegisterSchema.shape.password;
 
@@ -23,12 +24,12 @@ export function FirebasePasswordField({
   const id = useId();
   const initialPolicy = useRef<Promise<PasswordValidationStatus> | null>(null);
   const [status, setStatus] = useState<PasswordValidationStatus>();
-  const [unavailable, setUnavailable] = useState(false);
+  const policyFailed = useRef(false);
   const [focused, setFocused] = useState(false);
-  const [activated, setActivated] = useState(false);
+  const [focusCount, setFocusCount] = useState(0);
 
   useEffect(() => {
-    if (!activated && !rejected && !value) return;
+    if (isAuthUiPreview() || (!focusCount && !rejected && !value)) return;
     let current = true;
     void (async () => {
       const { openFirebase, sdk } = await import('./firebase-client');
@@ -41,18 +42,18 @@ export function FirebasePasswordField({
       const validation = value ? await sdk.validatePassword(auth, value) : initial;
       if (current) {
         setStatus(validation);
-        setUnavailable(false);
       }
     })().catch(() => {
       if (current) {
-        setStatus(undefined);
-        setUnavailable(true);
+        // Keep the known local rules (and any already-loaded policy). Retry
+        // on the next focus, not on every keystroke after a failed request.
+        policyFailed.current = true;
       }
     });
     return () => {
       current = false;
     };
-  }, [activated, value, rejected]);
+  }, [focusCount, value, rejected]);
 
   const min = passwordSchema.minLength ?? 0;
   const max = passwordSchema.maxLength ?? Number.MAX_SAFE_INTEGER;
@@ -90,8 +91,13 @@ export function FirebasePasswordField({
   return (
     <div
       className="grid gap-2"
-      onFocus={() => {
-        setActivated(true);
+      onFocus={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        if (policyFailed.current) {
+          initialPolicy.current = null;
+          policyFailed.current = false;
+        }
+        setFocusCount((count) => count + 1);
         setFocused(true);
       }}
       onBlur={(event) => {
@@ -136,11 +142,6 @@ export function FirebasePasswordField({
               );
             })}
           </ul>
-          {unavailable && (
-            <p role="status" className="text-xs text-muted-foreground">
-              {t('passwordRules.policyUnavailable')}
-            </p>
-          )}
         </div>
       )}
     </div>

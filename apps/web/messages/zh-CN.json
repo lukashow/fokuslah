@@ -550,6 +550,13 @@
   "auth": {
     "firebase": {
       "credentialErrors": {
+        "configuration": "此网站尚未配置登录服务。请联系网站管理员。",
+        "methodUnavailable": "此登录方式暂不可用。请选择其他方式登录。",
+        "serviceUnavailable": "登录服务暂不可用，请稍后重试。",
+        "previewOnly": "此本地预览仅展示界面，登录和注册功能已停用。",
+        "signInFailed": "登录未成功。请重试或选择其他登录方式。",
+        "signupFailed": "创建账号未成功。请重试或选择其他注册方式。",
+        "resetFailed": "无法发送密码重置请求，请重试。",
         "wrongPassword": "密码不正确，请重试。",
         "invalidCredential": "邮箱或密码不正确。",
         "userNotFound": "未找到使用该邮箱的账号。",
@@ -601,7 +608,6 @@
         "pending": "尚未检查：",
         "met": "已满足：",
         "missing": "未满足：",
-        "policyUnavailable": "暂时无法加载额外的密码要求。你仍可继续，服务器会检查密码。",
         "policyRejected": "密码未满足以下要求。"
       },
       "resetSend": "发送密码重置链接",

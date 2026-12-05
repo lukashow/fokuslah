@@ -9,7 +9,11 @@ import { FirebaseExchangeSchema, RegisterSchema } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
-import { firebaseBrowserEnabled, firebaseLoginTarget } from '@/lib/firebase-auth-boundary';
+import {
+  firebaseBrowserEnabled,
+  firebaseLoginTarget,
+  isAuthUiPreview,
+} from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ForgotPasswordForm } from './forgot-password-form';
@@ -62,6 +66,11 @@ const credentialErrors: Readonly<Record<string, string>> = {
   AUTH_EMAIL_NOT_VERIFIED: 'emailNotVerified',
   'auth/network-request-failed': 'network',
   'auth/user-disabled': 'accountDisabled',
+  'auth/invalid-api-key': 'configuration',
+  'auth/app-not-authorized': 'configuration',
+  'auth/unauthorized-domain': 'configuration',
+  'auth/operation-not-allowed': 'methodUnavailable',
+  'auth/internal-error': 'serviceUnavailable',
   AUTH_FIREBASE_SIGNUP_REQUIRED: 'signupRequired',
 };
 
@@ -319,7 +328,7 @@ function FirebaseCredentials({
   );
 
   useEffect(() => {
-    if (!firebaseBrowserEnabled() || forgot || (reauth && !appSession)) return;
+    if (isAuthUiPreview() || !firebaseBrowserEnabled() || forgot || (reauth && !appSession)) return;
     let mounted = true;
     void loadFirebase()
       .then(async (firebase) => {
@@ -356,6 +365,10 @@ function FirebaseCredentials({
 
   async function perform(action: () => Promise<void>) {
     if (busy) return;
+    if (isAuthUiPreview()) {
+      setError('previewOnly');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -489,9 +502,19 @@ function FirebaseCredentials({
         <AuthErrorAlert>
           {accountConflict
             ? t('accountSignInConflict')
-            : credentialError
-              ? t('credentialErrors.' + credentialError)
-              : tError(tError.has(error) ? error : 'GENERIC')}
+            : error === 'previewOnly'
+              ? t('credentialErrors.previewOnly')
+              : credentialError
+                ? t('credentialErrors.' + credentialError)
+                : error !== 'GENERIC' && tError.has(error)
+                  ? tError(error)
+                  : t(
+                      forgot
+                        ? 'credentialErrors.resetFailed'
+                        : signup || firebaseUser
+                          ? 'credentialErrors.signupFailed'
+                          : 'credentialErrors.signInFailed',
+                    )}
         </AuthErrorAlert>
       )}
       {proof ? (
@@ -671,9 +694,10 @@ function FirebaseEmailAction({
   const [password, setPassword] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error' | 'policyRejected'>('idle');
   const reset = mode === 'resetPassword';
+  const preview = isAuthUiPreview();
   async function apply(event: FormEvent) {
     event.preventDefault();
-    if (!code || state === 'busy') return;
+    if (preview || !code || state === 'busy') return;
     if (reset && !RegisterSchema.shape.password.safeParse(password).success) {
       setState('policyRejected');
       return;
@@ -703,7 +727,11 @@ function FirebaseEmailAction({
         </>
       ) : (
         <>
-          {(!code || state === 'error') && <p role="alert">{t('actionError')}</p>}
+          {preview ? (
+            <AuthErrorAlert>{t('credentialErrors.previewOnly')}</AuthErrorAlert>
+          ) : (
+            (!code || state === 'error') && <AuthErrorAlert>{t('actionError')}</AuthErrorAlert>
+          )}
           <form className="grid gap-3" onSubmit={(event) => void apply(event)}>
             {reset && (
               <FirebasePasswordField
@@ -715,7 +743,7 @@ function FirebaseEmailAction({
                 }}
               />
             )}
-            <PillButton type="submit" disabled={!code || state === 'busy'}>
+            <PillButton type="submit" disabled={preview || !code || state === 'busy'}>
               {t(reset ? 'resetTitle' : 'verifyTitle')}
             </PillButton>
           </form>
