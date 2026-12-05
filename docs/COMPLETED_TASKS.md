@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-03 — **M7-01…M7-05 done; milestone M7 complete.** Manual Firefox MV3 acceptance signed off (16/16 Pass in [firefox-checklist.md](../apps/extension/tests/manual/firefox-checklist.md) on Firefox Desktop Windows at `ea0ae23`), and live Docker Redis restart-durability verified (`docker compose restart redis` + fresh `ScreenLossRecovery` replayed exactly 1 pause at the original disconnect cutoff with zero duplicate pauses). Firefox manifest now carries `extension@fokuslah.lukas.how` and `data_collection_permissions`. Both enforcement flags remain off by default.
+
 - 2026-12-03 — **ADR 0021 accepted; M4-03 local detector implemented on a branch.** Chromium and Firefox ran the same-origin q8 SigLIP worker, restarted it, and failed locally on missing graph/WASM. Web lint, typecheck, 189 unit tests, evaluation build, docs checks and 7 focused Playwright tests passed. No third-party browser requests observed. Production staging remains blocked on signature privacy, redistribution and supported-device/quality review.
 
 - 2026-12-02 — **M7 extension UI polish (branch only).** Private-site edits save individually through the existing revision check. Options separates the web reminder setting from browser grants; the launcher fits narrow widths. Enforcement flags and the manual Firefox and Redis release gates are unchanged.

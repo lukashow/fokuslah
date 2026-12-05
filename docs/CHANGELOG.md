@@ -33,6 +33,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Keep auth input locked while restoring a social redirect, preserve safe login destinations across locales, and show one public error for invalid credentials (CR-0027).
+- **web:** Restore language names, retry password-policy lookup after a rejection, and preserve the dashboard summary button's contrast in dark mode (CR-0027).
+- **Developer tooling:** Bind the emulator-backed Web and API to loopback and run the pinned Firebase CLI with an allowlisted environment (CR-0028).
+
 - **Web auth:** When an email is already associated with another sign-in method, the alert tells users to use their original method instead of asking them to retry (CR-0025, CR-0026).
 - **Web auth:** Sign-in and registration show email, Google and GitHub together with Fokuslah! wording. Verified email registrations can finish from the same form; legacy password URLs still work, and the authentication provider is named only in the privacy notice (CR-0025, CR-0026).
 - **Firebase Web auth:** Isolate the default-off broker from legacy login quotas, bind deletion confirmation to a live session, preserve legacy password recovery, harden the OAuth helper, and make GitHub signup retry and email recovery clearer (CR-0025, CR-0026).

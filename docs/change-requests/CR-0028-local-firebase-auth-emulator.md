@@ -120,6 +120,8 @@ No effects on product scope, user lifecycle, domain model, persisted data schema
 - Keep GitHub's real verified-primary-email check out of emulator mode; simulated sign-in is not a pass for production OAuth or GitHub proof.
 - Browser testing confirmed that the Firebase SDK's emulated redirect return still loads its Google-hosted iframe bootstrap. The requester approved that narrow script allowance for development auth documents only on 2026-12-05. Do not allow cloud Auth API or live OAuth provider traffic in emulator mode.
 
+- The launcher pins `firebase-tools@15.38.1` and starts it with an explicit host-tool environment. The upstream local emulator picker is a separate document outside Fokuslah!'s CSP; its markup references `unpkg.com` and Google Fonts. That boundary is allowed only for the development emulator. Unexpected third-party requests from Fokuslah!'s app document fail the local verification.
+
 ## 5. Application Log
 
 Approved by the requester on 2026-12-05. The follow-up approval permits only the SDK redirect bootstrap scripts on development auth documents.

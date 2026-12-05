@@ -92,6 +92,8 @@ Keep Firebase's default hosted email action URL for verification and password re
 
 With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm dev:auth` from the repository root. This builds the workspace packages, starts disposable local PostgreSQL and Redis, applies the database migrations, and runs the Auth Emulator, Web and API in one terminal. It uses the demo project and does not edit either local env file. Open [local signup](http://localhost:3000/en/register) when Web is ready. Press Enter in the launcher terminal to stop the stack. Test accounts and database contents are not kept. If the terminal was forcibly closed, run `pnpm dev:auth --stop` to remove any leftover launcher containers. Do not expose the development servers through a tunnel. The first run can require downloads.
 
+With that disposable stack running, execute `node --import tsx apps/web/tests/local/auth-emulator-smoke.ts` from the root. The smoke check asserts the two app listener addresses, simulated signup and the dark-mode login and dashboard CTA contrast. It creates a fictional emulator account.
+
 #### Manual setup
 
 Use this option with local PostgreSQL and Redis only. Run the Web and API processes on the host. No Firebase Console project, hosting, service-account credentials, or shared users are needed. Start from a working local checkout using the root `.env` for the API and `apps/web/.env.local` for Web. Use fresh local files or remove any live provider configuration before continuing.
@@ -117,8 +119,8 @@ NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF=false
 ```
 
 1. In PowerShell at the checkout root, run `docker compose up -d postgres redis` and `pnpm db:migrate` if your local database is not initialized. Never point the local app at a shared database.
-2. In a separate PowerShell window at the checkout root, run `npx.cmd firebase-tools emulators:start --only auth --project demo-fokuslah`. Auth binds only to port 9099 on loopback and the Emulator UI to port 4001. Port 4000 is reserved for the API.
-3. Run `pnpm dev` in another window. Open `http://localhost:3000/en/register`. Use a fictional email; open the verification link printed by the emulator, then return to the app to finish signup. The emulator does not send real email. Sign out and log back in. Use the emulator's local picker for simulated Google and GitHub, not real provider credentials. Social redirect completion needs internet access to the SDK bootstrap scripts at `apis.google.com`; credential exchange stays on loopback.
+2. In a separate PowerShell window at the checkout root, run `npx.cmd firebase-tools@15.38.1 emulators:start --only auth --project demo-fokuslah`. Auth binds only to port 9099 on loopback and the Emulator UI to port 4001. Port 4000 is reserved for the API.
+3. Run `pnpm --filter @fokuslah/api dev` and `pnpm --filter @fokuslah/web dev -H 127.0.0.1` in separate windows. Open `http://localhost:3000/en/register`. Use a fictional email; open the verification link printed by the emulator, then return to the app to finish signup. The emulator does not send real email. Sign out and log back in. Use the emulator's local picker for simulated Google and GitHub, not real provider credentials. Social redirect completion needs internet access to the SDK bootstrap scripts at `apis.google.com`; credential exchange stays on loopback.
 4. Press Ctrl+C in the emulator and app windows to stop them. Emulator identities are ephemeral by default; Fokuslah! accounts and sessions persist in the local database. Use a fresh local test email after restarting the emulator unless you have preserved its data. Never import production identity data.
 
 ## 5. CI/CD (`.github/workflows/`)
