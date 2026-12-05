@@ -1617,6 +1617,9 @@
       "add": "Add window",
       "overlap": "These windows overlap. Adjust the highlighted times before saving."
     },
+    "preview": {
+      "title": "Week preview"
+    },
     "fixed": {
       "title": "Fixed commitments",
       "name": "Title",

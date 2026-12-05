@@ -1617,6 +1617,9 @@
       "add": "Tambah tetingkap",
       "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
     },
+    "preview": {
+      "title": "Pratonton minggu"
+    },
     "fixed": {
       "title": "Komitmen tetap",
       "name": "Tajuk",

@@ -94,7 +94,7 @@
 
 .rbc-slot-selection {
   @apply rounded-control bg-ink/10 dark:bg-white/20;
-   font-weight: 600;
+  font-weight: 600;
 }
 
 /* Month view */
@@ -167,4 +167,32 @@
 .rbc-day-bg:focus-visible,
 .rbc-show-more:focus-visible {
   @apply outline-2 outline-offset-2 outline-ink dark:outline-white;
+}
+
+/* Compact week preview on the calendar setup screen (CR-UI): the same week
+ * surface as the calendar page, scaled down to sit beside the availability
+ * editor without changing the full calendar's dimensions. */
+.calendar-preview .rbc-calendar {
+  @apply h-[420px] min-h-0 text-[11px];
+}
+
+.calendar-preview .rbc-time-view {
+  @apply min-h-0;
+}
+
+.calendar-preview .rbc-time-content {
+  @apply overflow-y-auto;
+}
+
+.calendar-preview .rbc-header {
+  @apply py-1 text-[10px];
+}
+
+.calendar-preview .rbc-label {
+  @apply px-1 text-[9px];
+}
+
+.calendar-preview .rbc-time-view .rbc-event,
+.calendar-preview .rbc-day-slot .rbc-event {
+  @apply px-1 py-0.5 text-[9px];
 }

@@ -35,6 +35,7 @@ import {
   useReplaceAvailabilityMutation,
 } from './hooks';
 import { findAvailabilityOverlaps } from './availability';
+import { WeeklyPreview } from './weekly-preview';
 
 const COLORS = ['lavender', 'sky', 'sage', 'peach', 'rose', 'amber', 'violet', 'slate'] as const;
 
@@ -107,118 +108,117 @@ export function CalendarSetup() {
         </PillLink>
       </header>
 
-      <Surface className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-normal text-ink dark:text-white">
-            {t('availability.title')}
-          </h2>
-          {drafts.length === 0 ? (
-            <Badge variant="lavender">{t('availability.default')}</Badge>
-          ) : null}
-        </div>
-        <p className="text-xs text-muted-foreground">{t('availability.hint')}</p>
-        <div className="flex flex-col gap-2">
-          {drafts.map((window, index) => (
-            <div
-              key={index}
-              className="flex flex-wrap items-end gap-2"
-              data-testid="availability-row"
-            >
-              <label className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground">
-                {t('day')}
-                <Select
-                  value={window.weekday}
-                  onValueChange={(value) =>
-                    setWindows(
-                      drafts.map((item, position) =>
-                        position === index ? { ...item, weekday: value as Weekday } : item,
-                      ),
-                    )
-                  }
-                >
-                  <SelectTrigger className="w-auto px-2 py-1.5">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {WEEKDAYS.map((day) => (
-                      <SelectItem key={day} value={day}>
-                        {t(`weekdays.${day}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </label>
-              {(['startTime', 'endTime'] as const).map((field) => (
-                <label
-                  key={field}
-                  className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground"
-                >
-                  {t(field === 'startTime' ? 'from' : 'to')}
-                  <TimePicker
-                    value={window[field]}
-                    invalid={conflictingRows.has(index)}
-                    aria-label={`${t(`weekdays.${window.weekday}`)} ${t(
-                      field === 'startTime' ? 'from' : 'to',
-                    )}`}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Surface className="flex min-w-0 flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-normal text-ink dark:text-white">
+              {t('availability.title')}
+            </h2>
+            {drafts.length === 0 ? (
+              <Badge variant="lavender">{t('availability.default')}</Badge>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">{t('availability.hint')}</p>
+          <div className="grid w-full grid-cols-[max-content_max-content_max-content_auto] items-end gap-2 overflow-x-auto">
+            {drafts.map((window, index) => (
+              <div key={index} className="contents" data-testid="availability-row">
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground">
+                  {t('day')}
+                  <Select
+                    value={window.weekday}
                     onValueChange={(value) =>
                       setWindows(
                         drafts.map((item, position) =>
-                          position === index ? { ...item, [field]: value } : item,
+                          position === index ? { ...item, weekday: value as Weekday } : item,
                         ),
                       )
                     }
-                  />
+                  >
+                    <SelectTrigger className="w-full px-2 py-1.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WEEKDAYS.map((day) => (
+                        <SelectItem key={day} value={day}>
+                          {t(`weekdays.${day}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </label>
-              ))}
-              <PillButton
-                variant="ghost"
-                size="sm"
-                aria-label={t('remove')}
-                title={t('remove')}
-                className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-                onClick={() => setWindows(drafts.filter((_, position) => position !== index))}
-              >
-                <Icon name="trash" className="size-3.5" />
-              </PillButton>
-            </div>
-          ))}
-        </div>
-        {hasAvailabilityOverlap ? (
-          <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
-            {t('availability.overlap')}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
-          <PillButton
-            variant="ghost"
-            size="sm"
-            onClick={() =>
-              setWindows([
-                ...drafts,
-                { weekday: 'MONDAY', startTime: '09:00', endTime: '12:00', isPreferred: false },
-              ])
-            }
-          >
-            <Icon name="plus" className="size-3.5" />
-            {t('availability.add')}
-          </PillButton>
-          <PillButton
-            variant="sage"
-            size="sm"
-            data-testid="availability-save"
-            disabled={replaceAvailability.isPending || hasAvailabilityOverlap}
-            onClick={() => {
-              if (hasAvailabilityOverlap) return;
-              replaceAvailability.mutate({ windows: drafts });
-            }}
-          >
-            {t('save')}
-          </PillButton>
-          {replaceAvailability.isSuccess ? (
-            <span className="self-center text-xs text-sage-foreground">{t('saved')}</span>
+                {(['startTime', 'endTime'] as const).map((field) => (
+                  <label
+                    key={field}
+                    className="flex flex-col gap-1 text-[11px] font-medium text-muted-foreground"
+                  >
+                    {t(field === 'startTime' ? 'from' : 'to')}
+                    <TimePicker
+                      value={window[field]}
+                      invalid={conflictingRows.has(index)}
+                      aria-label={`${t(`weekdays.${window.weekday}`)} ${t(
+                        field === 'startTime' ? 'from' : 'to',
+                      )}`}
+                      onValueChange={(value) =>
+                        setWindows(
+                          drafts.map((item, position) =>
+                            position === index ? { ...item, [field]: value } : item,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+                <PillButton
+                  variant="ghost"
+                  size="sm"
+                  aria-label={t('remove')}
+                  title={t('remove')}
+                  className="justify-self-end text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                  onClick={() => setWindows(drafts.filter((_, position) => position !== index))}
+                >
+                  <Icon name="trash" className="size-3.5" />
+                </PillButton>
+              </div>
+            ))}
+          </div>
+          {hasAvailabilityOverlap ? (
+            <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
+              {t('availability.overlap')}
+            </p>
           ) : null}
-        </div>
-      </Surface>
+          <div className="flex flex-wrap gap-2">
+            <PillButton
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setWindows([
+                  ...drafts,
+                  { weekday: 'MONDAY', startTime: '09:00', endTime: '12:00', isPreferred: false },
+                ])
+              }
+            >
+              <Icon name="plus" className="size-3.5" />
+              {t('availability.add')}
+            </PillButton>
+            <PillButton
+              variant="sage"
+              size="sm"
+              data-testid="availability-save"
+              disabled={replaceAvailability.isPending || hasAvailabilityOverlap}
+              onClick={() => {
+                if (hasAvailabilityOverlap) return;
+                replaceAvailability.mutate({ windows: drafts });
+              }}
+            >
+              {t('save')}
+            </PillButton>
+            {replaceAvailability.isSuccess ? (
+              <span className="self-center text-xs text-sage-foreground">{t('saved')}</span>
+            ) : null}
+          </div>
+        </Surface>
+        <WeeklyPreview windows={drafts} />
+      </div>
 
       <Surface className="flex flex-col gap-4">
         <h2 className="text-lg font-normal text-ink dark:text-white">{t('fixed.title')}</h2>
