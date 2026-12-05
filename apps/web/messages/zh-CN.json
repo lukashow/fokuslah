@@ -763,19 +763,19 @@
       "rank": {
         "label": "你的等级",
         "SPROUT": {
-          "title": "专注新芽",
+          "title": "专注火花",
           "hint": "点燃每日火花"
         },
         "MAKER": {
-          "title": "稳健行动者",
+          "title": "专注构建者",
           "hint": "持续积累动力"
         },
         "ARCHITECT": {
-          "title": "心流建筑师",
+          "title": "专注建筑师",
           "hint": "高产出深度工作"
         },
         "GRANDMASTER": {
-          "title": "学习宗师",
+          "title": "专注大师",
           "hint": "顶尖自律与耐力"
         }
       },
@@ -948,10 +948,10 @@
       "subtitle": "你的目标、时间表和授权已保存。选择你想如何开始。",
       "daily": "每天 {minutes} 分钟",
       "rank": {
-        "SPROUT": "专注新芽",
-        "MAKER": "稳健行动者",
-        "ARCHITECT": "心流建筑师",
-        "GRANDMASTER": "学习宗师"
+        "SPROUT": "专注火花",
+        "MAKER": "专注构建者",
+        "ARCHITECT": "专注建筑师",
+        "GRANDMASTER": "专注大师"
       },
       "checklist": {
         "saved": "个人资料、目标和专注窗口已保存。",

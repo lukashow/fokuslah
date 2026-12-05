@@ -763,19 +763,19 @@
       "rank": {
         "label": "Your rank",
         "SPROUT": {
-          "title": "Focus Sprout",
+          "title": "Focus Spark",
           "hint": "Building the daily spark"
         },
         "MAKER": {
-          "title": "Steady Maker",
+          "title": "Focus Builder",
           "hint": "Consistent daily momentum"
         },
         "ARCHITECT": {
-          "title": "Flow Architect",
+          "title": "Focus Architect",
           "hint": "High-output deep work"
         },
         "GRANDMASTER": {
-          "title": "Study Grandmaster",
+          "title": "Focus Master",
           "hint": "Elite discipline & endurance"
         }
       },
@@ -948,10 +948,10 @@
       "subtitle": "Your goals, schedule and consent are saved. Choose how you want to begin.",
       "daily": "{minutes} mins / day",
       "rank": {
-        "SPROUT": "Focus Sprout",
-        "MAKER": "Steady Maker",
-        "ARCHITECT": "Flow Architect",
-        "GRANDMASTER": "Study Grandmaster"
+        "SPROUT": "Focus Spark",
+        "MAKER": "Focus Builder",
+        "ARCHITECT": "Focus Architect",
+        "GRANDMASTER": "Focus Master"
       },
       "checklist": {
         "saved": "Profile, goals and focus window saved.",

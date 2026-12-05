@@ -763,19 +763,19 @@
       "rank": {
         "label": "Pangkat anda",
         "SPROUT": {
-          "title": "Tunas Fokus",
+          "title": "Percikan Fokus",
           "hint": "Membina percikan harian"
         },
         "MAKER": {
-          "title": "Pembuat Mantap",
+          "title": "Pembina Fokus",
           "hint": "Momentum harian yang konsisten"
         },
         "ARCHITECT": {
-          "title": "Arkitek Aliran",
+          "title": "Arkitek Fokus",
           "hint": "Kerja mendalam beroutput tinggi"
         },
         "GRANDMASTER": {
-          "title": "Mahaguru Belajar",
+          "title": "Mahaguru Fokus",
           "hint": "Disiplin dan ketahanan elit"
         }
       },
@@ -948,10 +948,10 @@
       "subtitle": "Matlamat, jadual dan persetujuan anda telah disimpan. Pilih cara anda mahu bermula.",
       "daily": "{minutes} minit / hari",
       "rank": {
-        "SPROUT": "Tunas Fokus",
-        "MAKER": "Pembuat Mantap",
-        "ARCHITECT": "Arkitek Aliran",
-        "GRANDMASTER": "Mahaguru Belajar"
+        "SPROUT": "Percikan Fokus",
+        "MAKER": "Pembina Fokus",
+        "ARCHITECT": "Arkitek Fokus",
+        "GRANDMASTER": "Mahaguru Fokus"
       },
       "checklist": {
         "saved": "Profil, matlamat dan tetingkap fokus disimpan.",
