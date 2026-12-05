@@ -21,8 +21,9 @@ export function GoalRing({ label, overview }: GoalRingProps) {
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
 
-  // Radial fill-in: the arc starts empty and sweeps to its value one frame
-  // after mount; later changes (live sessions) transition the same way.
+  // Radial fill-in: the arc starts empty and sweeps to its value once the
+  // zone has revealed it. Duration/ease follow the dashboard motion profile
+  // (0.22s, crisp utilitarian curve); reduced-motion users get it instantly.
   const [filled, setFilled] = useState(false);
   useEffect(() => {
     const id = window.requestAnimationFrame(() => setFilled(true));
@@ -52,7 +53,7 @@ export function GoalRing({ label, overview }: GoalRingProps) {
           strokeDashoffset={offset}
           transform="rotate(-90 50 50)"
           className={cn(
-            'motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-out',
+            'motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[220ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]',
             overview.onTrack === false
               ? 'stroke-[#e0a800]'
               : overview.onTrack === true
