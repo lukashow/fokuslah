@@ -5,7 +5,14 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { Badge, PillButton, Skeleton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
+import {
+  Badge,
+  PillButton,
+  Skeleton,
+  SkeletonRows,
+  Surface,
+  pillButtonClasses,
+} from '@/components/design';
 import { CustomTimerDialog } from '@/features/focus-sessions/components/custom-timer-dialog';
 import {
   useActiveFocusSessionQuery,
@@ -233,7 +240,11 @@ export function DashboardView() {
               {last ? (
                 <Link
                   href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
-                  className={pillButtonClasses({ variant: 'primary', size: 'sm' })}
+                  className={pillButtonClasses({
+                    variant: 'primary',
+                    size: 'sm',
+                    surface: 'light',
+                  })}
                 >
                   {t('last.open')}
                 </Link>

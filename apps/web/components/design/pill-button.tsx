@@ -26,10 +26,12 @@ const VARIANTS: Record<PillButtonVariant, string> = {
 export function pillButtonClasses({
   variant = 'primary',
   size = 'md',
+  surface,
   className,
 }: {
   variant?: PillButtonVariant;
   size?: PillButtonSize;
+  surface?: 'light';
   className?: string;
 } = {}) {
   return cn(
@@ -38,6 +40,9 @@ export function pillButtonClasses({
     'disabled:pointer-events-none disabled:opacity-50',
     SIZES[size],
     VARIANTS[variant],
+    variant === 'primary' &&
+      surface === 'light' &&
+      'dark:bg-ink dark:text-white dark:hover:bg-ink/85',
     className,
   );
 }
