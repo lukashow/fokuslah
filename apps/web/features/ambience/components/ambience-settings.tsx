@@ -26,7 +26,6 @@ export function AmbienceSettings() {
   const [youtube, setYoutube] = useState('');
   const [invalidYoutube, setInvalidYoutube] = useState(false);
   const [editingYoutube, setEditingYoutube] = useState(false);
-  const [volume, setVolume] = useState(50);
   const [loaded, setLoaded] = useState(false);
   const [adjustments, setAdjustments] = useState<BackgroundSettings>(DEFAULT_BACKGROUND_SETTINGS);
 
@@ -39,7 +38,6 @@ export function AmbienceSettings() {
         ? (normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl) ?? '')
         : '',
     );
-    setVolume(ambience.streamVolume ?? 50);
     setAdjustments(ambience.backgroundSettings ?? DEFAULT_BACKGROUND_SETTINGS);
     store.setSelection({
       musicAssetId: ambience.musicAssetId,
@@ -196,23 +194,6 @@ export function AmbienceSettings() {
             );
           })}
         </div>
-        <label className="flex max-w-sm items-center gap-3 text-sm">
-          <span className="text-muted-foreground">{t('music.volume')}</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              setVolume(next);
-              store.setStreamVolume(next);
-            }}
-            onPointerUp={() => save({ streamVolume: volume })}
-            onKeyUp={() => save({ streamVolume: volume })}
-            className="flex-1 accent-current"
-          />
-        </label>
         <AmbiencePlayer />
       </Surface>
 
