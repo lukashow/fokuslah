@@ -123,19 +123,31 @@ test(
     expect(logoutResponse.status()).toBe(204);
     await expect(page).toHaveURL(/\/en\/login/);
 
-    const [loginResponse] = await Promise.all([
-      page.waitForResponse(
-        (r) =>
-          new URL(r.url()).pathname === '/api/v1/auth/login' && r.request().method() === 'POST',
-      ),
-      login(page, email),
-    ]);
+    let loginResult: { status: number; accessToken?: string } | undefined;
+    if (!browserEnabled) {
+      // Read the real API response before allowing the browser to transition away.
+      await page.route(
+        '**/api/v1/auth/login',
+        async (route) => {
+          const response = await route.fetch();
+          loginResult = { status: response.status() };
+          if (response.ok()) {
+            const { accessToken } = (await response.json()) as { accessToken: string };
+            loginResult.accessToken = accessToken;
+          }
+          await route.fulfill({ response });
+        },
+        { times: 1 },
+      );
+    }
+    await login(page, email);
     await expect(page).toHaveURL(/\/en\/onboarding/);
     await expect(page.getByLabel(/Daily focus target in minutes/i)).toBeVisible();
     if (!browserEnabled) {
       await test.step('M7-05 default off: hidden route, no blocking traffic, authenticated API disabled', async () => {
-        expect(loginResponse.status()).toBe(200);
-        const { accessToken } = (await loginResponse.json()) as { accessToken: string };
+        expect(loginResult?.status).toBe(200);
+        const accessToken = loginResult?.accessToken;
+        if (!accessToken) throw new Error('Login did not issue an access token');
         await verifyBlockingDisabled(page, baseURL ?? '', accessToken);
       });
     }
