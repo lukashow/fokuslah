@@ -1,18 +1,19 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { Icon } from '@fokuslah/ui';
-import { PillButton, Surface } from '@/components/design';
+import { useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import type { MonitoringComponent } from '@fokuslah/shared';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { Surface } from '@/components/design';
 import { useCompanionOffer } from '@/features/devices/hooks';
 import { useBrowserInstallations } from '@/features/enforcement/blocking-api';
-import type { MonitoringComponent } from '@fokuslah/shared';
-import { isBrowserEnforcementEnabled } from '@/lib/env';
-import { useRouter } from '@/i18n/navigation';
-import { APP_ROUTES } from '@fokuslah/shared';
 import { ScreenConsentDialog } from '@/features/screen-monitoring/components/consent-dialog';
 import { useLocalWebcamCalibration } from '@/features/attention-monitoring/components/use-local-webcam-calibration';
 import type { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
-import { ProctoringItem } from './proctoring-item';
+import { useRouter } from '@/i18n/navigation';
+import { CompanionOfferDialog } from './companion-offer-dialog';
+import { ExtensionInstallDialog } from './extension-install-dialog';
+import { ProctoringCard } from './proctoring-card';
 
 /** The proctoring method set: session components plus the two blocking methods. */
 export type ProctoringSelection = {
@@ -21,11 +22,16 @@ export type ProctoringSelection = {
   components: MonitoringComponent[];
 };
 
+/** Which setup popup (if any) is open above the checklist. */
+type SetupDialog = 'extension' | 'companion-mobile' | 'companion-hand' | null;
+
 /**
  * "Focus Proctoring" panel: the pre-focus checklist of proctoring methods
- * (focus-sessions §4 pre-session flow). Each method can be enabled or
- * disabled; enabled methods run their setup inline — extension connection,
- * Android companion pairing, camera calibration or the screen-share picker.
+ * (focus-sessions §4 pre-session flow). Methods are laid out as cards — two
+ * per group — so each method shows its name, icon and live readiness at a
+ * glance. Activating a ready card toggles it for the session; an unready card
+ * runs its setup flow instead (screen picker, camera prompt, install or
+ * pairing popup).
  */
 export function FocusProctoringPanel({
   selection,
@@ -37,15 +43,17 @@ export function FocusProctoringPanel({
   screen: ReturnType<typeof useScreenSetup>;
 }) {
   const t = useTranslations('focus.proctoring');
-  const tScreen = useTranslations('screen');
-  const tScreenSetup = useTranslations('screen.setup');
-  const tCompanion = useTranslations('companion');
+  const format = useFormatter();
   const router = useRouter();
   const companion = useCompanionOffer();
   const installations = useBrowserInstallations();
   // Registration means the extension has signed in; presence is not exposed
   // (device.schema.ts), so "connected" here means at least one registration.
   const extensionReady = installations.isSuccess && installations.data.length > 0;
+  const companionConnected = companion.state.kind === 'connected';
+
+  const [dialog, setDialog] = useState<SetupDialog>(null);
+  const [cameraError, setCameraError] = useState(false);
 
   const toggle = (component: MonitoringComponent, enabled: boolean) => {
     const next = enabled
@@ -58,7 +66,82 @@ export function FocusProctoringPanel({
   const hand = selection.components.includes('HAND');
   // Web-only M3-03 slice: a locally saved calibration means the method is
   // ready to use; the server profile check lands with the profile API.
-  const { calibrated: webcamCalibrated } = useLocalWebcamCalibration();
+  const { calibrated: webcamCalibrated, calibratedAt } = useLocalWebcamCalibration();
+
+  const screenReady = screen.selected && Boolean(screen.control.share);
+
+  const activateScreen = () => {
+    if (screen.selected && !screen.control.share) {
+      void screen.control.pick();
+      return;
+    }
+    screen.select();
+  };
+
+  const activateFace = async () => {
+    if (!webcamCalibrated) {
+      setCameraError(false);
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        stream.getTracks().forEach((track) => track.stop());
+        router.push(APP_ROUTES.FOCUS_CALIBRATE);
+      } catch {
+        setCameraError(true);
+      }
+      return;
+    }
+    const nextComponents = faceOrGaze
+      ? selection.components.filter((component) => component !== 'FACE' && component !== 'GAZE')
+      : [
+          ...selection.components.filter(
+            (component) => component !== 'FACE' && component !== 'GAZE',
+          ),
+          'FACE' as const,
+          'GAZE' as const,
+        ];
+    onSelectionChange({ ...selection, components: nextComponents });
+  };
+
+  const activateBrowser = () => {
+    if (!extensionReady) {
+      setDialog('extension');
+      return;
+    }
+    onSelectionChange({ ...selection, browserBlocking: !selection.browserBlocking });
+  };
+
+  const activateMobile = () => {
+    if (!companionConnected) {
+      setDialog('companion-mobile');
+      return;
+    }
+    onSelectionChange({ ...selection, mobileAppBlocking: !selection.mobileAppBlocking });
+  };
+
+  const activateHand = () => {
+    if (!companionConnected) {
+      setDialog('companion-hand');
+      return;
+    }
+    toggle('HAND', !hand);
+  };
+
+  const faceStatus = !webcamCalibrated
+    ? t('status.notCalibrated')
+    : calibratedAt
+      ? t('status.calibratedAt', {
+          date: format.dateTime(new Date(calibratedAt), { dateStyle: 'medium' }),
+        })
+      : t('status.calibrated');
+
+  const companionDialogDone = () => {
+    if (dialog === 'companion-mobile') {
+      onSelectionChange({ ...selection, mobileAppBlocking: true });
+    } else {
+      toggle('HAND', true);
+    }
+    setDialog(null);
+  };
 
   return (
     <Surface radius="tile" className="flex flex-col gap-5">
@@ -69,156 +152,72 @@ export function FocusProctoringPanel({
         <p className="text-xs text-muted-foreground">{t('body')}</p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.monitoring')}</h3>
-        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-          <ProctoringItem
-            checked={screen.selected}
-            showDetailsWhenUnchecked={screen.error || screen.control.failure || screen.control.notShared}
-            ariaLabel={tScreenSetup('select')}
-            onCheckedChange={(next) => {
-              screen.select();
-              toggle('SCREEN', next);
-            }}
+      <section className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-ink dark:text-white">
+          {t('sections.monitoring')}
+        </h3>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ProctoringCard
+            icon="screen-share"
             title={t('methods.screen')}
-            description={t('methods.screenBody')}
-            status={
-              screen.selected && screen.control.share
-                ? t('status.screenReady')
-                : screen.selected
-                  ? t('status.screenPending')
-                  : undefined
-            }
-            statusTone={screen.selected && screen.control.share ? 'ready' : 'muted'}
-          >
-            {screen.selected || screen.error || screen.control.failure || screen.control.notShared ? (
-              <div className="grid justify-items-start gap-2">
-                {screen.control.share ? (
-                  <p role="status">
-                    {tScreen(screen.control.share.surface === 'monitor' ? 'shared' : 'limited')}
-                  </p>
-                ) : screen.selected ? (
-                  <PillButton
-                    size="sm"
-                    disabled={screen.control.picking}
-                    onClick={() => void screen.control.pick()}
-                  >
-                    {tScreen('share')}
-                  </PillButton>
-                ) : null}
-                {screen.control.failure ? <p role="alert">{tScreen('pickerError')}</p> : null}
-                {screen.control.notShared ? <p role="status">{tScreen('notShared')}</p> : null}
-                {screen.error && !screen.dialog ? (
-                  <p role="alert">{tScreen('fallbackRetry')}</p>
-                ) : null}
-              </div>
-            ) : null}
-          </ProctoringItem>
-
-          <ProctoringItem
-            checked={faceOrGaze}
-            onCheckedChange={(next) => {
-              const nextComponents = next
-                ? [
-                    ...selection.components.filter(
-                      (component) => component !== 'FACE' && component !== 'GAZE',
-                    ),
-                    'FACE' as const,
-                    'GAZE' as const,
-                  ]
-                : selection.components.filter(
-                    (component) => component !== 'FACE' && component !== 'GAZE',
-                  );
-              onSelectionChange({ ...selection, components: nextComponents });
-            }}
+            status={screenReady ? t('status.screenShared') : t('status.screenNotShared')}
+            ready={screenReady}
+            selected={screen.selected}
+            onActivate={activateScreen}
+          />
+          <ProctoringCard
+            icon="face-id"
             title={t('methods.faceGaze')}
-            description={t('methods.faceGazeBody')}
-            status={webcamCalibrated ? t('status.calibrated') : t('status.calibrateFirst')}
-            statusTone={webcamCalibrated ? 'ready' : 'warn'}
-          >
-            <p className="text-xs text-muted-foreground">{t('setup.calibrationHint')}</p>
-            <PillButton
-              size="sm"
-              variant="outline"
-              className="mt-2 w-fit"
-              onClick={() => router.push(APP_ROUTES.FOCUS_CALIBRATE)}
-            >
-              {webcamCalibrated ? t('setup.recalibrate') : t('setup.calibrate')}
-            </PillButton>
-          </ProctoringItem>
+            status={faceStatus}
+            ready={webcamCalibrated}
+            selected={faceOrGaze}
+            onActivate={() => void activateFace()}
+          />
         </ul>
-      </div>
+        {cameraError ? (
+          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+            {t('setup.cameraError')}
+          </p>
+        ) : null}
+      </section>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.extension')}</h3>
-        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-          <ProctoringItem
-            checked={selection.browserBlocking}
-            onCheckedChange={(next) => onSelectionChange({ ...selection, browserBlocking: next })}
+      <section className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-ink dark:text-white">
+          {t('sections.extension')}
+        </h3>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ProctoringCard
+            icon="puzzle"
             title={t('methods.browserBlocking')}
-            description={t('methods.browserBlockingBody')}
-            status={
-              isBrowserEnforcementEnabled()
-                ? extensionReady
-                  ? t('status.extensionReady')
-                  : t('status.extensionMissing')
-                : t('status.unavailable')
-            }
-            statusTone={extensionReady ? 'ready' : 'warn'}
-          >
-            {isBrowserEnforcementEnabled() && !extensionReady ? (
-              <p className="text-xs text-muted-foreground">{t('setup.extensionHint')}</p>
-            ) : null}
-          </ProctoringItem>
+            status={extensionReady ? t('status.extensionConnected') : t('status.extensionNotReady')}
+            ready={extensionReady}
+            selected={selection.browserBlocking}
+            onActivate={activateBrowser}
+          />
         </ul>
-        <a
-          href="/downloads/fokuslah-extension-chrome.zip"
-          download
-          className="inline-flex w-fit items-center gap-1.5 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium text-ink hover:bg-black/5 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
-        >
-          <Icon name="download" className="size-3.5" />
-          {t('setup.downloadExtension')}
-        </a>
-      </div>
+      </section>
 
-      <div className="flex flex-col gap-2">
+      <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.phone')}</h3>
-        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-          <ProctoringItem
-            checked={selection.mobileAppBlocking}
-            onCheckedChange={(next) => onSelectionChange({ ...selection, mobileAppBlocking: next })}
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ProctoringCard
+            icon="device-mobile"
             title={t('methods.mobileAppBlocking')}
-            description={t('methods.mobileAppBlockingBody')}
-            status={t('status.unavailable')}
-          >
-            <p className="text-xs text-muted-foreground">{t('setup.comingSoon')}</p>
-          </ProctoringItem>
-
-          <ProctoringItem
-            checked={hand}
-            onCheckedChange={(next) => toggle('HAND', next)}
+            status={companionConnected ? t('status.appConnected') : t('status.appNotConnected')}
+            ready={companionConnected}
+            selected={selection.mobileAppBlocking}
+            onActivate={activateMobile}
+          />
+          <ProctoringCard
+            icon="hand-stop"
             title={t('methods.hand')}
-            description={t('methods.handBody')}
-            status={
-              companion.state.kind === 'connected'
-                ? tCompanion('connected')
-                : companion.state.kind === 'waiting' || companion.state.kind === 'accepted'
-                  ? tCompanion('waitingStatus')
-                  : t('status.pairFirst')
-            }
-            statusTone={companion.state.kind === 'connected' ? 'ready' : 'muted'}
-          >
-            <PhoneCompanionSetup />
-          </ProctoringItem>
+            status={companionConnected ? t('status.cameraReady') : t('status.cameraNotReady')}
+            ready={companionConnected}
+            selected={hand}
+            onActivate={activateHand}
+          />
         </ul>
-        <a
-          href="/downloads/android-latest"
-          className="inline-flex w-fit items-center gap-1.5 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium text-ink hover:bg-black/5 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
-        >
-          <Icon name="download" className="size-3.5" />
-          {t('setup.downloadApk')}
-        </a>
-      </div>
+      </section>
 
       {screen.dialog ? (
         <ScreenConsentDialog
@@ -229,71 +228,14 @@ export function FocusProctoringPanel({
           onAccept={() => void screen.accept()}
         />
       ) : null}
+      {dialog === 'extension' ? <ExtensionInstallDialog onDismiss={() => setDialog(null)} /> : null}
+      {dialog === 'companion-mobile' || dialog === 'companion-hand' ? (
+        <CompanionOfferDialog
+          companion={companion}
+          onDone={companionDialogDone}
+          onDismiss={() => setDialog(null)}
+        />
+      ) : null}
     </Surface>
-  );
-}
-
-/** The phone-camera pairing flow, inlined into the hand-tracking row. */
-function PhoneCompanionSetup() {
-  const t = useTranslations('companion');
-  const tError = useTranslations('errors');
-  const { state, offer, cancel, busy, errorCode, secondsLeft } = useCompanionOffer();
-  const canWithdraw =
-    state.kind === 'waiting' || state.kind === 'accepted' || state.kind === 'expired';
-
-  return (
-    <div className="grid content-start gap-2">
-      <p aria-live="polite" className="text-xs text-muted-foreground">
-        {state.kind === 'idle' && t('intro')}
-        {state.kind === 'waiting' && t('waitingStatus')}
-        {state.kind === 'accepted' && t('accepted')}
-        {state.kind === 'connected' && t('connected')}
-        {state.kind === 'disconnected' && t('disconnected')}
-        {state.kind === 'expired' && t('expired')}
-      </p>
-      {state.kind === 'waiting' ? (
-        <p className="text-xs tabular-nums">{t('waiting', { seconds: secondsLeft })}</p>
-      ) : null}
-      {errorCode ? (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        {state.kind === 'idle' || state.kind === 'expired' || state.kind === 'disconnected' ? (
-          <PillButton
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            onClick={() => void offer()}
-          >
-            {t('use')}
-          </PillButton>
-        ) : null}
-        {state.kind === 'waiting' || state.kind === 'accepted' ? (
-          <PillButton
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => void cancel()}
-          >
-            {t('cancel')}
-          </PillButton>
-        ) : null}
-        {canWithdraw ? (
-          <PillButton
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => void cancel()}
-          >
-            {t('continueWithout')}
-          </PillButton>
-        ) : null}
-      </div>
-    </div>
   );
 }
