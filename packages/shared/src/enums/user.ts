@@ -4,8 +4,22 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const USER_STATUSES = ['PENDING_VERIFICATION', 'ACTIVE', 'PENDING_DELETION'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
-export const USER_CATEGORIES = ['STUDENT', 'PROFESSIONAL', 'WORKER'] as const;
+export const USER_CATEGORIES = ['STUDENT', 'PROFESSIONAL', 'WORKER', 'OTHER'] as const;
 export type UserCategory = (typeof USER_CATEGORIES)[number];
+
+/**
+ * Step 1 of onboarding: what the user wants to get out of Fokuslah!. Persisted
+ * on the user profile; the set is stable because it only feeds copy and
+ * personalisation, never enforcement.
+ */
+export const FOCUS_AIMS = [
+  'EXAM_PREP',
+  'DEEP_WORK',
+  'HABIT_BUILDING',
+  'PROJECT_DELIVERY',
+  'BEAT_PROCRASTINATION',
+] as const;
+export type FocusAim = (typeof FOCUS_AIMS)[number];
 
 export const LOCALES = ['en', 'ms', 'zh-CN'] as const;
 export type Locale = (typeof LOCALES)[number];
