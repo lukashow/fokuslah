@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import type { FocusSessionListItem } from '@fokuslah/schemas';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
@@ -13,14 +14,24 @@ import {
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
   useFocusSessionHistoryQuery,
+  useFocusSessionSummaryQuery,
 } from '@/features/focus-sessions/hooks';
 import { usePreferencesQuery } from '@/features/users';
 import { useAnalyticsOverviewQuery } from '../hooks';
 import { GoalRing } from './goal-ring';
 import { formatPercent } from './format';
 import { TodayPlan } from './today-plan';
+import { SessionBreakdown, type TickSegment } from './session-breakdown';
 import { TodayHabits } from '@/features/habits';
 import { HydrationSummary } from '@/features/hydration';
+
+/** Compact "Xh Ym" / "Xm" duration for the last-session breakdown. */
+function hm(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
 
 function localDateOf(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -228,48 +239,12 @@ export function DashboardView() {
             </div>
 
             <div className="lg:col-span-3 lg:row-span-2">
-              <Surface variant="peach" className="flex h-full flex-col justify-between">
-                <div>
-                  <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
-                  {last ? (
-                    <>
-                      <p className="mt-1 truncate text-sm font-semibold">{last.name}</p>
-                      <p className="mt-1 text-xs text-ink/75">
-                        {t('last.metrics', {
-                          focusMinutes: Math.round(last.focusSeconds / 60),
-                          productiveMinutes: Math.round(last.productiveSeconds / 60),
-                          violations: last.violationCount,
-                        })}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="mt-1 text-sm text-ink/75">{t('last.empty')}</p>
-                  )}
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {last ? (
-                    <Link
-                      href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
-                      className={pillButtonClasses({ variant: 'primary', size: 'sm' })}
-                    >
-                      {t('last.open')}
-                    </Link>
-                  ) : null}
-                  <Link
-                    href={APP_ROUTES.FOCUS}
-                    className={pillButtonClasses({
-                      variant: 'outline',
-                      size: 'sm',
-                      // The peach card stays a light pastel in dark mode, so keep
-                      // the outline button in ink tones instead of white.
-                      className: 'dark:border-black/15 dark:text-ink dark:hover:bg-black/5',
-                    })}
-                  >
-                    <Icon name="player-play" className="size-4" />
-                    {t('startFocus')}
-                  </Link>
-                </div>
-              </Surface>
+              <LastSessionCard
+                last={last}
+                loading={history.isLoading}
+                productiveSeconds={last?.productiveSeconds ?? 0}
+                summaryId={last?.id ?? null}
+              />
             </div>
 
             {/* Today's sessions list, full width below the two-row band. */}
@@ -324,6 +299,182 @@ export function DashboardView() {
         </Zone>
       </DashboardZones>
     </SkeletonHandoff>
+  );
+}
+
+/**
+ * "Last session" card, following the Activity Summary reference layout:
+ * header row (pulse icon + title + calendar link), session row (name +
+ * category over date + total), dotted divider, hero productive time and
+ * a segmented tick-bar breakdown of focus / breaks / distractions.
+ */
+function LastSessionCard({
+  last,
+  loading,
+  productiveSeconds,
+  summaryId,
+}: {
+  last: FocusSessionListItem | undefined;
+  loading: boolean;
+  productiveSeconds: number;
+  summaryId: string | null;
+}) {
+  const t = useTranslations('dashboard');
+  // Full metrics (break + violation seconds) only exist on the summary
+  // endpoint; fall back to the list item's coarse numbers until it lands.
+  const summary = useFocusSessionSummaryQuery(
+    last && last.status !== 'ACTIVE' && summaryId !== null ? summaryId : '',
+  );
+  const metrics = summary.data?.metrics;
+  const focusSeconds = metrics?.focusSeconds ?? last?.focusSeconds ?? 0;
+  const breakSeconds = metrics?.breakSeconds ?? 0;
+  const violationSeconds = metrics?.violationSeconds ?? 0;
+  const totalLeg = focusSeconds + breakSeconds + violationSeconds;
+
+  const legs: TickSegment[] =
+    totalLeg > 0
+      ? [
+          {
+            key: 'focus',
+            pct: (focusSeconds / totalLeg) * 100,
+            color: 'bg-emerald-600 dark:bg-emerald-400',
+            time: hm(focusSeconds),
+          },
+          {
+            key: 'breaks',
+            pct: (breakSeconds / totalLeg) * 100,
+            color: 'bg-sky-600 dark:bg-sky-400',
+            time: hm(breakSeconds),
+          },
+          {
+            key: 'distractions',
+            pct: (violationSeconds / totalLeg) * 100,
+            color: 'bg-amber-500 dark:bg-amber-400',
+            time: hm(violationSeconds),
+          },
+        ]
+      : [];
+
+  return (
+    <Surface
+      variant="peach"
+      className="flex h-full flex-col justify-between"
+      data-testid="dashboard-last-session"
+    >
+      {loading ? (
+        <div className="flex flex-col gap-4" role="status" aria-label={t('loading')}>
+          <Skeleton className="h-6 w-36" />
+          <Skeleton className="h-10 w-24" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      ) : last ? (
+        <>
+          {/* Header: pulse icon + title, calendar-style link to the summary. */}
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink dark:border-white">
+                <Icon name="chart-line" className="size-3.5" />
+              </span>
+              <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
+            </div>
+            {last ? (
+              <Link
+                href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
+                aria-label={t('last.open')}
+                title={t('last.open')}
+                className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10"
+              >
+                <Icon name="calendar-event" className="size-4" />
+              </Link>
+            ) : null}
+          </div>
+
+          {/* Session row: name + category over date + violations. */}
+          <section className="flex flex-col justify-between gap-3 pb-4">
+            <div>
+              <p className="truncate text-lg font-semibold leading-snug text-ink dark:text-white">
+                {last.name}
+              </p>
+              <p className="mt-0.5 text-[15px] text-ink/75 dark:text-white/70">
+                {t(`category.${last.category}`)}
+              </p>
+            </div>
+            <div className="flex flex-col items-start">
+              <span className="text-[16px] font-medium leading-snug text-ink dark:text-white">
+                {t('last.violations', { count: last.violationCount })}
+              </span>
+            </div>
+          </section>
+
+          {/* Dotted divider (from the reference layout). */}
+          <div
+            aria-hidden="true"
+            className="mb-4 w-full border-t-[1.5px] border-dotted border-black/20 dark:border-white/20"
+          />
+
+          {/* Hero metric: productive time. */}
+          <section className="mb-4">
+            <p className="mb-1 text-[15px] font-normal text-ink/75 dark:text-white/70">
+              {t('last.productive')}
+            </p>
+            <div className="text-4xl font-semibold leading-[1.12] tracking-tight text-ink dark:text-white">
+              {hm(productiveSeconds)}
+            </div>
+          </section>
+
+          {legs.length > 0 ? (
+            <SessionBreakdown segments={legs} />
+          ) : (
+            <p className="text-sm text-ink/75 dark:text-white/70">{t('last.emptyMetrics')}</p>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
+              className={pillButtonClasses({ variant: 'primary', size: 'sm' })}
+            >
+              {t('last.open')}
+            </Link>
+            <Link
+              href={APP_ROUTES.FOCUS}
+              className={pillButtonClasses({
+                variant: 'outline',
+                size: 'sm',
+                // The peach card stays a light pastel in dark mode, so keep
+                // the outline button in ink tones instead of white.
+                className: 'dark:border-black/15 dark:text-ink dark:hover:bg-black/5',
+              })}
+            >
+              <Icon name="player-play" className="size-4" />
+              {t('startFocus')}
+            </Link>
+          </div>
+        </>
+      ) : (
+        <div className="flex h-full flex-col justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink dark:border-white">
+              <Icon name="chart-line" className="size-3.5" />
+            </span>
+            <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
+          </div>
+          <p className="mt-1 text-sm text-ink/75 dark:text-white/70">{t('last.empty')}</p>
+          <div className="mt-4">
+            <Link
+              href={APP_ROUTES.FOCUS}
+              className={pillButtonClasses({
+                variant: 'outline',
+                size: 'sm',
+                className: 'dark:border-black/15 dark:text-ink dark:hover:bg-black/5',
+              })}
+            >
+              <Icon name="player-play" className="size-4" />
+              {t('startFocus')}
+            </Link>
+          </div>
+        </div>
+      )}
+    </Surface>
   );
 }
 

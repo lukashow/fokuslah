@@ -1319,7 +1319,20 @@
       "title": "最近一次会话",
       "metrics": "专注 {focusMinutes} 分钟 · 高效 {productiveMinutes} 分钟 · {violations} 次违规",
       "open": "打开总结",
-      "empty": "最近一次会话会显示在这里。"
+      "empty": "最近一次会话会显示在这里。",
+      "legs": {
+        "focus": "专注",
+        "breaks": "休息",
+        "distractions": "分心"
+      },
+      "productive": "高效时间",
+      "violations": "{count} 次违规",
+      "emptyMetrics": "本次会话没有记录时间。",
+      "category": {
+        "STUDY": "学习",
+        "WORK": "工作",
+        "PERSONAL_PROJECT": "个人项目"
+      }
     },
     "end": "结束",
     "ending": "正在结束…",

@@ -1319,7 +1319,20 @@
       "title": "Sesi terakhir",
       "metrics": "Fokus {focusMinutes} min · produktif {productiveMinutes} min · {violations} pelanggaran",
       "open": "Buka ringkasan",
-      "empty": "Sesi terbaharu anda akan dipaparkan di sini."
+      "empty": "Sesi terbaharu anda akan dipaparkan di sini.",
+      "legs": {
+        "focus": "Fokus",
+        "breaks": "Rehat",
+        "distractions": "Gangguan"
+      },
+      "productive": "Masa produktif",
+      "violations": "{count} pelanggaran",
+      "emptyMetrics": "Tiada masa direkodkan untuk sesi ini.",
+      "category": {
+        "STUDY": "Belajar",
+        "WORK": "Kerja",
+        "PERSONAL_PROJECT": "Projek peribadi"
+      }
     },
     "end": "Tamat",
     "ending": "Menamatkan…",

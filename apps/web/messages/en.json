@@ -1319,7 +1319,20 @@
       "title": "Last session",
       "metrics": "Focus {focusMinutes} min · productive {productiveMinutes} min · {violations} violations",
       "open": "Open the summary",
-      "empty": "Your most recent session will appear here."
+      "empty": "Your most recent session will appear here.",
+      "legs": {
+        "focus": "Focus",
+        "breaks": "Breaks",
+        "distractions": "Distractions"
+      },
+      "productive": "Productive time",
+      "violations": "{count} violations",
+      "emptyMetrics": "No time recorded for this session.",
+      "category": {
+        "STUDY": "Study",
+        "WORK": "Work",
+        "PERSONAL_PROJECT": "Personal project"
+      }
     },
     "end": "End",
     "ending": "Ending…",
