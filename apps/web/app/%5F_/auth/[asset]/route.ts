@@ -1,4 +1,8 @@
-import { firebaseBrowserEnabled } from '@/lib/firebase-auth-boundary';
+import {
+  firebaseAuthEmulatorUrl,
+  firebaseBrowserEnabled,
+  isFirebaseAuthDemoProject,
+} from '@/lib/firebase-auth-boundary';
 
 // The only Firebase hosting surface in our origin. No session cookies, bearer tokens or referrers go upstream.
 const allowedAssets = new Set(['handler', 'handler.js', 'iframe', 'iframe.js', 'experiments.js']);
@@ -49,6 +53,8 @@ async function proxy(request: Request, context: RouteContext): Promise<Response>
   const project = process.env.FIREBASE_AUTH_PROJECT_ID;
   if (
     !firebaseBrowserEnabled() ||
+    firebaseAuthEmulatorUrl() !== undefined ||
+    isFirebaseAuthDemoProject() ||
     process.env.FEATURE_FIREBASE_AUTH !== 'true' ||
     !project ||
     !projectId.test(project) ||

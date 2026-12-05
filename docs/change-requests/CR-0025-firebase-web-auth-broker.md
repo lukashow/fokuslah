@@ -18,12 +18,12 @@
 
 ## 2. Scope
 
-Offer Firebase email/password, Google and GitHub on Web only. Exchange a verified ID token for the current Fokuslah! Web session. New users accept current Terms and supply a display name. Existing accounts are never attached by email. No local password is created for Firebase users. The legacy Web password sign-in and recovery paths remain for existing accounts. Do not change Extension, Android, FCM, realtime or monitoring.
+Offer Firebase email/password, Google and GitHub on Web only. Exchange a verified ID token for the current Fokuslah! Web session. New users accept current Terms and supply a display name. CR-0027 adds an explicit social signup action before redirect that may reuse the provider display name. Existing accounts are never attached by email. No local password is created for Firebase users. The legacy Web password sign-in and recovery paths remain for existing accounts. Do not change Extension, Android, FCM, realtime or monitoring.
 
 ## 3. Decisions
 
 1. Firebase is the sole credential for new Web accounts when the broker is enabled. No local set-password feature. Legacy clients are unchanged and Firebase-only accounts do not sign in on them.
-2. Allow the modular SDK only on the four localized auth pages. Serve the provider's reserved auth helper through a fixed-project, same-origin transparent proxy. Limit third-party CSP directives to the necessary auth origins; ordinary pages keep the current PRV-09 boundary.
+2. Allow the modular SDK only on the four localized auth pages. [CR-0029](./CR-0029-first-party-email-actions.md) extends the exception to the exact localized email action document. Serve the provider's reserved auth helper through a fixed-project, same-origin transparent proxy. Limit third-party CSP directives to the necessary auth origins; ordinary pages keep the current PRV-09 boundary.
 3. Settings redirects passwordless deletion confirmation to localized login. Require a recently authenticated, verified Firebase ID token for the same linked UID and issue a one-use confirmation bound to the current Fokuslah! user, session and action. Keep legacy password confirmation.
 4. Do not remove the provider account during the grace period. At final purge, retain the pending local account and UID until the provider confirms deletion or absence; retry transient failures.
 

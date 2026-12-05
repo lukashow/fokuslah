@@ -52,6 +52,8 @@ For Firebase-linked accounts (CR-0025), the refresh cookie must come from the co
 
 For enabled CR-0026 sign-in, the broker checks `/user` and `/user/emails` at GitHub using the short-lived provider credential. These are server-side calls only, with a shared timeout and redirects denied. The password and account-linking rules in FR-AUTH-15 remain unchanged.
 
+CR-0029: the first-party email action document ignores query-supplied project configuration and validates action type and code against the pinned project. A notification between same-origin tabs wakes the original waiting tab but carries no identity or credentials and grants no access. Only the matching verified SDK user with a fresh ID token can exchange; signup additionally requires saved, current explicit Terms. Stop waiting and clear pending state immediately after exchange; a link tab uses an existing first-party session only if it belongs to the verified account.
+
 ## 3. Client Token Handling
 
 | Client           | Access token                                      | Refresh token                                                                                            | Notes                                                                                                                                    |
@@ -91,6 +93,8 @@ The web app reaches the API **same-origin** (`/api/*` via Next.js rewrites in de
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed only                                                                                                                                                                                                           |
 
 `REFRESH_TOKEN_SECRET` and `JWT_EXPIRATION` from the scaffold `.env.example` are **replaced** by the variables above.
+
+For the opt-in local broker (CR-0028, [ADR 0033](../adr/0033-local-firebase-auth-emulator.md)), validate the Admin SDK emulator host at startup even when the broker is off. Only an explicit loopback host in development/test permits a project-only Admin app. The API rejects the variable in production. The browser may use the emulator only in a development auth document. The broker still requires verified email, UID matching, and explicit signup with Terms, and still issues ordinary Fokuslah! sessions. See the [local runbook](./deployment.md#local-firebase-auth-emulator-cr-0028).
 
 ## 6. Revocation Matrix
 

@@ -3,7 +3,9 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
+import { legacyLoginTarget } from '@/lib/firebase-auth-boundary';
 import { AuthForm } from './auth-form';
+import { AuthErrorAlert } from './auth-error-alert';
 import { authErrorCode, useLoginMutation } from './hooks';
 
 /** FR-AUTH-06: identical 401 for wrong email and wrong password. */
@@ -15,13 +17,11 @@ export function LoginForm() {
   const login = useLoginMutation();
 
   // Only same-origin relative `next` targets are honoured (user flows §2).
-  const next = params.get('next');
-  const target =
-    next && next.startsWith('/') && !next.startsWith('//') ? next : APP_ROUTES.DASHBOARD;
+  const target = legacyLoginTarget(params.get('next')) ?? APP_ROUTES.DASHBOARD;
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-2 text-center">
         <p className="text-xs font-medium tracking-wide text-muted-foreground">
           {t('login.eyebrow')}
         </p>
@@ -63,7 +63,7 @@ export function LoginForm() {
       >
         <div className="flex justify-end">
           <Link
-            className="text-xs text-muted-foreground underline-offset-2 hover:underline"
+            className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
             href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
           >
             {t('login.forgotPassword')}
@@ -72,11 +72,11 @@ export function LoginForm() {
       </AuthForm>
 
       {login.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <AuthErrorAlert>
           {tError(authErrorCode(login.error, 'AUTH_INVALID_CREDENTIALS'))}
-        </p>
+        </AuthErrorAlert>
       ) : null}
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+      <p className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
         <span
           aria-hidden="true"
           className="grid size-4 place-items-center rounded-full border border-current text-[10px]"
@@ -84,7 +84,10 @@ export function LoginForm() {
           i
         </span>
         {t('login.noAccount')}{' '}
-        <Link className="font-medium text-ink underline dark:text-white" href={APP_ROUTES.REGISTER}>
+        <Link
+          className="font-semibold text-ink underline-offset-2 hover:underline dark:text-white"
+          href={APP_ROUTES.REGISTER}
+        >
           {t('login.registerLink')}
         </Link>
       </p>

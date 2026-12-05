@@ -16,6 +16,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Show progress after Google or GitHub returns, handle verification and password-reset links on the app, and finish sign-in within five minutes when the original signup tab is still active. Release flags remain off (CR-0029).
+
+- **web:** Make local auth previews non-interactive for account actions, keep password guidance available without a live policy lookup, and explain sign-in failures by action (CR-0027).
+
+- **web:** Give login and registration more space, add language selection, show password rules on demand, and keep pre-redirect Terms consent on registration only (CR-0027).
+
+- **web:** Improve sign-in form contrast and password controls, and allow Terms-confirmed social signup before redirect (CR-0027).
+
 - **Web auth:** New password forms show a localized checklist as users type, including the configured password requirements when available (CR-0025).
 - **web:** Screen monitoring setup is now a direct flow (CR-0023): tick Screen → one per-session consent dialog → "Allow and share my screen now" opens the picker.
 - **web:** The dashboard "Focus sessions" third card is now **Custom**: it opens a dialog collecting the four Pomodoro numbers (focus minutes, short break, long break, planned cycles) and deep-links to the focus setup form with the custom timer prefilled (was the To-do/tasks card).
@@ -26,6 +34,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **screen monitoring:** Browser-only screen checks now run in the direct flow (M4-04 hold lifted, CR-0024): ticking Screen with consent opens the picker immediately and AI screen checks upload; the local sensitive-screen veto worker ships with the M4-04 calibration release.
 
 ### Fixed
+
+- **web:** Keep auth input locked while restoring a social redirect, preserve safe login destinations across locales, and show one public error for invalid credentials (CR-0027).
+- **web:** Restore language names, retry password-policy lookup after a rejection, and preserve the dashboard summary button's contrast in dark mode (CR-0027).
+- **Developer tooling:** Bind the emulator-backed Web and API to loopback and run the pinned Firebase CLI with an allowlisted environment (CR-0028).
 
 - **Web auth:** A verified email/password sign-in that has no Fokuslah! account yet now opens the display-name + Terms step instead of failing with "Create your Fokuslah! account first"; the account is still created only by that explicit submission (CR-0025).
 - **Web auth:** When an email is already associated with another sign-in method, the alert tells users to use their original method instead of asking them to retry (CR-0025, CR-0026).
@@ -44,6 +56,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **Focus sessions:** The in-session page lost its immersive scene UI (background, task/stats/music drawers, proctoring panel, phase ETA, skip confirmation) when the M8-04 merge resolved `focus-session-view.tsx` with the branch side. Restored, keeping the M8-04 lockdown warning banner.
 
 ### Added
+
+- **Developer tooling:** Run `pnpm dev:auth` to test local email signup, verification, and simulated Google/GitHub sign-in without staging accounts or Firebase credentials (CR-0028).
 
 - Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
 

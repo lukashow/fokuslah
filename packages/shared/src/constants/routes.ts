@@ -9,6 +9,7 @@ export const APP_ROUTES = {
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   VERIFY_EMAIL: '/verify-email',
+  EMAIL_ACTION: '/auth/action',
   VERIFY_EMAIL_PENDING: '/verify-email/pending',
   ONBOARDING: '/onboarding',
 

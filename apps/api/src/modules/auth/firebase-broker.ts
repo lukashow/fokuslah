@@ -31,11 +31,21 @@ export class FirebaseBroker {
   private admin(): Auth {
     const project = this.env.FIREBASE_AUTH_PROJECT_ID;
     const encoded = this.env.FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64;
-    if (!project || !encoded) throw new AppException('FEATURE_DISABLED');
-    const name = 'fokuslah-web-auth-' + project;
+    const emulator = this.env.FIREBASE_AUTH_EMULATOR_HOST;
+    if (
+      !project ||
+      (!encoded && !emulator) ||
+      emulator !== process.env.FIREBASE_AUTH_EMULATOR_HOST ||
+      (emulator !== undefined &&
+        (this.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'production'))
+    )
+      throw new AppException('FEATURE_DISABLED');
+    const name = (emulator ? 'fokuslah-web-auth-emulator-' : 'fokuslah-web-auth-') + project;
     const existing = getApps().find((app) => app.name === name);
     if (existing) return getAuth(existing);
     try {
+      if (emulator) return getAuth(initializeApp({ projectId: project }, name));
+      if (!encoded) throw new AppException('FEATURE_DISABLED');
       const input: unknown = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
       const data = credentials.parse(input);
       if (data.project_id !== project) throw new Error('Wrong project');
@@ -65,6 +75,7 @@ export class FirebaseBroker {
       throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
     const githubEmailConfirmed =
       claims.email_verified !== true &&
+      this.env.FIREBASE_AUTH_EMULATOR_HOST === undefined &&
       this.env.FEATURE_FIREBASE_GITHUB_EMAIL_PROOF &&
       claims.firebase.sign_in_provider === 'github.com' &&
       (await confirmGitHubEmail(

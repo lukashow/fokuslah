@@ -86,7 +86,42 @@ Never commit real secrets; `.env` files are git-ignored (except `*.example`).
 
 The API `FEATURE_FIREBASE_AUTH` and Web build `NEXT_PUBLIC_FEATURE_FIREBASE_AUTH` default off. The optional GitHub proof has separate API `FEATURE_FIREBASE_GITHUB_EMAIL_PROOF` and Web build `NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF` gates, also default off. Pin matching project IDs across the build, Web runtime helper and API. Compose maps the canonical public `APP_URL` to `WEB_APP_URL`; include that exact HTTPS origin in API `CORS_ORIGINS`. Use a dedicated Auth service account for the API; keep it separate from FCM and never in public build arguments. Configure Email/Password, Google and GitHub, with the public app host as authorized domain and the exact first-party `/__/auth/handler` callback. The Web runtime proxies only the reserved helper resources to the pinned Firebase project; in the helper CSP, allow only the required Google Identity Toolkit path on `www.googleapis.com`.
 
-Keep Firebase's default hosted email action URL for verification and password reset. Do not set the custom email action URL to the app route or the OAuth callback. Test real provider callbacks and delivered email in the approved environment before enabling any production flag. Verify final purge against a disposable fixture. Existing Mailpit tests never contact Firebase. Keep staging accounts, secrets, and environment-specific files out of release artifacts.
+Leave the hosted email action URL in place until CR-0029 is qualified. In an approved test project, use Authentication → Templates → Customize action URL and set the exact first-party HTTPS handler, e.g. `https://<app-host>/en/auth/action`. This setting affects all email templates; inventory active modes first. The Web SDK continuation URL is not the email handler, and `/__/auth/handler` remains the separate OAuth callback. Confirm the app host is authorized, test both supported modes and locales, and leave production unchanged until approved. On rollback, restore the hosted handler for new email while retaining the first-party route for previously issued links until they expire. For emulator tests, take the emulator-issued code and open the app's local `/en/auth/action` with its mode and code; never fall back to cloud. Test real provider callbacks and delivered email in the approved environment before enabling any production flag. Verify final purge against a disposable fixture. Existing Mailpit tests never contact Firebase. Keep staging accounts, secrets, and environment-specific files out of release artifacts.
+
+### Local Firebase Auth Emulator (CR-0028)
+
+With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm dev:auth` from the repository root. This builds the workspace packages, starts disposable local PostgreSQL and Redis, applies the database migrations, and runs the Auth Emulator, Web and API in one terminal. It uses the demo project and does not edit either local env file. Open [local signup](http://localhost:3000/en/register) when Web is ready. Press Enter in the launcher terminal to stop the stack. Test accounts and database contents are not kept. If the terminal was forcibly closed, run `pnpm dev:auth --stop` to remove any leftover launcher containers. Do not expose the development servers through a tunnel. The first run can require downloads.
+
+With that disposable stack running, execute `node --import tsx apps/web/tests/local/auth-emulator-smoke.ts` from the root. The smoke check asserts the two app listener addresses, simulated signup and the dark-mode login and dashboard CTA contrast. It creates a fictional emulator account.
+
+#### Manual setup
+
+Use this option with local PostgreSQL and Redis only. Run the Web and API processes on the host. No Firebase Console project, hosting, service-account credentials, or shared users are needed. Start from a working local checkout using the root `.env` for the API and `apps/web/.env.local` for Web. Use fresh local files or remove any live provider configuration before continuing.
+
+Set these overrides in the root `.env`:
+
+```dotenv
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+FIREBASE_AUTH_PROJECT_ID=demo-fokuslah
+FEATURE_FIREBASE_AUTH=true
+FEATURE_FIREBASE_GITHUB_EMAIL_PROOF=false
+```
+
+Leave `FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64` empty or unset. Set these values in `apps/web/.env.local`:
+
+```dotenv
+NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-fokuslah
+NEXT_PUBLIC_FIREBASE_APP_ID=1:000000000000:web:demo
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
+NEXT_PUBLIC_FEATURE_FIREBASE_AUTH=true
+NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF=false
+```
+
+1. In PowerShell at the checkout root, run `docker compose up -d postgres redis` and `pnpm db:migrate` if your local database is not initialized. Never point the local app at a shared database.
+2. In a separate PowerShell window at the checkout root, run `npx.cmd firebase-tools@15.38.1 emulators:start --only auth --project demo-fokuslah`. Auth binds only to port 9099 on loopback and the Emulator UI to port 4001. Port 4000 is reserved for the API.
+3. Run `pnpm --filter @fokuslah/api dev` and `pnpm --filter @fokuslah/web dev -H 127.0.0.1` in separate windows. Open `http://localhost:3000/en/register`. Use a fictional email; open the verification link printed by the emulator, then return to the app to finish signup. The emulator does not send real email. Sign out and log back in. Use the emulator's local picker for simulated Google and GitHub, not real provider credentials. Social redirect completion needs internet access to the SDK bootstrap scripts at `apis.google.com`; credential exchange stays on loopback.
+4. Press Ctrl+C in the emulator and app windows to stop them. Emulator identities are ephemeral by default; Fokuslah! accounts and sessions persist in the local database. Use a fresh local test email after restarting the emulator unless you have preserved its data. Never import production identity data.
 
 ## 5. CI/CD (`.github/workflows/`)
 

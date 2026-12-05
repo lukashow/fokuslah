@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { parseEnv } from './env';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadEnv, parseEnv } from './env';
+
+afterEach(() => vi.unstubAllEnvs());
 
 const required = { DATABASE_URL: 'postgresql://localhost/db', REDIS_URL: 'redis://localhost:6379' };
 // JWT_ACCESS_SECRET has no default, so every local fixture supplies one.
@@ -119,6 +121,76 @@ describe('API configuration', () => {
     expect(() => parseEnv({ ...local, JWT_ACCESS_SECRET: 'short' })).toThrow('JWT_ACCESS_SECRET');
     expect(parseEnv({ ...local, JWT_ACCESS_TTL: '30m' }).JWT_ACCESS_TTL).toBe('30m');
     expect(() => parseEnv({ ...local, JWT_ACCESS_TTL: '15x' })).toThrow('JWT_ACCESS_TTL');
+  });
+
+  describe('Firebase Auth Emulator', () => {
+    const enabled = {
+      ...local,
+      FEATURE_FIREBASE_AUTH: 'true',
+      FIREBASE_AUTH_PROJECT_ID: 'demo-fokuslah',
+    };
+
+    it.each(['', '127.0.0.1:9099'])(
+      'rejects any production host even with flags off (%j)',
+      (host) => {
+        expect(() =>
+          parseEnv({ ...local, NODE_ENV: 'production', FIREBASE_AUTH_EMULATOR_HOST: host }),
+        ).toThrow(/^Invalid API environment: FIREBASE_AUTH_EMULATOR_HOST$/);
+      },
+    );
+
+    it('rejects the production host before the OpenAPI environment shortcut', () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      vi.stubEnv('OPENAPI_GENERATE', '1');
+      vi.stubEnv('FIREBASE_AUTH_EMULATOR_HOST', '127.0.0.1:9099');
+      expect(loadEnv).toThrow(/^Invalid API environment: FIREBASE_AUTH_EMULATOR_HOST$/);
+    });
+
+    it.each([
+      'example.test:9099',
+      '127.0.0.2:9099',
+      'http://127.0.0.1:9099',
+      '127.0.0.1:9099/path',
+      'localhost:65536',
+      'localhost:0',
+      'localhost:9099' + '\n',
+      'localhost',
+      'localhost.:9099',
+      '',
+    ])('rejects invalid or non-loopback hosts: %j', (host) => {
+      expect(() => parseEnv({ ...local, FIREBASE_AUTH_EMULATOR_HOST: host })).toThrow(
+        /^Invalid API environment: FIREBASE_AUTH_EMULATOR_HOST$/,
+      );
+    });
+
+    it.each(['development', 'test'])('requires credentials without an emulator in %s', (mode) => {
+      expect(() => parseEnv({ ...enabled, NODE_ENV: mode })).toThrow(
+        'FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64',
+      );
+      for (const host of ['127.0.0.1:9099', 'localhost:9099']) {
+        const emulator = { ...enabled, NODE_ENV: mode, FIREBASE_AUTH_EMULATOR_HOST: host };
+        expect(parseEnv(emulator).FIREBASE_AUTH_EMULATOR_HOST).toBe(host);
+        expect(parseEnv(emulator).FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64).toBeUndefined();
+        expect(() => parseEnv({ ...emulator, FIREBASE_AUTH_PROJECT_ID: undefined })).toThrow(
+          'FIREBASE_AUTH_PROJECT_ID',
+        );
+      }
+    });
+
+    it('requires cloud credentials in production even with matching project and Web origin', () => {
+      const production = {
+        ...enabled,
+        ...prodExtras,
+        NODE_ENV: 'production',
+        CORS_ORIGINS: 'https://app.example',
+        WEB_APP_URL: 'https://app.example',
+      };
+      expect(() => parseEnv(production)).toThrow('FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64');
+      expect(
+        parseEnv({ ...production, FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64: 'fixture' })
+          .FIREBASE_AUTH_EMULATOR_HOST,
+      ).toBeUndefined();
+    });
   });
 
   it('treats blank FCM_SERVICE_ACCOUNT_JSON_BASE64 from .env as unset', () => {

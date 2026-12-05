@@ -29,7 +29,7 @@ export default async function AuthLayout({
         className="flex flex-col justify-between px-6 py-7 focus:outline-none sm:px-14 lg:px-20"
       >
         <AuthTopBar />
-        <div className="my-auto w-full max-w-md py-12">{children}</div>
+        <div className="mx-auto my-auto w-full max-w-[420px] py-12">{children}</div>
         <p className="text-[11px] text-muted-foreground">{t('footer')}</p>
       </main>
       <AuthIllustration />

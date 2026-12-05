@@ -1,14 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { APP_ROUTES, TERMS_VERSION, hasUsableGitHubEmail } from '@fokuslah/shared';
 import { type Locale } from '@fokuslah/shared';
-import { FirebaseExchangeSchema, RegisterSchema } from '@fokuslah/schemas';
+import { FirebaseExchangeSchema, RegisterSchema, type AuthResult } from '@fokuslah/schemas';
+import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
-import { firebaseBrowserEnabled, firebaseLoginTarget } from '@/lib/firebase-auth-boundary';
+import {
+  firebaseBrowserEnabled,
+  firebaseLoginTarget,
+  isAuthUiPreview,
+} from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ForgotPasswordForm } from './forgot-password-form';
@@ -18,17 +23,36 @@ import { VerifyEmailPanel } from './verify-email-panel';
 import type { FirebaseUser } from './firebase-client';
 import { FirebasePasswordField } from './firebase-password-field';
 import { authErrorCode } from './hooks';
+import { AuthPasswordInput, authInputClass as inputStyle } from './auth-password-input';
+import { AuthErrorAlert } from './auth-error-alert';
+import { useEmailWaiting } from './use-email-waiting';
+import { authDestination } from './complete-email-verification';
+import {
+  clearPendingVerification,
+  emailActionSettings,
+  rememberPendingVerification,
+  type PendingVerification,
+} from './pending-email-verification';
+import { AuthProgress } from './auth-progress';
+import { clearOAuthReturn, hasOAuthReturn, rememberOAuthReturn } from './oauth-return';
+import {
+  clearRedirectAttempt,
+  rememberSocialSignup,
+  suggestedDisplayName,
+  takeSocialSignup,
+  type SocialProvider,
+} from './social-signup-intent';
 
 type Route = 'login' | 'register' | 'forgot' | 'verify';
 type SignInContext = {
   githubAccessToken?: string;
-  githubReturn?: boolean;
+  socialProvider?: SocialProvider;
+  preapprovedSignup?: boolean;
   resumeEmailSignup?: boolean;
   /** The credential came from the email/password form, not a provider redirect. */
   emailPassword?: boolean;
 };
 const loadFirebase = () => import('./firebase-client');
-const inputStyle = 'rounded-control border bg-background px-3 py-2';
 const PROVIDER_ACCOUNT_CONFLICT = 'auth/account-exists-with-different-credential';
 
 function passwordPolicyRejected(error: unknown): boolean {
@@ -40,9 +64,39 @@ function passwordPolicyRejected(error: unknown): boolean {
   );
 }
 
+const credentialErrors: Readonly<Record<string, string>> = {
+  'auth/wrong-password': 'invalidCredential',
+  'auth/invalid-credential': 'invalidCredential',
+  'auth/invalid-login-credentials': 'invalidCredential',
+  AUTH_INVALID_CREDENTIALS: 'invalidCredential',
+  'auth/user-not-found': 'invalidCredential',
+  'auth/invalid-email': 'invalidEmail',
+  'auth/too-many-requests': 'rateLimited',
+  RATE_LIMITED: 'rateLimited',
+  '429': 'rateLimited',
+  'auth/email-already-in-use': 'emailTaken',
+  AUTH_EMAIL_TAKEN: 'emailTaken',
+  AUTH_EMAIL_NOT_VERIFIED: 'emailNotVerified',
+  'auth/network-request-failed': 'network',
+  'auth/user-disabled': 'accountDisabled',
+  'auth/invalid-api-key': 'configuration',
+  'auth/app-not-authorized': 'configuration',
+  'auth/unauthorized-domain': 'configuration',
+  'auth/operation-not-allowed': 'methodUnavailable',
+  'auth/internal-error': 'serviceUnavailable',
+  AUTH_FIREBASE_SIGNUP_REQUIRED: 'signupRequired',
+};
+
 function credentialErrorCode(error: unknown): string {
-  if (error instanceof Error && 'code' in error && error.code === PROVIDER_ACCOUNT_CONFLICT) {
-    return PROVIDER_ACCOUNT_CONFLICT;
+  if (typeof error === 'object' && error !== null) {
+    if ('status' in error && error.status === 429) return '429';
+    if (
+      'code' in error &&
+      typeof error.code === 'string' &&
+      (error.code === PROVIDER_ACCOUNT_CONFLICT || Object.hasOwn(credentialErrors, error.code))
+    ) {
+      return error.code;
+    }
   }
   return authErrorCode(error, 'GENERIC');
 }
@@ -67,6 +121,7 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
   }
   return (
     <FirebaseCredentials
+      key={reauth ? 'reauth' : route}
       route={route}
       reauth={reauth}
       finishing={params.get('finish') === '1'}
@@ -96,16 +151,37 @@ function FirebaseCredentials({
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [socialTerms, setSocialTerms] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser>();
   const [proof, setProof] = useState('');
   const [notice, setNotice] = useState<'verificationSent' | 'resetSent' | 'githubEmailRequired'>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(() => route !== 'forgot' && !isAuthUiPreview());
+  const actionInFlight = useRef(false);
   const handledReturn = useRef(false);
+  const disabled = busy || restoring;
   const signupGitHubProof = useRef<{ token: string; expiresAt: number }>(undefined);
   const signupProofTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const signup = route === 'register';
   const forgot = route === 'forgot';
+  const [showReturn, setShowReturn] = useState(false);
+  const settleSession = useCallback(
+    (data: AuthResult) => {
+      setSession({
+        accessToken: data.accessToken,
+        accessTokenExpiresAt: data.accessTokenExpiresAt,
+        userId: data.user.id,
+      });
+      router.replace(authDestination(data.user));
+    },
+    [router, setSession],
+  );
+  const { waiting, setWaiting, waitingError, cancel, retry } = useEmailWaiting(
+    !reauth && !forgot && !isAuthUiPreview(),
+    locale,
+    settleSession,
+  );
 
   const clearSignupProof = useCallback(() => {
     signupGitHubProof.current = undefined;
@@ -115,18 +191,24 @@ function FirebaseCredentials({
   useEffect(() => clearSignupProof, [clearSignupProof]);
 
   const sendVerification = useCallback(
-    async (user: FirebaseUser) => {
+    async (user: FirebaseUser, signupDetails?: PendingVerification['signup']) => {
       clearSignupProof();
       const { sdk, openFirebase } = await loadFirebase();
+      const auth = await openFirebase();
+      auth.languageCode = locale;
+      let pending: PendingVerification | undefined;
       try {
-        await sdk.sendEmailVerification(user);
+        const dispatchedAt = Date.now();
+        await sdk.sendEmailVerification(user, emailActionSettings(locale));
+        pending = rememberPendingVerification(user.uid, signupDetails, dispatchedAt);
+        setWaiting(pending);
         setNotice('verificationSent');
       } finally {
         setFirebaseUser(undefined);
-        await sdk.signOut(await openFirebase());
+        if (!pending) await sdk.signOut(auth);
       }
     },
-    [clearSignupProof],
+    [clearSignupProof, locale, setWaiting],
   );
 
   const prepareSignup = useCallback(
@@ -140,18 +222,77 @@ function FirebaseCredentials({
         };
         signupProofTimer.current = setTimeout(clearSignupProof, lifetimeMs);
       }
-      setDisplayName(user.displayName?.slice(0, 50) ?? '');
+      setDisplayName(suggestedDisplayName(user.displayName, user.email));
+      setAcceptTerms(false);
       setFirebaseUser(user);
     },
     [clearSignupProof],
   );
 
+  const submitSignup = useCallback(
+    async (user: FirebaseUser, name: string, accepted: boolean, githubAccessToken?: string) => {
+      const body = FirebaseExchangeSchema.safeParse({
+        idToken: await user.getIdToken(true),
+        githubAccessToken,
+        intent: 'SIGNUP',
+        displayName: name.trim(),
+        acceptTerms: accepted,
+        termsVersion: TERMS_VERSION,
+        locale,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      if (!body.success) {
+        setError('VALIDATION_FAILED');
+        return;
+      }
+      const { data, error, response } = await api.POST('/auth/firebase', { body: body.data });
+      if (!data && authErrorCode(error, 'GENERIC') === 'AUTH_EMAIL_NOT_VERIFIED') {
+        await sendVerification(user, { displayName: name.trim(), termsVersion: TERMS_VERSION });
+        return;
+      }
+      if (!data) {
+        if (
+          response &&
+          response.status >= 400 &&
+          response.status < 500 &&
+          ![408, 429].includes(response.status)
+        ) {
+          clearSignupProof();
+        }
+        throw error;
+      }
+      clearSignupProof();
+      const { sdk, openFirebase } = await loadFirebase();
+      await sdk.signOut(await openFirebase());
+      setFirebaseUser(undefined);
+      setSession({
+        accessToken: data.accessToken,
+        accessTokenExpiresAt: data.accessTokenExpiresAt,
+        userId: data.user.id,
+      });
+      router.replace(
+        data.user.status === 'PENDING_DELETION'
+          ? APP_ROUTES.SETTINGS_PRIVACY
+          : data.user.onboarding.completed
+            ? APP_ROUTES.DASHBOARD
+            : APP_ROUTES.ONBOARDING,
+      );
+    },
+    [clearSignupProof, locale, router, sendVerification, setSession],
+  );
+
   const finish = useCallback(
     async (
       user: FirebaseUser,
-      { githubAccessToken, githubReturn, resumeEmailSignup, emailPassword }: SignInContext = {},
+      {
+        githubAccessToken,
+        socialProvider,
+        preapprovedSignup,
+        resumeEmailSignup,
+        emailPassword,
+      }: SignInContext = {},
     ) => {
-      if (githubReturn && !hasUsableGitHubEmail(user.email)) {
+      if (socialProvider === 'github' && !hasUsableGitHubEmail(user.email)) {
         const { sdk, openFirebase } = await loadFirebase();
         clearSignupProof();
         setNotice('githubEmailRequired');
@@ -162,7 +303,7 @@ function FirebaseCredentials({
         await sendVerification(user);
         return;
       }
-      if (signup && !resumeEmailSignup) {
+      if (signup && !resumeEmailSignup && !socialProvider) {
         prepareSignup(user, githubAccessToken);
         return;
       }
@@ -187,22 +328,23 @@ function FirebaseCredentials({
           await sendVerification(user);
           return;
         }
-        // Only signup submission creates an account: keep the verified credential and
-        // show the display-name + Terms form. The recovery also covers a verified
-        // email/password sign-in on login whose account was never completed.
-        // The form still requires an explicit submission with the current Terms.
+        // An authenticated identity can finish signup; only a separate explicit
+        // submission or current pre-redirect registration consent can create it.
         if (
           code === 'AUTH_FIREBASE_SIGNUP_REQUIRED' &&
-          (resumeEmailSignup ||
-            emailPassword ||
-            (githubReturn && process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF === 'true'))
+          (resumeEmailSignup || emailPassword || socialProvider)
         ) {
           prepareSignup(user, githubAccessToken);
+          const name = suggestedDisplayName(user.displayName, user.email);
+          if (socialProvider && preapprovedSignup && name) {
+            await submitSignup(user, name, true, githubAccessToken);
+          }
           return;
         }
       }
       await sdk.signOut(await openFirebase());
       if (!data) throw error;
+      setSocialTerms(false);
       setSession({
         accessToken: data.accessToken,
         accessTokenExpiresAt: data.accessTokenExpiresAt,
@@ -226,35 +368,67 @@ function FirebaseCredentials({
       locale,
       sendVerification,
       prepareSignup,
+      submitSignup,
       clearSignupProof,
     ],
   );
 
+  useLayoutEffect(() => {
+    if (hasOAuthReturn() && !forgot && !isAuthUiPreview()) setShowReturn(true);
+  }, [forgot]);
+
   useEffect(() => {
-    if (!firebaseBrowserEnabled() || forgot || (reauth && !appSession)) return;
+    if (isAuthUiPreview() || !firebaseBrowserEnabled() || forgot || (reauth && !appSession)) return;
     let mounted = true;
     void loadFirebase()
       .then(async (firebase) => {
         const result = await firebase.returnedUser();
-        if (mounted && result && !handledReturn.current) {
-          handledReturn.current = true;
-          firebase.clearReturnedUser();
-          await finish(result.user, {
-            githubAccessToken: firebase.githubEmailToken(result),
-            githubReturn: result.providerId === 'github.com',
-          });
+        if (!mounted || handledReturn.current) return;
+        if (!result) {
+          takeSocialSignup();
+          return;
         }
+        handledReturn.current = true;
+        firebase.clearReturnedUser();
+        const socialProvider =
+          result.providerId === 'github.com'
+            ? 'github'
+            : result.providerId === 'google.com'
+              ? 'google'
+              : undefined;
+        const preapprovedSignup = takeSocialSignup(signup && !reauth ? socialProvider : undefined);
+        await finish(result.user, {
+          githubAccessToken: firebase.githubEmailToken(result),
+          socialProvider,
+          preapprovedSignup,
+        });
       })
       .catch((reason: unknown) => {
-        if (mounted) setError(credentialErrorCode(reason));
+        if (mounted) {
+          takeSocialSignup();
+          setError(credentialErrorCode(reason));
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          clearRedirectAttempt();
+          clearOAuthReturn();
+          setShowReturn(false);
+          setRestoring(false);
+        }
       });
     return () => {
       mounted = false;
     };
-  }, [appSession, finish, forgot, reauth]);
+  }, [appSession, finish, forgot, reauth, signup]);
 
   async function perform(action: () => Promise<void>) {
-    if (busy) return;
+    if (disabled || actionInFlight.current) return;
+    if (isAuthUiPreview()) {
+      setError('previewOnly');
+      return;
+    }
+    actionInFlight.current = true;
     setBusy(true);
     setError('');
     try {
@@ -266,6 +440,7 @@ function FirebaseCredentials({
           : credentialErrorCode(reason),
       );
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }
@@ -278,7 +453,7 @@ function FirebaseCredentials({
       auth.languageCode = locale;
       if (forgot) {
         try {
-          await sdk.sendPasswordResetEmail(auth, email.trim());
+          await sdk.sendPasswordResetEmail(auth, email.trim(), emailActionSettings(locale));
         } catch (reason) {
           if (
             !(reason instanceof Error) ||
@@ -292,6 +467,17 @@ function FirebaseCredentials({
       }
       if (signup && !finishing && !RegisterSchema.shape.password.safeParse(password).success) {
         setError('policyRejected');
+        return;
+      }
+      const details: PendingVerification['signup'] =
+        signup && !finishing
+          ? { displayName: displayName.trim(), termsVersion: TERMS_VERSION }
+          : undefined;
+      if (
+        details &&
+        (!socialTerms || !RegisterSchema.shape.displayName.safeParse(details.displayName).success)
+      ) {
+        setError('signupDetailsRequired');
         return;
       }
       const address = email.trim();
@@ -309,14 +495,29 @@ function FirebaseCredentials({
             reason.code === 'auth/email-already-in-use'
           ))
             throw reason;
-          result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          try {
+            result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          } catch (signInError) {
+            if (
+              [
+                'auth/wrong-password',
+                'auth/invalid-credential',
+                'auth/invalid-login-credentials',
+              ].includes(credentialErrorCode(signInError))
+            )
+              throw reason;
+            throw signInError;
+          }
           resumeEmailSignup = true;
         }
       } else {
         result = await sdk.signInWithEmailAndPassword(auth, address, password);
       }
       setPassword('');
-      await finish(result.user, { resumeEmailSignup, emailPassword: true });
+      if (details && !result.user.emailVerified) await sendVerification(result.user, details);
+      else if (details && !resumeEmailSignup)
+        await submitSignup(result.user, details.displayName, true);
+      else await finish(result.user, { resumeEmailSignup, emailPassword: true });
     });
   }
 
@@ -324,82 +525,107 @@ function FirebaseCredentials({
     event.preventDefault();
     void perform(async () => {
       if (!firebaseUser) return;
-      const signupProof = signupGitHubProof.current;
-      const githubAccessToken =
-        signupProof && signupProof.expiresAt > Date.now() ? signupProof.token : undefined;
-      const body = FirebaseExchangeSchema.safeParse({
-        idToken: await firebaseUser.getIdToken(true),
-        githubAccessToken,
-        intent: 'SIGNUP',
-        displayName: displayName.trim(),
-        acceptTerms,
-        termsVersion: TERMS_VERSION,
-        locale,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      });
-      if (!body.success) {
-        setError('VALIDATION_FAILED');
-        return;
-      }
-      const { data, error, response } = await api.POST('/auth/firebase', { body: body.data });
-      if (!data && authErrorCode(error, 'GENERIC') === 'AUTH_EMAIL_NOT_VERIFIED') {
-        await sendVerification(firebaseUser);
-        return;
-      }
-      if (!data) {
-        if (
-          response &&
-          response.status >= 400 &&
-          response.status < 500 &&
-          ![408, 429].includes(response.status)
-        ) {
-          clearSignupProof();
-        }
-        throw error;
-      }
-      clearSignupProof();
-      const { sdk, openFirebase } = await loadFirebase();
-      await sdk.signOut(await openFirebase());
-      setSession({
-        accessToken: data.accessToken,
-        accessTokenExpiresAt: data.accessTokenExpiresAt,
-        userId: data.user.id,
-      });
-      router.replace(
-        data.user.status === 'PENDING_DELETION'
-          ? APP_ROUTES.SETTINGS_PRIVACY
-          : data.user.onboarding.completed
-            ? APP_ROUTES.DASHBOARD
-            : APP_ROUTES.ONBOARDING,
-      );
+      const saved = signupGitHubProof.current;
+      const githubAccessToken = saved && saved.expiresAt > Date.now() ? saved.token : undefined;
+      await submitSignup(firebaseUser, displayName, acceptTerms, githubAccessToken);
     });
   };
+
+  function startSocial(provider: SocialProvider) {
+    void perform(async () => {
+      const { providerRedirect } = await loadFirebase();
+      rememberSocialSignup(provider, signup && !reauth && socialTerms);
+      clearPendingVerification();
+      rememberOAuthReturn(provider);
+      try {
+        await providerRedirect(provider);
+      } catch (reason) {
+        takeSocialSignup();
+        clearRedirectAttempt();
+        clearOAuthReturn();
+        throw reason;
+      }
+    });
+  }
 
   if (reauth && (!firebaseBrowserEnabled() || !appSession))
     return <p role="status">{t('sessionRequired')}</p>;
 
-  const accountConflict = error === PROVIDER_ACCOUNT_CONFLICT || error === 'AUTH_EMAIL_TAKEN';
+  if (showReturn && restoring) return <AuthProgress label={t('signingIn')} />;
+
+  if (waiting)
+    return (
+      <div className="grid gap-4">
+        <h1 className="text-3xl font-semibold">{t('waitingTitle')}</h1>
+        <p role="status">{t('waitingForVerification')}</p>
+        {waitingError && <AuthErrorAlert>{t(waitingError)}</AuthErrorAlert>}
+        <PillButton onClick={() => retry.current?.()}>{t('checkVerification')}</PillButton>
+        <PillButton
+          variant="outline"
+          onClick={() => {
+            cancel();
+            setNotice(undefined);
+          }}
+        >
+          {t('cancelVerification')}
+        </PillButton>
+      </div>
+    );
+
+  const accountConflict = error === PROVIDER_ACCOUNT_CONFLICT;
+  const credentialError = Object.hasOwn(credentialErrors, error)
+    ? credentialErrors[error]
+    : undefined;
 
   return (
-    <div className="grid gap-4">
-      <h1 className="text-3xl font-semibold">
-        {t(
-          reauth
-            ? 'deleteTitle'
-            : signup || firebaseUser
-              ? 'registerTitle'
-              : forgot
-                ? 'forgotTitle'
-                : 'loginTitle',
+    <div className="mx-auto w-full max-w-[420px] space-y-6">
+      <header className="space-y-2 text-center">
+        <h1 className="text-3xl font-semibold">
+          {t(
+            reauth
+              ? 'deleteTitle'
+              : signup || firebaseUser
+                ? 'registerTitle'
+                : forgot
+                  ? 'forgotTitle'
+                  : 'loginTitle',
+          )}
+        </h1>
+        {!reauth && !forgot && !firebaseUser && (
+          <p className="text-sm text-muted-foreground">
+            {t(signup ? 'registerSubtitle' : 'loginSubtitle')}
+          </p>
         )}
-      </h1>
-      {notice && <p role="status">{t(notice)}</p>}
+      </header>
+      {notice && !waitingError && <p role="status">{t(notice)}</p>}
+      {(waitingError === 'verificationExpired' || waitingError === 'signupRequired') && !busy && (
+        <p role="status">
+          {waitingError === 'signupRequired' ? t('verifiedContinue') : t(waitingError)}{' '}
+          {waitingError === 'signupRequired' && (
+            <Link href={APP_ROUTES.REGISTER + '?finish=1'}>{t('createAccount')}</Link>
+          )}
+        </p>
+      )}
       {error && error !== 'policyRejected' && (
-        <p role="alert">
+        <AuthErrorAlert>
           {accountConflict
             ? t('accountSignInConflict')
-            : tError(tError.has(error) ? error : 'GENERIC')}
-        </p>
+            : error === 'signupDetailsRequired'
+              ? t('signupDetailsRequired')
+              : error === 'previewOnly'
+                ? t('credentialErrors.previewOnly')
+                : credentialError
+                  ? t('credentialErrors.' + credentialError)
+                  : error !== 'GENERIC' && tError.has(error)
+                    ? tError(error)
+                    : t(
+                        forgot
+                          ? 'credentialErrors.resetFailed'
+                          : signup || firebaseUser
+                            ? 'credentialErrors.signupFailed'
+                            : 'credentialErrors.signInFailed',
+                      )}
+        </AuthErrorAlert>
       )}
       {proof ? (
         <PillButton
@@ -415,8 +641,8 @@ function FirebaseCredentials({
         >
           {t('deleteConfirm')}
         </PillButton>
-      ) : firebaseUser ? (
-        <form onSubmit={register} className="grid gap-3">
+      ) : firebaseUser && !restoring ? (
+        <form onSubmit={register} className="grid gap-4">
           <label className="grid gap-1">
             {t('displayName')}
             <input
@@ -440,96 +666,148 @@ function FirebaseCredentials({
               {t('readTerms')}
             </Link>
           </label>
-          <PillButton type="submit" disabled={busy || !acceptTerms}>
+          <PillButton
+            type="submit"
+            className="h-12 w-full rounded-xl"
+            disabled={busy || !acceptTerms}
+          >
             {t('createAccount')}
           </PillButton>
         </form>
       ) : (
         <>
-          <form onSubmit={submit} className="grid gap-3">
-            <label className="grid gap-1">
-              {t('email')}
-              <input
-                className={inputStyle}
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </label>
-            {signup && !finishing ? (
-              <FirebasePasswordField
-                value={password}
-                rejected={error === 'policyRejected'}
-                onChange={(value) => {
-                  setPassword(value);
-                  if (error === 'policyRejected') setError('');
-                }}
-              />
-            ) : !forgot ? (
+          {!forgot && (
+            <div className="grid gap-3">
+              {(['google', 'github'] as const).map((provider) => (
+                <PillButton
+                  key={provider}
+                  variant="outline"
+                  className="h-12 w-full rounded-xl border-border bg-background text-foreground hover:bg-muted/60 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10"
+                  disabled={disabled}
+                  onClick={() => startSocial(provider)}
+                >
+                  <Icon
+                    name={provider === 'google' ? 'brand-google' : 'brand-github'}
+                    className="size-5"
+                  />
+                  {t(
+                    signup && socialTerms && !reauth
+                      ? provider === 'google'
+                        ? 'signupGoogle'
+                        : 'signupGithub'
+                      : provider,
+                  )}
+                </PillButton>
+              ))}
+            </div>
+          )}
+          {!forgot && (
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+            >
+              {t('or')}
+            </div>
+          )}
+          <form onSubmit={submit} className="grid gap-4">
+            <fieldset disabled={disabled} className="contents">
               <label className="grid gap-1">
-                {t('password')}
+                {t('email')}
                 <input
                   className={inputStyle}
-                  type="password"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              {signup && !finishing && (
+                <label className="grid gap-1">
+                  {t('displayName')}
+                  <input
+                    className={inputStyle}
+                    name="displayName"
+                    autoComplete="nickname"
+                    maxLength={50}
+                    required
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                  />
+                </label>
+              )}
+              {signup && !finishing ? (
+                <FirebasePasswordField
+                  value={password}
+                  rejected={error === 'policyRejected'}
+                  onChange={(value) => {
+                    setPassword(value);
+                    if (error === 'policyRejected') setError('');
+                  }}
+                />
+              ) : !forgot ? (
+                <AuthPasswordInput
+                  label={t('password')}
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                 />
-              </label>
-            ) : null}
-            {!forgot && !reauth ? (
-              <Link
-                href={APP_ROUTES.FORGOT_PASSWORD}
-                className="justify-self-end text-sm underline"
-              >
-                {t('forgotLink')}
-              </Link>
-            ) : null}
-            <PillButton type="submit" disabled={busy}>
-              {t(forgot ? 'resetSend' : signup ? 'continueEmail' : 'signIn')}
-            </PillButton>
+              ) : null}
+              {!forgot && !reauth && !signup ? (
+                <Link
+                  href={APP_ROUTES.FORGOT_PASSWORD}
+                  className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
+                >
+                  {t('forgotLink')}
+                </Link>
+              ) : null}
+              {signup && (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={socialTerms}
+                      disabled={busy}
+                      onChange={(event) => setSocialTerms(event.target.checked)}
+                    />
+                    {t('socialTerms')}
+                  </label>
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t('readTerms')}
+                  </Link>
+                </div>
+              )}
+              <PillButton type="submit" className="mt-2 h-12 w-full rounded-xl" disabled={disabled}>
+                {t(forgot ? 'resetSend' : signup ? 'createAccount' : 'signIn')}
+              </PillButton>
+            </fieldset>
           </form>
-          {!forgot && (
-            <>
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
-              >
-                {t('or')}
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <PillButton
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() =>
-                    void perform(async () => (await loadFirebase()).providerRedirect('google'))
-                  }
-                >
-                  {t('google')}
-                </PillButton>
-                <PillButton
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() =>
-                    void perform(async () => (await loadFirebase()).providerRedirect('github'))
-                  }
-                >
-                  {t('github')}
-                </PillButton>
-              </div>
-            </>
-          )}
         </>
       )}
       {!reauth && (
-        <nav className="flex flex-wrap gap-3 text-sm underline">
-          {route === 'login' && !firebaseUser && (
-            <Link href={APP_ROUTES.REGISTER}>{t('registerTitle')}</Link>
-          )}
-          {route !== 'login' && <Link href={APP_ROUTES.LOGIN}>{t('loginTitle')}</Link>}
+        <nav className="flex flex-wrap justify-center gap-x-1.5 text-center text-sm text-muted-foreground">
+          {!firebaseUser && !forgot && t(signup ? 'hasAccount' : 'noAccount')}
+          {route === 'login' && !firebaseUser ? (
+            <Link
+              className="font-semibold text-foreground underline-offset-2 hover:underline"
+              href={APP_ROUTES.REGISTER}
+            >
+              {t('signupLink')}
+            </Link>
+          ) : route !== 'login' ? (
+            <Link
+              className="font-semibold text-foreground underline-offset-2 hover:underline"
+              href={APP_ROUTES.LOGIN}
+            >
+              {t('signIn')}
+            </Link>
+          ) : null}
         </nav>
       )}
     </div>
@@ -547,9 +825,10 @@ function FirebaseEmailAction({
   const [password, setPassword] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error' | 'policyRejected'>('idle');
   const reset = mode === 'resetPassword';
+  const preview = isAuthUiPreview();
   async function apply(event: FormEvent) {
     event.preventDefault();
-    if (!code || state === 'busy') return;
+    if (preview || !code || state === 'busy') return;
     if (reset && !RegisterSchema.shape.password.safeParse(password).success) {
       setState('policyRejected');
       return;
@@ -579,7 +858,11 @@ function FirebaseEmailAction({
         </>
       ) : (
         <>
-          {(!code || state === 'error') && <p role="alert">{t('actionError')}</p>}
+          {preview ? (
+            <AuthErrorAlert>{t('credentialErrors.previewOnly')}</AuthErrorAlert>
+          ) : (
+            (!code || state === 'error') && <AuthErrorAlert>{t('actionError')}</AuthErrorAlert>
+          )}
           <form className="grid gap-3" onSubmit={(event) => void apply(event)}>
             {reset && (
               <FirebasePasswordField
@@ -591,7 +874,7 @@ function FirebaseEmailAction({
                 }}
               />
             )}
-            <PillButton type="submit" disabled={!code || state === 'busy'}>
+            <PillButton type="submit" disabled={preview || !code || state === 'busy'}>
               {t(reset ? 'resetTitle' : 'verifyTitle')}
             </PillButton>
           </form>

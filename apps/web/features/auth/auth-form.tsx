@@ -1,6 +1,6 @@
 'use client';
 import { useId } from 'react';
-import { InputField } from '@/components/forms/input-field';
+import { AuthPasswordInput, authInputClass } from './auth-password-input';
 import { PillButton } from '@/components/design';
 
 /**
@@ -30,7 +30,7 @@ interface AuthFormProps {
 }
 
 /**
- * Minimal shared form scaffold: labels + underline inputs + a pill submit
+ * Minimal shared form scaffold: labels + auth inputs + a pill submit
  * button. Validation messages and error branching stay in the callers so each
  * page maps its own error codes — except the shared password policy and
  * confirmation check, which this component enforces client-side.
@@ -69,18 +69,15 @@ export function AuthForm({
 
   const confirmError = (event: React.FocusEvent<HTMLInputElement>) => {
     if (!confirmPassword) return;
-    const password = (
-      document.getElementById(ids.password) as HTMLInputElement | null
-    )?.value;
+    const password = (document.getElementById(ids.password) as HTMLInputElement | null)?.value;
     if (!password) return;
     const message = document.getElementById(`${ids.confirm}-error`);
     if (message) {
-      message.textContent =
-        !isPasswordValid(password)
-          ? confirmPassword.policyMessage
-          : event.target.value !== password
-            ? confirmPassword.mismatchMessage
-            : '';
+      message.textContent = !isPasswordValid(password)
+        ? confirmPassword.policyMessage
+        : event.target.value !== password
+          ? confirmPassword.mismatchMessage
+          : '';
     }
   };
 
@@ -90,26 +87,36 @@ export function AuthForm({
       onSubmit={submitHandler}
       noValidate={confirmPassword ? true : undefined}
     >
-      {fields.map((field) => (
-        <InputField
-          key={field}
-          label={labels[field] ?? field}
-          id={ids[field]}
-          name={field}
-          type={field === 'password' ? 'password' : field === 'email' ? 'email' : 'text'}
-          autoComplete={
-            field === 'password' ? 'current-password' : field === 'email' ? 'email' : 'name'
-          }
-          required
-        />
-      ))}
+      {fields.map((field) =>
+        field === 'password' ? (
+          <AuthPasswordInput
+            key={field}
+            label={labels.password ?? ''}
+            id={ids.password}
+            name="password"
+            autoComplete={confirmPassword ? 'new-password' : 'current-password'}
+            required
+          />
+        ) : (
+          <label key={field} htmlFor={ids[field]} className="grid gap-1">
+            {labels[field]}
+            <input
+              id={ids[field]}
+              name={field}
+              className={authInputClass}
+              type={field === 'email' ? 'email' : 'text'}
+              autoComplete={field === 'email' ? 'email' : 'name'}
+              required
+            />
+          </label>
+        ),
+      )}
       {confirmPassword ? (
         <div className="flex flex-col gap-1.5">
-          <InputField
+          <AuthPasswordInput
             label={confirmPassword.label}
             id={ids.confirm}
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             onBlur={confirmError}
@@ -123,7 +130,7 @@ export function AuthForm({
         </div>
       ) : null}
       {children}
-      <PillButton type="submit" size="lg" disabled={busy} className="w-fit px-6">
+      <PillButton type="submit" size="lg" disabled={busy} className="h-12 w-full rounded-xl px-4">
         {busy ? submitting : submit}
       </PillButton>
     </form>

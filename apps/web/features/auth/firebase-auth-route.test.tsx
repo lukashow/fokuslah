@@ -3,6 +3,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TERMS_VERSION } from '@fokuslah/shared';
 import { FirebaseAuthRoute } from './firebase-auth-route';
+import { hasOAuthReturn, rememberOAuthReturn } from './oauth-return';
+import { readPendingVerification } from './pending-email-verification';
+import { getAuthStore } from '@/stores/auth';
+import { rememberSocialSignup, takeSocialSignup } from './social-signup-intent';
 
 const fixture = vi.hoisted(() => ({
   post: vi.fn(),
@@ -16,6 +20,16 @@ const fixture = vi.hoisted(() => ({
   validatePassword: vi.fn(),
   confirmPasswordReset: vi.fn(),
   clearReturnedUser: vi.fn(),
+  providerRedirect: vi.fn(),
+  auth: {
+    currentUser: null as null | {
+      uid: string;
+      emailVerified: boolean;
+      reload: () => Promise<void>;
+      getIdToken: () => Promise<string>;
+    },
+    authStateReady: async () => undefined,
+  },
   query: '',
 }));
 
@@ -41,8 +55,10 @@ vi.mock('./verify-email-panel', () => ({ VerifyEmailPanel: () => null }));
 vi.mock('./firebase-client', () => ({
   returnedUser: fixture.returnedUser,
   clearReturnedUser: fixture.clearReturnedUser,
-  githubEmailToken: (result: { emailProof?: string }) => result.emailProof,
-  openFirebase: async () => ({}),
+  githubEmailToken: (result: { emailProof?: string }) =>
+    process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF === 'true' ? result.emailProof : undefined,
+  providerRedirect: fixture.providerRedirect,
+  openFirebase: async () => fixture.auth,
   sdk: {
     signOut: fixture.signOut,
     sendEmailVerification: fixture.sendEmailVerification,
@@ -84,7 +100,19 @@ async function mount(route: 'login' | 'register') {
 beforeEach(() => {
   vi.resetAllMocks();
   fixture.query = '';
+  fixture.auth.currentUser = null;
+  document.cookie = 'fk_auth=; Max-Age=0; path=/';
+  sessionStorage.clear();
+  getAuthStore().setState({ session: null, restored: true });
+  window.history.replaceState(null, '', '/');
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: async (_name: string, _options: unknown, callback: (lock: object) => unknown) =>
+        callback({}),
+    },
+  });
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'test');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'test');
@@ -99,11 +127,18 @@ it.each(['login', 'register'] as const)(
   'shows all three choices on %s without mode links',
   async (route) => {
     await mount(route);
-    const choices = [...container.querySelectorAll('button')].map((button) => button.textContent);
-    expect(choices).toEqual([route === 'login' ? 'signIn' : 'continueEmail', 'google', 'github']);
+    const choices = [...container.querySelectorAll('button')]
+      .map((button) => button.textContent)
+      .filter(Boolean);
+    expect(choices).toEqual(['google', 'github', route === 'login' ? 'signIn' : 'createAccount']);
+    expect(container.querySelector('[class~="icon-[tabler--brand-google]"]')).not.toBeNull();
+    expect(container.querySelector('[class~="icon-[tabler--brand-github]"]')).not.toBeNull();
     expect(container.querySelector('input[type="email"]')).not.toBeNull();
+    const terms = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (route === 'login') expect(terms).toBeNull();
+    else expect(terms?.checked).toBe(false);
     expect(container.querySelector('input[type="password"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/forgot-password"]')).not.toBeNull();
+    expect(Boolean(container.querySelector('a[href="/forgot-password"]'))).toBe(route === 'login');
     expect(container.querySelector('a[href*="legacy="]')).toBeNull();
     expect(container.querySelector('a[href*="finish="]')).toBeNull();
   },
@@ -120,6 +155,13 @@ async function enterPassword(value: string) {
   });
 }
 
+async function focusNewPassword() {
+  const input = container.querySelector<HTMLInputElement>('input[autocomplete="new-password"]');
+  expect(input).not.toBeNull();
+  await act(async () => input?.focus());
+  await act(async () => await vi.dynamicImportSettled());
+}
+
 it('renders an updating checklist from the provider policy on new-password fields only', async () => {
   fixture.validatePassword.mockImplementation(async (_auth: unknown, value: string) => ({
     passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
@@ -130,6 +172,9 @@ it('renders an updating checklist from the provider policy on new-password field
     containsNonAlphanumericCharacter: value.includes('!'),
   }));
   await mount('register');
+  expect(container.querySelector('[data-password-rule]')).toBeNull();
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
+  await focusNewPassword();
   expect(container.querySelector('input[aria-describedby]')).not.toBeNull();
   expect(
     container.querySelector('[data-password-rule="special"]')?.getAttribute('data-state'),
@@ -142,6 +187,8 @@ it('renders an updating checklist from the provider policy on new-password field
   expect(
     container.querySelector('[data-password-rule="special"]')?.getAttribute('data-state'),
   ).toBe('met');
+  await act(async () => container.querySelector<HTMLInputElement>('input[type="email"]')?.focus());
+  expect(container.querySelector('[data-password-rule]')).toBeNull();
   expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
   fixture.validatePassword.mockClear();
   await mount('login');
@@ -149,14 +196,42 @@ it('renders an updating checklist from the provider policy on new-password field
   expect(fixture.validatePassword).not.toHaveBeenCalled();
 });
 
-it('keeps local guidance and does not block signup when policy lookup fails', async () => {
-  fixture.validatePassword.mockRejectedValue(new Error('unavailable'));
-  fixture.createUser.mockResolvedValueOnce({ user: { emailVerified: false } });
-  await submitEmailSignup();
+it('keeps local rules on failure and loads the additional rules on the next focus', async () => {
+  fixture.validatePassword
+    .mockRejectedValueOnce(new Error('temporarily unavailable'))
+    .mockResolvedValue({
+      passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
+      containsUppercaseLetter: false,
+    });
+  await mount('register');
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
+  await focusNewPassword();
   expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
-  expect(container.textContent).toContain('policyUnavailable');
-  expect(fixture.validatePassword).toHaveBeenCalledOnce();
-  expect(fixture.createUser).toHaveBeenCalledOnce();
+  expect(container.querySelector('[data-password-rule="upper"]')).toBeNull();
+  expect(container.textContent).not.toContain('policyUnavailable');
+  expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
+  await act(async () => container.querySelector<HTMLInputElement>('input[type="email"]')?.focus());
+  await focusNewPassword();
+  expect(fixture.validatePassword).toHaveBeenCalledTimes(2);
+  expect(container.querySelector('[data-password-rule="upper"]')).not.toBeNull();
+});
+
+it('keeps the preview offline and explains why account actions do not run', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'fokuslah-auth-ui-fixture');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_APP_ID', '1:123:web:abcdef');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'fake-api-key');
+  await act(async () => root.render(<FirebaseAuthRoute route="register" />));
+  await focusNewPassword();
+  expect(container.querySelector('[data-password-rule="local"]')).not.toBeNull();
+  expect(fixture.validatePassword).not.toHaveBeenCalled();
+  expect(fixture.returnedUser).not.toHaveBeenCalled();
+  const social = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'google',
+  );
+  await act(async () => social?.click());
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('credentialErrors.previewOnly');
+  expect(fixture.providerRedirect).not.toHaveBeenCalled();
+  expect(fixture.post).not.toHaveBeenCalled();
 });
 
 it('shows specific guidance when the provider rejects a proposed password', async () => {
@@ -168,10 +243,33 @@ it('shows specific guidance when the provider rejects a proposed password', asyn
   expect(fixture.signIn).not.toHaveBeenCalled();
 });
 
+it('regression: a new password rejection retries the failed provider policy lookup', async () => {
+  fixture.validatePassword.mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValue({
+    passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
+    containsUppercaseLetter: false,
+  });
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/password-does-not-meet-requirements' }),
+  );
+  await mount('register');
+  await focusNewPassword();
+  expect(container.textContent).toContain('passwordRules.localTitle');
+  await enterPassword('study123456');
+  await consentToEmailSignup();
+  const form = container.querySelector('form');
+  await act(async () => form?.dispatchEvent(new Event('submit', { bubbles: true })));
+  await vi.waitFor(() => expect(container.textContent).toContain('passwordRules.title'));
+  expect(container.querySelector('[data-password-rule="upper"]')?.getAttribute('data-state')).toBe(
+    'missing',
+  );
+});
+
 it('shows the checklist on the app-owned password reset action, but not email verification', async () => {
   fixture.query = 'mode=resetPassword&oobCode=fixture';
   await act(async () => root.render(<FirebaseAuthRoute route="verify" />));
   await act(async () => await vi.dynamicImportSettled());
+  expect(container.querySelector('[data-password-rule]')).toBeNull();
+  await focusNewPassword();
   expect(
     container.querySelector('input[autocomplete="new-password"][aria-describedby]'),
   ).not.toBeNull();
@@ -201,16 +299,30 @@ it.each(['login', 'register'] as const)(
   },
 );
 
-it('keeps the generic error for an unrelated provider failure', async () => {
+it('uses a sign-in-specific fallback for an unknown provider failure', async () => {
   fixture.returnedUser.mockRejectedValueOnce(
-    Object.assign(new Error(), { code: 'auth/network-request-failed' }),
+    Object.assign(new Error(), { code: 'auth/unknown-provider-error' }),
   );
   await mount('login');
-  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe(
+    'credentialErrors.signInFailed',
+  );
 });
+
+async function consentToEmailSignup() {
+  const name = container.querySelector<HTMLInputElement>('input[name="displayName"]');
+  const toggle = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  await act(async () => {
+    set?.call(name, 'Test Student');
+    name?.dispatchEvent(new Event('input', { bubbles: true }));
+    toggle?.click();
+  });
+}
 
 async function submitEmailSignup() {
   await mount('register');
+  await consentToEmailSignup();
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   if (!set) throw new Error('Native input setter missing');
   for (const [type, value] of [
@@ -322,10 +434,17 @@ it('does not try another sign-in path after an unrelated signup failure', async 
 });
 
 it('sends verification for a new email without exchanging an unverified identity', async () => {
-  fixture.createUser.mockResolvedValueOnce({ user: { emailVerified: false } });
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: async () => undefined,
+    getIdToken: async () => 'fixture-id',
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
   await submitEmailSignup();
   expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
-  expect(container.querySelector('[role=status]')?.textContent).toBe('verificationSent');
+  expect(container.querySelector('[role=status]')?.textContent).toBe('waitingForVerification');
   expect(fixture.signIn).not.toHaveBeenCalled();
   expect(fixture.post).not.toHaveBeenCalled();
 });
@@ -345,7 +464,8 @@ it('signs in an existing account from the same email form without asking for Ter
     },
   });
   await submitEmailSignup();
-  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(container.querySelector('input[minlength="2"]')).toBeNull();
   expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
     body: { intent: 'LOGIN', idToken: 'fixture-id' },
   });
@@ -399,12 +519,15 @@ it('regression: a new GitHub user returned to localized login can finish explici
   expect(fixture.replace).toHaveBeenCalledWith('/onboarding');
 });
 
-it('keeps an already-correct register return on the Terms form without a login exchange', async () => {
+it('opens the Terms form on a register return only after LOGIN reports signup required', async () => {
   githubReturn();
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('register');
   expect(container.querySelector('h1')?.textContent).toBe('registerTitle');
   expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(false);
-  expect(fixture.post).not.toHaveBeenCalled();
+  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
+    body: { intent: 'LOGIN', idToken: 'fixture-id', githubAccessToken: 'fixture-proof' },
+  });
 });
 
 it('keeps verification email when the GitHub proof is rejected', async () => {
@@ -419,6 +542,7 @@ it('keeps verification email when the GitHub proof is rejected', async () => {
 
 it('keeps GitHub proof for a signup retry after a transient failure', async () => {
   githubReturn();
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   fixture.post.mockRejectedValueOnce(new TypeError('network unavailable')).mockResolvedValueOnce({
     data: {
       accessToken: 'fixture-app-token',
@@ -431,10 +555,12 @@ it('keeps GitHub proof for a signup retry after a transient failure', async () =
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
   await act(async () => terms.click());
   await act(async () => submit.click());
-  expect(container.querySelector('[role=alert]')?.textContent).toBe('GENERIC');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe(
+    'credentialErrors.signupFailed',
+  );
   await act(async () => submit.click());
-  expect(fixture.post).toHaveBeenCalledTimes(2);
-  for (const [, request] of fixture.post.mock.calls) {
+  expect(fixture.post).toHaveBeenCalledTimes(3);
+  for (const [, request] of fixture.post.mock.calls.slice(1)) {
     expect(request.body).toMatchObject({ intent: 'SIGNUP', githubAccessToken: 'fixture-proof' });
   }
   expect(fixture.replace).toHaveBeenCalledWith('/onboarding');
@@ -463,31 +589,344 @@ it('signs an existing GitHub user in without showing the Terms form', async () =
   });
   await mount('login');
   expect(container.querySelector('input[type=checkbox]')).toBeNull();
+  expect(container.querySelector('h1')?.textContent).toBe('loginTitle');
   expect(fixture.post).toHaveBeenCalledTimes(1);
   expect(fixture.session).toHaveBeenCalledWith(expect.objectContaining({ userId: 'fixture-user' }));
   expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
 });
 
-it.each(['google', 'disabled', 'email collision'])(
-  'does not switch from login into signup for %s',
-  async (scenario) => {
+it('does not switch from login into signup on an email collision', async () => {
+  githubReturn();
+  brokerError('AUTH_EMAIL_TAKEN');
+  await mount('login');
+  expect(container.querySelector('h1')?.textContent).toBe('loginTitle');
+  expect(container.querySelector('[role=alert]')?.textContent).toBe('credentialErrors.emailTaken');
+  expect(fixture.post).toHaveBeenCalledTimes(1);
+  expect(fixture.signOut).toHaveBeenCalledTimes(1);
+  expect(fixture.session).not.toHaveBeenCalled();
+});
+
+it('requires verification and does not exchange GitHub proof with its feature disabled', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF', 'false');
+  githubReturn();
+  await mount('login');
+  expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+function socialReturn(provider: 'google' | 'github') {
+  if (provider === 'github') {
     githubReturn();
-    if (scenario === 'google')
-      fixture.returnedUser.mockResolvedValue({
-        providerId: 'google.com',
-        user: { emailVerified: true, getIdToken: async () => 'fixture-id' },
-      });
-    if (scenario === 'disabled') vi.stubEnv('NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF', 'false');
-    const code =
-      scenario === 'email collision' ? 'AUTH_EMAIL_TAKEN' : 'AUTH_FIREBASE_SIGNUP_REQUIRED';
-    brokerError(code);
-    await mount('login');
-    expect(container.querySelector('h1')?.textContent).toBe('loginTitle');
-    expect(container.querySelector('[role=alert]')?.textContent).toBe(
-      scenario === 'email collision' ? 'accountSignInConflict' : code,
-    );
-    expect(fixture.post).toHaveBeenCalledTimes(1);
-    expect(fixture.signOut).toHaveBeenCalledTimes(1);
-    expect(fixture.session).not.toHaveBeenCalled();
+  } else {
+    fixture.returnedUser.mockResolvedValue({
+      providerId: 'google.com',
+      user: {
+        emailVerified: true,
+        displayName: null,
+        email: 'focus.student@example.test',
+        getIdToken: async () => 'fixture-id',
+      },
+    });
+  }
+}
+
+const authenticated = {
+  data: {
+    accessToken: 'fixture-app-token',
+    accessTokenExpiresAt: '2026-12-04T12:00:00Z',
+    user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: true } },
+  },
+};
+
+it.each(['google', 'github'] as const)(
+  'completes %s signup only with pre-redirect consent',
+  async (provider) => {
+    socialReturn(provider);
+    rememberSocialSignup(provider, true);
+    brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+    fixture.post.mockResolvedValueOnce(authenticated);
+    await mount('register');
+    expect(fixture.post.mock.calls.map(([, request]) => request.body.intent)).toEqual([
+      'LOGIN',
+      'SIGNUP',
+    ]);
+    expect(fixture.post).toHaveBeenLastCalledWith('/auth/firebase', {
+      body: expect.objectContaining({
+        acceptTerms: true,
+        termsVersion: TERMS_VERSION,
+        displayName: provider === 'google' ? 'focus student' : 'Test Student',
+      }),
+    });
+    expect(takeSocialSignup(provider)).toBe(false);
   },
 );
+
+it.each(['google', 'github'] as const)(
+  'requires unchecked confirmation on %s return without consent',
+  async (provider) => {
+    socialReturn(provider);
+    brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+    await mount('login');
+    expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(
+      false,
+    );
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(
+      true,
+    );
+    expect(fixture.post).toHaveBeenCalledOnce();
+  },
+);
+
+it.each(['google', 'github'] as const)(
+  'logs a returning %s user in directly from register',
+  async (provider) => {
+    socialReturn(provider);
+    fixture.post.mockResolvedValueOnce(authenticated);
+    await mount('register');
+    expect(fixture.post.mock.calls.map(([, request]) => request.body.intent)).toEqual(['LOGIN']);
+    expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
+  },
+);
+
+it('holds the dedicated OAuth status and clears the marker on cancellation', async () => {
+  const pending = Promise.withResolvers<null>();
+  rememberOAuthReturn('github');
+  fixture.returnedUser.mockReturnValueOnce(pending.promise);
+  await mount('login');
+  expect(container.querySelector('[role=status]')?.textContent).toBe('signingIn');
+  expect(container.querySelector('form')).toBeNull();
+  await act(async () => pending.resolve(null));
+  expect(hasOAuthReturn()).toBe(false);
+  expect(container.querySelector('form')).not.toBeNull();
+});
+
+it('completes a verification on focus with the original profile, then immediately clears it', async () => {
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  expect(readPendingVerification()?.signup?.displayName).toBe('Test Student');
+  expect(fixture.signOut).not.toHaveBeenCalled();
+  user.reload.mockImplementation(async () => {
+    user.emailVerified = true;
+  });
+  fixture.post.mockResolvedValueOnce(authenticated);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(user.getIdToken).toHaveBeenCalledWith(true);
+  expect(fixture.post).toHaveBeenCalledOnce();
+  expect(fixture.post.mock.calls[0]?.[1].body).toMatchObject({
+    intent: 'SIGNUP',
+    acceptTerms: true,
+    displayName: 'Test Student',
+  });
+  expect(fixture.signOut).toHaveBeenCalledOnce();
+  expect(readPendingVerification()).toBeUndefined();
+  expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
+});
+
+it('ignores a stale auth cookie after server confirmation without reusing another account', async () => {
+  document.cookie = 'fk_auth=1; path=/';
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  user.reload.mockImplementation(async () => {
+    user.emailVerified = true;
+  });
+  fixture.post
+    .mockResolvedValueOnce({ response: { status: 401 } })
+    .mockResolvedValueOnce(authenticated);
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(fixture.post.mock.calls.map(([path]) => path)).toEqual([
+    '/auth/refresh',
+    '/auth/firebase',
+  ]);
+  expect(readPendingVerification()).toBeUndefined();
+});
+
+it('does not exchange while a duplicate tab holds the email verification lock', async () => {
+  const request = vi.fn(
+    async (_name: string, _options: unknown, callback: (lock: null) => unknown) => callback(null),
+  );
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  user.emailVerified = true;
+  await act(async () => window.dispatchEvent(new Event('focus')));
+  expect(request).toHaveBeenCalledWith(
+    'fokuslah-verified-email-exchange',
+    { ifAvailable: true },
+    expect.any(Function),
+  );
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+it('clears a waiting signup when the browser navigates back to an unrelated route', async () => {
+  const user = {
+    uid: 'pending',
+    emailVerified: false,
+    reload: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+  };
+  fixture.auth.currentUser = user;
+  fixture.createUser.mockResolvedValueOnce({ user });
+  await submitEmailSignup();
+  await act(async () => {
+    history.pushState(null, '', '/en/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  expect(readPendingVerification()).toBeUndefined();
+  expect(fixture.signOut).toHaveBeenCalledOnce();
+  expect(fixture.post).not.toHaveBeenCalled();
+});
+
+it('regression: disables retries while restoring a provider return (CR-0027)', async () => {
+  const pending = Promise.withResolvers<null>();
+  fixture.returnedUser.mockReturnValueOnce(pending.promise);
+  await mount('register');
+  const buttons = [...container.querySelectorAll('button[disabled]')];
+  expect(buttons.map((button) => button.textContent)).toContain('google');
+  const form = container.querySelector('form');
+  await act(async () => form?.dispatchEvent(new Event('submit', { bubbles: true })));
+  expect(fixture.createUser).not.toHaveBeenCalled();
+  await act(async () => pending.resolve(null));
+  expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
+});
+
+it('regression: does not show an editable form during automatic signup (CR-0027)', async () => {
+  const pending = Promise.withResolvers<typeof authenticated>();
+  socialReturn('google');
+  rememberSocialSignup('google', true);
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  fixture.post.mockReturnValueOnce(pending.promise);
+  await mount('register');
+  expect(fixture.post.mock.calls.map(([, request]) => request.body.intent)).toEqual([
+    'LOGIN',
+    'SIGNUP',
+  ]);
+  expect(container.querySelector('input[minlength="2"]')).toBeNull();
+  await act(async () =>
+    container.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true })),
+  );
+  expect(fixture.post).toHaveBeenCalledTimes(2);
+  await act(async () => pending.resolve(authenticated));
+  expect(fixture.post).toHaveBeenCalledTimes(2);
+});
+
+it('labels an explicit signup before redirect from registration only', async () => {
+  await mount('register');
+  const box = container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  expect(box.checked).toBe(false);
+  await act(async () => box.click());
+  const signup = [...container.querySelectorAll('button')].find(
+    (button) => button.textContent === 'signupGoogle',
+  );
+  await act(async () => signup?.click());
+  expect(fixture.providerRedirect).toHaveBeenCalledWith('google');
+  expect(takeSocialSignup('google')).toBe(true);
+});
+
+it('ignores pre-redirect signup consent when a new identity returns to login', async () => {
+  socialReturn('google');
+  rememberSocialSignup('google', true);
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await mount('login');
+  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(fixture.post).toHaveBeenCalledOnce();
+  expect(takeSocialSignup('google')).toBe(false);
+});
+
+it('lets the password toggle preserve the current password value', async () => {
+  await mount('login');
+  const toggle = container.querySelector<HTMLButtonElement>('[aria-label="showPassword"]')!;
+  const input = document.getElementById(
+    toggle.getAttribute('aria-controls') ?? '',
+  ) as HTMLInputElement;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  if (!setter) throw new Error('Native input setter missing');
+  await act(async () => {
+    setter.call(input, 'private test value');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  expect(toggle.type).toBe('button');
+  await act(async () => toggle.click());
+  expect(input.type).toBe('text');
+  expect(input.value).toBe('private test value');
+  expect(toggle.getAttribute('aria-label')).toBe('hidePassword');
+  await act(async () => toggle.click());
+  expect(input.type).toBe('password');
+});
+
+it('discards intent from a different provider and never reuses it', () => {
+  rememberSocialSignup('github', true);
+  expect(takeSocialSignup('google')).toBe(false);
+  expect(takeSocialSignup('github')).toBe(false);
+});
+
+it('discards consent from a different redirect attempt for the same provider', async () => {
+  socialReturn('google');
+  rememberSocialSignup('google', true);
+  window.history.replaceState(null, '', '/register?signupAttempt=other-attempt');
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await mount('register');
+  expect(fixture.post).toHaveBeenCalledTimes(1);
+  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(window.location.search).toBe('');
+});
+
+it('clears the old attempt on a failed redirect', async () => {
+  rememberSocialSignup('google', true);
+  fixture.returnedUser.mockRejectedValueOnce(new Error('fixture redirect failure'));
+  await mount('register');
+  expect(window.location.search).toBe('');
+  expect(sessionStorage.getItem('fokuslah-social-signup-intent')).toBeNull();
+});
+
+it('discards a consent record after five minutes', () => {
+  const time = vi.spyOn(Date, 'now').mockReturnValue(1000);
+  try {
+    rememberSocialSignup('google', true);
+    time.mockReturnValue(301_000);
+    expect(takeSocialSignup('google')).toBe(false);
+  } finally {
+    time.mockRestore();
+  }
+});
+
+it.each([
+  ['auth/wrong-password', 'invalidCredential'],
+  ['auth/invalid-credential', 'invalidCredential'],
+  ['auth/user-not-found', 'invalidCredential'],
+  ['auth/invalid-email', 'invalidEmail'],
+  ['auth/network-request-failed', 'network'],
+  ['auth/invalid-api-key', 'configuration'],
+  ['auth/operation-not-allowed', 'methodUnavailable'],
+  ['auth/too-many-requests', 'rateLimited'],
+  ['auth/email-already-in-use', 'emailTaken'],
+  ['429', 'rateLimited'],
+])('renders a specific alert for %s without showing provider internals', async (code, expected) => {
+  fixture.returnedUser.mockRejectedValueOnce(
+    code === '429' ? { status: 429 } : Object.assign(new Error('internal details'), { code }),
+  );
+  await mount('login');
+  const alert = container.querySelector('[role="alert"]');
+  expect(alert?.textContent).toBe('credentialErrors.' + expected);
+  expect(alert?.querySelector('[class~="icon-[tabler--alert-triangle]"]')).not.toBeNull();
+});

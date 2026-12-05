@@ -14,7 +14,12 @@ import { Link, usePathname } from '@/i18n/navigation';
  * 2. persists `locale` in the signed-in user's preference document, so the
  *    choice follows them across tabs, reloads and later sessions.
  */
-export function LocaleMenu() {
+const shortLabels: Record<Locale, string> = { en: 'EN', ms: 'BM', 'zh-CN': '中文' };
+
+export function LocaleMenu({
+  compact = false,
+  queryForLocale,
+}: { compact?: boolean; queryForLocale?: (locale: Locale) => string } = {}) {
   const t = useTranslations('shell');
   const current = useLocale() as Locale;
   const pathname = usePathname();
@@ -55,7 +60,7 @@ export function LocaleMenu() {
         aria-expanded={open}
         className="inline-flex items-center gap-2 rounded-control border border-black/10 bg-white/75 px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-white focus-visible:outline-2 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
       >
-        <Icon name="world" className="size-4" />
+        {compact ? shortLabels[current] : <Icon name="world" className="size-4" />}
         <Icon
           name="chevron-down"
           className={cn('size-4 transition-transform', open && 'rotate-180')}
@@ -70,10 +75,12 @@ export function LocaleMenu() {
         >
           {LOCALES.map((language) => {
             const active = language === current;
+            const query = queryForLocale?.(language);
             return (
               <Link
                 key={language}
-                href={pathname}
+                href={query ? pathname + '?' + query : pathname}
+                prefetch={compact ? false : undefined}
                 locale={language}
                 hrefLang={language}
                 lang={language}
@@ -87,7 +94,7 @@ export function LocaleMenu() {
                     : 'text-muted-foreground hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 dark:hover:text-white',
                 )}
               >
-                {t(`names.${language}`)}
+                {compact ? shortLabels[language] : t(`names.${language}`)}
                 {active ? <Icon name="check" className="size-4" /> : null}
               </Link>
             );

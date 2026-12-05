@@ -11,7 +11,8 @@ const SIZES: Record<PillButtonSize, string> = {
 };
 
 const VARIANTS: Record<PillButtonVariant, string> = {
-  primary: 'bg-ink text-white shadow-sm hover:bg-ink/85',
+  primary:
+    'bg-ink text-white shadow-sm hover:bg-ink/85 dark:bg-white dark:text-ink dark:hover:bg-white/90',
   secondary:
     'bg-[#f5f5f7] text-ink hover:bg-[#eaeaef] dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
   outline:
@@ -25,10 +26,12 @@ const VARIANTS: Record<PillButtonVariant, string> = {
 export function pillButtonClasses({
   variant = 'primary',
   size = 'md',
+  surface,
   className,
 }: {
   variant?: PillButtonVariant;
   size?: PillButtonSize;
+  surface?: 'light';
   className?: string;
 } = {}) {
   return cn(
@@ -37,6 +40,9 @@ export function pillButtonClasses({
     'disabled:pointer-events-none disabled:opacity-50',
     SIZES[size],
     VARIANTS[variant],
+    variant === 'primary' &&
+      surface === 'light' &&
+      'dark:bg-ink dark:text-white dark:hover:bg-ink/85',
     className,
   );
 }

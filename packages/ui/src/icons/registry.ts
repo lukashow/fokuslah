@@ -11,6 +11,8 @@ export const ICONS = {
   'brand-chrome': 'icon-[tabler--brand-chrome]',
   'brand-facebook': 'icon-[tabler--brand-facebook]',
   'brand-firefox': 'icon-[tabler--brand-firefox]',
+  'brand-github': 'icon-[tabler--brand-github]',
+  'brand-google': 'icon-[tabler--brand-google]',
   'brand-instagram': 'icon-[tabler--brand-instagram]',
   'brand-x': 'icon-[tabler--brand-x]',
   calendar: 'icon-[tabler--calendar]',

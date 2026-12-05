@@ -307,5 +307,5 @@ The following principles should apply across all development phases:
 5. **Extensibility:** Architecture should support future AI integrations, additional platforms, and new productivity features.
 6. **User Control:** Users should retain control over their schedules, tasks, calibration profiles, and productivity settings.
 7. **Data Security:** Sensitive camera and screen data should be minimized, securely processed, and retained only when necessary.
-8. **No Third-Party Client Requests:** Client apps load all assets (icons, fonts, models, media) from Fokuslah! itself. Exceptions are user-selected YouTube backgrounds and the feature-gated Firebase auth surfaces approved by CR-0025; see PRV-09.
+8. **No Third-Party Client Requests:** Client apps load all assets (icons, fonts, models, media) from Fokuslah! itself. Exceptions are user-selected YouTube backgrounds and the feature-gated Firebase auth surfaces approved by CR-0025 and the exact localized email action document approved by CR-0029; see PRV-09.
 9. **Individual Focus:** The product serves individual users; social features are opt-in motivation tools, not team management.

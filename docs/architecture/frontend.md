@@ -95,7 +95,7 @@ Server data is never copied into Zustand (use Query cache). Stores persist only 
 
 ## 8. Auth Flow in the Web App
 
-`AuthProvider` on mount: `POST /api/v1/auth/refresh` → success: set token, fetch `GET /users/me`, connect socket; failure: unauthenticated. `(app)/layout` renders `AuthGate` (client) that redirects to `/login?next=…` when unauthenticated, to `/verify-email/pending` when unverified, to `/onboarding` when onboarding incomplete. `proxy.ts` only redirects obviously signed-out users (no `fk_auth` cookie) away from `(app)` routes to avoid a flash; it never decides authorization.
+`AuthProvider` on mount: `POST /api/v1/auth/refresh` → success: set token, fetch `GET /users/me`, connect socket; failure: unauthenticated. `(app)/layout` renders `AuthGate` (client) that redirects to `/login?next=…` when unauthenticated, to `/verify-email/pending` when unverified, to `/onboarding` when onboarding incomplete. `proxy.ts` only redirects obviously signed-out users (no `fk_auth` cookie) away from `(app)` routes to avoid a flash; it never decides authorization. CR-0029 keeps `/[locale]/auth/action` in the isolated auth document root, strips sensitive query values from client history, and provides localized restoration and action statuses.
 
 ## 9. i18n
 

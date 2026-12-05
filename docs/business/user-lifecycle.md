@@ -34,7 +34,7 @@ There is no admin suspension or ban state in Phases 1–5.
 
 ## 2. Onboarding Progression
 
-CR-0025: the broker creates ACTIVE Web users only from an explicitly approved signup with a verified Firebase identity and current Terms. Do not link by email. UL-04 accepts an expiring, one-use session-bound Firebase confirmation for accounts without a local password. UL-05 cancellation remains limited to the grace period. UL-06 retains the pending row and retries until Firebase deletion or confirmed absence before deleting local data. When enabled, CR-0026 allows the matched verified GitHub primary email described in FR-AUTH-15; signup and deletion authorization are unchanged.
+CR-0025: the broker creates ACTIVE Web users only from an explicitly approved signup with a verified Firebase identity and current Terms. Do not link by email. UL-04 accepts an expiring, one-use session-bound Firebase confirmation for accounts without a local password. UL-05 cancellation remains limited to the grace period. UL-06 retains the pending row and retries until Firebase deletion or confirmed absence before deleting local data. When enabled, CR-0026 allows the matched verified GitHub primary email described in FR-AUTH-15; signup and deletion authorization are unchanged. CR-0029's pending browser verification is not a Fokuslah! account or session; it does not change activation or Terms requirements.
 
 Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = null`. The web app redirects such users to `/[locale]/onboarding` after login (except when the target route is settings or logout).
 

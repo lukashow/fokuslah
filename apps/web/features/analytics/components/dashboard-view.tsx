@@ -431,7 +431,11 @@ function LastSessionCard({
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
-              className={pillButtonClasses({ variant: 'primary', size: 'sm' })}
+              className={pillButtonClasses({
+                variant: 'primary',
+                size: 'sm',
+                surface: 'light',
+              })}
             >
               {t('last.open')}
             </Link>

@@ -7,10 +7,14 @@ import { FirebaseBroker } from '../firebase-broker';
 const provider = vi.hoisted(() => ({
   verifyIdToken: vi.fn(),
   getUser: vi.fn(),
+  initializeApp: vi.fn(),
+  cert: vi.fn(),
 }));
 
 vi.mock('firebase-admin/app', () => ({
   getApps: () => [{ name: 'fokuslah-web-auth-qa-auth-fixture' }],
+  initializeApp: provider.initializeApp,
+  cert: provider.cert,
 }));
 vi.mock('firebase-admin/auth', () => ({ getAuth: () => provider }));
 
@@ -37,7 +41,57 @@ describe('FirebaseBroker identity verification', () => {
   }
 
   beforeEach(() => vi.resetAllMocks());
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  const host = '127.0.0.1:9099';
+  const localEmulator = () =>
+    new FirebaseBroker(
+      {
+        ...env,
+        FIREBASE_AUTH_PROJECT_ID: 'demo-fokuslah',
+        FIREBASE_AUTH_EMULATOR_HOST: host,
+        FIREBASE_AUTH_SERVICE_ACCOUNT_JSON_BASE64: undefined,
+        FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true,
+      },
+      {} as Redis,
+      {} as Clock,
+    );
+
+  it('creates a project-only emulator Admin app and checks revocation', async () => {
+    vi.stubEnv('FIREBASE_AUTH_EMULATOR_HOST', host);
+    provider.verifyIdToken.mockResolvedValue(claims(true, 'password'));
+    await expect(localEmulator().verify('fixture')).resolves.toMatchObject({ uid: 'fixture-uid' });
+    expect(provider.initializeApp).toHaveBeenCalledWith(
+      { projectId: 'demo-fokuslah' },
+      'fokuslah-web-auth-emulator-demo-fokuslah',
+    );
+    expect(provider.cert).not.toHaveBeenCalled();
+    expect(provider.verifyIdToken).toHaveBeenCalledWith('fixture', true);
+  });
+
+  it('refuses an SDK host that disagrees with validated config', async () => {
+    vi.stubEnv('FIREBASE_AUTH_EMULATOR_HOST', 'localhost:9999');
+    await expect(localEmulator().verify('fixture')).rejects.toMatchObject({
+      code: 'FEATURE_DISABLED',
+    });
+    await expect(broker.verify('fixture')).rejects.toMatchObject({ code: 'FEATURE_DISABLED' });
+    expect(provider.initializeApp).not.toHaveBeenCalled();
+    expect(provider.verifyIdToken).not.toHaveBeenCalled();
+  });
+
+  it('keeps GitHub email proof offline and rejects an unverified emulator email', async () => {
+    vi.stubEnv('FIREBASE_AUTH_EMULATOR_HOST', host);
+    const fetchGitHub = vi.fn();
+    vi.stubGlobal('fetch', fetchGitHub);
+    provider.verifyIdToken.mockResolvedValue(claims(false, 'github.com'));
+    await expect(localEmulator().verify('fixture', 'github-fixture')).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+    expect(fetchGitHub).not.toHaveBeenCalled();
+  });
 
   it.each(['password', 'google.com', 'github.com'])('checks revocation for %s', async (method) => {
     provider.verifyIdToken.mockResolvedValue(claims(true, method));

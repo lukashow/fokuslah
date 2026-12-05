@@ -15,6 +15,21 @@
 # origin with the bearer token — so the API's CORS_ORIGINS must include
 # https://fokuslah.lukas.how.
 
+{
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete oobCode
+					delete continueUrl
+				}
+				request>headers>Referer delete
+			}
+		}
+	}
+}
+
 fokuslah.lukas.how {
 	encode zstd gzip
 
@@ -22,7 +37,7 @@ fokuslah.lukas.how {
 		# security.md: HTTPS everywhere in production; HSTS.
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
+		?Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}
 
