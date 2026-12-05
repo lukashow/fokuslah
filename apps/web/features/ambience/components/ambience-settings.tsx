@@ -13,6 +13,7 @@ import {
   useAmbienceStore,
   type BackgroundSettings,
 } from '../stores/ambience';
+import { AmbiencePlayer } from './ambience-player';
 import { CanyonAmbience } from './canyon-ambience';
 import { FocusSceneBackdrop } from './scene-backdrop';
 
@@ -212,6 +213,7 @@ export function AmbienceSettings() {
             className="flex-1 accent-current"
           />
         </label>
+        <AmbiencePlayer />
       </Surface>
 
       <Surface className="flex flex-col gap-4">

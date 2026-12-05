@@ -8,6 +8,7 @@ import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { useAmbienceStore } from '@/features/ambience/stores/ambience';
 import { useMediaAssetsQuery } from '@/features/ambience/api/catalog';
 import { useUpdatePreferencesMutation } from '@/features/users';
+import { AmbiencePlayer } from './ambience-player';
 import { CanyonAmbience } from './canyon-ambience';
 
 /** Shared header of a stacked HUD drawer. */
@@ -39,6 +40,7 @@ export function SceneMusicDrawer() {
   return (
     <div className="flex flex-col gap-2 p-4">
       <SceneDrawerHeader title={t('drawerTitle')} />
+      <AmbiencePlayer />
       {hasVideo ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 rounded-lg bg-black/[0.03] p-3.5 dark:bg-white/5">
