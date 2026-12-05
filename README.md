@@ -32,6 +32,17 @@ Open [the landing page](http://localhost:3000/en), [API readiness](http://localh
 docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-entrypoint-initdb.d/01-create-test-db.sql
 ```
 
+### Local auth or HTTPS development
+
+| Command | When to use it |
+| --- | --- |
+| `pnpm dev:auth` | Test Web signup, email verification/reset, and simulated Google/GitHub with the loopback Auth Emulator. Docker must be running. The launcher creates a disposable local database and Redis instance and uses no staging or production credentials. Open [local signup](http://localhost:3000/en/register) and the [emulator UI](http://127.0.0.1:4001/auth). Press Enter or Ctrl+C to stop. |
+| `node --env-file=.env --run dev:https` | Run the regular local stack with the Web app at [https://localhost:3000](https://localhost:3000/en). Follow the regular local setup above first. Put a locally trusted localhost certificate and key at `apps/web/certificates/localhost.pem` and `apps/web/certificates/localhost-key.pem`, and include `https://localhost:3000` in the API's local `CORS_ORIGINS` and set `WEB_APP_URL` to that origin. The API remains on its local HTTP listener. This command does not start the Auth Emulator; stop it with Ctrl+C. |
+
+If the regular local environment is already loaded in your shell, you can also run the HTTPS script as `pnpm dev:https`.
+
+Run only one of these stacks at a time: they both use ports 3000 and 4000. Keep certificates, private keys, and local configuration out of Git. Neither command enables production Firebase flags.
+
 ## Deploy with Docker
 
 [`docker-compose-prod.yaml`](docker-compose-prod.yaml) builds the API and web images from this repository (no pre-built images), starts PostgreSQL and Redis on an internal-only network, applies database migrations, and publishes **exactly two** host ports:
