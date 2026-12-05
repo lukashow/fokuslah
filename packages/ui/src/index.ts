@@ -1,5 +1,6 @@
 export * from './components/ui/button';
 export * from './components/ui/checkbox';
+export * from './components/ui/color-picker';
 export * from './components/ui/input';
 export * from './components/ui/kbd';
 export * from './components/ui/number-input';
