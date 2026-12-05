@@ -143,6 +143,16 @@ export class UsersRepository {
     return row;
   }
 
+  /** Restart onboarding from step 1 without touching goals, consents or devices. */
+  async resetOnboarding(userId: string): Promise<UserRow | undefined> {
+    const [row] = await this.db
+      .update(users)
+      .set({ onboardingCompletedAt: null, userCategory: null })
+      .where(eq(users.id, userId))
+      .returning();
+    return row;
+  }
+
   async setConsent(userId: string, type: ConsentType, at: Date, version: string): Promise<void> {
     await this.db
       .update(userPreferences)
