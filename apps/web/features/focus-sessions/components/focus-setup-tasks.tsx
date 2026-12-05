@@ -35,7 +35,7 @@ function TaskMeta({ task }: { task: SetupTask }) {
   const overdue = isOverdue(task.dueDate);
   return (
     <span className="flex shrink-0 items-center gap-1.5 text-xs">
-      <span className="font-semibold uppercase tracking-wide text-ink dark:text-white">
+      <span className="font-light uppercase tracking-wide text-ink dark:text-white">
         {task.priority}
       </span>
       <span aria-hidden="true" className="text-muted-foreground">
@@ -44,7 +44,7 @@ function TaskMeta({ task }: { task: SetupTask }) {
       <span
         className={cn(
           'tabular-nums',
-          overdue ? 'font-medium text-red-600 dark:text-red-400' : 'text-muted-foreground',
+          overdue ? 'font-normal text-red-600 dark:text-red-400' : 'text-muted-foreground',
         )}
       >
         {task.dueDate ?? '—'}
