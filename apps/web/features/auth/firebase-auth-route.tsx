@@ -106,6 +106,10 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
   const mode = params.get('mode');
   const reauth = route === 'login' && params.get('reauth') === 'delete';
   const firebase = firebaseBrowserEnabled();
+  useEffect(() => {
+    // The legacy forms bypass the waiting hook. Clean up storage there, too.
+    if (!firebase && !reauth) clearPendingVerification();
+  }, [firebase, reauth]);
   if (
     (!firebase && !reauth) ||
     (!reauth && params.get('legacy') === '1' && (route === 'login' || route === 'forgot'))

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthResult } from '@fokuslah/schemas';
 import type { Locale } from '@fokuslah/shared';
+import { firebaseBrowserEnabled } from '@/lib/firebase-auth-boundary';
 import {
   clearPendingVerification,
   readExpiredPendingUid,
@@ -20,6 +21,7 @@ export function useEmailWaiting(
   locale: Locale,
   onSuccess: (data: AuthResult) => void,
 ) {
+  const sdkEnabled = firebaseBrowserEnabled();
   const [waiting, setWaiting] = useState<PendingVerification>();
   const [waitingError, setWaitingError] = useState<
     'verificationExpired' | 'verificationRetry' | 'signupRequired'
@@ -28,6 +30,10 @@ export function useEmailWaiting(
   const retry = useRef<() => void>(undefined);
 
   useEffect(() => {
+    if (!sdkEnabled) {
+      clearPendingVerification();
+      return;
+    }
     const expiredUid = readExpiredPendingUid();
     if (expiredUid) void discardPendingEmail(expiredUid).catch(() => undefined);
     const pending = readPendingVerification();
@@ -36,17 +42,17 @@ export function useEmailWaiting(
       void discardPendingEmail(pending.uid).catch(() => undefined);
     }
     if (enabled) queueMicrotask(() => setWaiting(pending));
-  }, [enabled]);
+  }, [enabled, sdkEnabled]);
 
   const cancel = useCallback(() => {
     controller.current?.abort();
     clearPendingVerification();
     setWaiting(undefined);
-    if (waiting) void discardPendingEmail(waiting.uid).catch(() => undefined);
-  }, [waiting]);
+    if (sdkEnabled && waiting) void discardPendingEmail(waiting.uid).catch(() => undefined);
+  }, [sdkEnabled, waiting]);
 
   useEffect(() => {
-    if (!waiting || !enabled) return;
+    if (!sdkEnabled || !waiting || !enabled) return;
     const abort = new AbortController();
     controller.current = abort;
     const channel = verificationChannel();
@@ -136,7 +142,7 @@ export function useEmailWaiting(
       channel?.close();
       queueMicrotask(onTraversal);
     };
-  }, [cancel, enabled, locale, onSuccess, waiting]);
+  }, [cancel, enabled, locale, onSuccess, sdkEnabled, waiting]);
 
   return { waiting, setWaiting, waitingError, cancel, retry };
 }
