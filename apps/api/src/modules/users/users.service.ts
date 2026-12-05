@@ -155,6 +155,18 @@ export class UsersService {
     return this.me(userId);
   }
 
+  /**
+   * FR-USR-13: restart the guided setup from step 1. Only the onboarding
+   * markers reset — goals, consents, calendar availability and paired devices
+   * stay untouched so "reset" never destroys completed setup.
+   */
+  async resetOnboarding(userId: string): Promise<MeResponse> {
+    await this.requireRecord(userId);
+    await this.repository.resetOnboarding(userId);
+    this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
+    return this.me(userId);
+  }
+
   async setConsent(userId: string, type: ConsentType): Promise<void> {
     await this.requirePreferences(userId);
     await this.repository.setConsent(userId, type, this.clock.now(), CONSENT_VERSION);

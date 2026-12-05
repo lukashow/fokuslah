@@ -175,6 +175,36 @@ describe('M1-03 users', () => {
     });
   });
 
+  it('FR-USR-13: reset onboarding restarts at the category step', async () => {
+    const user = await activeUser();
+    const me = () => http.get('/api/v1/users/me').set(web).set(auth(user.accessToken)).expect(200);
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'CATEGORY', data: { category: 'STUDENT' } })
+      .expect(200);
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'FIRST_SESSION' })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { completed: true, nextStep: null } },
+    });
+
+    await expect(
+      http.delete('/api/v1/users/me/onboarding').set(web).set(auth(user.accessToken)).expect(200),
+    ).resolves.toMatchObject({
+      body: {
+        userCategory: null,
+        onboarding: { completed: false, nextStep: 'CATEGORY' },
+      },
+    });
+  });
+
   it('AC-USR-03: a target below today progress creates one achievement and one notification', async () => {
     const user = await activeUser();
     const connection = createDb(process.env.DATABASE_URL as string);
