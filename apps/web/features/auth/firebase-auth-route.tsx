@@ -160,6 +160,18 @@ function FirebaseCredentials({
   const [restoring, setRestoring] = useState(() => route !== 'forgot' && !isAuthUiPreview());
   const actionInFlight = useRef(false);
   const handledReturn = useRef(false);
+  const activeRef = useRef(false);
+  const verificationSend = useRef<AbortController>(undefined);
+  const cancelVerificationSend = useCallback(() => verificationSend.current?.abort(), []);
+  useLayoutEffect(() => {
+    activeRef.current = true;
+    window.addEventListener('pagehide', cancelVerificationSend);
+    return () => {
+      activeRef.current = false;
+      cancelVerificationSend();
+      window.removeEventListener('pagehide', cancelVerificationSend);
+    };
+  }, [cancelVerificationSend]);
   const disabled = busy || restoring;
   const signupGitHubProof = useRef<{ token: string; expiresAt: number }>(undefined);
   const signupProofTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -193,22 +205,39 @@ function FirebaseCredentials({
   const sendVerification = useCallback(
     async (user: FirebaseUser, signupDetails?: PendingVerification['signup']) => {
       clearSignupProof();
-      const { sdk, openFirebase } = await loadFirebase();
-      const auth = await openFirebase();
-      auth.languageCode = locale;
-      let pending: PendingVerification | undefined;
+      cancelVerificationSend();
+      const attempt = new AbortController();
+      verificationSend.current = attempt;
+      const path = location.pathname;
+      const isActive = () =>
+        activeRef.current &&
+        verificationSend.current === attempt &&
+        !attempt.signal.aborted &&
+        location.pathname === path;
+      if (isActive()) clearPendingVerification();
       try {
-        const dispatchedAt = Date.now();
-        await sdk.sendEmailVerification(user, emailActionSettings(locale));
-        pending = rememberPendingVerification(user.uid, signupDetails, dispatchedAt);
-        setWaiting(pending);
-        setNotice('verificationSent');
+        const { sdk, openFirebase } = await loadFirebase();
+        const auth = await openFirebase();
+        let pending: PendingVerification | undefined;
+        try {
+          if (!isActive()) return;
+          auth.languageCode = locale;
+          const dispatchedAt = Date.now();
+          await sdk.sendEmailVerification(user, emailActionSettings(locale));
+          if (!isActive()) return;
+          pending = rememberPendingVerification(user.uid, signupDetails, dispatchedAt);
+          setWaiting(pending);
+          setNotice('verificationSent');
+        } finally {
+          if (isActive()) setFirebaseUser(undefined);
+          // Abandon only the SDK session that started this attempt, not a newer sign-in.
+          if (!pending && (isActive() || auth.currentUser === user)) await sdk.signOut(auth);
+        }
       } finally {
-        setFirebaseUser(undefined);
-        if (!pending) await sdk.signOut(auth);
+        if (verificationSend.current === attempt) verificationSend.current = undefined;
       }
     },
-    [clearSignupProof, locale, setWaiting],
+    [cancelVerificationSend, clearSignupProof, locale, setWaiting],
   );
 
   const prepareSignup = useCallback(
@@ -563,6 +592,7 @@ function FirebaseCredentials({
         <PillButton
           variant="outline"
           onClick={() => {
+            cancelVerificationSend();
             cancel();
             setNotice(undefined);
           }}
@@ -757,6 +787,7 @@ function FirebaseCredentials({
               {!forgot && !reauth && !signup ? (
                 <Link
                   href={APP_ROUTES.FORGOT_PASSWORD}
+                  onNavigate={cancelVerificationSend}
                   className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
                 >
                   {t('forgotLink')}
@@ -797,6 +828,7 @@ function FirebaseCredentials({
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.REGISTER}
+              onNavigate={cancelVerificationSend}
             >
               {t('signupLink')}
             </Link>
@@ -804,6 +836,7 @@ function FirebaseCredentials({
             <Link
               className="font-semibold text-foreground underline-offset-2 hover:underline"
               href={APP_ROUTES.LOGIN}
+              onNavigate={cancelVerificationSend}
             >
               {t('signIn')}
             </Link>

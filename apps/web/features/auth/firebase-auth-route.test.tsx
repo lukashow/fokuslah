@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TERMS_VERSION } from '@fokuslah/shared';
@@ -39,7 +39,21 @@ vi.mock('next-intl', () => ({
   useTranslations: () => Object.assign((key: string) => key, { has: () => true }),
 }));
 vi.mock('@/components/design', () => ({ PillButton: 'button' }));
-vi.mock('@/i18n/navigation', () => ({ Link: 'a', useRouter: () => fixture }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ onNavigate, ...props }: ComponentProps<'a'> & { onNavigate?: () => void }) => (
+    <a
+      {...props}
+      onClick={
+        onNavigate &&
+        ((event) => {
+          event.preventDefault();
+          onNavigate();
+        })
+      }
+    />
+  ),
+  useRouter: () => fixture,
+}));
 vi.mock('@/lib/api-client', () => ({ api: { POST: fixture.post } }));
 vi.mock('@/providers/auth-provider', () => ({
   useAuthStore: (
@@ -777,6 +791,41 @@ it('does not exchange while a duplicate tab holds the email verification lock', 
   );
   expect(fixture.post).not.toHaveBeenCalled();
 });
+
+it.each(['navigation starts', 'route changes'] as const)(
+  'regression: leaving signup before the verification email resolves disarms auto-login (CR-0029, %s)',
+  async (navigation) => {
+    const send = Promise.withResolvers<undefined>();
+    const user = {
+      uid: 'pending',
+      emailVerified: false,
+      reload: vi.fn().mockResolvedValue(undefined),
+      getIdToken: vi.fn().mockResolvedValue('fixture-id'),
+    };
+    fixture.auth.currentUser = user;
+    fixture.createUser.mockResolvedValueOnce({ user });
+    fixture.sendEmailVerification.mockReturnValueOnce(send.promise);
+    window.history.replaceState(null, '', '/zh-CN/register');
+    await submitEmailSignup();
+    expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
+    expect(readPendingVerification()).toBeUndefined();
+    expect(container.querySelector('a[href="/login"]')).not.toBeNull();
+
+    await act(async () => {
+      if (navigation === 'navigation starts') {
+        container.querySelector<HTMLAnchorElement>('a[href="/login"]')?.click();
+      } else {
+        window.history.pushState(null, '', '/zh-CN/login');
+        root.render(<FirebaseAuthRoute route="login" />);
+      }
+    });
+    await act(async () => send.resolve(undefined));
+
+    expect(readPendingVerification()).toBeUndefined();
+    expect(fixture.signOut).toHaveBeenCalledExactlyOnceWith(fixture.auth);
+    expect(fixture.post).not.toHaveBeenCalled();
+  },
+);
 
 it('clears a waiting signup when the browser navigates back to an unrelated route', async () => {
   const user = {
