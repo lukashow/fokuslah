@@ -10543,6 +10543,45 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
               },
+              "backgroundScene": {
+                "enum": [
+                  "NONE",
+                  "CANYON",
+                  "YOUTUBE"
+                ],
+                "type": "string"
+              },
+              "backgroundSettings": {
+                "additionalProperties": false,
+                "properties": {
+                  "blur": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "brightness": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "contrast": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "saturation": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
               "backgroundYoutubeUrl": {
                 "maxLength": 500,
                 "nullable": true,
@@ -11090,6 +11129,52 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
               },
+              "backgroundScene": {
+                "enum": [
+                  "NONE",
+                  "CANYON",
+                  "YOUTUBE"
+                ],
+                "type": "string"
+              },
+              "backgroundSettings": {
+                "additionalProperties": false,
+                "properties": {
+                  "blur": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "brightness": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "contrast": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "saturation": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "brightness",
+                  "contrast",
+                  "saturation",
+                  "temperature",
+                  "blur"
+                ],
+                "type": "object"
+              },
               "backgroundYoutubeUrl": {
                 "maxLength": 500,
                 "nullable": true,
@@ -11117,7 +11202,9 @@
               "musicVolume",
               "streamVolume",
               "backgroundAssetId",
-              "backgroundYoutubeUrl"
+              "backgroundYoutubeUrl",
+              "backgroundScene",
+              "backgroundSettings"
             ],
             "type": "object"
           },

@@ -4286,6 +4286,15 @@ export interface components {
             ambience?: {
                 /** Format: uuid */
                 backgroundAssetId?: string | null;
+                /** @enum {string} */
+                backgroundScene?: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundSettings?: {
+                    blur?: number;
+                    brightness?: number;
+                    contrast?: number;
+                    saturation?: number;
+                    temperature?: number;
+                };
                 backgroundYoutubeUrl?: string | null;
                 /** Format: uuid */
                 musicAssetId?: string | null;
@@ -4412,6 +4421,15 @@ export interface components {
             ambience: {
                 /** Format: uuid */
                 backgroundAssetId: string | null;
+                /** @enum {string} */
+                backgroundScene: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundSettings: {
+                    blur: number;
+                    brightness: number;
+                    contrast: number;
+                    saturation: number;
+                    temperature: number;
+                };
                 backgroundYoutubeUrl: string | null;
                 /** Format: uuid */
                 musicAssetId: string | null;
