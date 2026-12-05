@@ -325,7 +325,7 @@
       "analytics": "Analitik",
       "history": "Sejarah",
       "settings": "Tetapan",
-      "calendar": "Kalendar",
+      "calendar": "Perancang",
       "habits": "Tabiat"
     },
     "actions": {
@@ -1924,7 +1924,7 @@
     "continueWithout": "Teruskan tanpa pengesanan tangan"
   },
   "calendar": {
-    "title": "Kalendar",
+    "title": "Perancang",
     "subtitle": "Rancang masa fokus, blok komitmen dan biarkan masa fleksibel mengatur dirinya.",
     "previous": "Tempoh sebelumnya",
     "next": "Tempoh seterusnya",
@@ -1968,7 +1968,37 @@
       "noDeadline": "Tiada tarikh akhir",
       "dragHint": "Seret tugasan ke kalendar untuk merancangnya.",
       "unplaced": "Tidak dapat ditempatkan",
-      "weekOf": "minggu {week}"
+      "weekOf": "minggu {week}",
+      "taskDetails": "Butiran tugasan",
+      "task": "Tugasan",
+      "loadError": "Tugasan ini tidak dapat dimuatkan.",
+      "priority": "Keutamaan",
+      "dueDate": "Tarikh akhir",
+      "estimate": "Anggaran",
+      "noDueDate": "Tiada tarikh akhir",
+      "noEstimate": "Tiada anggaran",
+      "edit": "Edit",
+      "editTitle": "Tajuk",
+      "editDueDate": "Tarikh akhir",
+      "editPriority": "Keutamaan",
+      "editEstimate": "Anggaran (minit)",
+      "editEstimateError": "Masukkan 5–600 minit.",
+      "decreaseEstimate": "Kurangkan anggaran",
+      "increaseEstimate": "Tambah anggaran",
+      "save": "Simpan",
+      "saving": "Menyimpan…",
+      "saveError": "Perubahan itu tidak dapat disimpan.",
+      "cancelEdit": "Batal",
+      "removeFromPlanner": "Buang daripada perancang",
+      "deleteTask": "Padam",
+      "confirmDeleteTask": "Padam tugasan ini dan semua blok masa depannya?",
+      "actionError": "Tindakan itu tidak dapat diselesaikan.",
+      "viewOverdue": "Lihat semua tugasan tertunggak",
+      "hideOverdue": "Sembunyikan tugasan tertunggak",
+      "nextDays": "Lihat tugasan untuk {days} hari seterusnya",
+      "noTasks": "Tiada tugasan dalam julat ini.",
+      "flexible": "Tugasan fleksibel",
+      "flexibleError": "Slot fleksibel itu tidak dapat diletakkan."
     }
   },
   "calendarSetup": {

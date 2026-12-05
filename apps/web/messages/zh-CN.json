@@ -325,7 +325,7 @@
       "analytics": "分析",
       "history": "历史",
       "settings": "设置",
-      "calendar": "日历",
+      "calendar": "规划器",
       "habits": "习惯"
     },
     "actions": {
@@ -1924,7 +1924,7 @@
     "continueWithout": "不使用手部检测继续"
   },
   "calendar": {
-    "title": "日历",
+    "title": "规划器",
     "subtitle": "规划专注时间、固定安排，并让灵活时间自动落位。",
     "previous": "上一时段",
     "next": "下一时段",
@@ -1968,7 +1968,37 @@
       "noDeadline": "无截止日期",
       "dragHint": "将任务拖到日历上即可安排。",
       "unplaced": "无法安排",
-      "weekOf": "{week} 当周"
+      "weekOf": "{week} 当周",
+      "taskDetails": "任务详情",
+      "task": "任务",
+      "loadError": "无法加载该任务。",
+      "priority": "优先级",
+      "dueDate": "截止日期",
+      "estimate": "预计时间",
+      "noDueDate": "无截止日期",
+      "noEstimate": "无预计时间",
+      "edit": "编辑",
+      "editTitle": "标题",
+      "editDueDate": "截止日期",
+      "editPriority": "优先级",
+      "editEstimate": "预计时间（分钟）",
+      "editEstimateError": "请输入 5–600 分钟。",
+      "decreaseEstimate": "减少预计时间",
+      "increaseEstimate": "增加预计时间",
+      "save": "保存",
+      "saving": "保存中…",
+      "saveError": "无法保存该更改。",
+      "cancelEdit": "取消",
+      "removeFromPlanner": "从规划器中移除",
+      "deleteTask": "删除",
+      "confirmDeleteTask": "删除此任务及其所有未来时间块？",
+      "actionError": "无法完成该操作。",
+      "viewOverdue": "查看所有逾期任务",
+      "hideOverdue": "隐藏逾期任务",
+      "nextDays": "查看未来 {days} 天的任务",
+      "noTasks": "此范围内没有任务。",
+      "flexible": "弹性任务",
+      "flexibleError": "无法放置该弹性时间段。"
     }
   },
   "calendarSetup": {

@@ -325,7 +325,7 @@
       "analytics": "Analytics",
       "history": "History",
       "settings": "Settings",
-      "calendar": "Calendar",
+      "calendar": "Planner",
       "habits": "Habits"
     },
     "actions": {
@@ -1924,7 +1924,7 @@
     "continueWithout": "Continue without hand detection"
   },
   "calendar": {
-    "title": "Calendar",
+    "title": "Planner",
     "subtitle": "Plan focus time, block commitments and let flexible time place itself.",
     "previous": "Previous period",
     "next": "Next period",
@@ -1968,7 +1968,37 @@
       "noDeadline": "No deadline",
       "dragHint": "Drag a task onto the calendar to plan it.",
       "unplaced": "Could not be placed",
-      "weekOf": "week of {week}"
+      "weekOf": "week of {week}",
+      "taskDetails": "Task details",
+      "task": "Task",
+      "loadError": "This task could not be loaded.",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "estimate": "Estimate",
+      "noDueDate": "No due date",
+      "noEstimate": "No estimate",
+      "edit": "Edit",
+      "editTitle": "Title",
+      "editDueDate": "Due date",
+      "editPriority": "Priority",
+      "editEstimate": "Estimate (minutes)",
+      "editEstimateError": "Enter 5–600 minutes.",
+      "decreaseEstimate": "Decrease estimate",
+      "increaseEstimate": "Increase estimate",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveError": "That change could not be saved.",
+      "cancelEdit": "Cancel",
+      "removeFromPlanner": "Remove from planner",
+      "deleteTask": "Delete",
+      "confirmDeleteTask": "Delete this task and all its future blocks?",
+      "actionError": "That action could not be completed.",
+      "viewOverdue": "View all overdue tasks",
+      "hideOverdue": "Hide overdue tasks",
+      "nextDays": "View tasks for next {days} days",
+      "noTasks": "No tasks in this range.",
+      "flexible": "Flexible tasks",
+      "flexibleError": "That flexible slot could not be placed."
     }
   },
   "calendarSetup": {
