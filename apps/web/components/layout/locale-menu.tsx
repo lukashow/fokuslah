@@ -93,7 +93,7 @@ export function LocaleMenu({
                     : 'text-muted-foreground hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 dark:hover:text-white',
                 )}
               >
-                {compact ? shortLabels[language] : t('names')}
+                {compact ? shortLabels[language] : t(`names.${language}`)}
                 {active ? <Icon name="check" className="size-4" /> : null}
               </Link>
             );
