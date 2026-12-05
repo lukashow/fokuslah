@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { MonitoringComponent } from '@fokuslah/shared';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Surface } from '@/components/design';
@@ -43,6 +43,7 @@ export function FocusProctoringPanel({
   screen: ReturnType<typeof useScreenSetup>;
 }) {
   const t = useTranslations('focus.proctoring');
+  const locale = useLocale();
   const format = useFormatter();
   const router = useRouter();
   const companion = useCompanionOffer();
@@ -54,6 +55,9 @@ export function FocusProctoringPanel({
 
   const [dialog, setDialog] = useState<SetupDialog>(null);
   const [cameraError, setCameraError] = useState(false);
+  // The widest card sets the square edge for every card, so the grid stays even.
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [cardSize, setCardSize] = useState<number | undefined>(undefined);
 
   const toggle = (component: MonitoringComponent, enabled: boolean) => {
     const next = enabled
@@ -143,6 +147,26 @@ export function FocusProctoringPanel({
     setDialog(null);
   };
 
+  // Re-measure whenever a label can change; cards render at their natural width
+  // for one frame, then snap to the widest one.
+  const labelsSignature = [
+    locale,
+    screenReady,
+    faceStatus,
+    extensionReady,
+    companionConnected,
+  ].join('|');
+  useEffect(() => {
+    setCardSize(undefined);
+    const frame = requestAnimationFrame(() => {
+      const widths = Object.values(cardRefs.current)
+        .filter((element): element is HTMLButtonElement => element !== null)
+        .map((element) => element.getBoundingClientRect().width);
+      if (widths.length) setCardSize(Math.ceil(Math.max(...widths)));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [labelsSignature]);
+
   return (
     <Surface radius="tile" className="flex w-fit max-w-full flex-col gap-5">
       <div>
@@ -158,6 +182,10 @@ export function FocusProctoringPanel({
         </h3>
         <ul className="flex flex-wrap gap-3">
           <ProctoringCard
+            size={cardSize}
+            buttonRef={(element) => {
+              cardRefs.current.screen = element;
+            }}
             icon="screen-share"
             title={t('methods.screen')}
             status={screenReady ? t('status.screenShared') : t('status.screenNotShared')}
@@ -166,6 +194,10 @@ export function FocusProctoringPanel({
             onActivate={activateScreen}
           />
           <ProctoringCard
+            size={cardSize}
+            buttonRef={(element) => {
+              cardRefs.current.face = element;
+            }}
             icon="face-id"
             title={t('methods.faceGaze')}
             status={faceStatus}
@@ -187,6 +219,10 @@ export function FocusProctoringPanel({
         </h3>
         <ul className="flex flex-wrap gap-3">
           <ProctoringCard
+            size={cardSize}
+            buttonRef={(element) => {
+              cardRefs.current.browser = element;
+            }}
             icon="puzzle"
             title={t('methods.browserBlocking')}
             status={extensionReady ? t('status.extensionConnected') : t('status.extensionNotReady')}
@@ -201,6 +237,10 @@ export function FocusProctoringPanel({
         <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.phone')}</h3>
         <ul className="flex flex-wrap gap-3">
           <ProctoringCard
+            size={cardSize}
+            buttonRef={(element) => {
+              cardRefs.current.mobile = element;
+            }}
             icon="device-mobile"
             title={t('methods.mobileAppBlocking')}
             status={companionConnected ? t('status.appConnected') : t('status.appNotConnected')}
@@ -209,6 +249,10 @@ export function FocusProctoringPanel({
             onActivate={activateMobile}
           />
           <ProctoringCard
+            size={cardSize}
+            buttonRef={(element) => {
+              cardRefs.current.hand = element;
+            }}
             icon="hand-stop"
             title={t('methods.hand')}
             status={companionConnected ? t('status.cameraReady') : t('status.cameraNotReady')}
