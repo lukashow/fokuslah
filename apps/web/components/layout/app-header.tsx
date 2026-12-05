@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
@@ -11,6 +13,8 @@ import { useLogoutMutation } from '@/features/auth';
 import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { APP_NAV, isNavActive } from './nav';
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = parts.slice(0, 2).map((part) => part[0] ?? '');
@@ -18,10 +22,9 @@ function initialsOf(name: string): string {
 }
 
 /**
- * Top bar of the supplied design: a floating pill navigation, a theme toggle,
- * a notifications affordance and the account pill. Navigation targets are the
- * real app routes; the notifications panel is an honest empty state until the
- * notifications centre (M6-04) ships.
+ * Top bar of the supplied design: the desktop pill navigation, theme toggle,
+ * notifications affordance and the avatar account menu. On mobile the pill
+ * nav is replaced by an animated drawer opened from the menu button.
  */
 export function AppHeader() {
   const t = useTranslations('shell');
@@ -30,6 +33,10 @@ export function AppHeader() {
   const me = useMeQuery();
   const logout = useLogoutMutation();
   const updatePreferences = useUpdatePreferencesMutation();
+  const reduced = useReducedMotion();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   const isDark = useIsDark();
   const displayName = me.data?.onboarding.displayNameRequired
@@ -41,12 +48,47 @@ export function AppHeader() {
     const store = getThemeStore();
     const previous = store.getState().theme;
     store.getState().setTheme(next);
-    // The preference document is authoritative; revert locally when it fails.
     updatePreferences.mutate(
       { theme: next },
       { onError: () => store.getState().setTheme(previous) },
     );
   };
+
+  const signOut = () => {
+    setAccountOpen(false);
+    setNavOpen(false);
+    logout.mutate(undefined, { onSettled: () => router.push(APP_ROUTES.LOGIN) });
+  };
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAccountOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [accountOpen]);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNavOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [navOpen]);
 
   return (
     <header className="mb-7 flex flex-wrap items-center justify-between gap-3">
@@ -55,7 +97,7 @@ export function AppHeader() {
         <nav
           aria-label={t('nav.label')}
           data-tour="nav"
-          className="design-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5"
+          className="design-scrollbar hidden max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5 md:flex"
         >
           {APP_NAV.map((item) => {
             const active = isNavActive(pathname, item.href);
@@ -90,42 +132,160 @@ export function AppHeader() {
           <Icon name={isDark ? 'sun' : 'moon'} className="size-4" />
         </button>
 
-        <details className="group relative">
-          <summary
-            aria-label={t('actions.notifications')}
-            className="grid size-10 list-none place-items-center rounded-control border border-black/5 bg-white/90 text-ink shadow-sm transition hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 [&::-webkit-details-marker]:hidden"
-          >
-            <Icon name="bell" className="size-4" />
-          </summary>
-          <div className="absolute right-0 z-20 mt-2 w-56 rounded-tile border border-black/5 bg-white p-4 text-sm text-ink shadow-xl dark:border-white/10 dark:bg-[#1d1e24] dark:text-white">
-            <p className="font-medium">{t('actions.notifications')}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{t('actions.noNotifications')}</p>
-          </div>
-        </details>
-
-        <div className="flex items-center gap-1.5 rounded-control border border-black/5 bg-white/90 py-1 pl-1.5 pr-1 shadow-sm dark:border-white/10 dark:bg-white/10">
-          <Link
-            href={APP_ROUTES.SETTINGS_PREFERENCES}
-            prefetch
-            aria-label={`${initialsOf(displayName)} · ${t('actions.accountSettings')}`}
-            className="grid size-8 place-items-center rounded-control bg-lavender text-xs font-semibold text-ink"
-          >
-            {initialsOf(displayName)}
-          </Link>
+        <div ref={accountRef} className="relative">
           <button
             type="button"
             onClick={() => {
-              logout.mutate(undefined, { onSettled: () => router.push(APP_ROUTES.LOGIN) });
+              setAccountOpen((open) => !open);
+              setNavOpen(false);
             }}
-            disabled={logout.isPending}
-            aria-label={t('actions.signOut')}
-            title={t('actions.signOut')}
-            className="grid size-8 place-items-center rounded-control text-muted-foreground transition hover:bg-black/5 hover:text-ink disabled:opacity-50 dark:hover:bg-white/10 dark:hover:text-white"
+            aria-haspopup="menu"
+            aria-expanded={accountOpen}
+            aria-label={t('actions.accountSettings')}
+            title={`${displayName} · ${t('actions.accountSettings')}`}
+            className="grid size-10 place-items-center rounded-full bg-lavender text-xs font-semibold text-ink shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <Icon name="logout" className="size-4" />
+            {initialsOf(displayName)}
           </button>
+
+          <AnimatePresence>
+            {accountOpen ? (
+              <motion.div
+                role="menu"
+                aria-label={t('actions.accountSettings')}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={reduced ? { duration: 0.1 } : { duration: 0.22, ease: EASE }}
+                className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-tile border border-black/5 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#1d1e24]"
+              >
+                <Link
+                  role="menuitem"
+                  href={APP_ROUTES.SETTINGS_PREFERENCES}
+                  prefetch
+                  onClick={() => setAccountOpen(false)}
+                  className="flex items-center gap-2 rounded-control px-3 py-2 text-sm font-medium text-ink transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
+                >
+                  <Icon name="settings" className="size-4" />
+                  {t('nav.settings')}
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={signOut}
+                  disabled={logout.isPending}
+                  className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                >
+                  <Icon name="logout" className="size-4" />
+                  {t('actions.signOut')}
+                </button>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setNavOpen(true);
+            setAccountOpen(false);
+          }}
+          aria-label={t('actions.openMenu')}
+          title={t('actions.openMenu')}
+          className="grid size-10 place-items-center rounded-control border border-black/5 bg-white/90 text-ink shadow-sm transition hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 md:hidden"
+        >
+          <Icon name="menu" className="size-4" />
+        </button>
       </div>
+
+      <AnimatePresence>
+        {navOpen ? (
+          <>
+            <motion.div
+              key="mobile-nav-scrim"
+              className="fixed inset-0 z-40 bg-ink/40 md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
+              onClick={() => setNavOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.aside
+              key="mobile-nav"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mobile-nav-title"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
+              transition={reduced ? { duration: 0.1 } : { duration: 0.22, ease: EASE }}
+              className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col gap-4 overflow-y-auto bg-white p-5 shadow-xl dark:bg-[#1d1e24] md:hidden"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div onClick={() => setNavOpen(false)}>
+                  <BrandLogo href={APP_ROUTES.DASHBOARD} name={t('brand')} size="sm" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNavOpen(false)}
+                  aria-label={t('actions.closeMenu')}
+                  title={t('actions.closeMenu')}
+                  className="grid size-9 place-items-center rounded-control text-muted-foreground transition hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 dark:hover:text-white"
+                >
+                  <Icon name="x" className="size-4" />
+                </button>
+              </div>
+              <h2 id="mobile-nav-title" className="sr-only">
+                {t('nav.label')}
+              </h2>
+              <nav aria-label={t('nav.label')} className="flex flex-col gap-1">
+                {APP_NAV.map((item) => {
+                  const active = isNavActive(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      prefetch
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setNavOpen(false)}
+                      className={cn(
+                        'flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors',
+                        active
+                          ? 'bg-ink text-white shadow-sm dark:bg-white dark:text-ink'
+                          : 'text-muted-foreground hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 dark:hover:text-white',
+                      )}
+                    >
+                      <Icon name={item.icon} className="size-4" />
+                      {t(`nav.${item.labelKey}`)}
+                    </Link>
+                  );
+                })}
+              </nav>
+              <div className="mt-auto flex flex-col gap-1 border-t border-black/5 pt-3 dark:border-white/10">
+                <Link
+                  href={APP_ROUTES.SETTINGS_PREFERENCES}
+                  prefetch
+                  onClick={() => setNavOpen(false)}
+                  className="flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 dark:hover:text-white"
+                >
+                  <Icon name="settings" className="size-4" />
+                  {t('nav.settings')}
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  disabled={logout.isPending}
+                  className="flex items-center gap-3 rounded-control px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                >
+                  <Icon name="logout" className="size-4" />
+                  {t('actions.signOut')}
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

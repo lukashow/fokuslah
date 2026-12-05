@@ -333,7 +333,9 @@
       "notifications": "Notifications",
       "noNotifications": "No notifications yet.",
       "accountSettings": "Account settings",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "openMenu": "Open navigation",
+      "closeMenu": "Close navigation"
     }
   },
   "landing": {

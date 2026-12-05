@@ -333,7 +333,9 @@
       "notifications": "通知",
       "noNotifications": "暂无通知。",
       "accountSettings": "账户设置",
-      "signOut": "退出登录"
+      "signOut": "退出登录",
+      "openMenu": "打开导航",
+      "closeMenu": "关闭导航"
     }
   },
   "landing": {
