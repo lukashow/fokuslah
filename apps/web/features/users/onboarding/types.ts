@@ -21,10 +21,26 @@ export interface OnboardingDraft {
   monthlyMinutes: number;
   customBreakdown: boolean;
   days: Weekday[];
-  windowKey: TimeWindowKey;
+  /** One or more time windows; CUSTOM uses startTime/endTime. */
+  windows: TimeWindowKey[];
   startTime: string;
   endTime: string;
   termsAccepted: boolean;
+}
+
+/** One availability row per selected day and time window. */
+export function scheduleWindows(
+  draft: Pick<OnboardingDraft, 'days' | 'windows' | 'startTime' | 'endTime'>,
+) {
+  return draft.days.flatMap((weekday) =>
+    draft.windows.map((key) => {
+      const times =
+        key === 'CUSTOM'
+          ? { startTime: draft.startTime, endTime: draft.endTime }
+          : TIME_WINDOWS[key];
+      return { weekday, ...times, isPreferred: true };
+    }),
+  );
 }
 
 /** Canonical day order used by every schedule control. */

@@ -86,6 +86,7 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
   await expect(
     page.getByRole('heading', { name: /Stay in flow across your devices/i }),
   ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
   await page.getByLabel(/Terms of Service and Privacy Policy/i).check();

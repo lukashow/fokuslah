@@ -894,7 +894,8 @@
           "SHORT_BURST": "{start}–{end} 的短冲刺符合你提到的专注时长；准备好时可以重复。",
           "DEEP_BLOCK": "{start}–{end} 的深度时段符合你提到的较长专注时长。"
         }
-      }
+      },
+      "pickWindow": "选择时间窗口"
     },
     "ecosystem": {
       "eyebrow": "生态",
@@ -904,8 +905,8 @@
         "badge": "Android",
         "title": "Fokuslah! Android 版",
         "benefit": "同步专注时段并拦截手机干扰。",
-        "action": "获取应用",
-        "qrHint": "用手机相机扫描二维码，或在此设备上打开商店链接。",
+        "action": "下载 APK",
+        "qrHint": "用手机扫码下载 APK，或在此设备上打开链接。",
         "qrAlt": "Fokuslah! Android 应用二维码"
       },
       "browser": {
@@ -915,7 +916,13 @@
         "chrome": "Chrome 网上应用店",
         "firefox": "Firefox 附加组件",
         "detected": "你的浏览器",
-        "hint": "请安装在你用于专注工作的浏览器中。两个版本使用同一账户。"
+        "hint": "请安装在你用于专注工作的浏览器中。两个版本使用同一账户。",
+        "pending": "审核中"
+      },
+      "devices": {
+        "connected": "{count, plural, =0 {尚未连接设备} one {已连接 # 台设备} other {已连接 # 台设备}}",
+        "hint": "至少安装一个配套应用后才能继续；否则请点击“暂时跳过”。",
+        "online": "{count, plural, one {# 台在线} other {# 台在线}}"
       }
     },
     "terms": {
@@ -1594,30 +1601,6 @@
       "loading": "正在加载补水数据…",
       "error": "无法加载补水总量。",
       "addError": "无法保存这杯水。"
-    },
-    "tour": {
-      "step": "第 {current} 步，共 {total} 步",
-      "skip": "跳过指南",
-      "next": "下一步",
-      "done": "完成",
-      "steps": {
-        "nav": {
-          "title": "一切都在这里",
-          "body": "仪表盘、专注时段、任务、习惯、日历和分析都只需一键。"
-        },
-        "focus": {
-          "title": "快速开始专注",
-          "body": "此快捷入口会用你偏好的计时器打开专注设置。"
-        },
-        "summary": {
-          "title": "看清真实发生的事",
-          "body": "今天、本周和本月，只统计真正产出的时间。"
-        },
-        "plan": {
-          "title": "让一天自动规划",
-          "body": "已安排的任务与可用时间会变成今天切实可行的计划。"
-        }
-      }
     }
   },
   "analytics": {
@@ -2304,5 +2287,55 @@
     "logoutOthers": "退出其他设备",
     "unknownBrowser": "未知浏览器",
     "unknownOs": "未知操作系统"
+  },
+  "tour": {
+    "step": "第 {current} 步，共 {total} 步",
+    "skip": "跳过指南",
+    "next": "下一步",
+    "done": "完成",
+    "nav": {
+      "title": "一切都在这里",
+      "body": "仪表盘、专注时段、任务、习惯、日历和分析都只需一键。"
+    },
+    "dashboard": {
+      "quickFocus": {
+        "title": "快速开始专注",
+        "body": "此快捷入口会用你偏好的计时器打开专注设置。"
+      },
+      "summary": {
+        "title": "看清真实发生的事",
+        "body": "今天、本周和本月，只统计真正产出的时间。"
+      },
+      "plan": {
+        "title": "让一天自动规划",
+        "body": "已安排的任务与可用时间会变成今天切实可行的计划。"
+      }
+    },
+    "tabs": {
+      "focus": {
+        "title": "设置专注时段",
+        "body": "在这里选择任务、计时器和监控方式，然后开始专注。"
+      },
+      "tasks": {
+        "title": "把工作集中在一处",
+        "body": "记录任务、设置优先级，并让它们进入你的专注时段。"
+      },
+      "habits": {
+        "title": "小习惯，可见的连续记录",
+        "body": "跟踪支持专注工作的日常习惯，并查看今天的进度。"
+      },
+      "calendar": {
+        "title": "围绕真实时间规划一周",
+        "body": "可用时间、固定时段和灵活时段共同形成切实可行的计划。"
+      },
+      "analytics": {
+        "title": "衡量真正的产出时间",
+        "body": "查看专注时间、干扰以及与目标的进度。"
+      },
+      "history": {
+        "title": "回顾每一次专注",
+        "body": "打开过去的时段，查看产出、休息和违规记录。"
+      }
+    }
   }
 }

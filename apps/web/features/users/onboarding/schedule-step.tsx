@@ -31,12 +31,12 @@ const SPANS: FocusSpan[] = ['SHORT', 'MEDIUM', 'LONG'];
 export function ScheduleStep({
   draft,
   onDays,
-  onWindow,
+  onWindows,
   onTime,
 }: {
   draft: OnboardingDraft;
   onDays: (days: Weekday[]) => void;
-  onWindow: (key: TimeWindowKey) => void;
+  onWindows: (windows: TimeWindowKey[]) => void;
   onTime: (field: 'startTime' | 'endTime', value: string) => void;
 }) {
   const t = useTranslations('onboarding.schedule');
@@ -65,9 +65,15 @@ export function ScheduleStep({
         : t(`presets.${preset}`);
 
   const windowSummary =
-    draft.windowKey === 'CUSTOM'
-      ? t('customWindow', { start: draft.startTime, end: draft.endTime })
-      : t(`windows.${draft.windowKey}.label`);
+    draft.windows.length === 0
+      ? t('pickWindow')
+      : draft.windows
+          .map((key) =>
+            key === 'CUSTOM'
+              ? t('customWindow', { start: draft.startTime, end: draft.endTime })
+              : t(`windows.${key}.label`),
+          )
+          .join(', ');
 
   const generate = () => {
     setRecommendation(
@@ -80,7 +86,7 @@ export function ScheduleStep({
     onDays(recommendation.days);
     onTime('startTime', recommendation.startTime);
     onTime('endTime', recommendation.endTime);
-    onWindow('CUSTOM');
+    onWindows(['CUSTOM']);
     setAiOpen(false);
   };
 
@@ -171,13 +177,19 @@ export function ScheduleStep({
         <legend className="text-sm font-medium text-ink dark:text-white">{t('windowLabel')}</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {WINDOW_KEYS.map((key) => {
-            const selected = draft.windowKey === key;
+            const selected = draft.windows.includes(key);
             return (
               <button
                 key={key}
                 type="button"
                 aria-pressed={selected}
-                onClick={() => onWindow(key)}
+                onClick={() =>
+                  onWindows(
+                    selected
+                      ? draft.windows.filter((item) => item !== key)
+                      : [...draft.windows, key],
+                  )
+                }
                 className={cn(
                   'flex items-center justify-between gap-3 rounded-tile border px-4 py-3 text-left transition-colors',
                   'border-black/10 hover:border-black/25 dark:border-white/15 dark:hover:border-white/30',
@@ -199,7 +211,7 @@ export function ScheduleStep({
             );
           })}
         </div>
-        {draft.windowKey === 'CUSTOM' ? (
+        {draft.windows.includes('CUSTOM') ? (
           <div className="flex flex-wrap items-end gap-3 rounded-tile border border-black/10 p-4 dark:border-white/15">
             <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
               {t('from')}

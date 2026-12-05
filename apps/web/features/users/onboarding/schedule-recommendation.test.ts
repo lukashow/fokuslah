@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankForMinutes, describeDays, hoursLabel } from './types';
+import { rankForMinutes, describeDays, hoursLabel, scheduleWindows } from './types';
 import { recommendSchedule } from './schedule-recommendation';
 
 describe('rankForMinutes', () => {
@@ -67,5 +67,40 @@ describe('recommendSchedule', () => {
     });
     expect(result.days).toEqual(['SATURDAY', 'SUNDAY']);
     expect(result.rationale).toBe('DEEP_BLOCK');
+  });
+});
+
+describe('scheduleWindows', () => {
+  it('creates one availability row per selected day and window', () => {
+    const windows = scheduleWindows({
+      days: ['MONDAY', 'TUESDAY'],
+      windows: ['EARLY', 'EVENING'],
+      startTime: '09:00',
+      endTime: '10:00',
+    });
+    expect(windows).toHaveLength(4);
+    expect(windows[0]).toEqual({
+      weekday: 'MONDAY',
+      startTime: '06:00',
+      endTime: '09:00',
+      isPreferred: true,
+    });
+    expect(windows[3]).toEqual({
+      weekday: 'TUESDAY',
+      startTime: '17:00',
+      endTime: '21:00',
+      isPreferred: true,
+    });
+  });
+
+  it('uses the custom times only for the custom window', () => {
+    const windows = scheduleWindows({
+      days: ['FRIDAY'],
+      windows: ['MORNING', 'CUSTOM'],
+      startTime: '19:30',
+      endTime: '20:15',
+    });
+    expect(windows).toHaveLength(2);
+    expect(windows[1]).toMatchObject({ startTime: '19:30', endTime: '20:15' });
   });
 });

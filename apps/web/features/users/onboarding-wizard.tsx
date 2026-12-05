@@ -14,7 +14,9 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
 import { useAvailabilityQuery, useReplaceAvailabilityMutation } from '@/features/calendar/hooks';
-import { TOUR_PENDING_KEY } from '@/features/dashboard-tour/guided-tour';
+import { useDevicesQuery } from '@/features/devices';
+import { findAvailabilityOverlaps } from '@/features/calendar/availability';
+import { TOUR_PENDING_KEY, resetSeenTours } from '@/features/dashboard-tour/guided-tour';
 import { useGoalsQuery, useMeQuery, useOnboardingStepMutation } from './hooks';
 import { OnboardingHeader } from './onboarding/onboarding-header';
 import { WelcomeStep } from './onboarding/welcome-step';
@@ -23,7 +25,7 @@ import { ScheduleStep } from './onboarding/schedule-step';
 import { EcosystemStep } from './onboarding/ecosystem-step';
 import { TermsStep } from './onboarding/terms-step';
 import { LaunchStep } from './onboarding/launch-step';
-import { DAY_PRESETS, TIME_WINDOWS, type OnboardingDraft } from './onboarding/types';
+import { DAY_PRESETS, TIME_WINDOWS, scheduleWindows, type OnboardingDraft } from './onboarding/types';
 
 const NEXT_SCREEN: Record<OnboardingStep, number> = {
   CATEGORY: 0,
@@ -99,6 +101,7 @@ function OnboardingFlow({
   const reduced = useReducedMotion();
   const step = useOnboardingStepMutation();
   const availability = useReplaceAvailabilityMutation();
+  const devices = useDevicesQuery();
 
   const [index, setIndex] = useState(Math.min(Math.max(initialScreen, 0), 5));
   const [direction, setDirection] = useState(1);
@@ -150,16 +153,10 @@ function OnboardingFlow({
   };
 
   const saveSchedule = () => {
-    if (draft.days.length === 0 || draft.startTime === draft.endTime) return;
+    const windows = scheduleWindows(draft);
+    if (windows.length === 0 || scheduleInvalid) return;
     availability.mutate(
-      {
-        windows: draft.days.map((weekday) => ({
-          weekday,
-          startTime: draft.startTime,
-          endTime: draft.endTime,
-          isPreferred: true,
-        })),
-      },
+      { windows },
       { onSuccess: () => step.mutate({ step: 'WEEK', data: {} }, { onSuccess: advance }) },
     );
   };
@@ -178,8 +175,12 @@ function OnboardingFlow({
       { step: 'FIRST_SESSION' },
       {
         onSuccess: () => {
-          if (startTour) localStorage.setItem(TOUR_PENDING_KEY, '1');
-          else localStorage.removeItem(TOUR_PENDING_KEY);
+          if (startTour) {
+            localStorage.setItem(TOUR_PENDING_KEY, '1');
+            resetSeenTours();
+          } else {
+            localStorage.removeItem(TOUR_PENDING_KEY);
+          }
           router.push(APP_ROUTES.DASHBOARD);
           router.refresh();
         },
@@ -195,6 +196,12 @@ function OnboardingFlow({
     if (index === 4) return saveTerms();
   };
 
+  const scheduleWindowsDraft = scheduleWindows(draft);
+  const scheduleInvalid =
+    scheduleWindowsDraft.length === 0 ||
+    scheduleWindowsDraft.some((window) => window.startTime === window.endTime) ||
+    findAvailabilityOverlaps(scheduleWindowsDraft).length > 0;
+
   const goalsInvalid =
     draft.weeklyMinutes < GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.min ||
     draft.weeklyMinutes > GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.max ||
@@ -205,7 +212,8 @@ function OnboardingFlow({
     busy ||
     (index === 0 && !draft.category) ||
     (index === 1 && goalsInvalid) ||
-    (index === 2 && (draft.days.length === 0 || draft.startTime === draft.endTime)) ||
+    (index === 2 && scheduleInvalid) ||
+    (index === 3 && !(devices.data ?? []).some((device) => device.revokedAt === null)) ||
     (index === 4 && !draft.termsAccepted);
 
   const variants = {
@@ -282,17 +290,11 @@ function OnboardingFlow({
                 <ScheduleStep
                   draft={draft}
                   onDays={(days) => patch({ days })}
-                  onWindow={(windowKey) =>
-                    patch(
-                      windowKey === 'CUSTOM'
-                        ? { windowKey }
-                        : { windowKey, ...TIME_WINDOWS[windowKey] },
-                    )
-                  }
-                  onTime={(field, value) => patch({ [field]: value, windowKey: 'CUSTOM' })}
+                  onWindows={(windows) => patch({ windows })}
+                  onTime={(field, value) => patch({ [field]: value })}
                 />
               ) : null}
-              {index === 3 ? <EcosystemStep /> : null}
+              {index === 3 ? <EcosystemStep devices={devices.data ?? []} /> : null}
               {index === 4 ? (
                 <TermsStep
                   accepted={draft.termsAccepted}
@@ -304,7 +306,7 @@ function OnboardingFlow({
                   name={name}
                   dailyMinutes={draft.dailyMinutes}
                   days={draft.days}
-                  windowKey={draft.windowKey}
+                  windows={draft.windows}
                   startTime={draft.startTime}
                   endTime={draft.endTime}
                 />
@@ -379,25 +381,30 @@ function initialGoals(goals: {
 
 function initialSchedule(
   windows: Array<{ weekday: Weekday; startTime: string; endTime: string }>,
-): Pick<OnboardingDraft, 'days' | 'windowKey' | 'startTime' | 'endTime'> {
+): Pick<OnboardingDraft, 'days' | 'windows' | 'startTime' | 'endTime'> {
   const days = [...new Set(windows.map((window) => window.weekday))];
   const first = windows[0];
   if (!first) {
     return {
       days: [...DAY_PRESETS.WEEKDAYS],
-      windowKey: 'MORNING',
+      windows: ['MORNING'],
       ...TIME_WINDOWS.MORNING,
     };
   }
-  const preset = (Object.keys(TIME_WINDOWS) as Array<keyof typeof TIME_WINDOWS>).find(
-    (key) =>
-      TIME_WINDOWS[key].startTime === first.startTime &&
-      TIME_WINDOWS[key].endTime === first.endTime,
+  const isPreset = (
+    key: keyof typeof TIME_WINDOWS,
+    window: { startTime: string; endTime: string },
+  ) => TIME_WINDOWS[key].startTime === window.startTime && TIME_WINDOWS[key].endTime === window.endTime;
+  const presets = (
+    Object.keys(TIME_WINDOWS) as Array<keyof typeof TIME_WINDOWS>
+  ).filter((key) => windows.some((window) => isPreset(key, window)));
+  const custom = windows.find(
+    (window) => !(Object.keys(TIME_WINDOWS) as Array<keyof typeof TIME_WINDOWS>).some((key) => isPreset(key, window)),
   );
   return {
     days: days.length > 0 ? days : [...DAY_PRESETS.WEEKDAYS],
-    windowKey: preset ?? 'CUSTOM',
-    startTime: first.startTime,
-    endTime: first.endTime,
+    windows: custom ? [...presets, 'CUSTOM'] : presets.length > 0 ? presets : ['MORNING'],
+    startTime: custom?.startTime ?? first.startTime,
+    endTime: custom?.endTime ?? first.endTime,
   };
 }

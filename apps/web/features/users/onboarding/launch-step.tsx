@@ -10,14 +10,14 @@ export function LaunchStep({
   name,
   dailyMinutes,
   days,
-  windowKey,
+  windows,
   startTime,
   endTime,
 }: {
   name: string;
   dailyMinutes: number;
   days: Weekday[];
-  windowKey: TimeWindowKey;
+  windows: TimeWindowKey[];
   startTime: string;
   endTime: string;
 }) {
@@ -30,7 +30,13 @@ export function LaunchStep({
       ? days.map((day) => tSchedule(`dayShort.${day}`)).join(', ')
       : tSchedule(`presets.${preset}`);
   const windowSummary =
-    windowKey === 'CUSTOM' ? `${startTime}–${endTime}` : tSchedule(`windows.${windowKey}.label`);
+    windows.length === 0
+      ? tSchedule('pickWindow')
+      : windows
+          .map((key) =>
+            key === 'CUSTOM' ? `${startTime}–${endTime}` : tSchedule(`windows.${key}.label`),
+          )
+          .join(', ');
   const first = name.trim().split(/\s+/)[0] ?? '';
 
   return (

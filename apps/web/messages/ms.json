@@ -894,7 +894,8 @@
           "SHORT_BURST": "Sprint {start}–{end} sepadan dengan jangka fokus yang anda nyatakan; ulangi bila anda bersedia.",
           "DEEP_BLOCK": "Blok mendalam {start}–{end} sepadan dengan jangka fokus lebih panjang yang anda nyatakan."
         }
-      }
+      },
+      "pickWindow": "Pilih tetingkap masa"
     },
     "ecosystem": {
       "eyebrow": "Ekosistem",
@@ -904,8 +905,8 @@
         "badge": "Android",
         "title": "Fokuslah! untuk Android",
         "benefit": "Segerakkan sesi dan sekat gangguan mudah alih.",
-        "action": "Dapatkan aplikasi",
-        "qrHint": "Imbas kod dengan kamera telefon, atau buka pautan kedai pada peranti ini.",
+        "action": "Muat turun APK",
+        "qrHint": "Imbas dengan telefon untuk memuat turun APK, atau buka pautan pada peranti ini.",
         "qrAlt": "Kod QR ke aplikasi Android Fokuslah!"
       },
       "browser": {
@@ -915,7 +916,13 @@
         "chrome": "Chrome Web Store",
         "firefox": "Firefox Add-ons",
         "detected": "Pelayar anda",
-        "hint": "Pasang dalam pelayar yang anda gunakan untuk kerja fokus. Kedua-dua binaan berkongsi akaun yang sama."
+        "hint": "Pasang dalam pelayar yang anda gunakan untuk kerja fokus. Kedua-dua binaan berkongsi akaun yang sama.",
+        "pending": "Menunggu semakan"
+      },
+      "devices": {
+        "connected": "{count, plural, =0 {Belum ada peranti disambungkan} one {# peranti disambungkan} other {# peranti disambungkan}}",
+        "hint": "Teruskan diaktifkan apabila sekurang-kurangnya satu rakan pendamping dipasang; jika tidak, guna “Langkau buat masa ini”.",
+        "online": "{count, plural, one {# dalam talian} other {# dalam talian}}"
       }
     },
     "terms": {
@@ -1594,30 +1601,6 @@
       "loading": "Memuatkan hidrasi…",
       "error": "Jumlah hidrasi tidak dapat dimuatkan.",
       "addError": "Gelas itu tidak dapat disimpan."
-    },
-    "tour": {
-      "step": "Langkah {current} daripada {total}",
-      "skip": "Langkau panduan",
-      "next": "Seterusnya",
-      "done": "Selesai",
-      "steps": {
-        "nav": {
-          "title": "Semuanya di sini",
-          "body": "Papan pemuka, sesi fokus, tugasan, tabiat, kalendar dan analitik hanya satu klik jauhnya."
-        },
-        "focus": {
-          "title": "Mulakan sesi dengan pantas",
-          "body": "Pintasan ini membuka persediaan fokus dengan pemasa pilihan anda."
-        },
-        "summary": {
-          "title": "Lihat apa yang sebenarnya berlaku",
-          "body": "Hari ini, minggu ini dan bulan ini, dibina hanya daripada masa produktif sebenar."
-        },
-        "plan": {
-          "title": "Biarkan hari merancang sendiri",
-          "body": "Tugasan berjadual dan ketersediaan bertukar menjadi pelan realistik untuk hari ini."
-        }
-      }
     }
   },
   "analytics": {
@@ -2304,5 +2287,55 @@
     "logoutOthers": "Log keluar peranti lain",
     "unknownBrowser": "Pelayar tidak dikenali",
     "unknownOs": "OS tidak dikenali"
+  },
+  "tour": {
+    "step": "Langkah {current} daripada {total}",
+    "skip": "Langkau panduan",
+    "next": "Seterusnya",
+    "done": "Selesai",
+    "nav": {
+      "title": "Semuanya di sini",
+      "body": "Papan pemuka, sesi fokus, tugasan, tabiat, kalendar dan analitik hanya satu klik jauhnya."
+    },
+    "dashboard": {
+      "quickFocus": {
+        "title": "Mulakan sesi dengan pantas",
+        "body": "Pintasan ini membuka persediaan fokus dengan pemasa pilihan anda."
+      },
+      "summary": {
+        "title": "Lihat apa yang sebenarnya berlaku",
+        "body": "Hari ini, minggu ini dan bulan ini, dibina hanya daripada masa produktif sebenar."
+      },
+      "plan": {
+        "title": "Biarkan hari merancang sendiri",
+        "body": "Tugasan berjadual dan ketersediaan bertukar menjadi pelan realistik untuk hari ini."
+      }
+    },
+    "tabs": {
+      "focus": {
+        "title": "Sediakan blok fokus",
+        "body": "Pilih tugasan, pemasa dan pemantauan di sini, kemudian mulakan sesi anda."
+      },
+      "tasks": {
+        "title": "Simpan kerja di satu tempat",
+        "body": "Rekod tugasan, tetapkan keutamaan dan biarkannya mengisi sesi fokus anda."
+      },
+      "habits": {
+        "title": "Tabiat kecil, rentetan kelihatan",
+        "body": "Jejaki rutin yang menyokong kerja fokus dan lihat kemajuan hari ini."
+      },
+      "calendar": {
+        "title": "Rancang minggu mengikut masa sebenar",
+        "body": "Ketersediaan, blok tetap dan blok fleksibel membentuk pelan yang realistik."
+      },
+      "analytics": {
+        "title": "Ukur masa produktif sebenar",
+        "body": "Lihat masa fokus, gangguan dan kemajuan berbanding matlamat anda."
+      },
+      "history": {
+        "title": "Setiap sesi, ditinjau semula",
+        "body": "Buka sesi lalu untuk menyemak produktiviti, rehat dan pelanggaran."
+      }
+    }
   }
 }
