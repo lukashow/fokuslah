@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AnalyticsOverview } from '@fokuslah/schemas';
+import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge } from '@/components/design';
 import { Duration, formatPercent } from './format';
 
@@ -13,12 +15,20 @@ interface GoalRingProps {
 /** `GoalRing` (features/analytics.md §8): goal progress with the on-track badge. */
 export function GoalRing({ label, overview }: GoalRingProps) {
   const t = useTranslations('dashboard.goals');
-  const percent = overview.completionPercentCapped ?? 0;
+  const percent = Math.min(100, Math.max(0, overview.completionPercentCapped ?? 0));
   // BR-GOAL-01: the active session is counted for display only.
   const productiveSeconds = overview.productiveSeconds + (overview.live?.productiveSeconds ?? 0);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - Math.min(100, Math.max(0, percent)) / 100);
+
+  // Radial fill-in: the arc starts empty and sweeps to its value one frame
+  // after mount; later changes (live sessions) transition the same way.
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setFilled(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+  const offset = circumference * (1 - (filled ? percent : 0) / 100);
 
   return (
     <div className="flex items-center gap-3 rounded-tile border border-black/5 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5">
@@ -41,9 +51,14 @@ export function GoalRing({ label, overview }: GoalRingProps) {
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           transform="rotate(-90 50 50)"
-          className={
-            overview.onTrack === false ? 'stroke-[#e0a800]' : 'stroke-ink dark:stroke-white'
-          }
+          className={cn(
+            'motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-out',
+            overview.onTrack === false
+              ? 'stroke-[#e0a800]'
+              : overview.onTrack === true
+                ? 'stroke-emerald-600 dark:stroke-emerald-400'
+                : 'stroke-ink dark:stroke-white',
+          )}
         />
       </svg>
       <div className="flex min-w-0 flex-col gap-0.5">
