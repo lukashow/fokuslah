@@ -1325,13 +1325,10 @@
     "ending": "Menamatkan…",
     "todayPlan": {
       "title": "Rancangan hari ini",
-      "free": "{minutes} min bebas",
       "loading": "Memuatkan hari ini…",
       "empty": "Tiada blok dirancang hari ini.",
       "start": "Mula",
-      "due": "Perlu hari ini",
-      "noneDue": "Tiada tugasan hari ini.",
-      "openCalendar": "Buka kalendar"
+      "viewAll": "Lihat semua"
     },
     "todayHabits": {
       "title": "Tabiat hari ini",
