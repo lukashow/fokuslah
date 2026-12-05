@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
+import { headers } from 'next/headers';
+import type { Theme } from '@fokuslah/shared';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -24,17 +26,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function LocaleLayout({ children, params }: Props & { children: ReactNode }) {
+export default async function LocaleLayout({
+  children,
+  params,
+  authTheme,
+}: Props & { children: ReactNode; authTheme?: Theme }) {
   // Nonced framework scripts must be rendered for this request, not shared as static HTML.
   await connection();
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Explicit preferences come from validated cookie values. Only SYSTEM needs
+  // the browser's media query, before the auth document is first painted.
+  const nonce = authTheme === 'SYSTEM' ? (await headers()).get('x-nonce') : null;
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      className={authTheme === 'DARK' ? 'dark' : undefined}
+      suppressHydrationWarning={authTheme === 'SYSTEM'}
+    >
+      {nonce && (
+        <head>
+          <script nonce={nonce}>
+            {
+              "document.documentElement.classList.toggle('dark',!matchMedia('(prefers-color-scheme: light)').matches)"
+            }
+          </script>
+        </head>
+      )}
       <body>
         <NextIntlClientProvider>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders initialTheme={authTheme}>{children}</AppProviders>
           <ServiceWorkerRegistration />
         </NextIntlClientProvider>
       </body>

@@ -13,9 +13,11 @@ import { AuthTopBar } from '@/features/auth/auth-top-bar';
 export default async function AuthLayout({
   children,
   params,
+  persistAppearance,
 }: {
   children: ReactNode;
   params: Promise<{ locale: string }>;
+  persistAppearance?: boolean;
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -28,7 +30,7 @@ export default async function AuthLayout({
         tabIndex={-1}
         className="flex flex-col justify-between px-6 py-7 focus:outline-none sm:px-14 lg:px-20"
       >
-        <AuthTopBar />
+        <AuthTopBar persistAppearance={persistAppearance} />
         <div className="mx-auto my-auto w-full max-w-[420px] py-12">{children}</div>
         <p className="text-[11px] text-muted-foreground">{t('footer')}</p>
       </main>

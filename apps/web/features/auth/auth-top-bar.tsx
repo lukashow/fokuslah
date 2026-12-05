@@ -9,6 +9,7 @@ import { BrandLogo } from '@/components/layout/brand-logo';
 import { rebaseAuthNext } from '@/lib/firebase-auth-boundary';
 import { LocaleMenu } from '@/components/layout/locale-menu';
 import { getThemeStore, useIsDark } from '@/stores/theme';
+import { saveAuthAppearance } from './auth-appearance';
 
 function AuthLocaleMenu() {
   const search = useSearchParams();
@@ -28,13 +29,13 @@ function AuthLocaleMenu() {
 }
 
 /** Brand, home link and appearance controls above the auth forms. */
-export function AuthTopBar() {
+export function AuthTopBar({ persistAppearance = false }: { persistAppearance?: boolean }) {
   const t = useTranslations('shell');
   const isDark = useIsDark();
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
-    // Auth pages have no preference document yet; the local theme store is enough.
+    if (persistAppearance) saveAuthAppearance(next);
     getThemeStore().getState().setTheme(next);
   };
 
