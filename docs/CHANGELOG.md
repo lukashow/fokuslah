@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** The first-run flow is now a focused six-step canvas: welcome and focus aims, gamified daily goal with live rank, Mad-Libs schedule with an on-device Q&A fallback, Android/browser companions, consent review, and a launch screen with an optional dashboard tour (FR-USR-07, AC-USR-11).
 - **web:** Settings → Preferences offers **Reset onboarding**, with a confirmation dialog, to restart the guided setup at step 1 without deleting goals, consents, calendar or paired devices (FR-USR-13).
 
 ### Changed
