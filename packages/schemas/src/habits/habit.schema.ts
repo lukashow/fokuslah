@@ -23,6 +23,7 @@ const HhMm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm');
 export const HabitSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1).max(60),
+  description: z.string().max(500),
   icon: z.enum(HABIT_ICON_NAMES),
   frequency: z.enum(HABIT_FREQUENCIES),
   timesPerWeek: z.int().nullable(),
@@ -44,6 +45,7 @@ export type Habit = z.infer<typeof HabitSchema>;
 export const CreateHabitSchema = z
   .strictObject({
     name: z.string().trim().min(1).max(60),
+    description: z.string().trim().max(500).optional(),
     icon: z.enum(HABIT_ICON_NAMES),
     frequency: z.enum(HABIT_FREQUENCIES),
     timesPerWeek: z.int().min(HABIT_TIMES_PER_WEEK_MIN).max(HABIT_TIMES_PER_WEEK_MAX).optional(),
@@ -191,6 +193,7 @@ export type CreateHabitInput = z.infer<typeof CreateHabitSchema>;
 export const UpdateHabitSchema = z
   .strictObject({
     name: z.string().trim().min(1).max(60).optional(),
+    description: z.string().trim().max(500).optional(),
     icon: z.enum(HABIT_ICON_NAMES).optional(),
     frequency: z.enum(HABIT_FREQUENCIES).optional(),
     timesPerWeek: z
@@ -241,6 +244,41 @@ export const UpdateHabitSchema = z
   });
 
 export type UpdateHabitInput = z.infer<typeof UpdateHabitSchema>;
+
+/** `POST /habits/plan`: AI proposes a small set of habits for a target. */
+export const HabitPlanRequestSchema = z.strictObject({
+  target: z.string().trim().min(3).max(300),
+});
+
+export const HabitPlanItemSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(500).default(''),
+  icon: z.string().trim().max(40).default('target'),
+  frequency: z.enum(HABIT_FREQUENCIES),
+  dailyTarget: z.int().min(HABIT_DAILY_TARGET_MIN).max(HABIT_DAILY_TARGET_MAX).default(1),
+  timesPerWeek: z
+    .int()
+    .min(HABIT_TIMES_PER_WEEK_MIN)
+    .max(HABIT_TIMES_PER_WEEK_MAX)
+    .nullable()
+    .default(null),
+  timesPerMonth: z
+    .int()
+    .min(HABIT_TIMES_PER_MONTH_MIN)
+    .max(HABIT_TIMES_PER_MONTH_MAX)
+    .nullable()
+    .default(null),
+  reminderTimes: z.array(HhMm).max(HABIT_REMINDER_TIMES_MAX).default([]),
+  remindersEnabled: z.boolean().default(true),
+});
+
+export const HabitPlanSchema = z.object({
+  habits: z.array(HabitPlanItemSchema).min(1).max(8),
+});
+
+export type HabitPlanRequest = z.infer<typeof HabitPlanRequestSchema>;
+export type HabitPlanItem = z.infer<typeof HabitPlanItemSchema>;
+export type HabitPlan = z.infer<typeof HabitPlanSchema>;
 
 export const HabitListQuerySchema = z.strictObject({
   includeArchived: z.enum(['true', 'false']).optional(),
