@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
+import { DashboardZones, Zone } from '@/components/motion/dashboard-motion';
 import { Link, usePathname } from '@/i18n/navigation';
 
 interface SettingsNavItem {
@@ -65,7 +66,11 @@ export function SettingsShell({ children }: { children: ReactNode }) {
         })}
       </aside>
 
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1">
+        <DashboardZones key={current}>
+          <Zone>{children}</Zone>
+        </DashboardZones>
+      </main>
     </div>
   );
 }
