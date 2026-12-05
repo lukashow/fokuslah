@@ -16,7 +16,7 @@ The product will be developed incrementally across six phases.
 
 ### 1. User Management & Preferences
 
-- User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow.
+- User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow. CR-0030 signs in verified returning Firebase Web users from either auth entry point and collects new users' display name in first-time onboarding.
 - Email verification and account authentication.
 - Password recovery and reset.
 - Daily, weekly, and monthly productivity time goals.

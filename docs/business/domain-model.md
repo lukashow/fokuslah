@@ -64,7 +64,8 @@ System: AuditLog, LeaderboardEntry (P4)
 | email                 | string          | Unique, stored lower-cased, trimmed. Max 254.                                                           |
 | firebaseUid | string or null | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for legacy accounts. |
 | passwordHash          | string or null  | bcrypt cost 12 for legacy accounts; null for Firebase accounts. Never returned by any API. |
-| displayName           | string          | 2–50 chars.                                                                                             |
+| displayName           | string          | 2–50 chars. Firebase Web may use a neutral placeholder until the user saves a name. |
+| displayNameRequired   | boolean         | CR-0030: true only for nameless Firebase Web signup; false for existing and legacy rows. An owner-scoped valid profile save clears it. |
 | role                  | `UserRole`      | `USER` (default) or `ADMIN`. `ADMIN` only via seed.                                                     |
 | status                | `UserStatus`    | `PENDING_VERIFICATION` → `ACTIVE` → `PENDING_DELETION`. See [`user-lifecycle.md`](./user-lifecycle.md). |
 | emailVerifiedAt       | instant?        | Set once on verification.                                                                               |

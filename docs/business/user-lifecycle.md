@@ -38,6 +38,8 @@ CR-0025: the broker creates ACTIVE Web users only from an explicitly approved si
 
 Onboarding is a guided flow for `ACTIVE` users with `onboardingCompletedAt = null`. The web app redirects such users to `/[locale]/onboarding` after login (except when the target route is settings or logout).
 
+CR-0030: for a new Firebase Web account with `displayNameRequired`, require the display name before the existing steps. The first-party profile endpoint saves the name and clears the marker together. Restarting or signing in again resumes this step until saved. This is not a new shared `OnboardingStep` value; existing and legacy accounts keep their progression.
+
 | Step (`OnboardingStep`) | Content                                                                                                                        | Required                                                      | Persisted to                                                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Category             | Student / Professional / Worker                                                                                                | Yes                                                           | `users.userCategory`                                                                                                               |

@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                            |
 | ----------------------------- | ---------------------------------------------------------------- |
-| Status                        | PROPOSED                                                         |
+| Status                        | APPLIED                                                         |
 | Requested by                  | User                                                             |
 | Date                          | 2026-12-05                                                       |
 | Phase                         | P1                                                               |
@@ -33,8 +33,8 @@
 | --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | 1   | Which flows change?                | Firebase-enabled Web only; legacy signup, Android, and the extension are unchanged.                                                                                              | User                                |
 | 2   | When are existing users signed in? | Directly after verified, already-linked identity and existing account-status checks, including from registration.                                                                | User; guardrails unchanged          |
-| 3   | When do new users set their name?  | Only in first-time onboarding after app sign-in. Recommend a required, resumable first step using current 2–50 validation.                                                       | User timing; required step proposed |
-| 4   | How is an unfinished name tracked? | Recommend a persisted completion marker and a neutral server default for an unfinished profile. Never use the email address, email prefix, or provider name as an assigned name. | Proposed                            |
+| 3   | When do new users set their name?  | Only in first-time onboarding after app sign-in. Recommend a required, resumable first step using current 2–50 validation.                                                       | Approved 2026-12-05 |
+| 4   | How is an unfinished name tracked? | Recommend a persisted completion marker and a neutral server default for an unfinished profile. Never use the email address, email prefix, or provider name as an assigned name. | Approved 2026-12-05                 |
 
 ## 4. Impact Analysis
 
@@ -74,10 +74,10 @@ No new vocabulary, limits, permissions, emails, realtime events, jobs, third-par
 - **Fewer signup fields, but one more onboarding step.** A required, resumable first step lets users verify and sign in before entering profile data. Some may leave before finishing; do not show the placeholder as if it were their chosen name.
 - **A small server and data change.** Making every profile name nullable would ripple through existing clients. Keeping a neutral default and an explicit marker preserves their existing string contract but adds an additive migration and a completion check. Do not backfill existing users into the new step.
 - **Two additional paths to verify.** A returning user on the signup page and the account-without-name state must be tested separately. Keep old valid pending flows and older broker requests compatible during rollout; never redeem expired or cancelled Terms or issue a session based only on an email match.
-- **Approval outstanding:** confirm the recommended mandatory, resumable onboarding step and the additive marker approach before applying the CR. This draft does not approve implementation or rollout.
+- **Approved 2026-12-05:** implement the required, resumable Firebase Web onboarding step in the local checkout. No push or deployment; all release gates remain unchanged.
 
 ## 5. Application Log
 
 | Commit | Summary                   |
 | ------ | ------------------------- |
-| —      | Proposed; not yet applied |
+| —      | Approved requirements applied locally; implementation verification follows. |
