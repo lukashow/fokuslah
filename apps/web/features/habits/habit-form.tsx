@@ -165,6 +165,7 @@ export function HabitForm({
           className="min-h-24 rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
           maxLength={500}
           rows={3}
+          placeholder={t('descriptionPlaceholder')}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
