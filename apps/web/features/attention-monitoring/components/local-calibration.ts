@@ -7,6 +7,9 @@ import type { CalibrationResult } from '../vision/calibration';
 
 const KEY = 'fokuslah:webcam-calibration';
 
+/** Stored calibration plus the moment it was saved (for the "last calibrated" label). */
+export type LocalCalibration = CalibrationResult & { savedAt?: number };
+
 function storage(): Storage | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -18,17 +21,17 @@ function storage(): Storage | null {
 
 export function saveLocalCalibration(result: CalibrationResult): void {
   try {
-    storage()?.setItem(KEY, JSON.stringify(result));
+    storage()?.setItem(KEY, JSON.stringify({ ...result, savedAt: Date.now() }));
   } catch {
     // Private mode; the live calibration still works for this page.
   }
 }
 
-export function loadLocalCalibration(): CalibrationResult | null {
+export function loadLocalCalibration(): LocalCalibration | null {
   try {
     const raw = storage()?.getItem(KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as CalibrationResult;
+    const parsed = JSON.parse(raw) as LocalCalibration;
     if (
       typeof parsed?.headBounds?.yawMin !== 'number' ||
       typeof parsed?.gazeBounds?.TL?.x !== 'number'
