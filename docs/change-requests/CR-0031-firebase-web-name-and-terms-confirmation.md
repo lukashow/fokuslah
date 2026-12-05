@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                                      |
 | ----------------------------- | -------------------------------------------------------------------------- |
-| Status                        | PROPOSED                                                                   |
+| Status                        | APPROVED                                                                   |
 | Requested by                  | User                                                                       |
 | Date                          | 2026-12-05                                                                 |
 | Phase                         | P1 (M1-04)                                                                 |
@@ -89,3 +89,4 @@ Public recovery stays less specific for legitimate users who mistype an address,
 - 2026-12-05: Initial signup and Terms proposal.
 - 2026-12-06: Added theme-matched loading, a boxed Sign in link, first-party reset-link verification, and clearer non-enumerating recovery copy. Proposed only; no application, specification, or production configuration changes.
 - 2026-12-06: Clarified that a valid reset link opens the themed Fokuslah! new-password form directly after the loading state, not a provider screen or the signup verification flow.
+- 2026-12-06: Approved for implementation and localhost verification; leave production flags off and do not push or deploy.
