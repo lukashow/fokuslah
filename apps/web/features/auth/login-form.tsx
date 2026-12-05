@@ -33,6 +33,8 @@ export function LoginForm() {
         </p>
       </header>
 
+      {params.get('reset') === 'success' ? <p role="status">{t('reset.success')}</p> : null}
+
       <AuthForm
         labels={{ email: t('login.email'), password: t('login.password') }}
         submit={t('login.submit')}
@@ -62,7 +64,7 @@ export function LoginForm() {
         <div className="flex justify-end">
           <Link
             className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-            href={APP_ROUTES.FORGOT_PASSWORD}
+            href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
           >
             {t('login.forgotPassword')}
           </Link>

@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { RegisterForm } from '@/features/auth';
+import { FirebaseAuthRoute } from '@/features/auth/firebase-auth-route';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth.register');
@@ -8,5 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RegisterPage() {
-  return <RegisterForm />;
+  return (
+    <Suspense>
+      <FirebaseAuthRoute route="register" />
+    </Suspense>
+  );
 }

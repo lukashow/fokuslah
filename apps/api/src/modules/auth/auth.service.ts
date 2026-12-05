@@ -18,7 +18,8 @@ import { isUniqueViolation } from '../../infrastructure/database/unique-violatio
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
-import { AuthResultSchema, type Me } from '@fokuslah/schemas';
+import { FirebaseBroker, type FirebaseIdentity } from './firebase-broker';
+import { AuthResultSchema, type FirebaseExchangeInput, type Me } from '@fokuslah/schemas';
 import type { z } from 'zod';
 
 /** The pre-serialization shape: isoDateTime fields are still Dates. */
@@ -31,7 +32,7 @@ import {
   type IssuedTokens,
 } from './auth-token.service';
 import { NotificationsService } from '../notifications/notifications.service';
-import { AuthRepository, type UserRow } from './auth.repository';
+import { AuthRepository, type AuthSessionRow, type UserRow } from './auth.repository';
 import { nextStepOf } from '../users/users.rules';
 import { RealtimeEmitter } from '../../infrastructure/realtime/realtime-emitter';
 
@@ -39,6 +40,7 @@ export interface ClientContext {
   clientType: AuthClientType;
   ip?: string;
   userAgent?: string;
+  firstPartyCookie?: boolean;
 }
 
 export interface SessionCookies {
@@ -58,6 +60,7 @@ export class AuthService {
     private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(REDIS) private readonly redis: Redis,
+    private readonly firebase: FirebaseBroker,
   ) {}
 
   // FR-AUTH-01/02: registration
@@ -74,6 +77,8 @@ export class AuthService {
   ): Promise<AuthResultBody & SessionCookies> {
     // A well-formed but stale version is a domain error so clients can branch
     // to the updated-terms flow (error catalog: AUTH_TERMS_OUTDATED).
+    if (client.clientType === 'WEB' && this.env.FEATURE_FIREBASE_AUTH)
+      throw new AppException('FEATURE_DISABLED');
     if (input.termsVersion !== TERMS_VERSION) {
       throw new AppException('AUTH_TERMS_OUTDATED');
     }
@@ -109,6 +114,86 @@ export class AuthService {
     return this.startSession(user, client);
   }
 
+  async exchangeFirebase(
+    identity: FirebaseIdentity,
+    input: FirebaseExchangeInput,
+    client: ClientContext,
+  ) {
+    let user = await this.repository.findUserByFirebaseUid(identity.uid);
+    if (!user) {
+      if (await this.repository.findUserByEmail(identity.email))
+        throw new AppException('AUTH_EMAIL_TAKEN');
+      if (input.intent !== 'SIGNUP') throw new AppException('AUTH_FIREBASE_SIGNUP_REQUIRED');
+      if (input.termsVersion !== TERMS_VERSION) throw new AppException('AUTH_TERMS_OUTDATED');
+      // An exchange verified just before final purge must not recreate the deleted user.
+      if (
+        !(await this.firebase.identityStillCurrent(
+          identity.uid,
+          new Date(identity.authenticatedAt * 1000),
+        ))
+      )
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      try {
+        user = await this.repository.createUser({
+          firebaseUid: identity.uid,
+          email: identity.email,
+          passwordHash: null,
+          displayName: input.displayName,
+          timezone: input.timezone ?? 'Asia/Kuala_Lumpur',
+          locale: input.locale,
+          termsVersion: TERMS_VERSION,
+          termsAcceptedAt: this.clock.now(),
+        });
+      } catch (error) {
+        if (
+          !isUniqueViolation(error, 'users_email_uq') &&
+          !isUniqueViolation(error, 'users_firebase_uid_uq')
+        )
+          throw error;
+        user = await this.repository.findUserByFirebaseUid(identity.uid);
+        if (!user) throw new AppException('AUTH_EMAIL_TAKEN');
+      }
+      await this.repository.insertAudit({
+        userId: user.id,
+        actorRole: 'USER',
+        action: 'AUTH_REGISTERED',
+        entity: 'USER',
+        entityId: user.id,
+        ipHash: hashIp(client.ip),
+      });
+    }
+    // Provider profile changes never rewrite local email, roles or lifecycle status.
+    if (user.status === 'PENDING_VERIFICATION') throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
+    await this.repository.insertAudit({
+      userId: user.id,
+      actorRole: 'USER',
+      action: 'AUTH_LOGIN',
+      entity: 'USER',
+      entityId: user.id,
+      ipHash: hashIp(client.ip),
+    });
+    return this.startSession(
+      user,
+      { ...client, clientType: 'WEB' },
+      new Date(identity.authenticatedAt * 1000),
+    );
+  }
+
+  async firebaseDeletionUid(userId: string, authSessionId: string) {
+    const user = await this.repository.findUserById(userId);
+    if (!user?.firebaseUid || user.passwordHash !== null || user.status !== 'ACTIVE')
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const session = await this.repository.findSessionByIdForUser(userId, authSessionId);
+    if (
+      !session ||
+      session.clientType !== 'WEB' ||
+      session.revokedAt ||
+      session.expiresAt <= this.clock.now()
+    )
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    return user.firebaseUid;
+  }
+
   // FR-AUTH-06: login (same error for unknown email and wrong password)
   async login(
     input: { email: string; password: string },
@@ -116,7 +201,8 @@ export class AuthService {
   ): Promise<AuthResultBody & SessionCookies> {
     const user = await this.repository.findUserByEmail(input.email);
     const valid =
-      user && (await compare(input.password, user.passwordHash).catch(() => false as const));
+      user?.passwordHash &&
+      (await compare(input.password, user.passwordHash).catch(() => false as const));
     if (!user || !valid) {
       await this.repository.insertAudit({
         actorRole: 'USER',
@@ -149,7 +235,7 @@ export class AuthService {
     const cacheKey = `fokuslah:refresh-grace:${tokenHash}`;
     const cached = await this.readGraceCache(cacheKey);
     if (cached) {
-      const user = await this.repository.findUserById(cached.userId);
+      const user = await this.authorizeCachedRefresh(cached, client);
       if (user)
         return this.buildResult(
           user,
@@ -166,7 +252,7 @@ export class AuthService {
       // window the cached pair is returned instead of triggering reuse detection.
       const concurrent = await this.readGraceCache(cacheKey);
       if (concurrent) {
-        const user = await this.repository.findUserById(concurrent.userId);
+        const user = await this.authorizeCachedRefresh(concurrent, client);
         if (user)
           return this.buildResult(
             user,
@@ -194,6 +280,7 @@ export class AuthService {
     }
     const user = await this.repository.findUserById(session.userId);
     if (!user) throw new AppException('AUTH_REFRESH_INVALID');
+    await this.authorizeFirebaseRefresh(user, session, client);
 
     const newRefresh = generateToken();
     const newHash = hashToken(newRefresh);
@@ -206,7 +293,7 @@ export class AuthService {
       // triggering reuse detection (§2.2 step 6).
       const concurrent = await this.readGraceCache(cacheKey);
       if (concurrent) {
-        const concurrentUser = await this.repository.findUserById(concurrent.userId);
+        const concurrentUser = await this.authorizeCachedRefresh(concurrent, client);
         if (concurrentUser)
           return this.buildResult(
             concurrentUser,
@@ -229,6 +316,7 @@ export class AuthService {
     });
     await this.writeGraceCache(cacheKey, {
       userId: user.id,
+      sessionId: session.id,
       tokens,
       refreshToken: newRefresh,
       expiresAt: expiresAt.toISOString(),
@@ -313,7 +401,7 @@ export class AuthService {
   // FR-AUTH-09: forgot password (202 regardless of account existence)
   async forgotPassword(email: string): Promise<void> {
     const user = await this.repository.findUserByEmail(email);
-    if (!user) return;
+    if (!user?.passwordHash) return;
     if (user.status === 'PENDING_DELETION') return;
     const now = this.clock.now();
     await this.repository.invalidateActionTokens(user.id, 'PASSWORD_RESET');
@@ -340,6 +428,8 @@ export class AuthService {
     if (!actionToken || actionToken.consumedAt || actionToken.expiresAt <= this.clock.now()) {
       throw new AppException('AUTH_TOKEN_INVALID');
     }
+    const user = await this.repository.findUserById(actionToken.userId);
+    if (!user?.passwordHash) throw new AppException('AUTH_TOKEN_INVALID');
     await this.repository.consumeActionToken(actionToken.id);
     const now = this.clock.now();
     const passwordHash = await hash(password, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
@@ -356,10 +446,7 @@ export class AuthService {
       entity: 'USER',
       entityId: actionToken.userId,
     });
-    const user = await this.repository.findUserById(actionToken.userId);
-    if (user) {
-      await this.notifications.notify({ userId: user.id, type: 'PASSWORD_CHANGED' });
-    }
+    await this.notifications.notify({ userId: user.id, type: 'PASSWORD_CHANGED' });
   }
 
   // FR-AUTH-11: list/revoke sessions
@@ -401,22 +488,20 @@ export class AuthService {
   private async startSession(
     user: UserRow,
     client: ClientContext,
-    existingAuthSessionId?: string,
+    firebaseAuthenticatedAt?: Date,
   ): Promise<AuthResultBody & SessionCookies> {
     const refreshToken = generateToken();
     const expiresAt = new Date(this.clock.now().getTime() + AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs);
-    let authSessionId = existingAuthSessionId;
-    if (!authSessionId) {
-      const session = await this.repository.createAuthSession({
-        userId: user.id,
-        clientType: client.clientType,
-        refreshTokenHash: hashToken(refreshToken),
-        expiresAt,
-        ipHash: hashIp(client.ip),
-        userAgent: client.userAgent,
-      });
-      authSessionId = session.id;
-    }
+    const session = await this.repository.createAuthSession({
+      userId: user.id,
+      clientType: client.clientType,
+      refreshTokenHash: hashToken(refreshToken),
+      expiresAt,
+      ipHash: hashIp(client.ip),
+      userAgent: client.userAgent,
+      firebaseAuthenticatedAt,
+    });
+    const authSessionId = session.id;
     const tokens = this.tokens.signAccessToken({
       id: user.id,
       role: user.role,
@@ -461,7 +546,8 @@ export class AuthService {
     newPassword: string,
   ): Promise<void> {
     const user = await this.repository.findUserById(userId);
-    const valid = user && (await compare(currentPassword, user.passwordHash).catch(() => false));
+    const valid =
+      user?.passwordHash && (await compare(currentPassword, user.passwordHash).catch(() => false));
     if (!user || !valid) throw new AppException('AUTH_INVALID_CREDENTIALS');
     const now = this.clock.now();
     const passwordHash = await hash(newPassword, this.env.BCRYPT_COST ?? AUTH_BCRYPT_COST);
@@ -491,6 +577,7 @@ export class AuthService {
       role: user.role,
       status: user.status,
       emailVerified: user.emailVerifiedAt !== null,
+      ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
       userCategory: user.userCategory ?? null,
       onboardingCompleted: user.onboardingCompletedAt !== null,
       onboarding: {
@@ -501,8 +588,46 @@ export class AuthService {
     };
   }
 
+  private async authorizeFirebaseRefresh(
+    user: UserRow,
+    session: AuthSessionRow,
+    client: ClientContext,
+  ) {
+    if (!user.firebaseUid) return;
+    if (
+      client.clientType !== 'WEB' ||
+      !client.firstPartyCookie ||
+      session.clientType !== 'WEB' ||
+      session.revokedAt ||
+      session.expiresAt <= this.clock.now() ||
+      !session.firebaseAuthenticatedAt
+    )
+      throw new AppException('AUTH_REFRESH_INVALID');
+    if (
+      !(await this.firebase.identityStillCurrent(user.firebaseUid, session.firebaseAuthenticatedAt))
+    ) {
+      await this.repository.revokeSession(session.id, 'FIREBASE_IDENTITY_REVOKED');
+      this.realtime.disconnectSession(session.id);
+      throw new AppException('AUTH_REFRESH_INVALID');
+    }
+  }
+
+  private async authorizeCachedRefresh(
+    cached: { userId: string; sessionId?: string },
+    client: ClientContext,
+  ) {
+    const user = await this.repository.findUserById(cached.userId);
+    if (!user?.firebaseUid) return user;
+    const session =
+      cached.sessionId && (await this.repository.findSessionByIdForUser(user.id, cached.sessionId));
+    if (!session) throw new AppException('AUTH_REFRESH_INVALID');
+    await this.authorizeFirebaseRefresh(user, session, client);
+    return user;
+  }
+
   private async readGraceCache(key: string): Promise<{
     userId: string;
+    sessionId?: string;
     tokens: IssuedTokens;
     refreshToken: string;
     expiresAt: string;
@@ -513,6 +638,7 @@ export class AuthService {
       const parsed = JSON.parse(raw) as {
         issuedAt: number;
         userId: string;
+        sessionId?: string;
         tokens: { accessToken: string; accessTokenExpiresAt: string };
         refreshToken: string;
         expiresAt: string;
@@ -524,6 +650,7 @@ export class AuthService {
       }
       return {
         userId: parsed.userId,
+        sessionId: parsed.sessionId,
         tokens: {
           accessToken: parsed.tokens.accessToken,
           accessTokenExpiresAt: new Date(parsed.tokens.accessTokenExpiresAt),

@@ -1,6 +1,6 @@
 # Authentication Architecture
 
-> **Authority:** Token formats, lifetimes, storage per client, rotation and revocation. Decision: [ADR 0006](../adr/0006-auth-strategy.md) (stateless JWT access + hashed rotating refresh tokens). **Email/password only — no OAuth.** Feature behavior: [features/auth.md](../features/auth.md).
+> **Authority:** Token formats, lifetimes, storage per client, rotation and revocation. Decision: [ADR 0006](../adr/0006-auth-strategy.md) (stateless JWT access + hashed rotating refresh tokens). **Legacy email/password plus default-off Web Firebase broker** (CR-0025, [ADR 0032](../adr/0032-firebase-web-auth-broker.md)). The broker issues the same Web JWT and refresh cookie. Firebase tokens do not authorize ordinary API or realtime requests. Feature behavior: [features/auth.md](../features/auth.md).
 
 ## 1. Credentials
 
@@ -47,6 +47,10 @@
 4. If found but revoked/expired → `401 AUTH_REFRESH_INVALID`.
 5. Else generate a new refresh token, move the old hash to history, store the new hash, extend `expiresAt`, update `lastUsedAt`, issue a new access token.
 6. Concurrency grace: if two refreshes with the same token arrive within 10 s (common with multiple tabs), the second receives the same new token pair (cached in Redis for 10 s keyed by old hash) instead of triggering reuse detection.
+
+For Firebase-linked accounts (CR-0025), the refresh cookie must come from the configured first-party Web origin. Store the Firebase `auth_time` on session creation, not rotation. Before rotation and grace replay, check the provider's current valid-since timestamp and disabled/deleted state. Revoke stale sessions and disconnect their sockets on detection; legacy refresh does not call Firebase.
+
+For enabled CR-0026 sign-in, the broker checks `/user` and `/user/emails` at GitHub using the short-lived provider credential. These are server-side calls only, with a shared timeout and redirects denied. The password and account-linking rules in FR-AUTH-15 remain unchanged.
 
 ## 3. Client Token Handling
 

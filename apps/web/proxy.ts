@@ -4,6 +4,7 @@ import { hasLocale } from 'next-intl';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { contentSecurityPolicy } from './lib/content-security-policy';
+import { firebaseBrowserEnabled, isFirebaseAuthRoute } from './lib/firebase-auth-boundary';
 import { getPublicWebEnv, isDevelopment } from './lib/env';
 
 const localize = createMiddleware(routing);
@@ -23,7 +24,14 @@ const privateRoots: readonly string[] = [
 
 export default function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64');
-  const policy = contentSecurityPolicy(nonce, getPublicWebEnv().realtimeOrigin, isDevelopment());
+  const authRoute =
+    firebaseBrowserEnabled() && isFirebaseAuthRoute(request.nextUrl.pathname, routing.locales);
+  const policy = contentSecurityPolicy(
+    nonce,
+    getPublicWebEnv().realtimeOrigin,
+    isDevelopment(),
+    authRoute,
+  );
   // Overwrite incoming values BEFORE next-intl forwards the rewritten request to Next SSR.
   request.headers.set('Content-Security-Policy', policy);
   request.headers.set('x-nonce', nonce);
@@ -46,11 +54,15 @@ export default function proxy(request: NextRequest) {
     response = localize(request);
   }
   response.headers.set('Content-Security-Policy', policy);
+  if (authRoute) {
+    response.headers.set('Cache-Control', 'no-store');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+  }
   return response;
 }
 
 export const config = {
   matcher: [
-    '/((?!api(?:/|$)|socket\\.io(?:/|$)|_next(?:/|$)|icons(?:/|$)|models(?:/|$)|media(?:/|$)|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)',
+    '/((?!api(?:/|$)|socket\\.io(?:/|$)|__(?:/|$)|_next(?:/|$)|icons(?:/|$)|models(?:/|$)|media(?:/|$)|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)',
   ],
 };

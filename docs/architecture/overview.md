@@ -123,7 +123,7 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 | Validation                 | Zod everywhere                                                                                                                                          | ADR 0004                                                                              |
 | Zod↔Nest↔OpenAPI           | `nestjs-zod`                                                                                                                                            | ADR 0007                                                                              |
 | Backend                    | NestJS on Express platform                                                                                                                              | ADR 0005                                                                              |
-| Auth                       | JWT access + rotating hashed refresh tokens, email/password only                                                                                        | ADR 0006                                                                              |
+| Auth                       | JWT access + rotating hashed refresh tokens, legacy email/password and default-off Firebase Web broker                                                                                        | ADR 0006, ADR 0032                                                                              |
 | Realtime & jobs            | Socket.IO + Redis adapter; BullMQ on Redis                                                                                                              | ADR 0009                                                                              |
 | Attention monitoring       | MediaPipe Tasks Vision on-device (web: face/gaze; Android camera companion: hands and phone)                                                            | ADR 0010, ADR 0022                                                                    |
 | AI                         | Vercel AI SDK, provider chosen by env; hybrid screen monitoring                                                                                         | ADR 0011; browser delivery timing: [ADR 0020](../adr/0020-browser-signal-delivery.md) |
@@ -168,6 +168,8 @@ Behind `FEATURE_AI_PLANNING`, the owner previews a local file and its conflicts,
 Upgrading a **major** version of any row requires explicit approval (AGENTS.md).
 
 ## 8. Approved Dependencies
+
+The modular Firebase Auth Web SDK is approved only for the broker auth routes (CR-0025 / ADR 0032).
 
 ADR 0021 approves `@huggingface/transformers@4.3.2` for the dedicated web screen-change worker only. Its checksum-pinned vision graph, processor, JS loader and WASM must be self-hosted. Production staging remains gated on privacy, redistribution and device review.
 

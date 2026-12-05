@@ -39,7 +39,8 @@ export const users = pgTable(
   {
     id: id(),
     email: text().notNull(),
-    passwordHash: text().notNull(),
+    passwordHash: text(),
+    firebaseUid: text(),
     displayName: text().notNull(),
     role: userRoleEnum().notNull().default('USER'),
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),
@@ -55,6 +56,11 @@ export const users = pgTable(
   },
   (table) => [
     uniqueIndex('users_email_uq').on(table.email),
+    uniqueIndex('users_firebase_uid_uq').on(table.firebaseUid),
+    check(
+      'users_auth_identity_chk',
+      sql`(${table.passwordHash} IS NULL) <> (${table.firebaseUid} IS NULL)`,
+    ),
     index('users_status_deletion_requested_idx').on(table.status, table.deletionRequestedAt),
   ],
 );

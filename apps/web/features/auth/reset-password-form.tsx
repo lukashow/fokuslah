@@ -29,7 +29,7 @@ export function ResetPasswordForm() {
         </p>
         <Link
           className="text-sm font-medium text-ink underline dark:text-white"
-          href={APP_ROUTES.FORGOT_PASSWORD}
+          href={`${APP_ROUTES.FORGOT_PASSWORD}?legacy=1`}
         >
           {t('reset.requestNew')}
         </Link>
@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
         onSubmit={async (values) => {
           try {
             await reset.mutateAsync({ token, password: values.password ?? '' });
-            router.push(`${APP_ROUTES.LOGIN}?reset=success`);
+            router.push(`${APP_ROUTES.LOGIN}?reset=success&legacy=1`);
           } catch {
             // 410 AUTH_TOKEN_INVALID renders below.
           }

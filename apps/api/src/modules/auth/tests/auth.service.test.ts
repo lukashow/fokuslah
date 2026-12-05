@@ -8,6 +8,7 @@ import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-
 import type { AuthRepository, UserRow } from '../auth.repository';
 import type { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
+import type { FirebaseBroker } from '../firebase-broker';
 
 const env = parseEnv({
   DATABASE_URL: 'postgresql://localhost/db',
@@ -25,6 +26,7 @@ function serviceWith(repository: Partial<AuthRepository>): AuthService {
     { now: () => new Date('2026-01-01T00:00:00Z') } as Clock,
     env,
     {} as Redis,
+    {} as FirebaseBroker,
   );
 }
 

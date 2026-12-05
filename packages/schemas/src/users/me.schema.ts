@@ -21,6 +21,8 @@ export const MeSchema = z.object({
   role: z.enum(USER_ROLES),
   status: z.enum(USER_STATUSES),
   emailVerified: z.boolean(),
+  /** True only for Web broker identities; no provider identifier is returned. */
+  firebaseSignIn: z.literal(true).optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable(),
   onboardingCompleted: z.boolean(),
   onboarding: OnboardingProgressSchema,

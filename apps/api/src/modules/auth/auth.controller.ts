@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Inject,
   Param,
@@ -10,9 +11,11 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AUTH_REFRESH_TOKEN_TTL_DAYS, type AuthClientType } from '@fokuslah/shared';
+import { FirebaseExchangeSchema, type FirebaseExchangeInput } from '@fokuslah/schemas';
+import { RequestValidationPipe } from '../../common/pipes/request-validation.pipe';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { ZodResponse } from 'nestjs-zod';
 import { Public } from '../../common/auth/public.decorator';
@@ -25,17 +28,23 @@ import {
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
 import { AppException } from '../../common/errors/app.exception';
 import { parseClientType } from '../../common/auth/client-type';
+import { FirebaseBroker } from './firebase-broker';
 import { AuthService } from './auth.service';
 import {
   ForgotPasswordRateLimit,
   LoginRateLimit,
+  FirebaseExchangeRateLimit,
   RefreshRateLimit,
   RegisterRateLimit,
 } from './auth-rate-limit.decorator';
+import { FirebaseAuthRoute } from './firebase-auth-feature.guard';
 import {
   AuthResultDto,
   AuthSessionListDto,
   ForgotPasswordDto,
+  FirebaseDeletionProofDto,
+  FirebaseExchangeDto,
+  FirebaseReauthDto,
   LoginDto,
   RefreshTokenDto,
   RegisterDto,
@@ -51,6 +60,7 @@ const dayMs = 24 * 60 * 60 * 1000;
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly firebase: FirebaseBroker,
     @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
 
@@ -59,7 +69,7 @@ export class AuthController {
   @RegisterRateLimit()
   @ApiOperation({ summary: 'Create an account', operationId: 'auth_register' })
   @ZodResponse({ status: 201, type: AuthResultDto })
-  @ApiErrors('AUTH_EMAIL_TAKEN', 'AUTH_TERMS_OUTDATED', 'VALIDATION_FAILED')
+  @ApiErrors('AUTH_EMAIL_TAKEN', 'AUTH_TERMS_OUTDATED', 'VALIDATION_FAILED', 'FEATURE_DISABLED')
   async register(
     @Body() body: RegisterDto,
     @Req() request: Request,
@@ -97,6 +107,70 @@ export class AuthController {
     return this.respond(result, request, response);
   }
 
+  @Post('firebase')
+  @Public()
+  @FirebaseAuthRoute()
+  @FirebaseExchangeRateLimit()
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Exchange Firebase identity for a Web session',
+    operationId: 'auth_firebase',
+  })
+  @ZodResponse({ status: 200, type: AuthResultDto })
+  @ApiErrors(
+    'FEATURE_DISABLED',
+    'AUTH_INVALID_CREDENTIALS',
+    'AUTH_EMAIL_NOT_VERIFIED',
+    'AUTH_EMAIL_TAKEN',
+    'AUTH_FIREBASE_SIGNUP_REQUIRED',
+    'AUTH_TERMS_OUTDATED',
+    'FORBIDDEN',
+    'RATE_LIMITED',
+  )
+  @ApiBody({ type: FirebaseExchangeDto })
+  async firebaseLogin(
+    @Body(new RequestValidationPipe(FirebaseExchangeSchema)) body: FirebaseExchangeInput,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    this.requireWebOrigin(request);
+    const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
+    const result = await this.auth.exchangeFirebase(identity, body, this.client(request));
+    return this.respond(result, request, response);
+  }
+
+  @Post('firebase/deletion-proof')
+  @FirebaseAuthRoute()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Confirm a Firebase identity for account deletion',
+    operationId: 'auth_firebaseDeletionProof',
+  })
+  @ZodResponse({ status: 201, type: FirebaseDeletionProofDto })
+  @ApiErrors('FEATURE_DISABLED', 'AUTH_INVALID_CREDENTIALS', 'AUTH_EMAIL_NOT_VERIFIED', 'FORBIDDEN')
+  async firebaseDeletionProof(
+    @Body() body: FirebaseReauthDto,
+    @Req() request: Request,
+    @CurrentUser() user: User,
+  ) {
+    this.requireWebOrigin(request);
+    if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
+    const uid = await this.auth.firebaseDeletionUid(user.id, user.authSessionId);
+    return {
+      proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
+    };
+  }
+
+  private requireWebOrigin(request: Request) {
+    if (
+      request.get('origin') !== new URL(this.env.WEB_APP_URL).origin ||
+      this.client(request).clientType !== 'WEB'
+    )
+      throw new AppException('FORBIDDEN');
+  }
+
   @Post('refresh')
   @Public()
   @RefreshRateLimit()
@@ -111,7 +185,12 @@ export class AuthController {
     // Web sends the httpOnly cookie; other clients send the body (FR-AUTH-08).
     const token = body.refreshToken ?? request.cookies?.[REFRESH_COOKIE];
     if (typeof token !== 'string' || !token) throw new AppException('AUTH_REFRESH_INVALID');
-    const result = await this.auth.refresh(token, this.client(request));
+    const result = await this.auth.refresh(token, {
+      ...this.client(request),
+      firstPartyCookie:
+        body.refreshToken === undefined &&
+        request.get('origin') === new URL(this.env.WEB_APP_URL).origin,
+    });
     return this.respond(result, request, response);
   }
 

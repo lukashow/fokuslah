@@ -28,6 +28,10 @@ export const ERROR_CODES = {
   },
   AUTH_INVALID_CREDENTIALS: { status: 401, defaultMessage: 'The email or password is incorrect.' },
   AUTH_EMAIL_NOT_VERIFIED: { status: 403, defaultMessage: 'Verify your email before continuing.' },
+  AUTH_FIREBASE_SIGNUP_REQUIRED: {
+    status: 409,
+    defaultMessage: 'Create your Fokuslah! account first.',
+  },
   AUTH_ALREADY_VERIFIED: { status: 409, defaultMessage: 'This email is already verified.' },
   AUTH_TOKEN_INVALID: { status: 410, defaultMessage: 'The link is invalid or expired.' },
   AUTH_REFRESH_INVALID: { status: 401, defaultMessage: 'The session is no longer valid.' },

@@ -13,6 +13,7 @@ import { FocusSessionsService } from '../focus-sessions/focus-sessions.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { UsersService } from '../users/users.service';
 import { localDateIn } from '../users/users.rules';
+import { FirebaseBroker } from '../auth/firebase-broker';
 import { AccountRepository } from './account.repository';
 
 type DataExportInput = z.input<typeof DataExportSchema>;
@@ -30,6 +31,7 @@ export class AccountService {
     private readonly realtime: RealtimeEmitter,
     @Inject(REDIS) private readonly redis: Redis,
     private readonly clock: Clock,
+    private readonly firebase: FirebaseBroker,
   ) {}
 
   /** UL-04: password re-entry, end focus, revoke other sessions and devices, email. */
@@ -41,10 +43,33 @@ export class AccountService {
     const user = await this.repository.findUser(userId);
     if (!user) throw new AppException('AUTH_INVALID_CREDENTIALS');
     if (user.status === 'PENDING_DELETION') return this.users.me(userId);
-    if (!(await compare(input.password, user.passwordHash)))
+    if (!user.passwordHash || !(await compare(input.password, user.passwordHash)))
       throw new AppException('AUTH_INVALID_CREDENTIALS');
+    return this.scheduleDeletion(userId, authSessionId);
+  }
+
+  async requestFirebaseDeletion(userId: string, authSessionId: string, proof: string): Promise<Me> {
+    const now = this.clock.now();
+    if (
+      !(await this.repository.markFirebaseDeletionPending(userId, authSessionId, now, () =>
+        this.firebase.consumeDeletionProof(proof, userId, authSessionId),
+      ))
+    )
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    return this.finishSchedulingDeletion(userId, authSessionId, now);
+  }
+
+  private async scheduleDeletion(userId: string, authSessionId: string): Promise<Me> {
     const now = this.clock.now();
     await this.repository.setStatus(userId, 'PENDING_DELETION', now);
+    return this.finishSchedulingDeletion(userId, authSessionId, now);
+  }
+
+  private async finishSchedulingDeletion(
+    userId: string,
+    authSessionId: string,
+    now: Date,
+  ): Promise<Me> {
     await this.redis.del(`fokuslah:status:${userId}`);
     const active = await this.sessions.active(userId);
     if (active) {
@@ -68,7 +93,8 @@ export class AccountService {
     const user = await this.repository.findUser(userId);
     if (!user || user.status !== 'PENDING_DELETION')
       throw new AppException('ACCOUNT_NOT_PENDING_DELETION');
-    await this.repository.setStatus(userId, 'ACTIVE', null);
+    if (!(await this.repository.cancelDeletionWithinGrace(userId, this.clock.now())))
+      throw new AppException('ACCOUNT_NOT_PENDING_DELETION');
     await this.redis.del(`fokuslah:status:${userId}`);
     await this.repository.insertAudit(userId, 'ACCOUNT_DELETION_CANCELLED', userId);
     await this.notifications.notify({ userId, type: 'ACCOUNT_DELETION_CANCELLED' });

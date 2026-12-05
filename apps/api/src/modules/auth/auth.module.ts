@@ -2,6 +2,7 @@ import { Module, type OnModuleInit } from '@nestjs/common';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { RedisModule } from '../../infrastructure/redis/redis.module';
 import { AuthRepository } from './auth.repository';
+import { FirebaseBrokerModule } from './firebase-broker';
 import { AuthService } from './auth.service';
 import { AuthTokensModule } from './auth-tokens.module';
 import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
@@ -12,7 +13,14 @@ import { hashToken } from './auth-token.service';
 import { setRefreshSessionProbe } from './auth-rate-limit.decorator';
 
 @Module({
-  imports: [DatabaseModule, RedisModule, NotificationsModule, AuthTokensModule, RealtimeModule],
+  imports: [
+    DatabaseModule,
+    RedisModule,
+    NotificationsModule,
+    AuthTokensModule,
+    RealtimeModule,
+    FirebaseBrokerModule,
+  ],
   controllers: [AuthController],
   providers: [AuthRepository, AuthService, Clock],
   exports: [AuthService, AuthTokensModule, AuthRepository],

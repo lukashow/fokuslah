@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
     'http://localhost:3001',
     'http://localhost:3002',
     'http://192.168.1.112',
-    'cadillac-effect-hobbies-therapist.trycloudflare.com',
   ],
   reactStrictMode: true,
   async headers() {
@@ -42,6 +41,10 @@ const nextConfig: NextConfig = {
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
             : []),
         ],
+      },
+      {
+        source: '/__/auth/:asset',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
     ];
   },

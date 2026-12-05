@@ -93,8 +93,8 @@ export function useResendVerificationMutation() {
 export function useForgotPasswordMutation() {
   return useMutation({
     mutationFn: async (input: { email: string }) => {
-      const { data, error } = await api.POST('/auth/forgot-password', { body: input });
-      return unwrap(data, error);
+      const { error, response } = await api.POST('/auth/forgot-password', { body: input });
+      if (!response.ok) throw error ?? new Error('Password reset request failed');
     },
   });
 }
@@ -102,8 +102,8 @@ export function useForgotPasswordMutation() {
 export function useResetPasswordMutation() {
   return useMutation({
     mutationFn: async (input: { token: string; password: string }) => {
-      const { data, error } = await api.POST('/auth/reset-password', { body: input });
-      return unwrap(data, error);
+      const { error, response } = await api.POST('/auth/reset-password', { body: input });
+      if (!response.ok) throw error ?? new Error('Password reset failed');
     },
   });
 }

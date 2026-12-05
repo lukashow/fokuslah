@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { LoginForm } from '@/features/auth';
+import { FirebaseAuthRoute } from '@/features/auth/firebase-auth-route';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('auth.login');
+  const t = await getTranslations('auth.verifyEmail');
   return { title: t('title') };
 }
 
-export default function LoginPage() {
+export default function VerifyEmailPage() {
   return (
     <Suspense>
-      <LoginForm />
+      <FirebaseAuthRoute route="verify" />
     </Suspense>
   );
 }

@@ -287,6 +287,8 @@ export const ANALYTICS_ESTIMATE_MEDIAN_RATIO_MAX = 1.3;
 export const AUTH_ACCESS_TOKEN_SECONDS = 900;
 export const AUTH_REFRESH_TOKEN_TTL_DAYS = 30;
 export const AUTH_VERIFY_TOKEN_TTL_HOURS = 24;
+/** CR-0025: age limit for Firebase reauthentication and its one-use deletion proof. */
+export const AUTH_FIREBASE_REAUTH_SECONDS = 300;
 export const AUTH_RESET_TOKEN_MINUTES = 30;
 export const AUTH_REFRESH_REUSE_GRACE_SECONDS = 10;
 export const AUTH_RESEND_COOLDOWN_SECONDS = 60;

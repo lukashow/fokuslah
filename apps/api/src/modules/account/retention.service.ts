@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Clock } from '../../common/clock/clock';
 import { StorageService } from '../../infrastructure/storage/storage.service';
+import { FirebaseBroker } from '../auth/firebase-broker';
 import { AccountRepository } from './account.repository';
 
 export interface RetentionReport {
@@ -19,6 +20,7 @@ export class RetentionService {
     private readonly repository: AccountRepository,
     private readonly storage: StorageService,
     private readonly clock: Clock,
+    private readonly firebase: FirebaseBroker,
   ) {}
 
   async run(now = this.clock.now()): Promise<RetentionReport> {
@@ -32,7 +34,18 @@ export class RetentionService {
       ...(await this.repository.dueForPurge(now)),
     ]) {
       const files = await this.repository.storedObjectIds(userId);
-      await this.repository.purgeUser(userId);
+      try {
+        if (
+          !(await this.repository.purgeIfDue(userId, now, (uid) =>
+            this.firebase.deleteIdentity(uid),
+          ))
+        )
+          continue;
+      } catch {
+        // The pending row and UID are retained for the next run. Never log provider errors.
+        this.logger.warn('Account purge deferred; will retry on next retention run.');
+        continue;
+      }
       await this.storage.deleteFiles(files);
       purgedUsers += 1;
     }
