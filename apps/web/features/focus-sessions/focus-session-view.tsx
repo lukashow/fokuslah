@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { AnimatePresence } from 'framer-motion';
+import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
 import { Icon } from '@fokuslah/ui';
 import { APP_ROUTES, ADVANCE_TOLERANCE_SECONDS, SESSION_ABORT_REASON_MAX } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -222,7 +224,11 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {t('error')}
         </p>
-        <Link prefetch className="text-sm text-ink dark:text-white underline" href={APP_ROUTES.FOCUS}>
+        <Link
+          prefetch
+          className="text-sm text-ink dark:text-white underline"
+          href={APP_ROUTES.FOCUS}
+        >
           {t('backToSetup')}
         </Link>
       </div>
@@ -448,121 +454,129 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         </section>
       </FocusSessionScene>
 
-      {confirmingStop ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="stop-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
-        >
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white dark:bg-[#121316] p-5">
-            <h2 id="stop-session-title" className="text-lg font-semibold text-ink dark:text-white">
-              {t('stopTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t('stopBody')}</p>
-            {session.liveMetrics.plannedFocusSeconds > 0 &&
-            session.liveMetrics.focusSeconds / session.liveMetrics.plannedFocusSeconds < 0.5 ? (
-              <label className="flex flex-col gap-1 text-sm text-ink/80 dark:text-white/80">
-                {t('abortReason.label')}
-                <textarea
-                  className="rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
-                  rows={2}
-                  maxLength={SESSION_ABORT_REASON_MAX}
-                  placeholder={t('abortReason.placeholder')}
-                  value={abortReason}
-                  onChange={(event) => setAbortReason(event.target.value)}
-                />
-              </label>
-            ) : null}
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
-                onClick={() => setConfirmingStop(false)}
+      <AnimatePresence>
+        {confirmingStop ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stop-session-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
+          >
+            <ModalPanel className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white dark:bg-[#121316] p-5">
+              <h2
+                id="stop-session-title"
+                className="text-lg font-semibold text-ink dark:text-white"
               >
-                {t('stopCancel')}
-              </button>
-              <button
-                type="button"
-                data-testid="session-stop-confirm"
-                className="rounded-control bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                disabled={end.isPending || !online}
-                onClick={() =>
-                  end.mutate(
-                    {
-                      id: sessionId,
-                      connectionId,
-                      ...(abortReason.trim() ? { abortReasonText: abortReason.trim() } : {}),
-                    },
-                    {
-                      onSuccess: () => {
-                        forgetHostSession(sessionId);
-                        router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
-                      },
-                    },
-                  )
-                }
-              >
-                {t('stopConfirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {confirmingSkip ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="skip-session-title"
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
-        >
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#121316]">
-            <h2 id="skip-session-title" className="text-lg font-semibold text-ink dark:text-white">
-              {t('skipTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {inFocus
-                ? t('skipBodyFocus', { time: formatClock(readout.remainingSeconds) })
-                : t('skipBodyBreak', { time: formatClock(readout.remainingSeconds) })}
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-control border border-black/10 px-4 py-2 text-sm font-medium dark:border-white/15"
-                onClick={() => setConfirmingSkip(false)}
-              >
-                {t('skipCancel')}
-              </button>
-              <button
-                type="button"
-                data-testid="session-skip-confirm"
-                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
-                disabled={busy || !online || !skipAllowed}
-                onClick={() => {
-                  setConfirmingSkip(false);
-                  if (inFocus) {
-                    // Advancing skips the remaining focus phase into the break.
-                    advance.mutate(
+                {t('stopTitle')}
+              </h2>
+              <p className="text-sm text-muted-foreground">{t('stopBody')}</p>
+              {session.liveMetrics.plannedFocusSeconds > 0 &&
+              session.liveMetrics.focusSeconds / session.liveMetrics.plannedFocusSeconds < 0.5 ? (
+                <label className="flex flex-col gap-1 text-sm text-ink/80 dark:text-white/80">
+                  {t('abortReason.label')}
+                  <textarea
+                    className="rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white text-sm"
+                    rows={2}
+                    maxLength={SESSION_ABORT_REASON_MAX}
+                    placeholder={t('abortReason.placeholder')}
+                    value={abortReason}
+                    onChange={(event) => setAbortReason(event.target.value)}
+                  />
+                </label>
+              ) : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
+                  onClick={() => setConfirmingStop(false)}
+                >
+                  {t('stopCancel')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="session-stop-confirm"
+                  className="rounded-control bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  disabled={end.isPending || !online}
+                  onClick={() =>
+                    end.mutate(
                       {
                         id: sessionId,
-                        expectedPhase: session.currentPhase,
-                        expectedCycle: session.currentCycle,
                         connectionId,
+                        ...(abortReason.trim() ? { abortReasonText: abortReason.trim() } : {}),
                       },
-                      { onError: () => (advancedFor.current = null) },
-                    );
-                  } else if (canSkipBreak()) {
-                    skipBreak.mutate({ id: sessionId, connectionId });
+                      {
+                        onSuccess: () => {
+                          forgetHostSession(sessionId);
+                          router.push(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
+                        },
+                      },
+                    )
                   }
-                }}
+                >
+                  {t('stopConfirm')}
+                </button>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {confirmingSkip ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="skip-session-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
+          >
+            <ModalPanel className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#121316]">
+              <h2
+                id="skip-session-title"
+                className="text-lg font-semibold text-ink dark:text-white"
               >
-                {t('skipConfirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                {t('skipTitle')}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {inFocus
+                  ? t('skipBodyFocus', { time: formatClock(readout.remainingSeconds) })
+                  : t('skipBodyBreak', { time: formatClock(readout.remainingSeconds) })}
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  className="rounded-control border border-black/10 px-4 py-2 text-sm font-medium dark:border-white/15"
+                  onClick={() => setConfirmingSkip(false)}
+                >
+                  {t('skipCancel')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="session-skip-confirm"
+                  className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
+                  disabled={busy || !online || !skipAllowed}
+                  onClick={() => {
+                    setConfirmingSkip(false);
+                    if (inFocus) {
+                      // Advancing skips the remaining focus phase into the break.
+                      advance.mutate(
+                        {
+                          id: sessionId,
+                          expectedPhase: session.currentPhase,
+                          expectedCycle: session.currentCycle,
+                          connectionId,
+                        },
+                        { onError: () => (advancedFor.current = null) },
+                      );
+                    } else if (canSkipBreak()) {
+                      skipBreak.mutate({ id: sessionId, connectionId });
+                    }
+                  }}
+                >
+                  {t('skipConfirm')}
+                </button>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
