@@ -1,4 +1,10 @@
-import { ONBOARDING_STEPS, USER_CATEGORIES, USER_ROLES, USER_STATUSES } from '@fokuslah/shared';
+import {
+  FOCUS_AIMS,
+  ONBOARDING_STEPS,
+  USER_CATEGORIES,
+  USER_ROLES,
+  USER_STATUSES,
+} from '@fokuslah/shared';
 import { z } from 'zod';
 import { LocaleSchema, ThemeSchema, TimezoneSchema } from '../common/primitives.schema';
 
@@ -24,6 +30,8 @@ export const MeSchema = z.object({
   /** True only for Web broker identities; no provider identifier is returned. */
   firebaseSignIn: z.literal(true).optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable(),
+  /** Onboarding §1 outcomes; empty until the first step is submitted. */
+  focusAims: z.array(z.enum(FOCUS_AIMS)),
   onboardingCompleted: z.boolean(),
   onboarding: OnboardingProgressSchema,
   preferences: PreferencesSummarySchema,

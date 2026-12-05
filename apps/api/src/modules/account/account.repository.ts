@@ -226,6 +226,7 @@ export class AccountRepository {
         email: users.email,
         displayName: users.displayName,
         userCategory: users.userCategory,
+        focusAims: users.focusAims,
         role: users.role,
         status: users.status,
         createdAt: users.createdAt,

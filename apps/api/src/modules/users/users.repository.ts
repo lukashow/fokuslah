@@ -9,7 +9,7 @@ import {
   users,
   type Database,
 } from '@fokuslah/db';
-import type { ConsentType, GoalPeriod, Locale, UserCategory } from '@fokuslah/shared';
+import type { ConsentType, FocusAim, GoalPeriod, Locale, UserCategory } from '@fokuslah/shared';
 import type { UpdateUserPreferencesInput, UserPreferences } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 
@@ -40,7 +40,11 @@ export class UsersRepository {
 
   async updateProfile(
     userId: string,
-    patch: { displayName?: string; userCategory?: UserCategory | null },
+    patch: {
+      displayName?: string;
+      userCategory?: UserCategory | null;
+      focusAims?: FocusAim[];
+    },
   ): Promise<UserRow | undefined> {
     if (Object.keys(patch).length === 0) {
       const [row] = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
@@ -134,10 +138,19 @@ export class UsersRepository {
     return row;
   }
 
+  async setOnboardingStep(userId: string, step: string | null): Promise<UserRow | undefined> {
+    const [row] = await this.db
+      .update(users)
+      .set({ onboardingStep: step })
+      .where(eq(users.id, userId))
+      .returning();
+    return row;
+  }
+
   async completeOnboarding(userId: string, at: Date): Promise<UserRow | undefined> {
     const [row] = await this.db
       .update(users)
-      .set({ onboardingCompletedAt: at })
+      .set({ onboardingCompletedAt: at, onboardingStep: null })
       .where(eq(users.id, userId))
       .returning();
     return row;
@@ -147,7 +160,12 @@ export class UsersRepository {
   async resetOnboarding(userId: string): Promise<UserRow | undefined> {
     const [row] = await this.db
       .update(users)
-      .set({ onboardingCompletedAt: null, userCategory: null })
+      .set({
+        onboardingCompletedAt: null,
+        onboardingStep: null,
+        userCategory: null,
+        focusAims: [],
+      })
       .where(eq(users.id, userId))
       .returning();
     return row;

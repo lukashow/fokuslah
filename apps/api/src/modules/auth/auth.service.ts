@@ -9,6 +9,7 @@ import {
   AUTH_RESEND_DAILY_MAX,
   AUTH_RESET_TOKEN_MINUTES,
   AUTH_VERIFY_TOKEN_TTL_HOURS,
+  FOCUS_AIMS,
   TERMS_VERSION,
   type AuthClientType,
   type Locale,
@@ -579,6 +580,9 @@ export class AuthService {
       emailVerified: user.emailVerifiedAt !== null,
       ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
       userCategory: user.userCategory ?? null,
+      focusAims: user.focusAims.filter((aim): aim is Me['focusAims'][number] =>
+        (FOCUS_AIMS as readonly string[]).includes(aim),
+      ),
       onboardingCompleted: user.onboardingCompletedAt !== null,
       onboarding: {
         completed: user.onboardingCompletedAt !== null,
