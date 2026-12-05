@@ -43,6 +43,7 @@ import {
   toTaskBlock,
 } from './calendar.mappers';
 import { entityCap, hasSlotConflict, isRangeAllowed, weekStartOf } from './calendar.rules';
+import { mergeAvailabilityWindows } from './scheduling/availability-merge';
 import { findAvailabilityOverlaps } from './scheduling/availability-overlap';
 import { expandAvailabilityWindows, expandFixedBlocks } from './scheduling/expand';
 import { computeFreeTime } from './scheduling/free-time';
@@ -101,7 +102,7 @@ export class CalendarService {
     if (input.windows.length > entityCap('availability')) {
       throw new AppException('AVAILABILITY_LIMIT');
     }
-    const overlapsFound = findAvailabilityOverlaps(
+    const windows = mergeAvailabilityWindows(
       input.windows.map((window) => ({
         weekday: window.weekday,
         startTime: window.startTime,
@@ -111,19 +112,10 @@ export class CalendarService {
         effectiveTo: window.effectiveTo ?? null,
       })),
     );
+    const overlapsFound = findAvailabilityOverlaps(windows);
     if (overlapsFound.length > 0) throw new AppException('AVAILABILITY_OVERLAP');
 
-    const rows = await this.repository.replaceAvailability(
-      userId,
-      input.windows.map((window) => ({
-        weekday: window.weekday,
-        startTime: window.startTime,
-        endTime: window.endTime,
-        isPreferred: window.isPreferred,
-        effectiveFrom: window.effectiveFrom ?? null,
-        effectiveTo: window.effectiveTo ?? null,
-      })),
-    );
+    const rows = await this.repository.replaceAvailability(userId, windows);
     await this.changed(userId, 'INPUT_CHANGED');
     return rows.map((row) => toAvailabilityWindow(row) as AvailabilityWindowBody);
   }
