@@ -33,6 +33,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import {
+  Icon,
   Input,
   NumberInput,
   Select,
@@ -58,6 +59,7 @@ import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
+  useGenerateSessionDraftMutation,
   useStartFocusSessionMutation,
 } from './hooks';
 
@@ -82,6 +84,7 @@ export function FocusSetupForm() {
   const requestedTaskId = searchParams.get('task');
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
+  const generateDraft = useGenerateSessionDraftMutation();
   const active = useActiveFocusSessionQuery();
   const endSession = useEndFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
@@ -149,6 +152,10 @@ export function FocusSetupForm() {
     mobileAppBlocking: false,
     components: [],
   });
+  const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
+  const [generatedFor, setGeneratedFor] = useState<string | null>(null);
+  const taskSignature = taskIds.join(',');
+  const generated = generatedFor !== null && generatedFor === taskSignature;
 
   const openTasks = tasks.data?.items ?? [];
 
@@ -200,13 +207,34 @@ export function FocusSetupForm() {
     const next = checked
       ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
       : taskIds.filter((id) => id !== taskId);
+    setGenerateError(null);
+    setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
     setValue('currentTaskId', next[0] ?? null);
     applyDefaults(next[0] ?? null, next);
   };
 
+  const generateForMe = () => {
+    if (taskIds.length === 0) {
+      setGenerateError('empty');
+      return;
+    }
+    const signature = taskIds.join(',');
+    setGenerateError(null);
+    generateDraft.mutate(taskIds, {
+      onSuccess: (draft) => {
+        setValue('name', draft.name, { shouldDirty: true, shouldValidate: true });
+        setValue('category', draft.category, { shouldDirty: true });
+        setValue('intendedActivity', draft.description, { shouldDirty: true });
+        setGeneratedFor(signature);
+      },
+      onError: () => setGenerateError('failed'),
+    });
+  };
+
   // The drag order of the selected list is the order of working through them.
   const reorderSelected = (next: string[]) => {
+    setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
     setValue('currentTaskId', next[0] ?? null);
     applyDefaults(next[0] ?? null, next);
@@ -297,6 +325,28 @@ export function FocusSetupForm() {
               </h1>
               <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </header>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <PillButton
+                type="button"
+                size="sm"
+                onClick={generateForMe}
+                disabled={generateDraft.isPending || generated}
+                className="gap-2"
+              >
+                <Icon name="sparkles" className="size-4" />
+                {generateDraft.isPending ? t('generate.generating') : t('generate.button')}
+              </PillButton>
+              {generated ? (
+                <span
+                  role="status"
+                  className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                >
+                  <Icon name="circle-check" className="size-4" />
+                  {t('generate.success')}
+                </span>
+              ) : null}
+            </div>
 
             <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
               {t('name')}
@@ -433,6 +483,18 @@ export function FocusSetupForm() {
                   onReorder={reorderSelected}
                 />
               )}
+              {generateError === 'empty' ? (
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {t('generate.noTasks')}
+                </p>
+              ) : null}
+              {generateError === 'failed' ? (
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {generateDraft.isError && tError.has(sessionErrorCode(generateDraft.error))
+                    ? tError(sessionErrorCode(generateDraft.error))
+                    : t('generate.error')}
+                </p>
+              ) : null}
             </fieldset>
 
             {errorCode ? (

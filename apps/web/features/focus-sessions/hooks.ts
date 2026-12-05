@@ -6,6 +6,7 @@ import type {
   FocusSessionDetail,
   FocusSessionList,
   FocusSessionState,
+  SessionDraft,
   SessionSummary,
   SessionTaskPanel,
   StartFocusSessionInput,
@@ -114,6 +115,17 @@ export function useSessionTaskPanelQuery(sessionId: string, enabled = true) {
         params: { query: { sessionId } },
       });
       return unwrap(data, error) as unknown as SessionTaskPanel;
+    },
+  });
+}
+
+export function useGenerateSessionDraftMutation() {
+  return useMutation({
+    mutationFn: async (taskIds: string[]) => {
+      const { data, error } = await api.POST('/focus-sessions/generate', {
+        body: { taskIds },
+      });
+      return unwrap(data, error) as unknown as SessionDraft;
     },
   });
 }
