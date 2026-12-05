@@ -1435,6 +1435,7 @@
         "makeCurrent": "Make {title} the current task",
         "remove": "Remove {title}",
         "markDone": "Mark {title} done",
+        "drag": "Drag to reorder",
         "todo": "Add tasks",
         "add": "Add {title}",
         "max": "Five tasks are selected.",
@@ -1708,7 +1709,10 @@
       "loading": "Loading today…",
       "empty": "No blocks planned for today.",
       "start": "Start",
-      "viewAll": "View all"
+      "viewAll": "View all",
+      "quickAdd": "Add a quick to-do",
+      "add": "Add",
+      "quickAddError": "That to-do could not be added."
     },
     "todayHabits": {
       "title": "Today's habits",

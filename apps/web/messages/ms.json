@@ -1435,6 +1435,7 @@
         "makeCurrent": "Jadikan {title} tugasan semasa",
         "remove": "Buang {title}",
         "markDone": "Tandakan {title} selesai",
+        "drag": "Seret untuk menyusun",
         "todo": "Tambah tugasan",
         "add": "Tambah {title}",
         "max": "Lima tugasan telah dipilih.",
@@ -1708,7 +1709,10 @@
       "loading": "Memuatkan hari ini…",
       "empty": "Tiada blok dirancang hari ini.",
       "start": "Mula",
-      "viewAll": "Lihat semua"
+      "viewAll": "Lihat semua",
+      "quickAdd": "Tambah tugasan pantas",
+      "add": "Tambah",
+      "quickAddError": "Tugasan itu tidak dapat ditambah."
     },
     "todayHabits": {
       "title": "Tabiat hari ini",

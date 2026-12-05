@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
+import { Input } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { Badge, Skeleton, SkeletonRows, Surface, TodoCheckboxItem } from '@/components/design';
 import { useCalendarViewQuery } from '@/features/calendar';
-import { useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
+import { useCreateTaskMutation, useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 
 function localDate(timeZone: string): string {
@@ -36,6 +38,15 @@ export function TodayPlan() {
   const calendar = useCalendarViewQuery(today, today);
   const due = useTasksQuery({ due: 'TODAY' });
   const update = useUpdateTaskMutation();
+  const create = useCreateTaskMutation();
+  const [quickTitle, setQuickTitle] = useState('');
+
+  const addQuickTodo = (event: React.FormEvent) => {
+    event.preventDefault();
+    const title = quickTitle.trim();
+    if (!title) return;
+    create.mutate({ title, dueDate: today }, { onSuccess: () => setQuickTitle('') });
+  };
   const blocks = [...(calendar.data?.taskBlocks ?? [])].sort((a, b) =>
     a.startsAt.localeCompare(b.startsAt),
   );
@@ -105,6 +116,32 @@ export function TodayPlan() {
           </li>
         ))}
       </ul>
+      <form className="flex gap-2" onSubmit={addQuickTodo}>
+        <label className="sr-only" htmlFor="dashboard-quick-todo">
+          {t('quickAdd')}
+        </label>
+        <Input
+          id="dashboard-quick-todo"
+          variant="compact"
+          value={quickTitle}
+          onChange={(event) => setQuickTitle(event.target.value)}
+          placeholder={t('quickAdd')}
+          className="min-w-0 flex-1"
+          disabled={create.isPending}
+        />
+        <button
+          type="submit"
+          className="shrink-0 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium disabled:opacity-50 dark:border-white/15"
+          disabled={create.isPending || quickTitle.trim().length === 0}
+        >
+          {t('add')}
+        </button>
+      </form>
+      {create.isError ? (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {t('quickAddError')}
+        </p>
+      ) : null}
     </Surface>
   );
 }

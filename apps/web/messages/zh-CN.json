@@ -1435,6 +1435,7 @@
         "makeCurrent": "将 {title} 设为当前任务",
         "remove": "移除 {title}",
         "markDone": "将 {title} 标记为完成",
+        "drag": "拖动以重新排序",
         "todo": "添加任务",
         "add": "添加 {title}",
         "max": "已选择五个任务。",
@@ -1708,7 +1709,10 @@
       "loading": "正在加载今天…",
       "empty": "今天没有计划时段。",
       "start": "开始",
-      "viewAll": "查看全部"
+      "viewAll": "查看全部",
+      "quickAdd": "添加快速待办",
+      "add": "添加",
+      "quickAddError": "无法添加该待办。"
     },
     "todayHabits": {
       "title": "今天的习惯",
