@@ -89,6 +89,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   fixture.query = '';
   sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
   vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'test');
@@ -561,6 +562,39 @@ it.each(['google', 'github'] as const)(
   },
 );
 
+it('regression: disables retries while restoring a provider return (CR-0027)', async () => {
+  const pending = Promise.withResolvers<null>();
+  fixture.returnedUser.mockReturnValueOnce(pending.promise);
+  await mount('register');
+  const buttons = [...container.querySelectorAll('button[disabled]')];
+  expect(buttons.map((button) => button.textContent)).toContain('google');
+  const form = container.querySelector('form');
+  await act(async () => form?.dispatchEvent(new Event('submit', { bubbles: true })));
+  expect(fixture.createUser).not.toHaveBeenCalled();
+  await act(async () => pending.resolve(null));
+  expect(container.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(false);
+});
+
+it('regression: does not show an editable form during automatic signup (CR-0027)', async () => {
+  const pending = Promise.withResolvers<typeof authenticated>();
+  socialReturn('google');
+  rememberSocialSignup('google', true);
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  fixture.post.mockReturnValueOnce(pending.promise);
+  await mount('register');
+  expect(fixture.post.mock.calls.map(([, request]) => request.body.intent)).toEqual([
+    'LOGIN',
+    'SIGNUP',
+  ]);
+  expect(container.querySelector('input[minlength="2"]')).toBeNull();
+  await act(async () =>
+    container.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true })),
+  );
+  expect(fixture.post).toHaveBeenCalledTimes(2);
+  await act(async () => pending.resolve(authenticated));
+  expect(fixture.post).toHaveBeenCalledTimes(2);
+});
+
 it('labels an explicit signup before redirect from registration only', async () => {
   await mount('register');
   const box = container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
@@ -609,6 +643,25 @@ it('discards intent from a different provider and never reuses it', () => {
   rememberSocialSignup('github', true);
   expect(takeSocialSignup('google')).toBe(false);
   expect(takeSocialSignup('github')).toBe(false);
+});
+
+it('discards consent from a different redirect attempt for the same provider', async () => {
+  socialReturn('google');
+  rememberSocialSignup('google', true);
+  window.history.replaceState(null, '', '/register?signupAttempt=other-attempt');
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await mount('register');
+  expect(fixture.post).toHaveBeenCalledTimes(1);
+  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(window.location.search).toBe('');
+});
+
+it('clears the old attempt on a failed redirect', async () => {
+  rememberSocialSignup('google', true);
+  fixture.returnedUser.mockRejectedValueOnce(new Error('fixture redirect failure'));
+  await mount('register');
+  expect(window.location.search).toBe('');
+  expect(sessionStorage.getItem('fokuslah-social-signup-intent')).toBeNull();
 });
 
 it('discards a consent record after five minutes', () => {

@@ -26,6 +26,7 @@ import { authErrorCode } from './hooks';
 import { AuthPasswordInput, authInputClass as inputStyle } from './auth-password-input';
 import { AuthErrorAlert } from './auth-error-alert';
 import {
+  clearRedirectAttempt,
   rememberSocialSignup,
   suggestedDisplayName,
   takeSocialSignup,
@@ -108,6 +109,7 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
   }
   return (
     <FirebaseCredentials
+      key={reauth ? 'reauth' : route}
       route={route}
       reauth={reauth}
       finishing={params.get('finish') === '1'}
@@ -143,7 +145,10 @@ function FirebaseCredentials({
   const [notice, setNotice] = useState<'verificationSent' | 'resetSent' | 'githubEmailRequired'>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(() => route !== 'forgot' && !isAuthUiPreview());
+  const actionInFlight = useRef(false);
   const handledReturn = useRef(false);
+  const disabled = busy || restoring;
   const signupGitHubProof = useRef<{ token: string; expiresAt: number }>(undefined);
   const signupProofTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const signup = route === 'register';
@@ -224,6 +229,7 @@ function FirebaseCredentials({
       clearSignupProof();
       const { sdk, openFirebase } = await loadFirebase();
       await sdk.signOut(await openFirebase());
+      setFirebaseUser(undefined);
       setSession({
         accessToken: data.accessToken,
         accessTokenExpiresAt: data.accessTokenExpiresAt,
@@ -333,29 +339,36 @@ function FirebaseCredentials({
     void loadFirebase()
       .then(async (firebase) => {
         const result = await firebase.returnedUser();
-        if (mounted && result && !handledReturn.current) {
-          handledReturn.current = true;
-          firebase.clearReturnedUser();
-          const socialProvider =
-            result.providerId === 'github.com'
-              ? 'github'
-              : result.providerId === 'google.com'
-                ? 'google'
-                : undefined;
-          const preapprovedSignup = takeSocialSignup(
-            signup && !reauth ? socialProvider : undefined,
-          );
-          await finish(result.user, {
-            githubAccessToken: firebase.githubEmailToken(result),
-            socialProvider,
-            preapprovedSignup,
-          });
+        if (!mounted || handledReturn.current) return;
+        if (!result) {
+          takeSocialSignup();
+          return;
         }
+        handledReturn.current = true;
+        firebase.clearReturnedUser();
+        const socialProvider =
+          result.providerId === 'github.com'
+            ? 'github'
+            : result.providerId === 'google.com'
+              ? 'google'
+              : undefined;
+        const preapprovedSignup = takeSocialSignup(signup && !reauth ? socialProvider : undefined);
+        await finish(result.user, {
+          githubAccessToken: firebase.githubEmailToken(result),
+          socialProvider,
+          preapprovedSignup,
+        });
       })
       .catch((reason: unknown) => {
         if (mounted) {
           takeSocialSignup();
           setError(credentialErrorCode(reason));
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          clearRedirectAttempt();
+          setRestoring(false);
         }
       });
     return () => {
@@ -364,11 +377,12 @@ function FirebaseCredentials({
   }, [appSession, finish, forgot, reauth, signup]);
 
   async function perform(action: () => Promise<void>) {
-    if (busy) return;
+    if (disabled || actionInFlight.current) return;
     if (isAuthUiPreview()) {
       setError('previewOnly');
       return;
     }
+    actionInFlight.current = true;
     setBusy(true);
     setError('');
     try {
@@ -380,6 +394,7 @@ function FirebaseCredentials({
           : credentialErrorCode(reason),
       );
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }
@@ -464,6 +479,7 @@ function FirebaseCredentials({
         await providerRedirect(provider);
       } catch (reason) {
         takeSocialSignup();
+        clearRedirectAttempt();
         throw reason;
       }
     });
@@ -531,7 +547,7 @@ function FirebaseCredentials({
         >
           {t('deleteConfirm')}
         </PillButton>
-      ) : firebaseUser ? (
+      ) : firebaseUser && !restoring ? (
         <form onSubmit={register} className="grid gap-4">
           <label className="grid gap-1">
             {t('displayName')}
@@ -573,7 +589,7 @@ function FirebaseCredentials({
                   key={provider}
                   variant="outline"
                   className="h-12 w-full rounded-xl border-border bg-background text-foreground hover:bg-muted/60 dark:border-white/20 dark:bg-white/5 dark:hover:bg-white/10"
-                  disabled={busy}
+                  disabled={disabled}
                   onClick={() => startSocial(provider)}
                 >
                   <Icon
@@ -600,62 +616,69 @@ function FirebaseCredentials({
             </div>
           )}
           <form onSubmit={submit} className="grid gap-4">
-            <label className="grid gap-1">
-              {t('email')}
-              <input
-                className={inputStyle}
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </label>
-            {signup && !finishing ? (
-              <FirebasePasswordField
-                value={password}
-                rejected={error === 'policyRejected'}
-                onChange={(value) => {
-                  setPassword(value);
-                  if (error === 'policyRejected') setError('');
-                }}
-              />
-            ) : !forgot ? (
-              <AuthPasswordInput
-                label={t('password')}
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            ) : null}
-            {!forgot && !reauth && !signup ? (
-              <Link
-                href={APP_ROUTES.FORGOT_PASSWORD}
-                className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
-              >
-                {t('forgotLink')}
-              </Link>
-            ) : null}
-            {signup && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <label className="inline-flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={socialTerms}
-                    disabled={busy}
-                    onChange={(event) => setSocialTerms(event.target.checked)}
-                  />
-                  {t('socialTerms')}
-                </label>
-                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline">
-                  {t('readTerms')}
+            <fieldset disabled={disabled} className="contents">
+              <label className="grid gap-1">
+                {t('email')}
+                <input
+                  className={inputStyle}
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              {signup && !finishing ? (
+                <FirebasePasswordField
+                  value={password}
+                  rejected={error === 'policyRejected'}
+                  onChange={(value) => {
+                    setPassword(value);
+                    if (error === 'policyRejected') setError('');
+                  }}
+                />
+              ) : !forgot ? (
+                <AuthPasswordInput
+                  label={t('password')}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              ) : null}
+              {!forgot && !reauth && !signup ? (
+                <Link
+                  href={APP_ROUTES.FORGOT_PASSWORD}
+                  className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
+                >
+                  {t('forgotLink')}
                 </Link>
-              </div>
-            )}
-            <PillButton type="submit" className="mt-2 h-12 w-full rounded-xl" disabled={busy}>
-              {t(forgot ? 'resetSend' : signup ? 'createAccount' : 'signIn')}
-            </PillButton>
+              ) : null}
+              {signup && (
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={socialTerms}
+                      disabled={busy}
+                      onChange={(event) => setSocialTerms(event.target.checked)}
+                    />
+                    {t('socialTerms')}
+                  </label>
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t('readTerms')}
+                  </Link>
+                </div>
+              )}
+              <PillButton type="submit" className="mt-2 h-12 w-full rounded-xl" disabled={disabled}>
+                {t(forgot ? 'resetSend' : signup ? 'createAccount' : 'signIn')}
+              </PillButton>
+            </fieldset>
           </form>
         </>
       )}
