@@ -90,6 +90,21 @@ export function useFillTaskMutation() {
   });
 }
 
+export function useDeleteTaskMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.DELETE('/tasks/{id}', { params: { path: { id } } });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queries.invalidateQueries({ queryKey: taskKeys.all });
+      // Future task blocks are cancelled server-side; refresh the planner too.
+      void queries.invalidateQueries({ queryKey: ['calendar'] });
+    },
+  });
+}
+
 export function useUpdateTaskMutation() {
   const queries = useQueryClient();
   return useMutation({
