@@ -2,7 +2,7 @@
 
 | Field                         | Value                                                            |
 | ----------------------------- | ---------------------------------------------------------------- |
-| Status                        | APPLIED                                                         |
+| Status                        | APPLIED                                                          |
 | Requested by                  | User                                                             |
 | Date                          | 2026-12-05                                                       |
 | Phase                         | P1                                                               |
@@ -29,12 +29,12 @@
 
 ## 3. Decisions
 
-| #   | Question                           | Decision                                                                                                                                                                         | Decided by                          |
-| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 1   | Which flows change?                | Firebase-enabled Web only; legacy signup, Android, and the extension are unchanged.                                                                                              | User                                |
-| 2   | When are existing users signed in? | Directly after verified, already-linked identity and existing account-status checks, including from registration.                                                                | User; guardrails unchanged          |
-| 3   | When do new users set their name?  | Only in first-time onboarding after app sign-in. Recommend a required, resumable first step using current 2–50 validation.                                                       | Approved 2026-12-05 |
-| 4   | How is an unfinished name tracked? | Recommend a persisted completion marker and a neutral server default for an unfinished profile. Never use the email address, email prefix, or provider name as an assigned name. | Approved 2026-12-05                 |
+| #   | Question                           | Decision                                                                                                                                                                         | Decided by                 |
+| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1   | Which flows change?                | Firebase-enabled Web only; legacy signup, Android, and the extension are unchanged.                                                                                              | User                       |
+| 2   | When are existing users signed in? | Directly after verified, already-linked identity and existing account-status checks, including from registration.                                                                | User; guardrails unchanged |
+| 3   | When do new users set their name?  | Only in first-time onboarding after app sign-in. Recommend a required, resumable first step using current 2–50 validation.                                                       | Approved 2026-12-05        |
+| 4   | How is an unfinished name tracked? | Recommend a persisted completion marker and a neutral server default for an unfinished profile. Never use the email address, email prefix, or provider name as an assigned name. | Approved 2026-12-05        |
 
 ## 4. Impact Analysis
 
@@ -78,6 +78,11 @@ No new vocabulary, limits, permissions, emails, realtime events, jobs, third-par
 
 ## 5. Application Log
 
-| Commit | Summary                   |
-| ------ | ------------------------- |
-| —      | Approved requirements applied locally; implementation verification follows. |
+| Commit                 | Summary                                                           |
+| ---------------------- | ----------------------------------------------------------------- |
+| `933cfe5c`             | Apply the approved Firebase Web auth and onboarding requirements. |
+| `e6396efa`, `6dc34888` | Widen the Web signup input and add the persisted marker.          |
+| `4947dcde`, `3886e782` | Implement broker/profile behavior and regenerate contracts.       |
+| `8354d4c5`, `9fb3aab0` | Implement returning sign-in and the resumable Web name step.      |
+
+Local verification: 44 auth and user API e2e tests passed against disposable services, including fresh database migration. The CR-only Web snapshot passed 379 unit tests; two additional name-step tests passed. API and Web lint/typecheck, all three locale checks, and OpenAPI/TypeScript SDK drift checks passed. Six unrelated API preference unit failures reproduce on the unchanged baseline. The browser emulator smoke remains open: the existing Web dev server held Next's local lock and was left running. Real-provider and production rollout checks remain separate.
