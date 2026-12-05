@@ -24,6 +24,22 @@ test('PRV-09: final OAuth helper response has no-referrer @smoke', async ({ requ
   expect(response.headers()['referrer-policy']).toBe('no-referrer');
 });
 
+test('CR-0029: the email action response is isolated and private @smoke', async ({ request }) => {
+  const enabled = process.env.NEXT_PUBLIC_FEATURE_FIREBASE_AUTH === 'true';
+  const action = await request.get('/en/auth/action?mode=verifyEmail&oobCode=synthetic');
+  expect(action.status()).toBe(enabled ? 200 : 404);
+  expect(action.headers()['referrer-policy']).toBe('no-referrer');
+  expect(action.headers()['cache-control']).toContain('no-store');
+  expect(
+    action.headers()['content-security-policy']?.includes('identitytoolkit.googleapis.com'),
+  ).toBe(enabled);
+  const neighbor = await request.get('/en/auth/action/unknown');
+  expect(neighbor.status()).toBe(404);
+  expect(neighbor.headers()['content-security-policy']).not.toContain(
+    'identitytoolkit.googleapis.com',
+  );
+});
+
 test('PRV-09: Firebase auth uses an isolated document in both navigation directions @smoke', async ({
   context,
   page,
