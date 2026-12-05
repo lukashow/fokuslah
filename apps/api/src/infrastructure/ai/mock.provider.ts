@@ -1,6 +1,12 @@
 import { ScreenClassificationSchema, type ScreenClassification } from '@fokuslah/schemas';
 import { AppException } from '@/common/errors/app.exception';
-import type { AiProvider, ScreenCallInput, ScreenCallResult } from './ai-provider';
+import type {
+  AiProvider,
+  JsonGenerationInput,
+  JsonGenerationResult,
+  ScreenCallInput,
+  ScreenCallResult,
+} from './ai-provider';
 import { buildScreenPrompt } from './prompts/screen-relevance.v2';
 
 export class MockProvider implements AiProvider {
@@ -29,5 +35,13 @@ export class MockProvider implements AiProvider {
       inputTokens: 0,
       outputTokens: 0,
     };
+  }
+
+  async generateJson({ schema, data, signal }: JsonGenerationInput): Promise<JsonGenerationResult> {
+    if (signal?.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
+    // Deterministic tests supply the expected object through `data`.
+    const parsed = schema.safeParse(data ?? {});
+    if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
+    return { object: parsed.data, inputTokens: 0, outputTokens: 0 };
   }
 }
