@@ -113,6 +113,20 @@
       "when": 1796392420653,
       "tag": "0015_media-stream-url",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796485307375,
+      "tag": "0016_onboarding_focus_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796485374977,
+      "tag": "0017_onboarding_step",
+      "breakpoints": true
     }
   ]
 }
