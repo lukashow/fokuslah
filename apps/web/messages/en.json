@@ -2160,11 +2160,42 @@
       "weekly": "{target}× per week",
       "monthly": "{target}× per month"
     },
+    "builder": {
+      "title": "How should you set your habit?",
+      "body": "Choose a starting point. You can refine every habit before saving.",
+      "cancel": "Cancel",
+      "back": "Back",
+      "ai": {
+        "title": "Help me to plan it",
+        "body": "Tell us your target and we'll propose a small habit plan."
+      },
+      "manual": {
+        "title": "I'll plan it myself",
+        "body": "Start from a blank habit and fill in the details."
+      },
+      "targetLabel": "What is your intended target?",
+      "targetPlaceholder": "e.g. Lose weight in a healthy, sustainable way",
+      "generate": "Generate habits",
+      "planning": "Planning…",
+      "planError": "Could not generate a plan. Try again.",
+      "reviewTitle": "Review your habit plan",
+      "reviewBody": "Edit, remove or add habits before saving.",
+      "addDraft": "Add habit",
+      "editDraft": "Edit habit draft",
+      "removeDraft": "Remove habit draft",
+      "emptyDrafts": "No habits left. Add one or go back.",
+      "saveAll": "Save all habits",
+      "saving": "Saving…",
+      "saveError": "Could not save the plan. Try again."
+    },
     "form": {
       "editTitle": "Edit habit",
       "createTitle": "New habit",
       "cancel": "Cancel",
       "name": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "What does this habit mean for you?",
+      "applyDraft": "Apply",
       "icon": "Icon",
       "frequency": "Cadence",
       "frequencyValue": {

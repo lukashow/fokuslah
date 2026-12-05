@@ -2,9 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { addLocalDateDays, type Weekday } from '@fokuslah/shared';
-import type { HabitWithStats } from '@fokuslah/schemas';
-import { Icon } from '@fokuslah/ui';
+import {
+  HABIT_ICON_NAMES,
+  addLocalDateDays,
+  type HabitIconName,
+  type Weekday,
+} from '@fokuslah/shared';
+import type { CreateHabitInput, HabitPlanItem, HabitWithStats } from '@fokuslah/schemas';
+import { Icon, Input } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, PillButton, Surface, Skeleton } from '@/components/design';
 import {
@@ -20,7 +25,9 @@ import { HabitHeatmap } from './habit-heatmap';
 import { currentWeekCount } from './progress';
 import {
   useAddHabitCheckInMutation,
+  useCreateHabitMutation,
   useDeleteHabitMutation,
+  useHabitPlanMutation,
   useHabitsQuery,
   useRemoveHabitCheckInMutation,
   useUpdateHabitMutation,
@@ -33,6 +40,26 @@ function localDate(timeZone: string): string {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
+}
+
+function planItemToDraft(item: HabitPlanItem): CreateHabitInput {
+  const icon = HABIT_ICON_NAMES.includes(item.icon as HabitIconName)
+    ? (item.icon as HabitIconName)
+    : 'target';
+  const daily = item.frequency === 'DAILY';
+  const reminderTimes = daily ? item.reminderTimes : [];
+  return {
+    name: item.name,
+    description: item.description,
+    icon,
+    frequency: item.frequency,
+    dailyTarget: item.dailyTarget,
+    ...(item.frequency === 'WEEKLY' ? { timesPerWeek: item.timesPerWeek ?? 1 } : {}),
+    ...(item.frequency === 'MONTHLY' ? { timesPerMonth: item.timesPerMonth ?? 1 } : {}),
+    scheduleMode: 'TIME_OF_DAY',
+    reminderTimes,
+    remindersEnabled: daily && reminderTimes.length > 0 ? item.remindersEnabled : false,
+  };
 }
 
 function NotificationPermissionButton() {
@@ -314,9 +341,63 @@ export function HabitsView() {
   const today = localDate(timezone);
   const [includeArchived, setIncludeArchived] = useState(false);
   const [editing, setEditing] = useState<HabitWithStats | null>(null);
-  const [creating, setCreating] = useState(false);
   const [showStreakWall, setShowStreakWall] = useState(true);
+  const [flow, setFlow] = useState<'choose' | 'ai' | 'manual' | 'review' | 'draft' | null>(null);
+  const [target, setTarget] = useState('');
+  const [plannedHabits, setPlannedHabits] = useState<CreateHabitInput[]>([]);
+  const [draftIndex, setDraftIndex] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const habits = useHabitsQuery(includeArchived);
+  const create = useCreateHabitMutation();
+  const plan = useHabitPlanMutation();
+
+  const closeAll = () => {
+    setFlow(null);
+    setPlannedHabits([]);
+    setTarget('');
+    setDraftIndex(null);
+    setSaveError(false);
+  };
+
+  const openNew = () => {
+    setFlow('choose');
+    setPlannedHabits([]);
+    setTarget('');
+    setDraftIndex(null);
+    setSaveError(false);
+  };
+
+  const generatePlan = () => {
+    const trimmed = target.trim();
+    if (!trimmed) return;
+    plan.mutate(trimmed, {
+      onSuccess: (data) => {
+        setPlannedHabits(data.habits.map(planItemToDraft));
+        setFlow('review');
+      },
+    });
+  };
+
+  const savePlan = async () => {
+    setSaving(true);
+    setSaveError(false);
+    try {
+      for (const draft of plannedHabits) await create.mutateAsync(draft);
+      closeAll();
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const frequencySummary = (draft: CreateHabitInput) =>
+    draft.frequency === 'DAILY'
+      ? t('summary.daily', { target: draft.dailyTarget })
+      : draft.frequency === 'WEEKLY'
+        ? t('summary.weekly', { target: draft.timesPerWeek ?? 1 })
+        : t('summary.monthly', { target: draft.timesPerMonth ?? 1 });
 
   return (
     <SkeletonHandoff
@@ -364,7 +445,7 @@ export function HabitsView() {
                 <Icon name="calendar" className="size-4" />
                 {showStreakWall ? t('hideHeatmap') : t('showHeatmap')}
               </PillButton>
-              <PillButton onClick={() => setCreating((value) => !value)}>
+              <PillButton onClick={openNew}>
                 <Icon name="target" className="size-4" />
                 {t('newHabit')}
               </PillButton>
@@ -372,22 +453,6 @@ export function HabitsView() {
           </header>
         </Zone>
         <Zone>
-          {creating ? (
-            <HabitForm
-              onClose={() => setCreating(false)}
-              onSaved={() => {
-                setCreating(false);
-              }}
-            />
-          ) : null}
-          {editing ? (
-            <HabitForm
-              habit={editing}
-              onClose={() => setEditing(null)}
-              onSaved={() => setEditing(null)}
-            />
-          ) : null}
-
           {(habits.data ?? []).some((habit) => !habit.archivedAt) ? (
             <Surface data-testid="habits-overview" className="flex flex-col gap-3">
               <h2 className="text-lg font-medium tracking-tight">{t('overview.title')}</h2>
@@ -452,14 +517,267 @@ export function HabitsView() {
                 today={today}
                 weekStartsOn={preferences.data?.weekStartsOn ?? 'MONDAY'}
                 showStreakWall={showStreakWall}
-                onEdit={(value) => {
-                  setCreating(false);
-                  setEditing(value);
-                }}
+                onEdit={(value) => setEditing(value)}
               />
             ))}
           </div>
         </Zone>
+
+        {flow === 'choose' ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-builder-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="w-full max-w-2xl rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
+              <h2
+                id="habit-builder-title"
+                className="text-xl font-semibold text-ink dark:text-white"
+              >
+                {t('builder.title')}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t('builder.body')}</p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setFlow('ai')}
+                  className="flex flex-col items-center justify-center gap-2 rounded-tile border border-black/10 p-6 text-center transition hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+                >
+                  <span className="grid size-12 place-items-center rounded-full bg-lavender text-ink">
+                    <Icon name="message-chatbot" className="size-6" />
+                  </span>
+                  <span className="text-sm font-semibold text-ink dark:text-white">
+                    {t('builder.ai.title')}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{t('builder.ai.body')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFlow('manual')}
+                  className="flex flex-col items-center justify-center gap-2 rounded-tile border border-black/10 p-6 text-center transition hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+                >
+                  <span className="grid size-12 place-items-center rounded-full bg-sky text-ink">
+                    <Icon name="pencil" className="size-6" />
+                  </span>
+                  <span className="text-sm font-semibold text-ink dark:text-white">
+                    {t('builder.manual.title')}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{t('builder.manual.body')}</span>
+                </button>
+              </div>
+              <div className="mt-4 flex justify-end">
+                <PillButton variant="outline" size="sm" onClick={closeAll}>
+                  {t('builder.cancel')}
+                </PillButton>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {flow === 'manual' ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-manual-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-tile bg-white dark:bg-[#1d1e24]">
+              <h2 id="habit-manual-title" className="sr-only">
+                {t('builder.manual.title')}
+              </h2>
+              <HabitForm onClose={closeAll} onSaved={closeAll} />
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {flow === 'ai' ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-ai-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="w-full max-w-lg rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
+              <h2 id="habit-ai-title" className="text-xl font-semibold text-ink dark:text-white">
+                {t('builder.ai.title')}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t('builder.ai.body')}</p>
+              <label className="mt-4 flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+                {t('builder.targetLabel')}
+                <Input
+                  value={target}
+                  maxLength={300}
+                  placeholder={t('builder.targetPlaceholder')}
+                  onChange={(event) => setTarget(event.target.value)}
+                />
+              </label>
+              {plan.isError ? (
+                <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  {t('builder.planError')}
+                </p>
+              ) : null}
+              <div className="mt-4 flex justify-end gap-2">
+                <PillButton variant="outline" size="sm" onClick={() => setFlow('choose')}>
+                  {t('builder.back')}
+                </PillButton>
+                <PillButton
+                  size="sm"
+                  variant="sage"
+                  disabled={!target.trim() || plan.isPending}
+                  onClick={generatePlan}
+                >
+                  <Icon name="sparkles" className="size-4" />
+                  {plan.isPending ? t('builder.planning') : t('builder.generate')}
+                </PillButton>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {flow === 'review' ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-review-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
+              <h2
+                id="habit-review-title"
+                className="text-xl font-semibold text-ink dark:text-white"
+              >
+                {t('builder.reviewTitle')}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t('builder.reviewBody')}</p>
+              <ul className="mt-4 flex max-h-[50vh] flex-col divide-y divide-black/5 overflow-y-auto rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+                {plannedHabits.map((draft, index) => (
+                  <li key={index} className="flex items-center gap-3 px-3 py-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-lavender text-ink">
+                      <Icon name={draft.icon} className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink dark:text-white">
+                        {draft.name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {draft.description || frequencySummary(draft)}
+                      </p>
+                    </div>
+                    <PillButton
+                      size="sm"
+                      variant="ghost"
+                      aria-label={t('builder.editDraft')}
+                      title={t('builder.editDraft')}
+                      onClick={() => {
+                        setDraftIndex(index);
+                        setFlow('draft');
+                      }}
+                    >
+                      <Icon name="pencil" className="size-4" />
+                    </PillButton>
+                    <PillButton
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                      aria-label={t('builder.removeDraft')}
+                      title={t('builder.removeDraft')}
+                      onClick={() =>
+                        setPlannedHabits((current) =>
+                          current.filter((_, itemIndex) => itemIndex !== index),
+                        )
+                      }
+                    >
+                      <Icon name="trash" className="size-4" />
+                    </PillButton>
+                  </li>
+                ))}
+              </ul>
+              {plannedHabits.length === 0 ? (
+                <p className="mt-3 text-sm text-muted-foreground">{t('builder.emptyDrafts')}</p>
+              ) : null}
+              {saveError ? (
+                <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  {t('builder.saveError')}
+                </p>
+              ) : null}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <PillButton
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setDraftIndex(null);
+                    setFlow('draft');
+                  }}
+                >
+                  <Icon name="plus" className="size-4" />
+                  {t('builder.addDraft')}
+                </PillButton>
+                <div className="flex gap-2">
+                  <PillButton variant="outline" size="sm" onClick={closeAll} disabled={saving}>
+                    {t('builder.cancel')}
+                  </PillButton>
+                  <PillButton
+                    size="sm"
+                    variant="sage"
+                    disabled={saving || plannedHabits.length === 0}
+                    onClick={() => void savePlan()}
+                  >
+                    {saving ? t('builder.saving') : t('builder.saveAll')}
+                  </PillButton>
+                </div>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {flow === 'draft' ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-draft-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-tile bg-white dark:bg-[#1d1e24]">
+              <h2 id="habit-draft-title" className="sr-only">
+                {draftIndex === null ? t('builder.addDraft') : t('builder.editDraft')}
+              </h2>
+              <HabitForm
+                initialDraft={draftIndex !== null ? plannedHabits[draftIndex] : undefined}
+                titleOverride={draftIndex === null ? t('builder.addDraft') : t('builder.editDraft')}
+                onDraft={(draft) => {
+                  setPlannedHabits((current) =>
+                    draftIndex === null
+                      ? [...current, draft]
+                      : current.map((item, index) => (index === draftIndex ? draft : item)),
+                  );
+                  setFlow('review');
+                }}
+                onClose={() => setFlow('review')}
+              />
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
+
+        {editing ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="habit-edit-title"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4"
+          >
+            <ModalPanel className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-tile bg-white dark:bg-[#1d1e24]">
+              <h2 id="habit-edit-title" className="sr-only">
+                {t('edit')}
+              </h2>
+              <HabitForm
+                habit={editing}
+                onClose={() => setEditing(null)}
+                onSaved={() => setEditing(null)}
+              />
+            </ModalPanel>
+          </ModalOverlay>
+        ) : null}
       </DashboardZones>
     </SkeletonHandoff>
   );

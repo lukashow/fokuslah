@@ -2160,11 +2160,42 @@
       "weekly": "每周 {target} 次",
       "monthly": "每月 {target} 次"
     },
+    "builder": {
+      "title": "你希望如何设置习惯？",
+      "body": "选择一个起点。保存前你可以调整每个习惯。",
+      "cancel": "取消",
+      "back": "返回",
+      "ai": {
+        "title": "帮我规划",
+        "body": "告诉我们你的目标，我们会提出一组小习惯计划。"
+      },
+      "manual": {
+        "title": "我自己规划",
+        "body": "从空白习惯开始，自己填写细节。"
+      },
+      "targetLabel": "你的目标是什么？",
+      "targetPlaceholder": "例如：以健康、可持续的方式减重",
+      "generate": "生成习惯",
+      "planning": "规划中…",
+      "planError": "无法生成计划，请重试。",
+      "reviewTitle": "查看你的习惯计划",
+      "reviewBody": "保存前可以编辑、删除或添加习惯。",
+      "addDraft": "添加习惯",
+      "editDraft": "编辑习惯草稿",
+      "removeDraft": "删除习惯草稿",
+      "emptyDrafts": "没有习惯了。请添加或返回。",
+      "saveAll": "保存全部习惯",
+      "saving": "保存中…",
+      "saveError": "无法保存计划，请重试。"
+    },
     "form": {
       "editTitle": "编辑习惯",
       "createTitle": "新习惯",
       "cancel": "取消",
       "name": "名称",
+      "description": "描述",
+      "descriptionPlaceholder": "这个习惯对你意味着什么？",
+      "applyDraft": "应用",
       "icon": "图标",
       "frequency": "周期",
       "frequencyValue": {

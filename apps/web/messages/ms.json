@@ -2160,11 +2160,42 @@
       "weekly": "{target}× seminggu",
       "monthly": "{target}× sebulan"
     },
+    "builder": {
+      "title": "Bagaimana anda mahu menetapkan tabiat anda?",
+      "body": "Pilih titik permulaan. Anda boleh memperhalusi setiap tabiat sebelum menyimpan.",
+      "cancel": "Batal",
+      "back": "Kembali",
+      "ai": {
+        "title": "Bantu saya merancang",
+        "body": "Beritahu sasaran anda dan kami akan cadangkan pelan tabiat kecil."
+      },
+      "manual": {
+        "title": "Saya akan rancang sendiri",
+        "body": "Mulakan dengan tabiat kosong dan isi butirannya."
+      },
+      "targetLabel": "Apakah sasaran yang anda maksudkan?",
+      "targetPlaceholder": "cth. Turunkan berat badan secara sihat dan mampan",
+      "generate": "Jana tabiat",
+      "planning": "Merancang…",
+      "planError": "Pelan tidak dapat dijana. Cuba lagi.",
+      "reviewTitle": "Semak pelan tabiat anda",
+      "reviewBody": "Edit, buang atau tambah tabiat sebelum menyimpan.",
+      "addDraft": "Tambah tabiat",
+      "editDraft": "Edit draf tabiat",
+      "removeDraft": "Buang draf tabiat",
+      "emptyDrafts": "Tiada tabiat lagi. Tambah satu atau kembali.",
+      "saveAll": "Simpan semua tabiat",
+      "saving": "Menyimpan…",
+      "saveError": "Pelan tidak dapat disimpan. Cuba lagi."
+    },
     "form": {
       "editTitle": "Sunting tabiat",
       "createTitle": "Tabiat baharu",
       "cancel": "Batal",
       "name": "Nama",
+      "description": "Penerangan",
+      "descriptionPlaceholder": "Apakah maksud tabiat ini bagi anda?",
+      "applyDraft": "Guna",
       "icon": "Ikon",
       "frequency": "Kekerapan",
       "frequencyValue": {

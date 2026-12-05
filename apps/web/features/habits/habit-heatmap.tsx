@@ -68,12 +68,12 @@ export function HabitHeatmap({
     );
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 items-center">
       <div
         role="img"
         aria-label={t('label')}
         data-testid={`habit-heatmap-${habitId}`}
-        className="design-scrollbar grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1"
+        className="design-scrollbar grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1 w-fit"
       >
         {cells.map((date) => (
           <span
