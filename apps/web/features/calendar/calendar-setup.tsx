@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useFormatter } from 'next-intl';
 import {
   FIXED_BLOCK_CATEGORIES,
   FLEXIBLE_BLOCK_CATEGORIES,
@@ -11,8 +11,9 @@ import {
   type Weekday,
 } from '@fokuslah/shared';
 import { Badge, PillButton, PillLink, Surface } from '@/components/design';
+import { cn } from '@fokuslah/ui/lib/utils';
 import {
-  Checkbox,
+  ColorPicker,
   Icon,
   Input,
   NumberInput,
@@ -39,6 +40,17 @@ import { WeeklyPreview } from './weekly-preview';
 
 const COLORS = ['lavender', 'sky', 'sage', 'peach', 'rose', 'amber', 'violet', 'slate'] as const;
 
+const COLOR_SWATCH: Record<(typeof COLORS)[number], string> = {
+  lavender: 'bg-lavender',
+  sky: 'bg-sky',
+  sage: 'bg-sage',
+  peach: 'bg-peach',
+  rose: 'bg-rose-300',
+  amber: 'bg-amber-300',
+  violet: 'bg-violet-300',
+  slate: 'bg-slate-300',
+};
+
 interface AvailabilityDraft {
   weekday: Weekday;
   startTime: string;
@@ -48,6 +60,17 @@ interface AvailabilityDraft {
 
 export function CalendarSetup() {
   const t = useTranslations('calendarSetup');
+  const format = useFormatter();
+  const colorOptions = COLORS.map((color) => ({
+    value: color,
+    label: t(`colors.${color}`),
+    swatchClassName: COLOR_SWATCH[color],
+  }));
+  const weekdayShort = (day: Weekday) =>
+    format.dateTime(new Date(Date.UTC(2024, 0, WEEKDAYS.indexOf(day) + 1)), {
+      weekday: 'short',
+      timeZone: 'UTC',
+    });
   const availability = useAvailabilityQuery();
   const replaceAvailability = useReplaceAvailabilityMutation();
   const fixedBlocks = useFixedBlocksQuery();
@@ -108,8 +131,8 @@ export function CalendarSetup() {
         </PillLink>
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Surface className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Surface className="flex h-full min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-normal text-ink dark:text-white">
               {t('availability.title')}
@@ -186,7 +209,7 @@ export function CalendarSetup() {
               {t('availability.overlap')}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-2">
             <PillButton
               variant="ghost"
               size="sm"
@@ -223,7 +246,7 @@ export function CalendarSetup() {
       <Surface className="flex flex-col gap-4">
         <h2 className="text-lg font-normal text-ink dark:text-white">{t('fixed.title')}</h2>
         <form
-          className="grid gap-3 sm:grid-cols-2"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (!fixed.title.trim() || fixed.weekdays.length === 0) return;
@@ -233,7 +256,7 @@ export function CalendarSetup() {
             );
           }}
         >
-          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
+          <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground sm:col-span-2">
             {t('fixed.name')}
             <Input
               required
@@ -263,25 +286,37 @@ export function CalendarSetup() {
               </SelectContent>
             </Select>
           </label>
-          <fieldset className="sm:col-span-2">
+          <fieldset className="min-w-0">
             <legend className="text-xs font-medium text-muted-foreground">{t('days')}</legend>
-            <div className="mt-1 flex flex-wrap gap-2">
-              {WEEKDAYS.map((day) => (
-                <label key={day} className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Checkbox
-                    checked={fixed.weekdays.includes(day)}
-                    onCheckedChange={(checked) =>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {WEEKDAYS.map((day) => {
+                const active = fixed.weekdays.includes(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={t(`weekdays.${day}`)}
+                    title={t(`weekdays.${day}`)}
+                    onClick={() =>
                       setFixed({
                         ...fixed,
-                        weekdays: checked
-                          ? [...fixed.weekdays, day]
-                          : fixed.weekdays.filter((item) => item !== day),
+                        weekdays: active
+                          ? fixed.weekdays.filter((item) => item !== day)
+                          : [...fixed.weekdays, day],
                       })
                     }
-                  />
-                  {t(`weekdays.${day}`)}
-                </label>
-              ))}
+                    className={cn(
+                      'rounded-control border px-2 py-1 text-[11px] font-medium transition-colors',
+                      active
+                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-ink'
+                        : 'border-black/10 bg-white/70 text-muted-foreground hover:bg-black/5 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15',
+                    )}
+                  >
+                    {weekdayShort(day)}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
           {(['startTime', 'endTime'] as const).map((field) => (
@@ -299,23 +334,13 @@ export function CalendarSetup() {
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('color')}
-            <Select
+            <ColorPicker
               value={fixed.color}
               onValueChange={(value) => setFixed({ ...fixed, color: value })}
-            >
-              <SelectTrigger className="px-3 py-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {COLORS.map((color) => (
-                  <SelectItem key={color} value={color}>
-                    {t(`colors.${color}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={colorOptions}
+            />
           </label>
-          <div className="flex justify-end sm:col-span-2">
+          <div className="flex items-end justify-end">
             <PillButton
               type="submit"
               size="sm"
@@ -425,21 +450,11 @@ export function CalendarSetup() {
           ))}
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
             {t('color')}
-            <Select
+            <ColorPicker
               value={flexible.color}
               onValueChange={(value) => setFlexible({ ...flexible, color: value })}
-            >
-              <SelectTrigger className="px-3 py-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {COLORS.map((color) => (
-                  <SelectItem key={color} value={color}>
-                    {t(`colors.${color}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={colorOptions}
+            />
           </label>
           <div className="flex justify-end sm:col-span-2">
             <PillButton
