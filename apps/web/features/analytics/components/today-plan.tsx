@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
 import { Badge, Skeleton, SkeletonRows, Surface, TodoCheckboxItem } from '@/components/design';
+import { Rise } from '@/components/motion/dashboard-motion';
 import { useCalendarViewQuery } from '@/features/calendar';
 import { useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
@@ -65,43 +66,51 @@ export function TodayPlan() {
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
         <ul className="flex flex-col divide-y rounded-tile border border-black/5 dark:border-white/10">
-          {blocks.map((block) => (
-            <li key={block.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
-              <span className="w-24 text-xs tabular-nums text-muted-foreground">
-                {localTime(block.startsAt, timeZone)}–{localTime(block.endsAt, timeZone)}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
-                {block.title}
-              </span>
-              <Badge variant={block.status === 'DONE' ? 'sage' : 'lavender'}>{block.status}</Badge>
-              {block.status === 'PLANNED' ? (
-                <Link
-                  prefetch
-                  href={`${APP_ROUTES.FOCUS}?taskBlockId=${block.id}&task=${block.taskId}`}
-                  className="text-xs font-medium text-ink underline-offset-2 hover:underline dark:text-white"
-                >
-                  {t('start')}
-                </Link>
-              ) : null}
+          {blocks.map((block, index) => (
+            <li key={block.id}>
+              <Rise when={!calendar.isLoading} delay={index * 0.06}>
+                <div className="flex flex-wrap items-center gap-3 px-3 py-2">
+                  <span className="w-24 text-xs tabular-nums text-muted-foreground">
+                    {localTime(block.startsAt, timeZone)}–{localTime(block.endsAt, timeZone)}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
+                    {block.title}
+                  </span>
+                  <Badge variant={block.status === 'DONE' ? 'sage' : 'lavender'}>
+                    {block.status}
+                  </Badge>
+                  {block.status === 'PLANNED' ? (
+                    <Link
+                      prefetch
+                      href={`${APP_ROUTES.FOCUS}?taskBlockId=${block.id}&task=${block.taskId}`}
+                      className="text-xs font-medium text-ink underline-offset-2 hover:underline dark:text-white"
+                    >
+                      {t('start')}
+                    </Link>
+                  ) : null}
+                </div>
+              </Rise>
             </li>
           ))}
         </ul>
       )}
       <ul className="flex flex-col gap-1 border-t border-black/5 pt-2 dark:border-white/10">
         {due.isLoading ? <Skeleton className="h-5 w-40" /> : null}
-        {(due.data?.items ?? []).map((task) => (
+        {(due.data?.items ?? []).map((task, index) => (
           <li key={task.id}>
-            <TodoCheckboxItem
-              checked={task.status === 'DONE'}
-              ariaLabel={tt('complete', { title: task.title })}
-              onCheckedChange={() =>
-                update.mutate({
-                  id: task.id,
-                  patch: { status: task.status === 'DONE' ? 'TODO' : 'DONE' },
-                })
-              }
-              label={<span className="truncate">{task.title}</span>}
-            />
+            <Rise when={!due.isLoading} delay={index * 0.06}>
+              <TodoCheckboxItem
+                checked={task.status === 'DONE'}
+                ariaLabel={tt('complete', { title: task.title })}
+                onCheckedChange={() =>
+                  update.mutate({
+                    id: task.id,
+                    patch: { status: task.status === 'DONE' ? 'TODO' : 'DONE' },
+                  })
+                }
+                label={<span className="truncate">{task.title}</span>}
+              />
+            </Rise>
           </li>
         ))}
       </ul>
