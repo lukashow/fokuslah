@@ -13,6 +13,7 @@ import {
 import { Badge, PillButton, PillLink, Surface } from '@/components/design';
 import {
   Checkbox,
+  Icon,
   Input,
   NumberInput,
   Select,
@@ -189,11 +190,6 @@ export function CalendarSetup() {
               >
                 {t('remove')}
               </PillButton>
-              {conflictingRows.has(index) ? (
-                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-500/20 dark:text-red-300">
-                  {t('availability.overlapRow')}
-                </span>
-              ) : null}
             </div>
           ))}
         </div>
@@ -213,9 +209,11 @@ export function CalendarSetup() {
               ])
             }
           >
+            <Icon name="plus" className="size-3.5" />
             {t('availability.add')}
           </PillButton>
           <PillButton
+            variant="sage"
             size="sm"
             data-testid="availability-save"
             disabled={replaceAvailability.isPending || hasAvailabilityOverlap}

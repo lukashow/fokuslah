@@ -1616,8 +1616,7 @@
       "hint": "Tambah satu atau lebih tetingkap setiap hari. Tetingkap pilihan diserlahkan dalam kalendar.",
       "preferred": "Pilihan",
       "add": "Tambah tetingkap",
-      "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan.",
-      "overlapRow": "Bertindih"
+      "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
     },
     "fixed": {
       "title": "Komitmen tetap",

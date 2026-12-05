@@ -1616,8 +1616,7 @@
       "hint": "Add one or more windows per day. Preferred windows are highlighted in the calendar.",
       "preferred": "Preferred",
       "add": "Add window",
-      "overlap": "These windows overlap. Adjust the highlighted times before saving.",
-      "overlapRow": "Overlaps"
+      "overlap": "These windows overlap. Adjust the highlighted times before saving."
     },
     "fixed": {
       "title": "Fixed commitments",
