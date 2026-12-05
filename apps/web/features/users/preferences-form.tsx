@@ -18,6 +18,7 @@ import {
 } from '@fokuslah/ui';
 import { PushSettings } from '@/features/notifications';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from './hooks';
+import { ResetOnboarding } from './reset-onboarding';
 
 const THEMES: Theme[] = ['LIGHT', 'DARK', 'SYSTEM'];
 const LOCALES = ['en', 'ms', 'zh-CN'] as const;
@@ -194,6 +195,8 @@ export function PreferencesForm() {
       </div>
 
       <PushSettings />
+
+      <ResetOnboarding />
 
       {update.isError ? (
         <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>
