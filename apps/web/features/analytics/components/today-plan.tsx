@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Link } from '@/i18n/navigation';
-import { Badge, Skeleton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
+import { Badge, Skeleton, SkeletonRows, Surface, TodoCheckboxItem } from '@/components/design';
 import { useCalendarViewQuery } from '@/features/calendar';
-import { useTasksQuery } from '@/features/tasks';
+import { useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 
 function localDate(timeZone: string): string {
@@ -29,22 +29,31 @@ function localTime(instant: string, timeZone: string): string {
 /** analytics §8: today's task blocks in time order, with free minutes and starts. */
 export function TodayPlan() {
   const t = useTranslations('dashboard.todayPlan');
+  const tt = useTranslations('tasks');
   const preferences = usePreferencesQuery();
   const timeZone = preferences.data?.timezone ?? 'UTC';
   const today = localDate(timeZone);
   const calendar = useCalendarViewQuery(today, today);
   const due = useTasksQuery({ due: 'TODAY' });
+  const update = useUpdateTaskMutation();
   const blocks = [...(calendar.data?.taskBlocks ?? [])].sort((a, b) =>
     a.startsAt.localeCompare(b.startsAt),
   );
-  const free = calendar.data?.freeMinutesByDay[today] ?? null;
 
   return (
     <Surface className="flex h-full flex-col gap-3" data-testid="dashboard-today-plan">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium tracking-tight">{t('title')}</h2>
         {calendar.isLoading ? <Skeleton className="h-6 w-16" /> : null}
-        {free !== null ? <Badge variant="sage">{t('free', { minutes: free })}</Badge> : null}
+        {!calendar.isLoading ? (
+          <Link
+            prefetch
+            href={APP_ROUTES.CALENDAR}
+            className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-ink hover:underline dark:hover:text-white"
+          >
+            {t('viewAll')}
+          </Link>
+        ) : null}
       </div>
       {calendar.isLoading ? (
         <div role="status" aria-label={t('loading')} className="flex flex-col gap-3">
@@ -78,30 +87,24 @@ export function TodayPlan() {
           ))}
         </ul>
       )}
-      <div className="flex flex-col gap-1 border-t border-black/5 pt-2 dark:border-white/10">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {t('due')}
-        </h3>
+      <ul className="flex flex-col gap-1 border-t border-black/5 pt-2 dark:border-white/10">
         {due.isLoading ? <Skeleton className="h-5 w-40" /> : null}
-        {(due.data?.items ?? []).length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t('noneDue')}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {(due.data?.items ?? []).map((task) => (
-              <li key={task.id}>
-                <Badge variant="sky">{task.title}</Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <Link
-        prefetch
-        href={APP_ROUTES.CALENDAR}
-        className={pillButtonClasses({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
-      >
-        {t('openCalendar')}
-      </Link>
+        {(due.data?.items ?? []).map((task) => (
+          <li key={task.id}>
+            <TodoCheckboxItem
+              checked={task.status === 'DONE'}
+              ariaLabel={tt('complete', { title: task.title })}
+              onCheckedChange={() =>
+                update.mutate({
+                  id: task.id,
+                  patch: { status: task.status === 'DONE' ? 'TODO' : 'DONE' },
+                })
+              }
+              label={<span className="truncate">{task.title}</span>}
+            />
+          </li>
+        ))}
+      </ul>
     </Surface>
   );
 }
