@@ -55,3 +55,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0027](./CR-0027-explicit-social-signup.md) | Explicit social signup before provider redirect | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0028](./CR-0028-local-firebase-auth-emulator.md) | Local Firebase Auth Emulator | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0029](./CR-0029-first-party-email-actions.md) | First-party email actions and smoother Web auth returns | APPLIED | P1 (M1-04) | 2026-12-05 |
+| [CR-0030](./CR-0030-firebase-web-signin-and-onboarding-name.md) | Returning Firebase Web sign-in and first-time onboarding display name | PROPOSED | P1 (M1-04) | 2026-12-05 |
