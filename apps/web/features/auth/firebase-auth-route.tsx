@@ -53,11 +53,11 @@ function passwordPolicyRejected(error: unknown): boolean {
 }
 
 const credentialErrors: Readonly<Record<string, string>> = {
-  'auth/wrong-password': 'wrongPassword',
+  'auth/wrong-password': 'invalidCredential',
   'auth/invalid-credential': 'invalidCredential',
   'auth/invalid-login-credentials': 'invalidCredential',
   AUTH_INVALID_CREDENTIALS: 'invalidCredential',
-  'auth/user-not-found': 'userNotFound',
+  'auth/user-not-found': 'invalidCredential',
   'auth/invalid-email': 'invalidEmail',
   'auth/too-many-requests': 'rateLimited',
   RATE_LIMITED: 'rateLimited',

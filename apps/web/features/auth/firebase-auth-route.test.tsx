@@ -676,9 +676,9 @@ it('discards a consent record after five minutes', () => {
 });
 
 it.each([
-  ['auth/wrong-password', 'wrongPassword'],
+  ['auth/wrong-password', 'invalidCredential'],
   ['auth/invalid-credential', 'invalidCredential'],
-  ['auth/user-not-found', 'userNotFound'],
+  ['auth/user-not-found', 'invalidCredential'],
   ['auth/invalid-email', 'invalidEmail'],
   ['auth/network-request-failed', 'network'],
   ['auth/invalid-api-key', 'configuration'],
