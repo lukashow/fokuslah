@@ -1335,6 +1335,11 @@
         "error": "无法生成会话，请重试。",
         "success": "会话标题和描述已成功生成。"
       },
+      "pick": {
+        "button": "帮我挑选",
+        "generating": "挑选中…",
+        "error": "无法挑选任务，请重试。"
+      },
       "name": "会话名称",
       "nameRequired": "请输入会话名称。",
       "category": "类别",

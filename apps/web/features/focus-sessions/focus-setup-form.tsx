@@ -60,6 +60,7 @@ import {
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
   useGenerateSessionDraftMutation,
+  usePickSessionTasksMutation,
   useStartFocusSessionMutation,
 } from './hooks';
 
@@ -85,6 +86,7 @@ export function FocusSetupForm() {
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
   const generateDraft = useGenerateSessionDraftMutation();
+  const pickTasks = usePickSessionTasksMutation();
   const active = useActiveFocusSessionQuery();
   const endSession = useEndFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
@@ -153,6 +155,7 @@ export function FocusSetupForm() {
     components: [],
   });
   const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
+  const [pickError, setPickError] = useState(false);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
   const taskSignature = taskIds.join(',');
   const generated = generatedFor !== null && generatedFor === taskSignature;
@@ -208,6 +211,7 @@ export function FocusSetupForm() {
       ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
       : taskIds.filter((id) => id !== taskId);
     setGenerateError(null);
+    setPickError(false);
     setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
     setValue('currentTaskId', next[0] ?? null);
@@ -232,8 +236,25 @@ export function FocusSetupForm() {
     });
   };
 
+  const helpMePick = () => {
+    const candidates = openTasks.map((task) => task.id);
+    if (candidates.length === 0) return;
+    setPickError(false);
+    pickTasks.mutate(candidates, {
+      onSuccess: ({ taskIds: picked }) => {
+        setGenerateError(null);
+        setGeneratedFor(null);
+        setValue('taskIds', picked, { shouldValidate: true });
+        setValue('currentTaskId', picked[0] ?? null);
+        applyDefaults(picked[0] ?? null, picked);
+      },
+      onError: () => setPickError(true),
+    });
+  };
+
   // The drag order of the selected list is the order of working through them.
   const reorderSelected = (next: string[]) => {
+    setPickError(false);
     setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
     setValue('currentTaskId', next[0] ?? null);
@@ -326,7 +347,7 @@ export function FocusSetupForm() {
               <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </header>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-start gap-3">
               <PillButton
                 type="button"
                 size="sm"
@@ -472,6 +493,26 @@ export function FocusSetupForm() {
                 {t('tasks.label')}
               </legend>
               <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
+              {openTasks.length > 1 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <PillButton
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={helpMePick}
+                    disabled={pickTasks.isPending}
+                    className="gap-2"
+                  >
+                    <Icon name="sparkles" className="size-4" />
+                    {pickTasks.isPending ? t('pick.generating') : t('pick.button')}
+                  </PillButton>
+                  {pickError ? (
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                      {t('pick.error')}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               {openTasks.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
               ) : (

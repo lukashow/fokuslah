@@ -1335,6 +1335,11 @@
         "error": "Could not generate the session. Try again.",
         "success": "Session title and description generated successfully."
       },
+      "pick": {
+        "button": "Help me to pick",
+        "generating": "Picking…",
+        "error": "Could not pick tasks. Try again."
+      },
       "name": "Session name",
       "nameRequired": "Enter a session name.",
       "category": "Category",

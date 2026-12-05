@@ -6,6 +6,7 @@ import type {
   FocusSessionDetail,
   FocusSessionList,
   FocusSessionState,
+  PickSessionTasksResult,
   SessionDraft,
   SessionSummary,
   SessionTaskPanel,
@@ -126,6 +127,17 @@ export function useGenerateSessionDraftMutation() {
         body: { taskIds },
       });
       return unwrap(data, error) as unknown as SessionDraft;
+    },
+  });
+}
+
+export function usePickSessionTasksMutation() {
+  return useMutation({
+    mutationFn: async (taskIds: string[]) => {
+      const { data, error } = await api.POST('/focus-sessions/pick-tasks', {
+        body: { taskIds },
+      });
+      return unwrap(data, error) as unknown as PickSessionTasksResult;
     },
   });
 }

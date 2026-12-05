@@ -1335,6 +1335,11 @@
         "error": "Sesi tidak dapat dijana. Cuba lagi.",
         "success": "Tajuk dan penerangan sesi berjaya dijana."
       },
+      "pick": {
+        "button": "Bantu saya memilih",
+        "generating": "Memilih…",
+        "error": "Tugasan tidak dapat dipilih. Cuba lagi."
+      },
       "name": "Nama sesi",
       "nameRequired": "Masukkan nama sesi.",
       "category": "Kategori",
