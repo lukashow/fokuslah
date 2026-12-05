@@ -1214,7 +1214,12 @@
       "submit": "添加任务",
       "saveError": "无法保存该更改。",
       "estimateDecrease": "减少预计分钟数",
-      "estimateIncrease": "增加预计分钟数"
+      "estimateIncrease": "增加预计分钟数",
+      "fill": {
+        "button": "为我填写",
+        "generating": "填写中…",
+        "error": "无法填写任务，请重试。"
+      }
     },
     "quickAdd": {
       "label": "新任务",
@@ -1323,6 +1328,13 @@
       "retry": "重试",
       "defaultName": "专注会话",
       "defaultActivity": "专注会话",
+      "generate": {
+        "button": "为我生成",
+        "generating": "生成中…",
+        "noTasks": "请至少选择一个任务才能生成",
+        "error": "无法生成会话，请重试。",
+        "success": "会话标题和描述已成功生成。"
+      },
       "name": "会话名称",
       "nameRequired": "请输入会话名称。",
       "category": "类别",

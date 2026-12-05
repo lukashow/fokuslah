@@ -4,6 +4,7 @@ import type {
   CreateTaskInput,
   Task,
   TaskDetail,
+  TaskFillResult,
   TaskList,
   TaskListQuery,
   UpdateTaskInput,
@@ -77,6 +78,15 @@ export function useCreateTaskMutation() {
       return unwrap(data, error) as unknown as Task;
     },
     onSuccess: () => queries.invalidateQueries({ queryKey: taskKeys.all }),
+  });
+}
+
+export function useFillTaskMutation() {
+  return useMutation({
+    mutationFn: async (title: string) => {
+      const { data, error } = await api.POST('/tasks/fill', { body: { title } });
+      return unwrap(data, error) as unknown as TaskFillResult;
+    },
   });
 }
 

@@ -1214,7 +1214,12 @@
       "submit": "Tambah tugasan",
       "saveError": "Perubahan itu tidak dapat disimpan.",
       "estimateDecrease": "Kurangkan anggaran minit",
-      "estimateIncrease": "Tambah anggaran minit"
+      "estimateIncrease": "Tambah anggaran minit",
+      "fill": {
+        "button": "Isikan untuk saya",
+        "generating": "Mengisi…",
+        "error": "Tugasan tidak dapat diisi. Cuba lagi."
+      }
     },
     "quickAdd": {
       "label": "Tugasan baharu",
@@ -1323,6 +1328,13 @@
       "retry": "Cuba lagi",
       "defaultName": "Sesi fokus",
       "defaultActivity": "Sesi fokus",
+      "generate": {
+        "button": "Jana untuk saya",
+        "generating": "Menjana…",
+        "noTasks": "Anda mesti memilih sekurang-kurangnya 1 tugasan untuk dijana",
+        "error": "Sesi tidak dapat dijana. Cuba lagi.",
+        "success": "Tajuk dan penerangan sesi berjaya dijana."
+      },
       "name": "Nama sesi",
       "nameRequired": "Masukkan nama sesi.",
       "category": "Kategori",

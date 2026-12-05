@@ -1214,7 +1214,12 @@
       "submit": "Add task",
       "saveError": "That change could not be saved.",
       "estimateDecrease": "Decrease estimate minutes",
-      "estimateIncrease": "Increase estimate minutes"
+      "estimateIncrease": "Increase estimate minutes",
+      "fill": {
+        "button": "Fill it for me",
+        "generating": "Filling…",
+        "error": "Could not fill the task. Try again."
+      }
     },
     "quickAdd": {
       "label": "New task",
@@ -1323,6 +1328,13 @@
       "retry": "Try again",
       "defaultName": "Focus session",
       "defaultActivity": "Focus session",
+      "generate": {
+        "button": "Generate for me",
+        "generating": "Generating…",
+        "noTasks": "You must select at least 1 task to generate",
+        "error": "Could not generate the session. Try again.",
+        "success": "Session title and description generated successfully."
+      },
       "name": "Session name",
       "nameRequired": "Enter a session name.",
       "category": "Category",
