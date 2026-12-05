@@ -2013,11 +2013,20 @@
     "color": "Color",
     "save": "Save availability",
     "saved": "Saved",
+    "edit": "Edit",
+    "discard": "Discard",
+    "delete": "Delete",
+    "saveError": "That change could not be saved.",
+    "confirmDeleteTitle": "Delete this block?",
+    "confirmDeleteBody": "“{title}” will be removed from the planner.",
     "availability": {
       "title": "Available focus time",
       "default": "Default 08:00–22:00",
       "hint": "Add one or more windows per day when you can focus.",
       "add": "Add window",
+      "duplicate": "Duplicate window",
+      "quickSetup": "Quick setup",
+      "quickSetupApply": "Use this schedule",
       "overlap": "These windows overlap. Adjust the highlighted times before saving."
     },
     "preview": {
@@ -2027,7 +2036,8 @@
       "title": "Fixed commitments",
       "name": "Title",
       "category": "Category",
-      "add": "Add fixed block"
+      "add": "Add fixed block",
+      "editTitle": "Edit fixed commitment"
     },
     "flexible": {
       "title": "Flexible time",
@@ -2036,6 +2046,7 @@
       "duration": "Minutes",
       "times": "Times per week",
       "add": "Add flexible block",
+      "editTitle": "Edit flexible time",
       "durationDecrease": "Decrease minutes",
       "durationIncrease": "Increase minutes",
       "timesDecrease": "Decrease times per week",

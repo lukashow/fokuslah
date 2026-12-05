@@ -2004,7 +2004,7 @@
   "calendarSetup": {
     "title": "Sediakan minggu anda",
     "subtitle": "Tandakan bila anda boleh fokus, kemudian blok masa yang tidak boleh diubah.",
-    "back": "Kembali ke kalendar",
+    "back": "Kembali ke perancang",
     "day": "Hari",
     "from": "Dari",
     "to": "Hingga",
@@ -2013,11 +2013,20 @@
     "color": "Warna",
     "save": "Simpan ketersediaan",
     "saved": "Disimpan",
+    "edit": "Edit",
+    "discard": "Batal",
+    "delete": "Padam",
+    "saveError": "Perubahan itu tidak dapat disimpan.",
+    "confirmDeleteTitle": "Padam blok ini?",
+    "confirmDeleteBody": "“{title}” akan dibuang daripada perancang.",
     "availability": {
       "title": "Masa fokus tersedia",
       "default": "Lalai 08:00–22:00",
       "hint": "Tambah satu atau lebih tetingkap setiap hari apabila anda boleh fokus.",
       "add": "Tambah tetingkap",
+      "duplicate": "Duplikasi tetingkap",
+      "quickSetup": "Persediaan pantas",
+      "quickSetupApply": "Gunakan jadual ini",
       "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
     },
     "preview": {
@@ -2027,7 +2036,8 @@
       "title": "Komitmen tetap",
       "name": "Tajuk",
       "category": "Kategori",
-      "add": "Tambah blok tetap"
+      "add": "Tambah blok tetap",
+      "editTitle": "Edit komitmen tetap"
     },
     "flexible": {
       "title": "Masa fleksibel",
@@ -2036,6 +2046,7 @@
       "duration": "Minit",
       "times": "Kali seminggu",
       "add": "Tambah blok fleksibel",
+      "editTitle": "Edit masa fleksibel",
       "durationDecrease": "Kurangkan minit",
       "durationIncrease": "Tambah minit",
       "timesDecrease": "Kurangkan kali seminggu",
