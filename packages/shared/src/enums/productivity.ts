@@ -20,5 +20,9 @@ export type HabitScheduleMode = (typeof HABIT_SCHEDULE_MODES)[number];
 export const MEDIA_KINDS = ['MUSIC', 'BACKGROUND_IMAGE', 'BACKGROUND_VIDEO'] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
+/** Code-rendered ambience backdrops that are not catalog media assets. */
+export const BACKGROUND_SCENES = ['NONE', 'CANYON', 'YOUTUBE'] as const;
+export type BackgroundScene = (typeof BACKGROUND_SCENES)[number];
+
 export const MEDIA_SOURCES = ['STATIC', 'YOUTUBE', 'STREAM'] as const;
 export type MediaSource = (typeof MEDIA_SOURCES)[number];
