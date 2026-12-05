@@ -5,5 +5,6 @@ export * from './components/ui/kbd';
 export * from './components/ui/number-input';
 export * from './components/ui/popover';
 export * from './components/ui/select';
+export * from './components/ui/time-picker';
 export * from './layouts/dashboard-layout';
 export * from './icons';
