@@ -27,9 +27,22 @@ export function firebaseLoginTarget(next: string | null, locale: string): string
   return target + parsed.search + parsed.hash;
 }
 
+/** Read only a literal loopback HTTP origin; Web test/release builds ignore the variable. */
+export function firebaseAuthEmulatorUrl(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL;
+  if (process.env.NODE_ENV !== 'development' || !value) return;
+  const match = /^http:\/\/(?:127\.0\.0\.1|localhost):([1-9][0-9]{0,4})$/.exec(value);
+  if (match?.[0] === value && Number(match[1]) <= 65535) return value;
+}
+
+export function isFirebaseAuthDemoProject(): boolean {
+  return process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.startsWith('demo-') === true;
+}
+
 export function firebaseBrowserEnabled(): boolean {
   return (
     process.env.NEXT_PUBLIC_FEATURE_FIREBASE_AUTH === 'true' &&
+    (!isFirebaseAuthDemoProject() || firebaseAuthEmulatorUrl() !== undefined) &&
     Boolean(
       process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
       process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&

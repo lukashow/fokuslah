@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { contentSecurityPolicy } from './content-security-policy';
 import {
+  firebaseAuthEmulatorUrl,
   firebaseBrowserEnabled,
   firebaseLoginTarget,
   isFirebaseAuthRoute,
@@ -49,4 +50,39 @@ it('preserves the normal CSP and enables limited auth CSP only with full config'
   expect(contentSecurityPolicy('fixture', undefined, false, firebaseBrowserEnabled())).toContain(
     'https://securetoken.googleapis.com',
   );
+});
+
+it('allows only the loopback origin in development auth CSP', () => {
+  vi.stubEnv('NODE_ENV', 'development');
+  const url = 'http://localhost:9099';
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', url);
+  const auth = contentSecurityPolicy('fixture', undefined, true, true, firebaseAuthEmulatorUrl());
+  expect(auth).toContain(`connect-src 'self' ${url};`);
+  expect(auth).toContain(`frame-src 'self' ${url};`);
+  expect(auth).not.toMatch(/googleapis|accounts\.google\.com/);
+  const bootstrap = 'https://apis.google.com/js/api.js';
+  expect(auth).toContain(bootstrap);
+  expect(auth).toContain('https://apis.google.com/_/scs/abc-static/_/js/');
+  expect(auth).not.toContain("'strict-dynamic'");
+  const nonAuth = contentSecurityPolicy('fixture', undefined, true, false, url);
+  const production = contentSecurityPolicy('fixture', undefined, false, true, url);
+  for (const policy of [nonAuth, production]) {
+    expect(policy).not.toContain(url);
+    expect(policy).not.toContain(bootstrap);
+    expect(policy).toContain("'strict-dynamic'");
+  }
+});
+
+it('keeps demo auth disabled when the development emulator is not valid', () => {
+  vi.stubEnv('NODE_ENV', 'development');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'demo-fokuslah');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'fixture');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_APP_ID', 'fixture');
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', 'http://remote.example:9099');
+  expect(firebaseBrowserEnabled()).toBe(false);
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', 'http://127.0.0.1:9099');
+  expect(firebaseBrowserEnabled()).toBe(true);
+  vi.stubEnv('NODE_ENV', 'production');
+  expect(firebaseBrowserEnabled()).toBe(false);
 });

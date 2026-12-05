@@ -4,7 +4,11 @@ import { hasLocale } from 'next-intl';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { contentSecurityPolicy } from './lib/content-security-policy';
-import { firebaseBrowserEnabled, isFirebaseAuthRoute } from './lib/firebase-auth-boundary';
+import {
+  firebaseAuthEmulatorUrl,
+  firebaseBrowserEnabled,
+  isFirebaseAuthRoute,
+} from './lib/firebase-auth-boundary';
 import { getPublicWebEnv, isDevelopment } from './lib/env';
 
 const localize = createMiddleware(routing);
@@ -31,6 +35,7 @@ export default function proxy(request: NextRequest) {
     getPublicWebEnv().realtimeOrigin,
     isDevelopment(),
     authRoute,
+    authRoute ? firebaseAuthEmulatorUrl() : undefined,
   );
   // Overwrite incoming values BEFORE next-intl forwards the rewritten request to Next SSR.
   request.headers.set('Content-Security-Policy', policy);
