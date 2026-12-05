@@ -9,6 +9,8 @@ export const ICONS = {
   'arrow-right': 'icon-[tabler--arrow-right]',
   bell: 'icon-[tabler--bell]',
   'brand-facebook': 'icon-[tabler--brand-facebook]',
+  'brand-github': 'icon-[tabler--brand-github]',
+  'brand-google': 'icon-[tabler--brand-google]',
   'brand-instagram': 'icon-[tabler--brand-instagram]',
   'brand-x': 'icon-[tabler--brand-x]',
   calendar: 'icon-[tabler--calendar]',
