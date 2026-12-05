@@ -548,6 +548,10 @@
     "secondarySignedIn": "Take me there!"
   },
   "auth": {
+    "canyon": {
+      "copyright": "© 2026 Stuck Queue Valley. Licensed under MIT.",
+      "buildHash": "Build {hash} · illustration generated from the system build hash (just for fun!)"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "Sign-in isn’t configured for this site. Contact the site administrator.",
@@ -2143,7 +2147,18 @@
       "clear": "Clear",
       "youtubeSaved": "Saved video: {id}",
       "selected": "Selected: {title}",
-      "noneBody": "Keep the scene plain and quiet."
+      "noneBody": "Keep the scene plain and quiet.",
+      "canyon": "Animated canyon",
+      "youtube": "YouTube video",
+      "editYoutube": "Edit YouTube link",
+      "adjustmentsTitle": "Background adjustments",
+      "adjustmentsBody": "Tune the selected background. Changes apply live and are saved with your preferences.",
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "saturation": "Saturation",
+      "temperature": "Temperature",
+      "blur": "Blur",
+      "resetAdjustments": "Reset"
     },
     "attributions": {
       "title": "Attributions",
@@ -2182,7 +2197,11 @@
       "image": "Image",
       "youtubeSaved": "Your YouTube video",
       "hint": "Saved backgrounds from ambience settings appear here. Change the YouTube video there.",
-      "noVideo": "No ambience video yet — set one under Scene background."
+      "noVideo": "No ambience video yet — set one under Scene background.",
+      "canyon": "Animated canyon",
+      "canyonBody": "A live landscape that follows your local time",
+      "youtube": "YouTube video",
+      "youtubeBody": "Play your saved YouTube link behind the session"
     }
   },
   "pwa": {

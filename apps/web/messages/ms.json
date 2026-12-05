@@ -548,6 +548,10 @@
     "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
+    "canyon": {
+      "copyright": "© 2026 Stuck Queue Valley. Dilesenkan di bawah MIT.",
+      "buildHash": "Binaan {hash} · ilustrasi dijana daripada hash binaan sistem (sekadar suka-suka!)"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "Log masuk belum dikonfigurasi untuk laman ini. Hubungi pentadbir laman.",
@@ -2143,7 +2147,18 @@
       "clear": "Kosongkan",
       "youtubeSaved": "Video disimpan: {id}",
       "selected": "Dipilih: {title}",
-      "noneBody": "Kekalkan suasana yang ringkas dan tenang."
+      "noneBody": "Kekalkan suasana yang ringkas dan tenang.",
+      "canyon": "Ngarai beranimasi",
+      "youtube": "Video YouTube",
+      "editYoutube": "Edit pautan YouTube",
+      "adjustmentsTitle": "Pelarasan latar belakang",
+      "adjustmentsBody": "Laraskan latar belakang yang dipilih. Perubahan digunakan secara langsung dan disimpan bersama pilihan anda.",
+      "brightness": "Kecerahan",
+      "contrast": "Kontras",
+      "saturation": "Ketepuan",
+      "temperature": "Suhu",
+      "blur": "Kabur",
+      "resetAdjustments": "Set semula"
     },
     "attributions": {
       "title": "Atribusi",
@@ -2182,7 +2197,11 @@
       "image": "Imej",
       "youtubeSaved": "Video YouTube anda",
       "hint": "Latar belakang tersimpan dari tetapan suasana muncul di sini. Tukar video YouTube di sana.",
-      "noVideo": "Belum ada video suasana — tetapkan di Latar belakang suasana."
+      "noVideo": "Belum ada video suasana — tetapkan di Latar belakang suasana.",
+      "canyon": "Ngarai beranimasi",
+      "canyonBody": "Landskap langsung yang mengikut waktu tempatan anda",
+      "youtube": "Video YouTube",
+      "youtubeBody": "Mainkan pautan YouTube tersimpan di belakang sesi"
     }
   },
   "pwa": {

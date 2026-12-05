@@ -548,6 +548,10 @@
     "secondarySignedIn": "带我去！"
   },
   "auth": {
+    "canyon": {
+      "copyright": "© 2026 Stuck Queue Valley。基于 MIT 许可证授权。",
+      "buildHash": "构建 {hash} · 插图根据系统构建哈希生成（纯属娱乐！）"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "此网站尚未配置登录服务。请联系网站管理员。",
@@ -2143,7 +2147,18 @@
       "clear": "清除",
       "youtubeSaved": "已保存视频：{id}",
       "selected": "已选择：{title}",
-      "noneBody": "保持简洁安静的场景。"
+      "noneBody": "保持简洁安静的场景。",
+      "canyon": "动画峡谷",
+      "youtube": "YouTube 视频",
+      "editYoutube": "编辑 YouTube 链接",
+      "adjustmentsTitle": "背景调整",
+      "adjustmentsBody": "调整所选背景。更改会实时应用并随你的偏好保存。",
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "saturation": "饱和度",
+      "temperature": "色温",
+      "blur": "模糊",
+      "resetAdjustments": "重置"
     },
     "attributions": {
       "title": "署名",
@@ -2182,7 +2197,11 @@
       "image": "图片",
       "youtubeSaved": "你的 YouTube 视频",
       "hint": "氛围设置中保存的背景会显示在这里。请在氛围设置中更改 YouTube 视频。",
-      "noVideo": "还没有氛围视频 —— 请在场景背景中设置。"
+      "noVideo": "还没有氛围视频 —— 请在场景背景中设置。",
+      "canyon": "动画峡谷",
+      "canyonBody": "跟随本地时间变化的实时风景",
+      "youtube": "YouTube 视频",
+      "youtubeBody": "在专注会话背后播放你保存的 YouTube 链接"
     }
   },
   "pwa": {
