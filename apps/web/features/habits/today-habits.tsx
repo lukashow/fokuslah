@@ -5,7 +5,6 @@ import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { Badge, PillButton, SkeletonRows, Surface, pillButtonClasses } from '@/components/design';
-import { Rise } from '@/components/motion/dashboard-motion';
 import { usePreferencesQuery } from '@/features/users';
 import { useAddHabitCheckInMutation, useHabitsQuery, useRemoveHabitCheckInMutation } from './hooks';
 import { currentWeekCount } from './progress';
@@ -68,7 +67,7 @@ export function TodayHabits() {
       ) : null}
       {active.length > 0 ? (
         <ul className="flex flex-col gap-1">
-          {active.map((habit, index) => {
+          {active.map((habit) => {
             const met = habit.today.count >= habit.dailyTarget;
             const daysLeft =
               habit.frequency === 'WEEKLY' && habit.timesPerWeek
@@ -79,36 +78,32 @@ export function TodayHabits() {
                   )
                 : null;
             return (
-              <li key={habit.id}>
-                <Rise when={!habits.isLoading} delay={index * 0.06}>
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg px-2 py-2">
-                    <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
-                      {habit.name}
-                    </span>
-                    {daysLeft !== null ? (
-                      <Badge variant="sky">{t('daysLeft', { count: daysLeft })}</Badge>
-                    ) : null}
-                    <Badge variant={met ? 'sage' : 'lavender'}>
-                      {habit.today.count}/{habit.dailyTarget}
-                    </Badge>
-                    <PillButton
-                      size="sm"
-                      variant={met ? 'outline' : 'primary'}
-                      disabled={add.isPending || remove.isPending}
-                      onClick={() =>
-                        habit.today.count < habit.today.target
-                          ? add.mutate({ id: habit.id })
-                          : remove.mutate({ id: habit.id, localDate: today })
-                      }
-                      aria-label={
-                        met ? t('uncheck', { name: habit.name }) : t('check', { name: habit.name })
-                      }
-                    >
-                      <Icon name="check" className="size-3.5" />
-                    </PillButton>
-                  </div>
-                </Rise>
+              <li key={habit.id} className="flex flex-wrap items-center gap-2 rounded-lg px-2 py-2">
+                <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
+                  {habit.name}
+                </span>
+                {daysLeft !== null ? (
+                  <Badge variant="sky">{t('daysLeft', { count: daysLeft })}</Badge>
+                ) : null}
+                <Badge variant={met ? 'sage' : 'lavender'}>
+                  {habit.today.count}/{habit.dailyTarget}
+                </Badge>
+                <PillButton
+                  size="sm"
+                  variant={met ? 'outline' : 'primary'}
+                  disabled={add.isPending || remove.isPending}
+                  onClick={() =>
+                    habit.today.count < habit.today.target
+                      ? add.mutate({ id: habit.id })
+                      : remove.mutate({ id: habit.id, localDate: today })
+                  }
+                  aria-label={
+                    met ? t('uncheck', { name: habit.name }) : t('check', { name: habit.name })
+                  }
+                >
+                  <Icon name="check" className="size-3.5" />
+                </PillButton>
               </li>
             );
           })}
