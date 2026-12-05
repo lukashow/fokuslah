@@ -1479,6 +1479,14 @@
       "startedAt": "开始于 {date}",
       "notAvailable": "不可用",
       "productiveShare": "占专注的 {percent}%",
+      "ai": {
+        "title": "AI 总结",
+        "loading": "正在生成你的总结…",
+        "error": "无法生成 AI 总结。",
+        "retry": "重试",
+        "recommendations": "建议",
+        "note": "根据本次会话数据生成。"
+      },
       "metrics": {
         "title": "指标",
         "focus": "专注时间",

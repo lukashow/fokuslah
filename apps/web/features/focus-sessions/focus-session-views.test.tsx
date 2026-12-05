@@ -36,6 +36,12 @@ vi.mock('./hooks', () => ({
       tasksCompleted: [],
     },
   }),
+  useSessionAiSummaryQuery: () => ({
+    data: { summary: 'Good focus.', recommendations: ['Keep going.'] },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
   useFocusSessionHistoryQuery: () => ({
     data: {
       items: [

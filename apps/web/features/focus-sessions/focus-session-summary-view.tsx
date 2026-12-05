@@ -4,18 +4,17 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import type { GoalProgress } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
-import { Badge, PillLink, Surface } from '@/components/design';
-import { PageSkeleton } from '@/components/design/skeleton';
+import { Badge, PillButton, PillLink, Surface } from '@/components/design';
+import { PageSkeleton, SkeletonRows } from '@/components/design/skeleton';
 import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
 import { formatClock } from './timer';
 import { productivityFormat } from './productivity-format';
-import { sessionErrorCode, useFocusSessionQuery, useFocusSessionSummaryQuery } from './hooks';
-
-const STATUS_TONE = {
-  COMPLETED: 'sage',
-  ABORTED: 'peach',
-  ACTIVE: 'lavender',
-} as const;
+import {
+  sessionErrorCode,
+  useFocusSessionQuery,
+  useFocusSessionSummaryQuery,
+  useSessionAiSummaryQuery,
+} from './hooks';
 
 const GOAL_TONE = {
   daily: 'bg-lavender',
@@ -30,6 +29,8 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
   const format = useFormatter();
   const summary = useFocusSessionSummaryQuery(sessionId);
   const detail = useFocusSessionQuery(sessionId);
+  // Start the AI request only once the deterministic summary is available.
+  const aiSummary = useSessionAiSummaryQuery(sessionId, summary.isSuccess);
 
   if (summary.isLoading) {
     return <PageSkeleton label={t('loading')} />;
@@ -68,9 +69,6 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
       <Surface className="flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <Badge variant={STATUS_TONE[data.status]} className="w-fit">
-              {t(`status.${data.status}`)}
-            </Badge>
             <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
               {data.name}
             </h1>
@@ -96,6 +94,58 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
           </div>
         </div>
 
+        <section
+          aria-labelledby="summary-ai"
+          className="flex flex-col gap-3 rounded-tile border border-lavender bg-lavender/30 p-4 dark:border-lavender/30 dark:bg-lavender/10"
+        >
+          <div className="flex items-center gap-2">
+            <Icon name="sparkles" className="size-4 text-ink dark:text-white" />
+            <h2 id="summary-ai" className="text-sm font-semibold text-ink dark:text-white">
+              {t('ai.title')}
+            </h2>
+          </div>
+          {aiSummary.isLoading ? (
+            <div role="status" aria-label={t('ai.loading')}>
+              <SkeletonRows count={2} />
+              <span className="sr-only">{t('ai.loading')}</span>
+            </div>
+          ) : aiSummary.isError ? (
+            <div className="flex flex-col items-start gap-2">
+              <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                {t('ai.error')}
+              </p>
+              <PillButton
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void aiSummary.refetch()}
+              >
+                {t('ai.retry')}
+              </PillButton>
+            </div>
+          ) : aiSummary.data ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm leading-relaxed text-ink dark:text-white">
+                {aiSummary.data.summary}
+              </p>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('ai.recommendations')}
+                </p>
+                <ul className="mt-1 flex flex-col gap-1 text-sm text-ink/90 dark:text-white/90">
+                  {aiSummary.data.recommendations.map((recommendation, index) => (
+                    <li key={index} className="flex gap-2">
+                      <span aria-hidden="true">•</span>
+                      <span>{recommendation}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <p className="text-[10px] text-muted-foreground">{t('ai.note')}</p>
+            </div>
+          ) : null}
+        </section>
+
         <section aria-labelledby="summary-metrics" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <h2 id="summary-metrics" className="text-lg font-semibold text-ink dark:text-white">
@@ -107,7 +157,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
                 : t('productiveShare', { percent: productiveShare })}
             </p>
           </div>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatCard
               tone="bg-lavender"
               icon="clock"

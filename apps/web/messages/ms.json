@@ -1479,6 +1479,14 @@
       "startedAt": "Dimulakan {date}",
       "notAvailable": "Tidak tersedia",
       "productiveShare": "{percent}% daripada fokus",
+      "ai": {
+        "title": "Ringkasan AI",
+        "loading": "Menjana ringkasan anda…",
+        "error": "Ringkasan AI tidak dapat dijana.",
+        "retry": "Cuba lagi",
+        "recommendations": "Cadangan",
+        "note": "Dijana daripada data sesi ini."
+      },
       "metrics": {
         "title": "Metrik",
         "focus": "Masa fokus",

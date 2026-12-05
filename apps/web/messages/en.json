@@ -1479,6 +1479,14 @@
       "startedAt": "Started {date}",
       "notAvailable": "Not available",
       "productiveShare": "{percent}% of focus",
+      "ai": {
+        "title": "AI summary",
+        "loading": "Generating your summary…",
+        "error": "Could not generate the AI summary.",
+        "retry": "Try again",
+        "recommendations": "Recommendations",
+        "note": "Generated from this session's data."
+      },
       "metrics": {
         "title": "Metrics",
         "focus": "Focus time",

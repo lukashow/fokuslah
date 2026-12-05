@@ -7,6 +7,7 @@ import type {
   FocusSessionList,
   FocusSessionState,
   PickSessionTasksResult,
+  SessionAiSummary,
   SessionDraft,
   SessionSummary,
   SessionTaskPanel,
@@ -93,6 +94,20 @@ export function useFocusSessionSummaryQuery(id: string) {
         params: { path: { id } },
       });
       return unwrap(data, error) as unknown as SessionSummary;
+    },
+  });
+}
+
+export function useSessionAiSummaryQuery(id: string, enabled = true) {
+  const token = useStateToken();
+  return useQuery({
+    enabled: Boolean(token) && Boolean(id) && enabled,
+    queryKey: focusSessionKeys.aiSummary(id),
+    queryFn: async () => {
+      const { data, error } = await api.POST('/focus-sessions/{id}/ai-summary', {
+        params: { path: { id } },
+      });
+      return unwrap(data, error) as unknown as SessionAiSummary;
     },
   });
 }
