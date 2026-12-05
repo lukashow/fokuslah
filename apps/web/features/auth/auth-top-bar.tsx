@@ -17,6 +17,7 @@ function AuthLocaleMenu() {
       compact
       queryForLocale={(locale) => {
         const params = new URLSearchParams(search.toString());
+        for (const key of ['oobCode', 'apiKey', 'continueUrl', 'mode', 'lang']) params.delete(key);
         const next = rebaseAuthNext(params.get('next'), locale);
         if (next) params.set('next', next);
         else params.delete('next');

@@ -1,10 +1,33 @@
 import { LOCALES, type Locale } from '@fokuslah/shared';
 
 /** CR-0025: exact localized app routes; no prefix match (including verify-email/pending). */
-const authRoutes = new Set(['/login', '/register', '/forgot-password', '/verify-email']);
+const authRoutes = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/verify-email',
+  '/auth/action',
+]);
 export function isFirebaseAuthRoute(pathname: string, locales: readonly string[]): boolean {
   const [, locale, ...route] = pathname.split('/');
   return locales.includes(locale) && authRoutes.has('/' + route.join('/').replace(/\/$/, ''));
+}
+
+export function emailActionLocale(
+  lang: unknown,
+  continueUrl: unknown,
+  allowedOrigin: string | undefined,
+): Locale | undefined {
+  const language = LOCALES.find((locale) => locale === lang);
+  if (language || !allowedOrigin || typeof continueUrl !== 'string') return language;
+  try {
+    const url = new URL(continueUrl);
+    if (url.origin !== allowedOrigin || url.username || url.password || url.search || url.hash)
+      return;
+    return LOCALES.find((locale) => url.pathname === '/' + locale + '/auth/action');
+  } catch {
+    return;
+  }
 }
 
 function safeAuthPath(next: string | null): URL | undefined {

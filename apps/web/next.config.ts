@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     'http://192.168.1.112',
   ],
   reactStrictMode: true,
+  logging: { incomingRequests: { ignore: [/\/(?:en|ms|zh-CN)\/auth\/action(?:[/?]|$)/] } },
   async headers() {
     return [
       {
@@ -40,6 +41,13 @@ const nextConfig: NextConfig = {
           ...(isProductionBuild
             ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]
             : []),
+        ],
+      },
+      {
+        source: '/:locale(en|ms|zh-CN)/auth/action',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
         ],
       },
       {

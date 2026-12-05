@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { contentSecurityPolicy } from './content-security-policy';
 import {
+  emailActionLocale,
   firebaseAuthEmulatorUrl,
   firebaseBrowserEnabled,
   firebaseLoginTarget,
@@ -11,14 +12,17 @@ import {
 
 afterEach(() => vi.unstubAllEnvs());
 const locales = ['en', 'ms', 'zh-CN'];
-it('limits the exception to the four exact localized routes', () => {
+it('limits the exception to the exact localized auth routes', () => {
   for (const locale of locales)
-    for (const route of ['login', 'register', 'forgot-password', 'verify-email'])
+    for (const route of ['login', 'register', 'forgot-password', 'verify-email', 'auth/action'])
       expect(isFirebaseAuthRoute(`/${locale}/${route}`, locales)).toBe(true);
   for (const path of [
     '/',
     '/en',
     '/en/verify-email/pending',
+    '/en/auth/action/extra',
+    '/xx/auth/action',
+    '/auth/action',
     '/en/reset-password',
     '/en/dashboard',
     '/en/focus',
@@ -26,6 +30,17 @@ it('limits the exception to the four exact localized routes', () => {
     '/xx/login',
   ])
     expect(isFirebaseAuthRoute(path, locales)).toBe(false);
+});
+it('chooses a supported action locale without accepting external continuation URLs', () => {
+  const origin = 'https://app.example';
+  expect(emailActionLocale('ms', 'https://foreign.example/en/auth/action', origin)).toBe('ms');
+  expect(emailActionLocale(undefined, origin + '/zh-CN/auth/action', origin)).toBe('zh-CN');
+  expect(
+    emailActionLocale(undefined, 'https://foreign.example/en/auth/action', origin),
+  ).toBeUndefined();
+  expect(
+    emailActionLocale('xx', origin + '/ms/auth/action?oobCode=fixture', origin),
+  ).toBeUndefined();
 });
 it('accepts the localized continuation and rejects ambiguous redirect destinations', () => {
   expect(firebaseLoginTarget('/en/focus?from=login', 'en')).toBe('/focus?from=login');

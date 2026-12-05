@@ -1,4 +1,4 @@
-/** Imported dynamically from the four auth pages only. */
+/** Imported dynamically from the isolated auth documents only. */
 import { initializeApp, getApps } from 'firebase/app';
 import * as sdk from 'firebase/auth';
 import { firebaseAuthEmulatorUrl, isFirebaseAuthDemoProject } from '@/lib/firebase-auth-boundary';
