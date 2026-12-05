@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { chromium, type Locator } from '@playwright/test';
+import { web } from './auth-smoke-origin';
 
-const web = 'http://localhost:3000';
 const emulator = 'http://127.0.0.1:9099';
 const bootstrapPaths = ['/js/api.js', '/_/scs/abc-static/_/js/'];
 
@@ -111,15 +111,21 @@ async function run(): Promise<void> {
     const loginRatios = await contrast(login, '.bg-mist');
 
     await page.goto(web + '/en/register');
-    await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Create account with Google', exact: true }).click();
+    assert.equal(await page.getByRole('checkbox').count(), 0);
+    await page.getByRole('button', { name: 'Continue with Google', exact: true }).click();
     await page.waitForURL((url) => url.origin === emulator);
     await page.getByRole('button', { name: /Add new account/ }).click();
     await page.locator('#email-input').fill('auth-smoke-' + Date.now() + '@example.test');
     await page.locator('#display-name-input').fill('Auth Smoke');
     await page.getByRole('button', { name: /Sign in with Google.com/i }).click();
-    // No post-redirect form may be needed: the consent must survive the real SDK round trip.
     try {
+      await page
+        .getByRole('heading', { name: 'Finish account setup' })
+        .waitFor({ timeout: 20_000 });
+      assert.ok(!(await context.cookies()).some((cookie) => cookie.name === 'fk_auth'));
+      await page.getByLabel('Display name').fill('Auth Smoke');
+      await page.getByRole('checkbox').check();
+      await page.getByRole('button', { name: 'Create account', exact: true }).click();
       await page.waitForURL(/\/en\/onboarding$/, { timeout: 20000 });
     } catch {
       const alerts = await page.getByRole('alert').allTextContents();
@@ -153,7 +159,9 @@ async function run(): Promise<void> {
       });
     });
     await page.goto(web + '/en/dashboard');
-    const summary = page.locator('.bg-peach a[href$="/fixture-completed-session/summary"]');
+    const summary = page
+      .locator('.bg-peach a[href$="/fixture-completed-session/summary"]')
+      .filter({ hasText: /^Open the summary$/ });
     await summary.waitFor();
     const dashboardRatios = await contrast(summary, '.bg-peach');
     assert.deepEqual([...unexpected], [], 'Unexpected app-document or unrecognized requests');
