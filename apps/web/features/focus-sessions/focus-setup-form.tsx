@@ -7,7 +7,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence } from 'framer-motion';
-import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
+import {
+  DashboardZones,
+  ModalOverlay,
+  ModalPanel,
+  SkeletonHandoff,
+  Zone,
+} from '@/components/motion/dashboard-motion';
 import {
   APP_ROUTES,
   SESSION_CATEGORIES,
@@ -249,9 +255,6 @@ export function FocusSetupForm() {
     });
   });
 
-  if (tasks.isLoading) {
-    return <PageSkeleton label={t('loading')} />;
-  }
   if (tasks.isError) {
     return (
       <div className="flex flex-col items-start gap-3">
@@ -272,260 +275,268 @@ export function FocusSetupForm() {
   const errorCode = start.isError ? sessionErrorCode(start.error) : null;
 
   return (
-    <div className="grid w-full items-start gap-6 xl:grid-cols-2">
-      <form
-        className="flex w-full flex-col gap-6 rounded-card border border-white/80 bg-white/90 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 sm:p-6"
-        onSubmit={submit}
-        noValidate
-      >
-        <header>
-          <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
-            {t('title')}
-          </h1>
-          <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
-        </header>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-semibold text-ink dark:text-white">
-            {t('tasks.label')}
-          </legend>
-          <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
-          {openTasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-              {openTasks.map((task) => {
-                const checked = taskIds.includes(task.id);
-                return (
-                  <li key={task.id}>
-                    <CheckboxItem
-                      id={`task-${task.id}`}
-                      checked={checked}
-                      disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
-                      onCheckedChange={(next) => toggleTask(task.id, next)}
-                      label={
-                        <label htmlFor={`task-${task.id}`} className="text-left">
-                          {task.title}
-                        </label>
-                      }
-                    >
-                      {checked ? (
-                        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <input
-                            type="radio"
-                            name="current-task"
-                            aria-label={t('tasks.current', { title: task.title })}
-                            className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
-                            checked={currentTaskId === task.id}
-                            onChange={() => chooseCurrent(task.id)}
-                          />
-                          {t('tasks.current')}
-                        </label>
-                      ) : null}
-                    </CheckboxItem>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <p className="text-xs text-muted-foreground">
-            {taskIds.length >= SESSION_MAX_TASKS
-              ? t('tasks.max')
-              : t('tasks.count', { count: taskIds.length })}
-          </p>
-        </fieldset>
-
-        <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-          {t('name')}
-          <Input {...register('name')} />
-          {formState.errors.name ? (
-            <span role="alert" className="text-xs text-red-600 dark:text-red-400">
-              {t('nameRequired')}
-            </span>
-          ) : null}
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-          {t('category')}
-          <Select
-            value={categoryValue}
-            onValueChange={(value) =>
-              setValue('category', value as (typeof SESSION_CATEGORIES)[number])
-            }
+    <SkeletonHandoff loading={tasks.isLoading} skeleton={<PageSkeleton label={t('loading')} />}>
+      <DashboardZones className="grid w-full items-start gap-6 xl:grid-cols-2">
+        <Zone>
+          <form
+            className="flex w-full flex-col gap-6 rounded-card border border-white/80 bg-white/90 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90 sm:p-6"
+            onSubmit={submit}
+            noValidate
           >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SESSION_CATEGORIES.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {t(`categories.${category}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </label>
+            <header>
+              <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+                {t('title')}
+              </h1>
+              <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
+            </header>
 
-        <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-          {t('intendedActivity')}
-          <textarea
-            className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-            {...register('intendedActivity')}
-          />
-        </label>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="text-sm font-semibold text-ink dark:text-white">
+                {t('tasks.label')}
+              </legend>
+              <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
+              {openTasks.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+                  {openTasks.map((task) => {
+                    const checked = taskIds.includes(task.id);
+                    return (
+                      <li key={task.id}>
+                        <CheckboxItem
+                          id={`task-${task.id}`}
+                          checked={checked}
+                          disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
+                          onCheckedChange={(next) => toggleTask(task.id, next)}
+                          label={
+                            <label htmlFor={`task-${task.id}`} className="text-left">
+                              {task.title}
+                            </label>
+                          }
+                        >
+                          {checked ? (
+                            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              <input
+                                type="radio"
+                                name="current-task"
+                                aria-label={t('tasks.current', { title: task.title })}
+                                className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
+                                checked={currentTaskId === task.id}
+                                onChange={() => chooseCurrent(task.id)}
+                              />
+                              {t('tasks.current')}
+                            </label>
+                          ) : null}
+                        </CheckboxItem>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {taskIds.length >= SESSION_MAX_TASKS
+                  ? t('tasks.max')
+                  : t('tasks.count', { count: taskIds.length })}
+              </p>
+            </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-sm font-semibold text-ink dark:text-white">
-            {t('timer.label')}
-          </legend>
-          <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-            {t('timer.preset')}
-            <Select
-              value={preset}
-              onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TIMER_PRESETS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`timer.presets.${value}`)}
-                  </SelectItem>
-                ))}
-                <SelectItem value="CUSTOM">{t('timer.custom')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </label>
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+              {t('name')}
+              <Input {...register('name')} />
+              {formState.errors.name ? (
+                <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {t('nameRequired')}
+                </span>
+              ) : null}
+            </label>
 
-          {preset === 'CUSTOM' ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <NumberField
-                label={t('timer.focusMinutes')}
-                min={MIN_FOCUS_MINUTES}
-                max={SESSION_TIMER_BOUNDS.focusMinutes.max}
-                t={tTimer}
-                registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+              {t('category')}
+              <Select
+                value={categoryValue}
+                onValueChange={(value) =>
+                  setValue('category', value as (typeof SESSION_CATEGORIES)[number])
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SESSION_CATEGORIES.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {t(`categories.${category}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+              {t('intendedActivity')}
+              <textarea
+                className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                {...register('intendedActivity')}
               />
-              <NumberField
-                label={t('timer.shortBreakMinutes')}
-                min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
-                max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
-                t={tTimer}
-                registration={register('timerConfig.shortBreakMinutes', { valueAsNumber: true })}
-              />
-              <NumberField
-                label={t('timer.longBreakMinutes')}
-                min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
-                max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
-                t={tTimer}
-                registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
-              />
-              <NumberField
-                label={t('timer.cyclesBeforeLongBreak')}
-                min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
-                max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
-                t={tTimer}
-                registration={register('timerConfig.cyclesBeforeLongBreak', {
-                  valueAsNumber: true,
-                })}
-              />
-              <NumberField
-                label={t('timer.plannedCycles')}
-                min={SESSION_TIMER_BOUNDS.plannedCycles.min}
-                max={SESSION_TIMER_BOUNDS.plannedCycles.max}
-                t={tTimer}
-                registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
-              />
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {t('timer.summary', {
-                focus: timerConfig.focusMinutes,
-                shortBreak: timerConfig.shortBreakMinutes,
-                cycles: timerConfig.plannedCycles,
-              })}
-            </p>
-          )}
-        </fieldset>
+            </label>
 
-        {errorCode ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-            disabled={
-              start.isPending ||
-              screen.dialog ||
-              (screen.selected &&
-                (preferences.isPending || !screen.control.share || !screen.control.ready()))
-            }
-          >
-            {start.isPending ? t('starting') : t('start')}
-          </button>
-          <button
-            type="button"
-            className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
-            onClick={() => router.push(APP_ROUTES.DASHBOARD)}
-          >
-            {t('cancel')}
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {showOngoingDialog && ongoing ? (
-            <ModalOverlay
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="ongoing-session-title"
-              className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
-            >
-              <ModalPanel className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
-                <h2
-                  id="ongoing-session-title"
-                  className="text-lg font-semibold text-ink dark:text-white"
+            <fieldset className="flex flex-col gap-3">
+              <legend className="text-sm font-semibold text-ink dark:text-white">
+                {t('timer.label')}
+              </legend>
+              <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+                {t('timer.preset')}
+                <Select
+                  value={preset}
+                  onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
                 >
-                  {t('ongoingTitle')}
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {t('ongoingBody', { name: ongoing.name })}
-                </p>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <button
-                    type="button"
-                    className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
-                    disabled={endSession.isPending}
-                    onClick={endOngoing}
-                    data-testid="ongoing-end"
-                  >
-                    {endSession.isPending ? t('ongoingDismissing') : t('ongoingEnd')}
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
-                    onClick={continueOngoing}
-                    data-testid="ongoing-continue"
-                  >
-                    {t('ongoingContinue')}
-                  </button>
-                </div>
-              </ModalPanel>
-            </ModalOverlay>
-          ) : null}
-        </AnimatePresence>
-      </form>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIMER_PRESETS.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {t(`timer.presets.${value}`)}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="CUSTOM">{t('timer.custom')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </label>
 
-      <FocusProctoringPanel
-        selection={proctoring}
-        onSelectionChange={setProctoring}
-        screen={screen}
-      />
-    </div>
+              {preset === 'CUSTOM' ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <NumberField
+                    label={t('timer.focusMinutes')}
+                    min={MIN_FOCUS_MINUTES}
+                    max={SESSION_TIMER_BOUNDS.focusMinutes.max}
+                    t={tTimer}
+                    registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
+                  />
+                  <NumberField
+                    label={t('timer.shortBreakMinutes')}
+                    min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
+                    max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
+                    t={tTimer}
+                    registration={register('timerConfig.shortBreakMinutes', {
+                      valueAsNumber: true,
+                    })}
+                  />
+                  <NumberField
+                    label={t('timer.longBreakMinutes')}
+                    min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
+                    max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
+                    t={tTimer}
+                    registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
+                  />
+                  <NumberField
+                    label={t('timer.cyclesBeforeLongBreak')}
+                    min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
+                    max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
+                    t={tTimer}
+                    registration={register('timerConfig.cyclesBeforeLongBreak', {
+                      valueAsNumber: true,
+                    })}
+                  />
+                  <NumberField
+                    label={t('timer.plannedCycles')}
+                    min={SESSION_TIMER_BOUNDS.plannedCycles.min}
+                    max={SESSION_TIMER_BOUNDS.plannedCycles.max}
+                    t={tTimer}
+                    registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
+                  />
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t('timer.summary', {
+                    focus: timerConfig.focusMinutes,
+                    shortBreak: timerConfig.shortBreakMinutes,
+                    cycles: timerConfig.plannedCycles,
+                  })}
+                </p>
+              )}
+            </fieldset>
+
+            {errorCode ? (
+              <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                {tError.has(errorCode) ? tError(errorCode) : tError('GENERIC')}
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                disabled={
+                  start.isPending ||
+                  screen.dialog ||
+                  (screen.selected &&
+                    (preferences.isPending || !screen.control.share || !screen.control.ready()))
+                }
+              >
+                {start.isPending ? t('starting') : t('start')}
+              </button>
+              <button
+                type="button"
+                className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
+                onClick={() => router.push(APP_ROUTES.DASHBOARD)}
+              >
+                {t('cancel')}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showOngoingDialog && ongoing ? (
+                <ModalOverlay
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="ongoing-session-title"
+                  className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
+                >
+                  <ModalPanel className="flex w-full max-w-sm flex-col gap-3 rounded-tile bg-white p-5 dark:bg-[#1d1e24]">
+                    <h2
+                      id="ongoing-session-title"
+                      className="text-lg font-semibold text-ink dark:text-white"
+                    >
+                      {t('ongoingTitle')}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {t('ongoingBody', { name: ongoing.name })}
+                    </p>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <button
+                        type="button"
+                        className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium disabled:opacity-50"
+                        disabled={endSession.isPending}
+                        onClick={endOngoing}
+                        data-testid="ongoing-end"
+                      >
+                        {endSession.isPending ? t('ongoingDismissing') : t('ongoingEnd')}
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
+                        onClick={continueOngoing}
+                        data-testid="ongoing-continue"
+                      >
+                        {t('ongoingContinue')}
+                      </button>
+                    </div>
+                  </ModalPanel>
+                </ModalOverlay>
+              ) : null}
+            </AnimatePresence>
+          </form>
+        </Zone>
+
+        <Zone>
+          <FocusProctoringPanel
+            selection={proctoring}
+            onSelectionChange={setProctoring}
+            screen={screen}
+          />
+        </Zone>
+      </DashboardZones>
+    </SkeletonHandoff>
   );
 }
 
