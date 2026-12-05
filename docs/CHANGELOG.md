@@ -35,6 +35,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Disarm automatic sign-in if the user leaves while the verification email is still sending, and clear stale verification state without loading the provider SDK when Web auth is off (CR-0029).
+
 - **web:** Keep auth input locked while restoring a social redirect, preserve safe login destinations across locales, and show one public error for invalid credentials (CR-0027).
 - **web:** Restore language names, retry password-policy lookup after a rejection, and preserve the dashboard summary button's contrast in dark mode (CR-0027).
 - **Developer tooling:** Bind the emulator-backed Web and API to loopback and run the pinned Firebase CLI with an allowlisted environment (CR-0028).
