@@ -557,7 +557,9 @@
         "signInFailed": "登录未成功。请重试或选择其他登录方式。",
         "signupFailed": "创建账号未成功。请重试或选择其他注册方式。",
         "resetFailed": "无法发送密码重置请求，请重试。",
+
         "invalidCredential": "邮箱或密码不正确。",
+
         "invalidEmail": "请输入有效的邮箱地址。",
         "rateLimited": "尝试次数过多，请稍后再试。",
         "emailTaken": "该邮箱已注册，请直接登录。",
@@ -595,6 +597,7 @@
       "githubEmailRequired": "GitHub 未提供可接收验证邮件的邮箱。请在 GitHub 使用可正常收信的邮箱，或选择其他登录方式。",
       "accountSignInConflict": "此邮箱已注册。请使用您注册时选择的方式登录，例如 Google。",
       "passwordRules": {
+        "localTitle": "基本密码要求",
         "title": "密码要求",
         "local": "至少一个字母和一个数字",
         "min": "至少 {count} 个字符",
@@ -606,7 +609,7 @@
         "pending": "尚未检查：",
         "met": "已满足：",
         "missing": "未满足：",
-        "policyRejected": "密码未满足以下要求。"
+        "policyRejected": "请选择符合要求的密码。"
       },
       "resetSend": "发送密码重置链接",
       "verifyTitle": "验证邮箱",

@@ -221,6 +221,26 @@ it('shows specific guidance when the provider rejects a proposed password', asyn
   expect(fixture.signIn).not.toHaveBeenCalled();
 });
 
+it('regression: a new password rejection retries the failed provider policy lookup', async () => {
+  fixture.validatePassword.mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValue({
+    passwordPolicy: { customStrengthOptions: { minPasswordLength: 10 } },
+    containsUppercaseLetter: false,
+  });
+  fixture.createUser.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: 'auth/password-does-not-meet-requirements' }),
+  );
+  await mount('register');
+  await focusNewPassword();
+  expect(container.textContent).toContain('passwordRules.localTitle');
+  await enterPassword('study123456');
+  const form = container.querySelector('form');
+  await act(async () => form?.dispatchEvent(new Event('submit', { bubbles: true })));
+  await vi.waitFor(() => expect(container.textContent).toContain('passwordRules.title'));
+  expect(container.querySelector('[data-password-rule="upper"]')?.getAttribute('data-state')).toBe(
+    'missing',
+  );
+});
+
 it('shows the checklist on the app-owned password reset action, but not email verification', async () => {
   fixture.query = 'mode=resetPassword&oobCode=fixture';
   await act(async () => root.render(<FirebaseAuthRoute route="verify" />));

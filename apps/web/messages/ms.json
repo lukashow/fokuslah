@@ -557,7 +557,9 @@
         "signInFailed": "Log masuk tidak berjaya. Cuba lagi atau pilih cara lain untuk log masuk.",
         "signupFailed": "Akaun tidak dapat dicipta. Cuba lagi atau pilih cara pendaftaran yang lain.",
         "resetFailed": "Permintaan tetapan semula kata laluan tidak berjaya. Sila cuba lagi.",
+
         "invalidCredential": "E-mel atau kata laluan tidak betul.",
+
         "invalidEmail": "Sila masukkan alamat e-mel yang sah.",
         "rateLimited": "Terlalu banyak percubaan gagal. Tunggu beberapa minit dan cuba lagi.",
         "emailTaken": "Akaun dengan alamat e-mel ini sudah wujud. Cuba log masuk.",
@@ -595,6 +597,7 @@
       "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
       "accountSignInConflict": "Akaun dengan alamat emel ini sudah wujud. Gunakan kaedah log masuk asal anda, contohnya Google.",
       "passwordRules": {
+        "localTitle": "Syarat asas kata laluan",
         "title": "Syarat kata laluan",
         "local": "Satu huruf dan satu nombor",
         "min": "Sekurang-kurangnya {count} aksara",
@@ -606,7 +609,7 @@
         "pending": "Belum disemak:",
         "met": "Dipenuhi:",
         "missing": "Belum dipenuhi:",
-        "policyRejected": "Kata laluan anda tidak memenuhi semua syarat di bawah."
+        "policyRejected": "Pilih kata laluan yang memenuhi syarat yang ditetapkan."
       },
       "resetSend": "Hantar pautan tetapan semula",
       "verifyTitle": "Sahkan emel",

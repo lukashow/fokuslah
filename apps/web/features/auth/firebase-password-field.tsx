@@ -25,11 +25,18 @@ export function FirebasePasswordField({
   const initialPolicy = useRef<Promise<PasswordValidationStatus> | null>(null);
   const [status, setStatus] = useState<PasswordValidationStatus>();
   const policyFailed = useRef(false);
+  const previousRejection = useRef(false);
   const [focused, setFocused] = useState(false);
   const [focusCount, setFocusCount] = useState(0);
 
   useEffect(() => {
+    const newlyRejected = rejected && !previousRejection.current;
+    previousRejection.current = rejected;
     if (isAuthUiPreview() || (!focusCount && !rejected && !value)) return;
+    if (newlyRejected && policyFailed.current) {
+      initialPolicy.current = null;
+      policyFailed.current = false;
+    }
     let current = true;
     void (async () => {
       const { openFirebase, sdk } = await import('./firebase-client');
@@ -45,8 +52,7 @@ export function FirebasePasswordField({
       }
     })().catch(() => {
       if (current) {
-        // Keep the known local rules (and any already-loaded policy). Retry
-        // on the next focus, not on every keystroke after a failed request.
+        // Retry on a new focus or rejection, not on every keystroke.
         policyFailed.current = true;
       }
     });
@@ -118,7 +124,9 @@ export function FirebasePasswordField({
           id={id}
           className="grid gap-2 rounded-tile border border-border bg-muted/40 px-3 py-3 text-sm"
         >
-          <p className="font-medium text-foreground">{t('passwordRules.title')}</p>
+          <p className="font-medium text-foreground">
+            {t(status ? 'passwordRules.title' : 'passwordRules.localTitle')}
+          </p>
           {rejected && <AuthErrorAlert>{t('passwordRules.policyRejected')}</AuthErrorAlert>}
           <ul className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
             {rules.map((rule) => {

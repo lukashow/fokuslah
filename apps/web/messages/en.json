@@ -557,7 +557,9 @@
         "signInFailed": "We couldn’t sign you in. Try again or choose another sign-in method.",
         "signupFailed": "We couldn’t create your account. Try again or choose another signup method.",
         "resetFailed": "We couldn’t request a password reset. Please try again.",
+
         "invalidCredential": "Incorrect email or password.",
+
         "invalidEmail": "Please enter a valid email address.",
         "rateLimited": "Too many failed attempts. Please wait a few minutes and try again.",
         "emailTaken": "An account with this email already exists. Try signing in instead.",
@@ -595,6 +597,7 @@
       "githubEmailRequired": "GitHub didn’t provide an email address that can receive verification mail. Use a reachable email address on GitHub or choose another sign-in method.",
       "accountSignInConflict": "An account with this email already exists. Sign in using the method you originally used, such as Google.",
       "passwordRules": {
+        "localTitle": "Basic password requirements",
         "title": "Password requirements",
         "local": "A letter and a number",
         "min": "At least {count} characters",
@@ -606,7 +609,7 @@
         "pending": "Not checked yet:",
         "met": "Met:",
         "missing": "Not met:",
-        "policyRejected": "Your password does not meet all requirements below."
+        "policyRejected": "Choose a password that meets the required policy."
       },
       "resetSend": "Send password reset link",
       "verifyTitle": "Verify email",
