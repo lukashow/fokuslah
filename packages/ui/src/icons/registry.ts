@@ -55,6 +55,7 @@ export const ICONS = {
   lock: 'icon-[tabler--lock]',
   logout: 'icon-[tabler--logout]',
   'message-chatbot': 'icon-[tabler--message-chatbot]',
+  menu: 'icon-[tabler--menu]',
   minus: 'icon-[tabler--minus]',
   moon: 'icon-[tabler--moon]',
   music: 'icon-[tabler--music]',
