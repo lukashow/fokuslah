@@ -12,6 +12,8 @@ import {
   FocusSessionStateSchema,
   GenerateSessionDraftSchema,
   IdParamSchema,
+  PickSessionTasksRequestSchema,
+  PickSessionTasksResultSchema,
   SessionDraftSchema,
   SetCurrentTaskSchema,
   SessionConnectionQuerySchema,
@@ -48,6 +50,8 @@ const focusSessionDetailSchema = shortTimers
 export class StartFocusSessionDto extends createZodDto(startFocusSessionSchema) {}
 export class GenerateSessionDraftDto extends createZodDto(GenerateSessionDraftSchema) {}
 export class SessionDraftDto extends createZodDto(SessionDraftSchema) {}
+export class PickSessionTasksRequestDto extends createZodDto(PickSessionTasksRequestSchema) {}
+export class PickSessionTasksResultDto extends createZodDto(PickSessionTasksResultSchema) {}
 export class AdvanceFocusSessionDto extends createZodDto(AdvanceFocusSessionSchema) {}
 export class ExtendFocusSessionDto extends createZodDto(ExtendFocusSessionSchema) {}
 export class EndFocusSessionDto extends createZodDto(EndFocusSessionSchema) {}

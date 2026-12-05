@@ -12,6 +12,7 @@ import { FocusSessionsController } from './focus-sessions.controller';
 import { FocusSessionsRepository } from './focus-sessions.repository';
 import { FocusSessionsService } from './focus-sessions.service';
 import { SessionDraftService } from './session-draft.service';
+import { SessionTaskPickerService } from './session-task-picker.service';
 import { SessionWatchdogService } from './session-watchdog.service';
 
 import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module';
@@ -32,6 +33,7 @@ import { ScreenBindingModule } from '../screen-monitoring/screen-binding.module'
     FocusSessionsRepository,
     FocusSessionsService,
     SessionDraftService,
+    SessionTaskPickerService,
     SessionWatchdogService,
     Clock,
     { provide: REALTIME_SESSION_HANDLER, useExisting: FocusSessionsService },
