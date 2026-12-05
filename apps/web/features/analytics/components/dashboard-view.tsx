@@ -133,7 +133,7 @@ export function DashboardView() {
                   href={APP_ROUTES.FOCUS}
                   prefetch
                   aria-label={t('presets.open')}
-                  className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10"
+                  className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5"
                 >
                   <Icon name="arrow-right" className="size-4" />
                 </Link>
@@ -337,19 +337,19 @@ function LastSessionCard({
           {
             key: 'focus',
             pct: (focusSeconds / totalLeg) * 100,
-            color: 'bg-emerald-600 dark:bg-emerald-400',
+            color: 'bg-emerald-600',
             time: hm(focusSeconds),
           },
           {
             key: 'breaks',
             pct: (breakSeconds / totalLeg) * 100,
-            color: 'bg-sky-600 dark:bg-sky-400',
+            color: 'bg-sky-600',
             time: hm(breakSeconds),
           },
           {
             key: 'distractions',
             pct: (violationSeconds / totalLeg) * 100,
-            color: 'bg-amber-500 dark:bg-amber-400',
+            color: 'bg-amber-600',
             time: hm(violationSeconds),
           },
         ]
@@ -372,7 +372,7 @@ function LastSessionCard({
           {/* Header: pulse icon + title, calendar-style link to the summary. */}
           <div className="mb-4 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink dark:border-white">
+              <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink">
                 <Icon name="chart-line" className="size-3.5" />
               </span>
               <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
@@ -382,7 +382,7 @@ function LastSessionCard({
                 href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
                 aria-label={t('last.open')}
                 title={t('last.open')}
-                className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5 dark:border-white/10 dark:text-white dark:hover:bg-white/10"
+                className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5"
               >
                 <Icon name="calendar-event" className="size-4" />
               </Link>
@@ -392,15 +392,15 @@ function LastSessionCard({
           {/* Session row: name + category over date + violations. */}
           <section className="flex flex-col justify-between gap-3 pb-4">
             <div>
-              <p className="truncate text-lg font-semibold leading-snug text-ink dark:text-white">
+              <p className="truncate text-lg font-semibold leading-snug text-ink">
                 {last.name}
               </p>
-              <p className="mt-0.5 text-[15px] text-ink/75 dark:text-white/70">
+              <p className="mt-0.5 text-[15px] text-ink/75">
                 {t(`category.${last.category}`)}
               </p>
             </div>
             <div className="flex flex-col items-start">
-              <span className="text-[16px] font-medium leading-snug text-ink dark:text-white">
+              <span className="text-[16px] font-medium leading-snug text-ink">
                 {t('last.violations', { count: last.violationCount })}
               </span>
             </div>
@@ -409,15 +409,15 @@ function LastSessionCard({
           {/* Dotted divider (from the reference layout). */}
           <div
             aria-hidden="true"
-            className="mb-4 w-full border-t-[1.5px] border-dotted border-black/20 dark:border-white/20"
+            className="mb-4 w-full border-t-[1.5px] border-dotted border-black/20"
           />
 
           {/* Hero metric: productive time. */}
           <section className="mb-4">
-            <p className="mb-1 text-[15px] font-normal text-ink/75 dark:text-white/70">
+            <p className="mb-1 text-[15px] font-normal text-ink/75">
               {t('last.productive')}
             </p>
-            <div className="text-4xl font-semibold leading-[1.12] tracking-tight text-ink dark:text-white">
+            <div className="text-4xl font-semibold leading-[1.12] tracking-tight text-ink">
               {hm(productiveSeconds)}
             </div>
           </section>
@@ -425,7 +425,7 @@ function LastSessionCard({
           {legs.length > 0 ? (
             <SessionBreakdown segments={legs} />
           ) : (
-            <p className="text-sm text-ink/75 dark:text-white/70">{t('last.emptyMetrics')}</p>
+            <p className="text-sm text-ink/75">{t('last.emptyMetrics')}</p>
           )}
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -453,12 +453,12 @@ function LastSessionCard({
       ) : (
         <div className="flex h-full flex-col justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink dark:border-white">
+            <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink">
               <Icon name="chart-line" className="size-3.5" />
             </span>
             <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
           </div>
-          <p className="mt-1 text-sm text-ink/75 dark:text-white/70">{t('last.empty')}</p>
+          <p className="mt-1 text-sm text-ink/75">{t('last.empty')}</p>
           <div className="mt-4">
             <Link
               href={APP_ROUTES.FOCUS}

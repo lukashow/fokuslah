@@ -86,7 +86,7 @@ export function SessionBreakdown({ segments }: { segments: TickSegment[] }) {
             <div className="mt-0.5 flex items-stretch">
               <div className={cn('-mt-1 h-16 w-[2.5px] shrink-0 rounded-b-full', leg.color)} />
               <div className="truncate pl-2.5 pt-2.5 leading-tight">
-                <div className="text-[15px] font-medium tracking-tight text-ink dark:text-white">
+                <div className="text-[15px] font-medium tracking-tight text-ink">
                   {leg.time}
                 </div>
                 <div className="mt-1 text-sm text-muted-foreground">{Math.round(leg.pct)}%</div>
