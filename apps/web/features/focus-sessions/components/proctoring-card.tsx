@@ -26,13 +26,13 @@ export function ProctoringCard({
   onActivate: () => void;
 }) {
   return (
-    <li className="flex">
+    <li className="flex w-fit items-start">
       <button
         type="button"
         aria-pressed={selected}
         onClick={onActivate}
         className={cn(
-          'flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-tile border p-3 text-center transition-colors',
+          'flex aspect-square w-fit shrink-0 flex-col items-center justify-center gap-2 rounded-tile border p-2 text-center transition-colors',
           'border-black/10 bg-black/[0.02] hover:border-black/25 hover:bg-black/[0.04]',
           'dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:focus-visible:ring-white/60',
@@ -40,7 +40,9 @@ export function ProctoringCard({
             'border-ink/40 bg-black/[0.04] hover:border-ink/40 dark:border-white dark:bg-white/[0.1] dark:hover:border-white dark:hover:bg-white/[0.12]',
         )}
       >
-        <span className="text-sm font-medium text-ink dark:text-white">{title}</span>
+        <span className="whitespace-nowrap text-sm font-medium text-ink dark:text-white">
+          {title}
+        </span>
         <Icon
           name={icon}
           className={cn(
@@ -50,7 +52,7 @@ export function ProctoringCard({
         />
         <span
           className={cn(
-            'inline-flex max-w-full items-center justify-center gap-1.5 text-center text-xs font-medium',
+            'inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium',
             ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
           )}
         >

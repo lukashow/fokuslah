@@ -144,19 +144,19 @@ export function FocusProctoringPanel({
   };
 
   return (
-    <Surface radius="tile" className="flex w-full max-w-lg flex-col gap-5">
+    <Surface radius="tile" className="flex w-fit max-w-full flex-col gap-5">
       <div>
         <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
           {t('title')}
         </h2>
-        <p className="text-xs text-muted-foreground">{t('body')}</p>
+        <p className="max-w-xs text-xs text-muted-foreground">{t('body')}</p>
       </div>
 
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold text-ink dark:text-white">
           {t('sections.monitoring')}
         </h3>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className="flex flex-wrap gap-3">
           <ProctoringCard
             icon="screen-share"
             title={t('methods.screen')}
@@ -185,7 +185,7 @@ export function FocusProctoringPanel({
         <h3 className="text-sm font-semibold text-ink dark:text-white">
           {t('sections.extension')}
         </h3>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className="flex flex-wrap gap-3">
           <ProctoringCard
             icon="puzzle"
             title={t('methods.browserBlocking')}
@@ -199,7 +199,7 @@ export function FocusProctoringPanel({
 
       <section className="flex flex-col gap-2">
         <h3 className="text-sm font-semibold text-ink dark:text-white">{t('sections.phone')}</h3>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul className="flex flex-wrap gap-3">
           <ProctoringCard
             icon="device-mobile"
             title={t('methods.mobileAppBlocking')}
