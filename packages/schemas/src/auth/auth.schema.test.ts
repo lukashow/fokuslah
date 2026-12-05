@@ -1,6 +1,7 @@
 import { TERMS_VERSION } from '@fokuslah/shared';
 import { describe, expect, it } from 'vitest';
 import { AuthClientTypeHeaderSchema } from './client-type.schema';
+import { FirebaseExchangeSchema } from './firebase-auth.schema';
 import { LoginSchema } from './login.schema';
 import { RegisterSchema } from './register.schema';
 
@@ -35,6 +36,30 @@ describe('LoginSchema', () => {
       email: 'user@example.com',
       password: 'x',
     });
+  });
+});
+
+describe('FirebaseExchangeSchema', () => {
+  const signup = {
+    intent: 'SIGNUP',
+    idToken: 'firebase-token',
+    acceptTerms: true,
+    termsVersion: TERMS_VERSION,
+  };
+
+  it('allows deferred naming without dropping explicit signup consent', () => {
+    expect(FirebaseExchangeSchema.parse(signup)).not.toHaveProperty('displayName');
+    expect(FirebaseExchangeSchema.safeParse({ ...signup, acceptTerms: false }).success).toBe(false);
+    expect(RegisterSchema.safeParse({ ...validRegistration, displayName: undefined }).success).toBe(
+      false,
+    );
+  });
+
+  it('still accepts a valid name from an older client', () => {
+    expect(FirebaseExchangeSchema.parse({ ...signup, displayName: 'A Student' })).toHaveProperty(
+      'displayName',
+      'A Student',
+    );
   });
 });
 

@@ -11,6 +11,7 @@ export const PreferencesSummarySchema = z.object({
 export const OnboardingProgressSchema = z.object({
   completed: z.boolean(),
   nextStep: z.enum(ONBOARDING_STEPS).nullable(),
+  displayNameRequired: z.literal(true).optional(),
 });
 
 /** `GET /users/me` (FR-USR-01): never includes hashes or internal fields. */

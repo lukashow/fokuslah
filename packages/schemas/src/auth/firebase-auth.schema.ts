@@ -12,6 +12,7 @@ const githubAccessToken = z
 export const FirebaseExchangeSchema = z.discriminatedUnion('intent', [
   z.strictObject({ intent: z.literal('LOGIN'), idToken, githubAccessToken }),
   RegisterSchema.omit({ email: true, password: true })
+    .partial({ displayName: true })
     .extend({ intent: z.literal('SIGNUP'), idToken, githubAccessToken })
     .strict(),
 ]);
