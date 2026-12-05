@@ -722,7 +722,10 @@
     "category": {
       "STUDENT": "Student",
       "PROFESSIONAL": "Professional",
-      "WORKER": "Worker"
+      "WORKER": "Worker",
+      "STUDY": "Study",
+      "WORK": "Work",
+      "PERSONAL_PROJECT": "Personal project"
     },
     "goals": {
       "daily": "Daily goal (minutes)",
@@ -1327,12 +1330,7 @@
       },
       "productive": "Productive time",
       "violations": "{count} violations",
-      "emptyMetrics": "No time recorded for this session.",
-      "category": {
-        "STUDY": "Study",
-        "WORK": "Work",
-        "PERSONAL_PROJECT": "Personal project"
-      }
+      "emptyMetrics": "No time recorded for this session."
     },
     "end": "End",
     "ending": "Ending…",

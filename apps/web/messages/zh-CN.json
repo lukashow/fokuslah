@@ -722,7 +722,10 @@
     "category": {
       "STUDENT": "学生",
       "PROFESSIONAL": "职场人士",
-      "WORKER": "工作者"
+      "WORKER": "工作者",
+      "STUDY": "学习",
+      "WORK": "工作",
+      "PERSONAL_PROJECT": "个人项目"
     },
     "goals": {
       "daily": "每日目标（分钟）",
@@ -1327,12 +1330,7 @@
       },
       "productive": "高效时间",
       "violations": "{count} 次违规",
-      "emptyMetrics": "本次会话没有记录时间。",
-      "category": {
-        "STUDY": "学习",
-        "WORK": "工作",
-        "PERSONAL_PROJECT": "个人项目"
-      }
+      "emptyMetrics": "本次会话没有记录时间。"
     },
     "end": "结束",
     "ending": "正在结束…",
