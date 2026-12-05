@@ -17,6 +17,12 @@ const STATUS_TONE = {
   ACTIVE: 'lavender',
 } as const;
 
+const GOAL_TONE = {
+  daily: 'bg-lavender',
+  weekly: 'bg-sky',
+  monthly: 'bg-sage',
+} as const;
+
 export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
   const t = useTranslations('focus.summary');
   const tError = useTranslations('errors');
@@ -58,9 +64,9 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
       : Math.round((metrics.productiveSeconds / metrics.focusSeconds) * 100);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Surface className="flex flex-col gap-5">
-        <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
             <Badge variant={STATUS_TONE[data.status]} className="w-fit">
               {t(`status.${data.status}`)}
@@ -77,80 +83,76 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
               })}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <PillLink href={`${APP_ROUTES.ANALYTICS}#history`} variant="outline" size="sm">
-              {t('historyLink')}
-            </PillLink>
-            <PillLink href={APP_ROUTES.FOCUS} variant="primary" size="sm">
-              {t('newSession')}
-            </PillLink>
-          </div>
-        </header>
-
-        <div className="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <ProductivityRing percent={productivity} />
-            <div className="flex flex-col gap-0.5">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t('metrics.productivity')}
-              </p>
-              <p className="text-2xl font-semibold tabular-nums text-ink dark:text-white">
-                {metrics.productivityPercent === null
-                  ? t('notAvailable')
-                  : format.number(metrics.productivityPercent / 100, productivityFormat)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {productiveShare === null
-                  ? t('notAvailable')
-                  : t('productiveShare', { percent: productiveShare })}
-              </p>
+            <div className="flex flex-col gap-2">
+              <PillLink href={APP_ROUTES.FOCUS} variant="primary" size="sm">
+                {t('newSession')}
+              </PillLink>
+              <PillLink href={`${APP_ROUTES.ANALYTICS}#history`} variant="outline" size="sm">
+                {t('historyLink')}
+              </PillLink>
             </div>
           </div>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Metric
+        </div>
+
+        <section aria-labelledby="summary-metrics" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="summary-metrics" className="text-lg font-semibold text-ink dark:text-white">
+              {t('metrics.title')}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {productiveShare === null
+                ? t('notAvailable')
+                : t('productiveShare', { percent: productiveShare })}
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <StatCard
+              tone="bg-lavender"
               icon="clock"
               label={t('metrics.focus')}
               value={formatClock(metrics.focusSeconds)}
             />
-            <Metric
+            <StatCard
+              tone="bg-sage"
               icon="target"
               label={t('metrics.productive')}
               value={formatClock(metrics.productiveSeconds)}
             />
-            <Metric
+            <StatCard
+              tone="bg-sky"
+              icon="chart-line"
+              label={t('metrics.productivity')}
+              value={
+                metrics.productivityPercent === null
+                  ? t('notAvailable')
+                  : format.number(metrics.productivityPercent / 100, productivityFormat)
+              }
+            />
+            <StatCard
+              tone="bg-peach"
               icon="alert-triangle"
               label={t('metrics.violations')}
               value={String(metrics.violationCount)}
             />
-            <Metric
-              icon="player-pause"
+            <StatCard
+              tone="bg-mist dark:bg-white/10"
+              icon="coffee"
               label={t('metrics.breaks')}
               value={formatClock(metrics.breakSeconds)}
+              darkText
+            />
+            <StatCard
+              tone="bg-white/70 dark:bg-white/5"
+              icon="player-pause"
+              label={t('metrics.paused')}
+              value={formatClock(metrics.pausedSeconds)}
+              darkText
             />
           </dl>
-        </div>
+        </section>
       </Surface>
-
-      <section aria-labelledby="summary-metrics" className="flex flex-col gap-3">
-        <h2 id="summary-metrics" className="text-lg font-semibold text-ink dark:text-white">
-          {t('metrics.title')}
-        </h2>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Metric label={t('metrics.focus')} value={formatClock(metrics.focusSeconds)} />
-          <Metric label={t('metrics.productive')} value={formatClock(metrics.productiveSeconds)} />
-          <Metric
-            label={t('metrics.productivity')}
-            value={
-              metrics.productivityPercent === null
-                ? t('notAvailable')
-                : format.number(metrics.productivityPercent / 100, productivityFormat)
-            }
-          />
-          <Metric label={t('metrics.violations')} value={String(metrics.violationCount)} />
-          <Metric label={t('metrics.breaks')} value={formatClock(metrics.breakSeconds)} />
-          <Metric label={t('metrics.paused')} value={formatClock(metrics.pausedSeconds)} />
-        </dl>
-      </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Surface className="flex flex-col gap-3">
@@ -167,7 +169,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
                 return (
                   <li
                     key={task.taskId}
-                    className="rounded-tile border border-black/10 p-3 dark:border-white/10"
+                    className="rounded-tile border border-black/10 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="min-w-0 truncate text-sm font-medium text-ink dark:text-white">
@@ -212,7 +214,7 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
                         {Math.round(goal.percent)}%
                       </span>
                     </div>
-                    <GoalBar goal={goal} />
+                    <GoalBar goal={goal} tone={GOAL_TONE[period]} />
                   </li>
                 );
               })}
@@ -269,6 +271,7 @@ function ProductivityRing({ percent }: { percent: number }) {
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - Math.min(100, Math.max(0, percent)) / 100);
+  const tone = percent >= 75 ? 'stroke-sage' : percent >= 50 ? 'stroke-sky' : 'stroke-peach';
   return (
     <svg viewBox="0 0 100 100" className="size-24 shrink-0" aria-hidden="true">
       <circle
@@ -289,7 +292,7 @@ function ProductivityRing({ percent }: { percent: number }) {
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         transform="rotate(-90 50 50)"
-        className="stroke-ink motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[220ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] dark:stroke-white"
+        className={`${tone} motion-safe:transition-[stroke-dashoffset] motion-safe:duration-[220ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]`}
       />
       <text
         x="50"
@@ -303,31 +306,37 @@ function ProductivityRing({ percent }: { percent: number }) {
   );
 }
 
-function Metric({
+function StatCard({
+  tone,
+  icon,
   label,
   value,
-  icon,
+  darkText = false,
 }: {
+  tone: string;
+  icon: 'clock' | 'target' | 'chart-line' | 'alert-triangle' | 'coffee' | 'player-pause';
   label: string;
   value: string;
-  icon?: 'clock' | 'target' | 'alert-triangle' | 'player-pause';
+  darkText?: boolean;
 }) {
   return (
-    <div className="rounded-tile border border-black/5 bg-white/70 px-3 py-2 dark:border-white/10 dark:bg-white/5">
-      <dt className="flex items-center gap-1 text-[11px] text-muted-foreground">
-        {icon ? <Icon name={icon} className="size-3.5" /> : null}
+    <div
+      className={`rounded-tile p-3.5 ${tone} ${darkText ? 'text-ink dark:text-white' : 'text-ink'}`}
+    >
+      <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide opacity-70">
+        <Icon name={icon} className="size-3.5" />
         {label}
       </dt>
-      <dd className="text-lg font-semibold tabular-nums text-ink dark:text-white">{value}</dd>
+      <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
 
-function GoalBar({ goal }: { goal: GoalProgress }) {
+function GoalBar({ goal, tone }: { goal: GoalProgress; tone: string }) {
   return (
     <div className="h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/15">
       <div
-        className="h-full rounded-full bg-ink dark:bg-white"
+        className={`h-full rounded-full ${tone}`}
         style={{ width: `${Math.min(100, Math.round(goal.percent))}%` }}
       />
     </div>
