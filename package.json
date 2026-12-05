@@ -9,6 +9,7 @@
   "scripts": {
     "build": "turbo run build && pnpm build:extension:chrome && pnpm build:extension:firefox && pnpm android:build",
     "dev": "turbo run dev",
+    "dev:https": "turbo run dev:https --filter=@fokuslah/web && pnpm --filter @fokuslah/api exec nest start --watch",
     "lint": "turbo run lint && eslint --config scripts/eslint.config.mjs scripts/codegen*.ts scripts/check-generated.ts scripts/check-no-dup-dto*.ts scripts/generate-*.ts tools/codegen/android-icons*.ts scripts/check-i18n*.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",

@@ -26,6 +26,10 @@
       "cache": false,
       "persistent": true
     },
+    "dev:https": {
+      "cache": false,
+      "persistent": true
+    },
     "test": {
       "dependsOn": ["^build"],
       "inputs": ["src/**/*.tsx", "src/**/*.ts", "test/**/*.ts", "tests/**/*.ts"]

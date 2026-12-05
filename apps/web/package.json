@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
+    "dev:https": "next dev -p 3000 --experimental-https --experimental-https-key certificates/localhost-key.pem --experimental-https-cert certificates/localhost.pem",
     "siglip:stage": "node tools/stage-siglip.mjs",
     "build": "node tools/stage-siglip.mjs --check && node ../../tools/codegen/media-manifest.mjs --check && pnpm build:sw && next build",
     "start": "next start -p 3000",
