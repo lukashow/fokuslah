@@ -44,8 +44,7 @@ async function registerAndVerify(page: Page): Promise<string> {
   await page.goto('/en/register');
   await page.getByLabel(/Email/i).fill(email);
   await page.getByLabel(/display name/i).fill('M1-03 Web');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i)
-    .fill(password);
+  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
   await page.getByLabel(/confirm password/i).fill(password);
   await page.getByLabel(/terms/i).check();
   await page.getByRole('button', { name: /create account/i }).click();
@@ -62,7 +61,7 @@ async function registerAndVerify(page: Page): Promise<string> {
 async function login(page: Page, email: string, locale = 'en'): Promise<void> {
   await page.goto(`/${locale}/login`);
   await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/password/i).fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: /^sign in$/i }).click();
 }
 
@@ -71,20 +70,31 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
 }) => {
   await registerAndVerify(page);
 
-  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Welcome to Fokuslah!/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Student' }).click();
-  await expect(page.getByLabel(/daily goal/i)).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  await expect(page.getByText(/Weekly planning arrives with the calendar/i)).toBeVisible();
+  await expect(page.getByLabel(/Daily focus target in minutes/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: /When does focus come naturally/i }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(
+    page.getByRole('heading', { name: /Stay in flow across your devices/i }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
-  await expect(page.getByText(/permissions are requested when you first need them/i)).toBeVisible();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await expect(page.getByRole('heading', { name: 'Privacy review' })).toBeVisible();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Complete setup' }).click();
 
-  await page.getByRole('button', { name: 'Start my first session' }).click();
-  await expect(page.getByText('Your setup is complete.')).toBeVisible();
+  await page.getByRole('button', { name: 'Jump straight to home' }).click();
+  await expect(page).toHaveURL(/\/en\/dashboard/, { timeout: 15_000 });
 });
 
 test.use({ trace: 'off' }); // Real login, refresh cookies and mailbox links are never traced here.
@@ -93,9 +103,24 @@ test(
     (browserEnabled ? '' : '; M7-05 default off'),
   async ({ page, baseURL }) => {
     const email = await registerAndVerify(page);
-    await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Welcome to Fokuslah!/ })).toBeVisible();
 
-    await page.getByRole('button', { name: /sign ?out/i }).click();
+    await page.getByRole('button', { name: 'Student' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByLabel(/Daily focus target in minutes/i)).toBeVisible();
+
+    // The focused wizard has no global header. Sign out from the app shell.
+    await page.goto('/en/settings/preferences');
+    await expect(page.getByRole('combobox', { name: 'Theme', exact: true })).toBeVisible();
+    const [logoutResponse] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === '/api/v1/auth/logout' &&
+          response.request().method() === 'POST',
+      ),
+      page.getByRole('button', { name: /sign ?out/i }).click(),
+    ]);
+    expect(logoutResponse.status()).toBe(204);
     await expect(page).toHaveURL(/\/en\/login/);
 
     const [loginResponse] = await Promise.all([
@@ -106,6 +131,7 @@ test(
       login(page, email),
     ]);
     await expect(page).toHaveURL(/\/en\/onboarding/);
+    await expect(page.getByLabel(/Daily focus target in minutes/i)).toBeVisible();
     if (!browserEnabled) {
       await test.step('M7-05 default off: hidden route, no blocking traffic, authenticated API disabled', async () => {
         expect(loginResponse.status()).toBe(200);
@@ -117,10 +143,10 @@ test(
 );
 
 test('M1-03: the language preference changes the route and survives a reload', async ({ page }) => {
-  const email = await registerAndVerify(page);
-  await login(page, email);
+  await registerAndVerify(page);
   await page.goto('/en/settings/preferences');
-  await page.locator('main').getByLabel('Language', { exact: true }).selectOption('ms');
+  await page.getByRole('combobox', { name: 'Language', exact: true }).click();
+  await page.getByRole('option', { name: 'Bahasa Melayu', exact: true }).click();
   await expect(page).toHaveURL(/\/ms\/settings\/preferences/);
   await expect(page.getByRole('heading', { name: 'Keutamaan' })).toBeVisible();
 
@@ -132,18 +158,19 @@ test('AC-USR-09: a preference change reaches another open tab within two seconds
   page,
   context,
 }) => {
-  const email = await registerAndVerify(page);
-  await login(page, email);
+  await registerAndVerify(page);
 
   const settings = context.pages()[0] ?? page;
   await settings.goto('/en/settings/preferences');
-  await expect(settings.getByTestId('theme-value')).toHaveText('SYSTEM');
+  await expect(settings.getByRole('combobox', { name: 'Theme', exact: true })).toHaveText('System');
 
   const other = await context.newPage();
-  await login(other, email);
   await other.goto('/en/settings/preferences');
-  await expect(other.getByTestId('theme-value')).toHaveText('SYSTEM');
+  await expect(other.getByRole('combobox', { name: 'Theme', exact: true })).toHaveText('System');
 
-  await settings.locator('main').getByLabel('Theme', { exact: true }).selectOption('DARK');
-  await expect(other.getByTestId('theme-value')).toHaveText('DARK', { timeout: 2000 });
+  await settings.getByRole('combobox', { name: 'Theme', exact: true }).click();
+  await settings.getByRole('option', { name: 'Dark', exact: true }).click();
+  await expect(other.getByRole('combobox', { name: 'Theme', exact: true })).toHaveText('Dark', {
+    timeout: 2000,
+  });
 });

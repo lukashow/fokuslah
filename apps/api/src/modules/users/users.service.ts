@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import {
   CONSENT_VERSION,
+  FOCUS_AIMS,
   GOAL_PERIODS,
   USER_CATEGORIES,
   getElapsedPeriodFraction,
@@ -35,7 +36,10 @@ import { localDateIn, mergePreferences, nextStepOf } from './users.rules';
 type PreferencesDocument = z.input<typeof UserPreferencesSchema>;
 type MeResponse = Me;
 
-const OnboardingCategoryData = z.object({ category: z.enum(USER_CATEGORIES) });
+const OnboardingCategoryData = z.object({
+  category: z.enum(USER_CATEGORIES),
+  aims: z.array(z.enum(FOCUS_AIMS)).max(FOCUS_AIMS.length).optional(),
+});
 const OnboardingGoalsData = z.object({ goals: UpdateGoalsSchema });
 
 @Injectable()
@@ -134,12 +138,21 @@ export class UsersService {
     const { user } = await this.requireRecord(userId);
     if (user.displayNameRequired) throw new AppException('VALIDATION_FAILED');
     const now = this.clock.now();
+    const nextStep: Partial<Record<OnboardingStepInput['step'], OnboardingStepInput['step']>> = {
+      CATEGORY: 'GOALS',
+      GOALS: 'WEEK',
+      WEEK: 'PERMISSIONS',
+      PERMISSIONS: 'PAIRING',
+      PAIRING: 'FIRST_SESSION',
+    };
     switch (input.step) {
       case 'CATEGORY': {
         const data = OnboardingCategoryData.safeParse(input.data);
         if (!data.success) throw new AppException('VALIDATION_FAILED');
-        await this.repository.updateProfile(userId, { userCategory: data.data.category });
-        this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
+        await this.repository.updateProfile(userId, {
+          userCategory: data.data.category,
+          focusAims: [...new Set(data.data.aims ?? [])],
+        });
         break;
       }
       case 'GOALS': {
@@ -159,6 +172,22 @@ export class UsersService {
         this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
         break;
     }
+    if (input.step !== 'FIRST_SESSION') {
+      await this.repository.setOnboardingStep(userId, nextStep[input.step] ?? null);
+      this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
+    }
+    return this.me(userId);
+  }
+
+  /**
+   * FR-USR-13: restart the guided setup from step 1. Only the onboarding
+   * markers reset — goals, consents, calendar availability and paired devices
+   * stay untouched so "reset" never destroys completed setup.
+   */
+  async resetOnboarding(userId: string): Promise<MeResponse> {
+    await this.requireRecord(userId);
+    await this.repository.resetOnboarding(userId);
+    this.realtime.toUser(userId, 'user:updated', { changed: ['profile'] });
     return this.me(userId);
   }
 
@@ -301,6 +330,9 @@ export class UsersService {
       emailVerified: user.emailVerifiedAt !== null,
       ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
       userCategory: user.userCategory,
+      focusAims: user.focusAims.filter((aim): aim is Me['focusAims'][number] =>
+        (FOCUS_AIMS as readonly string[]).includes(aim),
+      ),
       onboardingCompleted: completed,
       onboarding: {
         completed,

@@ -120,6 +120,20 @@
       "when": 1796483213362,
       "tag": "0016_firebase_onboarding_display_name",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796490920353,
+      "tag": "0017_onboarding_focus_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796490924326,
+      "tag": "0018_onboarding_step",
+      "breakpoints": true
     }
   ]
 }

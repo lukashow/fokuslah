@@ -43,9 +43,14 @@ describe('localDateIn', () => {
 });
 
 describe('nextStepOf', () => {
-  const user = (userCategory: string | null, completed = false) => ({
+  const user = (
+    userCategory: string | null,
+    completed = false,
+    onboardingStep: string | null = null,
+  ) => ({
     userCategory,
     onboardingCompletedAt: completed ? new Date() : null,
+    onboardingStep,
   });
 
   it('returns null once onboarding is completed', () => {
@@ -57,5 +62,11 @@ describe('nextStepOf', () => {
     expect(nextStepOf(user('STUDENT'), [])).toBe('GOALS');
     expect(nextStepOf(user('STUDENT'), ['WEEKLY'])).toBe('GOALS');
     expect(nextStepOf(user('STUDENT'), ['DAILY'])).toBe('FIRST_SESSION');
+  });
+
+  it('prefers the stored resume pointer for the six-step flow', () => {
+    expect(nextStepOf(user('STUDENT', false, 'WEEK'), ['DAILY'])).toBe('WEEK');
+    expect(nextStepOf(user('STUDENT', false, 'PAIRING'), ['DAILY'])).toBe('PAIRING');
+    expect(nextStepOf(user('STUDENT', false, 'NOT_A_STEP'), ['DAILY'])).toBe('FIRST_SESSION');
   });
 });

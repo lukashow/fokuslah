@@ -557,9 +557,7 @@
         "signInFailed": "Log masuk tidak berjaya. Cuba lagi atau pilih cara lain untuk log masuk.",
         "signupFailed": "Akaun tidak dapat dicipta. Cuba lagi atau pilih cara pendaftaran yang lain.",
         "resetFailed": "Permintaan tetapan semula kata laluan tidak berjaya. Sila cuba lagi.",
-
         "invalidCredential": "E-mel atau kata laluan tidak betul.",
-
         "invalidEmail": "Sila masukkan alamat e-mel yang sah.",
         "rateLimited": "Terlalu banyak percubaan gagal. Tunggu beberapa minit dan cuba lagi.",
         "emailTaken": "Akaun dengan alamat e-mel ini sudah wujud. Cuba log masuk.",
@@ -629,7 +627,8 @@
         "pending": "Belum disemak:",
         "met": "Dipenuhi:",
         "missing": "Belum dipenuhi:",
-        "policyRejected": "Pilih kata laluan yang memenuhi syarat yang ditetapkan."
+        "policyRejected": "Pilih kata laluan yang memenuhi syarat yang ditetapkan.",
+        "policyUnavailable": "Syarat tambahan kata laluan tidak dapat dimuatkan. Anda masih boleh meneruskan; pelayan akan menyemak kata laluan anda."
       },
       "resetSend": "Hantar pautan tetapan semula",
       "verifyTitle": "Sahkan emel",
@@ -639,7 +638,8 @@
       "actionError": "Pautan tindakan atau kata laluan ini tidak boleh digunakan. Semak pautan atau minta yang baharu.",
       "deleteTitle": "Sahkan log masuk anda",
       "deleteConfirm": "Jadualkan pemadaman akaun",
-      "sessionRequired": "Log masuk ke sesi Fokuslah! sebelum mengesahkan pemadaman."
+      "sessionRequired": "Log masuk ke sesi Fokuslah! sebelum mengesahkan pemadaman.",
+      "continueEmail": "Teruskan dengan emel"
     },
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "login": {
@@ -762,26 +762,91 @@
       "label": "Nama paparan",
       "invalid": "Masukkan nama paparan antara 2 hingga 50 aksara."
     },
+    "brand": "Fokuslah!",
     "title": "Sediakan Fokuslah!",
-    "loading": "Memuatkan persediaan anda…",
-    "error": "Persediaan anda tidak dapat dimuatkan.",
-    "completed": "Persediaan anda selesai.",
-    "goToApp": "Pergi ke papan pemuka",
-    "progress": "Langkah {current} daripada {total}",
     "back": "Kembali",
-    "next": "Teruskan",
-    "skip": "Langkau buat masa ini",
-    "finish": "Mulakan sesi pertama saya",
-    "saveError": "Langkah itu tidak dapat disimpan. Cuba lagi.",
-    "category": {
-      "STUDENT": "Pelajar",
-      "PROFESSIONAL": "Profesional",
-      "WORKER": "Pekerja",
-      "STUDY": "Belajar",
-      "WORK": "Kerja",
-      "PERSONAL_PROJECT": "Projek peribadi"
+    "progressLabel": "Kemajuan orientasi",
+    "stepAnnounce": "Langkah {step} daripada 6",
+    "loading": "Memuatkan persediaan anda…",
+    "error": "Orientasi anda tidak dapat dimuatkan.",
+    "saveError": "Langkah ini tidak dapat disimpan. Semak sambungan anda dan cuba lagi.",
+    "completed": "Persediaan anda sudah selesai.",
+    "goToApp": "Pergi ke papan pemuka",
+    "continue": "Teruskan",
+    "saving": "Menyimpan…",
+    "skipForNow": "Langkau buat masa ini",
+    "completeSetup": "Selesaikan persediaan",
+    "startTour": "Mulakan panduan interaktif",
+    "jumpToHome": "Terus ke laman utama",
+    "welcome": {
+      "eyebrow": "Selamat datang",
+      "greeting": "Selamat datang ke Fokuslah!",
+      "greetingNamed": "Selamat datang ke Fokuslah!, {name}",
+      "subtitle": "Beberapa soalan ringkas untuk membentuk sistem fokus mengikut cara anda benar-benar bekerja.",
+      "categoryLabel": "Apakah yang paling tepat menggambarkan fokus utama anda?",
+      "optional": "Pilihan",
+      "aimsLabel": "Apakah yang ingin anda capai?",
+      "categories": {
+        "STUDENT": "Pelajar",
+        "PROFESSIONAL": "Profesional",
+        "WORKER": "Pekerja",
+        "OTHER": "Lain-lain"
+      },
+      "categoryHints": {
+        "STUDENT": "Peperiksaan, tugasan dan ulang kaji",
+        "PROFESSIONAL": "Kerja mendalam, projek dan mesyuarat",
+        "WORKER": "Kerja syif, kemahiran dan tugasan fizikal",
+        "OTHER": "Irama yang berbeza sama sekali"
+      },
+      "aims": {
+        "EXAM_PREP": "Persediaan peperiksaan",
+        "DEEP_WORK": "Kerja mendalam",
+        "HABIT_BUILDING": "Membina tabiat",
+        "PROJECT_DELIVERY": "Menyiapkan projek",
+        "BEAT_PROCRASTINATION": "Atasi sikap bertangguh"
+      }
     },
     "goals": {
+      "eyebrow": "Sasaran harian",
+      "title": "Berapa banyak masa fokus yang anda sasarkan setiap hari?",
+      "subtitle": "Pilih sasaran yang mampu anda kekalkan pada hari biasa, bukan hanya hari terbaik.",
+      "perDay": "minit / hari",
+      "equivalent": "≈ {hours} jam",
+      "sliderLabel": "Sasaran fokus harian dalam minit",
+      "sliderValue": "{minutes} minit sehari",
+      "rank": {
+        "label": "Pangkat anda",
+        "SPROUT": {
+          "title": "Percikan Fokus",
+          "hint": "Membina percikan harian"
+        },
+        "MAKER": {
+          "title": "Pembina Fokus",
+          "hint": "Momentum harian yang konsisten"
+        },
+        "ARCHITECT": {
+          "title": "Arkitek Fokus",
+          "hint": "Kerja mendalam beroutput tinggi"
+        },
+        "GRANDMASTER": {
+          "title": "Mahaguru Fokus",
+          "hint": "Disiplin dan ketahanan elit"
+        }
+      },
+      "summary": {
+        "daily": "Harian",
+        "weekly": "Mingguan",
+        "monthly": "Bulanan"
+      },
+      "customize": {
+        "show": "Sesuaikan mingguan dan bulanan",
+        "hide": "Guna pecahan automatik",
+        "weekly": "Sasaran mingguan (minit)",
+        "monthly": "Sasaran bulanan (minit)",
+        "decrease": "Kurangkan",
+        "increase": "Tambah"
+      },
+      "strength": "Masa belajar anda lebih tinggi daripada {percent}% hari fokus 6 jam.",
       "daily": "Sasaran harian (minit)",
       "weekly": "Sasaran mingguan (minit)",
       "monthly": "Sasaran bulanan (minit)",
@@ -791,6 +856,197 @@
       "weeklyIncrease": "Tambahkan matlamat mingguan",
       "monthlyDecrease": "Kurangkan matlamat bulanan",
       "monthlyIncrease": "Tambahkan matlamat bulanan"
+    },
+    "schedule": {
+      "eyebrow": "Minggu anda",
+      "title": "Bilakah fokus datang secara semula jadi?",
+      "subtitle": "Ini menjadi ketersediaan lalai anda untuk merancang sesi.",
+      "sentence": {
+        "start": "Saya biasanya bekerja atau belajar pada",
+        "middle": "dan saya rasa",
+        "end": "sentiasa produktif untuk saya."
+      },
+      "pickDays": "Pilih hari",
+      "customWindow": "{start}–{end}",
+      "daysLabel": "Hari",
+      "windowLabel": "Tetingkap masa",
+      "from": "Dari",
+      "to": "Hingga",
+      "presets": {
+        "WEEKDAYS": "Hari bekerja",
+        "WEEKENDS": "Hujung minggu",
+        "EVERY_DAY": "Setiap hari"
+      },
+      "dayShort": {
+        "MONDAY": "Isn",
+        "TUESDAY": "Sel",
+        "WEDNESDAY": "Rab",
+        "THURSDAY": "Kha",
+        "FRIDAY": "Jum",
+        "SATURDAY": "Sab",
+        "SUNDAY": "Aha"
+      },
+      "daysLong": {
+        "MONDAY": "Isnin",
+        "TUESDAY": "Selasa",
+        "WEDNESDAY": "Rabu",
+        "THURSDAY": "Khamis",
+        "FRIDAY": "Jumaat",
+        "SATURDAY": "Sabtu",
+        "SUNDAY": "Ahad"
+      },
+      "windows": {
+        "EARLY": {
+          "label": "Awal pagi",
+          "time": "6–9 pagi"
+        },
+        "MORNING": {
+          "label": "Pagi",
+          "time": "9 pagi–12 tengah hari"
+        },
+        "AFTERNOON": {
+          "label": "Petang",
+          "time": "12–5 petang"
+        },
+        "EVENING": {
+          "label": "Malam",
+          "time": "5–9 malam"
+        },
+        "LATE": {
+          "label": "Lewat malam",
+          "time": "9 malam+"
+        },
+        "CUSTOM": {
+          "label": "Masa tersuai",
+          "time": "Pilih sendiri"
+        }
+      },
+      "ai": {
+        "open": "Tidak pasti? Bantu saya tentukan",
+        "hide": "Sembunyikan soalan",
+        "title": "Beberapa soalan pantas",
+        "local": "Pada peranti ini",
+        "alertness": "Bilakah anda paling bertenaga?",
+        "commitment": "Adakah anda mempunyai kelas atau mesyuarat tetap?",
+        "span": "Berapa lama anda boleh fokus sebelum berehat?",
+        "note": "Apa-apa lagi tentang rutin anda?",
+        "notePlaceholder": "Pilihan — cth. bola sepak pada hujung minggu",
+        "generate": "Jana tetingkap fokus saya",
+        "recommended": "Disyorkan: {start}–{end}",
+        "use": "Guna tetingkap ini",
+        "alertnessOptions": {
+          "EARLY": "Awal pagi",
+          "MIDDAY": "Tengah hari",
+          "AFTERNOON": "Petang",
+          "NIGHT": "Lewat malam"
+        },
+        "commitmentOptions": {
+          "NONE": "Tiada",
+          "MORNING": "Pagi",
+          "AFTERNOON": "Petang",
+          "EVENING": "Malam"
+        },
+        "spanOptions": {
+          "SHORT": "Sekitar 25 min",
+          "MEDIUM": "Sekitar 45 min",
+          "LONG": "60 min atau lebih"
+        },
+        "rationale": {
+          "ALERT": "Tenaga anda paling tinggi sekitar {start}–{end}, jadi itulah tetingkap yang perlu dilindungi.",
+          "CLEAR_OF_COMMITMENTS": "Komitmen tetap anda selesai sebelum {start}, meninggalkan {start}–{end} lapang.",
+          "SHORT_BURST": "Sprint {start}–{end} sepadan dengan jangka fokus yang anda nyatakan; ulangi bila anda bersedia.",
+          "DEEP_BLOCK": "Blok mendalam {start}–{end} sepadan dengan jangka fokus lebih panjang yang anda nyatakan."
+        }
+      },
+      "pickWindow": "Pilih tetingkap masa",
+      "savedLabel": "Waktu fokus tersimpan",
+      "savedNotice": "Jadual tersimpan kekal sama melainkan anda menyuntingnya di sini.",
+      "editSaved": "Sunting jadual",
+      "keepSaved": "Buang suntingan dan kekalkan jadual",
+      "replaceNotice": "Menyimpan perubahan di sini akan menggantikan waktu fokus tersimpan. Gunakan Kalendar untuk waktu berbeza pada hari berlainan.",
+      "noSaved": "Tiada waktu fokus disimpan lagi."
+    },
+    "ecosystem": {
+      "eyebrow": "Ekosistem",
+      "title": "Kekal dalam aliran merentas peranti",
+      "subtitle": "Kedua-dua rakan pendamping ini pilihan; anda boleh menambahnya kemudian dalam tetapan.",
+      "android": {
+        "badge": "Android",
+        "title": "Fokuslah! untuk Android",
+        "benefit": "Segerakkan sesi dan sekat gangguan mudah alih.",
+        "action": "Muat turun APK",
+        "qrHint": "Imbas dengan telefon untuk memuat turun APK, atau buka pautan pada peranti ini.",
+        "qrAlt": "Kod QR ke aplikasi Android Fokuslah!"
+      },
+      "browser": {
+        "badge": "Sambungan",
+        "title": "Sambungan pelayar",
+        "benefit": "Sekat tab yang mengganggu secara automatik semasa blok fokus.",
+        "chrome": "Chrome Web Store",
+        "firefox": "Firefox Add-ons",
+        "detected": "Pelayar anda",
+        "hint": "Pasang dalam pelayar yang anda gunakan untuk kerja fokus. Kedua-dua binaan berkongsi akaun yang sama.",
+        "pending": "Menunggu semakan"
+      },
+      "devices": {
+        "connected": "{count, plural, =0 {Belum ada peranti disambungkan} one {# peranti disambungkan} other {# peranti disambungkan}}",
+        "hint": "Teruskan diaktifkan apabila sekurang-kurangnya satu rakan pendamping dipasang; jika tidak, guna “Langkau buat masa ini”.",
+        "online": "{count, plural, one {# dalam talian} other {# dalam talian}}"
+      }
+    },
+    "terms": {
+      "eyebrow": "Semakan privasi",
+      "title": "Semakan privasi",
+      "subtitle": "Semak cara Fokuslah! menggunakan data dan perkara yang boleh anda kawal.",
+      "readTerms": "Baca Terma Perkhidmatan",
+      "readPrivacy": "Baca Dasar Privasi",
+      "checkbox": "Saya telah membaca dan bersetuju dengan Terma Perkhidmatan dan Dasar Privasi Fokuslah!.",
+      "checkboxNote": "Anda boleh menarik balik persetujuan pemantauan pada bila-bila masa.",
+      "points": {
+        "onDevice": {
+          "title": "Diproses pada peranti anda",
+          "body": "Bingkai kamera untuk semakan perhatian dan tangan tidak pernah meninggalkan pelayar ini."
+        },
+        "control": {
+          "title": "Anda kekal mengawal",
+          "body": "Jeda pemantauan, tarik balik persetujuan atau padam akaun bila-bila masa."
+        },
+        "export": {
+          "title": "Data anda milik anda",
+          "body": "Eksport semua yang Fokuslah! simpan, dalam satu fail, dari Privasi & data."
+        }
+      },
+      "reviewNote": "Meneruskan tidak mengubah penerimaan Terma semasa pendaftaran atau memberi sebarang kebenaran baharu."
+    },
+    "launch": {
+      "eyebrow": "Sedia",
+      "title": "Anda sudah bersedia untuk Fokuslah!",
+      "titleNamed": "Anda sudah bersedia, {name}",
+      "subtitle": "Matlamat, jadual dan persetujuan anda telah disimpan. Pilih cara anda mahu bermula.",
+      "daily": "{minutes} minit / hari",
+      "rank": {
+        "SPROUT": "Percikan Fokus",
+        "MAKER": "Pembina Fokus",
+        "ARCHITECT": "Arkitek Fokus",
+        "GRANDMASTER": "Mahaguru Fokus"
+      },
+      "checklist": {
+        "saved": "Profil, matlamat dan tetingkap fokus disimpan.",
+        "tour": "Panduan interaktif menunjukkan empat skrin yang anda perlukan dahulu.",
+        "home": "Anda boleh terus masuk — tiada lagi yang diperlukan."
+      }
+    },
+    "progress": "Langkah {current} daripada {total}",
+    "next": "Teruskan",
+    "skip": "Langkau buat masa ini",
+    "finish": "Mulakan sesi pertama saya",
+    "category": {
+      "STUDENT": "Pelajar",
+      "PROFESSIONAL": "Profesional",
+      "WORKER": "Pekerja",
+      "STUDY": "Belajar",
+      "WORK": "Kerja",
+      "PERSONAL_PROJECT": "Projek peribadi"
     },
     "step": {
       "CATEGORY": {
@@ -843,6 +1099,19 @@
         "label": "Minggu bermula pada",
         "MONDAY": "Isnin",
         "SUNDAY": "Ahad"
+      },
+      "reset": {
+        "title": "Tetapkan semula orientasi",
+        "body": "Mulakan semula persediaan berpandukan dari langkah pertama. Matlamat, persetujuan, kalendar dan peranti yang disambungkan anda dikekalkan.",
+        "action": "Tetapkan semula orientasi",
+        "dialog": {
+          "eyebrow": "Orientasi",
+          "title": "Tetapkan semula orientasi?",
+          "body": "Ini memulakan semula persediaan berpandukan dari awal. Matlamat, persetujuan, kalendar dan peranti yang disambungkan anda tidak akan dipadamkan.",
+          "confirm": "Ya, tetapkan semula",
+          "cancel": "Batal",
+          "error": "Orientasi tidak dapat ditetapkan semula. Sila cuba lagi."
+        }
       }
     },
     "nav": {
@@ -2121,5 +2390,55 @@
     "logoutOthers": "Log keluar peranti lain",
     "unknownBrowser": "Pelayar tidak dikenali",
     "unknownOs": "OS tidak dikenali"
+  },
+  "tour": {
+    "step": "Langkah {current} daripada {total}",
+    "skip": "Langkau panduan",
+    "next": "Seterusnya",
+    "done": "Selesai",
+    "nav": {
+      "title": "Semuanya di sini",
+      "body": "Papan pemuka, sesi fokus, tugasan, tabiat, kalendar dan analitik hanya satu klik jauhnya."
+    },
+    "dashboard": {
+      "quickFocus": {
+        "title": "Mulakan sesi dengan pantas",
+        "body": "Pintasan ini membuka persediaan fokus dengan pemasa pilihan anda."
+      },
+      "summary": {
+        "title": "Lihat apa yang sebenarnya berlaku",
+        "body": "Hari ini, minggu ini dan bulan ini, dibina hanya daripada masa produktif sebenar."
+      },
+      "plan": {
+        "title": "Biarkan hari merancang sendiri",
+        "body": "Tugasan berjadual dan ketersediaan bertukar menjadi pelan realistik untuk hari ini."
+      }
+    },
+    "tabs": {
+      "focus": {
+        "title": "Sediakan blok fokus",
+        "body": "Pilih tugasan, pemasa dan pemantauan di sini, kemudian mulakan sesi anda."
+      },
+      "tasks": {
+        "title": "Simpan kerja di satu tempat",
+        "body": "Rekod tugasan, tetapkan keutamaan dan biarkannya mengisi sesi fokus anda."
+      },
+      "habits": {
+        "title": "Tabiat kecil, rentetan kelihatan",
+        "body": "Jejaki rutin yang menyokong kerja fokus dan lihat kemajuan hari ini."
+      },
+      "calendar": {
+        "title": "Rancang minggu mengikut masa sebenar",
+        "body": "Ketersediaan, blok tetap dan blok fleksibel membentuk pelan yang realistik."
+      },
+      "analytics": {
+        "title": "Ukur masa produktif sebenar",
+        "body": "Lihat masa fokus, gangguan dan kemajuan berbanding matlamat anda."
+      },
+      "history": {
+        "title": "Setiap sesi, ditinjau semula",
+        "body": "Buka sesi lalu untuk menyemak produktiviti, rehat dan pelanggaran."
+      }
+    }
   }
 }

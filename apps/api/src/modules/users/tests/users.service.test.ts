@@ -18,6 +18,7 @@ const env = parseEnv({
 });
 
 const preferences = {
+  ...DEFAULT_PREFERENCES,
   userId: 'user-1',
   locale: 'en' as const,
   timezone: 'Asia/Kuala_Lumpur',
@@ -55,7 +56,6 @@ describe('UsersService.preferences', () => {
   it('a concurrent unrelated PATCH cannot restore revoked nudges or change enrichment consent', async () => {
     const { service, repository, realtime } = build();
     const before = {
-      ...DEFAULT_PREFERENCES,
       ...preferences,
       browserNudgesEnabled: true,
       monitoringConsentAt: null,

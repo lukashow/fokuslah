@@ -100,6 +100,19 @@ export function useReplaceGoalsMutation() {
   });
 }
 
+export function useResetOnboardingMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await api.DELETE('/users/me/onboarding', {});
+      return unwrap(data, error) as unknown as Me;
+    },
+    onSuccess: (data) => {
+      queries.setQueryData(userKeys.me, data);
+    },
+  });
+}
+
 export function useOnboardingStepMutation() {
   const queries = useQueryClient();
   return useMutation({

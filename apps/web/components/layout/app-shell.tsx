@@ -2,10 +2,13 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
+import { usePathname } from '@/i18n/navigation';
 import { useIsDark } from '@/stores/theme';
 import { useUiStore } from '@/stores/ui';
 import { AppHeader } from './app-header';
+import { TabTour } from '@/features/dashboard-tour';
 
 /**
  * Authenticated application chrome migrated from the supplied UI: a soft aura
@@ -18,6 +21,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations('shell');
   const isDark = useIsDark();
   const immersive = useUiStore((s) => s.immersive);
+  const pathname = usePathname();
+  // Onboarding is a focused canvas: the wizard draws its own minimal header.
+  const focused = pathname === APP_ROUTES.ONBOARDING;
 
   return (
     <div
@@ -36,19 +42,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* While an immersive session runs the header fades out but keeps its
             space (opacity, not layout) so toggling fullscreen never shifts any
             page content. */}
-        <div
-          className={cn(
-            'transition-opacity duration-500 ease-in-out',
-            immersive ? 'pointer-events-none opacity-0' : 'opacity-100',
-          )}
-          aria-hidden={immersive}
-          inert={immersive}
+        {focused ? null : (
+          <div
+            className={cn(
+              'transition-opacity duration-500 ease-in-out',
+              immersive ? 'pointer-events-none opacity-0' : 'opacity-100',
+            )}
+            aria-hidden={immersive}
+            inert={immersive}
+          >
+            <AppHeader />
+          </div>
+        )}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          data-tour="main"
+          className="min-w-0 focus:outline-none"
         >
-          <AppHeader />
-        </div>
-        <main id="main-content" tabIndex={-1} className="min-w-0 focus:outline-none">
           {children}
         </main>
+        <TabTour />
       </div>
     </div>
   );

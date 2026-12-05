@@ -34,10 +34,20 @@ export function localDateIn(timeZone: string, now: Date): string {
  * final "start your first session" step.
  */
 export function nextStepOf(
-  user: { userCategory: string | null; onboardingCompletedAt: Date | null },
+  user: {
+    userCategory: string | null;
+    onboardingCompletedAt: Date | null;
+    onboardingStep?: string | null;
+  },
   periods: readonly GoalPeriod[],
 ): OnboardingStep | null {
   if (user.onboardingCompletedAt) return null;
+  // The redesigned six-step flow stores its furthest step so a reload resumes
+  // where the user left off (AC-USR-05), including the optional steps.
+  const stored = user.onboardingStep;
+  if (stored && (ONBOARDING_STEPS as readonly string[]).includes(stored)) {
+    return stored as OnboardingStep;
+  }
   if (!user.userCategory) return 'CATEGORY';
   if (!periods.includes('DAILY')) return 'GOALS';
   const last = ONBOARDING_STEPS[ONBOARDING_STEPS.length - 1];

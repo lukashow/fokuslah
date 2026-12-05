@@ -102,7 +102,10 @@ export function DashboardView() {
               </h1>
               <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </div>
-            <div className="flex items-center gap-2 rounded-control border border-white/80 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90">
+            <div
+              data-tour="quick-focus"
+              className="flex items-center gap-2 rounded-control border border-white/80 bg-white/90 px-4 py-2.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#1d1e24]/90"
+            >
               <Badge variant="lavender">{t('quickFocus.label')}</Badge>
               <Link
                 href={APP_ROUTES.FOCUS}
@@ -120,7 +123,7 @@ export function DashboardView() {
 
         {/* Zone 2: top KPI row — preset cards + goal progress. */}
         <Zone>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div data-tour="summary" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Focus sessions: three compact vertical cards in one row, stretching
                 to match the goal progress card beside it. */}
             <Surface className="flex flex-col gap-4 lg:col-span-4">
@@ -226,7 +229,7 @@ export function DashboardView() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Second row: today's plan (spans 2 rows), then today's habits and
                 hydration stacked (one row each), then last session (spans 2 rows). */}
-            <div className="lg:col-span-5 lg:row-span-2">
+            <div data-tour="plan" className="lg:col-span-5 lg:row-span-2">
               <TodayPlan />
             </div>
 
@@ -372,32 +375,15 @@ function LastSessionCard({
           {/* Header: pulse icon + title, calendar-style link to the summary. */}
           <div className="mb-4 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink">
-                <Icon name="chart-line" className="size-3.5" />
-              </span>
               <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
             </div>
-            {last ? (
-              <Link
-                href={APP_ROUTES.FOCUS_SESSION_SUMMARY(last.id)}
-                aria-label={t('last.open')}
-                title={t('last.open')}
-                className="grid size-8 place-items-center rounded-control border border-black/10 text-ink transition hover:bg-black/5"
-              >
-                <Icon name="calendar-event" className="size-4" />
-              </Link>
-            ) : null}
           </div>
 
           {/* Session row: name + category over date + violations. */}
           <section className="flex flex-col justify-between gap-3 pb-4">
             <div>
-              <p className="truncate text-lg font-semibold leading-snug text-ink">
-                {last.name}
-              </p>
-              <p className="mt-0.5 text-[15px] text-ink/75">
-                {t(`category.${last.category}`)}
-              </p>
+              <p className="truncate text-lg font-semibold leading-snug text-ink">{last.name}</p>
+              <p className="mt-0.5 text-[15px] text-ink/75">{t(`category.${last.category}`)}</p>
             </div>
             <div className="flex flex-col items-start">
               <span className="text-[16px] font-medium leading-snug text-ink">
@@ -414,9 +400,7 @@ function LastSessionCard({
 
           {/* Hero metric: productive time. */}
           <section className="mb-4">
-            <p className="mb-1 text-[15px] font-normal text-ink/75">
-              {t('last.productive')}
-            </p>
+            <p className="mb-1 text-[15px] font-normal text-ink/75">{t('last.productive')}</p>
             <div className="text-4xl font-semibold leading-[1.12] tracking-tight text-ink">
               {hm(productiveSeconds)}
             </div>
@@ -439,27 +423,11 @@ function LastSessionCard({
             >
               {t('last.open')}
             </Link>
-            <Link
-              href={APP_ROUTES.FOCUS}
-              className={pillButtonClasses({
-                variant: 'outline',
-                size: 'sm',
-                // The peach card stays a light pastel in dark mode, so keep
-                // the outline button in ink tones instead of white.
-                className: 'dark:border-black/15 dark:text-ink dark:hover:bg-black/5',
-              })}
-            >
-              <Icon name="player-play" className="size-4" />
-              {t('startFocus')}
-            </Link>
           </div>
         </>
       ) : (
         <div className="flex h-full flex-col justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-6 shrink-0 place-items-center rounded-md border-[1.7px] border-ink">
-              <Icon name="chart-line" className="size-3.5" />
-            </span>
             <h2 className="text-lg font-medium tracking-tight">{t('last.title')}</h2>
           </div>
           <p className="mt-1 text-sm text-ink/75">{t('last.empty')}</p>

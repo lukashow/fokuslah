@@ -79,6 +79,13 @@ export class UsersController {
     return this.users.onboarding(user.id, body);
   }
 
+  @Delete('onboarding')
+  @ApiOperation({ summary: 'Reset onboarding', operationId: 'users_resetOnboarding' })
+  @ZodResponse({ status: 200, type: MeDto })
+  onboardingReset(@CurrentUser() user: User) {
+    return this.users.resetOnboarding(user.id);
+  }
+
   @Put('goals')
   @ApiOperation({ summary: 'Replace my goals', operationId: 'users_replaceGoals' })
   @ZodResponse({ status: 200, type: GoalsDto })

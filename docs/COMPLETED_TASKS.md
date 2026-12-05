@@ -13,6 +13,8 @@
 
 ## Archive
 
+- 2026-12-03 — **CR-0020 applied (documentation only).** Tasks gain unlimited-depth subtasks (`parentId`, BR-TLS-13…16, FR-TLS-25…27, AC-TLS-16…19, `TASK_SUBTASKS_PER_PARENT_MAX` = 50) with date-only `dueDate` at every level (main deadline on the root), DONE cascade and scoped reorder; the P3 planner is re-specified on the unified task hierarchy (root Task as project, subtasks as items, stage tasks instead of `LargeTask`/milestones) across product/business/features/architecture docs. New WP M6-07 implements the P1 part; M2-02 code divergence is known issue 31. All commits carry `Refs: CR-0019`; `pnpm docs:check` green after every commit. (Renumbered from CR-0019 to CR-0020 during the `origin/master` merge to resolve the duplicate ID with the already-published browser-only CR-0019.)
+
 - 2026-12-03 — **Source-built production Docker stack runnable.**
 
 - 2026-12-03 — M4-04 implementation reviewed through `996ef7e`: fresh per-session consent, owner/socket/session host lease, Privacy Pause and fail-closed sensitive-screen veto interface. Signed-in synthetic-share tests passed in Chromium and Firefox (2/2; one picker, zero uploads), plus localized browser cases (6/6). Scoped formatting, repository lint/typecheck, unit suites, codegen drift and locale checks passed. Repository-wide formatting still reports unrelated drift. Native PiP UI and real-model accuracy are not covered by the synthetic-share checks.

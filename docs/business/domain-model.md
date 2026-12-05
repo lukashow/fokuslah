@@ -59,22 +59,24 @@ System: AuditLog, LeaderboardEntry (P4)
 
 ### 2.1 User
 
-| Attribute             | Type            | Rules                                                                                                   |
-| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| email                 | string          | Unique, stored lower-cased, trimmed. Max 254.                                                           |
-| firebaseUid | string or null | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for legacy accounts. |
-| passwordHash          | string or null  | bcrypt cost 12 for legacy accounts; null for Firebase accounts. Never returned by any API. |
-| displayName           | string          | 2–50 chars. Firebase Web may use a neutral placeholder until the user saves a name. |
-| displayNameRequired   | boolean         | CR-0030: true only for nameless Firebase Web signup; false for existing and legacy rows. An owner-scoped valid profile save clears it. |
-| role                  | `UserRole`      | `USER` (default) or `ADMIN`. `ADMIN` only via seed.                                                     |
-| status                | `UserStatus`    | `PENDING_VERIFICATION` → `ACTIVE` → `PENDING_DELETION`. See [`user-lifecycle.md`](./user-lifecycle.md). |
-| emailVerifiedAt       | instant?        | Set once on verification.                                                                               |
-| userCategory          | `UserCategory`? | `STUDENT`, `PROFESSIONAL`, `WORKER`. Null until onboarding step 1.                                      |
-| onboardingCompletedAt | instant?        | Null until onboarding finished or skipped to end.                                                       |
-| termsVersion          | string          | Version string of accepted Terms & Conditions (e.g. `2026-11-01`).                                      |
-| termsAcceptedAt       | instant         | Required at registration.                                                                               |
-| deletionRequestedAt   | instant?        | Set when status becomes `PENDING_DELETION`.                                                             |
-| lastActiveAt          | instant?        | Updated at most once per hour on authenticated request.                                                 |
+| Attribute             | Type              | Rules                                                                                                   |
+| --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| email                 | string            | Unique, stored lower-cased, trimmed. Max 254.                                                           |
+| firebaseUid           | string or null    | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for legacy accounts.     |
+| passwordHash          | string or null    | bcrypt cost 12 for legacy accounts; null for Firebase accounts. Never returned by any API.              |
+| displayName           | string            | 2–50 chars.                                                                                             |
+| displayNameRequired | boolean | Compatibility marker for a nameless Firebase Web account created under CR-0030; an owner-scoped profile save clears it. A new CR-0031 signup supplies the display name before account creation. |
+| role                  | `UserRole`        | `USER` (default) or `ADMIN`. `ADMIN` only via seed.                                                     |
+| status                | `UserStatus`      | `PENDING_VERIFICATION` → `ACTIVE` → `PENDING_DELETION`. See [`user-lifecycle.md`](./user-lifecycle.md). |
+| emailVerifiedAt       | instant?          | Set once on verification.                                                                               |
+| userCategory          | `UserCategory`?   | `STUDENT`, `PROFESSIONAL`, `WORKER`, `OTHER`. Null until onboarding step 1.                             |
+| focusAims             | `FocusAim`[]      | `EXAM_PREP`, `DEEP_WORK`, `HABIT_BUILDING`, `PROJECT_DELIVERY`, `BEAT_PROCRASTINATION`. Default `[]`.   |
+| onboardingStep        | `OnboardingStep`? | Next step to resume; updated after every submitted step. Null once complete or after a reset.           |
+| onboardingCompletedAt | instant?          | Null until onboarding finished or skipped to end.                                                       |
+| termsVersion          | string            | Version string of accepted Terms & Conditions (e.g. `2026-11-01`).                                      |
+| termsAcceptedAt       | instant           | Required at registration.                                                                               |
+| deletionRequestedAt   | instant?          | Set when status becomes `PENDING_DELETION`.                                                             |
+| lastActiveAt          | instant?          | Updated at most once per hour on authenticated request.                                                 |
 
 Invariants: email unique (case-insensitive); exactly one `UserPreferences` row created in the same transaction as the user.
 
@@ -247,21 +249,21 @@ A request to make one of the user's Android devices the camera companion (featur
 
 ### 5.1 Task (owned)
 
-| Attribute              | Type           | Rules                                                                                                                                                                                          |
-| ---------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| title                  | string         | 1–200.                                                                                                                                                                                         |
-| notes                  | string?        | ≤ 5000.                                                                                                                                                                                        |
-| parentId               | uuid?            | Owned task that is this task's parent (BR-TLS-13); null on root tasks. Deleting a parent deletes the subtree. Setting `DONE` cascades `DONE` to non-done descendants (BR-TLS-15).          |
-| status                 | `TaskStatus`   | `DRAFT` (AI only), `TODO`, `IN_PROGRESS`, `DONE`.                                                                                                                                              |
-| priority               | `TaskPriority` | `LOW`, `MEDIUM` (default), `HIGH`.                                                                                                                                                             |
-| dueDate                | localDate?     | Date-only deadline at any hierarchy level; a later subtask deadline than its nearest set ancestor is flagged, not rejected (BR-TLS-14).                                                        |
-| sortOrder              | int            | Manual ordering within the list.                                                                                                                                                               |
-| completedAt            | instant?       | Set when status becomes `DONE`.                                                                                                                                                                |
-| source                 | `TaskSource`   | `USER` or `AI`.                                                                                                                                                                                |
-| ~~largeTaskId~~ / ~~orderInLargeTask~~ / ~~milestoneId~~ | uuid? / int? / uuid? | ~~P3 item linkage.~~ **Deprecated by CR-0020** → a planning item is a subtask (`parentId`); execution order is child `sortOrder`; stages are intermediate stage tasks. |
-| estimatedMinutes       | int?           | 5–600. Users may set it in P1; AI sets it for planning subtasks. Used by the scheduler.                                                                                                         |
-| createdInSessionId     | uuid?          | Set when quick-added from the session task panel.                                                                                                                                              |
-| productiveSecondsTotal | int            | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0.                                                                                                  |
+| Attribute                                                | Type                 | Rules                                                                                                                                                                             |
+| -------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title                                                    | string               | 1–200.                                                                                                                                                                            |
+| notes                                                    | string?              | ≤ 5000.                                                                                                                                                                           |
+| parentId                                                 | uuid?                | Owned task that is this task's parent (BR-TLS-13); null on root tasks. Deleting a parent deletes the subtree. Setting `DONE` cascades `DONE` to non-done descendants (BR-TLS-15). |
+| status                                                   | `TaskStatus`         | `DRAFT` (AI only), `TODO`, `IN_PROGRESS`, `DONE`.                                                                                                                                 |
+| priority                                                 | `TaskPriority`       | `LOW`, `MEDIUM` (default), `HIGH`.                                                                                                                                                |
+| dueDate                                                  | localDate?           | Date-only deadline at any hierarchy level; a later subtask deadline than its nearest set ancestor is flagged, not rejected (BR-TLS-14).                                           |
+| sortOrder                                                | int                  | Manual ordering within the list.                                                                                                                                                  |
+| completedAt                                              | instant?             | Set when status becomes `DONE`.                                                                                                                                                   |
+| source                                                   | `TaskSource`         | `USER` or `AI`.                                                                                                                                                                   |
+| ~~largeTaskId~~ / ~~orderInLargeTask~~ / ~~milestoneId~~ | uuid? / int? / uuid? | ~~P3 item linkage.~~ **Deprecated by CR-0020** → a planning item is a subtask (`parentId`); execution order is child `sortOrder`; stages are intermediate stage tasks.            |
+| estimatedMinutes                                         | int?                 | 5–600. Users may set it in P1; AI sets it for planning subtasks. Used by the scheduler.                                                                                           |
+| createdInSessionId                                       | uuid?                | Set when quick-added from the session task panel.                                                                                                                                 |
+| productiveSecondsTotal                                   | int                  | Denormalized sum of `FocusSessionTask.productiveSeconds` (updated at session end). Default 0.                                                                                     |
 
 ### 5.2 CalendarEvent (owned)
 
@@ -384,14 +386,14 @@ A planning project is a root `Task` (§5.1) with planning attributes; its items 
 | constraints         | string?           | ≤ 2000 (e.g. "must use Java 21").                                                                                                                                                                                            |
 | sessionCategory     | `SessionCategory` | Default derived from type: EXAM/ASSIGNMENT → `STUDY`, WORK → `WORK`, PROJECT/OTHER → `PERSONAL_PROJECT`; editable.                                                                                                           |
 | startDate           | localDate         | Earliest date work may be scheduled. Default: creation date.                                                                                                                                                                 |
-| deadline            | localDate?          | The root task's `dueDate` (date-only; end of local day for scheduling, BR-TLS-14). Null until known.                                                                                                                           |
+| deadline            | localDate?        | The root task's `dueDate` (date-only; end of local day for scheduling, BR-TLS-14). Null until known.                                                                                                                         |
 | deadlineSource      | `DeadlineSource`? | `USER`, `EXTRACTED`, `SUGGESTED`.                                                                                                                                                                                            |
 | deadlineEvidence    | object?           | `{ quote (≤ 300), documentId? }` for `EXTRACTED`.                                                                                                                                                                            |
 | deadlineConfirmedAt | instant?          | Required before scheduling (BR-PLN-04).                                                                                                                                                                                      |
-| status              | `PlanningStatus` | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`. The planning status lives on the root task; the task itself keeps `TaskStatus`.                                             |
+| status              | `PlanningStatus`  | `DRAFT` → `ANALYZING` → `REVIEW` → `SCHEDULED` → `COMPLETED`; also `ANALYSIS_FAILED`, `ARCHIVED`. The planning status lives on the root task; the task itself keeps `TaskStatus`.                                            |
 | color               | string            | Palette token used for its task blocks.                                                                                                                                                                                      |
 | scheduleSummary     | object?           | Last scheduling result: `{ totalMinutes, scheduledMinutes, unscheduledMinutes, workWindowEnd, warnings: [{ code, params }], computedAt }`; staged plans also identify the shortfall per stage and protected-block conflicts. |
-| completedAt         | instant?          | The root task's `completedAt`: set when all accepted subtasks are `DONE` (auto) or the user marks it complete.                                                                                                                |
+| completedAt         | instant?          | The root task's `completedAt`: set when all accepted subtasks are `DONE` (auto) or the user marks it complete.                                                                                                               |
 
 ### 8.1a Stage tasks (owned)
 

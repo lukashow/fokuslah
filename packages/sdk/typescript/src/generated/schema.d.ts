@@ -1844,7 +1844,8 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Reset onboarding */
+        delete: operations["users_resetOnboarding"];
         options?: never;
         head?: never;
         /** Advance onboarding */
@@ -2362,6 +2363,7 @@ export interface components {
                 emailVerified: boolean;
                 /** @enum {boolean} */
                 firebaseSignIn?: true;
+                focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
                 /** Format: uuid */
                 id: string;
                 onboarding: {
@@ -2384,7 +2386,7 @@ export interface components {
                 /** @enum {string} */
                 status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
                 /** @enum {string|null} */
-                userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+                userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
             };
         };
         AuthSessionListDto_Output: {
@@ -3376,6 +3378,7 @@ export interface components {
             emailVerified: boolean;
             /** @enum {boolean} */
             firebaseSignIn?: true;
+            focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
             /** Format: uuid */
             id: string;
             onboarding: {
@@ -3398,7 +3401,7 @@ export interface components {
             /** @enum {string} */
             status: "PENDING_VERIFICATION" | "ACTIVE" | "PENDING_DELETION";
             /** @enum {string|null} */
-            userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+            userCategory: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
         };
         MediaAssetDto_Output: {
             attribution: string | null;
@@ -4277,7 +4280,7 @@ export interface components {
         UpdateMeDto: {
             displayName?: string;
             /** @enum {string|null} */
-            userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | null;
+            userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
         };
         UpdatePreferencesDto: {
             ambience?: {
@@ -9455,6 +9458,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_resetOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto_Output"];
                 };
             };
         };

@@ -557,9 +557,7 @@
         "signInFailed": "登录未成功。请重试或选择其他登录方式。",
         "signupFailed": "创建账号未成功。请重试或选择其他注册方式。",
         "resetFailed": "无法发送密码重置请求，请重试。",
-
         "invalidCredential": "邮箱或密码不正确。",
-
         "invalidEmail": "请输入有效的邮箱地址。",
         "rateLimited": "尝试次数过多，请稍后再试。",
         "emailTaken": "该邮箱已注册，请直接登录。",
@@ -629,7 +627,8 @@
         "pending": "尚未检查：",
         "met": "已满足：",
         "missing": "未满足：",
-        "policyRejected": "请选择符合要求的密码。"
+        "policyRejected": "请选择符合要求的密码。",
+        "policyUnavailable": "暂时无法加载额外的密码要求。你仍可继续，服务器会检查密码。"
       },
       "resetSend": "发送密码重置链接",
       "verifyTitle": "验证邮箱",
@@ -639,7 +638,8 @@
       "actionError": "此操作链接或密码无法使用。请检查链接或申请新链接。",
       "deleteTitle": "确认登录身份",
       "deleteConfirm": "安排删除账号",
-      "sessionRequired": "请先登录 Fokuslah!，再确认删除。"
+      "sessionRequired": "请先登录 Fokuslah!，再确认删除。",
+      "continueEmail": "使用邮箱继续"
     },
     "footer": "本地注意力与深度工作套件",
     "login": {
@@ -762,26 +762,91 @@
       "label": "显示名称",
       "invalid": "请输入 2 至 50 个字符的显示名称。"
     },
+    "brand": "Fokuslah!",
     "title": "设置 Fokuslah!",
-    "loading": "正在加载你的设置…",
-    "error": "无法加载你的设置。",
-    "completed": "你的设置已完成。",
-    "goToApp": "前往仪表板",
-    "progress": "第 {current} 步，共 {total} 步",
     "back": "返回",
-    "next": "继续",
-    "skip": "暂时跳过",
-    "finish": "开始我的第一次专注",
-    "saveError": "该步骤无法保存，请重试。",
-    "category": {
-      "STUDENT": "学生",
-      "PROFESSIONAL": "职场人士",
-      "WORKER": "工作者",
-      "STUDY": "学习",
-      "WORK": "工作",
-      "PERSONAL_PROJECT": "个人项目"
+    "progressLabel": "引导进度",
+    "stepAnnounce": "第 {step} 步，共 6 步",
+    "loading": "正在加载你的设置…",
+    "error": "无法加载你的引导设置。",
+    "saveError": "无法保存此步骤。请检查网络后重试。",
+    "completed": "你的设置已完成。",
+    "goToApp": "前往仪表盘",
+    "continue": "继续",
+    "saving": "保存中…",
+    "skipForNow": "暂时跳过",
+    "completeSetup": "完成设置",
+    "startTour": "开始互动指南",
+    "jumpToHome": "直接进入首页",
+    "welcome": {
+      "eyebrow": "欢迎",
+      "greeting": "欢迎来到 Fokuslah!",
+      "greetingNamed": "欢迎来到 Fokuslah!，{name}",
+      "subtitle": "用几个简短问题，按你真实的工作节奏搭建专注系统。",
+      "categoryLabel": "哪一项最符合你的主要专注场景？",
+      "optional": "可选",
+      "aimsLabel": "你希望达成什么？",
+      "categories": {
+        "STUDENT": "学生",
+        "PROFESSIONAL": "职场人士",
+        "WORKER": "工作者",
+        "OTHER": "其他"
+      },
+      "categoryHints": {
+        "STUDENT": "考试、课程与复习",
+        "PROFESSIONAL": "深度工作、项目与会议",
+        "WORKER": "轮班、技能与现场任务",
+        "OTHER": "完全不同的节奏"
+      },
+      "aims": {
+        "EXAM_PREP": "备考",
+        "DEEP_WORK": "深度工作",
+        "HABIT_BUILDING": "培养习惯",
+        "PROJECT_DELIVERY": "交付项目",
+        "BEAT_PROCRASTINATION": "克服拖延"
+      }
     },
     "goals": {
+      "eyebrow": "每日目标",
+      "title": "你每天计划专注多长时间？",
+      "subtitle": "选择一个普通日子也能坚持的目标，而不只是状态最好的一天。",
+      "perDay": "分钟 / 天",
+      "equivalent": "≈ {hours} 小时",
+      "sliderLabel": "每日专注目标（分钟）",
+      "sliderValue": "每天 {minutes} 分钟",
+      "rank": {
+        "label": "你的等级",
+        "SPROUT": {
+          "title": "专注火花",
+          "hint": "点燃每日火花"
+        },
+        "MAKER": {
+          "title": "专注构建者",
+          "hint": "持续积累动力"
+        },
+        "ARCHITECT": {
+          "title": "专注建筑师",
+          "hint": "高产出深度工作"
+        },
+        "GRANDMASTER": {
+          "title": "专注大师",
+          "hint": "顶尖自律与耐力"
+        }
+      },
+      "summary": {
+        "daily": "每日",
+        "weekly": "每周",
+        "monthly": "每月"
+      },
+      "customize": {
+        "show": "自定义每周与每月目标",
+        "hide": "使用自动计算",
+        "weekly": "每周目标（分钟）",
+        "monthly": "每月目标（分钟）",
+        "decrease": "减少",
+        "increase": "增加"
+      },
+      "strength": "你的学习时长超过了 6 小时专注日的 {percent}%。",
       "daily": "每日目标（分钟）",
       "weekly": "每周目标（分钟）",
       "monthly": "每月目标（分钟）",
@@ -791,6 +856,197 @@
       "weeklyIncrease": "增加每周目标",
       "monthlyDecrease": "减少每月目标",
       "monthlyIncrease": "增加每月目标"
+    },
+    "schedule": {
+      "eyebrow": "你的一周",
+      "title": "专注通常在什么时候自然发生？",
+      "subtitle": "这会成为你规划专注时段的默认可预约时间。",
+      "sentence": {
+        "start": "我通常在工作或学习于",
+        "middle": "而且我觉得",
+        "end": "对我来说总是很高效。"
+      },
+      "pickDays": "选择日期",
+      "customWindow": "{start}–{end}",
+      "daysLabel": "日期",
+      "windowLabel": "时间窗口",
+      "from": "开始",
+      "to": "结束",
+      "presets": {
+        "WEEKDAYS": "工作日",
+        "WEEKENDS": "周末",
+        "EVERY_DAY": "每天"
+      },
+      "dayShort": {
+        "MONDAY": "一",
+        "TUESDAY": "二",
+        "WEDNESDAY": "三",
+        "THURSDAY": "四",
+        "FRIDAY": "五",
+        "SATURDAY": "六",
+        "SUNDAY": "日"
+      },
+      "daysLong": {
+        "MONDAY": "星期一",
+        "TUESDAY": "星期二",
+        "WEDNESDAY": "星期三",
+        "THURSDAY": "星期四",
+        "FRIDAY": "星期五",
+        "SATURDAY": "星期六",
+        "SUNDAY": "星期日"
+      },
+      "windows": {
+        "EARLY": {
+          "label": "清晨",
+          "time": "6–9 点"
+        },
+        "MORNING": {
+          "label": "上午",
+          "time": "9–12 点"
+        },
+        "AFTERNOON": {
+          "label": "下午",
+          "time": "12–17 点"
+        },
+        "EVENING": {
+          "label": "傍晚",
+          "time": "17–21 点"
+        },
+        "LATE": {
+          "label": "深夜",
+          "time": "21 点以后"
+        },
+        "CUSTOM": {
+          "label": "自定义时间",
+          "time": "自行选择"
+        }
+      },
+      "ai": {
+        "open": "不确定？帮我判断",
+        "hide": "隐藏问题",
+        "title": "几个快速问题",
+        "local": "仅在本设备处理",
+        "alertness": "你什么时候最清醒？",
+        "commitment": "你有固定的课程或会议吗？",
+        "span": "你能专注多久再休息？",
+        "note": "关于你的日常还有其他补充吗？",
+        "notePlaceholder": "可选——例如周末踢球",
+        "generate": "生成我的专注窗口",
+        "recommended": "推荐：{start}–{end}",
+        "use": "使用这个窗口",
+        "alertnessOptions": {
+          "EARLY": "清晨",
+          "MIDDAY": "中午",
+          "AFTERNOON": "下午",
+          "NIGHT": "深夜"
+        },
+        "commitmentOptions": {
+          "NONE": "没有",
+          "MORNING": "上午",
+          "AFTERNOON": "下午",
+          "EVENING": "晚上"
+        },
+        "spanOptions": {
+          "SHORT": "约 25 分钟",
+          "MEDIUM": "约 45 分钟",
+          "LONG": "60 分钟以上"
+        },
+        "rationale": {
+          "ALERT": "你在 {start}–{end} 左右精力最旺盛，因此把这段时间保护起来。",
+          "CLEAR_OF_COMMITMENTS": "你的固定安排会在 {start} 前结束，因此 {start}–{end} 是空档。",
+          "SHORT_BURST": "{start}–{end} 的短冲刺符合你提到的专注时长；准备好时可以重复。",
+          "DEEP_BLOCK": "{start}–{end} 的深度时段符合你提到的较长专注时长。"
+        }
+      },
+      "pickWindow": "选择时间窗口",
+      "savedLabel": "已保存的专注时段",
+      "savedNotice": "除非在此编辑，你已保存的日程将保持不变。",
+      "editSaved": "编辑日程",
+      "keepSaved": "放弃编辑并保留已保存的日程",
+      "replaceNotice": "在此保存更改将替换已保存的专注时段。如需为不同日期设置不同时间，请使用日历。",
+      "noSaved": "尚未保存专注时段。"
+    },
+    "ecosystem": {
+      "eyebrow": "生态",
+      "title": "跨设备保持在心流中",
+      "subtitle": "两个配套应用都是可选的，之后也可以在设置中添加。",
+      "android": {
+        "badge": "Android",
+        "title": "Fokuslah! Android 版",
+        "benefit": "同步专注时段并拦截手机干扰。",
+        "action": "下载 APK",
+        "qrHint": "用手机扫码下载 APK，或在此设备上打开链接。",
+        "qrAlt": "Fokuslah! Android 应用二维码"
+      },
+      "browser": {
+        "badge": "扩展",
+        "title": "浏览器扩展",
+        "benefit": "在专注时段自动拦截干扰标签页。",
+        "chrome": "Chrome 网上应用店",
+        "firefox": "Firefox 附加组件",
+        "detected": "你的浏览器",
+        "hint": "请安装在你用于专注工作的浏览器中。两个版本使用同一账户。",
+        "pending": "审核中"
+      },
+      "devices": {
+        "connected": "{count, plural, =0 {尚未连接设备} one {已连接 # 台设备} other {已连接 # 台设备}}",
+        "hint": "至少安装一个配套应用后才能继续；否则请点击“暂时跳过”。",
+        "online": "{count, plural, one {# 台在线} other {# 台在线}}"
+      }
+    },
+    "terms": {
+      "eyebrow": "隐私说明",
+      "title": "隐私说明",
+      "subtitle": "了解 Fokuslah! 如何使用数据，以及你可以控制哪些设置。",
+      "readTerms": "阅读服务条款",
+      "readPrivacy": "阅读隐私政策",
+      "checkbox": "我已阅读并同意 Fokuslah! 的服务条款和隐私政策。",
+      "checkboxNote": "你可以随时撤回监控授权。",
+      "points": {
+        "onDevice": {
+          "title": "在你的设备上处理",
+          "body": "用于注意力与手部检测的摄像头画面不会离开此浏览器。"
+        },
+        "control": {
+          "title": "始终由你掌控",
+          "body": "你可以随时暂停监控、撤回授权或删除账户。"
+        },
+        "export": {
+          "title": "数据属于你",
+          "body": "可在“隐私与数据”中一次性导出 Fokuslah! 保存的全部数据。"
+        }
+      },
+      "reviewNote": "继续不会更改你注册时接受的条款，也不会授予任何新权限。"
+    },
+    "launch": {
+      "eyebrow": "就绪",
+      "title": "Fokuslah! 已为你准备就绪",
+      "titleNamed": "{name}，一切就绪",
+      "subtitle": "你的目标、时间表和授权已保存。选择你想如何开始。",
+      "daily": "每天 {minutes} 分钟",
+      "rank": {
+        "SPROUT": "专注火花",
+        "MAKER": "专注构建者",
+        "ARCHITECT": "专注建筑师",
+        "GRANDMASTER": "专注大师"
+      },
+      "checklist": {
+        "saved": "个人资料、目标和专注窗口已保存。",
+        "tour": "互动指南会指出你最先需要的四个界面。",
+        "home": "你也可以直接进入——没有其他必填项。"
+      }
+    },
+    "progress": "第 {current} 步，共 {total} 步",
+    "next": "继续",
+    "skip": "暂时跳过",
+    "finish": "开始我的第一次专注",
+    "category": {
+      "STUDENT": "学生",
+      "PROFESSIONAL": "职场人士",
+      "WORKER": "工作者",
+      "STUDY": "学习",
+      "WORK": "工作",
+      "PERSONAL_PROJECT": "个人项目"
     },
     "step": {
       "CATEGORY": {
@@ -843,6 +1099,19 @@
         "label": "每周开始于",
         "MONDAY": "星期一",
         "SUNDAY": "星期日"
+      },
+      "reset": {
+        "title": "重置引导",
+        "body": "从第一步重新开始引导设置。你的目标、授权、日历和已连接设备将保留。",
+        "action": "重置引导",
+        "dialog": {
+          "eyebrow": "引导设置",
+          "title": "重置引导？",
+          "body": "这将从头重新开始引导设置。你的目标、授权、日历和已连接设备不会被删除。",
+          "confirm": "是的，重置引导",
+          "cancel": "取消",
+          "error": "无法重置引导，请重试。"
+        }
       }
     },
     "nav": {
@@ -2121,5 +2390,55 @@
     "logoutOthers": "退出其他设备",
     "unknownBrowser": "未知浏览器",
     "unknownOs": "未知操作系统"
+  },
+  "tour": {
+    "step": "第 {current} 步，共 {total} 步",
+    "skip": "跳过指南",
+    "next": "下一步",
+    "done": "完成",
+    "nav": {
+      "title": "一切都在这里",
+      "body": "仪表盘、专注时段、任务、习惯、日历和分析都只需一键。"
+    },
+    "dashboard": {
+      "quickFocus": {
+        "title": "快速开始专注",
+        "body": "此快捷入口会用你偏好的计时器打开专注设置。"
+      },
+      "summary": {
+        "title": "看清真实发生的事",
+        "body": "今天、本周和本月，只统计真正产出的时间。"
+      },
+      "plan": {
+        "title": "让一天自动规划",
+        "body": "已安排的任务与可用时间会变成今天切实可行的计划。"
+      }
+    },
+    "tabs": {
+      "focus": {
+        "title": "设置专注时段",
+        "body": "在这里选择任务、计时器和监控方式，然后开始专注。"
+      },
+      "tasks": {
+        "title": "把工作集中在一处",
+        "body": "记录任务、设置优先级，并让它们进入你的专注时段。"
+      },
+      "habits": {
+        "title": "小习惯，可见的连续记录",
+        "body": "跟踪支持专注工作的日常习惯，并查看今天的进度。"
+      },
+      "calendar": {
+        "title": "围绕真实时间规划一周",
+        "body": "可用时间、固定时段和灵活时段共同形成切实可行的计划。"
+      },
+      "analytics": {
+        "title": "衡量真正的产出时间",
+        "body": "查看专注时间、干扰以及与目标的进度。"
+      },
+      "history": {
+        "title": "回顾每一次专注",
+        "body": "打开过去的时段，查看产出、休息和违规记录。"
+      }
+    }
   }
 }

@@ -1963,6 +1963,19 @@
                 ],
                 "type": "boolean"
               },
+              "focusAims": {
+                "items": {
+                  "enum": [
+                    "EXAM_PREP",
+                    "DEEP_WORK",
+                    "HABIT_BUILDING",
+                    "PROJECT_DELIVERY",
+                    "BEAT_PROCRASTINATION"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "id": {
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -2054,6 +2067,7 @@
                   "STUDENT",
                   "PROFESSIONAL",
                   "WORKER",
+                  "OTHER",
                   null
                 ],
                 "nullable": true,
@@ -2068,6 +2082,7 @@
               "status",
               "emailVerified",
               "userCategory",
+              "focusAims",
               "onboardingCompleted",
               "onboarding",
               "preferences"
@@ -6446,6 +6461,19 @@
             ],
             "type": "boolean"
           },
+          "focusAims": {
+            "items": {
+              "enum": [
+                "EXAM_PREP",
+                "DEEP_WORK",
+                "HABIT_BUILDING",
+                "PROJECT_DELIVERY",
+                "BEAT_PROCRASTINATION"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -6537,6 +6565,7 @@
               "STUDENT",
               "PROFESSIONAL",
               "WORKER",
+              "OTHER",
               null
             ],
             "nullable": true,
@@ -6551,6 +6580,7 @@
           "status",
           "emailVerified",
           "userCategory",
+          "focusAims",
           "onboardingCompleted",
           "onboarding",
           "preferences"
@@ -10492,6 +10522,7 @@
               "STUDENT",
               "PROFESSIONAL",
               "WORKER",
+              "OTHER",
               null
             ],
             "nullable": true,
@@ -18296,6 +18327,26 @@
       }
     },
     "/api/v1/users/me/onboarding": {
+      "delete": {
+        "operationId": "users_resetOnboarding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto_Output"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Reset onboarding",
+        "tags": [
+          "Users"
+        ]
+      },
       "patch": {
         "operationId": "users_onboarding",
         "parameters": [],

@@ -266,7 +266,15 @@ test('PRV-09: an authenticated YouTube background contacts only the API and yout
   await page.goto(`/en/verify-email?token=${new URL(link).searchParams.get('token')}`);
   await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
 
+  // The ambience editor synchronizes its draft from the restored preferences.
+  const preferences = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/v1/users/me/preferences' &&
+      response.request().method() === 'GET' &&
+      response.ok(),
+  );
   await page.goto('/en/settings/ambience');
+  await preferences;
   await expect(page.getByRole('button', { name: 'Guitar inspiration', exact: true })).toBeVisible();
   await page.getByLabel('YouTube link').fill('https://youtu.be/dQw4w9WgXcQ');
   await page.getByRole('button', { name: 'Apply' }).click();

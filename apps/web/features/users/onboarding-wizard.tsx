@@ -1,21 +1,49 @@
 'use client';
 
 import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { UpdateMeSchema, type Me } from '@fokuslah/schemas';
 import {
   APP_ROUTES,
   GOAL_TARGET_MINUTE_BOUNDS,
-  USER_CATEGORIES,
+  type FocusAim,
   type OnboardingStep,
+  type UserCategory,
 } from '@fokuslah/shared';
-import { NumberInput } from '@fokuslah/ui';
-import { UpdateMeSchema } from '@fokuslah/schemas';
 import { useRouter } from '@/i18n/navigation';
-import { Badge, PillButton, Surface, PageSkeleton } from '@/components/design';
-import { useMeQuery, useOnboardingStepMutation, useUpdateMeMutation } from './hooks';
+import { PageSkeleton, PillButton, Surface } from '@/components/design';
+import { useAvailabilityQuery, useReplaceAvailabilityMutation } from '@/features/calendar/hooks';
+import { useDevicesQuery } from '@/features/devices';
+import { findAvailabilityOverlaps } from '@/features/calendar/availability';
+import { TOUR_PENDING_KEY, resetSeenTours } from '@/features/dashboard-tour/guided-tour';
+import { useGoalsQuery, useMeQuery, useOnboardingStepMutation, useUpdateMeMutation } from './hooks';
+import { OnboardingHeader } from './onboarding/onboarding-header';
+import { WelcomeStep } from './onboarding/welcome-step';
+import { GoalsStep } from './onboarding/goals-step';
+import { ScheduleStep } from './onboarding/schedule-step';
+import { EcosystemStep } from './onboarding/ecosystem-step';
+import { PrivacyReviewStep } from './onboarding/privacy-review-step';
+import { SavedSchedule, type SavedWindow } from './onboarding/saved-schedule';
+import { LaunchStep } from './onboarding/launch-step';
+import {
+  DAY_PRESETS,
+  TIME_WINDOWS,
+  sameDays,
+  scheduleWindows,
+  type OnboardingDraft,
+} from './onboarding/types';
 
-const STEPS: OnboardingStep[] = ['CATEGORY', 'GOALS', 'WEEK', 'PERMISSIONS', 'FIRST_SESSION'];
-const TONES = ['bg-lavender', 'bg-sky', 'bg-sage'] as const;
+const NEXT_SCREEN: Record<OnboardingStep, number> = {
+  CATEGORY: 0,
+  GOALS: 1,
+  WEEK: 2,
+  PERMISSIONS: 3,
+  PAIRING: 4,
+  FIRST_SESSION: 5,
+};
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function DisplayNameStep() {
   const t = useTranslations('onboarding');
@@ -72,7 +100,7 @@ function DisplayNameStep() {
         ) : null}
         {save.isError ? <p role="alert">{t('saveError')}</p> : null}
         <PillButton type="submit" className="w-fit" disabled={save.isPending}>
-          {t('next')}
+          {t('continue')}
         </PillButton>
       </form>
     </Surface>
@@ -81,188 +109,431 @@ function DisplayNameStep() {
 
 export function OnboardingWizard() {
   const t = useTranslations('onboarding');
-  const router = useRouter();
   const me = useMeQuery();
-  const step = useOnboardingStepMutation();
-  const [index, setIndex] = useState<number | null>(null);
-  const [goals, setGoals] = useState({ daily: 120, weekly: 600, monthly: 2400 });
-
   if (me.isLoading) return <PageSkeleton label={t('loading')} />;
-  if (me.isError || !me.data)
-    return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;
-  if (me.data.onboarding.displayNameRequired) return <DisplayNameStep />;
-  if (me.data.onboarding.completed) {
-    return (
+  if (me.isError || !me.data) return <p className="text-sm text-destructive">{t('error')}</p>;
+  if (me.data.onboarding.displayNameRequired === true) return <DisplayNameStep />;
+  if (me.data.onboarding.completed) return <CompletedCard />;
+  return <OnboardingSetup me={me.data} />;
+}
+
+function OnboardingSetup({ me }: { me: Me }) {
+  const t = useTranslations('onboarding');
+  const goals = useGoalsQuery();
+  const availability = useAvailabilityQuery();
+  if (goals.isLoading || availability.isLoading) return <PageSkeleton label={t('loading')} />;
+  if (goals.isError || !goals.data || availability.isError)
+    return <p className="text-sm text-destructive">{t('error')}</p>;
+
+  return (
+    <OnboardingFlow
+      name={me.displayName}
+      category={me.userCategory}
+      aims={me.focusAims}
+      goals={goals.data}
+      windows={availability.data ?? []}
+      initialScreen={NEXT_SCREEN[me.onboarding.nextStep ?? 'CATEGORY']}
+    />
+  );
+}
+
+function CompletedCard() {
+  const t = useTranslations('onboarding');
+  const router = useRouter();
+  return (
+    <div className="mx-auto w-full max-w-xl">
       <Surface className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t('completed')}</p>
         <PillButton className="w-fit" onClick={() => router.push(APP_ROUTES.DASHBOARD)}>
           {t('goToApp')}
         </PillButton>
       </Surface>
-    );
-  }
+    </div>
+  );
+}
 
-  const derived = STEPS.indexOf(me.data.onboarding.nextStep ?? 'CATEGORY');
-  const current = index ?? Math.max(derived, 0);
-  const currentStep = STEPS[current] ?? 'CATEGORY';
-  const progress = Math.round(((current + 1) / STEPS.length) * 100);
-  const submit = (input: Parameters<typeof step.mutate>[0], next = true) =>
-    step.mutate(input, {
-      onSuccess: (data) => {
-        if (data.onboarding.completed) return;
-        // Walk the visible stepper in order; optional steps can be skipped from their screen.
-        if (next) setIndex(Math.min(current + 1, STEPS.length - 1));
+function OnboardingFlow({
+  name,
+  category,
+  aims,
+  goals,
+  windows,
+  initialScreen,
+}: {
+  name: string;
+  category: UserCategory | null;
+  aims: FocusAim[];
+  goals: { daily: number | null; weekly: number | null; monthly: number | null };
+  windows: SavedWindow[];
+  initialScreen: number;
+}) {
+  const t = useTranslations('onboarding');
+  const router = useRouter();
+  const reduced = useReducedMotion();
+  const step = useOnboardingStepMutation();
+  const availability = useReplaceAvailabilityMutation();
+  const devices = useDevicesQuery();
+
+  const [index, setIndex] = useState(Math.min(Math.max(initialScreen, 0), 5));
+  const [direction, setDirection] = useState(1);
+  const [savedWindows, setSavedWindows] = useState(windows);
+  const [editingSchedule, setEditingSchedule] = useState(windows.length === 0);
+  const [draft, setDraft] = useState<OnboardingDraft>(() => ({
+    category,
+    aims,
+    ...initialGoals(goals),
+    ...initialSchedule(windows),
+  }));
+
+  const busy = step.isPending || availability.isPending;
+  const failed = step.isError || availability.isError;
+
+  const patch = (next: Partial<OnboardingDraft>) =>
+    setDraft((current) => ({ ...current, ...next }));
+
+  const goTo = (next: number) => {
+    const bounded = Math.min(Math.max(next, 0), 5);
+    if (bounded === index) return;
+    setDirection(bounded > index ? 1 : -1);
+    setIndex(bounded);
+  };
+
+  const advance = () => goTo(index + 1);
+
+  const saveCategory = () => {
+    if (!draft.category) return;
+    step.mutate(
+      { step: 'CATEGORY', data: { category: draft.category, aims: draft.aims } },
+      { onSuccess: advance },
+    );
+  };
+
+  const saveGoals = () => {
+    step.mutate(
+      {
+        step: 'GOALS',
+        data: {
+          goals: {
+            daily: draft.dailyMinutes,
+            weekly: draft.weeklyMinutes,
+            monthly: draft.monthlyMinutes,
+          },
+        },
       },
-    });
+      { onSuccess: advance },
+    );
+  };
+
+  const completeSchedule = () => step.mutate({ step: 'WEEK', data: {} }, { onSuccess: advance });
+  const originalSchedule = initialSchedule(savedWindows);
+
+  // The editor applies a common set of windows across its selected days.
+  // An untouched asymmetric schedule must never be rewritten in that shape.
+  const replacesSchedule =
+    savedWindows.length === 0 || (editingSchedule && !sameSchedule(draft, originalSchedule));
+
+  const saveSchedule = () => {
+    if (!replacesSchedule) {
+      completeSchedule();
+      return;
+    }
+    if (scheduleInvalid) return;
+    availability.mutate(
+      { windows: scheduleWindows(draft) },
+      {
+        onSuccess: (updated) => {
+          setSavedWindows(updated);
+          patch(initialSchedule(updated));
+          setEditingSchedule(false);
+          completeSchedule();
+        },
+      },
+    );
+  };
+
+  const saveEcosystem = () => {
+    step.mutate({ step: 'PERMISSIONS', data: {} }, { onSuccess: advance });
+  };
+
+  const completePrivacyReview = () => {
+    // This checkpoint does not grant permission or record any new consent.
+    step.mutate({ step: 'PAIRING', data: {} }, { onSuccess: advance });
+  };
+
+  const finish = (startTour: boolean) => {
+    step.mutate(
+      { step: 'FIRST_SESSION' },
+      {
+        onSuccess: () => {
+          if (startTour) {
+            localStorage.setItem(TOUR_PENDING_KEY, '1');
+            resetSeenTours();
+          } else {
+            localStorage.removeItem(TOUR_PENDING_KEY);
+          }
+          router.push(APP_ROUTES.DASHBOARD);
+          router.refresh();
+        },
+      },
+    );
+  };
+
+  const onNext = () => {
+    if (index === 0) return saveCategory();
+    if (index === 1) return saveGoals();
+    if (index === 2) return saveSchedule();
+    if (index === 3) return saveEcosystem();
+    if (index === 4) return completePrivacyReview();
+  };
+
+  const scheduleWindowsDraft = scheduleWindows(draft);
+  const scheduleInvalid =
+    scheduleWindowsDraft.length === 0 ||
+    scheduleWindowsDraft.some((window) => window.startTime === window.endTime) ||
+    findAvailabilityOverlaps(scheduleWindowsDraft).length > 0;
+
+  const goalsInvalid =
+    draft.weeklyMinutes < GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.min ||
+    draft.weeklyMinutes > GOAL_TARGET_MINUTE_BOUNDS.WEEKLY.max ||
+    draft.monthlyMinutes < GOAL_TARGET_MINUTE_BOUNDS.MONTHLY.min ||
+    draft.monthlyMinutes > GOAL_TARGET_MINUTE_BOUNDS.MONTHLY.max;
+
+  const nextDisabled =
+    busy ||
+    (index === 0 && !draft.category) ||
+    (index === 1 && goalsInvalid) ||
+    (index === 2 && replacesSchedule && scheduleInvalid) ||
+    (index === 3 && !(devices.data ?? []).some((device) => device.revokedAt === null));
+
+  const variants = {
+    enter: (move: number) => ({ opacity: 0, x: reduced ? 0 : move * 16 }),
+    center: { opacity: 1, x: 0 },
+    exit: (move: number) => ({ opacity: 0, x: reduced ? 0 : move * -16 }),
+  };
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {t('progress', { current: current + 1, total: STEPS.length })}
-          </p>
-          <Badge variant="lavender">{progress}%</Badge>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-lg bg-black/5 dark:bg-white/10">
-          <div
-            className="h-full rounded-lg bg-ink dark:bg-white"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+      <OnboardingHeader index={index} onBack={() => goTo(index - 1)} />
 
-      <Surface className="flex flex-col gap-5">
-        <div>
-          <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
-            {t('title')}
-          </h1>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            {t(`step.${currentStep}.body`)}
-          </p>
-        </div>
-
-        {currentStep === 'CATEGORY' ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {USER_CATEGORIES.map((category, position) => (
-              <button
-                key={category}
-                type="button"
-                className={`rounded-tile p-4 text-left text-ink transition hover:brightness-[0.98] disabled:opacity-50 ${TONES[position % TONES.length]}`}
-                disabled={step.isPending}
-                onClick={() => submit({ step: 'CATEGORY', data: { category } })}
-              >
-                <span className="text-sm font-semibold">{t(`category.${category}`)}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        {currentStep === 'GOALS' ? (
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit({ step: 'GOALS', data: { goals } });
-            }}
-          >
-            {(['daily', 'weekly', 'monthly'] as const).map((period) => (
-              <label
-                key={period}
-                className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground"
-              >
-                {t(`goals.${period}`)}
-                <NumberInput
-                  min={
-                    GOAL_TARGET_MINUTE_BOUNDS[
-                      period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'
-                    ].min
-                  }
-                  max={
-                    GOAL_TARGET_MINUTE_BOUNDS[
-                      period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'
-                    ].max
-                  }
-                  step={5}
-                  value={goals[period]}
-                  aria-label={t(`goals.${period}`)}
-                  decrementLabel={t(`goals.${period}Decrease`)}
-                  incrementLabel={t(`goals.${period}Increase`)}
-                  onChange={(event) =>
-                    setGoals({ ...goals, [period]: Number(event.target.value) || 0 })
+      <Surface
+        variant="glass"
+        radius="panel"
+        className="flex min-h-[30rem] flex-col p-5 sm:min-h-[32rem] sm:p-7"
+      >
+        <div className="flex-1">
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <motion.div
+              key={index}
+              custom={direction}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.24, ease: EASE }}
+            >
+              {index === 0 ? (
+                <WelcomeStep
+                  name={name}
+                  category={draft.category}
+                  aims={draft.aims}
+                  onCategory={(value) => patch({ category: value })}
+                  onToggleAim={(aim) =>
+                    patch({
+                      aims: draft.aims.includes(aim)
+                        ? draft.aims.filter((item) => item !== aim)
+                        : [...draft.aims, aim],
+                    })
                   }
                 />
-              </label>
-            ))}
-            <div className="flex flex-wrap gap-3">
-              {current > 0 ? (
-                <PillButton variant="ghost" onClick={() => setIndex(current - 1)}>
-                  {t('back')}
-                </PillButton>
               ) : null}
-              <PillButton type="submit" disabled={step.isPending}>
-                {t('next')}
-              </PillButton>
-            </div>
-          </form>
+              {index === 1 ? (
+                <GoalsStep
+                  dailyMinutes={draft.dailyMinutes}
+                  weeklyMinutes={draft.weeklyMinutes}
+                  monthlyMinutes={draft.monthlyMinutes}
+                  customBreakdown={draft.customBreakdown}
+                  onDailyChange={(minutes) =>
+                    patch({
+                      dailyMinutes: minutes,
+                      ...(draft.customBreakdown
+                        ? {}
+                        : { weeklyMinutes: minutes * 7, monthlyMinutes: minutes * 30 }),
+                    })
+                  }
+                  onWeeklyChange={(weeklyMinutes) => patch({ weeklyMinutes })}
+                  onMonthlyChange={(monthlyMinutes) => patch({ monthlyMinutes })}
+                  onToggleCustom={() =>
+                    patch(
+                      draft.customBreakdown
+                        ? {
+                            customBreakdown: false,
+                            weeklyMinutes: draft.dailyMinutes * 7,
+                            monthlyMinutes: draft.dailyMinutes * 30,
+                          }
+                        : { customBreakdown: true },
+                    )
+                  }
+                />
+              ) : null}
+              {index === 2 ? (
+                editingSchedule ? (
+                  <div className="grid gap-4">
+                    {savedWindows.length ? (
+                      <p className="text-sm text-muted-foreground">{t('schedule.replaceNotice')}</p>
+                    ) : null}
+                    <ScheduleStep
+                      draft={draft}
+                      onDays={(days) => patch({ days })}
+                      onWindows={(windows) => patch({ windows })}
+                      onTime={(field, value) => patch({ [field]: value })}
+                    />
+                    {savedWindows.length ? (
+                      <PillButton
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          patch(originalSchedule);
+                          setEditingSchedule(false);
+                        }}
+                      >
+                        {t('schedule.keepSaved')}
+                      </PillButton>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    <h1 className="text-3xl font-normal">{t('schedule.title')}</h1>
+                    <p className="text-sm text-muted-foreground">{t('schedule.savedNotice')}</p>
+                    <SavedSchedule windows={savedWindows} />
+                    <PillButton
+                      variant="outline"
+                      className="w-fit"
+                      disabled={busy}
+                      onClick={() => setEditingSchedule(true)}
+                    >
+                      {t('schedule.editSaved')}
+                    </PillButton>
+                  </div>
+                )
+              ) : null}
+              {index === 3 ? <EcosystemStep devices={devices.data ?? []} /> : null}
+              {index === 4 ? <PrivacyReviewStep /> : null}
+              {index === 5 ? (
+                <LaunchStep name={name} dailyMinutes={draft.dailyMinutes} schedule={savedWindows} />
+              ) : null}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {failed ? (
+          <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+            {t('saveError')}
+          </p>
         ) : null}
 
-        {currentStep === 'WEEK' ? (
-          <div className="flex flex-col gap-3 rounded-tile bg-sky/60 p-4 text-sm text-ink dark:bg-white/5 dark:text-white">
-            <p>{t('step.WEEK.note')}</p>
-            <div className="flex flex-wrap gap-3">
-              <PillButton variant="ghost" onClick={() => setIndex(current - 1)}>
-                {t('back')}
+        <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-5 dark:border-white/10">
+          <PillButton
+            variant="ghost"
+            size="sm"
+            className={index === 0 ? 'invisible' : undefined}
+            disabled={busy}
+            onClick={() => goTo(index - 1)}
+          >
+            {t('back')}
+          </PillButton>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {index === 2 && savedWindows.length === 0 ? (
+              <PillButton variant="ghost" size="sm" disabled={busy} onClick={completeSchedule}>
+                {t('skipForNow')}
               </PillButton>
-              <PillButton variant="outline" onClick={() => router.push(APP_ROUTES.CALENDAR_SETUP)}>
-                {t('openSetup')}
+            ) : null}
+            {index === 3 ? (
+              <PillButton variant="ghost" size="sm" disabled={busy} onClick={saveEcosystem}>
+                {t('skipForNow')}
               </PillButton>
+            ) : null}
+
+            {index < 5 ? (
               <PillButton
-                type="submit"
-                disabled={step.isPending}
-                onClick={() => submit({ step: 'WEEK', data: {} })}
+                disabled={nextDisabled}
+                aria-busy={busy}
+                onClick={onNext}
+                className="min-w-32"
               >
-                {t('next')}
+                {busy ? t('saving') : index === 4 ? t('completeSetup') : t('continue')}
               </PillButton>
-            </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <PillButton variant="outline" disabled={busy} onClick={() => finish(false)}>
+                  {t('jumpToHome')}
+                </PillButton>
+                <PillButton disabled={busy} onClick={() => finish(true)}>
+                  {t('startTour')}
+                </PillButton>
+              </div>
+            )}
           </div>
-        ) : null}
-
-        {currentStep === 'PERMISSIONS' ? (
-          <div className="flex flex-col gap-3 rounded-tile bg-sky/60 p-4 text-sm text-ink dark:bg-white/5 dark:text-white">
-            <p>{t(`step.PERMISSIONS.note`)}</p>
-            <div className="flex flex-wrap gap-3">
-              <PillButton variant="ghost" onClick={() => setIndex(current - 1)}>
-                {t('back')}
-              </PillButton>
-              <PillButton
-                variant="sage"
-                disabled={step.isPending}
-                onClick={() => submit({ step: 'PERMISSIONS', data: {} })}
-              >
-                {t('skip')}
-              </PillButton>
-            </div>
-          </div>
-        ) : null}
-
-        {currentStep === 'FIRST_SESSION' ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{t('step.FIRST_SESSION.note')}</p>
-            <PillButton
-              className="w-fit"
-              disabled={step.isPending}
-              onClick={() => submit({ step: 'FIRST_SESSION' })}
-            >
-              {t('finish')}
-            </PillButton>
-          </div>
-        ) : null}
-
-        {step.isError ? (
-          <p className="text-sm text-red-600 dark:text-red-400">{t('saveError')}</p>
-        ) : null}
+        </footer>
       </Surface>
     </div>
+  );
+}
+
+function initialGoals(goals: {
+  daily: number | null;
+  weekly: number | null;
+  monthly: number | null;
+}): Pick<OnboardingDraft, 'dailyMinutes' | 'weeklyMinutes' | 'monthlyMinutes' | 'customBreakdown'> {
+  const daily = goals.daily ?? 90;
+  return {
+    dailyMinutes: daily,
+    weeklyMinutes: goals.weekly ?? daily * 7,
+    monthlyMinutes: goals.monthly ?? daily * 30,
+    customBreakdown: false,
+  };
+}
+
+function initialSchedule(windows: SavedWindow[]): ScheduleDraft {
+  const days = [...new Set(windows.map((window) => window.weekday))];
+  const first = windows[0];
+  if (!first) {
+    return {
+      days: [...DAY_PRESETS.WEEKDAYS],
+      windows: ['MORNING'],
+      ...TIME_WINDOWS.MORNING,
+    };
+  }
+  const isPreset = (
+    key: keyof typeof TIME_WINDOWS,
+    window: { startTime: string; endTime: string },
+  ) =>
+    TIME_WINDOWS[key].startTime === window.startTime &&
+    TIME_WINDOWS[key].endTime === window.endTime;
+  const presets = (Object.keys(TIME_WINDOWS) as Array<keyof typeof TIME_WINDOWS>).filter((key) =>
+    windows.some((window) => isPreset(key, window)),
+  );
+  const custom = windows.find(
+    (window) =>
+      !(Object.keys(TIME_WINDOWS) as Array<keyof typeof TIME_WINDOWS>).some((key) =>
+        isPreset(key, window),
+      ),
+  );
+  return {
+    days: days.length > 0 ? days : [...DAY_PRESETS.WEEKDAYS],
+    windows: custom ? [...presets, 'CUSTOM'] : presets.length > 0 ? presets : ['MORNING'],
+    startTime: custom?.startTime ?? first.startTime,
+    endTime: custom?.endTime ?? first.endTime,
+  };
+}
+
+type ScheduleDraft = Pick<OnboardingDraft, 'days' | 'windows' | 'startTime' | 'endTime'>;
+
+function sameSchedule(a: ScheduleDraft, b: ScheduleDraft): boolean {
+  return (
+    sameDays(a.days, b.days) &&
+    a.windows.length === b.windows.length &&
+    a.windows.every((window) => b.windows.includes(window)) &&
+    (!a.windows.includes('CUSTOM') || (a.startTime === b.startTime && a.endTime === b.endTime))
   );
 }

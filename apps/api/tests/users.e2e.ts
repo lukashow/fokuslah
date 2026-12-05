@@ -123,17 +123,28 @@ describe('M1-03 users', () => {
     const me = () => http.get('/api/v1/users/me').set(web).set(auth(user.accessToken)).expect(200);
 
     await expect(me()).resolves.toMatchObject({
-      body: { userCategory: null, onboarding: { completed: false, nextStep: 'CATEGORY' } },
+      body: {
+        userCategory: null,
+        focusAims: [],
+        onboarding: { completed: false, nextStep: 'CATEGORY' },
+      },
     });
 
     await http
       .patch('/api/v1/users/me/onboarding')
       .set(web)
       .set(auth(user.accessToken))
-      .send({ step: 'CATEGORY', data: { category: 'STUDENT' } })
+      .send({
+        step: 'CATEGORY',
+        data: { category: 'STUDENT', aims: ['EXAM_PREP', 'DEEP_WORK'] },
+      })
       .expect(200);
     await expect(me()).resolves.toMatchObject({
-      body: { userCategory: 'STUDENT', onboarding: { nextStep: 'GOALS' } },
+      body: {
+        userCategory: 'STUDENT',
+        focusAims: ['EXAM_PREP', 'DEEP_WORK'],
+        onboarding: { nextStep: 'GOALS' },
+      },
     });
 
     await http
@@ -143,27 +154,52 @@ describe('M1-03 users', () => {
       .send({ step: 'GOALS', data: { goals: { daily: 120, weekly: 600, monthly: 2400 } } })
       .expect(200);
     await expect(me()).resolves.toMatchObject({
-      body: { onboarding: { completed: false, nextStep: 'FIRST_SESSION' } },
+      body: { onboarding: { completed: false, nextStep: 'WEEK' } },
     });
 
-    // Re-login: the derivation survives because it is computed from stored state.
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'WEEK', data: {} })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { nextStep: 'PERMISSIONS' } },
+    });
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'PERMISSIONS', data: {} })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { nextStep: 'PAIRING' } },
+    });
+
+    // Re-login: the stored step survives because it is persisted, not derived.
     const login = await http
       .post('/api/v1/auth/login')
       .set(web)
       .send({ email: user.email, password: 'focus1234' })
       .expect(200);
-    // The login payload itself must resume at the same step (no duplicate derivation).
     expect(login.body.user.onboarding).toEqual({
       completed: false,
-      nextStep: 'FIRST_SESSION',
+      nextStep: 'PAIRING',
     });
     const resumed = await http
       .get('/api/v1/users/me')
       .set(web)
       .set(auth(login.body.accessToken as string))
       .expect(200);
-    expect(resumed.body.onboarding).toEqual({ completed: false, nextStep: 'FIRST_SESSION' });
+    expect(resumed.body.onboarding).toEqual({ completed: false, nextStep: 'PAIRING' });
 
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'PAIRING', data: {} })
+      .expect(200);
     await http
       .patch('/api/v1/users/me/onboarding')
       .set(web)
@@ -173,6 +209,57 @@ describe('M1-03 users', () => {
     await expect(me()).resolves.toMatchObject({
       body: { onboarding: { completed: true, nextStep: null } },
     });
+  });
+
+  it('FR-USR-13: reset onboarding restarts at the category step', async () => {
+    const user = await activeUser();
+    const me = () => http.get('/api/v1/users/me').set(web).set(auth(user.accessToken)).expect(200);
+    const schedule = [
+      { weekday: 'MONDAY', startTime: '09:00', endTime: '12:00', isPreferred: true },
+      { weekday: 'TUESDAY', startTime: '17:00', endTime: '21:00', isPreferred: false },
+    ];
+    await http
+      .put('/api/v1/availability-windows')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ windows: schedule })
+      .expect(200);
+    const readSchedule = () =>
+      http.get('/api/v1/availability-windows').set(web).set(auth(user.accessToken)).expect(200);
+    const before = (await readSchedule()).body;
+    expect(before).toEqual(
+      expect.arrayContaining(schedule.map((row) => expect.objectContaining(row))),
+    );
+
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({
+        step: 'CATEGORY',
+        data: { category: 'STUDENT', aims: ['EXAM_PREP'] },
+      })
+      .expect(200);
+    await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(user.accessToken))
+      .send({ step: 'FIRST_SESSION' })
+      .expect(200);
+    await expect(me()).resolves.toMatchObject({
+      body: { onboarding: { completed: true, nextStep: null } },
+    });
+
+    await expect(
+      http.delete('/api/v1/users/me/onboarding').set(web).set(auth(user.accessToken)).expect(200),
+    ).resolves.toMatchObject({
+      body: {
+        userCategory: null,
+        focusAims: [],
+        onboarding: { completed: false, nextStep: 'CATEGORY' },
+      },
+    });
+    expect((await readSchedule()).body).toEqual(before);
   });
 
   it('AC-USR-03: a target below today progress creates one achievement and one notification', async () => {

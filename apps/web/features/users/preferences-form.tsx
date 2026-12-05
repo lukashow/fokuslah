@@ -18,6 +18,7 @@ import {
 } from '@fokuslah/ui';
 import { PushSettings } from '@/features/notifications';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from './hooks';
+import { ResetOnboarding } from './reset-onboarding';
 
 const THEMES: Theme[] = ['LIGHT', 'DARK', 'SYSTEM'];
 const LOCALES = ['en', 'ms', 'zh-CN'] as const;
@@ -111,12 +112,11 @@ export function PreferencesForm() {
           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
             {t('theme.label')}
             <Select
-              aria-label={t('theme.label')}
               value={current.theme}
               onValueChange={(value) => applyTheme(value as Theme)}
               disabled={update.isPending}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t('theme.label')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -132,7 +132,6 @@ export function PreferencesForm() {
           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
             {t('language.label')}
             <Select
-              aria-label={t('language.label')}
               value={locale}
               onValueChange={(next) => {
                 update.mutate(
@@ -142,7 +141,7 @@ export function PreferencesForm() {
               }}
               disabled={update.isPending}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t('language.label')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -171,14 +170,13 @@ export function PreferencesForm() {
           <label className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
             {t('weekStart.label')}
             <Select
-              aria-label={t('weekStart.label')}
               value={current.weekStartsOn}
               onValueChange={(value) =>
                 update.mutate({ weekStartsOn: value as (typeof WEEKDAYS)[number] })
               }
               disabled={update.isPending}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label={t('weekStart.label')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -194,6 +192,8 @@ export function PreferencesForm() {
       </div>
 
       <PushSettings />
+
+      <ResetOnboarding />
 
       {update.isError ? (
         <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>

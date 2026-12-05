@@ -74,7 +74,8 @@ export class CalendarScheduleQueue implements OnApplicationBootstrap, OnApplicat
       await this.scheduling.runForUser(userId);
       return;
     }
-    const jobId = `${CALENDAR_SCHEDULE_JOB}:${userId}`;
+    // BullMQ v5 rejects custom ids containing `:`; keep the separator safe.
+    const jobId = `${CALENDAR_SCHEDULE_JOB}-${userId}`;
     const existing = await this.queue.getJob(jobId);
     if (existing) await existing.remove().catch(() => undefined);
     await this.queue.add(

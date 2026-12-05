@@ -57,3 +57,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0029](./CR-0029-first-party-email-actions.md) | First-party email actions and smoother Web auth returns | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0030](./CR-0030-firebase-web-signin-and-onboarding-name.md) | Returning Firebase Web sign-in and first-time onboarding display name | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0031](./CR-0031-firebase-web-name-and-terms-confirmation.md) | Firebase Web signup, auth loading, and password recovery polish | APPLIED | P1 (M1-04) | 2026-12-05 |
+| [CR-0032](./CR-0032-auth-onboarding-integration.md) | Integrate redesigned onboarding with Firebase Web auth | APPLIED | P1 (M1-03, M1-04) | 2026-12-06 |

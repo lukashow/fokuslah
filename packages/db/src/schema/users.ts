@@ -47,6 +47,13 @@ export const users = pgTable(
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),
     emailVerifiedAt: timestamp({ withTimezone: true }),
     userCategory: userCategoryEnum(),
+    /** Onboarding §1: the outcomes the user picked (FOCUS_AIMS). */
+    focusAims: text('focus_aims')
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::text[]`),
+    /** Furthest onboarding step reached; drives resume (user-lifecycle §2). */
+    onboardingStep: text('onboarding_step'),
     onboardingCompletedAt: timestamp({ withTimezone: true }),
     termsVersion: text().notNull(),
     termsAcceptedAt: timestamp({ withTimezone: true }).notNull(),

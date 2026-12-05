@@ -71,7 +71,7 @@ export function SessionBreakdown({ segments }: { segments: TickSegment[] }) {
         {legs.map((leg) => (
           <div key={leg.key} className="flex items-center gap-2">
             <span className={cn('inline-block size-[11px] rounded-[3px]', leg.color)} />
-            <span className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="text-sm font-medium uppercase tracking-wide text-ink/50">
               {t(`legs.${leg.key}`)}
             </span>
           </div>

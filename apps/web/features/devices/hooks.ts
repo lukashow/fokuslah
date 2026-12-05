@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { isApiError, type ApiError } from '@fokuslah/sdk';
 import type {
   CompanionOffer,
@@ -7,6 +7,7 @@ import type {
   CompanionStatusEvent,
 } from '@fokuslah/schemas';
 import { api } from '@/lib/api-client';
+import { useAuthStore } from '@/providers/auth-provider';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { companionOfferReducer, secondsLeft } from './companion-offer-state';
 
@@ -110,4 +111,28 @@ export function useCompanionOffer(focusSessionId?: string) {
     errorCode: errorCodeOf(create.error) ?? errorCodeOf(cancelOffer.error),
     secondsLeft: secondsLeft(state, now),
   };
+}
+
+export interface DeviceRow {
+  id: string;
+  type: 'BROWSER_EXTENSION' | 'ANDROID';
+  platform: 'CHROME' | 'FIREFOX' | 'ANDROID';
+  name: string;
+  revokedAt: string | null;
+  online: boolean;
+}
+
+/** `GET /devices` — registered devices with live presence, refreshed while onboarding. */
+export function useDevicesQuery() {
+  const token = useAuthStore(({ session }) => session?.accessToken);
+  return useQuery({
+    enabled: Boolean(token),
+    queryKey: ['devices', 'list'],
+    refetchInterval: 10_000,
+    queryFn: async () => {
+      const { data, error } = await api.GET('/devices', {});
+      if (error) throw error;
+      return (data ?? []) as unknown as DeviceRow[];
+    },
+  });
 }

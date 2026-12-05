@@ -14,7 +14,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- **web:** The first-run flow is now a focused six-step canvas: welcome and focus aims, gamified daily goal with live rank, Mad-Libs schedule with multi-select time windows and an on-device Q&A fallback, Android/browser companions with a live device count, consent review, and a launch screen with optional per-tab tours (FR-USR-07, AC-USR-11).
+- **web:** Settings → Preferences offers **Reset onboarding**, with a confirmation dialog, to restart the guided setup at step 1 without deleting goals, consents, calendar or paired devices (FR-USR-13).
+
 ### Changed
+
+- **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and show a privacy review without asking for consent again (CR-0032).
 
 - **web:** Finish new Firebase Web signup with display name and Terms after identity verification, keep the selected theme through loading, and set a new password on the branded first-party page (CR-0031).
 
