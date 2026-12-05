@@ -170,25 +170,15 @@ export function CalendarSetup() {
                   />
                 </label>
               ))}
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Checkbox
-                  checked={window.isPreferred}
-                  onCheckedChange={(checked) =>
-                    setWindows(
-                      drafts.map((item, position) =>
-                        position === index ? { ...item, isPreferred: checked === true } : item,
-                      ),
-                    )
-                  }
-                />
-                {t('availability.preferred')}
-              </label>
               <PillButton
                 variant="ghost"
                 size="sm"
+                aria-label={t('remove')}
+                title={t('remove')}
+                className="text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
                 onClick={() => setWindows(drafts.filter((_, position) => position !== index))}
               >
-                {t('remove')}
+                <Icon name="trash" className="size-3.5" />
               </PillButton>
             </div>
           ))}

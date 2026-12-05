@@ -1613,8 +1613,7 @@
     "availability": {
       "title": "Masa fokus tersedia",
       "default": "Lalai 08:00–22:00",
-      "hint": "Tambah satu atau lebih tetingkap setiap hari. Tetingkap pilihan diserlahkan dalam kalendar.",
-      "preferred": "Pilihan",
+      "hint": "Tambah satu atau lebih tetingkap setiap hari apabila anda boleh fokus.",
       "add": "Tambah tetingkap",
       "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
     },
