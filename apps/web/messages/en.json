@@ -942,6 +942,11 @@
     "proctoring": {
       "title": "Focus Proctoring",
       "body": "Choose how Fokuslah keeps you accountable during this session. Enabled methods run their setup now.",
+      "sections": {
+        "monitoring": "Screen & Camera",
+        "extension": "Extension",
+        "phone": "Phone Extension"
+      },
       "methods": {
         "browserBlocking": "Browser blocking",
         "browserBlockingBody": "Your distraction list is blocked by the browser extension.",
@@ -969,7 +974,9 @@
         "comingSoon": "Android app blocking arrives with the companion app release.",
         "calibrationHint": "Calibrate your webcam first: a short guided flow positions your head and gaze.",
         "calibrate": "Open calibration",
-        "recalibrate": "Recalibrate"
+        "recalibrate": "Recalibrate",
+        "downloadExtension": "Download Chrome Extension",
+        "downloadApk": "Download Android APK"
       }
     },
     "setup": {
