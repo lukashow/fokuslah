@@ -17,77 +17,22 @@ import type { ReactNode } from 'react';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Utilitarian entrance transition: 0.22s, micro-displacement, reduced-motion aware. */
-function enter(animating: boolean) {
-  if (!animating) return { duration: 0.1 };
-  return { duration: 0.22, ease: EASE };
-}
-
-function hidden(animating: boolean) {
-  return animating ? { opacity: 0, y: 6 } : { opacity: 0 };
-}
-
 /**
- * One dashboard structural zone (max 3 per dashboard): header/controls,
- * top KPI row, main content grid. Reveals when `when` becomes true with
- * the shared micro-displacement profile; the parent `DashboardZones`
- * staggers the zones themselves.
+ * One structural zone of a screen (max 3 per screen): header/controls,
+ * top KPI row, main content. Variant-driven so the parent
+ * {@link DashboardZones} orchestrates the 0.04s stagger.
  */
-export const Zone = ({
-  children,
-  className,
-  when = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  /** Reveal only once this is true (typically a query success). */
-  when?: boolean;
-}) => {
+export const Zone = ({ children, className }: { children: ReactNode; className?: string }) => {
   const reduced = useReducedMotion();
-  const animating = !reduced;
   return (
     <motion.div
       className={className}
-      initial={hidden(animating)}
-      animate={when ? { opacity: 1, y: 0 } : hidden(animating)}
-      transition={enter(animating)}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-/**
- * Coordinated reveal of the dashboard's structural zones: 3 groups max,
- * `staggerChildren: 0.04`, `delayChildren: 0`. Remains fully hidden until
- * `when` is true so the skeleton underneath shows through.
- */
-export const DashboardZones = ({
-  children,
-  className,
-  when = true,
-}: {
-  children: ReactNode;
-  className?: string;
-  when?: boolean;
-}) => {
-  const reduced = useReducedMotion();
-  const animating = !reduced;
-  return (
-    <motion.div
-      className={className}
-      initial={hidden(animating)}
-      animate={when ? 'visible' : 'hidden'}
       variants={{
-        hidden: hidden(animating),
+        hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 6 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: {
-            staggerChildren: 0.04,
-            delayChildren: 0,
-            ...(animating ? { duration: 0.22, ease: EASE } : { duration: 0.1 }),
-          },
+          transition: reduced ? { duration: 0.1 } : { duration: 0.22, ease: EASE },
         },
       }}
     >
@@ -97,9 +42,38 @@ export const DashboardZones = ({
 };
 
 /**
+ * Coordinated reveal of a screen's structural zones: 3 groups max,
+ * `staggerChildren: 0.04`, `delayChildren: 0`. Remains in the `hidden`
+ * variant (children invisible) until `when` is true so the skeleton
+ * underneath shows through.
+ */
+export const DashboardZones = ({
+  children,
+  className,
+  when = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Reveal the zones only once this is true (typically a query success). */
+  when?: boolean;
+}) => (
+  <motion.div
+    className={className}
+    initial="hidden"
+    animate={when ? 'visible' : 'hidden'}
+    variants={{
+      hidden: {},
+      visible: { transition: { staggerChildren: 0.04, delayChildren: 0 } },
+    }}
+  >
+    {children}
+  </motion.div>
+);
+
+/**
  * Skeleton handoff: fades the loading skeleton out in 0.12s before the
- * dashboard zones reveal. `initial={false}` so no animation runs on the
- * very first mount with content already present.
+ * zones reveal. `initial={false}` so no animation runs on the very first
+ * mount with content already present.
  */
 export const SkeletonHandoff = ({
   loading,
@@ -127,3 +101,57 @@ export const SkeletonHandoff = ({
     )}
   </AnimatePresence>
 );
+
+/**
+ * Open/close transition for modal overlays rendered from React state
+ * (role="dialog" divs, drawer cards). Same utilitarian profile as the
+ * zones: 220ms, micro-displacement, opacity-only under reduced motion.
+ * The scrim fades in/out over 120ms. Wrap the conditional render in
+ * {@link AnimatePresence} at the call site so the exit runs.
+ */
+export const ModalOverlay = ({
+  children,
+  className,
+  ...aria
+}: {
+  children: ReactNode;
+  className?: string;
+  'role'?: 'dialog' | 'alertdialog';
+  'aria-modal'?: 'true';
+  'aria-labelledby'?: string;
+}) => {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.12 }}
+      {...aria}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/** The dialog panel inside a {@link ModalOverlay}. */
+export const ModalPanel = ({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) => {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      exit={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+      transition={reduced ? { duration: 0.1 } : { duration: 0.22, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+};
