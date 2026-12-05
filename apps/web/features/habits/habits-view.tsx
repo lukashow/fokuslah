@@ -7,6 +7,7 @@ import type { HabitWithStats } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, PillButton, Surface, Skeleton } from '@/components/design';
+import { DashboardZones, SkeletonHandoff, Zone } from '@/components/motion/dashboard-motion';
 import { usePreferencesQuery } from '@/features/users';
 import { HabitForm } from './habit-form';
 import { HabitHeatmap } from './habit-heatmap';
@@ -219,118 +220,139 @@ export function HabitsView() {
   const habits = useHabitsQuery(includeArchived);
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
-            {t('title')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('body')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <NotificationPermissionButton />
-          <PillButton onClick={() => setCreating((value) => !value)}>
-            <Icon name="target" className="size-4" />
-            {t('newHabit')}
-          </PillButton>
-        </div>
-      </header>
-
-      {creating ? (
-        <HabitForm
-          onClose={() => setCreating(false)}
-          onSaved={() => {
-            setCreating(false);
-          }}
-        />
-      ) : null}
-      {editing ? (
-        <HabitForm
-          habit={editing}
-          onClose={() => setEditing(null)}
-          onSaved={() => setEditing(null)}
-        />
-      ) : null}
-
-      {(habits.data ?? []).some((habit) => !habit.archivedAt) ? (
-        <Surface data-testid="habits-overview" className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium tracking-tight">{t('overview.title')}</h2>
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {(habits.data ?? [])
-              .filter((habit) => !habit.archivedAt)
-              .map((habit) => (
-                <li
-                  key={habit.id}
-                  className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-2 dark:bg-white/5"
-                >
-                  <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{habit.name}</span>
-                  <Badge variant="sage">{t('streak', { count: habit.currentStreak })}</Badge>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {habit.today.count}/{habit.today.target}
-                  </span>
-                </li>
-              ))}
-          </ul>
-        </Surface>
-      ) : null}
-
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {t('activeCount', {
-            count: habits.data?.filter((habit) => !habit.archivedAt).length ?? 0,
-          })}
-        </p>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={includeArchived}
-            onChange={(event) => setIncludeArchived(event.target.checked)}
-          />
-          {t('includeArchived')}
-        </label>
-      </div>
-
-      {habits.isLoading ? (
-        <div role="status" aria-label={t('loading')} className="grid gap-3 xl:grid-cols-2">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div key={index} className="flex flex-col gap-3 rounded-card p-4">
-              <div className="flex items-center gap-3">
-                <Skeleton className="size-8" />
-                <Skeleton className="h-5 w-32" />
-              </div>
-              <Skeleton className="h-4 w-48" />
-              <Skeleton className="h-16 w-full" />
+    <SkeletonHandoff
+      loading={habits.isLoading}
+      skeleton={
+        <div className="flex flex-col gap-5">
+          <header className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-9 w-56" />
+              <Skeleton className="h-4 w-72 max-w-full" />
             </div>
-          ))}
-          <span className="sr-only">{t('loading')}</span>
+          </header>
+          <div className="grid gap-3 xl:grid-cols-2">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="flex flex-col gap-3 rounded-card p-4">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-8" />
+                  <Skeleton className="h-5 w-32" />
+                </div>
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+            ))}
+            <span className="sr-only">{t('loading')}</span>
+          </div>
         </div>
-      ) : null}
-      {habits.isError ? (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {t('error')}
-          <button type="button" className="ml-2 underline" onClick={() => void habits.refetch()}>
-            {t('retry')}
-          </button>
-        </p>
-      ) : null}
-      {habits.isSuccess && habits.data.length === 0 ? (
-        <Surface className="text-sm text-muted-foreground">{t('empty')}</Surface>
-      ) : null}
-      <div className="grid gap-3 xl:grid-cols-2">
-        {(habits.data ?? []).map((habit) => (
-          <HabitCard
-            key={habit.id}
-            habit={habit}
-            today={today}
-            weekStartsOn={preferences.data?.weekStartsOn ?? 'MONDAY'}
-            onEdit={(value) => {
-              setCreating(false);
-              setEditing(value);
-            }}
-          />
-        ))}
-      </div>
-    </div>
+      }
+    >
+      <DashboardZones className="flex flex-col gap-5">
+        <Zone>
+          <header className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
+                {t('title')}
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">{t('body')}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <NotificationPermissionButton />
+              <PillButton onClick={() => setCreating((value) => !value)}>
+                <Icon name="target" className="size-4" />
+                {t('newHabit')}
+              </PillButton>
+            </div>
+          </header>
+        </Zone>
+        <Zone>
+          {creating ? (
+            <HabitForm
+              onClose={() => setCreating(false)}
+              onSaved={() => {
+                setCreating(false);
+              }}
+            />
+          ) : null}
+          {editing ? (
+            <HabitForm
+              habit={editing}
+              onClose={() => setEditing(null)}
+              onSaved={() => setEditing(null)}
+            />
+          ) : null}
+
+          {(habits.data ?? []).some((habit) => !habit.archivedAt) ? (
+            <Surface data-testid="habits-overview" className="flex flex-col gap-3">
+              <h2 className="text-lg font-medium tracking-tight">{t('overview.title')}</h2>
+              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {(habits.data ?? [])
+                  .filter((habit) => !habit.archivedAt)
+                  .map((habit) => (
+                    <li
+                      key={habit.id}
+                      className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-2 dark:bg-white/5"
+                    >
+                      <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                        {habit.name}
+                      </span>
+                      <Badge variant="sage">{t('streak', { count: habit.currentStreak })}</Badge>
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {habit.today.count}/{habit.today.target}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </Surface>
+          ) : null}
+
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              {t('activeCount', {
+                count: habits.data?.filter((habit) => !habit.archivedAt).length ?? 0,
+              })}
+            </p>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={includeArchived}
+                onChange={(event) => setIncludeArchived(event.target.checked)}
+              />
+              {t('includeArchived')}
+            </label>
+          </div>
+
+          {habits.isError ? (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {t('error')}
+              <button
+                type="button"
+                className="ml-2 underline"
+                onClick={() => void habits.refetch()}
+              >
+                {t('retry')}
+              </button>
+            </p>
+          ) : null}
+          {habits.isSuccess && habits.data.length === 0 ? (
+            <Surface className="text-sm text-muted-foreground">{t('empty')}</Surface>
+          ) : null}
+          <div className="grid gap-3 xl:grid-cols-2">
+            {(habits.data ?? []).map((habit) => (
+              <HabitCard
+                key={habit.id}
+                habit={habit}
+                today={today}
+                weekStartsOn={preferences.data?.weekStartsOn ?? 'MONDAY'}
+                onEdit={(value) => {
+                  setCreating(false);
+                  setEditing(value);
+                }}
+              />
+            ))}
+          </div>
+        </Zone>
+      </DashboardZones>
+    </SkeletonHandoff>
   );
 }
