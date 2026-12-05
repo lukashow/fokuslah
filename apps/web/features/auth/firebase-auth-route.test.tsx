@@ -230,6 +230,70 @@ async function submitEmailSignup() {
   );
 }
 
+async function submitEmailLogin() {
+  await mount('login');
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  if (!set) throw new Error('Native input setter missing');
+  for (const [type, value] of [
+    ['email', 'student@example.test'],
+    ['password', 'testPassword12'],
+  ]) {
+    const field = container.querySelector<HTMLInputElement>(`input[type="${type}"]`)!;
+    await act(async () => {
+      set.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  await act(async () =>
+    container
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+  );
+}
+
+it('regression: verified email login without an account offers explicit signup', async () => {
+  fixture.signIn.mockResolvedValueOnce({
+    user: {
+      email: 'student@example.test',
+      emailVerified: true,
+      displayName: 'Email Student',
+      getIdToken: async () => 'fixture-id',
+    },
+  });
+  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
+  await submitEmailLogin();
+  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
+    body: { intent: 'LOGIN', idToken: 'fixture-id' },
+  });
+  expect(container.querySelector('h1')?.textContent).toBe('registerTitle');
+  expect(container.querySelector('input[type=checkbox]')).not.toBeNull();
+  expect(container.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
+  expect(fixture.signOut).not.toHaveBeenCalled();
+  fixture.post.mockResolvedValueOnce({
+    data: {
+      accessToken: 'fixture-app-token',
+      accessTokenExpiresAt: '2026-12-04T12:00:00Z',
+      user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: false } },
+    },
+  });
+  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+  const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  await act(async () => terms.click());
+  await act(async () => submit.click());
+  expect(fixture.post).toHaveBeenLastCalledWith('/auth/firebase', {
+    body: expect.objectContaining({
+      intent: 'SIGNUP',
+      idToken: 'fixture-id',
+      displayName: 'Email Student',
+      acceptTerms: true,
+      termsVersion: TERMS_VERSION,
+      locale: 'zh-CN',
+    }),
+  });
+  expect(fixture.signOut).toHaveBeenCalledTimes(1);
+  expect(fixture.replace).toHaveBeenCalledWith('/onboarding');
+});
+
 it('resumes verified email registration on the same form and still requires Terms', async () => {
   fixture.createUser.mockRejectedValueOnce(
     Object.assign(new Error(), { code: 'auth/email-already-in-use' }),

@@ -24,6 +24,8 @@ type SignInContext = {
   githubAccessToken?: string;
   githubReturn?: boolean;
   resumeEmailSignup?: boolean;
+  /** The credential came from the email/password form, not a provider redirect. */
+  emailPassword?: boolean;
 };
 const loadFirebase = () => import('./firebase-client');
 const inputStyle = 'rounded-control border bg-background px-3 py-2';
@@ -147,7 +149,7 @@ function FirebaseCredentials({
   const finish = useCallback(
     async (
       user: FirebaseUser,
-      { githubAccessToken, githubReturn, resumeEmailSignup }: SignInContext = {},
+      { githubAccessToken, githubReturn, resumeEmailSignup, emailPassword }: SignInContext = {},
     ) => {
       if (githubReturn && !hasUsableGitHubEmail(user.email)) {
         const { sdk, openFirebase } = await loadFirebase();
@@ -185,11 +187,14 @@ function FirebaseCredentials({
           await sendVerification(user);
           return;
         }
-        // Reuse the authenticated identity, not the submitted email. The signup form
-        // still requires an explicit submission with the current Terms.
+        // Only signup submission creates an account: keep the verified credential and
+        // show the display-name + Terms form. The recovery also covers a verified
+        // email/password sign-in on login whose account was never completed.
+        // The form still requires an explicit submission with the current Terms.
         if (
           code === 'AUTH_FIREBASE_SIGNUP_REQUIRED' &&
           (resumeEmailSignup ||
+            emailPassword ||
             (githubReturn && process.env.NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF === 'true'))
         ) {
           prepareSignup(user, githubAccessToken);
@@ -311,7 +316,7 @@ function FirebaseCredentials({
         result = await sdk.signInWithEmailAndPassword(auth, address, password);
       }
       setPassword('');
-      await finish(result.user, { resumeEmailSignup });
+      await finish(result.user, { resumeEmailSignup, emailPassword: true });
     });
   }
 
