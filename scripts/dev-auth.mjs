@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { firebaseCliEnv } from './dev-auth-cli-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const isWindows = process.platform === 'win32';
@@ -18,7 +19,7 @@ const redis = `${stack}-redis`;
 const password = randomBytes(24).toString('hex');
 const web = 'http://localhost:3000';
 const env = {
-  ...process.env,
+  ...firebaseCliEnv(process.env),
   NODE_ENV: 'development',
   POSTGRES_PASSWORD: password,
   DATABASE_URL: `postgresql://postgres:${password}@127.0.0.1:${pgPort}/${database}`,
@@ -49,10 +50,8 @@ const env = {
   NEXT_PUBLIC_FEATURE_FIREBASE_AUTH: 'true',
   NEXT_PUBLIC_FIREBASE_GITHUB_EMAIL_PROOF: 'false',
   NEXT_TELEMETRY_DISABLED: '1',
-  FIREBASE_CLI_DISABLE_USAGE_REPORTING: 'true',
 };
-for (const key of ['FIREBASE_TOKEN', 'GOOGLE_APPLICATION_CREDENTIALS', 'FIREBASE_CONFIG'])
-  delete env[key];
+const dockerEnv = { ...process.env, POSTGRES_PASSWORD: password };
 
 const shutdown = new AbortController();
 for (const signal of ['SIGINT', 'SIGTERM', ...(isWindows ? ['SIGBREAK'] : [])])
@@ -62,7 +61,7 @@ const stop = new Promise((resolve) =>
 );
 
 function launch(file, args, options = {}) {
-  const child = spawn(file, args, { cwd: root, env, stdio: 'inherit', ...options });
+  const child = spawn(file, args, { cwd: root, stdio: 'inherit', ...options });
   const done = new Promise((resolve, reject) => {
     child.once('error', reject);
     child.once('close', (code) => resolve(code ?? 1));
@@ -86,7 +85,7 @@ async function dockerOutput(args) {
 async function localDocker() {
   const localEndpoint = (value) =>
     value?.startsWith('unix:///') || value?.toLowerCase().startsWith('npipe:////./pipe/');
-  if (env.DOCKER_HOST && !localEndpoint(env.DOCKER_HOST))
+  if (process.env.DOCKER_HOST && !localEndpoint(process.env.DOCKER_HOST))
     throw new Error('dev:auth does not use a remote DOCKER_HOST.');
   const contexts = JSON.parse(await dockerOutput(['context', 'inspect']));
   if (!localEndpoint(contexts[0]?.Endpoints?.docker?.Host))
@@ -150,7 +149,7 @@ async function stopApps(running) {
 }
 
 const started = [];
-let apps;
+const processes = [];
 let input;
 try {
   if (process.env.NODE_ENV === 'production')
@@ -168,8 +167,9 @@ try {
   }
 } finally {
   input?.close();
+  shutdown.abort();
   try {
-    await stopApps(apps);
+    await Promise.all(processes.map(stopApps));
   } finally {
     if (started.length && (await launch('docker', ['stop', '--time', '3', ...started]).done) !== 0)
       process.exitCode = 1;
@@ -182,22 +182,27 @@ async function start() {
   await run('Workspace build', 'pnpm exec turbo run build --filter=./packages/**', [], {
     shell: true,
   });
-  await run('Postgres startup', 'docker', [
-    'run',
-    '--rm',
-    '-d',
-    '--name',
-    pg,
-    '--label',
-    containerLabel,
-    '-e',
-    'POSTGRES_PASSWORD',
-    '-e',
-    `POSTGRES_DB=${database}`,
-    '-p',
-    `127.0.0.1:${pgPort}:5432`,
-    'postgres:16-alpine',
-  ]);
+  await run(
+    'Postgres startup',
+    'docker',
+    [
+      'run',
+      '--rm',
+      '-d',
+      '--name',
+      pg,
+      '--label',
+      containerLabel,
+      '-e',
+      'POSTGRES_PASSWORD',
+      '-e',
+      `POSTGRES_DB=${database}`,
+      '-p',
+      `127.0.0.1:${pgPort}:5432`,
+      'postgres:16-alpine',
+    ],
+    { env: dockerEnv },
+  );
   started.push(pg);
   await run('Redis startup', 'docker', [
     'run',
@@ -213,7 +218,7 @@ async function start() {
   ]);
   started.push(redis);
   await waitForPostgres();
-  await run('Local migrations', 'pnpm db:migrate', [], { shell: true });
+  await run('Local migrations', 'pnpm db:migrate', [], { shell: true, env });
   shutdown.signal.throwIfAborted();
 
   console.log(`\nSignup: ${web}/en/register\nEmulator UI: http://127.0.0.1:4001/auth`);
@@ -222,12 +227,42 @@ async function start() {
     input = createInterface({ input: process.stdin });
     input.once('line', () => shutdown.abort());
   }
-  apps = launch(
-    'npx --yes firebase-tools emulators:exec --only auth --project demo-fokuslah --ui "pnpm dev --filter=@fokuslah/api --filter=@fokuslah/web --env-mode=loose"',
+  const options = { shell: true, detached: !isWindows, stdio: ['ignore', 'inherit', 'inherit'] };
+  const emulator = launch(
+    'npx --yes firebase-tools@15.38.1 emulators:start --only auth --project demo-fokuslah --non-interactive',
     [],
-    { shell: true, detached: !isWindows, stdio: ['ignore', 'inherit', 'inherit'] },
+    { ...options, env: firebaseCliEnv(process.env) },
   );
-  const result = await Promise.race([apps.done, stop]);
-  if (!shutdown.signal.aborted && result !== 0)
-    throw new Error('The local auth stack stopped with an error.');
+  processes.push(emulator);
+  await Promise.race([
+    waitForAuthEmulator(),
+    emulator.done.then(() => {
+      throw new Error('The local Auth Emulator stopped before becoming ready.');
+    }),
+  ]);
+  shutdown.signal.throwIfAborted();
+  processes.push(
+    launch('pnpm --filter @fokuslah/api dev', [], { ...options, env }),
+    launch('pnpm --filter @fokuslah/web dev -H 127.0.0.1', [], { ...options, env }),
+  );
+  await Promise.race([stop, ...processes.map(({ done }) => done)]);
+  if (!shutdown.signal.aborted) throw new Error('A local auth process stopped unexpectedly.');
+}
+
+async function waitForAuthEmulator() {
+  const url = 'http://127.0.0.1:9099/emulator/v1/projects/demo-fokuslah/oobCodes';
+  for (let attempt = 0; attempt < 180; attempt++) {
+    shutdown.signal.throwIfAborted();
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.any([shutdown.signal, AbortSignal.timeout(1000)]),
+      });
+      await response.body?.cancel();
+      if (response.ok) return;
+    } catch {
+      // The on-demand CLI may still be downloading or starting.
+    }
+    await delay(500, undefined, { signal: shutdown.signal });
+  }
+  throw new Error('The local Auth Emulator did not become ready.');
 }
