@@ -41,7 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { CheckboxItem, PageSkeleton } from '@/components/design';
+import { PageSkeleton, PillButton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
@@ -52,6 +52,7 @@ import {
   FocusProctoringPanel,
   type ProctoringSelection,
 } from './components/focus-proctoring-panel';
+import { FocusSetupTasks } from './components/focus-setup-tasks';
 import { readCustomTimerQuery } from './components/custom-timer';
 import {
   sessionErrorCode,
@@ -132,10 +133,16 @@ export function FocusSetupForm() {
   };
 
   const taskIds = watch('taskIds') ?? [];
-  const currentTaskId = watch('currentTaskId');
   const timerConfig = watch('timerConfig');
   const categoryValue = watch('category');
   const preset = timerConfig.preset ?? 'CUSTOM';
+  const timerPills: { value: TimerPreset | 'CUSTOM'; label: string }[] = [
+    ...TIMER_PRESETS.map((value) => ({
+      value,
+      label: `${TIMER_PRESET_CONFIG[value].focusMinutes}/${TIMER_PRESET_CONFIG[value].shortBreakMinutes}`,
+    })),
+    { value: 'CUSTOM', label: t('timer.custom') },
+  ];
 
   const [proctoring, setProctoring] = useState<ProctoringSelection>({
     browserBlocking: false,
@@ -193,16 +200,16 @@ export function FocusSetupForm() {
     const next = checked
       ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
       : taskIds.filter((id) => id !== taskId);
-    const nextCurrent =
-      currentTaskId && next.includes(currentTaskId) ? currentTaskId : (next[0] ?? null);
     setValue('taskIds', next, { shouldValidate: true });
-    setValue('currentTaskId', nextCurrent);
-    applyDefaults(nextCurrent, next);
+    setValue('currentTaskId', next[0] ?? null);
+    applyDefaults(next[0] ?? null, next);
   };
 
-  const chooseCurrent = (taskId: string) => {
-    setValue('currentTaskId', taskId);
-    applyDefaults(taskId, taskIds);
+  // The drag order of the selected list is the order of working through them.
+  const reorderSelected = (next: string[]) => {
+    setValue('taskIds', next, { shouldValidate: true });
+    setValue('currentTaskId', next[0] ?? null);
+    applyDefaults(next[0] ?? null, next);
   };
 
   const pickPreset = (value: TimerPreset | 'CUSTOM') => {
@@ -241,7 +248,8 @@ export function FocusSetupForm() {
           ...(screen.selected ? ['SCREEN' as const] : []),
         ],
       },
-      currentTaskId: values.taskIds.length > 0 ? (values.currentTaskId ?? null) : null,
+      // The first selected task (after drag reordering) is the current one.
+      currentTaskId: values.taskIds[0] ?? null,
       ...(connectionId ? { connectionId } : {}),
       ...(taskBlockId ? { taskBlockId } : {}),
     };
@@ -290,56 +298,6 @@ export function FocusSetupForm() {
               <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </header>
 
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-semibold text-ink dark:text-white">
-                {t('tasks.label')}
-              </legend>
-              <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
-              {openTasks.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-                  {openTasks.map((task) => {
-                    const checked = taskIds.includes(task.id);
-                    return (
-                      <li key={task.id}>
-                        <CheckboxItem
-                          id={`task-${task.id}`}
-                          checked={checked}
-                          disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
-                          onCheckedChange={(next) => toggleTask(task.id, next)}
-                          label={
-                            <label htmlFor={`task-${task.id}`} className="text-left">
-                              {task.title}
-                            </label>
-                          }
-                        >
-                          {checked ? (
-                            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <input
-                                type="radio"
-                                name="current-task"
-                                aria-label={t('tasks.current', { title: task.title })}
-                                className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
-                                checked={currentTaskId === task.id}
-                                onChange={() => chooseCurrent(task.id)}
-                              />
-                              {t('tasks.current')}
-                            </label>
-                          ) : null}
-                        </CheckboxItem>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <p className="text-xs text-muted-foreground">
-                {taskIds.length >= SESSION_MAX_TASKS
-                  ? t('tasks.max')
-                  : t('tasks.count', { count: taskIds.length })}
-              </p>
-            </fieldset>
-
             <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
               {t('name')}
               <Input {...register('name')} />
@@ -350,109 +308,130 @@ export function FocusSetupForm() {
               ) : null}
             </label>
 
-            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-              {t('category')}
-              <Select
-                value={categoryValue}
-                onValueChange={(value) =>
-                  setValue('category', value as (typeof SESSION_CATEGORIES)[number])
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SESSION_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {t(`categories.${category}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
-
-            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-              {t('intendedActivity')}
-              <textarea
-                className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-                {...register('intendedActivity')}
-              />
-            </label>
-
-            <fieldset className="flex flex-col gap-3">
-              <legend className="text-sm font-semibold text-ink dark:text-white">
-                {t('timer.label')}
-              </legend>
-              <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-                {t('timer.preset')}
+            <div className="grid gap-4 lg:grid-cols-3">
+              <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+                {t('category')}
                 <Select
-                  value={preset}
-                  onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
+                  value={categoryValue}
+                  onValueChange={(value) =>
+                    setValue('category', value as (typeof SESSION_CATEGORIES)[number])
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {TIMER_PRESETS.map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {t(`timer.presets.${value}`)}
+                    {SESSION_CATEGORIES.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {t(`categories.${category}`)}
                       </SelectItem>
                     ))}
-                    <SelectItem value="CUSTOM">{t('timer.custom')}</SelectItem>
                   </SelectContent>
                 </Select>
               </label>
 
-              {preset === 'CUSTOM' ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <NumberField
-                    label={t('timer.focusMinutes')}
-                    min={MIN_FOCUS_MINUTES}
-                    max={SESSION_TIMER_BOUNDS.focusMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
-                  />
-                  <NumberField
-                    label={t('timer.shortBreakMinutes')}
-                    min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
-                    max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.shortBreakMinutes', {
-                      valueAsNumber: true,
-                    })}
-                  />
-                  <NumberField
-                    label={t('timer.longBreakMinutes')}
-                    min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
-                    max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
-                  />
-                  <NumberField
-                    label={t('timer.cyclesBeforeLongBreak')}
-                    min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
-                    max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
-                    t={tTimer}
-                    registration={register('timerConfig.cyclesBeforeLongBreak', {
-                      valueAsNumber: true,
-                    })}
-                  />
-                  <NumberField
-                    label={t('timer.plannedCycles')}
-                    min={SESSION_TIMER_BOUNDS.plannedCycles.min}
-                    max={SESSION_TIMER_BOUNDS.plannedCycles.max}
-                    t={tTimer}
-                    registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
-                  />
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  {t('timer.summary', {
-                    focus: timerConfig.focusMinutes,
-                    shortBreak: timerConfig.shortBreakMinutes,
-                    cycles: timerConfig.plannedCycles,
+              <fieldset className="flex flex-col gap-2 lg:col-span-2">
+                <legend className="text-sm font-semibold text-ink dark:text-white">
+                  {t('timer.label')}
+                </legend>
+                <div role="group" aria-label={t('timer.label')} className="flex flex-wrap gap-2">
+                  {timerPills.map((pill) => {
+                    const active = preset === pill.value;
+                    return (
+                      <PillButton
+                        key={pill.value}
+                        type="button"
+                        size="sm"
+                        variant={active ? 'primary' : 'outline'}
+                        aria-pressed={active}
+                        onClick={() => pickPreset(pill.value)}
+                      >
+                        {pill.label}
+                      </PillButton>
+                    );
                   })}
-                </p>
+                </div>
+
+                {preset === 'CUSTOM' ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <NumberField
+                      label={t('timer.focusMinutes')}
+                      min={MIN_FOCUS_MINUTES}
+                      max={SESSION_TIMER_BOUNDS.focusMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
+                    />
+                    <NumberField
+                      label={t('timer.shortBreakMinutes')}
+                      min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
+                      max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.shortBreakMinutes', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.longBreakMinutes')}
+                      min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
+                      max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.longBreakMinutes', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.cyclesBeforeLongBreak')}
+                      min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
+                      max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
+                      t={tTimer}
+                      registration={register('timerConfig.cyclesBeforeLongBreak', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.plannedCycles')}
+                      min={SESSION_TIMER_BOUNDS.plannedCycles.min}
+                      max={SESSION_TIMER_BOUNDS.plannedCycles.max}
+                      t={tTimer}
+                      registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {t('timer.summary', {
+                      focus: timerConfig.focusMinutes,
+                      shortBreak: timerConfig.shortBreakMinutes,
+                      cycles: timerConfig.plannedCycles,
+                    })}
+                  </p>
+                )}
+              </fieldset>
+            </div>
+
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+              {t('intendedActivity')}
+              <textarea
+                className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                placeholder={t('intendedActivityPlaceholder')}
+                {...register('intendedActivity')}
+              />
+            </label>
+
+            <fieldset className="flex flex-col gap-2">
+              <legend className="text-sm font-semibold text-ink dark:text-white">
+                {t('tasks.label')}
+              </legend>
+              <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
+              {openTasks.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
+              ) : (
+                <FocusSetupTasks
+                  tasks={openTasks}
+                  selectedIds={taskIds}
+                  max={SESSION_MAX_TASKS}
+                  onToggle={toggleTask}
+                  onReorder={reorderSelected}
+                />
               )}
             </fieldset>
 
