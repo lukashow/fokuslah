@@ -549,6 +549,16 @@
   },
   "auth": {
     "firebase": {
+      "loginSubtitle": "Log masuk untuk kembali ke sesi fokus anda.",
+      "registerSubtitle": "Cipta akaun untuk mula fokus.",
+      "showPassword": "Tunjukkan kata laluan",
+      "hidePassword": "Sembunyikan kata laluan",
+      "socialTerms": "Saya menerima Terma semasa untuk mencipta akaun.",
+      "signupGoogle": "Cipta akaun dengan Google",
+      "signupGithub": "Cipta akaun dengan GitHub",
+      "hasAccount": "Sudah ada akaun?",
+      "noAccount": "Belum ada akaun?",
+      "signupLink": "Daftar",
       "loginTitle": "Log masuk",
       "registerTitle": "Cipta akaun",
       "forgotTitle": "Tetapkan semula kata laluan anda",

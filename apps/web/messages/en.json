@@ -549,6 +549,16 @@
   },
   "auth": {
     "firebase": {
+      "loginSubtitle": "Sign in to get back to your focus sessions.",
+      "registerSubtitle": "Create an account to start focusing.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "socialTerms": "I accept the current Terms to create an account.",
+      "signupGoogle": "Create account with Google",
+      "signupGithub": "Create account with GitHub",
+      "hasAccount": "Already have an account?",
+      "noAccount": "Don’t have an account?",
+      "signupLink": "Sign up",
       "loginTitle": "Sign in",
       "registerTitle": "Create an account",
       "forgotTitle": "Reset your password",

@@ -549,6 +549,16 @@
   },
   "auth": {
     "firebase": {
+      "loginSubtitle": "登录后继续你的专注会话。",
+      "registerSubtitle": "创建账号，开始专注。",
+      "showPassword": "显示密码",
+      "hidePassword": "隐藏密码",
+      "socialTerms": "我接受现行条款以创建账号。",
+      "signupGoogle": "使用 Google 创建账号",
+      "signupGithub": "使用 GitHub 创建账号",
+      "hasAccount": "已有账号？",
+      "noAccount": "还没有账号？",
+      "signupLink": "注册",
       "loginTitle": "登录",
       "registerTitle": "创建账号",
       "forgotTitle": "重置密码",

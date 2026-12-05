@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { PasswordValidationStatus } from 'firebase/auth';
 import { RegisterSchema } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
+import { AuthPasswordInput } from './auth-password-input';
 
 const passwordSchema = RegisterSchema.shape.password;
 
@@ -83,19 +84,15 @@ export function FirebasePasswordField({
 
   return (
     <div className="grid gap-2">
-      <label className="grid gap-1">
-        {t('password')}
-        <input
-          className="rounded-control border bg-background px-3 py-2 aria-invalid:border-destructive"
-          required
-          type="password"
-          autoComplete="new-password"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-describedby={id}
-          aria-invalid={rejected || undefined}
-        />
-      </label>
+      <AuthPasswordInput
+        label={t('password')}
+        required
+        autoComplete="new-password"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-describedby={id}
+        aria-invalid={rejected || undefined}
+      />
       <div
         id={id}
         className="grid gap-2 rounded-tile border border-border bg-muted/40 px-3 py-3 text-sm"

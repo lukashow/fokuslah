@@ -40,6 +40,12 @@
   --color-water: #5da7dd;
 }
 
+.auth-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  box-shadow: 0 0 0 100px color-mix(in srgb, var(--background) 92%, var(--foreground)) inset;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
