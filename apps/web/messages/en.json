@@ -949,34 +949,43 @@
       },
       "methods": {
         "browserBlocking": "Browser blocking",
-        "browserBlockingBody": "Your distraction list is blocked by the browser extension.",
         "mobileAppBlocking": "Mobile app blocking",
-        "mobileAppBlockingBody": "Android apps on your paired phone are blocked while you focus.",
         "faceGaze": "Face and eye tracking",
-        "faceGazeBody": "Webcam checks that you are present and looking at the screen.",
         "hand": "Hand tracking",
-        "handBody": "Detects when your hands leave the desk, using the phone camera.",
-        "screen": "Screen monitoring",
-        "screenBody": "AI checks whether what is on screen matches your stated activity."
+        "screen": "Screen monitoring"
       },
       "status": {
-        "extensionReady": "Extension connected",
-        "extensionMissing": "Extension not connected",
-        "unavailable": "Not available yet",
-        "calibrateFirst": "Calibration needed",
-        "pairFirst": "Phone not paired",
-        "screenReady": "Screen sharing ready",
-        "screenPending": "Setup pending",
-        "calibrated": "Calibrated"
+        "screenNotShared": "Screen not shared",
+        "screenShared": "Screen shared",
+        "calibratedAt": "Last calibrated: {date}",
+        "notCalibrated": "Not calibrated yet",
+        "calibrated": "Last calibrated",
+        "extensionConnected": "Extension connected",
+        "extensionNotReady": "Extension not yet ready",
+        "appConnected": "App connected",
+        "appNotConnected": "Not connected",
+        "cameraReady": "Camera ready",
+        "cameraNotReady": "Not ready"
+      },
+      "extensionDialog": {
+        "eyebrow": "Browser extension",
+        "title": "You haven't set up your extension yet.",
+        "body": "Install Fokuslah! in your browser and sign in. The extension blocks your distraction sites and reports focus signals while you work.",
+        "getFrom": "Get from",
+        "chrome": "Chrome Web Store",
+        "firefox": "Firefox Add-ons",
+        "downloadZip": "Or download the zip for developer mode",
+        "close": "Close"
+      },
+      "companionDialog": {
+        "eyebrow": "Phone setup",
+        "title": "Connect your phone",
+        "secondsLeft": "seconds left to accept on your phone",
+        "done": "Use this phone",
+        "close": "Close"
       },
       "setup": {
-        "extensionHint": "Install and sign in to the browser extension to enable blocking during focus.",
-        "comingSoon": "Android app blocking arrives with the companion app release.",
-        "calibrationHint": "Calibrate your webcam first: a short guided flow positions your head and gaze.",
-        "calibrate": "Open calibration",
-        "recalibrate": "Recalibrate",
-        "downloadExtension": "Download Chrome Extension",
-        "downloadApk": "Download Android APK"
+        "cameraError": "Camera access was blocked. Allow the camera in your browser, then try again."
       }
     },
     "setup": {

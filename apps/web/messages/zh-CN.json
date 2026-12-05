@@ -949,34 +949,43 @@
       },
       "methods": {
         "browserBlocking": "浏览器拦截",
-        "browserBlockingBody": "浏览器扩展会拦截你的干扰网站列表。",
         "mobileAppBlocking": "手机应用拦截",
-        "mobileAppBlockingBody": "专注期间拦截已配对手机上的 Android 应用。",
         "faceGaze": "面部与眼部追踪",
-        "faceGazeBody": "通过摄像头确认你在场并注视屏幕。",
         "hand": "手部追踪",
-        "handBody": "使用手机摄像头检测双手是否离开桌面。",
-        "screen": "屏幕监控",
-        "screenBody": "AI 检查屏幕内容是否与你填写的活动一致。"
+        "screen": "屏幕监控"
       },
       "status": {
-        "extensionReady": "扩展已连接",
-        "extensionMissing": "扩展未连接",
-        "unavailable": "暂不可用",
-        "calibrateFirst": "需要校准",
-        "pairFirst": "手机未配对",
-        "screenReady": "屏幕共享就绪",
-        "screenPending": "设置未完成",
-        "calibrated": "已校准"
+        "screenNotShared": "屏幕未共享",
+        "screenShared": "屏幕已共享",
+        "calibratedAt": "上次校准：{date}",
+        "notCalibrated": "尚未校准",
+        "calibrated": "上次校准",
+        "extensionConnected": "扩展已连接",
+        "extensionNotReady": "扩展尚未就绪",
+        "appConnected": "应用已连接",
+        "appNotConnected": "未连接",
+        "cameraReady": "摄像头就绪",
+        "cameraNotReady": "未就绪"
+      },
+      "extensionDialog": {
+        "eyebrow": "浏览器扩展",
+        "title": "你还没有设置扩展。",
+        "body": "在浏览器中安装 Fokuslah! 并登录。扩展会拦截你的干扰网站，并在你工作时上报专注信号。",
+        "getFrom": "获取自",
+        "chrome": "Chrome 应用商店",
+        "firefox": "Firefox 附加组件",
+        "downloadZip": "或下载 zip 以开发者模式安装",
+        "close": "关闭"
+      },
+      "companionDialog": {
+        "eyebrow": "手机设置",
+        "title": "连接你的手机",
+        "secondsLeft": "秒内在手机上接受",
+        "done": "使用这部手机",
+        "close": "关闭"
       },
       "setup": {
-        "extensionHint": "安装并登录浏览器扩展，以在专注时启用拦截。",
-        "comingSoon": "Android 应用拦截将随配套应用发布推出。",
-        "calibrationHint": "请先校准摄像头：一个简短的引导流程会定位你的头部和视线。",
-        "calibrate": "打开校准",
-        "recalibrate": "重新校准",
-        "downloadExtension": "下载 Chrome 扩展",
-        "downloadApk": "下载 Android APK"
+        "cameraError": "摄像头访问被阻止。请在浏览器中允许摄像头，然后重试。"
       }
     },
     "setup": {

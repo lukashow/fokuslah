@@ -949,34 +949,43 @@
       },
       "methods": {
         "browserBlocking": "Sekatan pelayar",
-        "browserBlockingBody": "Senarai gangguan anda disekat oleh sambungan pelayar.",
         "mobileAppBlocking": "Sekatan apl mudah alih",
-        "mobileAppBlockingBody": "Apl Android pada telefon berpasangan disekat semasa anda fokus.",
         "faceGaze": "Penjejakan wajah dan mata",
-        "faceGazeBody": "Kamera web memastikan anda hadir dan melihat skrin.",
         "hand": "Penjejakan tangan",
-        "handBody": "Mengesan apabila tangan anda meninggalkan meja, menggunakan kamera telefon.",
-        "screen": "Pemantauan skrin",
-        "screenBody": "AI menyemak sama ada kandungan skrin sepadan dengan aktiviti anda."
+        "screen": "Pemantauan skrin"
       },
       "status": {
-        "extensionReady": "Sambungan bersambung",
-        "extensionMissing": "Sambungan tidak bersambung",
-        "unavailable": "Belum tersedia",
-        "calibrateFirst": "Kalibrasi diperlukan",
-        "pairFirst": "Telefon belum berpasangan",
-        "screenReady": "Perkongsian skrin sedia",
-        "screenPending": "Persediaan belum selesai",
-        "calibrated": "Dikalibrasi"
+        "screenNotShared": "Skrin tidak dikongsikan",
+        "screenShared": "Skrin dikongsikan",
+        "calibratedAt": "Terakhir dikalibrasi: {date}",
+        "notCalibrated": "Belum dikalibrasi",
+        "calibrated": "Terakhir dikalibrasi",
+        "extensionConnected": "Sambungan disambungkan",
+        "extensionNotReady": "Sambungan belum sedia",
+        "appConnected": "Apl disambungkan",
+        "appNotConnected": "Tidak disambungkan",
+        "cameraReady": "Kamera sedia",
+        "cameraNotReady": "Belum sedia"
+      },
+      "extensionDialog": {
+        "eyebrow": "Sambungan pelayar",
+        "title": "Anda belum menyediakan sambungan anda.",
+        "body": "Pasang Fokuslah! dalam pelayar anda dan log masuk. Sambungan ini menyekat tapak gangguan anda dan melaporkan isyarat fokus semasa anda bekerja.",
+        "getFrom": "Dapatkan daripada",
+        "chrome": "Chrome Web Store",
+        "firefox": "Firefox Add-ons",
+        "downloadZip": "Atau muat turun zip untuk mod pembangun",
+        "close": "Tutup"
+      },
+      "companionDialog": {
+        "eyebrow": "Persediaan telefon",
+        "title": "Sambungkan telefon anda",
+        "secondsLeft": "saat lagi untuk menerima pada telefon anda",
+        "done": "Gunakan telefon ini",
+        "close": "Tutup"
       },
       "setup": {
-        "extensionHint": "Pasang dan log masuk ke sambungan pelayar untuk mengaktifkan sekatan semasa fokus.",
-        "comingSoon": "Sekatan apl Android akan tiba bersama keluaran apl teman.",
-        "calibrationHint": "Kalibrasi kamera web anda dahulu: aliran singkat memandu kedudukan kepala dan pandangan anda.",
-        "calibrate": "Buka kalibrasi",
-        "recalibrate": "Kalibrasi semula",
-        "downloadExtension": "Muat turun Sambungan Chrome",
-        "downloadApk": "Muat turun APK Android"
+        "cameraError": "Akses kamera disekat. Benarkan kamera dalam pelayar anda, kemudian cuba lagi."
       }
     },
     "setup": {
