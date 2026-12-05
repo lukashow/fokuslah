@@ -32,7 +32,7 @@ export function ProctoringCard({
         aria-pressed={selected}
         onClick={onActivate}
         className={cn(
-          'flex h-full w-full flex-col justify-between gap-4 rounded-tile border p-4 text-left transition-colors',
+          'flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-tile border p-3 text-center transition-colors',
           'border-black/10 bg-black/[0.02] hover:border-black/25 hover:bg-black/[0.04]',
           'dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:focus-visible:ring-white/60',
@@ -44,18 +44,18 @@ export function ProctoringCard({
         <Icon
           name={icon}
           className={cn(
-            'my-1 size-9 self-center',
+            'size-8',
             selected ? 'text-ink dark:text-white' : 'text-ink/60 dark:text-white/60',
           )}
         />
         <span
           className={cn(
-            'inline-flex items-center gap-1.5 text-xs font-medium',
+            'inline-flex max-w-full items-center justify-center gap-1.5 text-center text-xs font-medium',
             ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
           )}
         >
-          <Icon name={ready ? 'circle-check' : 'circle-x'} className="size-4" />
-          {status}
+          <Icon name={ready ? 'circle-check' : 'circle-x'} className="size-4 shrink-0" />
+          <span>{status}</span>
         </span>
       </button>
     </li>

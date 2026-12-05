@@ -144,7 +144,7 @@ export function FocusProctoringPanel({
   };
 
   return (
-    <Surface radius="tile" className="flex flex-col gap-5">
+    <Surface radius="tile" className="flex w-full max-w-sm flex-col gap-5">
       <div>
         <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
           {t('title')}
