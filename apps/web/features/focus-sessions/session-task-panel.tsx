@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Icon } from '@fokuslah/ui';
+import { Icon, Input } from '@fokuslah/ui';
+import { cn } from '@fokuslah/ui/lib/utils';
+import { TodoCheckboxItem } from '@/components/design';
 import { SkeletonRows } from '@/components/design/skeleton';
 import { SESSION_MAX_TASKS } from '@fokuslah/shared';
 import type { SessionTaskPanel } from '@fokuslah/schemas';
@@ -35,6 +37,7 @@ export function SessionTaskPanel({
   const tError = useTranslations('errors');
   const [prompt, setPrompt] = useState<NextPrompt | null>(null);
   const [quickTitle, setQuickTitle] = useState('');
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const panel = useSessionTaskPanelQuery(sessionId);
   const setTasks = useSetSessionTasksMutation();
   const setCurrent = useSetCurrentTaskMutation();
@@ -106,69 +109,21 @@ export function SessionTaskPanel({
     });
   };
 
+  const dropOn = (targetId: string) => {
+    if (!draggingId || draggingId === targetId) return;
+    const next = [...ids];
+    const from = next.indexOf(draggingId);
+    const to = next.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    next.splice(from, 1);
+    next.splice(to, 0, draggingId);
+    setDraggingId(null);
+    setTasks.mutate({ id: sessionId, taskIds: next, currentTaskId, connectionId });
+  };
+
   return (
     <aside aria-label={t('title')} className="w-full">
       <div id="session-task-panel" className="flex flex-col gap-4">
-        <section aria-labelledby="session-task-selected">
-          <h2 id="session-task-selected" className="text-sm font-semibold text-ink dark:text-white">
-            {t('selected')}
-          </h2>
-          {panel.isLoading ? <SkeletonRows count={3} /> : null}
-          {selected.length === 0 && panel.isSuccess ? (
-            <p className="text-xs text-muted-foreground">{t('empty')}</p>
-          ) : null}
-          <ul className="mt-2 flex flex-col gap-2">
-            {selected.map((task) => {
-              const current = task.id === currentTaskId;
-              return (
-                <li
-                  key={task.id}
-                  className={`flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 ${current ? 'bg-black/5 dark:bg-white/10' : ''}`}
-                >
-                  <button
-                    type="button"
-                    aria-current={current ? 'true' : undefined}
-                    aria-label={t('makeCurrent', { title: task.title })}
-                    className="min-w-0 flex-1 text-left text-sm text-ink dark:text-white"
-                    disabled={busy || current}
-                    onClick={() =>
-                      setCurrent.mutate({ id: sessionId, taskId: task.id, connectionId })
-                    }
-                  >
-                    {task.title}
-                    {current ? (
-                      <span className="ml-2 rounded bg-ink px-1.5 py-0.5 text-[10px] uppercase text-white">
-                        {t('current')}
-                      </span>
-                    ) : null}
-                  </button>
-                  {current ? (
-                    <label className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <input
-                        type="checkbox"
-                        aria-label={t('markDone', { title: task.title })}
-                        disabled={busy || task.status === 'DONE'}
-                        checked={task.status === 'DONE'}
-                        onChange={() => markDone(task)}
-                      />
-                      {t('done')}
-                    </label>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-label={t('remove', { title: task.title })}
-                    className="rounded p-1 text-muted-foreground disabled:opacity-40"
-                    disabled={busy || !connectionId}
-                    onClick={() => remove(task.id)}
-                  >
-                    <Icon name="x" className="size-3" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
         {ids.length < SESSION_MAX_TASKS ? (
           <section aria-labelledby="session-task-todo">
             <h2 id="session-task-todo" className="text-sm font-semibold text-ink dark:text-white">
@@ -199,9 +154,10 @@ export function SessionTaskPanel({
           <label className="sr-only" htmlFor="session-quick-add">
             {t('quickAdd.label')}
           </label>
-          <input
+          <Input
             id="session-quick-add"
-            className="flex-1 rounded-lg border border-black/10 dark:border-white/15 px-2 py-1 text-sm"
+            variant="compact"
+            className="min-w-0 flex-1"
             placeholder={t('quickAdd.placeholder')}
             value={quickTitle}
             onChange={(event) => setQuickTitle(event.target.value)}
@@ -209,12 +165,82 @@ export function SessionTaskPanel({
           />
           <button
             type="submit"
-            className="rounded-control border border-black/10 dark:border-white/15 px-2 py-1 text-xs font-medium disabled:opacity-50"
+            className="shrink-0 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium disabled:opacity-50 dark:border-white/15"
             disabled={quickAdd.isPending || quickTitle.trim().length === 0}
           >
             {t('quickAdd.submit')}
           </button>
         </form>
+
+        <section aria-labelledby="session-task-selected">
+          <h2 id="session-task-selected" className="text-sm font-semibold text-ink dark:text-white">
+            {t('selected')}
+          </h2>
+          {panel.isLoading ? <SkeletonRows count={3} /> : null}
+          {selected.length === 0 && panel.isSuccess ? (
+            <p className="text-xs text-muted-foreground">{t('empty')}</p>
+          ) : null}
+          <ul className="mt-2 flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
+            {selected.map((task) => {
+              const current = task.id === currentTaskId;
+              return (
+                <li
+                  key={task.id}
+                  draggable={Boolean(connectionId) && !busy}
+                  onDragStart={() => setDraggingId(task.id)}
+                  onDragEnd={() => setDraggingId(null)}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={() => dropOn(task.id)}
+                  className={cn('flex items-center gap-2', draggingId === task.id && 'opacity-60')}
+                >
+                  <TodoCheckboxItem
+                    checked={task.status === 'DONE'}
+                    disabled={busy}
+                    ariaLabel={t('markDone', { title: task.title })}
+                    onCheckedChange={() => markDone(task)}
+                    className="w-full"
+                    label={
+                      <button
+                        type="button"
+                        aria-current={current ? 'true' : undefined}
+                        aria-label={t('makeCurrent', { title: task.title })}
+                        className="text-left underline-offset-2 hover:underline disabled:no-underline"
+                        disabled={busy || current}
+                        onClick={() =>
+                          setCurrent.mutate({ id: sessionId, taskId: task.id, connectionId })
+                        }
+                      >
+                        {task.title}
+                        {current ? (
+                          <span className="ml-2 rounded bg-ink px-1.5 py-0.5 text-[10px] uppercase text-white dark:bg-white dark:text-ink">
+                            {t('current')}
+                          </span>
+                        ) : null}
+                      </button>
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      title={t('drag')}
+                      className="cursor-grab text-base leading-none text-muted-foreground"
+                    >
+                      ⠿
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={t('remove', { title: task.title })}
+                      className="rounded p-1 text-muted-foreground disabled:opacity-40"
+                      disabled={busy || !connectionId}
+                      onClick={() => remove(task.id)}
+                    >
+                      <Icon name="x" className="size-3" />
+                    </button>
+                  </TodoCheckboxItem>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
         {error ? (
           <p role="alert" className="text-xs text-red-600 dark:text-red-400">
@@ -275,10 +301,10 @@ function TaskAddList({
   const rows = [...data.dueTodayOrOverdue, ...data.undated];
   if (rows.length === 0) return null;
   return (
-    <ul className="mt-2 flex flex-col gap-1">
+    <ul className="mt-2 flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
       {rows.map((task) => (
-        <li key={task.id} className="flex items-center gap-2">
-          <span className="flex-1 truncate text-sm text-ink/80 dark:text-white/80">
+        <li key={task.id} className="flex items-center gap-3 px-4 py-2">
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">
             {task.title}
           </span>
           {task.dueDate ? (
@@ -287,11 +313,11 @@ function TaskAddList({
           <button
             type="button"
             aria-label={addLabel(task.title)}
-            className="rounded border p-1 text-muted-foreground disabled:opacity-40"
+            className="grid size-6 shrink-0 place-items-center rounded-control text-muted-foreground hover:bg-black/5 disabled:opacity-40 dark:hover:bg-white/10"
             disabled={busy}
             onClick={() => onAdd(task)}
           >
-            <Icon name="plus" className="size-3" />
+            <Icon name="plus" className="size-3.5" />
           </button>
         </li>
       ))}
