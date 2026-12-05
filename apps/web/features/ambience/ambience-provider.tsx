@@ -30,6 +30,8 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
       youtubeVideoId: videoId,
+      backgroundScene: ambience.backgroundScene,
+      backgroundSettings: ambience.backgroundSettings,
       volume: ambience.musicVolume,
       streamVolume: ambience.streamVolume ?? 50,
     });
