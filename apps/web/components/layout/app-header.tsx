@@ -52,6 +52,7 @@ export function AppHeader() {
         <BrandLogo href={APP_ROUTES.DASHBOARD} name={t('brand')} size="sm" />
         <nav
           aria-label={t('nav.label')}
+          data-tour="nav"
           className="design-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-control border border-black/5 bg-white/75 p-1.5 dark:border-white/10 dark:bg-white/5"
         >
           {APP_NAV.map((item) => {

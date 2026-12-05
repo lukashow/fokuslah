@@ -708,57 +708,256 @@
     "COMPANION_OFFER_CLOSED": "That phone request has already closed."
   },
   "onboarding": {
+    "brand": "Fokuslah!",
     "title": "Set up Fokuslah!",
-    "loading": "Loading your setup…",
-    "error": "Your setup could not be loaded.",
-    "completed": "Your setup is complete.",
-    "goToApp": "Go to the dashboard",
-    "progress": "Step {current} of {total}",
     "back": "Back",
-    "next": "Continue",
-    "skip": "Skip for now",
-    "finish": "Start my first session",
-    "saveError": "That step could not be saved. Try again.",
-    "category": {
-      "STUDENT": "Student",
-      "PROFESSIONAL": "Professional",
-      "WORKER": "Worker",
-      "STUDY": "Study",
-      "WORK": "Work",
-      "PERSONAL_PROJECT": "Personal project"
-    },
-    "goals": {
-      "daily": "Daily goal (minutes)",
-      "weekly": "Weekly goal (minutes)",
-      "monthly": "Monthly goal (minutes)",
-      "dailyDecrease": "Decrease daily goal",
-      "dailyIncrease": "Increase daily goal",
-      "weeklyDecrease": "Decrease weekly goal",
-      "weeklyIncrease": "Increase weekly goal",
-      "monthlyDecrease": "Decrease monthly goal",
-      "monthlyIncrease": "Increase monthly goal"
-    },
-    "step": {
-      "CATEGORY": {
-        "body": "What best describes you?"
+    "progressLabel": "Onboarding progress",
+    "stepAnnounce": "Step {step} of 6",
+    "loading": "Loading your setup…",
+    "error": "Your onboarding could not be loaded.",
+    "saveError": "We could not save this step. Check your connection and try again.",
+    "completed": "Your setup is already complete.",
+    "goToApp": "Go to the dashboard",
+    "continue": "Continue",
+    "saving": "Saving…",
+    "skipForNow": "Skip for now",
+    "completeSetup": "Complete setup",
+    "startTour": "Start interactive guide",
+    "jumpToHome": "Jump straight to home",
+    "welcome": {
+      "eyebrow": "Welcome",
+      "greeting": "Welcome to Fokuslah!",
+      "greetingNamed": "Welcome to Fokuslah!, {name}",
+      "subtitle": "A few short questions to shape a focus system around the way you actually work.",
+      "categoryLabel": "What best describes your primary focus?",
+      "optional": "Optional",
+      "aimsLabel": "What are you aiming to achieve?",
+      "categories": {
+        "STUDENT": "Student",
+        "PROFESSIONAL": "Professional",
+        "WORKER": "Worker",
+        "OTHER": "Other"
       },
-      "GOALS": {
-        "body": "How much productive time do you aim for? The daily goal is required."
+      "categoryHints": {
+        "STUDENT": "Exams, coursework and revision",
+        "PROFESSIONAL": "Deep work, projects and meetings",
+        "WORKER": "Shift work, trade and hands-on tasks",
+        "OTHER": "A different rhythm entirely"
       },
-      "WEEK": {
-        "body": "Plan your week",
-        "note": "Set when you can focus, then add fixed commitments and flexible time."
-      },
-      "PERMISSIONS": {
-        "body": "Permissions",
-        "note": "Camera, screen and notification permissions are requested when you first need them."
-      },
-      "FIRST_SESSION": {
-        "body": "Ready to focus",
-        "note": "Pick a task, then start a focus session from the dashboard."
+      "aims": {
+        "EXAM_PREP": "Exam prep",
+        "DEEP_WORK": "Deep work",
+        "HABIT_BUILDING": "Habit building",
+        "PROJECT_DELIVERY": "Project delivery",
+        "BEAT_PROCRASTINATION": "Beat procrastination"
       }
     },
-    "openSetup": "Open weekly setup"
+    "goals": {
+      "eyebrow": "Daily target",
+      "title": "How much focused time do you aim for daily?",
+      "subtitle": "Pick a target you can keep on an ordinary day, not only your best one.",
+      "perDay": "mins / day",
+      "equivalent": "≈ {hours} hrs",
+      "sliderLabel": "Daily focus target in minutes",
+      "sliderValue": "{minutes} minutes per day",
+      "rank": {
+        "label": "Your rank",
+        "SPROUT": {
+          "title": "Focus Sprout",
+          "hint": "Building the daily spark"
+        },
+        "MAKER": {
+          "title": "Steady Maker",
+          "hint": "Consistent daily momentum"
+        },
+        "ARCHITECT": {
+          "title": "Flow Architect",
+          "hint": "High-output deep work"
+        },
+        "GRANDMASTER": {
+          "title": "Study Grandmaster",
+          "hint": "Elite discipline & endurance"
+        }
+      },
+      "summary": {
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "customize": {
+        "show": "Customize weekly and monthly",
+        "hide": "Use the automatic breakdown",
+        "weekly": "Weekly target (minutes)",
+        "monthly": "Monthly target (minutes)",
+        "decrease": "Decrease",
+        "increase": "Increase"
+      }
+    },
+    "schedule": {
+      "eyebrow": "Your week",
+      "title": "When does focus come naturally?",
+      "subtitle": "This becomes your default availability for planning sessions.",
+      "sentence": {
+        "start": "I usually work or study on",
+        "middle": "and I feel that",
+        "end": "is always productive for me."
+      },
+      "pickDays": "Select days",
+      "customWindow": "{start}–{end}",
+      "daysLabel": "Days",
+      "windowLabel": "Time window",
+      "from": "From",
+      "to": "To",
+      "presets": {
+        "WEEKDAYS": "Weekdays",
+        "WEEKENDS": "Weekends",
+        "EVERY_DAY": "Every day"
+      },
+      "dayShort": {
+        "MONDAY": "Mon",
+        "TUESDAY": "Tue",
+        "WEDNESDAY": "Wed",
+        "THURSDAY": "Thu",
+        "FRIDAY": "Fri",
+        "SATURDAY": "Sat",
+        "SUNDAY": "Sun"
+      },
+      "daysLong": {
+        "MONDAY": "Monday",
+        "TUESDAY": "Tuesday",
+        "WEDNESDAY": "Wednesday",
+        "THURSDAY": "Thursday",
+        "FRIDAY": "Friday",
+        "SATURDAY": "Saturday",
+        "SUNDAY": "Sunday"
+      },
+      "windows": {
+        "EARLY": {
+          "label": "Early morning",
+          "time": "6–9 AM"
+        },
+        "MORNING": {
+          "label": "Morning",
+          "time": "9 AM–12 PM"
+        },
+        "AFTERNOON": {
+          "label": "Afternoon",
+          "time": "12–5 PM"
+        },
+        "EVENING": {
+          "label": "Evening",
+          "time": "5–9 PM"
+        },
+        "LATE": {
+          "label": "Late night",
+          "time": "9 PM+"
+        },
+        "CUSTOM": {
+          "label": "Custom times",
+          "time": "Choose your own"
+        }
+      },
+      "ai": {
+        "open": "Not sure? Help me figure it out",
+        "hide": "Hide the questions",
+        "title": "A few quick questions",
+        "local": "On this device",
+        "alertness": "When do you feel most alert?",
+        "commitment": "Do you have fixed classes or meetings?",
+        "span": "How long can you focus before a break?",
+        "note": "Anything else about your routine?",
+        "notePlaceholder": "Optional — e.g. football on weekends",
+        "generate": "Generate my focus window",
+        "recommended": "Recommended: {start}–{end}",
+        "use": "Use this window",
+        "alertnessOptions": {
+          "EARLY": "Early morning",
+          "MIDDAY": "Midday",
+          "AFTERNOON": "Afternoon",
+          "NIGHT": "Late night"
+        },
+        "commitmentOptions": {
+          "NONE": "None",
+          "MORNING": "Morning",
+          "AFTERNOON": "Afternoon",
+          "EVENING": "Evening"
+        },
+        "spanOptions": {
+          "SHORT": "About 25 min",
+          "MEDIUM": "About 45 min",
+          "LONG": "60 min or more"
+        },
+        "rationale": {
+          "ALERT": "Your energy is highest around {start}–{end}, so that is the window to protect.",
+          "CLEAR_OF_COMMITMENTS": "Your fixed commitments clear before {start}, leaving {start}–{end} free.",
+          "SHORT_BURST": "A {start}–{end} sprint matches the focus span you reported; repeat it when you feel ready.",
+          "DEEP_BLOCK": "A {start}–{end} deep block matches the longer focus span you reported."
+        }
+      }
+    },
+    "ecosystem": {
+      "eyebrow": "Ecosystem",
+      "title": "Stay in flow across your devices",
+      "subtitle": "Both companions are optional; you can add them later in settings.",
+      "android": {
+        "badge": "Android",
+        "title": "Fokuslah! for Android",
+        "benefit": "Sync sessions and block mobile distractions.",
+        "action": "Get the app",
+        "qrHint": "Scan the code with your phone camera, or open the store link on this device.",
+        "qrAlt": "QR code to the Fokuslah! Android app"
+      },
+      "browser": {
+        "badge": "Extension",
+        "title": "Browser extension",
+        "benefit": "Auto-block distracting tabs during focus blocks.",
+        "chrome": "Chrome Web Store",
+        "firefox": "Firefox Add-ons",
+        "detected": "Your browser",
+        "hint": "Install in the browser you use for focused work. Both builds share the same account."
+      }
+    },
+    "terms": {
+      "eyebrow": "Consent",
+      "title": "Review & confirm",
+      "subtitle": "The short version, before you start your first session.",
+      "readTerms": "Read the Terms of Service",
+      "readPrivacy": "Read the Privacy Policy",
+      "checkbox": "I have read and agree to the Fokuslah! Terms of Service and Privacy Policy.",
+      "checkboxNote": "You can withdraw monitoring consent at any time.",
+      "points": {
+        "onDevice": {
+          "title": "Processed on your device",
+          "body": "Camera frames for attention and hand checks never leave this browser."
+        },
+        "control": {
+          "title": "You stay in control",
+          "body": "Pause monitoring, revoke consent or delete your account whenever you choose."
+        },
+        "export": {
+          "title": "Your data is yours",
+          "body": "Export everything Fokuslah! holds, in one file, from Privacy & data."
+        }
+      }
+    },
+    "launch": {
+      "eyebrow": "Ready",
+      "title": "You're all set for Fokuslah!",
+      "titleNamed": "You're all set, {name}",
+      "subtitle": "Your goals, schedule and consent are saved. Choose how you want to begin.",
+      "daily": "{minutes} mins / day",
+      "rank": {
+        "SPROUT": "Focus Sprout",
+        "MAKER": "Steady Maker",
+        "ARCHITECT": "Flow Architect",
+        "GRANDMASTER": "Study Grandmaster"
+      },
+      "checklist": {
+        "saved": "Profile, goals and focus window saved.",
+        "tour": "The interactive guide points out the four screens you need first.",
+        "home": "You can jump straight in — nothing else is required."
+      }
+    }
   },
   "settings": {
     "preferences": {
@@ -1394,6 +1593,30 @@
       "loading": "Loading hydration…",
       "error": "Hydration totals could not be loaded.",
       "addError": "That glass could not be saved."
+    },
+    "tour": {
+      "step": "Step {current} of {total}",
+      "skip": "Skip tour",
+      "next": "Next",
+      "done": "Done",
+      "steps": {
+        "nav": {
+          "title": "Everything lives here",
+          "body": "Dashboard, focus sessions, tasks, habits, calendar and analytics are one click away."
+        },
+        "focus": {
+          "title": "Start a session fast",
+          "body": "This shortcut opens the focus setup with your preferred timer."
+        },
+        "summary": {
+          "title": "See what actually happened",
+          "body": "Today, this week and this month, built only from real productive time."
+        },
+        "plan": {
+          "title": "Let the day plan itself",
+          "body": "Scheduled tasks and availability turn into a realistic plan for today."
+        }
+      }
     }
   },
   "analytics": {
