@@ -2366,6 +2366,8 @@ export interface components {
                 id: string;
                 onboarding: {
                     completed: boolean;
+                    /** @enum {boolean} */
+                    displayNameRequired?: true;
                     /** @enum {string|null} */
                     nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION" | null;
                 };
@@ -2905,7 +2907,7 @@ export interface components {
         } | {
             /** @enum {boolean} */
             acceptTerms: true;
-            displayName: string;
+            displayName?: string;
             githubAccessToken?: string;
             idToken: string;
             /** @enum {string} */
@@ -3378,6 +3380,8 @@ export interface components {
             id: string;
             onboarding: {
                 completed: boolean;
+                /** @enum {boolean} */
+                displayNameRequired?: true;
                 /** @enum {string|null} */
                 nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION" | null;
             };
