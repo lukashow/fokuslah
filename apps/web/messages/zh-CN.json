@@ -750,6 +750,12 @@
     "COMPANION_OFFER_CLOSED": "该手机请求已关闭。"
   },
   "onboarding": {
+    "name": {
+      "title": "设置你的显示名称",
+      "body": "Fokuslah! 将使用这个名称称呼你。你可以稍后在设置中修改。",
+      "label": "显示名称",
+      "invalid": "请输入 2 至 50 个字符的显示名称。"
+    },
     "title": "设置 Fokuslah!",
     "loading": "正在加载你的设置…",
     "error": "无法加载你的设置。",

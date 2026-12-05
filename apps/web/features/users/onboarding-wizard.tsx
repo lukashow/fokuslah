@@ -9,12 +9,75 @@ import {
   type OnboardingStep,
 } from '@fokuslah/shared';
 import { NumberInput } from '@fokuslah/ui';
+import { UpdateMeSchema } from '@fokuslah/schemas';
 import { useRouter } from '@/i18n/navigation';
 import { Badge, PillButton, Surface, PageSkeleton } from '@/components/design';
-import { useMeQuery, useOnboardingStepMutation } from './hooks';
+import { useMeQuery, useOnboardingStepMutation, useUpdateMeMutation } from './hooks';
 
 const STEPS: OnboardingStep[] = ['CATEGORY', 'GOALS', 'WEEK', 'PERMISSIONS', 'FIRST_SESSION'];
 const TONES = ['bg-lavender', 'bg-sky', 'bg-sage'] as const;
+
+function DisplayNameStep() {
+  const t = useTranslations('onboarding');
+  const save = useUpdateMeMutation();
+  const [name, setName] = useState('');
+  const [invalid, setInvalid] = useState(false);
+  return (
+    <Surface className="mx-auto flex w-full max-w-xl flex-col gap-5">
+      <div>
+        <h1 className="text-3xl font-normal text-ink dark:text-white">{t('name.title')}</h1>
+        <p id="onboarding-name-help" className="mt-1 text-sm text-muted-foreground">
+          {t('name.body')}
+        </p>
+      </div>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const displayName = name.trim();
+          if (!UpdateMeSchema.shape.displayName.safeParse(displayName).success) {
+            setInvalid(true);
+            return;
+          }
+          save.mutate({ displayName });
+        }}
+      >
+        <label className="flex flex-col gap-2 text-sm font-medium">
+          {t('name.label')}
+          <input
+            className="h-12 rounded-xl border border-border bg-background px-4 text-foreground"
+            autoComplete="nickname"
+            maxLength={50}
+            required
+            aria-invalid={invalid || undefined}
+            aria-describedby={
+              invalid ? 'onboarding-name-help onboarding-name-error' : 'onboarding-name-help'
+            }
+            value={name}
+            disabled={save.isPending}
+            onChange={(event) => {
+              setName(event.target.value);
+              setInvalid(false);
+            }}
+          />
+        </label>
+        {invalid ? (
+          <p
+            id="onboarding-name-error"
+            role="alert"
+            className="text-sm text-red-600 dark:text-red-400"
+          >
+            {t('name.invalid')}
+          </p>
+        ) : null}
+        {save.isError ? <p role="alert">{t('saveError')}</p> : null}
+        <PillButton type="submit" className="w-fit" disabled={save.isPending}>
+          {t('next')}
+        </PillButton>
+      </form>
+    </Surface>
+  );
+}
 
 export function OnboardingWizard() {
   const t = useTranslations('onboarding');
@@ -27,6 +90,7 @@ export function OnboardingWizard() {
   if (me.isLoading) return <PageSkeleton label={t('loading')} />;
   if (me.isError || !me.data)
     return <p className="text-sm text-red-600 dark:text-red-400">{t('error')}</p>;
+  if (me.data.onboarding.displayNameRequired) return <DisplayNameStep />;
   if (me.data.onboarding.completed) {
     return (
       <Surface className="flex flex-col gap-4">
@@ -109,8 +173,16 @@ export function OnboardingWizard() {
               >
                 {t(`goals.${period}`)}
                 <NumberInput
-                  min={GOAL_TARGET_MINUTE_BOUNDS[period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'].min}
-                  max={GOAL_TARGET_MINUTE_BOUNDS[period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'].max}
+                  min={
+                    GOAL_TARGET_MINUTE_BOUNDS[
+                      period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'
+                    ].min
+                  }
+                  max={
+                    GOAL_TARGET_MINUTE_BOUNDS[
+                      period.toUpperCase() as 'DAILY' | 'WEEKLY' | 'MONTHLY'
+                    ].max
+                  }
                   step={5}
                   value={goals[period]}
                   aria-label={t(`goals.${period}`)}

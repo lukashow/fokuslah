@@ -750,6 +750,12 @@
     "COMPANION_OFFER_CLOSED": "That phone request has already closed."
   },
   "onboarding": {
+    "name": {
+      "title": "Choose your display name",
+      "body": "This is how Fokuslah! will address you. You can change it later in Settings.",
+      "label": "Display name",
+      "invalid": "Enter a display name between 2 and 50 characters."
+    },
     "title": "Set up Fokuslah!",
     "loading": "Loading your setup…",
     "error": "Your setup could not be loaded.",

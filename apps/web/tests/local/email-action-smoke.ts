@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import { chromium, firefox } from '@playwright/test';
 
-const web = 'http://localhost:3000';
-const emulator = 'http://127.0.0.1:9099';
+function localOrigin(value: string): string {
+  const url = new URL(value);
+  assert.equal(url.protocol, 'http:');
+  assert.ok(['localhost', '127.0.0.1'].includes(url.hostname));
+  assert.equal(url.origin, value);
+  return url.origin;
+}
+
+const web = localOrigin(process.env.LOCAL_AUTH_SMOKE_WEB_URL ?? 'http://localhost:3000');
+const emulator = localOrigin(process.env.LOCAL_AUTH_SMOKE_EMULATOR_URL ?? 'http://127.0.0.1:9099');
+const allowed = [
+  web,
+  emulator,
+  localOrigin(process.env.LOCAL_AUTH_SMOKE_API_URL ?? 'http://localhost:4000'),
+];
 
 async function codeFor(email: string, requestType: string): Promise<string> {
   const response = await fetch(emulator + '/emulator/v1/projects/demo-fokuslah/oobCodes');
@@ -44,7 +57,14 @@ async function smoke() {
           request.method() === 'POST'
         )
           exchanges++;
-        if ([web, emulator, 'http://localhost:4000'].includes(url.origin)) return route.fallback();
+        if (
+          url.origin === emulator &&
+          new URL(request.frame().url()).pathname.endsWith('/onboarding')
+        ) {
+          unexpected.add('emulator request from onboarding');
+          return route.abort();
+        }
+        if (allowed.includes(url.origin)) return route.fallback();
         unexpected.add(url.origin);
         return route.abort();
       });
@@ -53,7 +73,7 @@ async function smoke() {
       await originTab.goto(web + '/en/register');
       await originTab.getByLabel('Email', { exact: true }).fill(email);
       await originTab.getByLabel('Password', { exact: true }).fill('Fixture123!pass');
-      await originTab.getByLabel('Display name', { exact: true }).fill('Email Action');
+      assert.equal(await originTab.getByLabel('Display name', { exact: true }).count(), 0);
       await originTab.getByRole('checkbox').check();
       await originTab.getByRole('button', { name: 'Create account', exact: true }).click();
       await originTab.getByRole('heading', { name: 'Check your inbox' }).waitFor();
@@ -83,13 +103,31 @@ async function smoke() {
         await originTab.evaluate(() => sessionStorage.getItem('fokuslah-pending-email')),
         null,
       );
+      await linkTab.close();
+
+      const nameInput = originTab.getByLabel('Display name', { exact: true });
+      await nameInput.waitFor();
+      await originTab.reload();
+      await nameInput.waitFor();
+      await originTab.getByRole('button', { name: 'Sign out', exact: true }).click();
+      await originTab.waitForURL(/\/en\/login$/);
+      await originTab.goto(web + '/en/register');
+      await originTab.getByLabel('Email', { exact: true }).fill(email);
+      await originTab.getByLabel('Password', { exact: true }).fill('Fixture123!pass');
+      assert.equal(await originTab.getByRole('checkbox').isChecked(), false);
+      await originTab.getByRole('button', { name: 'Create account', exact: true }).click();
+      await originTab.waitForURL(/\/en\/onboarding$/);
+      await nameInput.fill('Email Action');
+      await originTab.getByRole('button', { name: 'Next', exact: true }).click();
+      const category = originTab.getByRole('button', { name: 'Student', exact: true });
+      await category.waitFor();
+      await originTab.reload();
+      await category.waitFor();
+      assert.equal(await nameInput.count(), 0);
 
       const reset = await browser.newContext({ serviceWorkers: 'block' });
       await reset.route('**/*', (route) => {
-        if (
-          [web, emulator, 'http://localhost:4000'].includes(new URL(route.request().url()).origin)
-        )
-          return route.fallback();
+        if (allowed.includes(new URL(route.request().url()).origin)) return route.fallback();
         unexpected.add(new URL(route.request().url()).origin);
         return route.abort();
       });
@@ -132,7 +170,7 @@ async function smoke() {
       assert.deepEqual([...unexpected], []);
       console.log(
         name +
-          ': new-tab email verification, single broker exchange, immediate cleanup, password reset and request boundary passed.',
+          ': new-tab verification, returning sign-in without Terms, persisted onboarding name, password reset and request boundary passed.',
       );
     } finally {
       await browser.close();

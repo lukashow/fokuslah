@@ -750,6 +750,12 @@
     "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup."
   },
   "onboarding": {
+    "name": {
+      "title": "Pilih nama paparan anda",
+      "body": "Fokuslah! akan menggunakan nama ini untuk menyapa anda. Anda boleh mengubahnya kemudian di Tetapan.",
+      "label": "Nama paparan",
+      "invalid": "Masukkan nama paparan antara 2 hingga 50 aksara."
+    },
     "title": "Sediakan Fokuslah!",
     "loading": "Memuatkan persediaan anda…",
     "error": "Persediaan anda tidak dapat dimuatkan.",

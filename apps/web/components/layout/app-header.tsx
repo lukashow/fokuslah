@@ -32,7 +32,9 @@ export function AppHeader() {
   const updatePreferences = useUpdatePreferencesMutation();
 
   const isDark = useIsDark();
-  const displayName = me.data?.displayName ?? t('brand');
+  const displayName = me.data?.onboarding.displayNameRequired
+    ? t('brand')
+    : (me.data?.displayName ?? t('brand'));
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
