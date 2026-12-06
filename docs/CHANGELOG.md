@@ -69,7 +69,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Fixed
 
 - **web:** Loss of face or gaze now needs 30 s to count as one violation; the reminder chimes every 10 s until acknowledged or recovered and can be snoozed for a minute.
-- **web:** The active focus HUD gains a **Face and eye tracking** widget with a local live preview, head/gaze readings and monitoring state.
+- **web:** The active focus HUD gains a **Face and eye tracking** widget with a local live preview, head/gaze readings and monitoring state, including a status pill that shows when the head or eyes leave the calibrated range.
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
