@@ -35,12 +35,19 @@ describe('M7-01 enforcement contracts', () => {
         androidFocusEnabled: true,
         androidDailyEnabled: false,
         suppressNotifications: true,
+        notificationSuppressionMode: 'ALL_NON_EXEMPT',
       }),
     ).toEqual({
       androidFocusEnabled: true,
       androidDailyEnabled: false,
       suppressNotifications: true,
+      notificationSuppressionMode: 'ALL_NON_EXEMPT',
     });
+    expect(
+      UpdateEnforcementSettingsSchema.safeParse({
+        notificationSuppressionMode: 'INVALID',
+      }).success,
+    ).toBe(false);
   });
   it('accepts user-authored allowlist entries and serializes server dates', () => {
     expect(

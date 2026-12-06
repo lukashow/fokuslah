@@ -8,7 +8,9 @@ import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.domain.enforcement.AllowedApps
 import com.stuckqueuevalley.fokuslah.domain.enforcement.EnforcementConstants
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
+import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedPhoneBlockingPolicy
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
 import com.stuckqueuevalley.fokuslah.sdk.infrastructure.Serializer
@@ -44,6 +46,13 @@ class EnforcementApiException(
     val errorCode: String?,
 ) : Exception(errorCode ?: "HTTP $httpCode")
 
+sealed interface PolicyUpdateOutcome {
+    data class Synced(val policy: PersistedPhoneBlockingPolicy) : PolicyUpdateOutcome
+    data class AppliedOffline(val policy: PersistedPhoneBlockingPolicy) : PolicyUpdateOutcome
+    data class ApiError(val code: String?, val httpCode: Int) : PolicyUpdateOutcome
+    data object OfflineError : PolicyUpdateOutcome
+}
+
 /**
  * Generated-SDK repository for Android enforcement state sync, acks, rules, unlocks,
  * lockdown pairing claims, and Room-backed intercept batching (FR-AND-01, FR-AND-04, FR-ENF-03..10).
@@ -59,18 +68,22 @@ class EnforcementRepository @Inject constructor(
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     val state: StateFlow<PersistedEnforcementState?> = stateStore.state
+    val policy: StateFlow<PersistedPhoneBlockingPolicy> = stateStore.policy
 
     private val lastInterceptByPackage = ConcurrentHashMap<String, Long>()
 
     suspend fun syncState(): Result<PersistedEnforcementState> = withContext(io) {
         try {
+            flushPendingOfflineDisablesIfAny()
             val response = enforcementApi.enforcementState()
             if (!response.isSuccessful) {
                 return@withContext Result.failure(toException(response.code(), response.errorBody()?.string()))
             }
             val dto = response.body()
                 ?: return@withContext Result.failure(EnforcementApiException(response.code(), "EMPTY_BODY"))
-            val mapped = dto.toPersisted()
+            val rawMapped = dto.toPersisted()
+            seedUnsyncedPolicyFromState(rawMapped)
+            val mapped = stateStore.policy.value.maskEnforcement(rawMapped)
             val prevVersion = stateStore.state.value?.version
             val saved = stateStore.saveIfNewer(mapped)
             if (saved || prevVersion == null || mapped.version >= prevVersion) {
@@ -86,7 +99,9 @@ class EnforcementRepository @Inject constructor(
 
     suspend fun applyPushedState(pushed: RealtimeEnforcementState): PersistedEnforcementState =
         withContext(io) {
-            val mapped = pushed.toPersisted()
+            val rawMapped = pushed.toPersisted()
+            seedUnsyncedPolicyFromState(rawMapped)
+            val mapped = stateStore.policy.value.maskEnforcement(rawMapped)
             val prevVersion = stateStore.state.value?.version
             val saved = stateStore.saveIfNewer(mapped)
             if (saved || prevVersion == null || mapped.version >= prevVersion) {
@@ -154,6 +169,158 @@ class EnforcementRepository @Inject constructor(
                 Result.failure(e)
             }
         }
+
+    /**
+     * Flushes any queued offline disable overrides first, then fetches server settings and persists
+     * them locally. Returns `Result.success(null)` if Android policy fields are omitted by the
+     * server (feature flag disabled). On network failure, cached local policy remains untouched.
+     */
+    suspend fun refreshPolicy(): Result<PersistedPhoneBlockingPolicy?> = withContext(io) {
+        val flushed = flushPendingOfflineDisablesIfAny()
+        val result = getSettings()
+        result.map { dto ->
+            val hasAndroid = dto.androidFocusEnabled != null ||
+                dto.androidDailyEnabled != null ||
+                dto.suppressNotifications != null ||
+                dto.notificationSuppressionMode != null
+            if (!hasAndroid) {
+                null
+            } else {
+                val current = stateStore.getPolicy()
+                val next = PersistedPhoneBlockingPolicy(
+                    androidFocusEnabled = if (!flushed && current.pendingFocusDisable) false else (dto.androidFocusEnabled ?: current.androidFocusEnabled),
+                    androidDailyEnabled = if (!flushed && current.pendingDailyDisable) false else (dto.androidDailyEnabled ?: current.androidDailyEnabled),
+                    suppressNotifications = if (!flushed && current.pendingSuppressDisable) false else (dto.suppressNotifications ?: current.suppressNotifications),
+                    notificationSuppressionMode = dto.notificationSuppressionMode?.value
+                        ?.let(NotificationSnoozeScope::fromWire)
+                        ?: current.notificationSuppressionMode,
+                    syncedOnce = true,
+                    pendingFocusDisable = if (flushed) false else current.pendingFocusDisable,
+                    pendingDailyDisable = if (flushed) false else current.pendingDailyDisable,
+                    pendingSuppressDisable = if (flushed) false else current.pendingSuppressDisable,
+                )
+                stateStore.savePolicy(next)
+                next
+            }
+        }
+    }
+
+    /**
+     * Updates Android phone-blocking policy on the server; if the device is offline and the user
+     * is turning a blocking/snooze toggle OFF, applies the disable immediately on this device and
+     * queues it to sync once reconnected.
+     */
+    suspend fun updatePolicyWithOfflineFallback(input: UpdateEnforcementSettingsDto): PolicyUpdateOutcome =
+        withContext(io) {
+            val current = stateStore.getPolicy()
+            val mergedInput = UpdateEnforcementSettingsDto(
+                androidFocusEnabled = input.androidFocusEnabled
+                    ?: if (current.pendingFocusDisable) false else null,
+                androidDailyEnabled = input.androidDailyEnabled
+                    ?: if (current.pendingDailyDisable) false else null,
+                suppressNotifications = input.suppressNotifications
+                    ?: if (current.pendingSuppressDisable) false else null,
+                notificationSuppressionMode = input.notificationSuppressionMode,
+            )
+            val result = updateSettings(mergedInput)
+            result.fold(
+                onSuccess = { dto ->
+                    val next = PersistedPhoneBlockingPolicy(
+                        androidFocusEnabled = dto.androidFocusEnabled
+                            ?: mergedInput.androidFocusEnabled
+                            ?: current.androidFocusEnabled,
+                        androidDailyEnabled = dto.androidDailyEnabled
+                            ?: mergedInput.androidDailyEnabled
+                            ?: current.androidDailyEnabled,
+                        suppressNotifications = dto.suppressNotifications
+                            ?: mergedInput.suppressNotifications
+                            ?: current.suppressNotifications,
+                        notificationSuppressionMode = dto.notificationSuppressionMode?.value
+                            ?.let(NotificationSnoozeScope::fromWire)
+                            ?: mergedInput.notificationSuppressionMode?.value?.let(NotificationSnoozeScope::fromWire)
+                            ?: current.notificationSuppressionMode,
+                        syncedOnce = true,
+                        pendingFocusDisable = false,
+                        pendingDailyDisable = false,
+                        pendingSuppressDisable = false,
+                    )
+                    stateStore.savePolicy(next)
+                    syncState()
+                    PolicyUpdateOutcome.Synced(next)
+                },
+                onFailure = { err ->
+                    if (err is EnforcementApiException) {
+                        PolicyUpdateOutcome.ApiError(err.errorCode, err.httpCode)
+                    } else {
+                        val isOfflineDisable = input.androidFocusEnabled == false ||
+                            input.androidDailyEnabled == false ||
+                            input.suppressNotifications == false
+                        if (isOfflineDisable) {
+                            val next = current.copy(
+                                androidFocusEnabled = if (input.androidFocusEnabled == false) false else current.androidFocusEnabled,
+                                androidDailyEnabled = if (input.androidDailyEnabled == false) false else current.androidDailyEnabled,
+                                suppressNotifications = if (input.suppressNotifications == false) false else current.suppressNotifications,
+                                pendingFocusDisable = current.pendingFocusDisable || input.androidFocusEnabled == false,
+                                pendingDailyDisable = current.pendingDailyDisable || input.androidDailyEnabled == false,
+                                pendingSuppressDisable = current.pendingSuppressDisable || input.suppressNotifications == false,
+                            )
+                            stateStore.savePolicy(next)
+                            stateStore.updateStateInPlace { next.maskEnforcement(it) }
+                            PolicyUpdateOutcome.AppliedOffline(next)
+                        } else {
+                            PolicyUpdateOutcome.OfflineError
+                        }
+                    }
+                },
+            )
+        }
+
+    private suspend fun flushPendingOfflineDisablesIfAny(): Boolean {
+        val current = stateStore.getPolicy()
+        if (!current.hasPendingOfflineDisable) return true
+        val patch = UpdateEnforcementSettingsDto(
+            androidFocusEnabled = if (current.pendingFocusDisable) false else null,
+            androidDailyEnabled = if (current.pendingDailyDisable) false else null,
+            suppressNotifications = if (current.pendingSuppressDisable) false else null,
+        )
+        val res = updateSettings(patch)
+        return res.fold(
+            onSuccess = { dto ->
+                val cleared = PersistedPhoneBlockingPolicy(
+                    androidFocusEnabled = dto.androidFocusEnabled
+                        ?: if (current.pendingFocusDisable) false else current.androidFocusEnabled,
+                    androidDailyEnabled = dto.androidDailyEnabled
+                        ?: if (current.pendingDailyDisable) false else current.androidDailyEnabled,
+                    suppressNotifications = dto.suppressNotifications
+                        ?: if (current.pendingSuppressDisable) false else current.suppressNotifications,
+                    notificationSuppressionMode = dto.notificationSuppressionMode?.value
+                        ?.let(NotificationSnoozeScope::fromWire)
+                        ?: current.notificationSuppressionMode,
+                    syncedOnce = true,
+                    pendingFocusDisable = false,
+                    pendingDailyDisable = false,
+                    pendingSuppressDisable = false,
+                )
+                stateStore.savePolicy(cleared)
+                true
+            },
+            onFailure = { false },
+        )
+    }
+
+    private suspend fun seedUnsyncedPolicyFromState(state: PersistedEnforcementState) {
+        val current = stateStore.getPolicy()
+        if (current.syncedOnce) return
+        val seeded = current.copy(
+            androidFocusEnabled = if (current.pendingFocusDisable) false else (current.androidFocusEnabled || state.focusLockActive),
+            androidDailyEnabled = if (current.pendingDailyDisable) false else (current.androidDailyEnabled || state.dailyLockActive),
+            suppressNotifications = if (current.pendingSuppressDisable) false else state.suppressNotifications,
+            notificationSuppressionMode = state.notificationSuppressionMode,
+        )
+        if (seeded != current) {
+            stateStore.savePolicy(seeded)
+        }
+    }
 
     suspend fun listAndroidRules(): Result<List<AndroidAppRuleListDtoOutputInner>> = withContext(io) {
         try {
@@ -335,8 +502,11 @@ fun BrowserEnforcementStateDtoOutput.toPersisted(): PersistedEnforcementState =
         unlockKind = unlock?.kind?.value,
         unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
         androidActive = android.active,
-        allowedPackages = android.allowedPackages,
+        blockedPackages = android.blockedPackages,
         suppressNotifications = android.suppressNotifications,
+        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
+            android.notificationSuppressionMode.value,
+        ),
     )
 
 fun RealtimeEnforcementState.toPersisted(): PersistedEnforcementState =
@@ -353,6 +523,9 @@ fun RealtimeEnforcementState.toPersisted(): PersistedEnforcementState =
         unlockKind = unlock?.kind?.value,
         unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
         androidActive = android.active,
-        allowedPackages = android.allowedPackages,
+        blockedPackages = android.blockedPackages,
         suppressNotifications = android.suppressNotifications,
+        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
+            android.notificationSuppressionMode.value,
+        ),
     )

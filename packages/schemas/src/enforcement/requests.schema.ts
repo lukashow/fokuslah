@@ -1,4 +1,5 @@
 import {
+  ANDROID_NOTIFICATION_SUPPRESSION_MODES,
   normalizeRegistrableDomain,
   PLATFORMS,
   TEMP_UNLOCK_MAX_MINUTES,
@@ -17,6 +18,7 @@ export const EnforcementSettingsSchema = z.strictObject({
   androidFocusEnabled: z.boolean().optional(),
   androidDailyEnabled: z.boolean().optional(),
   suppressNotifications: z.boolean().optional(),
+  notificationSuppressionMode: z.enum(ANDROID_NOTIFICATION_SUPPRESSION_MODES).optional(),
 });
 export const UpdateEnforcementSettingsSchema = EnforcementSettingsSchema.partial().refine(
   (v) => Object.keys(v).length > 0,
@@ -25,8 +27,8 @@ export const AndroidAppRuleSchema = z.strictObject({
   id: z.uuid(),
   packageName: z.string(),
   label: z.string(),
-  allowDuringFocus: z.boolean(),
-  allowBeforeDailyGoal: z.boolean(),
+  blockDuringFocus: z.boolean(),
+  blockBeforeDailyGoal: z.boolean(),
   presetId: z.uuid().nullable(),
   createdAt: isoDateTime(),
   updatedAt: isoDateTime(),
@@ -35,8 +37,8 @@ export const AndroidAppRuleListSchema = z.array(AndroidAppRuleSchema);
 export const ReplaceAndroidAppRuleItemSchema = z.strictObject({
   packageName: z.string().trim().min(1).max(200).regex(ANDROID_PACKAGE_RE),
   label: z.string().trim().min(1).max(120),
-  allowDuringFocus: z.boolean(),
-  allowBeforeDailyGoal: z.boolean(),
+  blockDuringFocus: z.boolean(),
+  blockBeforeDailyGoal: z.boolean(),
   presetId: z.uuid().nullable().optional(),
 });
 export const ReplaceAndroidAppRulesSchema = z

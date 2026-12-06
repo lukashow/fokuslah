@@ -10,7 +10,12 @@ const lease = (version: number, until: number): EnforcementState => ({
   focusLock: { active: true },
   dailyLock: { active: false, progressMinutes: 0, targetMinutes: null },
   web: { mode: 'BLOCKLIST', blockedDomains: ['example.org'], allowedDomains: [] },
-  android: { active: false, allowedPackages: [], suppressNotifications: false },
+  android: {
+    active: false,
+    blockedPackages: [],
+    suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
+  },
 });
 describe('dynamic rule lease across worker suspension', () => {
   it('regression: retries expired DNR cleanup offline until the browser removes its rules (AC-ENF-08)', async () => {

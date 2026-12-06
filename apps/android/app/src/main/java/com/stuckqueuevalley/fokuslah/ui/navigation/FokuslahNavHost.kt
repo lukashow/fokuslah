@@ -50,6 +50,7 @@ import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanScreen
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanViewModel
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsViewModel
+import com.stuckqueuevalley.fokuslah.ui.settings.PhoneBlockingSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabScreen
@@ -235,14 +236,17 @@ fun FokuslahNavHost(
                     onRefresh = { statusVm.refresh() },
                     onAutoRefresh = statusVm::refreshIfStale,
                     onQuickLogWater = { statusVm.logQuickWater() },
-                    onToggleFocusLock = statusVm::toggleFocusLock,
-                    onToggleDailyLock = statusVm::toggleDailyLock,
-                    onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
                     onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
                     onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
-                    onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
-                    onOpenDevices = { navController.navigate(Routes.DEVICES) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onOpenSettings = {
+                        navController.navigate(Routes.SETTINGS) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onPhraseChange = unlockVm::onPhraseChange,
                     onTemporaryUnlock = unlockVm::requestTemporaryUnlock,
                     onEmergencyUnlock = unlockVm::requestEmergencyUnlock,
@@ -313,10 +317,15 @@ fun FokuslahNavHost(
             composable(Routes.SETTINGS) {
                 val vm: SettingsViewModel = hiltViewModel()
                 val endpointVm: EndpointSettingsViewModel = hiltViewModel()
+                val phoneBlockingVm: PhoneBlockingSettingsViewModel = hiltViewModel()
                 val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val endpointState by endpointVm.state.collectAsStateWithLifecycle()
-                LaunchedEffect(Unit) { vm.loadProfile() }
+                val phoneBlockingState by phoneBlockingVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) {
+                    vm.loadProfile()
+                    if (BuildConfig.ENABLE_APP_BLOCKING) phoneBlockingVm.refresh()
+                }
                 SettingsScreen(
                     isLoggingOut = isLoggingOut,
                     profile = profile,
@@ -328,6 +337,12 @@ fun FokuslahNavHost(
                         }
                     },
                     onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                    phoneBlockingState = if (BuildConfig.ENABLE_APP_BLOCKING) phoneBlockingState else null,
+                    onToggleFocusLock = phoneBlockingVm::toggleFocusLock,
+                    onToggleDailyLock = phoneBlockingVm::toggleDailyLock,
+                    onToggleSuppressNotifications = phoneBlockingVm::toggleSuppressNotifications,
+                    onSelectNotificationSnoozeScope = phoneBlockingVm::selectNotificationSuppressionMode,
+                    onLockdownScanClick = { navController.navigate(Routes.LOCKDOWN_SCAN) },
                     endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
                     onApiUrlChange = endpointVm::onApiUrlChange,
                     onWebAppUrlChange = endpointVm::onWebAppUrlChange,

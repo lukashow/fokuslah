@@ -18,6 +18,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahAuraBackground
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahBadge
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
@@ -45,6 +48,12 @@ fun SettingsScreen(
     onLogoutClick: () -> Unit,
     profile: SettingsProfile? = null,
     onDevicesClick: () -> Unit = {},
+    phoneBlockingState: PhoneBlockingSettingsUiState? = null,
+    onToggleFocusLock: (Boolean) -> Unit = {},
+    onToggleDailyLock: (Boolean) -> Unit = {},
+    onToggleSuppressNotifications: (Boolean) -> Unit = {},
+    onSelectNotificationSnoozeScope: (NotificationSnoozeScope) -> Unit = {},
+    onLockdownScanClick: () -> Unit = {},
     endpointState: EndpointSettingsState? = null,
     onApiUrlChange: (String) -> Unit = {},
     onWebAppUrlChange: (String) -> Unit = {},
@@ -155,6 +164,94 @@ fun SettingsScreen(
                     )
                 }
 
+                if (isFull && phoneBlockingState != null && !phoneBlockingState.featureDisabled) {
+                    FokuslahCard {
+                        Text(
+                            text = stringResource(R.string.home_policy_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        SettingsPolicySwitchRow(
+                            label = stringResource(R.string.home_policy_focus_lock),
+                            checked = phoneBlockingState.androidFocusEnabled,
+                            enabled = !phoneBlockingState.saving,
+                            onCheckedChange = onToggleFocusLock,
+                        )
+                        SettingsPolicySwitchRow(
+                            label = stringResource(R.string.home_policy_daily_lock),
+                            checked = phoneBlockingState.androidDailyEnabled,
+                            enabled = !phoneBlockingState.saving,
+                            onCheckedChange = onToggleDailyLock,
+                        )
+                        SettingsPolicySwitchRow(
+                            label = stringResource(R.string.home_policy_suppress_notifications),
+                            checked = phoneBlockingState.suppressNotifications,
+                            enabled = !phoneBlockingState.saving,
+                            onCheckedChange = onToggleSuppressNotifications,
+                        )
+                        if (phoneBlockingState.suppressNotifications) {
+                            Text(
+                                text = stringResource(R.string.notification_suppression_mode_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.notification_suppression_mode_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            NotificationModeRadioRow(
+                                label = stringResource(R.string.notification_suppression_mode_blocked_only),
+                                selected = phoneBlockingState.notificationSuppressionMode == NotificationSnoozeScope.BLOCKED_APPS,
+                                enabled = !phoneBlockingState.saving,
+                                onClick = {
+                                    onSelectNotificationSnoozeScope(NotificationSnoozeScope.BLOCKED_APPS)
+                                },
+                            )
+                            NotificationModeRadioRow(
+                                label = stringResource(R.string.notification_suppression_mode_all_non_exempt),
+                                selected = phoneBlockingState.notificationSuppressionMode == NotificationSnoozeScope.ALL_NON_EXEMPT,
+                                enabled = !phoneBlockingState.saving,
+                                onClick = {
+                                    onSelectNotificationSnoozeScope(NotificationSnoozeScope.ALL_NON_EXEMPT)
+                                },
+                            )
+                        }
+                        if (phoneBlockingState.dailyGoalRequired) {
+                            Text(
+                                text = stringResource(R.string.home_policy_daily_goal_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        } else if (phoneBlockingState.offlineDisabledNotice) {
+                            Text(
+                                text = stringResource(R.string.policy_offline_disabled_notice),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else if (phoneBlockingState.offlineRequiresConnection) {
+                            Text(
+                                text = stringResource(R.string.policy_offline_requires_connection),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        } else if (phoneBlockingState.updateError) {
+                            Text(
+                                text = stringResource(R.string.home_policy_update_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        FokuslahOutlinedPillButton(
+                            text = stringResource(R.string.home_nav_lockdown_scan),
+                            onClick = onLockdownScanClick,
+                            iconRes = R.drawable.ic_tabler_shield_lock,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                        )
+                    }
+                }
+
                 if (endpointState != null) {
                     EndpointSettingsCard(
                         state = endpointState,
@@ -182,5 +279,55 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsPolicySwitchRow(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = 12.dp),
+        )
+        Switch(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
+private fun NotificationModeRadioRow(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            enabled = enabled,
+            onClick = onClick,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
     }
 }

@@ -49,7 +49,8 @@ export class EnforcementPolicyService {
       !includeAndroid &&
       (input.androidFocusEnabled !== undefined ||
         input.androidDailyEnabled !== undefined ||
-        input.suppressNotifications !== undefined)
+        input.suppressNotifications !== undefined ||
+        input.notificationSuppressionMode !== undefined)
     ) {
       throw new AppException('FEATURE_DISABLED');
     }

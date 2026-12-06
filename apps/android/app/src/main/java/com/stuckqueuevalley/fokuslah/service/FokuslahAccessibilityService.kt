@@ -22,8 +22,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Observes `TYPE_WINDOW_STATE_CHANGED` and blocks foreground packages outside
- * `allowedPackages ∪ systemCritical` while an unexpired enforcement lease is active
+ * Observes `TYPE_WINDOW_STATE_CHANGED` and blocks foreground packages present in
+ * `blockedPackages` (excluding `systemCritical`) while an unexpired enforcement lease is active
  * (FR-ENF-06, FR-AND-04, AC-AND-01/03/04, AC-ENF-09).
  */
 @AndroidEntryPoint

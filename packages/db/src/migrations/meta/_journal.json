@@ -176,6 +176,13 @@
       "when": 1796572015581,
       "tag": "0024_media_backgrounds",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796579531666,
+      "tag": "0025_android_blocklist_and_notification_mode",
+      "breakpoints": true
     }
   ]
 }

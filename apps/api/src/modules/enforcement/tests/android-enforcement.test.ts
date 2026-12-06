@@ -70,8 +70,8 @@ describe('Android enforcement policy and rule cap (FR-ENF-12, FEATURE_ENFORCEMEN
     const oversized = Array.from({ length: ANDROID_APP_RULE_MAX + 1 }, (_, i) => ({
       packageName: `com.example.app${i}`,
       label: `App ${i}`,
-      allowDuringFocus: true,
-      allowBeforeDailyGoal: false,
+      blockDuringFocus: true,
+      blockBeforeDailyGoal: false,
     }));
     expect(() => policy.replaceAndroidRules('u1', { rules: oversized })).toThrowError();
     await policy.replaceAndroidRules('u1', { rules: oversized.slice(0, 2) });
@@ -92,8 +92,18 @@ describe('Android enforcement state push, FCM ENFORCEMENT_SYNC, and 10 s ack wat
         focusEnabled: true,
         dailyEnabled: false,
         suppressNotifications: true,
+        notificationSuppressionMode: 'BLOCKED_APPS',
         rules: [
-          { packageName: 'com.notion.id', allowDuringFocus: true, allowBeforeDailyGoal: false },
+          {
+            packageName: 'com.instagram.android',
+            blockDuringFocus: true,
+            blockBeforeDailyGoal: false,
+          },
+          {
+            packageName: 'com.google.android.dialer',
+            blockDuringFocus: true,
+            blockBeforeDailyGoal: false,
+          },
         ],
         systemCritical: ['com.google.android.dialer'],
       },
@@ -128,7 +138,8 @@ describe('Android enforcement state push, FCM ENFORCEMENT_SYNC, and 10 s ack wat
 
     const state = await service.refresh('u1');
     expect(state.android.active).toBe(true);
-    expect(state.android.allowedPackages).toEqual(['com.google.android.dialer', 'com.notion.id']);
+    expect(state.android.blockedPackages).toEqual(['com.instagram.android']);
+    expect(state.android.notificationSuppressionMode).toBe('BLOCKED_APPS');
     expect(realtime.toEnforcementBrowser).not.toHaveBeenCalled();
     expect(realtime.toEnforcementAndroid).toHaveBeenCalledWith('u1', state);
     expect(pushSender.sendData).toHaveBeenCalledWith('u1', {

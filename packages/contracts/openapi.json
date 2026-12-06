@@ -1876,10 +1876,10 @@
         "items": {
           "additionalProperties": false,
           "properties": {
-            "allowBeforeDailyGoal": {
+            "blockBeforeDailyGoal": {
               "type": "boolean"
             },
-            "allowDuringFocus": {
+            "blockDuringFocus": {
               "type": "boolean"
             },
             "createdAt": {
@@ -1914,8 +1914,8 @@
             "id",
             "packageName",
             "label",
-            "allowDuringFocus",
-            "allowBeforeDailyGoal",
+            "blockDuringFocus",
+            "blockBeforeDailyGoal",
             "presetId",
             "createdAt",
             "updatedAt"
@@ -2386,11 +2386,18 @@
               "active": {
                 "type": "boolean"
               },
-              "allowedPackages": {
+              "blockedPackages": {
                 "items": {
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "notificationSuppressionMode": {
+                "enum": [
+                  "BLOCKED_APPS",
+                  "ALL_NON_EXEMPT"
+                ],
+                "type": "string"
               },
               "suppressNotifications": {
                 "type": "boolean"
@@ -2398,8 +2405,9 @@
             },
             "required": [
               "active",
-              "allowedPackages",
-              "suppressNotifications"
+              "blockedPackages",
+              "suppressNotifications",
+              "notificationSuppressionMode"
             ],
             "type": "object"
           },
@@ -4189,6 +4197,13 @@
           },
           "focusModeEnabled": {
             "type": "boolean"
+          },
+          "notificationSuppressionMode": {
+            "enum": [
+              "BLOCKED_APPS",
+              "ALL_NON_EXEMPT"
+            ],
+            "type": "string"
           },
           "suppressNotifications": {
             "type": "boolean"
@@ -8103,11 +8118,18 @@
               "active": {
                 "type": "boolean"
               },
-              "allowedPackages": {
+              "blockedPackages": {
                 "items": {
                   "type": "string"
                 },
                 "type": "array"
+              },
+              "notificationSuppressionMode": {
+                "enum": [
+                  "BLOCKED_APPS",
+                  "ALL_NON_EXEMPT"
+                ],
+                "type": "string"
               },
               "suppressNotifications": {
                 "type": "boolean"
@@ -8115,8 +8137,9 @@
             },
             "required": [
               "active",
-              "allowedPackages",
-              "suppressNotifications"
+              "blockedPackages",
+              "suppressNotifications",
+              "notificationSuppressionMode"
             ],
             "type": "object"
           },
@@ -9184,10 +9207,10 @@
             "items": {
               "additionalProperties": false,
               "properties": {
-                "allowBeforeDailyGoal": {
+                "blockBeforeDailyGoal": {
                   "type": "boolean"
                 },
-                "allowDuringFocus": {
+                "blockDuringFocus": {
                   "type": "boolean"
                 },
                 "label": {
@@ -9211,8 +9234,8 @@
               "required": [
                 "packageName",
                 "label",
-                "allowDuringFocus",
-                "allowBeforeDailyGoal"
+                "blockDuringFocus",
+                "blockBeforeDailyGoal"
               ],
               "type": "object"
             },
@@ -11032,6 +11055,13 @@
           },
           "focusModeEnabled": {
             "type": "boolean"
+          },
+          "notificationSuppressionMode": {
+            "enum": [
+              "BLOCKED_APPS",
+              "ALL_NON_EXEMPT"
+            ],
+            "type": "string"
           },
           "suppressNotifications": {
             "type": "boolean"
@@ -13357,7 +13387,7 @@
             "description": "FEATURE_DISABLED"
           }
         },
-        "summary": "List your Android app allowlist rules",
+        "summary": "List your Android app blocklist rules",
         "tags": [
           "Enforcement"
         ]
@@ -13427,7 +13457,7 @@
             "description": "ANDROID_RULE_LIMIT"
           }
         },
-        "summary": "Replace your Android app allowlist rules",
+        "summary": "Replace your Android app blocklist rules",
         "tags": [
           "Enforcement"
         ]

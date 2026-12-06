@@ -20,10 +20,16 @@ enum class UnlockError {
     NETWORK,
 }
 
+enum class UnlockErrorSource {
+    TEMPORARY,
+    EMERGENCY,
+}
+
 data class UnlockUiState(
     val phrase: String = "",
     val isSubmitting: Boolean = false,
     val error: UnlockError? = null,
+    val errorSource: UnlockErrorSource? = null,
     val unlocked: Boolean = false,
 )
 
@@ -36,19 +42,25 @@ class UnlockViewModel @Inject constructor(
     val state: StateFlow<UnlockUiState> = _state.asStateFlow()
 
     fun onPhraseChange(value: String) {
-        _state.update { it.copy(phrase = value, error = null) }
+        _state.update { it.copy(phrase = value, error = null, errorSource = null) }
     }
 
     fun requestTemporaryUnlock(minutes: Int) {
         if (_state.value.isSubmitting) return
-        _state.update { it.copy(isSubmitting = true, error = null) }
+        _state.update { it.copy(isSubmitting = true, error = null, errorSource = null) }
         viewModelScope.launch {
             enforcementRepository.requestTemporaryUnlock(minutes)
                 .onSuccess {
                     _state.update { it.copy(isSubmitting = false, unlocked = true) }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(isSubmitting = false, error = mapError(err)) }
+                    _state.update {
+                        it.copy(
+                            isSubmitting = false,
+                            error = mapError(err),
+                            errorSource = UnlockErrorSource.TEMPORARY,
+                        )
+                    }
                 }
         }
     }
@@ -56,14 +68,20 @@ class UnlockViewModel @Inject constructor(
     fun requestEmergencyUnlock() {
         val phrase = _state.value.phrase.trim()
         if (phrase.isEmpty() || _state.value.isSubmitting) return
-        _state.update { it.copy(isSubmitting = true, error = null) }
+        _state.update { it.copy(isSubmitting = true, error = null, errorSource = null) }
         viewModelScope.launch {
             enforcementRepository.requestEmergencyUnlock(phrase)
                 .onSuccess {
                     _state.update { it.copy(isSubmitting = false, unlocked = true) }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(isSubmitting = false, error = mapError(err)) }
+                    _state.update {
+                        it.copy(
+                            isSubmitting = false,
+                            error = mapError(err),
+                            errorSource = UnlockErrorSource.EMERGENCY,
+                        )
+                    }
                 }
         }
     }

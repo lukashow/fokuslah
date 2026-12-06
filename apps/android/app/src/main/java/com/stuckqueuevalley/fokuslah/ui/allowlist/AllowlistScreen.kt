@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,7 +36,7 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
-/** Two-condition Android app allowlist editor (android-app.md §2, enforcement.md §3). */
+/** Two-condition Android app blocklist editor. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllowlistScreen(
@@ -70,16 +71,21 @@ fun AllowlistScreen(
                 )
             },
             bottomBar = {
-                FokuslahPillButton(
-                    text = stringResource(
-                        if (state.isSaving) R.string.allowlist_saving else R.string.allowlist_save,
-                    ),
-                    onClick = onSave,
-                    enabled = !state.isLoading && !state.isSaving && !state.loadFailed,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                )
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    FokuslahPillButton(
+                        text = stringResource(
+                            if (state.isSaving) R.string.allowlist_saving else R.string.allowlist_save,
+                        ),
+                        onClick = onSave,
+                        enabled = !state.isLoading && !state.isSaving && !state.loadFailed,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
         ) { padding ->
             Column(
@@ -168,7 +174,7 @@ fun AllowlistScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Switch(
-                                        checked = app.allowDuringFocus,
+                                        checked = app.blockDuringFocus,
                                         onCheckedChange = { onToggleFocus(app.packageName, it) },
                                         enabled = !app.isSystemCritical,
                                     )
@@ -183,7 +189,7 @@ fun AllowlistScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                     Switch(
-                                        checked = app.allowBeforeDailyGoal,
+                                        checked = app.blockBeforeDailyGoal,
                                         onCheckedChange = { onToggleDaily(app.packageName, it) },
                                         enabled = !app.isSystemCritical,
                                     )

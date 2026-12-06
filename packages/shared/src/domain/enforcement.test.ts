@@ -135,41 +135,45 @@ describe('AC-ENF-06/07: temporary and emergency overrides', () => {
   });
 });
 
-it('AC-ENF-01: Android unions critical apps with the intersection; hold only under effective focus policy', () => {
+it('AC-ENF-01: Android blocklist takes union of active focus/daily rules excluding system critical', () => {
   const android = {
     focusEnabled: true,
     dailyEnabled: true,
     suppressNotifications: true,
     systemCritical: ['dialer', 'home'],
     rules: [
-      { packageName: 'editor', allowDuringFocus: true, allowBeforeDailyGoal: true },
-      { packageName: 'notes', allowDuringFocus: true, allowBeforeDailyGoal: false },
-      { packageName: 'game', allowDuringFocus: false, allowBeforeDailyGoal: true },
+      { packageName: 'dialer', blockDuringFocus: true, blockBeforeDailyGoal: true },
+      { packageName: 'social', blockDuringFocus: true, blockBeforeDailyGoal: false },
+      { packageName: 'game', blockDuringFocus: false, blockBeforeDailyGoal: true },
     ],
   };
   expect(state({ android }).android).toEqual({
     active: true,
-    allowedPackages: ['dialer', 'editor', 'home'],
+    blockedPackages: ['game', 'social'],
     suppressNotifications: true,
+    notificationSuppressionMode: 'BLOCKED_APPS',
   });
-  expect(state({ android: { ...android, dailyEnabled: false } }).android.allowedPackages).toEqual([
-    'dialer',
-    'editor',
-    'home',
-    'notes',
+  expect(state({ android: { ...android, dailyEnabled: false } }).android.blockedPackages).toEqual([
+    'social',
   ]);
   expect(state({ session: null, android }).android).toEqual({
     active: true,
-    allowedPackages: ['dialer', 'editor', 'game', 'home'],
+    blockedPackages: ['game'],
     suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
   });
   expect(
     state({ android: { ...android, suppressNotifications: false } }).android.suppressNotifications,
   ).toBe(false);
+  expect(
+    state({ android: { ...android, notificationSuppressionMode: 'ALL_NON_EXEMPT' } }).android
+      .notificationSuppressionMode,
+  ).toBe('ALL_NON_EXEMPT');
   expect(state().android).toEqual({
     active: false,
-    allowedPackages: [],
+    blockedPackages: [],
     suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
   });
 });
 
@@ -179,7 +183,7 @@ it('activates Android focus and daily locks independently when browser blocking 
     dailyEnabled: false,
     suppressNotifications: true,
     systemCritical: ['dialer', 'home'],
-    rules: [{ packageName: 'notes', allowDuringFocus: true, allowBeforeDailyGoal: false }],
+    rules: [{ packageName: 'social', blockDuringFocus: true, blockBeforeDailyGoal: false }],
   };
   const focusOnly = state({
     settings: {
@@ -195,8 +199,9 @@ it('activates Android focus and daily locks independently when browser blocking 
   expect(focusOnly.dailyLock.active).toBe(false);
   expect(focusOnly.android).toEqual({
     active: true,
-    allowedPackages: ['dialer', 'home', 'notes'],
+    blockedPackages: ['social'],
     suppressNotifications: true,
+    notificationSuppressionMode: 'BLOCKED_APPS',
   });
 
   const dailyOnly = state({
@@ -206,15 +211,21 @@ it('activates Android focus and daily locks independently when browser blocking 
       dailyAccountabilityEnabled: false,
     },
     session: null,
-    android: { ...android, focusEnabled: false, dailyEnabled: true },
+    android: {
+      ...android,
+      focusEnabled: false,
+      dailyEnabled: true,
+      rules: [{ packageName: 'game', blockDuringFocus: false, blockBeforeDailyGoal: true }],
+    },
   });
   expect(dailyOnly.web).toEqual({ mode: 'OFF', blockedDomains: [], allowedDomains: [] });
   expect(dailyOnly.focusLock.active).toBe(false);
   expect(dailyOnly.dailyLock.active).toBe(true);
   expect(dailyOnly.android).toEqual({
     active: true,
-    allowedPackages: ['dialer', 'home'],
+    blockedPackages: ['game'],
     suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
   });
 });
 
@@ -246,6 +257,8 @@ describe('FR-AND-05 shared Android enforcement JSON vectors', () => {
             focusEnabled: vector.androidFocusEnabled,
             dailyEnabled: vector.androidDailyEnabled,
             suppressNotifications: vector.suppressNotifications,
+            notificationSuppressionMode: vector.notificationSuppressionMode as
+              'BLOCKED_APPS' | 'ALL_NON_EXEMPT',
             systemCritical: vector.systemCritical,
             rules: vector.rules,
           },

@@ -1,5 +1,6 @@
 import {
   ALERT_TYPES,
+  ANDROID_NOTIFICATION_SUPPRESSION_MODES,
   DEVICE_TYPES,
   DEVICE_PLATFORMS,
   DEVICE_CAPABILITIES,
@@ -59,6 +60,10 @@ export const deviceTypeEnum = pgEnum('device_type', DEVICE_TYPES);
 export const devicePlatformEnum = pgEnum('device_platform', DEVICE_PLATFORMS);
 export const deviceCapabilityEnum = pgEnum('device_capability', DEVICE_CAPABILITIES);
 export const webStrategyEnum = pgEnum('web_strategy', WEB_STRATEGIES);
+export const androidNotificationSuppressionModeEnum = pgEnum(
+  'android_notification_suppression_mode',
+  ANDROID_NOTIFICATION_SUPPRESSION_MODES,
+);
 export const enforcementOverrideKindEnum = pgEnum(
   'enforcement_override_kind',
   ENFORCEMENT_OVERRIDE_KINDS,

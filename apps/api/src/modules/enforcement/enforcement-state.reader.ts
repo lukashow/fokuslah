@@ -71,6 +71,7 @@ export class EnforcementStateReader {
             androidFocusEnabled: settings.androidFocusEnabled,
             androidDailyEnabled: settings.androidDailyEnabled,
             suppressNotifications: settings.suppressNotifications,
+            notificationSuppressionMode: settings.notificationSuppressionMode,
           })
           .from(settings)
           .where(eq(settings.userId, userId));
@@ -144,8 +145,8 @@ export class EnforcementStateReader {
           const rules = await tx
             .select({
               packageName: androidAppRules.packageName,
-              allowDuringFocus: androidAppRules.allowDuringFocus,
-              allowBeforeDailyGoal: androidAppRules.allowBeforeDailyGoal,
+              blockDuringFocus: androidAppRules.blockDuringFocus,
+              blockBeforeDailyGoal: androidAppRules.blockBeforeDailyGoal,
             })
             .from(androidAppRules)
             .where(eq(androidAppRules.userId, userId));
@@ -164,6 +165,9 @@ export class EnforcementStateReader {
             suppressNotifications:
               policy?.suppressNotifications ??
               DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.suppressNotifications,
+            notificationSuppressionMode:
+              policy?.notificationSuppressionMode ??
+              DEFAULT_ANDROID_ENFORCEMENT_SETTINGS.notificationSuppressionMode,
             rules,
             systemCritical,
           };

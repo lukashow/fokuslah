@@ -33,7 +33,12 @@ beforeEach(() => {
             focusLock: { active: false },
             dailyLock: { active: false, progressMinutes: 0, targetMinutes: null },
             web: { mode: 'OFF', blockedDomains: [], allowedDomains: [] },
-            android: { active: false, allowedPackages: [], suppressNotifications: false },
+            android: {
+              active: false,
+              blockedPackages: [],
+              suppressNotifications: false,
+              notificationSuppressionMode: 'BLOCKED_APPS',
+            },
           }
         : path === '/focus-sessions/active'
           ? { session: null }

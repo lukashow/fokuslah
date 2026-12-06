@@ -161,7 +161,12 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     expect(latest).toMatchObject({
       focusLock: { active: true },
       web: { mode: 'ALLOWLIST', allowedDomains: expect.arrayContaining(['notion.so']) },
-      android: { active: false, allowedPackages: [], suppressNotifications: false },
+      android: {
+        active: false,
+        blockedPackages: [],
+        suppressNotifications: false,
+        notificationSuppressionMode: 'BLOCKED_APPS',
+      },
     });
     expect(latest.version).toBeGreaterThan(first.body.version);
     const other = headers('WEB', await fixture());
