@@ -81,7 +81,7 @@ export function FocusSetupTasks({
     .map((id) => byId.get(id))
     .filter((task): task is SetupTask => Boolean(task));
   const available = sortAvailableTasks(tasks.filter((task) => !selectedSet.has(task.id)));
-  const atLimit = selectedIds.length >= max;
+  const atLimit = selected.length >= max;
 
   const dropOn = (targetId: string) => {
     if (!draggingId || draggingId === targetId) return;
@@ -222,7 +222,7 @@ export function FocusSetupTasks({
 
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
         <Icon name="list-check" className="size-3.5" />
-        {atLimit ? t('max') : t('count', { count: selectedIds.length })}
+        {atLimit ? t('max') : t('count', { count: selected.length })}
       </p>
     </div>
   );

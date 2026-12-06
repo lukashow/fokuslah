@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -140,6 +140,7 @@ export function FocusSetupForm() {
   };
 
   const taskIds = watch('taskIds') ?? [];
+  const currentTaskId = watch('currentTaskId');
   const timerConfig = watch('timerConfig');
   const categoryValue = watch('category');
   const preset = timerConfig.preset ?? 'CUSTOM';
@@ -163,6 +164,10 @@ export function FocusSetupForm() {
   const generated = generatedFor !== null && generatedFor === taskSignature;
 
   const openTasks = tasks.data?.items ?? [];
+  const openTaskIds = useMemo(
+    () => new Set((tasks.data?.items ?? []).map((task) => task.id)),
+    [tasks.data],
+  );
 
   const applyDefaults = (currentId: string | null, ids: string[]) => {
     const ordered = currentId ? [currentId, ...ids.filter((id) => id !== currentId)] : ids;
@@ -207,6 +212,22 @@ export function FocusSetupForm() {
       }
     }
   }, [tasks.isSuccess, openTasks.length]);
+
+  // A task can leave TODO while this form is still mounted (for example after
+  // completing it in a session). Drop those stale IDs so the visible selection,
+  // the count and the submitted payload agree.
+  useEffect(() => {
+    if (!tasks.isSuccess) return;
+    const next = taskIds.filter((id) => openTaskIds.has(id));
+    const nextCurrent =
+      currentTaskId && next.includes(currentTaskId) ? currentTaskId : (next[0] ?? null);
+    if (next.length !== taskIds.length) {
+      setValue('taskIds', next, { shouldValidate: true });
+    }
+    if (nextCurrent !== currentTaskId) {
+      setValue('currentTaskId', nextCurrent);
+    }
+  }, [currentTaskId, openTaskIds, setValue, taskIds, tasks.isSuccess]);
 
   const toggleTask = (taskId: string, checked: boolean) => {
     const next = checked
@@ -284,8 +305,12 @@ export function FocusSetupForm() {
     )
       return;
     const intended = values.intendedActivity?.trim();
+    // Never send a task that disappeared from the open list. The API rejects
+    // such selections with SESSION_TASK_INVALID.
+    const selectedTaskIds = values.taskIds.filter((id) => openTaskIds.has(id));
     const input: StartFocusSessionInput = {
       ...values,
+      taskIds: selectedTaskIds,
       name: values.name.trim(),
       intendedActivity: intended ? intended : null,
       monitoringConfig: {
@@ -300,7 +325,7 @@ export function FocusSetupForm() {
         ],
       },
       // The first selected task (after drag reordering) is the current one.
-      currentTaskId: values.taskIds[0] ?? null,
+      currentTaskId: selectedTaskIds[0] ?? null,
       ...(connectionId ? { connectionId } : {}),
       ...(taskBlockId ? { taskBlockId } : {}),
     };

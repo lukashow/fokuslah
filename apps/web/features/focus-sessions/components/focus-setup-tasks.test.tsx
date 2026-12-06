@@ -4,7 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { FocusSetupTasks, sortAvailableTasks, type SetupTask } from './focus-setup-tasks';
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: { count?: number }) =>
+    typeof values?.count === 'number' ? `${key}:${values.count}` : key,
 }));
 vi.mock('@/i18n/navigation', () => ({ Link: 'a' }));
 
@@ -60,6 +61,35 @@ it('keeps selected tasks in working order and sorts available tasks by deadline'
     expect(overdue?.textContent).toContain('HIGH');
     expect(overdue?.textContent).toContain('2000-01-01');
     expect(overdue?.querySelector('.text-red-600')).toBeTruthy();
+  } finally {
+    await act(async () => root.unmount());
+    element.remove();
+  }
+});
+
+it('ignores a stale selected id in the count and available list', async () => {
+  const element = document.createElement('div');
+  document.body.append(element);
+  const root = createRoot(element);
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+  try {
+    await act(async () =>
+      root.render(
+        <FocusSetupTasks
+          tasks={tasks}
+          selectedIds={['missing']}
+          max={5}
+          onToggle={() => undefined}
+          onReorder={() => undefined}
+        />,
+      ),
+    );
+
+    expect(element.querySelector('[data-list="selected"]')).toBeNull();
+    expect(element.textContent).toContain('selectedEmpty');
+    expect(element.querySelectorAll('[data-list="available"] li')).toHaveLength(4);
+    expect(element.textContent).toContain('count:0');
   } finally {
     await act(async () => root.unmount());
     element.remove();
