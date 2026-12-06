@@ -12,7 +12,6 @@ import type { useShareControl } from './use-share-control';
 import { listenScreenStop, listenTargetChange } from './screen-consent';
 import { reviewedBoundDetector } from './capture/model-free-detector';
 import { createSiglipDetector } from './capture/siglip-detector';
-import { ScreenChime } from './screen-chime';
 type Control = ReturnType<typeof useShareControl>;
 
 /** Called only by the active SCREEN host; there is no observer scheduler. */
@@ -21,9 +20,9 @@ export function useScreenRuntime(
   c: Control,
   consent: boolean | undefined,
   offset: number,
-  sound: UserPreferences['notificationSettings'] | undefined,
   targetDomains?: ReadonlySet<string>,
   targetCatalog?: readonly unknown[],
+  onAlert?: () => void,
 ) {
   const quota = useScreenQuota(true),
     q = useQueryClient(),
@@ -34,8 +33,8 @@ export function useScreenRuntime(
       category: NonNullable<ScreenHostState['lastCheck']>['category'];
     } | null>(null),
     [error, setError] = useState(false);
-  const latest = useRef({ s, c, consent, offset, quota, sound, targetDomains, targetCatalog });
-  latest.current = { s, c, consent, offset, quota, sound, targetDomains, targetCatalog };
+  const latest = useRef({ s, c, consent, offset, quota, targetDomains, targetCatalog, onAlert });
+  latest.current = { s, c, consent, offset, quota, targetDomains, targetCatalog, onAlert };
   const acknowledge = useRef<() => void>(() => undefined);
   const refresh = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
@@ -44,7 +43,6 @@ export function useScreenRuntime(
     // and upload path run directly on the consented share; there is no tab
     // subscription, enrichment channel or privacy witness.
     if (!share || !owner || !scope.connection) return;
-    const chime = new ScreenChime();
     let alive = true,
       focus = false,
       settings = s.monitoringConfig,
@@ -119,11 +117,9 @@ export function useScreenRuntime(
           if (event.type === 'VIOLATION_ENDED') {
             episodes.delete(event.id);
             setViolation(episodes.values().next().value ?? null);
-            if (!episodes.size) chime.stop();
           }
           if (event.type === 'ALERT' && live() && settings.alertTypes.includes('SOUND')) {
-            const pref = latest.current.sound;
-            if (pref) void chime.play(pref.soundId, pref.volume);
+            latest.current.onAlert?.();
           }
         }
       }
@@ -287,7 +283,6 @@ export function useScreenRuntime(
       alive = false;
       decidingTab?.abort();
       acknowledge.current = () => undefined;
-      chime.stop();
       refresh.current = () => undefined;
       window.clearInterval(timer);
       off();

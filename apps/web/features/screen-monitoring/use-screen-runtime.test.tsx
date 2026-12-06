@@ -110,7 +110,7 @@ describe('owner, stream and consent boundary at the React host', () => {
       quota: { used: 1, limit: 600 },
     }));
     const domains = new Set(['example.com']);
-    const host = renderHook(() => useScreenRuntime(f.state, f.c, true, 0, undefined, domains), {
+    const host = renderHook(() => useScreenRuntime(f.state, f.c, true, 0, domains), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={f.q}>{children}</QueryClientProvider>
       ),

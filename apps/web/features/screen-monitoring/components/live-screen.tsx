@@ -16,12 +16,14 @@ export function LiveScreen({
   offset,
   registerResume,
   details,
+  onAlert,
 }: {
   session: FocusSessionState;
   connection: string | undefined;
   offset: number;
   registerResume: (read: (() => boolean) | null) => void;
   details: HTMLDivElement | null;
+  onAlert?: () => void;
 }) {
   const t = useTranslations('screen'),
     category = useTranslations('catalog.category'),
@@ -60,9 +62,9 @@ export function LiveScreen({
     c,
     c.stoppedByConsent ? false : consent,
     offset,
-    prefs.data?.notificationSettings,
     domains,
     targets.data,
+    onAlert,
   );
   useLayoutEffect(() => {
     registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());

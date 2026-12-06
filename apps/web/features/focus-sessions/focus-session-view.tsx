@@ -16,8 +16,10 @@ import { PageSkeleton } from '@/components/design/skeleton';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
 import { getAuthStore } from '@/stores/auth';
+import { usePreferencesQuery } from '@/features/users';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
+import { useSessionSounds } from './session-sounds';
 import {
   sessionErrorCode,
   useAdvanceFocusSessionMutation,
@@ -37,6 +39,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const { socket, connected, connectionId } = useRealtimeSocket();
   const detail = useFocusSessionQuery(sessionId, connectionId);
+  const preferences = usePreferencesQuery();
   const pause = usePauseFocusSessionMutation();
   const resume = useResumeFocusSessionMutation();
   const extend = useExtendFocusSessionMutation();
@@ -254,6 +257,15 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     return () => setImmersive(false);
   }, [immersiveNow, setImmersive]);
 
+  const soundNow = serverNowMs(offset, now);
+  const sounds = useSessionSounds({
+    session,
+    distractions: detail.data?.distractions,
+    remainingSeconds: session ? readTimer(session, soundNow).remainingSeconds : 0,
+    nowMs: soundNow,
+    volume: preferences.data?.notificationSettings.volume,
+  });
+
   if (detail.isLoading) {
     return <PageSkeleton label={t('loading')} />;
   }
@@ -348,6 +360,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                   offset={offset}
                   registerResume={registerResume}
                   details={details}
+                  onAlert={sounds.playLoseFocus}
                 />
               )
             : undefined

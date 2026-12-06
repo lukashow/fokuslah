@@ -38,7 +38,11 @@ worker.addEventListener('fetch', (event: FetchEvent) => {
     );
     return;
   }
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/models/')) {
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/models/') ||
+    url.pathname.startsWith('/sounds/')
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
