@@ -7,8 +7,7 @@ import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge } from '@/components/design';
 import type { DeviceRow } from '@/features/devices';
 
-const ANDROID_URL =
-  'https://github.com/lukashow/fokuslah/releases/download/android-release/app-release.apk';
+const ANDROID_DOWNLOAD_PATH = '/downloads/android-latest';
 const CHROME_URL =
   'https://chromewebstore.google.com/detail/fokuslah/icplnblgggnhmgelhidpmgpogaabbhdj?authuser=0&hl=zh-TW';
 const STORES: ReadonlyArray<{
@@ -35,7 +34,11 @@ export function EcosystemStep({ devices }: { devices: DeviceRow[] }) {
   useEffect(() => {
     setBrowser(detectBrowser());
     let active = true;
-    void toDataURL(ANDROID_URL, {
+    const qrTarget =
+      typeof window !== 'undefined'
+        ? new URL(ANDROID_DOWNLOAD_PATH, window.location.origin).toString()
+        : ANDROID_DOWNLOAD_PATH;
+    void toDataURL(qrTarget, {
       width: 168,
       margin: 1,
       color: { dark: '#141414', light: '#ffffff' },
@@ -99,9 +102,7 @@ export function EcosystemStep({ devices }: { devices: DeviceRow[] }) {
               </span>
             ) : null}
             <a
-              href={ANDROID_URL}
-              target="_blank"
-              rel="noreferrer"
+              href={ANDROID_DOWNLOAD_PATH}
               className="inline-flex items-center gap-2 rounded-control bg-ink px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-ink"
             >
               <Icon name="brand-google-play" className="size-4" />
