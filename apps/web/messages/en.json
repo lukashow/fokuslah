@@ -1102,11 +1102,9 @@
   "settings": {
     "account": {
       "status": "Status",
-      "statusHelp": "Private and set by you. It doesn’t track whether you’re online.",
       "statusNone": "No status",
       "statusOnline": "Online",
       "statusOffline": "Offline",
-      "statusCustom": "Custom status",
       "invalidStatus": "Enter a one-line status up to 60 characters.",
       "changePhoto": "Change photo",
       "removePhoto": "Remove photo",

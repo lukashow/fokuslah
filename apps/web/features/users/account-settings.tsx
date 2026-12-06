@@ -4,12 +4,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
-import {
-  FirebaseLinkMethodsSchema,
-  ProfileStatusSchema,
-  UpdateMeSchema,
-  type Me,
-} from '@fokuslah/schemas';
+import { FirebaseLinkMethodsSchema, UpdateMeSchema, type Me } from '@fokuslah/schemas';
 import { Icon, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
@@ -34,9 +29,8 @@ const statusLabels = {
   NONE: 'statusNone',
   ONLINE: 'statusOnline',
   OFFLINE: 'statusOffline',
-  CUSTOM: 'statusCustom',
 } as const satisfies Record<AccountStatus, string>;
-const statusOptions = ['NONE', 'ONLINE', 'OFFLINE', 'CUSTOM'] as const;
+const statusOptions = ['NONE', 'ONLINE', 'OFFLINE'] as const;
 
 export function AccountSettings() {
   const t = useTranslations('settings.account');
@@ -72,16 +66,13 @@ function AccountProfile({ user }: { user: Me }) {
   const mutation = useUpdateMeMutation();
   const [nameDraft, setNameDraft] = useState<string>();
   const [statusDraft, setStatusDraft] = useState<AccountStatus>();
-  const [customDraft, setCustomDraft] = useState<string>();
   const [validation, setValidation] = useState<'name' | 'status'>();
   const name = nameDraft ?? user.displayName;
-  const savedStatus = user.profileStatus ?? null;
-  const avatarStatus = savedStatus?.kind ?? 'NONE';
+  const savedStatus = user.profileStatus?.kind ?? 'NONE';
+  const avatarStatus = savedStatus === 'CUSTOM' ? 'NONE' : savedStatus;
   const status = statusDraft ?? avatarStatus;
-  const savedCustom = savedStatus?.kind === 'CUSTOM' ? savedStatus.text : '';
-  const custom = customDraft ?? savedCustom;
-  const statusChanged =
-    status !== avatarStatus || (status === 'CUSTOM' && custom.trim() !== savedCustom);
+  // Hiding a saved custom status must not clear it on an unrelated profile edit.
+  const statusChanged = statusDraft !== undefined && statusDraft !== savedStatus;
   const joined = user.createdAt ? new Date(user.createdAt) : undefined;
   const initials = user.displayName
     .trim()
@@ -95,20 +86,9 @@ function AccountProfile({ user }: { user: Me }) {
     event.preventDefault();
     if (mutation.isPending || !dirty) return;
     const nameChange = name.trim() !== user.displayName;
-    const profileStatus = ProfileStatusSchema.safeParse(
-      status === 'CUSTOM'
-        ? { kind: status, text: custom }
-        : status === 'NONE'
-          ? null
-          : { kind: status },
-    );
-    if (statusChanged && !profileStatus.success) {
-      setValidation('status');
-      return;
-    }
     const patch = UpdateMeSchema.safeParse({
       ...(nameChange ? { displayName: name.trim() } : {}),
-      ...(statusChanged ? { profileStatus: profileStatus.data } : {}),
+      ...(statusChanged ? { profileStatus: status === 'NONE' ? null : { kind: status } } : {}),
     });
     if (!patch.success) {
       setValidation(
@@ -121,7 +101,6 @@ function AccountProfile({ user }: { user: Me }) {
       onSuccess: () => {
         setNameDraft(undefined);
         setStatusDraft(undefined);
-        setCustomDraft(undefined);
       },
     });
   }
@@ -135,9 +114,7 @@ function AccountProfile({ user }: { user: Me }) {
             present={user.hasProfileAvatar === true}
             initials={initials}
             status={avatarStatus}
-            statusLabel={
-              savedStatus?.kind === 'CUSTOM' ? savedStatus.text : t(statusLabels[avatarStatus])
-            }
+            statusLabel={t(statusLabels[avatarStatus])}
           />
           <div className="min-w-0">
             <h2 id="account-profile-title" className="text-lg font-medium">
@@ -174,9 +151,6 @@ function AccountProfile({ user }: { user: Me }) {
               >
                 {t('status')}
               </label>
-              <p id="account-status-help" className="text-xs text-muted-foreground">
-                {t('statusHelp')}
-              </p>
             </div>
             <div className="grid gap-2">
               <Select
@@ -193,7 +167,6 @@ function AccountProfile({ user }: { user: Me }) {
                 <SelectTrigger
                   id="account-profile-status"
                   aria-labelledby="account-status-label"
-                  aria-describedby="account-status-help"
                 >
                   <span className="flex items-center gap-2">
                     <AccountStatusDot status={status} />
@@ -211,20 +184,6 @@ function AccountProfile({ user }: { user: Me }) {
                   ))}
                 </SelectContent>
               </Select>
-              {status === 'CUSTOM' ? (
-                <input
-                  aria-label={t('statusCustom')}
-                  aria-invalid={validation === 'status'}
-                  value={custom}
-                  className={inputClass}
-                  disabled={mutation.isPending}
-                  onChange={(event) => {
-                    setCustomDraft(event.target.value);
-                    setValidation(undefined);
-                    mutation.reset();
-                  }}
-                />
-              ) : null}
             </div>
           </div>
           <div className={rowClass}>

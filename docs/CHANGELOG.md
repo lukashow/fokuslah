@@ -27,6 +27,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
 - **web:** Account puts the photo edit pencil on the avatar, shows colored private status markers in the picker and on the avatar, and returns to Account automatically after a successful direct connection. Re-authentication still appears when fresh proof is needed (CR-0035).
+- **web:** Simplified the Account status picker to No status, Online, and Offline. The helper copy was removed; previously saved custom statuses remain stored (CR-0035).
 - **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and show a privacy review without asking for consent again (CR-0032).
 
 - **web:** Finish new Firebase Web signup with display name and Terms after identity verification, keep the selected theme through loading, and set a new password on the branded first-party page (CR-0031).

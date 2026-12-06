@@ -94,14 +94,13 @@ async function main() {
         .locator('[aria-hidden="true"]')
         .first(),
     ).toBeVisible();
-    await page.getByRole('option', { name: 'Custom status', exact: true }).click();
-    await page.getByLabel('Custom status').fill('Writing notes');
+    await expect(page.getByRole('option', { name: 'Custom status', exact: true })).toHaveCount(0);
+    await page.getByRole('option', { name: 'Online', exact: true }).click();
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(status).toContainText('Custom status');
-    await expect(page.getByTitle('Writing notes')).toBeVisible();
-    await expect(page.getByLabel('Custom status')).toHaveValue('Writing notes');
+    await expect(status).toContainText('Online');
+    await expect(page.getByTitle('Online', { exact: true })).toBeVisible();
     await expect(joined).toHaveAttribute('datetime', createdAt ?? 'missing-creation-date');
 
     const image = await page.evaluate(() => {
@@ -135,7 +134,7 @@ async function main() {
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
     await expect(status).toContainText('No status');
-    await expect(page.getByTitle('Writing notes')).toHaveCount(0);
+    await expect(page.getByTitle('Online', { exact: true })).toHaveCount(0);
     for (const [locale, title] of [
       ['ms', 'Akaun'],
       ['zh-CN', '账号'],

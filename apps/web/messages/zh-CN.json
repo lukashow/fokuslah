@@ -1102,11 +1102,9 @@
   "settings": {
     "account": {
       "status": "状态",
-      "statusHelp": "由你手动设置，仅对你可见。不会跟踪你的在线情况。",
       "statusNone": "无状态",
       "statusOnline": "在线",
       "statusOffline": "离线",
-      "statusCustom": "自定义状态",
       "invalidStatus": "请输入一行状态文字，最多 60 个字符。",
       "changePhoto": "更换头像",
       "removePhoto": "移除头像",

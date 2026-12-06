@@ -1102,11 +1102,9 @@
   "settings": {
     "account": {
       "status": "Status",
-      "statusHelp": "Peribadi dan ditetapkan oleh anda. Ia tidak menjejaki sama ada anda dalam talian.",
       "statusNone": "Tiada status",
       "statusOnline": "Dalam talian",
       "statusOffline": "Luar talian",
-      "statusCustom": "Status tersuai",
       "invalidStatus": "Masukkan status satu baris hingga 60 aksara.",
       "changePhoto": "Tukar foto",
       "removePhoto": "Alih keluar foto",

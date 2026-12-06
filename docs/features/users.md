@@ -90,6 +90,8 @@ CR-0033: Authenticated Web Settings may display the owner’s sign-in methods an
 | `/settings/privacy` | Compatibility redirect to the localized Account Privacy & Data section; notification links and deletion returns continue to work. |
 | `/settings/security`      | Change password, active sessions (auth feature).                                                                                                                                                                                                                                                                                                               |
 
+The Account status picker offers No status, Online, and Offline. Previously saved custom statuses are hidden in Account but retained in the API and owner export until the owner changes status.
+
 Pending-deletion users see a full-screen banner with "Cancel deletion" on every page.
 
 ## 9. Platform Notes
