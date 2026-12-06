@@ -1,0 +1,366 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { APP_ROUTES, hasUsableGitHubEmail } from '@fokuslah/shared';
+import {
+  FirebaseLinkMethodsSchema,
+  RegisterSchema,
+  type FirebaseLinkMethod,
+} from '@fokuslah/schemas';
+import type { z } from 'zod';
+import { api } from '@/lib/api-client';
+import { firebaseAuthEmulatorUrl } from '@/lib/firebase-auth-boundary';
+import { Link } from '@/i18n/navigation';
+import { useAuthStore } from '@/providers/auth-provider';
+import { PillButton } from '@/components/design';
+import { AuthErrorAlert } from './auth-error-alert';
+import { AuthPasswordInput, authInputClass } from './auth-password-input';
+import type { FirebaseUser } from './firebase-client';
+import { authErrorCode } from './hooks';
+
+const loadSdk = () => import('./firebase-client');
+const methods = ['google.com', 'github.com', 'password'] as const;
+type Client = Awaited<ReturnType<typeof loadSdk>>;
+type Result = Awaited<ReturnType<Client['sdk']['signInWithPopup']>>;
+type Methods = z.infer<typeof FirebaseLinkMethodsSchema>;
+type Proof =
+  | { kind: 'LEGACY'; password: string }
+  | { kind: 'FIREBASE'; idToken: string; githubAccessToken?: string };
+
+function provider(client: Client, method: 'google.com' | 'github.com') {
+  if (method === 'github.com') {
+    const github = new client.sdk.GithubAuthProvider();
+    github.addScope('user:email');
+    return github;
+  }
+  const google = new client.sdk.GoogleAuthProvider();
+  google.setCustomParameters({ prompt: 'select_account' });
+  return google;
+}
+
+async function proof(client: Client, result: Result, priorGitHubToken?: string) {
+  const githubAccessToken = firebaseAuthEmulatorUrl()
+    ? undefined // Emulator IdP credentials are synthetic; the broker still verifies the ID token.
+    : (client.sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken ?? priorGitHubToken);
+  return {
+    idToken: await result.user.getIdToken(true),
+    ...(githubAccessToken ? { githubAccessToken } : {}),
+  };
+}
+
+export function FirebaseLinking() {
+  const t = useTranslations('auth.linking');
+  const restored = useAuthStore(({ restored }) => restored);
+  const owner = useAuthStore(({ session }) => session?.userId);
+  const [state, setState] = useState<Methods>();
+  const [target, setTarget] = useState<FirebaseLinkMethod>('github.com');
+  const [original, setOriginal] = useState<FirebaseLinkMethod>('password');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [attempt, setAttempt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [problem, setProblem] = useState<'failed' | 'conflict' | 'expired' | 'passwordPolicy'>();
+  const [retryExisting, setRetryExisting] = useState(false);
+  const originalUser = useRef<FirebaseUser | undefined>(undefined);
+  const clientUsed = useRef<Client | undefined>(undefined);
+  const active = useRef<object | undefined>(undefined);
+  const sending = useRef(false);
+
+  useEffect(() => {
+    const id = {};
+    active.current = id;
+    if (restored && owner) {
+      void (async () => {
+        const { data: body, error } = await api.POST('/auth/firebase/linking/methods', {});
+        const parsed = FirebaseLinkMethodsSchema.safeParse(body);
+        if (active.current !== id) return;
+        if (error || !parsed.success) {
+          setProblem('failed');
+          return;
+        }
+        const data = parsed.data;
+        setState(data);
+        const choices = methods.filter(
+          (method) =>
+            !data.methods.includes(method) && !(method === 'password' && data.legacyPassword),
+        );
+        const choice = choices.includes('github.com') ? 'github.com' : choices[0];
+        if (choice) setTarget(choice);
+        if (data.methods[0]) setOriginal(data.methods[0]);
+      })().catch(() => {
+        if (active.current === id) setProblem('failed');
+      });
+    }
+    return () => {
+      active.current = undefined;
+      originalUser.current = undefined;
+      const client = clientUsed.current;
+      clientUsed.current = undefined;
+      if (client)
+        void client
+          .openFirebase()
+          .then(client.sdk.signOut)
+          .catch(() => undefined);
+    };
+  }, [restored, owner]);
+
+  async function run(action: (current: () => boolean) => Promise<void>) {
+    const id = active.current;
+    if (!owner || !id || sending.current) return;
+    const current = () => active.current === id;
+    sending.current = true;
+    setBusy(true);
+    setProblem(undefined);
+    try {
+      await action(current);
+    } catch (err) {
+      if (!current()) return;
+      const fallback =
+        typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
+          ? err.code
+          : '';
+      const code = authErrorCode(err, fallback);
+      if (code === 'auth/provider-already-linked') {
+        setRetryExisting(true);
+      } else if (code === 'AUTH_TOKEN_INVALID') {
+        setAttempt('');
+        setProblem('expired');
+      } else if (
+        [
+          'AUTH_LINK_CONFLICT',
+          'auth/credential-already-in-use',
+          'auth/account-exists-with-different-credential',
+        ].includes(code)
+      ) {
+        setProblem('conflict');
+      } else {
+        setProblem('failed');
+      }
+    } finally {
+      sending.current = false;
+      if (current()) setBusy(false);
+    }
+  }
+
+  async function start(current: () => boolean) {
+    if (!state) return;
+    let verified: Proof;
+    if (!state.firebaseIdentity) {
+      verified = { kind: 'LEGACY', password };
+    } else {
+      const client = await loadSdk();
+      if (!current()) return;
+      clientUsed.current = client;
+      const auth = await client.openFirebase();
+      if (!current()) return;
+      const result =
+        original === 'password'
+          ? await client.sdk.signInWithEmailAndPassword(auth, email, password)
+          : await client.sdk.signInWithPopup(auth, provider(client, original));
+      if (!current()) {
+        await client.sdk.signOut(auth);
+        return;
+      }
+      originalUser.current = result.user;
+      verified = { kind: 'FIREBASE', ...(await proof(client, result)) };
+    }
+    if (!current()) return;
+    const { data, error } = await api.POST('/auth/firebase/linking/start', {
+      body: { method: target, original: verified },
+    });
+    if (!current()) return;
+    setPassword('');
+    if (error || !data) throw error ?? new Error('Missing link attempt');
+    setAttempt(data.attempt);
+  }
+
+  async function complete(current: () => boolean) {
+    const client = await loadSdk();
+    if (!current()) return;
+    clientUsed.current = client;
+    const auth = await client.openFirebase();
+    if (!current()) return;
+    const user = originalUser.current;
+    let result: Result;
+    let githubAccessToken: string | undefined;
+    if (target === 'password') {
+      const address = user?.email;
+      if (!user || !address) throw new Error('Original sign-in required');
+      if (!RegisterSchema.shape.password.safeParse(password).success) {
+        setProblem('passwordPolicy');
+        return;
+      }
+      if (!retryExisting)
+        await client.sdk.linkWithCredential(
+          user,
+          client.sdk.EmailAuthProvider.credential(address, password),
+        );
+      if (!current()) {
+        await client.sdk.signOut(auth);
+        return;
+      }
+      result = await client.sdk.signInWithEmailAndPassword(auth, address, password);
+    } else if (!user || retryExisting) {
+      result = await client.sdk.signInWithPopup(auth, provider(client, target));
+    } else {
+      const linked = await client.sdk.linkWithPopup(user, provider(client, target));
+      if (!current()) {
+        await client.sdk.signOut(auth);
+        return;
+      }
+      const credential =
+        target === 'google.com'
+          ? client.sdk.GoogleAuthProvider.credentialFromResult(linked)
+          : client.sdk.GithubAuthProvider.credentialFromResult(linked);
+      if (!credential) throw new Error('Missing provider proof');
+      if (target === 'github.com') githubAccessToken = credential.accessToken;
+      result = await client.sdk.signInWithCredential(auth, credential);
+    }
+    if (!current()) {
+      await client.sdk.signOut(auth);
+      return;
+    }
+    if (target === 'github.com' && !hasUsableGitHubEmail(result.user.email))
+      throw new Error('No reachable verified email');
+    const body = { attempt, ...(await proof(client, result, githubAccessToken)) };
+    if (!current()) return;
+    const { error } = await api.POST('/auth/firebase/linking/complete', { body });
+    if (!current()) return;
+    if (error) throw error;
+    setPassword('');
+    originalUser.current = undefined;
+    setAttempt('');
+    await client.sdk.signOut(auth).catch(() => undefined);
+    if (current()) setDone(true);
+  }
+
+  const available = state
+    ? methods.filter(
+        (method) =>
+          !state.methods.includes(method) && !(method === 'password' && state.legacyPassword),
+      )
+    : [];
+  const methodLabel = (method: FirebaseLinkMethod) =>
+    t(method === 'google.com' ? 'google' : method === 'github.com' ? 'github' : 'password');
+  return (
+    <section className="mx-auto grid w-full max-w-[420px] gap-5">
+      <header className="grid gap-2 text-center">
+        <h1 className="text-3xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('description')}</p>
+      </header>
+      {problem ? <AuthErrorAlert>{t(problem)}</AuthErrorAlert> : null}
+      {!restored || (owner && !state && !problem) ? <p role="status">{t('loading')}</p> : null}
+      {restored && !owner ? (
+        <p>
+          <Link className="underline" href={APP_ROUTES.LOGIN}>
+            {t('signInFirst')}
+          </Link>
+        </p>
+      ) : null}
+      {done ? <p role="status">{t('success', { method: methodLabel(target) })}</p> : null}
+      {state && owner && !done ? (
+        available.length === 0 ? (
+          <p>{t('allLinked')}</p>
+        ) : (
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void run(attempt ? complete : start);
+            }}
+          >
+            {attempt ? (
+              <>
+                <p>{t('finish', { method: methodLabel(target) })}</p>
+                {target === 'password' ? (
+                  <AuthPasswordInput
+                    label={t('newPassword')}
+                    autoComplete="new-password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                ) : null}
+                <PillButton type="submit" disabled={busy}>
+                  {retryExisting ? t('verifyAgain') : t('connect', { method: methodLabel(target) })}
+                </PillButton>
+              </>
+            ) : (
+              <>
+                <label className="grid gap-2">
+                  {t('newMethod')}
+                  <select
+                    className={authInputClass}
+                    value={target}
+                    disabled={busy}
+                    onChange={(event) => {
+                      const value = available.find((item) => item === event.target.value);
+                      if (value) setTarget(value);
+                    }}
+                  >
+                    {available.map((item) => (
+                      <option key={item} value={item}>
+                        {methodLabel(item)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {state.firebaseIdentity ? (
+                  <label className="grid gap-2">
+                    {t('originalMethod')}
+                    <select
+                      className={authInputClass}
+                      value={original}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const value = methods.find((item) => item === event.target.value);
+                        if (value) setOriginal(value);
+                      }}
+                    >
+                      {(state.methods.length ? state.methods : methods).map((item) => (
+                        <option key={item} value={item}>
+                          {methodLabel(item)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                {state.firebaseIdentity && original === 'password' ? (
+                  <label className="grid gap-2">
+                    {t('email')}
+                    <input
+                      type="email"
+                      autoComplete="username"
+                      required
+                      className={authInputClass}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </label>
+                ) : null}
+                {!state.firebaseIdentity || original === 'password' ? (
+                  <AuthPasswordInput
+                    label={t('originalPassword')}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                ) : null}
+                <PillButton type="submit" disabled={busy}>
+                  {t('prove')}
+                </PillButton>
+              </>
+            )}
+            {busy ? <p role="status">{t('working')}</p> : null}
+          </form>
+        )
+      ) : null}
+      <Link className="text-center text-sm underline" href={APP_ROUTES.SETTINGS_PREFERENCES}>
+        {t('back')}
+      </Link>
+    </section>
+  );
+}

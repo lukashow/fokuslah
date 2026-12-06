@@ -548,6 +548,33 @@
     "secondarySignedIn": "Take me there!"
   },
   "auth": {
+    "linking": {
+      "title": "Sign-in methods",
+      "description": "Connect another way to sign in. Keep the same account and all your data.",
+      "newMethod": "Method to connect",
+      "originalMethod": "Original sign-in method",
+      "originalPassword": "Original password",
+      "newPassword": "New password",
+      "email": "Email",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "Email and password",
+      "prove": "Confirm original sign-in",
+      "finish": "Confirm your identity with {method} to finish linking.",
+      "connect": "Connect {method}",
+      "verifyAgain": "Verify the connected method",
+      "back": "Back to preferences",
+      "success": "{method} is connected. You can use it to sign in to this account.",
+      "failed": "Could not verify this sign-in method. Check your details and try again.",
+      "conflict": "This sign-in method is already in use or cannot be linked. Your existing sign-in still works.",
+      "expired": "This attempt expired. Confirm your original sign-in again.",
+      "passwordPolicy": "Use at least 8 characters, including a letter and a number.",
+      "loading": "Loading sign-in methods…",
+      "working": "Checking your sign-in…",
+      "signInFirst": "Sign in to your existing account first.",
+      "allLinked": "All available methods are already connected.",
+      "legacy": "Use your original Fokuslah! password"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "Sign-in isn’t configured for this site. Contact the site administrator.",

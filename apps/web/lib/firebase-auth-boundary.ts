@@ -108,6 +108,12 @@ export function firebaseBrowserEnabled(): boolean {
   );
 }
 
+export function firebaseAccountLinkingEnabled(): boolean {
+  return (
+    firebaseBrowserEnabled() && process.env.NEXT_PUBLIC_FEATURE_FIREBASE_ACCOUNT_LINKING === 'true'
+  );
+}
+
 /** Recognize the exact dummy configuration used by the local UI preview. */
 export function isAuthUiPreview(): boolean {
   return (

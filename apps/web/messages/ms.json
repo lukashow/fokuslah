@@ -548,6 +548,33 @@
     "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
+    "linking": {
+      "title": "Kaedah log masuk",
+      "description": "Sambungkan cara log masuk lain. Akaun dan data anda kekal sama.",
+      "newMethod": "Kaedah untuk disambungkan",
+      "originalMethod": "Kaedah log masuk asal",
+      "originalPassword": "Kata laluan asal",
+      "newPassword": "Kata laluan baharu",
+      "email": "E-mel",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "E-mel dan kata laluan",
+      "prove": "Sahkan log masuk asal",
+      "finish": "Sahkan identiti anda dengan {method} untuk menyelesaikan sambungan.",
+      "connect": "Sambungkan {method}",
+      "verifyAgain": "Sahkan kaedah yang disambungkan",
+      "back": "Kembali ke keutamaan",
+      "success": "{method} disambungkan. Anda boleh menggunakannya untuk log masuk ke akaun ini.",
+      "failed": "Kaedah log masuk ini tidak dapat disahkan. Semak butiran anda dan cuba lagi.",
+      "conflict": "Kaedah log masuk ini sudah digunakan atau tidak boleh disambungkan. Log masuk sedia ada masih boleh digunakan.",
+      "expired": "Percubaan ini tamat tempoh. Sahkan semula log masuk asal.",
+      "passwordPolicy": "Gunakan sekurang-kurangnya 8 aksara, termasuk huruf dan nombor.",
+      "loading": "Memuatkan kaedah log masuk…",
+      "working": "Menyemak log masuk…",
+      "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
+      "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
+      "legacy": "Gunakan kata laluan asal Fokuslah!"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "Log masuk belum dikonfigurasi untuk laman ini. Hubungi pentadbir laman.",

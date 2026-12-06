@@ -548,6 +548,33 @@
     "secondarySignedIn": "带我去！"
   },
   "auth": {
+    "linking": {
+      "title": "登录方式",
+      "description": "关联另一种登录方式，保留原有账号和所有数据。",
+      "newMethod": "要关联的登录方式",
+      "originalMethod": "原登录方式",
+      "originalPassword": "原密码",
+      "newPassword": "新密码",
+      "email": "邮箱",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "邮箱和密码",
+      "prove": "验证原登录方式",
+      "finish": "使用 {method} 验证身份以完成关联。",
+      "connect": "关联 {method}",
+      "verifyAgain": "验证已关联的登录方式",
+      "back": "返回偏好设置",
+      "success": "已关联 {method}，现在可以用它登录此账号。",
+      "failed": "未能验证此登录方式。请检查信息后重试。",
+      "conflict": "此登录方式已被使用或无法关联。原登录方式仍可使用。",
+      "expired": "此次操作已过期。请重新验证原登录方式。",
+      "passwordPolicy": "使用至少 8 个字符，包含字母和数字。",
+      "loading": "正在加载登录方式…",
+      "working": "正在验证登录…",
+      "signInFirst": "请先登录已有账号。",
+      "allLinked": "所有可用的登录方式均已关联。",
+      "legacy": "使用原 Fokuslah! 密码"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "此网站尚未配置登录服务。请联系网站管理员。",

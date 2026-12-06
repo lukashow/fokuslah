@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { contentSecurityPolicy } from './content-security-policy';
 import {
   emailActionLocale,
+  firebaseAccountLinkingEnabled,
   firebaseAuthEmulatorUrl,
   firebaseBrowserEnabled,
   firebaseLoginTarget,
@@ -128,4 +129,21 @@ it('keeps demo auth disabled when the development emulator is not valid', () => 
   expect(firebaseBrowserEnabled()).toBe(true);
   vi.stubEnv('NODE_ENV', 'production');
   expect(firebaseBrowserEnabled()).toBe(false);
+});
+
+
+it('keeps linking off unless both Web flags and auth configuration are present', () => {
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_ACCOUNT_LINKING', 'true');
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'false');
+  expect(firebaseAccountLinkingEnabled()).toBe(false);
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'true');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', '');
+  expect(firebaseAccountLinkingEnabled()).toBe(false);
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'fixture');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'fixture-project');
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_APP_ID', 'fixture');
+  expect(firebaseAccountLinkingEnabled()).toBe(true);
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_ACCOUNT_LINKING', 'false');
+  expect(firebaseBrowserEnabled()).toBe(true);
+  expect(firebaseAccountLinkingEnabled()).toBe(false);
 });

@@ -97,9 +97,7 @@ export function PrivacySettings() {
           <Icon name="download" className="size-4" />
           {createExport.isPending ? t('exporting') : t('exportAction')}
         </PillButton>
-        {exportsQuery.isLoading ? (
-          <SkeletonRows count={2} />
-        ) : null}
+        {exportsQuery.isLoading ? <SkeletonRows count={2} /> : null}
         {exportsQuery.data?.length ? (
           <ul className="grid gap-2">
             {exportsQuery.data.map((item) => (
@@ -136,7 +134,7 @@ export function PrivacySettings() {
               {t('cancelDeletion')}
             </PillButton>
           </>
-        ) : me.data?.firebaseSignIn ? (
+        ) : me.data?.firebaseSignIn && !me.data.legacyPasswordSignIn ? (
           <>
             <p className="text-sm text-muted-foreground">{t('confirmSignInBody')}</p>
             <Link href={APP_ROUTES.LOGIN + '?reauth=delete'} className="w-fit underline">
