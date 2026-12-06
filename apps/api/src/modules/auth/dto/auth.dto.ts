@@ -1,4 +1,7 @@
 import {
+  AuthHandoffExchangeSchema,
+  AuthHandoffIssueResultSchema,
+  AuthHandoffIssueSchema,
   AuthResultSchema,
   AuthSessionListSchema,
   FirebaseDeletionProofSchema,
@@ -22,6 +25,9 @@ export const FirebaseExchangeDto = Object.defineProperty(
 );
 export class FirebaseReauthDto extends createZodDto(FirebaseReauthSchema) {}
 export class FirebaseDeletionProofDto extends createZodDto(FirebaseDeletionProofSchema) {}
+export class AuthHandoffIssueDto extends createZodDto(AuthHandoffIssueSchema) {}
+export class AuthHandoffIssueResultDto extends createZodDto(AuthHandoffIssueResultSchema) {}
+export class AuthHandoffExchangeDto extends createZodDto(AuthHandoffExchangeSchema) {}
 
 export class RegisterDto extends createZodDto(RegisterSchema) {}
 export class LoginDto extends createZodDto(LoginSchema) {}

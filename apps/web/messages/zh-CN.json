@@ -648,6 +648,22 @@
       "continueEmail": "使用邮箱继续"
     },
     "footer": "本地注意力与深度工作套件",
+    "androidHandoff": {
+      "eyebrow": "Fokuslah! Android",
+      "title": "登录到 Android 客户端",
+      "body": "确认将此 Fokuslah! 账号授权登录到本机的 Android 应用。",
+      "continueButton": "继续前往 Fokuslah! Android",
+      "authorizing": "正在授权…",
+      "switchAccount": "切换其他账号",
+      "returningTitle": "正在返回 Fokuslah! Android…",
+      "returningBody": "如果应用没有自动打开，请点击下方按钮手动返回。",
+      "openAppButton": "打开 Fokuslah! 应用",
+      "loadingTitle": "正在检查登录状态…",
+      "loadingBody": "请稍候，正在准备 Android 授权登录。",
+      "invalidTitle": "无效的登录链接",
+      "invalidBody": "请从 Fokuslah! Android 应用中发起登录以绑定您的账号。",
+      "loadAccountError": "无法加载账号信息，请刷新页面后重试。"
+    },
     "login": {
       "title": "欢迎回来",
       "eyebrow": "登录",

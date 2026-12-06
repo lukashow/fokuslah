@@ -2,6 +2,7 @@ package com.stuckqueuevalley.fokuslah.ui.navigation
 
 import android.content.Intent
 import android.net.Uri
+import java.util.Locale
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -110,6 +111,11 @@ fun FokuslahNavHost(
                 onEmailChange = vm::onEmailChange,
                 onPasswordChange = vm::onPasswordChange,
                 onLogin = vm::login,
+                onBrowserSignIn = {
+                    val handoffUrl = vm.prepareBrowserSignIn(Locale.getDefault().toLanguageTag())
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(handoffUrl))
+                    runCatching { context.startActivity(intent) }
+                },
                 onRegisterClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,

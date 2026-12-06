@@ -6,9 +6,13 @@
     <string name="login_email">电子邮件</string>
     <string name="login_password">密码</string>
     <string name="login_button">登录</string>
+    <string name="login_browser_button">通过 Fokuslah! 网页账号登录</string>
+    <string name="login_browser_subtitle">支持邮箱、Google 与 GitHub 账号</string>
+    <string name="login_legacy_divider">或使用旧密码登录</string>
     <string name="login_register">没有帐户？注册</string>
     <string name="login_error_required">请输入电子邮件和密码</string>
     <string name="login_error_credentials">电子邮件或密码无效</string>
+    <string name="login_error_handoff">网页授权已过期或无效，请重新发起登录。</string>
     <string name="login_error_network">网络错误，请重试。</string>
     <string name="login_error_unknown">发生错误，请重试。</string>
 

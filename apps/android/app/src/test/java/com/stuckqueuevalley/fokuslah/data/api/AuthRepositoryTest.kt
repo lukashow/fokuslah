@@ -191,6 +191,7 @@ class AuthRepositoryTest {
                 "role": "USER",
                 "status": "ACTIVE",
                 "emailVerified": true,
+                "focusAims": [],
                 "userCategory": "STUDENT",
                 "onboardingCompleted": true,
                 "onboarding": { "completed": true, "nextStep": null },

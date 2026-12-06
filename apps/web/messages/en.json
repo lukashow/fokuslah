@@ -648,6 +648,22 @@
       "continueEmail": "Continue with email"
     },
     "footer": "Local attention & deep work suite",
+    "androidHandoff": {
+      "eyebrow": "Fokuslah! Android",
+      "title": "Sign in on Android",
+      "body": "Confirm that you want to connect your Fokuslah! account to the Android app on this device.",
+      "continueButton": "Continue to Fokuslah! Android",
+      "authorizing": "Connecting…",
+      "switchAccount": "Use a different account",
+      "returningTitle": "Returning to Fokuslah! Android…",
+      "returningBody": "If the app did not open automatically, tap the button below.",
+      "openAppButton": "Open Fokuslah! App",
+      "loadingTitle": "Checking your session…",
+      "loadingBody": "Hold on while we prepare Android sign-in.",
+      "invalidTitle": "Invalid sign-in link",
+      "invalidBody": "Start sign-in from the Fokuslah! Android app to connect your account.",
+      "loadAccountError": "Could not load your account details. Refresh and try again."
+    },
     "login": {
       "title": "Welcome back",
       "eyebrow": "Sign in",

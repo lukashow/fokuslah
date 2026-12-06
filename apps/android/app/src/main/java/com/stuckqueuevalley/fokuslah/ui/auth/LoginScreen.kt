@@ -2,6 +2,7 @@ package com.stuckqueuevalley.fokuslah.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,10 +32,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsDialog
@@ -43,6 +49,7 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLogin: () -> Unit,
+    onBrowserSignIn: () -> Unit = {},
     onRegisterClick: () -> Unit,
     onLoginSuccess: () -> Unit,
     endpointState: EndpointSettingsState? = null,
@@ -73,7 +80,53 @@ fun LoginScreen(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = onBrowserSignIn,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_tabler_brand_google),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_tabler_brand_github),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(stringResource(R.string.login_browser_button))
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.login_browser_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(Modifier.height(20.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text(
+                    text = stringResource(R.string.login_legacy_divider),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(16.dp))
 
             OutlinedTextField(
                 value = state.email,
@@ -109,6 +162,7 @@ fun LoginScreen(
                 val errorRes = when (state.error) {
                     LoginError.REQUIRED_FIELDS -> R.string.login_error_required
                     LoginError.INVALID_CREDENTIALS -> R.string.login_error_credentials
+                    LoginError.HANDOFF_FAILED -> R.string.login_error_handoff
                     LoginError.NETWORK -> R.string.login_error_network
                     LoginError.UNKNOWN -> R.string.login_error_unknown
                 }
@@ -116,11 +170,12 @@ fun LoginScreen(
                     text = stringResource(errorRes),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(8.dp))
             }
 
-            Button(
+            OutlinedButton(
                 onClick = onLogin,
                 enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth(),
