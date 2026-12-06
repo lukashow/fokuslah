@@ -72,3 +72,4 @@
 | --- | --- |
 | 04a92294 / e0813bd8 | Apply owner-approved linking behavior and acceptance criteria to the source specs. |
 | 6c318172 / dd8a5a70 | Preserve legacy credentials and enforce proof, session binding, a one-use attempt and a stable provider identity. Live rollout remains separate. |
+| 1a39a004 | Require explicit browser selection and verify the running engine. Chromium 159.0.8154.6 and Firefox 159.0 passed the local legacy-admin original-password and simulated GitHub smoke (same user ID and role). Live providers, the remaining acceptance matrix, and upgrade qualification are still open; both flags remain off. |
