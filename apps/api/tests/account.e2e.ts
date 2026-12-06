@@ -130,6 +130,34 @@ describe('M6-05 account data', () => {
   it('AC-USR-08: export contains owned data without hashes and is limited to one per day', async () => {
     const user = await activeUser();
     await http
+      .patch('/api/v1/users/me')
+      .set(web)
+      .set(auth(user.token))
+      .send({ pronouns: 'they/them', profileStatus: { kind: 'CUSTOM', text: 'Writing' } })
+      .expect(200);
+    const pixels = Buffer.alloc(256 * 256 * 4, 127);
+    const avatar = '/api/v1/users/me/avatar';
+    const options = { filename: 'avatar.rgba', contentType: 'application/octet-stream' };
+    await http
+      .put(avatar)
+      .set(web)
+      .set(auth(user.token))
+      .attach('pixels', pixels.subarray(0, 10), options)
+      .expect(400);
+    await http
+      .put(avatar)
+      .set(web)
+      .set(auth(user.token))
+      .attach('pixels', pixels, options)
+      .expect(204);
+    await http
+      .get(avatar)
+      .set(web)
+      .set(auth(user.token))
+      .expect('Cache-Control', 'no-store')
+      .expect('Content-Type', /image\/png/)
+      .expect(200);
+    await http
       .post('/api/v1/tasks')
       .set(web)
       .set(auth(user.token))
@@ -159,7 +187,9 @@ describe('M6-05 account data', () => {
       .expect('Cache-Control', 'no-store');
     expect(download.body).not.toHaveProperty('type', 'Buffer');
     const body = download.body as Record<string, unknown>;
-    expect(body).toHaveProperty('user');
+    expect(body).toHaveProperty('user.pronouns', 'they/them');
+    expect(body).toHaveProperty('user.profileStatus', { kind: 'CUSTOM', text: 'Writing' });
+    expect(body).toHaveProperty('profileAvatar.contentType', 'image/png');
     expect(body).toHaveProperty('preferences');
     expect(body).toHaveProperty('tasks');
     expect(body).toHaveProperty('habits');
@@ -178,6 +208,9 @@ describe('M6-05 account data', () => {
       expect(raw).not.toContain(secret);
 
     const other = await activeUser();
+    await http.get(avatar).set(web).set(auth(other.token)).expect(404);
+    await http.delete(avatar).set(web).set(auth(user.token)).expect(204);
+    await http.get(avatar).set(web).set(auth(user.token)).expect(404);
     await http
       .get(`/api/v1/users/me/exports/${created.body.id}/download`)
       .set(web)

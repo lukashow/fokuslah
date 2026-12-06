@@ -124,6 +124,10 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 
 ---
 
+CR-0033 is an M1-04 follow-up. Done when AC-AUTH-13 passes locally and the separate live-provider and production rollout gates are recorded.
+
+CR-0034 follows M1-04 and M6-05; done when AC-USR-12 passes and legacy privacy links, exports, and deletion proof remain intact.
+
 ## Phase 2
 
 ### M14 — Android P2 Extras & Release 2.0
@@ -186,3 +190,5 @@ Implement the parity matrix in [features/android-app.md §3](./features/android-
 ## Phase 6
 
 Reserved. Do not implement anything for Phase 6 without a new scope document.
+
+CR-0035 follows M1-04/M6-05: verify manual status, private avatar ownership/lifecycle, target-specific linking and proof reuse in Chromium and Firefox before closing the local follow-up.

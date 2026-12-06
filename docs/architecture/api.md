@@ -159,6 +159,8 @@ P3 timetable routes (`POST /calendar-imports/preview`, `POST /calendar-imports/c
 
 Planner document routes may receive sniffed PNG/JPEG and scanned PDFs as well as the existing formats. Only first-party upload, storage, native extraction/OCR and owner-authorized download paths handle original media; no external OCR service or planning-model provider receives it. Scope stage-task CRUD, reordering and subtask assignment by owner **and** project; keep DTOs schema-first and generated clients compatible with flat projects (see [planner](../features/planner.md)).
 
+CR-0035: the Web-only, authenticated avatar upload accepts one exact-size RGBA part. The API validates the pixel count and encodes a canonical PNG before encrypted, owner-scoped storage. It never accepts image URLs or stores source files or metadata.
+
 ## 9. OpenAPI & SDK Generation Pipeline
 
 | Step                  | Command (root)                                                                                            | Output                                                                                    |

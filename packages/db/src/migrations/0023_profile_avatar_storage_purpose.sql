@@ -1,0 +1,1 @@
+ALTER TYPE "public"."stored_object_purpose" ADD VALUE 'PROFILE_AVATAR';

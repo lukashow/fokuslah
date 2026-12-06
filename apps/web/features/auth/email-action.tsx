@@ -242,15 +242,21 @@ export function EmailAction({ initialReset = false }: { initialReset?: boolean }
 
   if (state === 'checking')
     return <AuthProgress label={t(isReset ? 'checkingResetLink' : 'checkingAction')} />;
+  const verificationResult = !isReset && (state === 'handoff' || state === 'verified');
+  const resultMessageClass = 'text-center text-sm leading-relaxed text-muted-foreground';
   return (
-    <div className="grid gap-4">
+    <div className={verificationResult ? 'mx-auto grid w-full max-w-[420px] gap-5' : 'grid gap-4'}>
       <h1 className="text-center text-3xl font-semibold">
         {t(isReset ? 'resetTitle' : 'verifyTitle')}
       </h1>
       {state === 'handoff' ? (
-        <p role="status">{t('verificationContinueInSignup')}</p>
+        <p role="status" className={resultMessageClass}>
+          {t('verificationContinueInSignup')}
+        </p>
       ) : state === 'verified' || state === 'done' ? (
-        <p role="status">{t(state === 'done' ? 'resetDone' : 'verifiedContinue')}</p>
+        <p role="status" className={verificationResult ? resultMessageClass : undefined}>
+          {t(state === 'done' ? 'resetDone' : 'verifiedContinue')}
+        </p>
       ) : state === 'reset' ? (
         <form className="grid gap-3" onSubmit={(event) => void reset(event)}>
           {resetError && <AuthErrorAlert>{t('actionRetry')}</AuthErrorAlert>}
@@ -296,7 +302,7 @@ export function EmailAction({ initialReset = false }: { initialReset?: boolean }
           href={APP_ROUTES.LOGIN}
           locale={locale}
           prefetch={false}
-          className={isReset ? authSecondaryLinkClass : 'underline'}
+          className={isReset || verificationResult ? authSecondaryLinkClass : 'underline'}
         >
           {t('signIn')}
         </Link>
@@ -306,7 +312,7 @@ export function EmailAction({ initialReset = false }: { initialReset?: boolean }
           href={APP_ROUTES.REGISTER + '?finish=1'}
           locale={locale}
           prefetch={false}
-          className="underline"
+          className="justify-self-center underline underline-offset-4"
         >
           {t('createAccount')}
         </Link>

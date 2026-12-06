@@ -37,6 +37,8 @@ Both are `@Public()`, excluded from throttling and request logs at `info`.
 
 `audit_logs` (domain-model §2.7) records security- and admin-relevant actions listed in feature specs (`AUTH_*`, `ACCOUNT_*`, `ADMIN_*`, `ENFORCEMENT_EMERGENCY_UNLOCK`). Written via `AuditService.record({ action, entity, entityId, details })` inside the same transaction as the action when possible. Retention: BR-DATA-02.
 
+For sign-in method linkage (CR-0033), record an owner-scoped audit outcome without provider tokens, passwords, email addresses, raw provider errors or one-time linking state.
+
 ## 5. Job Monitoring
 
 BullMQ failed jobs are kept (last 1000 per queue); the `maintenance` queue logs a summary each run (processed count, duration). A protected admin endpoint `GET /admin/system/queues` (counts per state) is available to admins.

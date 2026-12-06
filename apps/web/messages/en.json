@@ -550,6 +550,35 @@
     "secondarySignedIn": "Take me there!"
   },
   "auth": {
+    "linking": {
+      "title": "Sign-in methods",
+      "description": "Connect another way to sign in. Keep the same account and all your data.",
+      "newMethod": "Method to connect",
+      "originalMethod": "Original sign-in method",
+      "originalPassword": "Original password",
+      "newPassword": "New password",
+      "email": "Email",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "Email and password",
+      "prove": "Confirm original sign-in",
+      "finish": "Confirm your identity with {method} to finish linking.",
+      "connect": "Connect {method}",
+      "verifyAgain": "Verify the connected method",
+      "back": "Back to account",
+      "success": "{method} is connected. You can use it to sign in to this account.",
+      "failed": "Could not verify this sign-in method. Check your details and try again.",
+      "conflict": "This sign-in method is already in use or cannot be linked. Your existing sign-in still works.",
+      "expired": "This attempt expired. Confirm your original sign-in again.",
+      "passwordPolicy": "Use at least 8 characters, including a letter and a number.",
+      "loading": "Loading sign-in methods…",
+      "working": "Checking your sign-in…",
+      "connecting": "Connecting your sign-in method…",
+      "connectedReturning": "Connected. Returning to your account…",
+      "signInFirst": "Sign in to your existing account first.",
+      "allLinked": "All available methods are already connected.",
+      "legacy": "Use your original Fokuslah! password"
+    },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Licensed under MIT.",
       "buildHash": "Build {hash} · illustration generated from the system build hash (just for fun!)"
@@ -1095,6 +1124,46 @@
     "openSetup": "Open weekly setup"
   },
   "settings": {
+    "account": {
+      "status": "Status",
+      "statusNone": "No status",
+      "statusOnline": "Online",
+      "statusOffline": "Offline",
+      "invalidStatus": "Enter a one-line status up to 60 characters.",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "avatarAlt": "Your profile photo",
+      "photoError": "The photo could not be changed. Use a JPEG, PNG, or WebP up to 2 MB.",
+      "usedToSignIn": "Used to sign in",
+      "title": "Account",
+      "body": "Manage your profile, sign-in methods, and personal data.",
+      "profile": "Profile",
+      "displayName": "Display name",
+      "pronouns": "Pronouns",
+      "pronounsHelp": "Optional. Only you can see this in your account.",
+      "memberSince": "Member since",
+      "signInMethods": "Sign-in methods",
+      "methodsHelp": "Connect another method after confirming how you already sign in.",
+      "methodsDisabled": "Connecting sign-in methods is not available right now. Your current sign-in still works.",
+      "google": "Google",
+      "github": "GitHub",
+      "emailPassword": "Email and password",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "unconfirmed": "Needs confirmation",
+      "unavailable": "Not available",
+      "connectMethod": "Connect {method}",
+      "loading": "Loading account details…",
+      "loadError": "Account details could not be loaded.",
+      "methodsError": "Sign-in methods could not be loaded.",
+      "retry": "Try again",
+      "save": "Save profile",
+      "saving": "Saving…",
+      "saved": "Profile saved.",
+      "saveError": "Your profile could not be saved. Try again.",
+      "invalidName": "Enter a display name between 2 and 50 characters.",
+      "invalidPronouns": "Use one line with up to 50 characters for pronouns."
+    },
     "preferences": {
       "title": "Preferences",
       "body": "Appearance, language and calendar settings.",
@@ -1139,6 +1208,7 @@
       }
     },
     "nav": {
+      "account": "Account",
       "label": "Settings sections",
       "general": "General",
       "goals": "Goals",
@@ -1329,6 +1399,13 @@
         "downloadZip": "Or download the zip for developer mode",
         "loginCodeNote": "Sign in to the extension with a one-time code from",
         "loginCodeLink": "Settings → Devices",
+        "close": "Close"
+      },
+      "androidDialog": {
+        "eyebrow": "Android app",
+        "title": "You haven't connected your phone yet.",
+        "body": "Install Fokuslah! (Full Edition) on your Android phone and sign in with this account to enable mobile app blocking during focus sessions.",
+        "downloadApk": "Download Android APK",
         "close": "Close"
       },
       "companionDialog": {
@@ -2413,7 +2490,7 @@
         "3": {
           "heading": "What we collect",
           "body": {
-            "0": "Account data: your email address and display name. We store a password hash for legacy accounts or an authentication provider’s account identifier for accounts that use provider-managed sign-in.",
+            "0": "Account data: your email address, display name, any previously saved pronouns, and optional status and profile photo. We store a password hash for legacy accounts or an authentication provider’s account identifier for accounts that use provider-managed sign-in.",
             "1": "Productivity data you create: tasks, focus sessions and their summaries, habits, calendar availability and blocks, analytics derived from these, and your preferences.",
             "2": "Monitoring metadata: attention events, violations and alerts — counts and timestamps, not camera images. Tab signals from the browser extension are registrable domains only.",
             "3": "Technical data: audit logs without identifying content, and push notification tokens for devices you register."

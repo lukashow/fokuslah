@@ -1,0 +1,4 @@
+ALTER TABLE "users" DROP CONSTRAINT "users_auth_identity_chk";--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN "firebase_approved_methods" jsonb;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_firebase_approved_methods_chk" CHECK ("users"."firebase_approved_methods" IS NULL OR ("users"."firebase_uid" IS NOT NULL AND jsonb_typeof("users"."firebase_approved_methods") = 'object' AND "users"."firebase_approved_methods" <> '{}'::jsonb));--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_auth_identity_chk" CHECK ("users"."password_hash" IS NOT NULL OR "users"."firebase_uid" IS NOT NULL);

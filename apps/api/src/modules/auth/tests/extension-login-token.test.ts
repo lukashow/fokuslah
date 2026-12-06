@@ -125,7 +125,7 @@ function buildService(
   return { service, repository, firebase };
 }
 
-describe('CR-0036: Extension 8-character one-time login token', () => {
+describe('CR-0039: Extension 8-character one-time login token', () => {
   it('issues an 8-char unambiguous token hashed in Redis with 300s TTL for ACTIVE users', async () => {
     const user = makeUser();
     const session = makeSession();
@@ -168,7 +168,7 @@ describe('CR-0036: Extension 8-character one-time login token', () => {
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 
-  it('accepts the token case-insensitively on POST /auth/login for passwordless users and consumes it atomically (AC-AUTH-13)', async () => {
+  it('accepts the token case-insensitively on POST /auth/login for passwordless users and consumes it atomically (AC-AUTH-14)', async () => {
     const user = makeUser({ passwordHash: null });
     const session = makeSession();
     const redis = createFakeRedis();

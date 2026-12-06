@@ -162,10 +162,10 @@ class CameraCompanionPipeline @Inject constructor(
         previewUseCase = preview
 
         val selector = when {
-            provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) ->
-                CameraSelector.DEFAULT_BACK_CAMERA
             provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) ->
                 CameraSelector.DEFAULT_FRONT_CAMERA
+            provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) ->
+                CameraSelector.DEFAULT_BACK_CAMERA
             else -> {
                 controller.setCameraError(CameraCompanionError.CAMERA_UNAVAILABLE)
                 return

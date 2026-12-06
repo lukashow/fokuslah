@@ -32,6 +32,7 @@ export const STORED_OBJECT_PURPOSES = [
   'LARGE_TASK_DOCUMENT',
   'EXTRACTED_TEXT',
   'DATA_EXPORT',
+  'PROFILE_AVATAR',
 ] as const;
 export const AI_FEATURES = ['SCREEN_CHECK', 'LARGE_TASK_ANALYSIS'] as const;
 

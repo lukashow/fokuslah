@@ -122,6 +122,20 @@ export class AccountService {
     try {
       const record = await this.repository.createExport(userId);
       const data = await this.repository.exportData(userId);
+      const avatarId = await this.repository.exportAvatarId(userId);
+      if (avatarId) {
+        try {
+          const avatar = await this.storage.get(avatarId, userId);
+          if (avatar.meta.purpose === 'PROFILE_AVATAR') {
+            data.profileAvatar = {
+              contentType: 'image/png',
+              base64: avatar.data.toString('base64'),
+            };
+          }
+        } catch (error) {
+          if (!(error instanceof AppException) || error.code !== 'NOT_FOUND') throw error;
+        }
+      }
       const buffer = Buffer.from(
         JSON.stringify({ exportedAt: this.clock.now(), ...data }, null, 2),
       );

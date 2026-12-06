@@ -162,7 +162,7 @@ export class AuthController {
     this.requireWebOrigin(request);
     if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
     const identity = await this.firebase.verify(body.idToken, body.githubAccessToken);
-    const uid = await this.auth.firebaseDeletionUid(user.id, user.authSessionId);
+    const uid = await this.auth.firebaseDeletionUid(user.id, user.authSessionId, identity);
     return {
       proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
     };

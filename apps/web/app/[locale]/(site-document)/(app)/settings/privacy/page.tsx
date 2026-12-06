@@ -1,12 +1,7 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { PrivacySettings } from '@/features/users';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { getLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('settings.privacy');
-  return { title: t('title') };
-}
-
-export default function PrivacySettingsPage() {
-  return <PrivacySettings />;
+export default async function PrivacySettingsPage() {
+  return redirect({ href: APP_ROUTES.SETTINGS_ACCOUNT + '#privacy-and-data', locale: await getLocale() });
 }

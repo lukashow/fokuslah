@@ -1,4 +1,4 @@
-import type { UserPreferences } from '@fokuslah/schemas';
+import type { FirebaseApprovedMethods, ProfileStatus, UserPreferences } from '@fokuslah/schemas';
 import { GOAL_TARGET_MINUTE_BOUNDS as bounds } from '@fokuslah/shared';
 import { relations, sql } from 'drizzle-orm';
 import {
@@ -25,6 +25,8 @@ import {
   weekdayEnum,
 } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
+// Circular table references are resolved by Drizzle during schema construction.
+import { storedObjects } from './storage';
 
 const validGoal = (period: AnyPgColumn, target: AnyPgColumn) =>
   sql`
@@ -41,7 +43,13 @@ export const users = pgTable(
     email: text().notNull(),
     passwordHash: text(),
     firebaseUid: text(),
+    firebaseApprovedMethods: jsonb().$type<FirebaseApprovedMethods>(),
     displayName: text().notNull(),
+    pronouns: text(),
+    profileStatus: jsonb().$type<ProfileStatus>(),
+    profileAvatarId: uuid().references((): AnyPgColumn => storedObjects.id, {
+      onDelete: 'set null',
+    }),
     displayNameRequired: boolean().notNull().default(false),
     role: userRoleEnum().notNull().default('USER'),
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),
@@ -67,7 +75,11 @@ export const users = pgTable(
     uniqueIndex('users_firebase_uid_uq').on(table.firebaseUid),
     check(
       'users_auth_identity_chk',
-      sql`(${table.passwordHash} IS NULL) <> (${table.firebaseUid} IS NULL)`,
+      sql`${table.passwordHash} IS NOT NULL OR ${table.firebaseUid} IS NOT NULL`,
+    ),
+    check(
+      'users_firebase_approved_methods_chk',
+      sql`${table.firebaseApprovedMethods} IS NULL OR (${table.firebaseUid} IS NOT NULL AND jsonb_typeof(${table.firebaseApprovedMethods}) = 'object' AND ${table.firebaseApprovedMethods} <> '{}'::jsonb)`,
     ),
     index('users_status_deletion_requested_idx').on(table.status, table.deletionRequestedAt),
   ],

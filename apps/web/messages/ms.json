@@ -550,6 +550,35 @@
     "secondarySignedIn": "Bawa saya!"
   },
   "auth": {
+    "linking": {
+      "title": "Kaedah log masuk",
+      "description": "Sambungkan cara log masuk lain. Akaun dan data anda kekal sama.",
+      "newMethod": "Kaedah untuk disambungkan",
+      "originalMethod": "Kaedah log masuk asal",
+      "originalPassword": "Kata laluan asal",
+      "newPassword": "Kata laluan baharu",
+      "email": "E-mel",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "E-mel dan kata laluan",
+      "prove": "Sahkan log masuk asal",
+      "finish": "Sahkan identiti anda dengan {method} untuk menyelesaikan sambungan.",
+      "connect": "Sambungkan {method}",
+      "verifyAgain": "Sahkan kaedah yang disambungkan",
+      "back": "Kembali ke akaun",
+      "success": "{method} disambungkan. Anda boleh menggunakannya untuk log masuk ke akaun ini.",
+      "failed": "Kaedah log masuk ini tidak dapat disahkan. Semak butiran anda dan cuba lagi.",
+      "conflict": "Kaedah log masuk ini sudah digunakan atau tidak boleh disambungkan. Log masuk sedia ada masih boleh digunakan.",
+      "expired": "Percubaan ini tamat tempoh. Sahkan semula log masuk asal.",
+      "passwordPolicy": "Gunakan sekurang-kurangnya 8 aksara, termasuk huruf dan nombor.",
+      "loading": "Memuatkan kaedah log masuk…",
+      "working": "Menyemak log masuk…",
+      "connecting": "Menyambungkan kaedah log masuk anda…",
+      "connectedReturning": "Kaedah disambungkan. Kembali ke akaun anda…",
+      "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
+      "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
+      "legacy": "Gunakan kata laluan asal Fokuslah!"
+    },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Dilesenkan di bawah MIT.",
       "buildHash": "Binaan {hash} · ilustrasi dijana daripada hash binaan sistem (sekadar suka-suka!)"
@@ -1095,6 +1124,46 @@
     "openSetup": "Buka persediaan mingguan"
   },
   "settings": {
+    "account": {
+      "status": "Status",
+      "statusNone": "Tiada status",
+      "statusOnline": "Dalam talian",
+      "statusOffline": "Luar talian",
+      "invalidStatus": "Masukkan status satu baris hingga 60 aksara.",
+      "changePhoto": "Tukar foto",
+      "removePhoto": "Alih keluar foto",
+      "avatarAlt": "Foto profil anda",
+      "photoError": "Foto tidak dapat ditukar. Gunakan JPEG, PNG atau WebP sehingga 2 MB.",
+      "usedToSignIn": "Digunakan untuk log masuk",
+      "title": "Akaun",
+      "body": "Urus profil, kaedah log masuk dan data peribadi anda.",
+      "profile": "Profil",
+      "displayName": "Nama paparan",
+      "pronouns": "Kata ganti nama",
+      "pronounsHelp": "Pilihan. Hanya anda boleh melihatnya dalam akaun anda.",
+      "memberSince": "Ahli sejak",
+      "signInMethods": "Kaedah log masuk",
+      "methodsHelp": "Sambungkan kaedah lain selepas mengesahkan cara anda log masuk sekarang.",
+      "methodsDisabled": "Penyambungan kaedah log masuk belum tersedia. Kaedah log masuk semasa anda masih berfungsi.",
+      "google": "Google",
+      "github": "GitHub",
+      "emailPassword": "E-mel dan kata laluan",
+      "connected": "Disambungkan",
+      "notConnected": "Belum disambungkan",
+      "unconfirmed": "Perlu disahkan",
+      "unavailable": "Tidak tersedia",
+      "connectMethod": "Sambungkan {method}",
+      "loading": "Memuatkan butiran akaun…",
+      "loadError": "Butiran akaun gagal dimuatkan.",
+      "methodsError": "Kaedah log masuk gagal dimuatkan.",
+      "retry": "Cuba lagi",
+      "save": "Simpan profil",
+      "saving": "Menyimpan…",
+      "saved": "Profil disimpan.",
+      "saveError": "Profil tidak dapat disimpan. Cuba lagi.",
+      "invalidName": "Masukkan nama paparan antara 2 hingga 50 aksara.",
+      "invalidPronouns": "Masukkan kata ganti nama dalam satu baris, maksimum 50 aksara."
+    },
     "preferences": {
       "title": "Keutamaan",
       "body": "Tetapan rupa, bahasa dan kalendar.",
@@ -1139,6 +1208,7 @@
       }
     },
     "nav": {
+      "account": "Akaun",
       "label": "Bahagian tetapan",
       "general": "Umum",
       "goals": "Matlamat",
@@ -1329,6 +1399,13 @@
         "downloadZip": "Atau muat turun zip untuk mod pembangun",
         "loginCodeNote": "Log masuk ke sambungan dengan kod sekali guna daripada",
         "loginCodeLink": "Tetapan → Peranti",
+        "close": "Tutup"
+      },
+      "androidDialog": {
+        "eyebrow": "Aplikasi Android",
+        "title": "Anda belum menyambungkan telefon anda.",
+        "body": "Pasang Fokuslah! (Edisi Penuh) pada telefon Android anda dan log masuk dengan akaun ini untuk mengaktifkan sekatan apl mudah alih semasa sesi fokus.",
+        "downloadApk": "Muat turun APK Android",
         "close": "Tutup"
       },
       "companionDialog": {
@@ -2413,7 +2490,7 @@
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel dan nama paparan anda. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
+            "0": "Data akaun: alamat e-mel, nama paparan kata ganti nama yang pernah disimpan, dan status serta foto profil pilihan. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."

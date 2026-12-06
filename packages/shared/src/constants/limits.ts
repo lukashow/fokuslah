@@ -228,6 +228,10 @@ export const HYDRATION_DEFAULT_AMOUNT_ML = 250;
 export const STORAGE_USER_QUOTA_BYTES = 200 * 1024 * 1024;
 export const DATA_EXPORT_TTL_DAYS = 7;
 export const DATA_EXPORT_DAILY_MAX = 1;
+export const PROFILE_STATUS_MAX_CODE_POINTS = 60;
+export const PROFILE_AVATAR_SOURCE_MAX_BYTES = 2 * 1024 * 1024;
+export const PROFILE_AVATAR_SOURCE_MAX_EDGE = 4096;
+export const PROFILE_AVATAR_EDGE = 256;
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 export const UNVERIFIED_ACCOUNT_PURGE_DAYS = 7;
 export const HYDRATION_WATER_INTERVAL_MINUTES = 45;
@@ -306,7 +310,7 @@ export const AUTH_REFRESH_PER_MINUTE = 30;
 export const AUTH_RATE_AUTHENTICATED_MULTIPLIER = 2;
 export const AUTH_TOKEN_BYTES = 32;
 export const AUTH_BCRYPT_COST = 12;
-/** CR-0036: 8-character single-use extension login token accepted on POST /auth/login. */
+/** CR-0039: 8-character single-use extension login token accepted on POST /auth/login. */
 export const EXTENSION_LOGIN_TOKEN_LENGTH = 8;
 export const EXTENSION_LOGIN_TOKEN_TTL_SECONDS = 300;
 export const EXTENSION_LOGIN_TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

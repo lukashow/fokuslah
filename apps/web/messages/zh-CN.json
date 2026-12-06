@@ -550,6 +550,35 @@
     "secondarySignedIn": "带我去！"
   },
   "auth": {
+    "linking": {
+      "title": "登录方式",
+      "description": "关联另一种登录方式，保留原有账号和所有数据。",
+      "newMethod": "要关联的登录方式",
+      "originalMethod": "原登录方式",
+      "originalPassword": "原密码",
+      "newPassword": "新密码",
+      "email": "邮箱",
+      "google": "Google",
+      "github": "GitHub",
+      "password": "邮箱和密码",
+      "prove": "验证原登录方式",
+      "finish": "使用 {method} 验证身份以完成关联。",
+      "connect": "关联 {method}",
+      "verifyAgain": "验证已关联的登录方式",
+      "back": "返回账号设置",
+      "success": "已关联 {method}，现在可以用它登录此账号。",
+      "failed": "未能验证此登录方式。请检查信息后重试。",
+      "conflict": "此登录方式已被使用或无法关联。原登录方式仍可使用。",
+      "expired": "此次操作已过期。请重新验证原登录方式。",
+      "passwordPolicy": "使用至少 8 个字符，包含字母和数字。",
+      "loading": "正在加载登录方式…",
+      "working": "正在验证登录…",
+      "connecting": "正在关联登录方式…",
+      "connectedReturning": "关联成功，正在返回账号设置…",
+      "signInFirst": "请先登录已有账号。",
+      "allLinked": "所有可用的登录方式均已关联。",
+      "legacy": "使用原 Fokuslah! 密码"
+    },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley。基于 MIT 许可证授权。",
       "buildHash": "构建 {hash} · 插图根据系统构建哈希生成（纯属娱乐！）"
@@ -1095,6 +1124,46 @@
     "openSetup": "打开每周设置"
   },
   "settings": {
+    "account": {
+      "status": "状态",
+      "statusNone": "无状态",
+      "statusOnline": "在线",
+      "statusOffline": "离线",
+      "invalidStatus": "请输入一行状态文字，最多 60 个字符。",
+      "changePhoto": "更换头像",
+      "removePhoto": "移除头像",
+      "avatarAlt": "你的头像",
+      "photoError": "无法更换头像。请选择不超过 2 MB 的 JPEG、PNG 或 WebP。",
+      "usedToSignIn": "本次登录使用",
+      "title": "账号",
+      "body": "管理个人资料、登录方式和个人数据。",
+      "profile": "个人资料",
+      "displayName": "显示名称",
+      "pronouns": "人称代词",
+      "pronounsHelp": "选填。只有你能在账号中看到此信息。",
+      "memberSince": "加入时间",
+      "signInMethods": "登录方式",
+      "methodsHelp": "先验证你现有的登录方式，再绑定新的登录方式。",
+      "methodsDisabled": "暂时无法绑定新的登录方式。现有登录方式不受影响。",
+      "google": "Google",
+      "github": "GitHub",
+      "emailPassword": "邮箱和密码",
+      "connected": "已绑定",
+      "notConnected": "未绑定",
+      "unconfirmed": "待确认",
+      "unavailable": "暂不可用",
+      "connectMethod": "绑定 {method}",
+      "loading": "正在加载账号信息…",
+      "loadError": "账号信息加载失败。",
+      "methodsError": "登录方式加载失败。",
+      "retry": "重试",
+      "save": "保存资料",
+      "saving": "正在保存…",
+      "saved": "已保存个人资料。",
+      "saveError": "无法保存个人资料，请重试。",
+      "invalidName": "请输入 2 至 50 个字符的显示名称。",
+      "invalidPronouns": "请输入一行人称代词，最多 50 个字符。"
+    },
     "preferences": {
       "title": "偏好设置",
       "body": "外观、语言与日历设置。",
@@ -1139,6 +1208,7 @@
       }
     },
     "nav": {
+      "account": "账号",
       "label": "设置分区",
       "general": "通用",
       "goals": "目标",
@@ -1329,6 +1399,13 @@
         "downloadZip": "或下载 zip 以开发者模式安装",
         "loginCodeNote": "在以下位置生成一次性登录码即可登录扩展：",
         "loginCodeLink": "设置 → 设备",
+        "close": "关闭"
+      },
+      "androidDialog": {
+        "eyebrow": "Android 应用",
+        "title": "你还没有连接手机应用。",
+        "body": "在 Android 手机上安装 Fokuslah!（Full 完整版）并使用当前账号登录，即可在专注期间启用手机应用拦截。",
+        "downloadApk": "下载 Android APK",
         "close": "关闭"
       },
       "companionDialog": {
@@ -2413,7 +2490,7 @@
         "3": {
           "heading": "我们收集的内容",
           "body": {
-            "0": "账户数据：你的电子邮箱和显示名称。对于旧账号，我们存储密码哈希；对于使用认证服务登录的账号，我们存储该服务提供的账号标识符。",
+            "0": "账户数据：你的电子邮箱、显示名称，此前保存的人称代词，以及可选的状态和头像。对于旧账号，我们存储密码哈希；对于使用认证服务登录的账号，我们存储该服务提供的账号标识符。",
             "1": "你创建的生产力数据：任务、专注时段及其摘要、习惯、日历可用时间和时间块、由此衍生的分析，以及你的偏好设置。",
             "2": "监测元数据：注意力事件、违规和提醒——计数和时间戳，而非摄像头图像。浏览器扩展的标签页信号仅限可注册域名。",
             "3": "技术数据：不含可识别内容的审计日志，以及你注册的设备的推送通知令牌。"

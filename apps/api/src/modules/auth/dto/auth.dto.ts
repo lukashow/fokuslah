@@ -8,6 +8,10 @@ import {
   FirebaseDeletionProofSchema,
   FirebaseExchangeSchema,
   FirebaseReauthSchema,
+  FirebaseLinkStartSchema,
+  FirebaseLinkCompleteSchema,
+  FirebaseLinkMethodsSchema,
+  FirebaseLinkAttemptSchema,
   ForgotPasswordSchema,
   LoginSchema,
   RefreshTokenSchema,
@@ -32,6 +36,11 @@ export class AuthHandoffExchangeDto extends createZodDto(AuthHandoffExchangeSche
 export class ExtensionLoginTokenResponseDto extends createZodDto(
   ExtensionLoginTokenResponseSchema,
 ) {}
+
+export class FirebaseLinkStartDto extends createZodDto(FirebaseLinkStartSchema) {}
+export class FirebaseLinkCompleteDto extends createZodDto(FirebaseLinkCompleteSchema) {}
+export class FirebaseLinkMethodsDto extends createZodDto(FirebaseLinkMethodsSchema) {}
+export class FirebaseLinkAttemptDto extends createZodDto(FirebaseLinkAttemptSchema) {}
 
 export class RegisterDto extends createZodDto(RegisterSchema) {}
 export class LoginDto extends createZodDto(LoginSchema) {}

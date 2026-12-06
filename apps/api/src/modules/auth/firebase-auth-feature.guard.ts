@@ -10,6 +10,8 @@ import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
 
 const FIREBASE_AUTH_ROUTE = Symbol('firebase-auth-route');
+const FIREBASE_LINKING_ROUTE = Symbol('firebase-linking-route');
+export const FirebaseLinkingRoute = () => SetMetadata(FIREBASE_LINKING_ROUTE, true);
 
 export const FirebaseAuthRoute = () => SetMetadata(FIREBASE_AUTH_ROUTE, true);
 
@@ -21,6 +23,11 @@ export class FirebaseAuthFeatureGuard implements CanActivate {
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
+    if (
+      this.reflector.get(FIREBASE_LINKING_ROUTE, context.getHandler()) &&
+      (!this.env.FEATURE_FIREBASE_AUTH || !this.env.FEATURE_FIREBASE_ACCOUNT_LINKING)
+    )
+      throw new AppException('FEATURE_DISABLED');
     if (
       !this.env.FEATURE_FIREBASE_AUTH &&
       this.reflector.get(FIREBASE_AUTH_ROUTE, context.getHandler())

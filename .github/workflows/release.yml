@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Optional version name for manual APK builds (without leading v)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -21,9 +27,11 @@ jobs:
       - run: pnpm build
 
   android-release:
-    name: Signed Android AAB
+    name: Signed Android APKs (Standard & Full)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -65,30 +73,124 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: printf '%s' "$GOOGLE_SERVICES_JSON" > apps/android/app/google-services.json
 
-      - name: Extract version from tag
+      - name: Extract version
         id: version
+        env:
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          printf 'VERSION_NAME=%s\n' "$TAG" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+            ASSET_TAG="${GITHUB_REF_NAME}"
+            IS_TAG="true"
+          else
+            CLEAN_INPUT="$(printf '%s' "$INPUT_VERSION_NAME" | tr -cd '0-9A-Za-z._-')"
+            RAW_VERSION="${CLEAN_INPUT:-0.1.0-manual.${GITHUB_RUN_NUMBER}}"
+            VERSION_NAME="${RAW_VERSION#v}"
+            ASSET_TAG="v${VERSION_NAME}"
+            IS_TAG="false"
+          fi
+          printf 'VERSION_NAME=%s\n' "$VERSION_NAME" >> "$GITHUB_OUTPUT"
           printf 'VERSION_CODE=%s\n' "$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          printf 'ASSET_TAG=%s\n' "$ASSET_TAG" >> "$GITHUB_OUTPUT"
+          printf 'IS_TAG=%s\n' "$IS_TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build release AAB
+      - name: Build signed Standard & Full APKs
         working-directory: apps/android
         env:
-          KEYSTORE_FILE: ${{ github.workspace }}/apps/android/app/release.keystore
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/apps/android/app/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VERSION_NAME: ${{ steps.version.outputs.VERSION_NAME }}
           VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
-        run: ./gradlew :app:bundleRelease --no-daemon
+          ANDROID_API_URL: ${{ vars.ANDROID_API_URL }}
+          ANDROID_REALTIME_URL: ${{ vars.ANDROID_REALTIME_URL }}
+          ANDROID_WEB_APP_URL: ${{ vars.ANDROID_WEB_APP_URL }}
+        run: ./gradlew :app:assembleStandardRelease :app:assembleFullRelease --no-daemon
 
-      - name: Upload AAB artifact
+      - name: Verify APK signatures and Standard permission hygiene
+        run: |
+          STANDARD_APK="apps/android/app/build/outputs/apk/standard/release/app-standard-release.apk"
+          FULL_APK="apps/android/app/build/outputs/apk/full/release/app-full-release.apk"
+          test -f "$STANDARD_APK"
+          test -f "$FULL_APK"
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -maxdepth 2 -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          AAPT2="$(find "$SDK_ROOT/build-tools" -maxdepth 2 -name aapt2 2>/dev/null | sort -V | tail -n 1)"
+
+          if [ -z "$APKSIGNER" ] || [ -z "$AAPT2" ]; then
+            echo "::error::Could not locate apksigner or aapt2 under $SDK_ROOT/build-tools"
+            exit 1
+          fi
+
+          "$APKSIGNER" verify --verbose "$STANDARD_APK"
+          "$APKSIGNER" verify --verbose "$FULL_APK"
+
+          MANIFEST="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$STANDARD_APK")"
+          "$AAPT2" dump permissions "$STANDARD_APK"
+          for forbidden in \
+            BIND_ACCESSIBILITY_SERVICE \
+            BIND_NOTIFICATION_LISTENER_SERVICE \
+            RECEIVE_BOOT_COMPLETED \
+            REQUEST_IGNORE_BATTERY_OPTIMIZATIONS \
+            QUERY_ALL_PACKAGES \
+            FokuslahAccessibilityService \
+            FokuslahNotificationListenerService; do
+            if printf '%s\n' "$MANIFEST" | grep -q "$forbidden"; then
+              printf '::error::Standard APK manifest must not contain %s\n' "$forbidden"
+              exit 1
+            fi
+          done
+
+      - name: Stage release APKs and checksums
+        env:
+          ASSET_TAG: ${{ steps.version.outputs.ASSET_TAG }}
+        run: |
+          mkdir -p dist/android
+          cp apps/android/app/build/outputs/apk/standard/release/app-standard-release.apk \
+            "dist/android/fokuslah-standard-${ASSET_TAG}.apk"
+          cp apps/android/app/build/outputs/apk/full/release/app-full-release.apk \
+            "dist/android/fokuslah-full-${ASSET_TAG}.apk"
+          (cd dist/android && sha256sum *.apk > SHA256SUMS.txt)
+          cat dist/android/SHA256SUMS.txt
+
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: fokuslah-release-${{ github.ref_name }}
-          path: apps/android/app/build/outputs/bundle/release/*.aab
+          name: fokuslah-android-apks-${{ steps.version.outputs.ASSET_TAG }}
+          path: dist/android/*
           retention-days: 90
+
+      - name: Publish APKs to GitHub Release
+        if: steps.version.outputs.IS_TAG == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET_TAG: ${{ steps.version.outputs.ASSET_TAG }}
+        run: |
+          cat > dist/android-release-notes.md <<EOF
+          ## Fokuslah! Android (${ASSET_TAG})
+
+          Choose the edition that fits how you use Fokuslah!:
+
+          - **Standard Edition (\`fokuslah-standard-${ASSET_TAG}.apk\`) — Recommended:** Full productivity companion (Home dashboard, Tasks, Habits, Hydration, Focus Stats, and Camera Hand-Detection Companion) with **no Accessibility Service or Notification Listener permissions**, avoiding Android Play Protect sideload warnings.
+          - **Full Edition (\`fokuslah-full-${ASSET_TAG}.apk\`):** Everything in Standard plus on-device App Blocking, Notification Snoozing, Allowlist, and Lockdown QR recovery (requires Accessibility & Notification Listener permissions).
+
+          Verify downloads against \`SHA256SUMS.txt\` if needed.
+          EOF
+
+          if gh release view "$ASSET_TAG" >/dev/null 2>&1; then
+            gh release upload "$ASSET_TAG" dist/android/* --clobber
+          else
+            EXTRA_ARGS=()
+            case "$ASSET_TAG" in
+              *-*) EXTRA_ARGS+=(--prerelease) ;;
+            esac
+            gh release create "$ASSET_TAG" dist/android/* \
+              --title "Fokuslah! ${ASSET_TAG}" \
+              --notes-file dist/android-release-notes.md \
+              "${EXTRA_ARGS[@]}"
+          fi
 
       - name: Clean up secrets
         if: always()

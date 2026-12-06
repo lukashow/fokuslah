@@ -10,7 +10,7 @@ import {
   type Database,
 } from '@fokuslah/db';
 import type { ConsentType, FocusAim, GoalPeriod, Locale, UserCategory } from '@fokuslah/shared';
-import type { UpdateUserPreferencesInput, UserPreferences } from '@fokuslah/schemas';
+import type { ProfileStatus, UpdateUserPreferencesInput, UserPreferences } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 
 export type UserRow = typeof users.$inferSelect;
@@ -42,6 +42,8 @@ export class UsersRepository {
     userId: string,
     patch: {
       displayName?: string;
+      pronouns?: string | null;
+      profileStatus?: ProfileStatus;
       userCategory?: UserCategory | null;
       focusAims?: FocusAim[];
     },

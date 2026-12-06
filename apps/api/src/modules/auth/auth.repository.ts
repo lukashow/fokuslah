@@ -1,5 +1,5 @@
 import type { Database } from '@fokuslah/db';
-import { and, eq, gte, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   type AuthClientType,
@@ -7,7 +7,11 @@ import {
   type Locale,
   type UserStatus,
 } from '@fokuslah/shared';
-import { DEFAULT_PREFERENCES } from '@fokuslah/schemas';
+import {
+  DEFAULT_PREFERENCES,
+  type FirebaseApprovedMethods,
+  type FirebaseLinkMethod,
+} from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 import {
   auditLogs,
@@ -25,6 +29,7 @@ export interface CreateUserData {
   email: string;
   passwordHash: string | null;
   firebaseUid?: string;
+  firebaseApprovedMethods?: FirebaseApprovedMethods;
   displayName: string;
   displayNameRequired?: boolean;
   timezone: string;
@@ -39,6 +44,9 @@ export interface CreateSessionData {
   familyId?: string;
   refreshTokenHash: string;
   firebaseAuthenticatedAt?: Date;
+  verifiedFirebaseMethod?: FirebaseLinkMethod;
+  legacyPasswordVerifiedAt?: Date;
+  legacyPasswordProofVersion?: string;
   expiresAt: Date;
   ipHash?: string;
   userAgent?: string;
@@ -60,6 +68,71 @@ export interface AuditRow {
 @Injectable()
 export class AuthRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
+
+  async withFirebaseLinkOwner<T>(
+    userId: string,
+    sessionId: string,
+    now: () => Date,
+    apply: (
+      user: UserRow,
+      persist: (uid: string, methods: FirebaseApprovedMethods, audit?: boolean) => Promise<void>,
+      session: Pick<
+        AuthSessionRow,
+        'verifiedFirebaseMethod' | 'legacyPasswordVerifiedAt' | 'legacyPasswordProofVersion'
+      >,
+    ) => T | Promise<T>,
+  ): Promise<T | undefined> {
+    return this.db.transaction(async (tx) => {
+      const [user] = await tx
+        .select()
+        .from(users)
+        .where(
+          and(eq(users.id, userId), eq(users.status, 'ACTIVE'), isNotNull(users.emailVerifiedAt)),
+        )
+        .for('update')
+        .limit(1);
+      if (!user) return undefined;
+      const [session] = await tx
+        .select({
+          id: authSessions.id,
+          expiresAt: authSessions.expiresAt,
+          verifiedFirebaseMethod: authSessions.verifiedFirebaseMethod,
+          legacyPasswordVerifiedAt: authSessions.legacyPasswordVerifiedAt,
+          legacyPasswordProofVersion: authSessions.legacyPasswordProofVersion,
+        })
+        .from(authSessions)
+        .where(
+          and(
+            eq(authSessions.id, sessionId),
+            eq(authSessions.userId, userId),
+            eq(authSessions.clientType, 'WEB'),
+            isNull(authSessions.revokedAt),
+            gt(authSessions.expiresAt, now()),
+          ),
+        )
+        .for('update')
+        .limit(1);
+      if (!session || session.expiresAt <= now()) return undefined;
+      return apply(
+        user,
+        async (uid, methods, audit) => {
+          await tx
+            .update(users)
+            .set({ firebaseUid: uid, firebaseApprovedMethods: methods, updatedAt: now() })
+            .where(eq(users.id, userId));
+          if (audit)
+            await tx.insert(auditLogs).values({
+              userId,
+              actorRole: user.role,
+              action: 'AUTH_METHOD_LINKED',
+              entity: 'USER',
+              entityId: userId,
+            });
+        },
+        session,
+      );
+    });
+  }
 
   async findUserByEmail(email: string): Promise<UserRow | undefined> {
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
@@ -97,6 +170,7 @@ export class AuthRepository {
           displayName: data.displayName,
           displayNameRequired: data.displayNameRequired,
           firebaseUid: data.firebaseUid,
+          firebaseApprovedMethods: data.firebaseApprovedMethods,
           status: data.firebaseUid ? 'ACTIVE' : 'PENDING_VERIFICATION',
           emailVerifiedAt: data.firebaseUid ? data.termsAcceptedAt : null,
           termsVersion: data.termsVersion,
@@ -129,6 +203,9 @@ export class AuthRepository {
         familyId: data.familyId ?? crypto.randomUUID(),
         refreshTokenHash: data.refreshTokenHash,
         firebaseAuthenticatedAt: data.firebaseAuthenticatedAt,
+        verifiedFirebaseMethod: data.verifiedFirebaseMethod,
+        legacyPasswordVerifiedAt: data.legacyPasswordVerifiedAt,
+        legacyPasswordProofVersion: data.legacyPasswordProofVersion,
         expiresAt: data.expiresAt,
         lastUsedAt: new Date(),
         ipHash: data.ipHash,

@@ -141,6 +141,34 @@
       "when": 1796505158928,
       "tag": "0019_habit_description",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796546342910,
+      "tag": "0020_approved_sign_in_methods",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796546348714,
+      "tag": "0021_user_pronouns",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796546353288,
+      "tag": "0022_account_profile_and_session_proof",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796546364182,
+      "tag": "0023_profile_avatar_storage_purpose",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,7 @@ No changes to Extension, Android, realtime, monitoring, JWT formats or refresh-f
 
 ## Alternatives considered
 
-Replacing Fokuslah! sessions or enabling Firebase globally: rejected. Duplicating or synchronizing passwords: rejected. Automatic email linking: rejected.
+Replacing Fokuslah! sessions or enabling Firebase globally: rejected. Duplicating or synchronizing passwords: rejected. Automatic email linking: rejected. CR-0033 adds an owner-authorized linking flow after proof of both sign-in methods; email equality remains a check, not proof of authorization.
 
 CR-0027 previously allowed an explicit social signup action before provider redirect on Web registration only. Its same-tab intent expired after five minutes and was bound to the provider, Terms version and a non-secret attempt identifier in the return URL. Under CR-0030, then-current clients omitted the name during signup and collected it after session issuance. Existing UID-linked users sign in directly from either auth entry point.
 

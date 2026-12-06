@@ -2003,6 +2003,11 @@
           "user": {
             "additionalProperties": false,
             "properties": {
+              "createdAt": {
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "type": "string"
+              },
               "displayName": {
                 "maxLength": 50,
                 "minLength": 2,
@@ -2036,10 +2041,19 @@
                 },
                 "type": "array"
               },
+              "hasProfileAvatar": {
+                "type": "boolean"
+              },
               "id": {
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
+              },
+              "legacyPasswordSignIn": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
               },
               "onboarding": {
                 "additionalProperties": false,
@@ -2106,6 +2120,65 @@
                   "timezone"
                 ],
                 "type": "object"
+              },
+              "profileStatus": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "ONLINE"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "OFFLINE"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "CUSTOM"
+                        ],
+                        "type": "string"
+                      },
+                      "text": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "pronouns": {
+                "nullable": true,
+                "type": "string"
               },
               "role": {
                 "enum": [
@@ -4153,6 +4226,7 @@
                   "INTERNAL_ERROR",
                   "AI_PROVIDER_UNAVAILABLE",
                   "FEATURE_DISABLED",
+                  "AUTH_LINK_CONFLICT",
                   "AUTH_EMAIL_TAKEN",
                   "AUTH_TERMS_OUTDATED",
                   "AUTH_INVALID_CREDENTIALS",
@@ -4427,6 +4501,174 @@
             "type": "object"
           }
         ]
+      },
+      "FirebaseLinkAttemptDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkCompleteDto": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          },
+          "githubAccessToken": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "writeOnly": true
+          },
+          "idToken": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "idToken"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkMethodsDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "canUseSessionProof": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "currentMethod": {
+            "enum": [
+              "password",
+              "google.com",
+              "github.com"
+            ],
+            "type": "string"
+          },
+          "firebaseIdentity": {
+            "type": "boolean"
+          },
+          "legacyPassword": {
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "password",
+                "google.com",
+                "github.com"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "legacyPassword",
+          "firebaseIdentity",
+          "methods"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkStartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "password",
+              "google.com",
+              "github.com"
+            ],
+            "type": "string"
+          },
+          "original": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "LEGACY"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "kind",
+                  "password"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "githubAccessToken": {
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "idToken": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "FIREBASE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "idToken"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SESSION"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "method",
+          "original"
+        ],
+        "type": "object"
       },
       "FirebaseReauthDto": {
         "additionalProperties": false,
@@ -6650,6 +6892,11 @@
       "MeDto_Output": {
         "additionalProperties": false,
         "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "type": "string"
+          },
           "displayName": {
             "maxLength": 50,
             "minLength": 2,
@@ -6683,10 +6930,19 @@
             },
             "type": "array"
           },
+          "hasProfileAvatar": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "legacyPasswordSignIn": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
           },
           "onboarding": {
             "additionalProperties": false,
@@ -6753,6 +7009,65 @@
               "timezone"
             ],
             "type": "object"
+          },
+          "profileStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ONLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "OFFLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "CUSTOM"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "pronouns": {
+            "nullable": true,
+            "type": "string"
           },
           "role": {
             "enum": [
@@ -7170,6 +7485,19 @@
           "sortOrder",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ProfileAvatarMultipartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "pixels": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixels"
         ],
         "type": "object"
       },
@@ -10859,6 +11187,65 @@
             "minLength": 2,
             "type": "string"
           },
+          "profileStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ONLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "OFFLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "CUSTOM"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "pronouns": {
+            "nullable": true,
+            "type": "string"
+          },
           "userCategory": {
             "enum": [
               "STUDENT",
@@ -13098,6 +13485,222 @@
           }
         },
         "summary": "Confirm a Firebase identity for account deletion",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/complete": {
+      "post": {
+        "operationId": "auth_firebaseLinkComplete",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseLinkCompleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN, AUTH_EMAIL_NOT_VERIFIED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_LINK_CONFLICT"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_TOKEN_INVALID"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Complete an owner-approved sign-in method link",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/methods": {
+      "post": {
+        "operationId": "auth_firebaseLinkMethods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirebaseLinkMethodsDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "List the owner’s sign-in methods",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/start": {
+      "post": {
+        "operationId": "auth_firebaseLinkStart",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseLinkStartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirebaseLinkAttemptDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN, AUTH_EMAIL_NOT_VERIFIED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_LINK_CONFLICT"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Prove the original sign-in and start linking",
         "tags": [
           "Auth"
         ]
@@ -18889,6 +19492,114 @@
           }
         },
         "summary": "Update my profile",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/avatar": {
+      "delete": {
+        "operationId": "users_removeAvatar",
+        "parameters": [],
+        "responses": {
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          }
+        },
+        "summary": "Remove my private profile picture",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "operationId": "users_readAvatar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND"
+          }
+        },
+        "summary": "Read my private profile picture",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "operationId": "users_writeAvatar",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "pixels": {
+                  "contentType": "application/octet-stream"
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ProfileAvatarMultipartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PAYLOAD_TOO_LARGE"
+          }
+        },
+        "summary": "Replace my private profile picture",
         "tags": [
           "Users"
         ]

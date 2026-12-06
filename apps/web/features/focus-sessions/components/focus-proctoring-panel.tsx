@@ -5,12 +5,13 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { MonitoringComponent } from '@fokuslah/shared';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Surface } from '@/components/design';
-import { useCompanionOffer } from '@/features/devices/hooks';
+import { useCompanionOffer, useDevicesQuery } from '@/features/devices/hooks';
 import { useBrowserInstallations } from '@/features/enforcement/blocking-api';
 import { ScreenConsentDialog } from '@/features/screen-monitoring/components/consent-dialog';
 import { useLocalWebcamCalibration } from '@/features/attention-monitoring/components/use-local-webcam-calibration';
 import type { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { useRouter } from '@/i18n/navigation';
+import { AndroidInstallDialog } from './android-install-dialog';
 import { CompanionOfferDialog } from './companion-offer-dialog';
 import { ExtensionInstallDialog } from './extension-install-dialog';
 import { ProctoringCard } from './proctoring-card';
@@ -23,7 +24,7 @@ export type ProctoringSelection = {
 };
 
 /** Which setup popup (if any) is open above the checklist. */
-type SetupDialog = 'extension' | 'companion-mobile' | 'companion-hand' | null;
+type SetupDialog = 'extension' | 'android-install' | 'companion-hand' | null;
 
 /**
  * "Focus Proctoring" panel: the pre-focus checklist of proctoring methods
@@ -47,10 +48,16 @@ export function FocusProctoringPanel({
   const format = useFormatter();
   const router = useRouter();
   const companion = useCompanionOffer();
+  const devices = useDevicesQuery();
   const installations = useBrowserInstallations();
   // Registration means the extension has signed in; presence is not exposed
   // (device.schema.ts), so "connected" here means at least one registration.
   const extensionReady = installations.isSuccess && installations.data.length > 0;
+  // Mobile app blocking only requires an active registered Android device;
+  // it is independent from the camera Hand-Detection Companion Offer handshake.
+  const androidAppReady =
+    devices.isSuccess &&
+    devices.data.some((device) => device.type === 'ANDROID' && device.revokedAt === null);
   const companionConnected = companion.state.kind === 'connected';
 
   const [dialog, setDialog] = useState<SetupDialog>(null);
@@ -115,8 +122,8 @@ export function FocusProctoringPanel({
   };
 
   const activateMobile = () => {
-    if (!companionConnected) {
-      setDialog('companion-mobile');
+    if (!androidAppReady) {
+      setDialog('android-install');
       return;
     }
     onSelectionChange({ ...selection, mobileAppBlocking: !selection.mobileAppBlocking });
@@ -139,11 +146,7 @@ export function FocusProctoringPanel({
       : t('status.calibrated');
 
   const companionDialogDone = () => {
-    if (dialog === 'companion-mobile') {
-      onSelectionChange({ ...selection, mobileAppBlocking: true });
-    } else {
-      toggle('HAND', true);
-    }
+    toggle('HAND', true);
     setDialog(null);
   };
 
@@ -154,6 +157,7 @@ export function FocusProctoringPanel({
     screenReady,
     faceStatus,
     extensionReady,
+    androidAppReady,
     companionConnected,
   ].join('|');
   useEffect(() => {
@@ -243,8 +247,8 @@ export function FocusProctoringPanel({
             }}
             icon="device-mobile"
             title={t('methods.mobileAppBlocking')}
-            status={companionConnected ? t('status.appConnected') : t('status.appNotConnected')}
-            ready={companionConnected}
+            status={androidAppReady ? t('status.appConnected') : t('status.appNotConnected')}
+            ready={androidAppReady}
             selected={selection.mobileAppBlocking}
             onActivate={activateMobile}
           />
@@ -273,7 +277,10 @@ export function FocusProctoringPanel({
         />
       ) : null}
       {dialog === 'extension' ? <ExtensionInstallDialog onDismiss={() => setDialog(null)} /> : null}
-      {dialog === 'companion-mobile' || dialog === 'companion-hand' ? (
+      {dialog === 'android-install' ? (
+        <AndroidInstallDialog onDismiss={() => setDialog(null)} />
+      ) : null}
+      {dialog === 'companion-hand' ? (
         <CompanionOfferDialog
           companion={companion}
           onDone={companionDialogDone}

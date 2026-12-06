@@ -17,6 +17,8 @@ The product will be developed incrementally across six phases.
 ### 1. User Management & Preferences
 
 - User registration with email and password. CR-0025 adds default-off Firebase Web signup and sign-in (email/password, Google and GitHub); legacy credentials and clients retain their existing flow. Verified returning Web users sign in from either auth entry point. Under CR-0031, new Firebase Web users verify their provider identity first, then enter their display name and accept current Terms before Fokuslah! creates an account. Existing CR-0030 users with a pending name keep their resumable onboarding step.
+- Web users may prove their original sign-in and explicitly link Google, GitHub or email/password to the same account (CR-0033). Legacy accounts and admins qualify on the same terms. Same-email matching alone never authorizes a link. Linked legacy credentials remain usable in the extension and Android; those clients do not gain Firebase-native sign-in.
+- Web Settings includes a private Account page for profile details, sign-in methods, and Privacy & Data (CR-0034). Private profile photos and manually chosen profile status belong to Account only (CR-0035).
 - Email verification and account authentication.
 - Password recovery and reset.
 - Daily, weekly, and monthly productivity time goals.

@@ -1,5 +1,7 @@
 'use client';
 
+import { pillButtonClasses } from '@/components/design/pill-button';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -8,7 +10,6 @@ import { Link } from '@/i18n/navigation';
 import type { DataExport } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface, SkeletonRows } from '@/components/design';
-import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
 import { useMeQuery, userKeys } from './hooks';
@@ -84,9 +85,20 @@ export function PrivacySettings() {
   const pending = me.data?.status === 'PENDING_DELETION';
 
   return (
-    <SettingsSection title={t('title')} description={t('body')}>
+    <section
+      id="privacy-and-data"
+      tabIndex={-1}
+      aria-labelledby="privacy-and-data-title"
+      className="grid scroll-mt-6 gap-4"
+    >
+      <header>
+        <h2 id="privacy-and-data-title" className="text-lg font-medium">
+          {t('title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('body')}</p>
+      </header>
       <Surface className="flex flex-col gap-3" data-testid="privacy-export">
-        <h2 className="text-lg font-medium tracking-tight">{t('exportTitle')}</h2>
+        <h3 className="text-base font-medium tracking-tight">{t('exportTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('exportBody')}</p>
         <PillButton
           size="sm"
@@ -97,9 +109,7 @@ export function PrivacySettings() {
           <Icon name="download" className="size-4" />
           {createExport.isPending ? t('exporting') : t('exportAction')}
         </PillButton>
-        {exportsQuery.isLoading ? (
-          <SkeletonRows count={2} />
-        ) : null}
+        {exportsQuery.isLoading ? <SkeletonRows count={2} /> : null}
         {exportsQuery.data?.length ? (
           <ul className="grid gap-2">
             {exportsQuery.data.map((item) => (
@@ -110,7 +120,11 @@ export function PrivacySettings() {
                 {item.status === 'READY' ? (
                   <button
                     type="button"
-                    className="text-xs font-medium underline underline-offset-2"
+                    className={pillButtonClasses({
+                      variant: 'outline',
+                      size: 'sm',
+                      className: 'rounded-lg',
+                    })}
                     onClick={() => download.mutate(item.id)}
                   >
                     {t('download')}
@@ -123,7 +137,7 @@ export function PrivacySettings() {
       </Surface>
 
       <Surface className="flex flex-col gap-3" data-testid="privacy-deletion">
-        <h2 className="text-lg font-medium tracking-tight">{t('deleteTitle')}</h2>
+        <h3 className="text-base font-medium tracking-tight">{t('deleteTitle')}</h3>
         {pending ? (
           <>
             <p className="text-sm text-muted-foreground">{t('deletePending')}</p>
@@ -136,10 +150,17 @@ export function PrivacySettings() {
               {t('cancelDeletion')}
             </PillButton>
           </>
-        ) : me.data?.firebaseSignIn ? (
+        ) : me.data?.firebaseSignIn && !me.data.legacyPasswordSignIn ? (
           <>
             <p className="text-sm text-muted-foreground">{t('confirmSignInBody')}</p>
-            <Link href={APP_ROUTES.LOGIN + '?reauth=delete'} className="w-fit underline">
+            <Link
+              href={APP_ROUTES.LOGIN + '?reauth=delete'}
+              className={pillButtonClasses({
+                variant: 'outline',
+                size: 'sm',
+                className: 'w-fit rounded-lg',
+              })}
+            >
               {t('confirmSignIn')}
             </Link>
           </>
@@ -173,6 +194,6 @@ export function PrivacySettings() {
           </p>
         ) : null}
       </Surface>
-    </SettingsSection>
+    </section>
   );
 }

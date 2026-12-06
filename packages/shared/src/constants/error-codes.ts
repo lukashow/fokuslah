@@ -21,6 +21,10 @@ export const ERROR_CODES = {
   FEATURE_DISABLED: { status: 404, defaultMessage: 'This feature is not available yet.' },
 
   // Auth & account
+  AUTH_LINK_CONFLICT: {
+    status: 409,
+    defaultMessage: 'This sign-in method could not be connected.',
+  },
   AUTH_EMAIL_TAKEN: { status: 409, defaultMessage: 'An account with this email already exists.' },
   AUTH_TERMS_OUTDATED: {
     status: 400,

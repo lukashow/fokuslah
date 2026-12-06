@@ -8,6 +8,8 @@ import { AuthTokensModule } from './auth-tokens.module';
 import { RealtimeModule } from '../../infrastructure/realtime/realtime.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AuthController } from './auth.controller';
+import { FirebaseLinkingController } from './firebase-linking.controller';
+import { FirebaseLinkingService } from './firebase-linking.service';
 import { Clock } from '../../common/clock/clock';
 import { hashToken } from './auth-token.service';
 import { setRefreshSessionProbe } from './auth-rate-limit.decorator';
@@ -21,8 +23,8 @@ import { setRefreshSessionProbe } from './auth-rate-limit.decorator';
     RealtimeModule,
     FirebaseBrokerModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthRepository, AuthService, Clock],
+  controllers: [AuthController, FirebaseLinkingController],
+  providers: [AuthRepository, AuthService, FirebaseLinkingService, Clock],
   exports: [AuthService, AuthTokensModule, AuthRepository],
 })
 export class AuthModule implements OnModuleInit {

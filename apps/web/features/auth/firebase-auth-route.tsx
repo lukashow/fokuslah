@@ -10,6 +10,7 @@ import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
 import {
+  firebaseAccountLinkingEnabled,
   firebaseBrowserEnabled,
   firebaseLoginTarget,
   isAuthUiPreview,
@@ -18,6 +19,7 @@ import { useAuthStore } from '@/providers/auth-provider';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ForgotPasswordForm } from './forgot-password-form';
 import { LoginForm } from './login-form';
+import { FirebaseLinking } from './firebase-linking';
 import { RegisterForm } from './register-form';
 import { VerifyEmailPanel } from './verify-email-panel';
 import type { FirebaseUser } from './firebase-client';
@@ -130,6 +132,14 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
     if (!firebase && !reauth) clearPendingVerification();
   }, [firebase, reauth]);
   if (
+    route === 'login' &&
+    !reauth &&
+    params.get('link') === '1' &&
+    firebaseAccountLinkingEnabled()
+  ) {
+    return <FirebaseLinking requestedMethod={params.get('method')} />;
+  }
+  if (
     (!firebase && !reauth) ||
     (!reauth && params.get('legacy') === '1' && (route === 'login' || route === 'forgot'))
   ) {
@@ -166,6 +176,7 @@ function FirebaseCredentials({
   next: string | null;
 }) {
   const t = useTranslations('auth.firebase');
+  const tLink = useTranslations('auth.linking');
   const tError = useTranslations('errors');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -285,11 +296,14 @@ function FirebaseCredentials({
   }, [cancelVerification, clearSignupProof]);
   useEffect(() => {
     if (!setup) return;
-    const timer = window.setTimeout(() => {
-      if (pendingSetup.current !== setup) return;
-      discardSetup();
-      setError('setupExpired');
-    }, Math.max(0, setup.expiresAt - Date.now()));
+    const timer = window.setTimeout(
+      () => {
+        if (pendingSetup.current !== setup) return;
+        discardSetup();
+        setError('setupExpired');
+      },
+      Math.max(0, setup.expiresAt - Date.now()),
+    );
     const onPageHide = () => discardSetup();
     window.addEventListener('pagehide', onPageHide);
     return () => {
@@ -439,8 +453,7 @@ function FirebaseCredentials({
       const { data, error } = await api.POST('/auth/firebase', {
         body: { idToken, intent: 'LOGIN', githubAccessToken },
       });
-      if (verificationAttempt && !verificationAttempt.isActive())
-        return signOutAbandonedUser(user);
+      if (verificationAttempt && !verificationAttempt.isActive()) return signOutAbandonedUser(user);
       if (!data) {
         const code = authErrorCode(error, 'GENERIC');
         if (githubAccessToken && code === 'AUTH_EMAIL_NOT_VERIFIED') {
@@ -713,9 +726,7 @@ function FirebaseCredentials({
         )}
       </header>
       {notice && !waitingError && <p role="status">{t(notice)}</p>}
-      {waitingError === 'verificationExpired' && !busy && (
-        <p role="status">{t(waitingError)}</p>
-      )}
+      {waitingError === 'verificationExpired' && !busy && <p role="status">{t(waitingError)}</p>}
       {error && error !== 'policyRejected' && (
         <AuthErrorAlert>
           {accountConflict
@@ -737,6 +748,25 @@ function FirebaseCredentials({
                       )}
         </AuthErrorAlert>
       )}
+      {route === 'login' &&
+      !reauth &&
+      firebaseAccountLinkingEnabled() &&
+      (accountConflict || credentialError === 'emailTaken') ? (
+        <div className="grid gap-2 text-center text-sm">
+          <Link
+            href={'/login?next=' + encodeURIComponent('/' + locale + '/login?link=1')}
+            className={authSecondaryLinkClass}
+          >
+            {tLink('signInFirst')}
+          </Link>
+          <Link
+            href={'/login?legacy=1&next=' + encodeURIComponent('/' + locale + '/login?link=1')}
+            className={authSecondaryLinkClass}
+          >
+            {tLink('legacy')}
+          </Link>
+        </div>
+      ) : null}
       {proof ? (
         <PillButton
           disabled={busy}
@@ -937,10 +967,7 @@ function LegacyFirebaseVerification({ code }: { code: string | null }) {
               {t('verifyTitle')}
             </PillButton>
           </form>
-          <Link
-            href={APP_ROUTES.REGISTER}
-            className="underline"
-          >
+          <Link href={APP_ROUTES.REGISTER} className="underline">
             {t('registerTitle')}
           </Link>
         </>

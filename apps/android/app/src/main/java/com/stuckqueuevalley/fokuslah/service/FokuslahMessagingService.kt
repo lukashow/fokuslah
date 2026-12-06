@@ -3,6 +3,7 @@ package com.stuckqueuevalley.fokuslah.service
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
@@ -39,6 +40,7 @@ class FokuslahMessagingService : FirebaseMessagingService() {
         val data = message.data
         val type = data["type"] ?: return
         if (type == TYPE_ENFORCEMENT_SYNC) {
+            if (!BuildConfig.ENABLE_APP_BLOCKING) return
             val isAuthenticated = runBlocking { tokenStorage.getAccessToken() != null }
             if (!isAuthenticated) return
             // FR-ENF-03: run bounded sync synchronously on the FCM worker thread so the wake lock

@@ -24,7 +24,7 @@ A change request records **why and how a requirement changed**. It is the bridge
 ## Index
 
 | CR                                                          | Title                                                                               | Status   | Phase                      | Date       |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- | -------------------------- | ---------- |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------- | -------------------------- | ---------- |
 | [CR-0001](./CR-0001-habit-schedules-streak-wall-session.md) | Habit schedules, streak wall, and in-session habits (incl. monthly cadence)         | APPLIED  | P1                         | 2026-11-30 |
 | [CR-0002](./CR-0002-joint-screen-and-browser-delivery.md)   | Joint screen monitoring and browser enforcement delivery for v1.0                   | APPLIED  | P1 (browser); P2 (Android) | 2026-12-01 |
 | [CR-0003](./CR-0003-adaptive-screen-monitoring.md)          | Change-driven screen checks and consented browser assistance                        | APPLIED  | P1 (joint M4/M7)           | 2026-12-01 |
@@ -58,4 +58,7 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0030](./CR-0030-firebase-web-signin-and-onboarding-name.md) | Returning Firebase Web sign-in and first-time onboarding display name | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0031](./CR-0031-firebase-web-name-and-terms-confirmation.md) | Firebase Web signup, auth loading, and password recovery polish | APPLIED | P1 (M1-04) | 2026-12-05 |
 | [CR-0032](./CR-0032-auth-onboarding-integration.md) | Integrate redesigned onboarding with Firebase Web auth | APPLIED | P1 (M1-03, M1-04) | 2026-12-06 |
-| [CR-0036](./CR-0036-extension-login-token.md) | 8-character one-time extension login token on `/auth/login` | APPLIED | P1 (M1-04, M7) | 2026-12-06 |
+| [CR-0033](./CR-0033-link-web-sign-in-methods.md) | Link Web sign-in methods to one Fokuslah! account | APPLIED | P1 (M1-04) | 2026-12-06 |
+| [CR-0034](./CR-0034-account-settings.md) | Add an Account page to Web Settings | APPLIED | P1 (M1-04, M6-05) | 2026-12-06 |
+| [CR-0035](./CR-0035-account-profile-and-linking.md)              | Refresh the Web Account profile and simplify sign-in linking                                        | APPLIED  | P1 (M1-04, M6-05)          | 2026-12-06 |
+| [CR-0039](./CR-0039-extension-login-token.md) | 8-character one-time extension login token on `/auth/login` | APPLIED | P1 (M1-04, M7) | 2026-12-06 |

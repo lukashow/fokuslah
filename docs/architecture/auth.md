@@ -52,7 +52,11 @@ CR-0031: Firebase Web sends verified identities through `LOGIN` to find an exist
 
 For Firebase-linked accounts (CR-0025), the refresh cookie must come from the configured first-party Web origin. Store the Firebase `auth_time` on session creation, not rotation. Before rotation and grace replay, check the provider's current valid-since timestamp and disabled/deleted state. Revoke stale sessions and disconnect their sockets on detection; legacy refresh does not call Firebase.
 
+CR-0033 keeps Firebase-origin refresh checks on Firebase-origin Web sessions. Existing password-origin Web, extension and Android sessions on a legacy account retain password-origin behavior after linking. The broker must admit only an approved provider after explicit linkage; Firebase-side attachment alone must not grant new Fokuslah! access. Ordinary Settings only initiates a first-party handoff.
+
 For enabled CR-0026 sign-in, the broker checks `/user` and `/user/emails` at GitHub using the short-lived provider credential. These are server-side calls only, with a shared timeout and redirects denied. The password and account-linking rules in FR-AUTH-15 remain unchanged.
+
+CR-0034 exposes trusted method status in first-party Account settings; initiating a connection navigates to the existing isolated auth document.
 
 CR-0029: the first-party email action document ignores query-supplied project configuration and validates action type and code against the pinned project. A notification between same-origin tabs wakes the original waiting tab but carries no identity or credentials and grants no access. Only the matching verified SDK user with a fresh ID token can exchange; signup additionally requires saved, current explicit Terms. Stop waiting and clear pending state immediately after exchange; a link tab uses an existing first-party session only if it belongs to the verified account.
 
@@ -109,3 +113,5 @@ For the opt-in local broker (CR-0028, [ADR 0033](../adr/0033-local-firebase-auth
 | Device removed             | That device's auth session  |
 | Refresh reuse              | Entire family               |
 | Session end                | Bound companion sessions    |
+
+CR-0035: The Account link target is selected before entering the isolated auth document. Record verified method provenance server-side; only explicit, recently validated original password proof can be reused for a legacy session. Existing Firebase identities may need re-authentication to restore their original provider session.

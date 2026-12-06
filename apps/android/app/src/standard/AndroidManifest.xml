@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      Standard flavor (GitHub Releases APK): strips all App Blocking permissions and
+      Accessibility / Notification Listener services so the APK passes Play Protect
+      fraud-protection checks and requires no Restricted Settings unlock.
+    -->
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:node="remove" />
+
+    <application>
+        <activity
+            android:name="com.stuckqueuevalley.fokuslah.ui.block.BlockActivity"
+            tools:node="remove" />
+
+        <service
+            android:name="com.stuckqueuevalley.fokuslah.service.FokuslahAccessibilityService"
+            tools:node="remove" />
+
+        <service
+            android:name="com.stuckqueuevalley.fokuslah.service.FokuslahNotificationListener"
+            tools:node="remove" />
+
+        <receiver
+            android:name="com.stuckqueuevalley.fokuslah.service.BootCompletedReceiver"
+            tools:node="remove" />
+    </application>
+
+</manifest>

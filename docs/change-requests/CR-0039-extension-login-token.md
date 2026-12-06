@@ -1,4 +1,4 @@
-# CR-0036: 8-Character One-Time Extension Login Token
+# CR-0039: 8-Character One-Time Extension Login Token
 
 | Field                         | Value             |
 | ----------------------------- | ----------------- |
@@ -39,8 +39,8 @@
 
 | #   | File & section                    | Edit                                                                            | New/changed IDs        |
 | --- | --------------------------------- | ------------------------------------------------------------------------------- | ---------------------- |
-| 1   | `docs/features/auth.md` §4, §6, §9, §10 | Add `POST /auth/extension-login-token`, Redis one-time login check, audit events, and `AC-AUTH-13` | `FR-AUTH-16`, `AC-AUTH-13` |
-| 2   | `docs/change-requests/README.md`  | Index `CR-0036`                                                                 | `CR-0036`              |
+| 1   | `docs/features/auth.md` §4, §6, §9, §10 | Add `POST /auth/extension-login-token`, Redis one-time login check, audit events, and `AC-AUTH-14` | `FR-AUTH-17`, `AC-AUTH-14` |
+| 2   | `docs/change-requests/README.md`  | Index `CR-0039`                                                                 | `CR-0039`              |
 | 3   | `docs/PROJECT_STATE.md` & `docs/CHANGELOG.md` | Record implementation and verification                                          | —                      |
 
 ### 4.2 Code & roadmap impact
@@ -61,7 +61,7 @@
 
 | Commit | Summary |
 | ------ | ------- |
-| `e35c96d1` | Apply `CR-0036` docs and `FR-AUTH-16` / `AC-AUTH-13` |
+| `e35c96d1` | Apply `CR-0039` docs and `FR-AUTH-17` / `AC-AUTH-14` (renumbered from `CR-0036` on merge with `master`) |
 | `da14a194` | Add shared token constants and `ExtensionLoginTokenResponseSchema` |
 | `021f35f0` | Implement Redis-backed `POST /auth/extension-login-token`, atomic `/auth/login` consume, and API unit tests |
 | `6fac2cf6` | Regenerate OpenAPI, TypeScript SDK, and `limits.generated.json` |

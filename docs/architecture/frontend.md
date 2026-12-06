@@ -140,3 +140,7 @@ All env access goes through `lib/env.ts` (Zod-validated). Secrets never use the 
 **SCREEN controls:** Session page and interactive Mini/PiP share the host's visual pause state. Use one accessible, localized toggle, retain focus and announce its changed state. The shortcut is scoped to the focused session surface, not global. Keep a page control when interactive PiP is unavailable (FR-SCR-17).
 
 The SCREEN picker treats cancellation as a retryable status and real capture failures as alerts. The summary uses the existing SDK history hook; format checked times and map shared verdict/category/reason codes using next-intl in all three locales. Successful empty history renders no card.
+
+CR-0034: `/settings/account` is the first-party Web profile, sign-in method overview and Privacy & Data page. `/settings/privacy` remains a localized compatibility redirect. Provider code stays on isolated auth documents.
+
+CR-0035: Account uses bordered controls; link initiation opens its specific target in the isolated auth document. Avatar preview uses a same-origin authorized file and a temporary browser object URL; no provider photo imports.

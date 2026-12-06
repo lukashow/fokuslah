@@ -115,6 +115,10 @@ P1 (CR-0020): `tasks.parent_id` references an owned, non-`DRAFT`, non-`DONE` tas
 
 Forward migrations add nullable membership, new tables and indexes without rewriting existing migrations or inventing stages for legacy projects. Timetable commit validates the owner, source identity/fingerprint, conflicts and existing caps in one transaction; concurrent confirms yield at most one target per identity. No preview table, OCR page table or raw source media in SQL. Export/delete the owner's new persisted entities with existing policy.
 
+CR-0033: users may retain a local password and one unique Firebase UID. A nullable Firebase approved-method map records explicitly admitted provider identities; accounts that have not entered linking retain their existing sign-in. A non-null map requires a Firebase UID.
+
+CR-0034: users.pronouns is nullable private profile text. No backfill; the existing account creation timestamp remains unchanged.
+
 ## 4. Enums
 
 PostgreSQL enums are created with `pgEnum('<snake_name>', TUPLE)` in `src/enums.ts`, where `TUPLE` is imported from `@fokuslah/shared` (e.g. `SESSION_STATUSES = ['ACTIVE','COMPLETED','ABORTED'] as const`). Adding a value = add to the tuple → `pnpm db:generate` → migration `ALTER TYPE … ADD VALUE`. Removing/renaming enum values requires approval (destructive).
@@ -157,3 +161,5 @@ For a realistic local account, run `pnpm db:seed-demo <email> <password> <displa
 | Production | Postgres container on the VPS with a persistent volume and nightly `pg_dump` backups (deployment.md)                    |
 
 **M4-04 compatibility:** The owned session's validated monitoring configuration records the server-accepted SCREEN mode and consent version. Read missing mode as bound for existing SCREEN records. Use an additive schema change if required; no row per veto or Privacy Pause, and no frame, score or embedding columns.
+
+CR-0035: Add nullable private profile status, an avatar StoredObject pointer and Web auth session proof/method metadata. No existing pronouns are removed or backfilled.

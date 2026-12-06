@@ -44,6 +44,7 @@ import {
 } from '@fokuslah/ui';
 import { PageSkeleton, PillButton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
+import { useBlockingSettings, useSaveBlockingSettings } from '@/features/enforcement/blocking-api';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
@@ -92,6 +93,8 @@ export function FocusSetupForm() {
   const { connectionId } = useRealtimeSocket();
   const screen = useScreenSetup(connectionId);
   const preferences = useScreenPreferences();
+  const blockingSettings = useBlockingSettings();
+  const saveBlockingSettings = useSaveBlockingSettings();
   const savedHeartbeat = preferences.data?.monitoringDefaults.screenHeartbeatSeconds;
   const { register, handleSubmit, watch, setValue, formState } = useForm<
     SetupValues,
@@ -156,6 +159,30 @@ export function FocusSetupForm() {
     mobileAppBlocking: false,
     components: [],
   });
+  const blockingDirtyRef = useRef({ browser: false, mobile: false });
+  useEffect(() => {
+    const settings = blockingSettings.data;
+    if (!settings) return;
+    setProctoring((prev) => ({
+      ...prev,
+      browserBlocking: blockingDirtyRef.current.browser
+        ? prev.browserBlocking
+        : settings.focusModeEnabled,
+      mobileAppBlocking: blockingDirtyRef.current.mobile
+        ? prev.mobileAppBlocking
+        : Boolean(settings.androidFocusEnabled),
+    }));
+  }, [blockingSettings.data]);
+
+  const handleProctoringChange = (next: ProctoringSelection) => {
+    if (next.browserBlocking !== proctoring.browserBlocking) {
+      blockingDirtyRef.current.browser = true;
+    }
+    if (next.mobileAppBlocking !== proctoring.mobileAppBlocking) {
+      blockingDirtyRef.current.mobile = true;
+    }
+    setProctoring(next);
+  };
   const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
   const [pickError, setPickError] = useState(false);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
@@ -275,7 +302,7 @@ export function FocusSetupForm() {
     });
   };
 
-  const submit = handleSubmit((values) => {
+  const submit = handleSubmit(async (values) => {
     if (
       screen.selected &&
       (preferences.isPending ||
@@ -283,6 +310,26 @@ export function FocusSetupForm() {
         !screen.control.lease.for(screen.control.owner, null))
     )
       return;
+    const settings = blockingSettings.data;
+    if (settings) {
+      const blockingPatch: { focusModeEnabled?: boolean; androidFocusEnabled?: boolean } = {};
+      if (
+        blockingDirtyRef.current.browser &&
+        proctoring.browserBlocking !== settings.focusModeEnabled
+      ) {
+        blockingPatch.focusModeEnabled = proctoring.browserBlocking;
+      }
+      if (
+        blockingDirtyRef.current.mobile &&
+        settings.androidFocusEnabled !== undefined &&
+        proctoring.mobileAppBlocking !== settings.androidFocusEnabled
+      ) {
+        blockingPatch.androidFocusEnabled = proctoring.mobileAppBlocking;
+      }
+      if (Object.keys(blockingPatch).length > 0) {
+        await saveBlockingSettings.mutateAsync(blockingPatch).catch(() => undefined);
+      }
+    }
     const intended = values.intendedActivity?.trim();
     const input: StartFocusSessionInput = {
       ...values,
@@ -615,7 +662,7 @@ export function FocusSetupForm() {
         <Zone>
           <FocusProctoringPanel
             selection={proctoring}
-            onSelectionChange={setProctoring}
+            onSelectionChange={handleProctoringChange}
             screen={screen}
           />
         </Zone>
