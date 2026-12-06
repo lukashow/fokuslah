@@ -169,6 +169,13 @@
       "when": 1796546364182,
       "tag": "0023_profile_avatar_storage_purpose",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796572015581,
+      "tag": "0024_media_backgrounds",
+      "breakpoints": true
     }
   ]
 }
