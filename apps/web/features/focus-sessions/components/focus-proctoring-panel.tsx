@@ -220,6 +220,10 @@ export function FocusProctoringPanel({
             ready={webcamCalibrated}
             selected={faceOrGaze}
             onActivate={() => void activateFace()}
+            action={{
+              label: t('actions.recalibrate'),
+              onClick: () => router.push(APP_ROUTES.FOCUS_CALIBRATE),
+            }}
           />
         </ul>
         {cameraError ? (
@@ -245,6 +249,10 @@ export function FocusProctoringPanel({
             ready={extensionReady}
             selected={selection.browserBlocking}
             onActivate={activateBrowser}
+            action={{
+              label: t('actions.refresh'),
+              onClick: () => void installations.refetch?.(),
+            }}
           />
         </ul>
       </section>
@@ -263,6 +271,7 @@ export function FocusProctoringPanel({
             ready={companionConnected}
             selected={selection.mobileAppBlocking}
             onActivate={activateMobile}
+            action={{ label: t('actions.reconnect'), onClick: () => setDialog('companion-mobile') }}
           />
           <ProctoringCard
             size={cardSize}
@@ -275,6 +284,7 @@ export function FocusProctoringPanel({
             ready={companionConnected}
             selected={hand}
             onActivate={activateHand}
+            action={{ label: t('actions.recalibrate'), onClick: () => setDialog('companion-hand') }}
           />
         </ul>
       </section>

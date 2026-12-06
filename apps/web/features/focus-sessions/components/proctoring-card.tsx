@@ -8,7 +8,9 @@ import { cn } from '@fokuslah/ui/lib/utils';
  * One proctoring method in the Focus Proctoring grid: title on top, a single
  * method icon in the middle and a ready/not-ready status line at the bottom.
  * Activating the card runs the method's setup flow when it is not ready yet,
- * otherwise it toggles whether the method is part of the session.
+ * otherwise it toggles whether the method is part of the session. A method
+ * that needs its own setup (camera calibration, extension/phone reconnection)
+ * also exposes a small secondary action inside the card.
  *
  * The panel measures the natural width of every card and passes the largest
  * back as `size`, so all cards share the square footprint of the widest one.
@@ -22,6 +24,7 @@ export function ProctoringCard({
   size,
   buttonRef,
   onActivate,
+  action,
 }: {
   icon: IconName;
   title: string;
@@ -33,9 +36,11 @@ export function ProctoringCard({
   size?: number;
   buttonRef?: Ref<HTMLButtonElement>;
   onActivate: () => void;
+  /** Optional small setup action rendered inside the card. */
+  action?: { label: string; icon?: IconName; onClick: () => void };
 }) {
   return (
-    <li className="flex w-fit items-start">
+    <li className="relative flex w-fit items-start">
       <button
         ref={buttonRef}
         type="button"
@@ -81,6 +86,22 @@ export function ProctoringCard({
           <span>{status}</span>
         </span>
       </button>
+      {action ? (
+        <button
+          type="button"
+          aria-label={action.label}
+          title={action.label}
+          onClick={action.onClick}
+          className={cn(
+            'absolute right-1.5 top-1.5 z-10 grid size-7 place-items-center rounded-full border shadow-sm transition',
+            selected
+              ? 'border-white/30 bg-white/15 text-white hover:bg-white/25 dark:border-ink/20 dark:bg-ink/10 dark:text-ink dark:hover:bg-ink/20'
+              : 'border-black/10 bg-white/80 text-ink hover:bg-white dark:border-white/15 dark:bg-[#1d1e24]/80 dark:text-white dark:hover:bg-[#1d1e24]',
+          )}
+        >
+          <Icon name={action.icon ?? 'refresh'} className="size-3.5" />
+        </button>
+      ) : null}
     </li>
   );
 }

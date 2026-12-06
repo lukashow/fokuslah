@@ -196,6 +196,15 @@ describe('Focus Proctoring cards', () => {
     await waitFor(() => expect(fixture.companion.offer).toHaveBeenCalledTimes(1));
   });
 
+  it('opens calibration from the face card recalibrate action without toggling the method', () => {
+    fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
+    const onChange = renderPanel();
+    const faceCard = card('faceGaze').parentElement as HTMLElement;
+    fireEvent.click(within(faceCard).getByRole('button', { name: 'actions.recalibrate' }));
+    expect(fixture.push).toHaveBeenCalledWith(APP_ROUTES.FOCUS_CALIBRATE);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('asks for camera access then opens calibration when face tracking is not calibrated', async () => {
     const stop = vi.fn();
     fixture.getUserMedia.mockResolvedValue({ getTracks: () => [{ stop }] });
