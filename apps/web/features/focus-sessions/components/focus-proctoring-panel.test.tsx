@@ -13,6 +13,15 @@ const fixture = vi.hoisted(() => ({
     errorCode: null as string | null,
     secondsLeft: 0,
   },
+  devices: {
+    isSuccess: true,
+    data: [] as Array<{
+      id: string;
+      type: 'BROWSER_EXTENSION' | 'ANDROID';
+      revokedAt: string | null;
+      online: boolean;
+    }>,
+  },
   installations: { isSuccess: true, data: [] as Array<{ id: string }> },
   calibrated: { calibrated: false, calibratedAt: null as number | null, clear: vi.fn() },
   screen: {
@@ -63,7 +72,10 @@ vi.mock('@fokuslah/ui', () => ({
     <span data-icon={name} className={className} />
   ),
 }));
-vi.mock('@/features/devices/hooks', () => ({ useCompanionOffer: () => fixture.companion }));
+vi.mock('@/features/devices/hooks', () => ({
+  useCompanionOffer: () => fixture.companion,
+  useDevicesQuery: () => fixture.devices,
+}));
 vi.mock('@/features/enforcement/blocking-api', () => ({
   useBrowserInstallations: () => fixture.installations,
 }));
@@ -101,6 +113,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fixture.companion.state = { kind: 'idle' };
   fixture.companion.secondsLeft = 0;
+  fixture.devices = { isSuccess: true, data: [] };
   fixture.installations = { isSuccess: true, data: [] };
   fixture.calibrated = { calibrated: false, calibratedAt: null, clear: vi.fn() };
   fixture.screen = {
@@ -137,6 +150,10 @@ describe('Focus Proctoring cards', () => {
 
   it('marks ready methods with a strong selected inversion and the n/5 count', () => {
     fixture.installations = { isSuccess: true, data: [{ id: 'ext-1' }] };
+    fixture.devices = {
+      isSuccess: true,
+      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: true }],
+    };
     fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
     fixture.companion.state = { kind: 'connected' };
     renderPanel({ browserBlocking: true, mobileAppBlocking: true, components: ['HAND'] });
@@ -169,6 +186,26 @@ describe('Focus Proctoring cards', () => {
     expect(onChange).toHaveBeenCalledWith({ ...emptySelection, browserBlocking: true });
   });
 
+  it('toggles mobile app blocking independently without starting hand detection', () => {
+    fixture.devices = {
+      isSuccess: true,
+      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: false }],
+    };
+    fixture.companion.state = { kind: 'idle' };
+    const onChange = renderPanel();
+    expect(screen.getByText('status.appConnected')).toBeTruthy();
+    expect(screen.getByText('status.cameraNotReady')).toBeTruthy();
+
+    fireEvent.click(card('mobileAppBlocking'));
+    expect(onChange).toHaveBeenCalledWith({
+      ...emptySelection,
+      mobileAppBlocking: true,
+      components: [],
+    });
+    expect(fixture.companion.offer).not.toHaveBeenCalled();
+    expect(document.getElementById('companion-offer-heading')).toBeNull();
+  });
+
   it('opens the install dialog for a missing extension instead of selecting it', () => {
     const onChange = renderPanel();
     fireEvent.click(card('browserBlocking'));
@@ -181,16 +218,25 @@ describe('Focus Proctoring cards', () => {
     expect(within(extensionDialog as HTMLElement).getByText('firefox')).toBeTruthy();
   });
 
-  it('opens the 120-second phone popup for an unpaired app', async () => {
+  it('opens the Android install dialog without triggering a companion offer when no Android device is registered', () => {
+    const onChange = renderPanel();
+    fireEvent.click(card('mobileAppBlocking'));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(fixture.companion.offer).not.toHaveBeenCalled();
+    expect(document.getElementById('android-install-heading')?.textContent).toBe('title');
+    expect(document.getElementById('companion-offer-heading')).toBeNull();
+  });
+
+  it('opens the 120-second phone popup only for hand tracking when camera companion is not connected', async () => {
     fixture.companion.state = { kind: 'waiting' };
     fixture.companion.secondsLeft = 120;
     renderPanel();
-    fireEvent.click(card('mobileAppBlocking'));
+    fireEvent.click(card('hand'));
     expect(document.getElementById('companion-offer-heading')?.textContent).toBe('title');
     expect(screen.getByText('120')).toBeTruthy();
   });
 
-  it('starts a companion offer when the phone popup opens', async () => {
+  it('starts a companion offer when hand tracking opens the phone popup', async () => {
     renderPanel();
     fireEvent.click(card('hand'));
     await waitFor(() => expect(fixture.companion.offer).toHaveBeenCalledTimes(1));
@@ -203,6 +249,18 @@ describe('Focus Proctoring cards', () => {
     fireEvent.click(within(faceCard).getByRole('button', { name: 'actions.recalibrate' }));
     expect(fixture.push).toHaveBeenCalledWith(APP_ROUTES.FOCUS_CALIBRATE);
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('selects only HAND when finishing the companion dialog', () => {
+    fixture.companion.state = { kind: 'connected' };
+    const onChange = renderPanel();
+    // Clicking hand while connected toggles HAND directly without touching mobileAppBlocking
+    fireEvent.click(card('hand'));
+    expect(onChange).toHaveBeenCalledWith({
+      ...emptySelection,
+      mobileAppBlocking: false,
+      components: ['HAND'],
+    });
   });
 
   it('asks for camera access then opens calibration when face tracking is not calibrated', async () => {

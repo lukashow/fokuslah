@@ -78,6 +78,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Losing the face or moving the head out of range now needs 30 s to count as one violation; the reminder chimes every 10 s until acknowledged or recovered and can be snoozed for a minute.
 - **web:** The active focus HUD gains a **Face tracking** widget with a local live preview, head readings and monitoring state, including a status pill that shows when the head leaves the calibrated range.
 - **web:** Failed legacy sign-ins without an API error envelope (for example a gateway 500 or network failure) now say "Something went wrong" instead of blaming the email or password.
+- **shared/api:** Decouple Android focus and daily enforcement lock computation in `computeEnforcementState` from browser `focusModeEnabled` / `dailyAccountabilityEnabled`, so Android app blocking activates whenever `androidFocusEnabled` or `androidDailyEnabled` is enabled even when browser blocking is off.
+- **web:** Decouple Mobile App Blocking from Hand Detection in `FocusProctoringPanel` so selecting mobile app blocking checks registered Android devices (`GET /devices`) and persists `androidFocusEnabled` / `focusModeEnabled` on session start instead of triggering a camera Hand-Detection Companion Offer (`POST /companion-offers`).
+- **android:** Default the Hand Detection Camera Companion (`CameraCompanionPipeline`) to the front camera (`DEFAULT_FRONT_CAMERA`) with rear-camera fallback.
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
