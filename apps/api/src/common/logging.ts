@@ -21,6 +21,7 @@ const privateFields = [
   'keys',
   'body',
   'documentText',
+  'pronouns',
   'tabContext',
   'prompt',
   'embedding',

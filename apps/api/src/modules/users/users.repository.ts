@@ -42,6 +42,7 @@ export class UsersRepository {
     userId: string,
     patch: {
       displayName?: string;
+      pronouns?: string | null;
       userCategory?: UserCategory | null;
       focusAims?: FocusAim[];
     },

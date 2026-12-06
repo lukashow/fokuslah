@@ -86,6 +86,24 @@ describe('M1-03 users', () => {
     await app?.close();
   });
 
+  it('AC-USR-12: owner can edit and clear private pronouns without changing account creation', async () => {
+    const owner = await activeUser();
+    const other = await activeUser();
+    const original = await http.get('/api/v1/users/me').set(web).set(auth(owner.accessToken)).expect(200);
+    expect(original.body).toMatchObject({ pronouns: null, displayName: 'M1-03 User' });
+    expect(original.body.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    const update = (pronouns: string | null) => http.patch('/api/v1/users/me').set(web).set(auth(owner.accessToken)).send({ pronouns });
+    await update('😀'.repeat(51)).expect(400);
+    await update('they\n/them').expect(400);
+    const saved = await update('  they/them  ').expect(200);
+    expect(saved.body).toMatchObject({
+      id: owner.id, pronouns: 'they/them', createdAt: original.body.createdAt,
+    });
+    const otherMe = await http.get('/api/v1/users/me').set(web).set(auth(other.accessToken)).expect(200);
+    expect(otherMe.body).toMatchObject({ id: other.id, pronouns: null });
+    const cleared = await update(null).expect(200);
+    expect(cleared.body).toMatchObject({ pronouns: null, createdAt: original.body.createdAt });
+  });
   it('AC-USR-01: patching the theme changes only the theme', async () => {
     const user = await activeUser();
     const before = await http
