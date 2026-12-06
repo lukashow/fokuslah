@@ -26,13 +26,36 @@ const WASM_FILES = [
 const ENGINE_VERSION = 'mon3-engine-1';
 
 async function digest(path) {
-  return createHash('sha256').update(await readFile(path)).digest('hex');
+  return createHash('sha256')
+    .update(await readFile(path))
+    .digest('hex');
 }
 
 if (process.argv[2] === '--check') {
   // Presence check for CI: staged assets are local-only, so absence is normal
-  // in a clean checkout; the page degrades to a model-loading error.
+  // in a clean checkout; the page degrades to a model-loading error. When the
+  // model is present, verify the manifest digests so a partial copy is caught.
   if (!existsSync(join(dest, MODEL_NAME))) process.exit(0);
+  const manifestPath = join(dest, 'manifest.json');
+  if (!existsSync(manifestPath)) {
+    console.error('FaceLandmarker manifest is missing; re-run stage:face.');
+    process.exit(1);
+  }
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const files = Object.entries(manifest.files ?? {});
+  if (files.length === 0) {
+    console.error('FaceLandmarker manifest lists no files; re-run stage:face.');
+    process.exit(1);
+  }
+  for (const [name, expected] of files) {
+    const path = name === MODEL_NAME ? join(dest, name) : join(dest, 'wasm', name);
+    if (!existsSync(path) || (await digest(path)) !== expected) {
+      console.error(`FaceLandmarker asset missing or corrupt: ${name}; re-run stage:face.`);
+      process.exit(1);
+    }
+  }
+  process.stdout.write('FaceLandmarker assets verified.\n');
+  process.exit(0);
 }
 
 const modelArg = process.argv[2];

@@ -68,6 +68,12 @@ COPY --from=prune /repo/out/full/ .
 COPY --from=install --chown=node:node /repo/node_modules ./node_modules
 COPY --from=install --chown=node:node /repo/packages ./packages
 COPY --from=install --chown=node:node /repo/apps ./apps
+# The FaceLandmarker model is gitignored and must be staged on the build host
+# with `pnpm --filter @fokuslah/web stage:face <path>` before building. turbo
+# prune only copies tracked files, so copy it from the Docker build context.
+COPY apps/web/public/models/face-v1 ./apps/web/public/models/face-v1
+RUN test -f apps/web/public/models/face-v1/face_landmarker.task \
+  && node apps/web/tools/stage-face-landmarker.mjs --check
 # The manifest check needs the generation tool, which prune does not keep.
 COPY tools/codegen/media-manifest.mjs ./tools/codegen/media-manifest.mjs
 RUN pnpm --filter @fokuslah/web... build
