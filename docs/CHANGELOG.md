@@ -33,6 +33,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Serve focus-session sounds from the static `/sounds` path and keep the YouTube ambience volume enabled unless a separate music track is actually playing.
 - **web:** The active focus HUD now keeps only one drawer open at a time; the due-habits drawer uses the shared padding and shows an empty state when nothing is due, and the cycle/ETA line uses white text in dark mode.
 - **web:** Focus Proctoring selected cards now use a full ink/white inversion and the panel shows the selected method count as n/5.
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
