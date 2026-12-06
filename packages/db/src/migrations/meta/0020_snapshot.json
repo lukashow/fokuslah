@@ -1,6 +1,6 @@
 {
-  "id": "01242fee-fa5c-4ffd-b6ae-623281bb95da",
-  "prevId": "70479778-cdb4-4dff-82ab-21d5243ef9d9",
+  "id": "d0d8f19c-0666-4c34-95d0-2c9f8e832fc5",
+  "prevId": "c3ca6ffd-8d06-468a-8530-6f2e894a5133",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1044,12 +1044,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "pronouns": {
-          "name": "pronouns",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "display_name_required": {
           "name": "display_name_required",
@@ -4029,6 +4023,13 @@
           "type": "varchar(60)",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "icon": {
           "name": "icon",

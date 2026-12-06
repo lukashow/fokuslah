@@ -118,22 +118,22 @@ Always: `PROJECT_STATE.md`, the WP row in `ROADMAP.md`, `glossary.md`. Then:
 
 Root scripts are created in WP M0-01. Before that, inspect `package.json` files and do not assume a script exists.
 
-| Purpose                                                   | Command                                                                                                                                  |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Install                                                   | `pnpm install` (never another package manager; never delete the lockfile)                                                                |
-| Local infra (Postgres, Redis, Mailpit)                    | `docker compose up -d`                                                                                                                   |
-| Dev servers                                               | `pnpm dev` (web :3000, api :4000)                                                                                                        |
-| Build                                                     | `pnpm build`                                                                                                                             |
-| Lint / typecheck / format                                 | `pnpm lint` · `pnpm typecheck` · `pnpm format:check` (fix: `pnpm format`)                                                                |
-| Scoped checks                                             | `pnpm --filter <package> lint` · `… typecheck` · `… test`                                                                                |
-| Unit tests                                                | `pnpm test` · coverage `pnpm test:coverage`                                                                                              |
-| API e2e                                                   | `pnpm db:migrate:test && pnpm test:e2e:api`                                                                                              |
-| Web / extension e2e                                       | `pnpm test:e2e:web` · `pnpm test:e2e:extension`                                                                                          |
-| DB                                                        | `pnpm db:generate --name <snake_case>` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:studio`                                           |
-| Codegen                                                   | `pnpm generate` (OpenAPI + TS SDK) · `pnpm generate:icons` (Android drawables)                                                           |
-| i18n completeness                                         | `pnpm i18n:check`                                                                                                                        |
-| Docs consistency (links, IDs, ADR refs, deprecated terms) | `pnpm docs:check` (available now; run before every docs commit)                                                                          |
-| Android                                                   | `cd apps/android && ./gradlew :app:testDebugUnitTest` · `:app:assembleDebug` · `:app:lint` · `:app:connectedDebugAndroidTest` (emulator) |
+| Purpose                                                   | Command                                                                                                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Install                                                   | `pnpm install` (never another package manager; never delete the lockfile)                                                                              |
+| Local infra (Postgres, Redis, Mailpit)                    | `docker compose up -d`                                                                                                                                 |
+| Dev servers                                               | `pnpm dev` (web :3000, api :4000)                                                                                                                      |
+| Build                                                     | `pnpm build`                                                                                                                                           |
+| Lint / typecheck / format                                 | `pnpm lint` · `pnpm typecheck` · `pnpm format:check` (fix: `pnpm format`)                                                                              |
+| Scoped checks                                             | `pnpm --filter <package> lint` · `… typecheck` · `… test`                                                                                              |
+| Unit tests                                                | `pnpm test` · coverage `pnpm test:coverage`                                                                                                            |
+| API e2e                                                   | `pnpm db:migrate:test && pnpm test:e2e:api`                                                                                                            |
+| Web / extension e2e                                       | `pnpm test:e2e:web` · `pnpm test:e2e:extension`                                                                                                        |
+| DB                                                        | `pnpm db:generate --name <snake_case>` · `pnpm db:migrate` · `pnpm db:seed` · `pnpm db:seed-demo <email> <password> <display-name>` · `pnpm db:studio` |
+| Codegen                                                   | `pnpm generate` (OpenAPI + TS SDK) · `pnpm generate:icons` (Android drawables)                                                                         |
+| i18n completeness                                         | `pnpm i18n:check`                                                                                                                                      |
+| Docs consistency (links, IDs, ADR refs, deprecated terms) | `pnpm docs:check` (available now; run before every docs commit)                                                                                        |
+| Android                                                   | `cd apps/android && ./gradlew :app:testDebugUnitTest` · `:app:assembleDebug` · `:app:lint` · `:app:connectedDebugAndroidTest` (emulator)               |
 
 Destructive commands (`docker compose down -v`, dropping databases, `git reset --hard`, `git clean -fd`) require approval.
 

@@ -64,6 +64,10 @@
 | ------ | -------------------------------------------------------------------------- |
 | 570aa16f, 2267ad14, fa81761e | Add migrations 0021–0022, private status, encrypted avatars and Web-session linking proof. |
 
+### Integration migration numbering
+
+Master retains `0019_habit_description`. The earlier auth-branch numbers in this log refer to disposable localhost runs. In the integration history, approved sign-in methods, pronouns, private profile/session proof, and the avatar storage purpose are regenerated as `0020`–`0023`, in that order. For upgrades, start from master’s applied migration history; do not reuse a disposable database that already applied the old numbering.
+
 ### Local verification (2026-12-06)
 
 - Chromium 159.0.8154.6 and Firefox 159.0 passed the flags-off Account smoke: hidden pronouns, status save/clear, private photo upload/removal, localized Privacy & Data redirects, light/dark rendering and no third-party requests from the measured settings pages.

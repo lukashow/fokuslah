@@ -4,6 +4,7 @@ import type {
   CreateTaskInput,
   Task,
   TaskDetail,
+  TaskFillResult,
   TaskList,
   TaskListQuery,
   UpdateTaskInput,
@@ -77,6 +78,30 @@ export function useCreateTaskMutation() {
       return unwrap(data, error) as unknown as Task;
     },
     onSuccess: () => queries.invalidateQueries({ queryKey: taskKeys.all }),
+  });
+}
+
+export function useFillTaskMutation() {
+  return useMutation({
+    mutationFn: async (title: string) => {
+      const { data, error } = await api.POST('/tasks/fill', { body: { title } });
+      return unwrap(data, error) as unknown as TaskFillResult;
+    },
+  });
+}
+
+export function useDeleteTaskMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await api.DELETE('/tasks/{id}', { params: { path: { id } } });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queries.invalidateQueries({ queryKey: taskKeys.all });
+      // Future task blocks are cancelled server-side; refresh the planner too.
+      void queries.invalidateQueries({ queryKey: ['calendar'] });
+    },
   });
 }
 

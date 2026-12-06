@@ -6,6 +6,9 @@ import type {
   FocusSessionDetail,
   FocusSessionList,
   FocusSessionState,
+  PickSessionTasksResult,
+  SessionAiSummary,
+  SessionDraft,
   SessionSummary,
   SessionTaskPanel,
   StartFocusSessionInput,
@@ -38,7 +41,12 @@ function publishState(queries: QueryClient, state: FocusSessionState) {
   );
   queries.setQueriesData<ActiveFocusSession>(
     { queryKey: focusSessionKeys.activeRoot },
-    (current) => (current?.session?.id === state.id ? { ...current, session: state } : current),
+    (current) => {
+      if (current?.session?.id !== state.id) return current;
+      // An ended session must never linger in the "active" cache: the setup
+      // screen would keep offering to continue a session that no longer exists.
+      return state.status === 'ACTIVE' ? { ...current, session: state } : { session: null };
+    },
   );
   void queries.invalidateQueries({ queryKey: focusSessionKeys.panelRoot });
   void queries.invalidateQueries({ queryKey: ['tasks'] });
@@ -90,6 +98,20 @@ export function useFocusSessionSummaryQuery(id: string) {
   });
 }
 
+export function useSessionAiSummaryQuery(id: string, enabled = true) {
+  const token = useStateToken();
+  return useQuery({
+    enabled: Boolean(token) && Boolean(id) && enabled,
+    queryKey: focusSessionKeys.aiSummary(id),
+    queryFn: async () => {
+      const { data, error } = await api.POST('/focus-sessions/{id}/ai-summary', {
+        params: { path: { id } },
+      });
+      return unwrap(data, error) as unknown as SessionAiSummary;
+    },
+  });
+}
+
 export function useFocusSessionHistoryQuery(page = 1, limit = 20, status?: SessionStatus) {
   const token = useStateToken();
   return useQuery({
@@ -114,6 +136,28 @@ export function useSessionTaskPanelQuery(sessionId: string, enabled = true) {
         params: { query: { sessionId } },
       });
       return unwrap(data, error) as unknown as SessionTaskPanel;
+    },
+  });
+}
+
+export function useGenerateSessionDraftMutation() {
+  return useMutation({
+    mutationFn: async (taskIds: string[]) => {
+      const { data, error } = await api.POST('/focus-sessions/generate', {
+        body: { taskIds },
+      });
+      return unwrap(data, error) as unknown as SessionDraft;
+    },
+  });
+}
+
+export function usePickSessionTasksMutation() {
+  return useMutation({
+    mutationFn: async (taskIds: string[]) => {
+      const { data, error } = await api.POST('/focus-sessions/pick-tasks', {
+        body: { taskIds },
+      });
+      return unwrap(data, error) as unknown as PickSessionTasksResult;
     },
   });
 }
@@ -233,6 +277,9 @@ export function useEndFocusSessionMutation() {
     },
     onSuccess: (state) => {
       publishState(queries, state);
+      // The realtime `session:ended` event may arrive after the client already
+      // navigated back; refetch the active slot instead of trusting the cache.
+      void queries.invalidateQueries({ queryKey: focusSessionKeys.activeRoot });
       void queries.invalidateQueries({ queryKey: focusSessionKeys.historyRoot });
     },
   });

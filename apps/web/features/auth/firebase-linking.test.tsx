@@ -6,15 +6,20 @@ import { FirebaseLinking } from './firebase-linking';
 const owner = '39c43f44-de54-47dd-9c4f-522e4106c205';
 const fixture = vi.hoisted(() => ({
   post: vi.fn(),
-  replace: vi.fn(),
   returnedUser: vi.fn(),
+  signOut: vi.fn(),
+  signInWithPopup: vi.fn(),
+  linkWithPopup: vi.fn(),
+  signInWithCredential: vi.fn(),
 }));
 
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
+  useTranslations: () => (key: string) => key,
+}));
 vi.mock('@/components/design', () => ({ PillButton: 'button' }));
 vi.mock('@/i18n/navigation', () => ({
   Link: (props: ComponentProps<'a'>) => <a {...props} />,
-  useRouter: () => fixture,
 }));
 vi.mock('@/lib/api-client', () => ({ api: { POST: fixture.post } }));
 vi.mock('@/providers/auth-provider', () => ({
@@ -26,8 +31,18 @@ vi.mock('./firebase-client', () => ({
   returnedUser: fixture.returnedUser,
   clearReturnedUser: vi.fn(),
   sdk: {
-    signOut: async () => undefined,
-    GithubAuthProvider: { credentialFromResult: () => undefined },
+    signOut: fixture.signOut,
+    signInWithPopup: fixture.signInWithPopup,
+    linkWithPopup: fixture.linkWithPopup,
+    signInWithCredential: fixture.signInWithCredential,
+    GoogleAuthProvider: class {
+      setCustomParameters = vi.fn();
+    },
+    GithubAuthProvider: class {
+      addScope = vi.fn();
+      static credentialFromResult = (result: { accessToken?: string }) =>
+        result.accessToken ? { accessToken: result.accessToken } : undefined;
+    },
   },
 }));
 
@@ -39,6 +54,7 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('BroadcastChannel', undefined);
   vi.resetAllMocks();
+  fixture.signOut.mockResolvedValue(undefined);
   sessionStorage.clear();
   element = document.createElement('div');
   document.body.append(element);
@@ -76,6 +92,11 @@ it('shows only progress during a direct connection and still asks for proof when
 
 it('returns to Account automatically only after a matching provider return and successful completion', async () => {
   const close = vi.spyOn(window, 'close').mockImplementation(() => undefined);
+  const navigate = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    expect(this.getAttribute('href')).toBe('/en/settings/account#sign-in-methods');
+  });
   const attempt = 'a'.repeat(43);
   sessionStorage.setItem(
     'fk_link_redirect',
@@ -94,9 +115,7 @@ it('returns to Account automatically only after a matching provider return and s
   });
   expect(close).toHaveBeenCalledOnce();
   expect(element.querySelector('[role="status"]')?.textContent).toBe('connectedReturning');
-  await vi.waitFor(() =>
-    expect(fixture.replace).toHaveBeenCalledWith('/settings/account#sign-in-methods'),
-  );
+  await vi.waitFor(() => expect(navigate).toHaveBeenCalledOnce());
 });
 
 it.each(['google.com', 'github.com'] as const)(
@@ -133,3 +152,41 @@ it('explains a provider account conflict on redirect instead of asking users to 
   expect(element.querySelector('[role="alert"]')?.textContent).toBe('conflict');
   expect(fixture.post).toHaveBeenCalledTimes(1);
 });
+
+it.each(['start', 'cancel', 'complete'])(
+  'requires fresh original proof and signs out after terminal %s failure',
+  async (failure) => {
+    const result = {
+      accessToken: 'mock-access',
+      user: { email: 'owner@example.test', getIdToken: async () => 'mock-id' },
+    };
+    fixture.post
+      .mockResolvedValueOnce({
+        data: { legacyPassword: false, firebaseIdentity: true, methods: ['google.com'] },
+      })
+      .mockResolvedValueOnce(
+        failure === 'start' ? { error: {} } : { data: { attempt: 'a'.repeat(43) } },
+      )
+      .mockRejectedValueOnce(new Error('Request failed'));
+    fixture.signInWithPopup.mockResolvedValue(result);
+    fixture.signInWithCredential.mockResolvedValue(result);
+    if (failure === 'cancel')
+      fixture.linkWithPopup.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
+    else fixture.linkWithPopup.mockResolvedValue(result);
+    await act(async () => root.render(<FirebaseLinking requestedMethod="github.com" />));
+    const submit = async () =>
+      act(async () =>
+        element
+          .querySelector('form')
+          ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+      );
+    await submit();
+    if (failure !== 'start') await submit();
+    expect(fixture.signOut).toHaveBeenCalledOnce();
+    expect(element.querySelector('[role="alert"]')?.textContent).toBe('failed');
+    expect(element.querySelector('button[type=submit]')?.textContent).toBe('prove');
+    fixture.post.mockResolvedValueOnce({ error: {} });
+    await submit();
+    expect(fixture.signInWithPopup).toHaveBeenCalledTimes(2);
+  },
+);

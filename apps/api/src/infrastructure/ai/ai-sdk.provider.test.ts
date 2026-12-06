@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { MockProvider } from './mock.provider';
 import { parseEnv } from '../../config/env';
 import { createScreenProvider } from './ai.module';
@@ -25,6 +26,14 @@ const ilmu = {
   model: 'reviewed-vision',
   apiKey: 'ilmu-fixture-only',
   baseURL: 'https://reviewed.invalid/v1',
+};
+const anthropic = {
+  ...options,
+  provider: 'anthropic' as const,
+  model: 'custom-anthropic-model',
+  textModel: 'ilmu-glm-5.3-flash',
+  apiKey: 'anthropic-fixture-only',
+  baseURL: 'https://gateway.invalid/v1',
 };
 const verdict = {
   relevance: 'RELEVANT',
@@ -124,6 +133,52 @@ describe('AiSdkProvider (offline)', () => {
       store: false,
       response_format: { type: 'json_schema', json_schema: { strict: true } },
     });
+  });
+
+  it('dispatches through the custom Anthropic gateway and logs its own provider/model', async () => {
+    const generate = vi.fn(async () => ({ object: verdict, usage }));
+    await expect(
+      new AiSdkProvider(anthropic, clock, generate).classifyScreen(input),
+    ).resolves.toEqual({
+      classification: verdict,
+      ...usage,
+    });
+    expect(Logger.prototype.log).toHaveBeenCalledExactlyOnceWith({
+      provider: 'anthropic',
+      model: anthropic.model,
+      promptVersion: SCREEN_PROMPT_VERSION,
+      latencyMs: 0,
+      ...usage,
+      code: 'OK',
+    });
+  });
+
+  it('generates schema-validated JSON with the configured text model and delimited data', async () => {
+    const schema = z.object({ subject: z.string() });
+    const generateJson = vi.fn(async () => ({
+      object: { subject: 'focus' },
+      usage: { inputTokens: 3, outputTokens: 4 },
+    }));
+    const provider = new AiSdkProvider(anthropic, clock, undefined, generateJson);
+    await expect(
+      provider.generateJson({ schema, prompt: 'Summarize it', data: { seed: 1 } }),
+    ).resolves.toEqual({ object: { subject: 'focus' }, inputTokens: 3, outputTokens: 4 });
+    expect(generateJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schema,
+        maxRetries: 0,
+        prompt: expect.stringContaining('<<<DATA>>>'),
+        experimental_telemetry: { isEnabled: false, recordInputs: false, recordOutputs: false },
+      }),
+    );
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'anthropic',
+        model: 'ilmu-glm-5.3-flash',
+        kind: 'json',
+        code: 'OK',
+      }),
+    );
   });
 
   it('isolates the ILMU destination, authorization and serialized schema on both attempts', async () => {

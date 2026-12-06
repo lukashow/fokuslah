@@ -23,15 +23,19 @@ Feature modules (`screen-monitoring`, `planner`) depend on `AiProvider` (injecte
 
 | API setting                       | Screen provider contract                                                                                                                             |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AI_PROVIDER`                     | `mock` (dev/test), `openai` or `ilmu` (screen checks only). Production rejects mock; no selection leaves AI unavailable. No automatic failover.      |
-| `AI_MODEL_SCREEN`                 | OpenAI requires an explicit model; ILMU defaults to `ilmu-vision-v1.3` unless overridden. Resolve once for dispatch, verdict metadata and logs.      |
-| `OPENAI_API_KEY` / `ILMU_API_KEY` | Require the selected vendor’s nonblank server key; never borrow another vendor’s credentials.                                                        |
-| `ILMU_API_BASE_URL`               | Optional API-only override; default `https://api.ilmu.ai/v1`. Require HTTPS; reject userinfo, query and fragment. OpenAI retains its fixed endpoint. |
-| `AI_PROVIDER_RETENTION_VERIFIED`  | Require `true` for either real provider; see the [deployment release gate](./deployment.md#release-gate-real-screen-providers).                      |
-| `AI_TIMEOUT_MS` / `AI_QUOTA_*`    | Existing bounded timeout and quotas apply to both vendors (BR-AI-01).                                                                                |
-| `AI_MODEL_PLANNING`               | Text-only planner setting; ILMU screen selection does not enable planner dispatch.                                                                   |
+| `AI_PROVIDER`                     | `mock` (dev/test), `openai`, `ilmu` or `anthropic` (screen checks only). Production rejects mock; no selection leaves AI unavailable. No automatic failover. |
+| `AI_MODEL_SCREEN`                 | OpenAI requires an explicit model; ILMU defaults to `ilmu-vision-v1.3`; Anthropic falls back to `ANTHROPIC_MODEL`. Resolve once for dispatch and logs. |
+| `AI_MODEL_TEXT`                   | Text/JSON generation model for `AiProvider.generateJson`; defaults to `ilmu-glm-5.3-flash`.                                                          |
+| `OPENAI_API_KEY` / `ILMU_API_KEY` | Require the selected vendor’s nonblank server key; never borrow another vendor’s credentials.                                                         |
+| `ILMU_API_BASE_URL`               | Optional API-only override; default `https://api.ilmu.ai/v1`. Require HTTPS; reject userinfo, query and fragment. OpenAI retains its fixed endpoint.  |
+| `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | Required for `AI_PROVIDER=anthropic`; a custom Anthropic-format gateway only (HTTPS, no userinfo/query/fragment).                    |
+| `AI_PROVIDER_RETENTION_VERIFIED`  | Require `true` for every real provider; see the [deployment release gate](./deployment.md#release-gate-real-screen-providers).                         |
+| `AI_TIMEOUT_MS` / `AI_QUOTA_*`    | Existing bounded timeout and quotas apply to all vendors (BR-AI-01).                                                                                 |
+| `AI_MODEL_PLANNING`               | Text-only planner setting; ILMU screen selection does not enable planner dispatch.                                                                    |
 
-Both real screen providers use the existing `@ai-sdk/openai` Chat Completions adapter behind `AiProvider` (ADR 0011). Construct it with the explicitly resolved API-only key and base URL. Set `redirect: 'error'`; never consult ambient SDK base-URL variables. Google is not a supported screen selector. OpenAI, ILMU and the deterministic mock are implemented for screen checks (CR-0017). Adapter support is not approval for production dispatch.
+OpenAI and ILMU use the `@ai-sdk/openai` Chat Completions adapter; Anthropic-format gateways use `@ai-sdk/anthropic`. Both sit behind `AiProvider` (ADR 0011). Construct them with the explicitly resolved API-only key and base URL. Set `redirect: 'error'`; never consult ambient SDK base-URL variables. Google is not a supported screen selector. OpenAI, ILMU, Anthropic-format gateways and the deterministic mock are implemented for screen checks (CR-0017). Adapter support is not approval for production dispatch.
+
+`AiProvider.generateJson` is the shared text/JSON path for later AI-integration features: callers pass a Zod output schema, an instruction prompt and optional input data. The adapter serializes data inside `<<<DATA>>>` delimiters, disables SDK telemetry and retries, and returns the validated object plus token usage. Never log prompts, data or outputs.
 
 For screen dispatch, feature code uses the metered `ScreenAiService`, not the raw adapter. PostgreSQL locks the owner's `SCREEN_CHECK` row for the local date at admission and increments usage and token totals only on success. A Redis counter accelerates checks but cannot grant a slot or reject one without durable confirmation. Holding that transaction through the provider call costs a database connection; a per-process admission guard reserves pool capacity for other API work. The caller's cancellation and the bounded timeout cover dispatch and validation retry. A fresh confirmation goes through the same admission path; a cache hit must not call the service.
 

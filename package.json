@@ -22,6 +22,7 @@
     "db:migrate:test": "pnpm --filter @fokuslah/db exec drizzle-kit migrate --config drizzle.test.config.ts",
     "db:migrate": "pnpm --filter @fokuslah/db db:migrate",
     "db:seed": "pnpm --filter @fokuslah/db db:seed",
+    "db:seed-demo": "pnpm --filter @fokuslah/db db:seed-demo",
     "android:build": "cd apps/android && ./gradlew :app:assembleDebug",
     "android:run": "cd apps/android && ./gradlew :app:installDebug && adb shell am start -n com.stuckqueuevalley.fokuslah/.ui.MainActivity",
 	"android:build:release": "cd apps/android && ./gradlew :app:assembleRelease",

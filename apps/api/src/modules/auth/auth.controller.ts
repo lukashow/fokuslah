@@ -32,6 +32,7 @@ import { FirebaseBroker } from './firebase-broker';
 import { AuthService } from './auth.service';
 import {
   ForgotPasswordRateLimit,
+  HandoffExchangeRateLimit,
   LoginRateLimit,
   FirebaseExchangeRateLimit,
   RefreshRateLimit,
@@ -39,8 +40,12 @@ import {
 } from './auth-rate-limit.decorator';
 import { FirebaseAuthRoute } from './firebase-auth-feature.guard';
 import {
+  AuthHandoffExchangeDto,
+  AuthHandoffIssueDto,
+  AuthHandoffIssueResultDto,
   AuthResultDto,
   AuthSessionListDto,
+  ExtensionLoginTokenResponseDto,
   ForgotPasswordDto,
   FirebaseDeletionProofDto,
   FirebaseExchangeDto,
@@ -161,6 +166,56 @@ export class AuthController {
     return {
       proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
     };
+  }
+
+  @Post('extension-login-token')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Issue a one-time 8-character login code for the browser extension',
+    operationId: 'auth_issueExtensionLoginToken',
+  })
+  @ZodResponse({ status: 201, type: ExtensionLoginTokenResponseDto })
+  @ApiErrors('FORBIDDEN', 'RATE_LIMITED')
+  async issueExtensionLoginToken(@Req() request: Request, @CurrentUser() user: User) {
+    return this.auth.issueExtensionLoginToken(user.id, user.authSessionId, this.client(request));
+  }
+
+  @Post('handoff/issue')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in',
+    operationId: 'auth_issueHandoff',
+  })
+  @ZodResponse({ status: 201, type: AuthHandoffIssueResultDto })
+  @ApiErrors('AUTH_INVALID_CREDENTIALS', 'FORBIDDEN')
+  async issueHandoff(
+    @Body() body: AuthHandoffIssueDto,
+    @Req() request: Request,
+    @CurrentUser() user: User,
+  ) {
+    this.requireWebOrigin(request);
+    if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    return this.auth.issueHandoff(user.id, user.authSessionId, body, this.client(request));
+  }
+
+  @Post('handoff/exchange')
+  @Public()
+  @HandoffExchangeRateLimit()
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Exchange a one-time PKCE handoff code for an Android or Extension session',
+    operationId: 'auth_exchangeHandoff',
+  })
+  @ZodResponse({ status: 200, type: AuthResultDto })
+  @ApiErrors('AUTH_TOKEN_INVALID', 'AUTH_INVALID_CREDENTIALS', 'FORBIDDEN', 'RATE_LIMITED')
+  async exchangeHandoff(
+    @Body() body: AuthHandoffExchangeDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.exchangeHandoff(body, this.client(request));
+    return this.respond(result, request, response);
   }
 
   private requireWebOrigin(request: Request) {

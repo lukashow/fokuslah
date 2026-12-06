@@ -1,5 +1,5 @@
 {
-  "id": "70479778-cdb4-4dff-82ab-21d5243ef9d9",
+  "id": "c3ca6ffd-8d06-468a-8530-6f2e894a5133",
   "prevId": "74cd2dca-728f-4782-b71f-e484ad586792",
   "version": "7",
   "dialect": "postgresql",
@@ -1033,12 +1033,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "firebase_approved_methods": {
-          "name": "firebase_approved_methods",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
         "display_name": {
           "name": "display_name",
           "type": "text",
@@ -1199,11 +1193,7 @@
       "checkConstraints": {
         "users_auth_identity_chk": {
           "name": "users_auth_identity_chk",
-          "value": "\"users\".\"password_hash\" IS NOT NULL OR \"users\".\"firebase_uid\" IS NOT NULL"
-        },
-        "users_firebase_approved_methods_chk": {
-          "name": "users_firebase_approved_methods_chk",
-          "value": "\"users\".\"firebase_approved_methods\" IS NULL OR (\"users\".\"firebase_uid\" IS NOT NULL AND jsonb_typeof(\"users\".\"firebase_approved_methods\") = 'object' AND \"users\".\"firebase_approved_methods\" <> '{}'::jsonb)"
+          "value": "(\"users\".\"password_hash\" IS NULL) <> (\"users\".\"firebase_uid\" IS NULL)"
         }
       },
       "isRLSEnabled": false
@@ -4023,6 +4013,13 @@
           "type": "varchar(60)",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "icon": {
           "name": "icon",

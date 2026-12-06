@@ -1,4 +1,5 @@
 import type { ScreenClassification } from '@fokuslah/schemas';
+import type { z } from 'zod';
 import type { ScreenPromptInput } from './prompts/screen-relevance.v2';
 
 /** Internal P1 port. The planner adds its own call at M9; no feature imports the SDK. */
@@ -16,6 +17,24 @@ export type ScreenCallResult = {
   inputTokens: number;
   outputTokens: number;
 };
+
+/** Generic structured generation used by later AI-integration features. */
+export type JsonGenerationInput = {
+  schema: z.ZodType;
+  /** What the model should produce. Keep user data in `data`, not concatenated here. */
+  prompt: string;
+  /** Optional input payload serialized as delimited data, never as instructions. */
+  data?: unknown;
+  system?: string;
+  signal?: AbortSignal;
+};
+export type JsonGenerationResult = {
+  object: unknown;
+  inputTokens: number;
+  outputTokens: number;
+};
+
 export interface AiProvider {
   classifyScreen(input: ScreenCallInput): Promise<ScreenCallResult>;
+  generateJson(input: JsonGenerationInput): Promise<JsonGenerationResult>;
 }

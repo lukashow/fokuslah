@@ -218,6 +218,20 @@ export function useDeleteEventMutation() {
   });
 }
 
+export function usePlaceFlexibleMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, startsAt }: { id: string; startsAt: string }) => {
+      const { data, error } = await api.PUT('/flexible-placements/{id}', {
+        params: { path: { id } },
+        body: { startsAt },
+      });
+      return unwrap(data, error);
+    },
+    onSuccess: () => queries.invalidateQueries({ queryKey: calendarKeys.all }),
+  });
+}
+
 export function useCreateTaskBlockMutation() {
   const queries = useQueryClient();
   return useMutation({

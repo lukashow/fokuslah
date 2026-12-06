@@ -15,6 +15,7 @@ import { SessionHabits } from '@/features/habits';
 import { PageSkeleton } from '@/components/design/skeleton';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
 import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
+import { getAuthStore } from '@/stores/auth';
 import { forgetHostSession, isRememberedHost, rememberHostSession } from './host-recovery';
 import { clockOffsetMs, formatClock, readTimer, serverNowMs } from './timer';
 import {
@@ -205,6 +206,44 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
       router.replace(APP_ROUTES.FOCUS_SESSION_SUMMARY(sessionId));
     }
   }, [session, router, sessionId]);
+
+  // Warn before a reload, close or external navigation loses the active timer.
+  // Observers may close freely: their tab does not own the session clock.
+  useEffect(() => {
+    if (session?.status !== 'ACTIVE' || !session.isHost) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [session?.status, session?.isHost]);
+
+  // If the host confirms leaving, end the session server-side with a keepalive
+  // request so the next visit cannot see a ghost active session.
+  useEffect(() => {
+    if (session?.status !== 'ACTIVE' || !session.isHost) return;
+    let sent = false;
+    const endOnExit = (event: PageTransitionEvent) => {
+      if (event.persisted || sent) return;
+      sent = true;
+      forgetHostSession(sessionId);
+      const token = getAuthStore().getState().session?.accessToken;
+      if (!token) return;
+      void fetch(`/api/v1/focus-sessions/${sessionId}/end`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'X-Client-Type': 'WEB',
+        },
+        body: '{}',
+        keepalive: true,
+      }).catch(() => undefined);
+    };
+    window.addEventListener('pagehide', endOnExit);
+    return () => window.removeEventListener('pagehide', endOnExit);
+  }, [session?.status, session?.isHost, sessionId]);
 
   // Immersive mode: the navigation chrome hides while the timer runs and
   // returns on pause, end or navigation (route change resets the store).

@@ -1,13 +1,26 @@
 'use client';
 
 import { create } from 'zustand';
+import type { UserPreferences } from '@fokuslah/schemas';
 
 export type LoopMode = 'off' | 'all' | 'one';
+export type BackgroundScene = UserPreferences['ambience']['backgroundScene'];
+export type BackgroundSettings = UserPreferences['ambience']['backgroundSettings'];
+
+export const DEFAULT_BACKGROUND_SETTINGS: BackgroundSettings = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+  temperature: 0,
+  blur: 0,
+};
 
 interface AmbienceState {
   musicAssetId: string | null;
   backgroundAssetId: string | null;
   youtubeVideoId: string | null;
+  backgroundScene: BackgroundScene;
+  backgroundSettings: BackgroundSettings;
   /** YouTube ambience video volume 0–100; 0 means muted (default). */
   youtubeVolume: number;
   /** Streaming radio volume 0–100; separate from the YouTube video volume. */
@@ -21,11 +34,15 @@ interface AmbienceState {
     musicAssetId?: string | null;
     backgroundAssetId?: string | null;
     youtubeVideoId?: string | null;
+    backgroundScene?: BackgroundScene;
   }): void;
+  setBackgroundSettings(patch: Partial<BackgroundSettings>): void;
   syncPreferences(input: {
     musicAssetId: string | null;
     backgroundAssetId: string | null;
     youtubeVideoId: string | null;
+    backgroundScene: BackgroundScene;
+    backgroundSettings: BackgroundSettings;
     volume: number;
     streamVolume: number;
   }): void;
@@ -45,6 +62,8 @@ export const useAmbienceStore = create<AmbienceState>((set) => ({
   musicAssetId: null,
   backgroundAssetId: null,
   youtubeVideoId: null,
+  backgroundScene: 'NONE',
+  backgroundSettings: DEFAULT_BACKGROUND_SETTINGS,
   youtubeVolume: 0,
   streamVolume: 50,
   currentId: null,
@@ -58,12 +77,19 @@ export const useAmbienceStore = create<AmbienceState>((set) => ({
       ...input,
       ...(input.musicAssetId !== undefined ? { currentId: input.musicAssetId } : {}),
     })),
+  setBackgroundSettings: (patch) =>
+    set((state) => ({
+      ...state,
+      backgroundSettings: { ...state.backgroundSettings, ...patch },
+    })),
   syncPreferences: (input) =>
     set((state) => ({
       ...state,
       musicAssetId: input.musicAssetId,
       backgroundAssetId: input.backgroundAssetId,
       youtubeVideoId: input.youtubeVideoId,
+      backgroundScene: input.backgroundScene,
+      backgroundSettings: input.backgroundSettings,
       volume: input.volume,
       streamVolume: input.streamVolume,
       // A refetch must not undo next/previous; only a changed saved track resets.

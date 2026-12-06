@@ -33,6 +33,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import {
+  Icon,
   Input,
   NumberInput,
   Select,
@@ -41,8 +42,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@fokuslah/ui';
-import { CheckboxItem, PageSkeleton } from '@/components/design';
+import { PageSkeleton, PillButton } from '@/components/design';
 import { useTasksQuery } from '@/features/tasks';
+import { useBlockingSettings, useSaveBlockingSettings } from '@/features/enforcement/blocking-api';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { rememberHostSession } from './host-recovery';
 import { BROWSER_ONLY_CONSENT_VERSION } from '@fokuslah/shared';
@@ -52,11 +54,14 @@ import {
   FocusProctoringPanel,
   type ProctoringSelection,
 } from './components/focus-proctoring-panel';
+import { FocusSetupTasks } from './components/focus-setup-tasks';
 import { readCustomTimerQuery } from './components/custom-timer';
 import {
   sessionErrorCode,
   useActiveFocusSessionQuery,
   useEndFocusSessionMutation,
+  useGenerateSessionDraftMutation,
+  usePickSessionTasksMutation,
   useStartFocusSessionMutation,
 } from './hooks';
 
@@ -81,11 +86,15 @@ export function FocusSetupForm() {
   const requestedTaskId = searchParams.get('task');
   const tasks = useTasksQuery('TODO');
   const start = useStartFocusSessionMutation();
+  const generateDraft = useGenerateSessionDraftMutation();
+  const pickTasks = usePickSessionTasksMutation();
   const active = useActiveFocusSessionQuery();
   const endSession = useEndFocusSessionMutation();
   const { connectionId } = useRealtimeSocket();
   const screen = useScreenSetup(connectionId);
   const preferences = useScreenPreferences();
+  const blockingSettings = useBlockingSettings();
+  const saveBlockingSettings = useSaveBlockingSettings();
   const savedHeartbeat = preferences.data?.monitoringDefaults.screenHeartbeatSeconds;
   const { register, handleSubmit, watch, setValue, formState } = useForm<
     SetupValues,
@@ -112,7 +121,9 @@ export function FocusSetupForm() {
 
   // FR-SES-02: entering the tab while a session is already running asks the
   // visitor to continue it on this device or end it, instead of a dead start.
-  const ongoing = active.data?.session ?? null;
+  // Only an ACTIVE row may block setup; a just-ended session can briefly survive
+  // in a stale cache and must not keep the continue/end dialog open.
+  const ongoing = active.data?.session?.status === 'ACTIVE' ? active.data.session : null;
   const [askedOngoing, setAskedOngoing] = useState(false);
   const showOngoingDialog =
     ongoing !== null && !askedOngoing && !start.isPending && !endSession.isPending;
@@ -132,16 +143,51 @@ export function FocusSetupForm() {
   };
 
   const taskIds = watch('taskIds') ?? [];
-  const currentTaskId = watch('currentTaskId');
   const timerConfig = watch('timerConfig');
   const categoryValue = watch('category');
   const preset = timerConfig.preset ?? 'CUSTOM';
+  const timerPills: { value: TimerPreset | 'CUSTOM'; label: string }[] = [
+    ...TIMER_PRESETS.map((value) => ({
+      value,
+      label: `${TIMER_PRESET_CONFIG[value].focusMinutes}/${TIMER_PRESET_CONFIG[value].shortBreakMinutes}`,
+    })),
+    { value: 'CUSTOM', label: t('timer.custom') },
+  ];
 
   const [proctoring, setProctoring] = useState<ProctoringSelection>({
     browserBlocking: false,
     mobileAppBlocking: false,
     components: [],
   });
+  const blockingDirtyRef = useRef({ browser: false, mobile: false });
+  useEffect(() => {
+    const settings = blockingSettings.data;
+    if (!settings) return;
+    setProctoring((prev) => ({
+      ...prev,
+      browserBlocking: blockingDirtyRef.current.browser
+        ? prev.browserBlocking
+        : settings.focusModeEnabled,
+      mobileAppBlocking: blockingDirtyRef.current.mobile
+        ? prev.mobileAppBlocking
+        : Boolean(settings.androidFocusEnabled),
+    }));
+  }, [blockingSettings.data]);
+
+  const handleProctoringChange = (next: ProctoringSelection) => {
+    if (next.browserBlocking !== proctoring.browserBlocking) {
+      blockingDirtyRef.current.browser = true;
+    }
+    if (next.mobileAppBlocking !== proctoring.mobileAppBlocking) {
+      blockingDirtyRef.current.mobile = true;
+    }
+    setProctoring(next);
+  };
+  const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
+  const [pickError, setPickError] = useState(false);
+  const [generatedFor, setGeneratedFor] = useState<string | null>(null);
+  const taskSignature = taskIds.join(',');
+  const generated = generatedFor !== null && generatedFor === taskSignature;
 
   const openTasks = tasks.data?.items ?? [];
 
@@ -193,16 +239,55 @@ export function FocusSetupForm() {
     const next = checked
       ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
       : taskIds.filter((id) => id !== taskId);
-    const nextCurrent =
-      currentTaskId && next.includes(currentTaskId) ? currentTaskId : (next[0] ?? null);
+    setGenerateError(null);
+    setPickError(false);
+    setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
-    setValue('currentTaskId', nextCurrent);
-    applyDefaults(nextCurrent, next);
+    setValue('currentTaskId', next[0] ?? null);
+    applyDefaults(next[0] ?? null, next);
   };
 
-  const chooseCurrent = (taskId: string) => {
-    setValue('currentTaskId', taskId);
-    applyDefaults(taskId, taskIds);
+  const generateForMe = () => {
+    if (taskIds.length === 0) {
+      setGenerateError('empty');
+      return;
+    }
+    const signature = taskIds.join(',');
+    setGenerateError(null);
+    generateDraft.mutate(taskIds, {
+      onSuccess: (draft) => {
+        setValue('name', draft.name, { shouldDirty: true, shouldValidate: true });
+        setValue('category', draft.category, { shouldDirty: true });
+        setValue('intendedActivity', draft.description, { shouldDirty: true });
+        setGeneratedFor(signature);
+      },
+      onError: () => setGenerateError('failed'),
+    });
+  };
+
+  const helpMePick = () => {
+    const candidates = openTasks.map((task) => task.id);
+    if (candidates.length === 0) return;
+    setPickError(false);
+    pickTasks.mutate(candidates, {
+      onSuccess: ({ taskIds: picked }) => {
+        setGenerateError(null);
+        setGeneratedFor(null);
+        setValue('taskIds', picked, { shouldValidate: true });
+        setValue('currentTaskId', picked[0] ?? null);
+        applyDefaults(picked[0] ?? null, picked);
+      },
+      onError: () => setPickError(true),
+    });
+  };
+
+  // The drag order of the selected list is the order of working through them.
+  const reorderSelected = (next: string[]) => {
+    setPickError(false);
+    setGeneratedFor(null);
+    setValue('taskIds', next, { shouldValidate: true });
+    setValue('currentTaskId', next[0] ?? null);
+    applyDefaults(next[0] ?? null, next);
   };
 
   const pickPreset = (value: TimerPreset | 'CUSTOM') => {
@@ -217,7 +302,7 @@ export function FocusSetupForm() {
     });
   };
 
-  const submit = handleSubmit((values) => {
+  const submit = handleSubmit(async (values) => {
     if (
       screen.selected &&
       (preferences.isPending ||
@@ -225,6 +310,26 @@ export function FocusSetupForm() {
         !screen.control.lease.for(screen.control.owner, null))
     )
       return;
+    const settings = blockingSettings.data;
+    if (settings) {
+      const blockingPatch: { focusModeEnabled?: boolean; androidFocusEnabled?: boolean } = {};
+      if (
+        blockingDirtyRef.current.browser &&
+        proctoring.browserBlocking !== settings.focusModeEnabled
+      ) {
+        blockingPatch.focusModeEnabled = proctoring.browserBlocking;
+      }
+      if (
+        blockingDirtyRef.current.mobile &&
+        settings.androidFocusEnabled !== undefined &&
+        proctoring.mobileAppBlocking !== settings.androidFocusEnabled
+      ) {
+        blockingPatch.androidFocusEnabled = proctoring.mobileAppBlocking;
+      }
+      if (Object.keys(blockingPatch).length > 0) {
+        await saveBlockingSettings.mutateAsync(blockingPatch).catch(() => undefined);
+      }
+    }
     const intended = values.intendedActivity?.trim();
     const input: StartFocusSessionInput = {
       ...values,
@@ -241,7 +346,8 @@ export function FocusSetupForm() {
           ...(screen.selected ? ['SCREEN' as const] : []),
         ],
       },
-      currentTaskId: values.taskIds.length > 0 ? (values.currentTaskId ?? null) : null,
+      // The first selected task (after drag reordering) is the current one.
+      currentTaskId: values.taskIds[0] ?? null,
       ...(connectionId ? { connectionId } : {}),
       ...(taskBlockId ? { taskBlockId } : {}),
     };
@@ -290,55 +396,27 @@ export function FocusSetupForm() {
               <p className="text-xs text-muted-foreground sm:text-sm">{t('body')}</p>
             </header>
 
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-semibold text-ink dark:text-white">
-                {t('tasks.label')}
-              </legend>
-              <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
-              {openTasks.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
-                  {openTasks.map((task) => {
-                    const checked = taskIds.includes(task.id);
-                    return (
-                      <li key={task.id}>
-                        <CheckboxItem
-                          id={`task-${task.id}`}
-                          checked={checked}
-                          disabled={!checked && taskIds.length >= SESSION_MAX_TASKS}
-                          onCheckedChange={(next) => toggleTask(task.id, next)}
-                          label={
-                            <label htmlFor={`task-${task.id}`} className="text-left">
-                              {task.title}
-                            </label>
-                          }
-                        >
-                          {checked ? (
-                            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <input
-                                type="radio"
-                                name="current-task"
-                                aria-label={t('tasks.current', { title: task.title })}
-                                className="mt-0.5 size-4 shrink-0 accent-ink focus-visible:ring-2 focus-visible:ring-ring"
-                                checked={currentTaskId === task.id}
-                                onChange={() => chooseCurrent(task.id)}
-                              />
-                              {t('tasks.current')}
-                            </label>
-                          ) : null}
-                        </CheckboxItem>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <p className="text-xs text-muted-foreground">
-                {taskIds.length >= SESSION_MAX_TASKS
-                  ? t('tasks.max')
-                  : t('tasks.count', { count: taskIds.length })}
-              </p>
-            </fieldset>
+            <div className="flex flex-wrap items-center justify-start gap-3">
+              <PillButton
+                type="button"
+                size="sm"
+                onClick={generateForMe}
+                disabled={generateDraft.isPending || generated}
+                className="gap-2"
+              >
+                <Icon name="sparkles" className="size-4" />
+                {generateDraft.isPending ? t('generate.generating') : t('generate.button')}
+              </PillButton>
+              {generated ? (
+                <span
+                  role="status"
+                  className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                >
+                  <Icon name="circle-check" className="size-4" />
+                  {t('generate.success')}
+                </span>
+              ) : null}
+            </div>
 
             <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
               {t('name')}
@@ -350,110 +428,163 @@ export function FocusSetupForm() {
               ) : null}
             </label>
 
-            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-              {t('category')}
-              <Select
-                value={categoryValue}
-                onValueChange={(value) =>
-                  setValue('category', value as (typeof SESSION_CATEGORIES)[number])
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SESSION_CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {t(`categories.${category}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
-
-            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-              {t('intendedActivity')}
-              <textarea
-                className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-                {...register('intendedActivity')}
-              />
-            </label>
-
-            <fieldset className="flex flex-col gap-3">
-              <legend className="text-sm font-semibold text-ink dark:text-white">
-                {t('timer.label')}
-              </legend>
-              <label className="flex max-w-xs flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
-                {t('timer.preset')}
+            <div className="grid gap-4 lg:grid-cols-3">
+              <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+                {t('category')}
                 <Select
-                  value={preset}
-                  onValueChange={(value) => pickPreset(value as TimerPreset | 'CUSTOM')}
+                  value={categoryValue}
+                  onValueChange={(value) =>
+                    setValue('category', value as (typeof SESSION_CATEGORIES)[number])
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {TIMER_PRESETS.map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {t(`timer.presets.${value}`)}
+                    {SESSION_CATEGORIES.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {t(`categories.${category}`)}
                       </SelectItem>
                     ))}
-                    <SelectItem value="CUSTOM">{t('timer.custom')}</SelectItem>
                   </SelectContent>
                 </Select>
               </label>
 
-              {preset === 'CUSTOM' ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <NumberField
-                    label={t('timer.focusMinutes')}
-                    min={MIN_FOCUS_MINUTES}
-                    max={SESSION_TIMER_BOUNDS.focusMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
-                  />
-                  <NumberField
-                    label={t('timer.shortBreakMinutes')}
-                    min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
-                    max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.shortBreakMinutes', {
-                      valueAsNumber: true,
-                    })}
-                  />
-                  <NumberField
-                    label={t('timer.longBreakMinutes')}
-                    min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
-                    max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
-                    t={tTimer}
-                    registration={register('timerConfig.longBreakMinutes', { valueAsNumber: true })}
-                  />
-                  <NumberField
-                    label={t('timer.cyclesBeforeLongBreak')}
-                    min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
-                    max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
-                    t={tTimer}
-                    registration={register('timerConfig.cyclesBeforeLongBreak', {
-                      valueAsNumber: true,
-                    })}
-                  />
-                  <NumberField
-                    label={t('timer.plannedCycles')}
-                    min={SESSION_TIMER_BOUNDS.plannedCycles.min}
-                    max={SESSION_TIMER_BOUNDS.plannedCycles.max}
-                    t={tTimer}
-                    registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
-                  />
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  {t('timer.summary', {
-                    focus: timerConfig.focusMinutes,
-                    shortBreak: timerConfig.shortBreakMinutes,
-                    cycles: timerConfig.plannedCycles,
+              <fieldset className="flex flex-col gap-2 lg:col-span-2">
+                <legend className="text-sm font-semibold text-ink dark:text-white">
+                  {t('timer.label')}
+                </legend>
+                <div role="group" aria-label={t('timer.label')} className="flex flex-wrap gap-2">
+                  {timerPills.map((pill) => {
+                    const active = preset === pill.value;
+                    return (
+                      <PillButton
+                        key={pill.value}
+                        type="button"
+                        size="sm"
+                        variant={active ? 'primary' : 'outline'}
+                        aria-pressed={active}
+                        onClick={() => pickPreset(pill.value)}
+                      >
+                        {pill.label}
+                      </PillButton>
+                    );
                   })}
-                </p>
+                </div>
+
+                {preset === 'CUSTOM' ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <NumberField
+                      label={t('timer.focusMinutes')}
+                      min={MIN_FOCUS_MINUTES}
+                      max={SESSION_TIMER_BOUNDS.focusMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.focusMinutes', { valueAsNumber: true })}
+                    />
+                    <NumberField
+                      label={t('timer.shortBreakMinutes')}
+                      min={SESSION_TIMER_BOUNDS.shortBreakMinutes.min}
+                      max={SESSION_TIMER_BOUNDS.shortBreakMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.shortBreakMinutes', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.longBreakMinutes')}
+                      min={SESSION_TIMER_BOUNDS.longBreakMinutes.min}
+                      max={SESSION_TIMER_BOUNDS.longBreakMinutes.max}
+                      t={tTimer}
+                      registration={register('timerConfig.longBreakMinutes', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.cyclesBeforeLongBreak')}
+                      min={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.min}
+                      max={SESSION_TIMER_BOUNDS.cyclesBeforeLongBreak.max}
+                      t={tTimer}
+                      registration={register('timerConfig.cyclesBeforeLongBreak', {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <NumberField
+                      label={t('timer.plannedCycles')}
+                      min={SESSION_TIMER_BOUNDS.plannedCycles.min}
+                      max={SESSION_TIMER_BOUNDS.plannedCycles.max}
+                      t={tTimer}
+                      registration={register('timerConfig.plannedCycles', { valueAsNumber: true })}
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    {t('timer.summary', {
+                      focus: timerConfig.focusMinutes,
+                      shortBreak: timerConfig.shortBreakMinutes,
+                      cycles: timerConfig.plannedCycles,
+                    })}
+                  </p>
+                )}
+              </fieldset>
+            </div>
+
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">
+              {t('intendedActivity')}
+              <textarea
+                className="min-h-20 rounded-md border border-black/10 bg-white/80 px-4 py-2.5 text-ink outline-none focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                placeholder={t('intendedActivityPlaceholder')}
+                {...register('intendedActivity')}
+              />
+            </label>
+
+            <fieldset className="flex flex-col gap-2">
+              <legend className="text-sm font-semibold text-ink dark:text-white">
+                {t('tasks.label')}
+              </legend>
+              <p className="text-xs text-muted-foreground">{t('tasks.hint')}</p>
+              {openTasks.length > 1 ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <PillButton
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={helpMePick}
+                    disabled={pickTasks.isPending}
+                    className="gap-2"
+                  >
+                    <Icon name="sparkles" className="size-4" />
+                    {pickTasks.isPending ? t('pick.generating') : t('pick.button')}
+                  </PillButton>
+                  {pickError ? (
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                      {t('pick.error')}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {openTasks.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('tasks.empty')}</p>
+              ) : (
+                <FocusSetupTasks
+                  tasks={openTasks}
+                  selectedIds={taskIds}
+                  max={SESSION_MAX_TASKS}
+                  onToggle={toggleTask}
+                  onReorder={reorderSelected}
+                />
               )}
+              {generateError === 'empty' ? (
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {t('generate.noTasks')}
+                </p>
+              ) : null}
+              {generateError === 'failed' ? (
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                  {generateDraft.isError && tError.has(sessionErrorCode(generateDraft.error))
+                    ? tError(sessionErrorCode(generateDraft.error))
+                    : t('generate.error')}
+                </p>
+              ) : null}
             </fieldset>
 
             {errorCode ? (
@@ -531,7 +662,7 @@ export function FocusSetupForm() {
         <Zone>
           <FocusProctoringPanel
             selection={proctoring}
-            onSelectionChange={setProctoring}
+            onSelectionChange={handleProctoringChange}
             screen={screen}
           />
         </Zone>

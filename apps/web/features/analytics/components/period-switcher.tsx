@@ -7,17 +7,46 @@ import type { AnalyticsViewPeriod } from '../periods';
 
 interface PeriodSwitcherProps {
   view: AnalyticsViewPeriod;
-  /** User-local date (`YYYY-MM-DD`), independent of the browser timezone. */
-  anchor: string;
+  /** Inclusive local date range of the selected period. */
+  from: string;
+  to: string;
   periodLabel: string;
   onView: (view: AnalyticsViewPeriod) => void;
   onShift: (direction: -1 | 1) => void;
 }
 
+function rangeLabel(locale: string, view: AnalyticsViewPeriod, from: string, to: string): string {
+  const date = (value: string) => new Date(`${value}T12:00:00Z`);
+  const month = (value: string) =>
+    new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(date(value));
+  const day = (value: string) =>
+    new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'UTC' }).format(date(value));
+  const year = (value: string) =>
+    new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' }).format(date(value));
+  const full = (value: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(date(value));
+
+  if (view === 'MONTH') {
+    return new Intl.DateTimeFormat(locale, {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date(from));
+  }
+  if (view === 'WEEK') {
+    const sameMonth = from.slice(0, 7) === to.slice(0, 7);
+    return sameMonth
+      ? `${month(from)} ${day(from)} – ${day(to)}, ${year(to)}`
+      : `${full(from)} – ${full(to)}`;
+  }
+  return full(from);
+}
+
 /** Day / Week / Month switcher with date navigation (features/analytics.md §3.2). */
 export function PeriodSwitcher({
   view,
-  anchor,
+  from,
+  to,
   periodLabel,
   onView,
   onShift,
@@ -58,10 +87,7 @@ export function PeriodSwitcher({
           <Icon name="chevron-left" className="size-4" />
         </button>
         <span className="min-w-40 text-center text-sm font-medium text-ink dark:text-white">
-          {new Intl.DateTimeFormat(locale, {
-            dateStyle: 'medium',
-            timeZone: 'UTC',
-          }).format(new Date(`${anchor}T12:00:00Z`))}
+          {rangeLabel(locale, view, from, to)}
         </span>
         <button
           type="button"

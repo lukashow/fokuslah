@@ -173,6 +173,51 @@ it('AC-ENF-01: Android unions critical apps with the intersection; hold only und
   });
 });
 
+it('activates Android focus and daily locks independently when browser blocking is disabled', () => {
+  const android = {
+    focusEnabled: true,
+    dailyEnabled: false,
+    suppressNotifications: true,
+    systemCritical: ['dialer', 'home'],
+    rules: [{ packageName: 'notes', allowDuringFocus: true, allowBeforeDailyGoal: false }],
+  };
+  const focusOnly = state({
+    settings: {
+      ...DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+      focusModeEnabled: false,
+      dailyAccountabilityEnabled: false,
+    },
+    android,
+  });
+  expect(focusOnly.web).toEqual({ mode: 'OFF', blockedDomains: [], allowedDomains: [] });
+  expect(focusOnly.focusLock.active).toBe(true);
+  expect(focusOnly.focusLock.sessionId).toBe(session.id);
+  expect(focusOnly.dailyLock.active).toBe(false);
+  expect(focusOnly.android).toEqual({
+    active: true,
+    allowedPackages: ['dialer', 'home', 'notes'],
+    suppressNotifications: true,
+  });
+
+  const dailyOnly = state({
+    settings: {
+      ...DEFAULT_WEB_ENFORCEMENT_SETTINGS,
+      focusModeEnabled: false,
+      dailyAccountabilityEnabled: false,
+    },
+    session: null,
+    android: { ...android, focusEnabled: false, dailyEnabled: true },
+  });
+  expect(dailyOnly.web).toEqual({ mode: 'OFF', blockedDomains: [], allowedDomains: [] });
+  expect(dailyOnly.focusLock.active).toBe(false);
+  expect(dailyOnly.dailyLock.active).toBe(true);
+  expect(dailyOnly.android).toEqual({
+    active: true,
+    allowedPackages: ['dialer', 'home'],
+    suppressNotifications: false,
+  });
+});
+
 describe('FR-AND-05 shared Android enforcement JSON vectors', () => {
   for (const vector of enforcementVectors.cases) {
     it(vector.name, () => {

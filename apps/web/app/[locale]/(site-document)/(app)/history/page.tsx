@@ -1,12 +1,11 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { FocusHistoryView } from '@/features/focus-sessions';
+import { redirect } from 'next/navigation';
+import { APP_ROUTES } from '@fokuslah/shared';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('focus.history');
-  return { title: t('title') };
-}
-
-export default function HistoryPage() {
-  return <FocusHistoryView />;
+export default async function HistoryPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect(`/${locale}${APP_ROUTES.ANALYTICS}#history`);
 }

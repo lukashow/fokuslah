@@ -4,6 +4,8 @@ import {
   HabitCheckInQuerySchema,
   HabitCheckInSchema,
   HabitListQuerySchema,
+  HabitPlanRequestSchema,
+  HabitPlanSchema,
   HabitWithStatsSchema,
   IdParamSchema,
   UpdateHabitSchema,
@@ -14,6 +16,8 @@ export class HabitListQueryDto extends createZodDto(HabitListQuerySchema) {}
 export class CreateHabitDto extends createZodDto(CreateHabitSchema) {}
 export class UpdateHabitDto extends createZodDto(UpdateHabitSchema) {}
 export class HabitWithStatsDto extends createZodDto(HabitWithStatsSchema) {}
+export class HabitPlanRequestDto extends createZodDto(HabitPlanRequestSchema) {}
+export class HabitPlanDto extends createZodDto(HabitPlanSchema) {}
 export class HabitCheckInDto extends createZodDto(HabitCheckInSchema) {}
 export class CreateHabitCheckInDto extends createZodDto(CreateHabitCheckInSchema) {}
 export class HabitCheckInQueryDto extends createZodDto(HabitCheckInQuerySchema) {}

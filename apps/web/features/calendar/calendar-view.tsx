@@ -1,34 +1,39 @@
 'use client';
 
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Calendar } from 'react-big-calendar';
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import type { Components, View } from 'react-big-calendar';
+import type { CalendarView } from '@fokuslah/schemas';
 import { APP_ROUTES, type Weekday } from '@fokuslah/shared';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, PillButton, PillLink, Surface, Skeleton } from '@/components/design';
 import { DashboardZones, SkeletonHandoff, Zone } from '@/components/motion/dashboard-motion';
 import { useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import {
   useCalendarViewQuery,
-  useDeleteTaskBlockMutation,
   useCreateTaskBlockMutation,
+  useFlexibleBlocksQuery,
+  usePlaceFlexibleMutation,
   useUpdateTaskBlockMutation,
 } from './hooks';
 import {
   addLocalDays,
   addMonths,
+  endOfMonth,
   instantFromLocal,
   localDateIn,
   monthGrid,
   splitAcrossDays,
+  startOfMonth,
   weekStartOf,
 } from './dates';
+import { TaskDetailsPanel } from './task-details-panel';
 import {
   calendarLocalizerFor,
   dateRangeToWall,
@@ -74,6 +79,11 @@ interface DragTask {
   dueDate?: string | null;
   estimatedMinutes?: number | null;
 }
+
+type FlexibleOccurrence = CalendarView['flexible'][number];
+type PendingDrag =
+  | { type: 'task'; task: DragTask }
+  | { type: 'flexible'; occurrence: FlexibleOccurrence; durationMinutes: number };
 
 const DragAndDropCalendar = withDragAndDrop<CalendarEvent>(Calendar);
 
@@ -161,6 +171,42 @@ function TaskChip({ task, onPick }: { task: DragTask; onPick: (task: DragTask) =
   );
 }
 
+function FlexibleChip({
+  occurrence,
+  total,
+  weekLabel,
+  onPick,
+}: {
+  occurrence: FlexibleOccurrence;
+  total: number;
+  weekLabel: string;
+  onPick: (occurrence: FlexibleOccurrence) => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-testid={`calendar-flexible-${occurrence.id}`}
+      draggable
+      onDragStart={(event: DragEvent<HTMLButtonElement>) => {
+        event.dataTransfer.setData('text/plain', `flexible:${occurrence.id}`);
+        event.dataTransfer.effectAllowed = 'move';
+        onPick(occurrence);
+      }}
+      className="w-full cursor-grab rounded-lg border border-dashed border-violet-400 bg-white/80 px-3 py-2 text-left text-xs font-medium text-ink shadow-sm active:cursor-grabbing dark:border-violet-400/60 dark:bg-white/10 dark:text-white"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="truncate">{occurrence.title}</span>
+        <span className="shrink-0 text-[10px] font-normal text-muted-foreground">
+          {occurrence.occurrence}/{total}
+        </span>
+      </span>
+      <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground">
+        {weekLabel}
+      </span>
+    </button>
+  );
+}
+
 /** Grouping for the side-panel task list: by due date, undated last. */
 function groupTasksByDeadline(tasks: DragTask[]): { dueDate: string | null; tasks: DragTask[] }[] {
   const byDate = new Map<string, DragTask[]>();
@@ -207,7 +253,9 @@ export function CalendarView() {
   const date = searchParams.get('date') ?? today;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [pendingTask, setPendingTask] = useState<DragTask | null>(null);
+  const [pendingDrag, setPendingDrag] = useState<PendingDrag | null>(null);
+  const [extraPeriods, setExtraPeriods] = useState(0);
+  const [showOverdue, setShowOverdue] = useState(false);
 
   /**
    * Placeholder event for RBC's external-drag preview. RBC sizes the drag
@@ -216,18 +264,29 @@ export function CalendarView() {
    * the real task from state and snaps the final start to the grid.
    */
   const externalDragPreview = useMemo<CalendarEvent>(() => {
-    const duration = dragDurationMinutes(pendingTask?.estimatedMinutes);
+    const duration =
+      pendingDrag?.type === 'flexible'
+        ? pendingDrag.durationMinutes
+        : dragDurationMinutes(
+            pendingDrag?.type === 'task' ? pendingDrag.task.estimatedMinutes : undefined,
+          );
+    const title =
+      pendingDrag?.type === 'task'
+        ? pendingDrag.task.title
+        : pendingDrag?.type === 'flexible'
+          ? pendingDrag.occurrence.title
+          : '';
     return {
-      id: 'external-task',
-      kind: 'taskBlock',
-      title: pendingTask?.title ?? '',
+      id: 'external-item',
+      kind: pendingDrag?.type === 'flexible' ? 'flexible' : 'taskBlock',
+      title,
       date: '',
       startMinutes: 0,
       endMinutes: duration,
       start: new Date(2000, 0, 1, 0, 0),
       end: new Date(2000, 0, 1, 0, duration),
     };
-  }, [pendingTask]);
+  }, [pendingDrag]);
 
   const days = useMemo(() => {
     if (view === 'day') return [date];
@@ -240,9 +299,15 @@ export function CalendarView() {
 
   const query = useCalendarViewQuery(from, to);
   const tasks = useTasksQuery({});
+  const flexibleBlocks = useFlexibleBlocksQuery();
   const createBlock = useCreateTaskBlockMutation();
   const updateBlock = useUpdateTaskBlockMutation();
-  const deleteBlock = useDeleteTaskBlockMutation();
+  const placeFlexible = usePlaceFlexibleMutation();
+
+  useEffect(() => {
+    setExtraPeriods(0);
+    setShowOverdue(false);
+  }, [view, date]);
 
   const labels: RendererLabels = {
     legend: (kind) => t(`legend.${KIND_LABEL[kind]}`),
@@ -310,7 +375,7 @@ export function CalendarView() {
         result.push({
           id: `availability-${index}:${piece.date}`,
           kind: 'availability',
-          title: t('legend.available'),
+          title: t('legend.availability'),
           ...piece,
           isPreferred: item.isPreferred,
           isDefault: item.isDefault,
@@ -323,11 +388,40 @@ export function CalendarView() {
   }, [query.data, days, timeZone, t]);
 
   const selected = interactive.find((event) => event.id === selectedId) ?? null;
-  const unplaced = query.data?.flexible.filter((item) => item.startsAt === null) ?? [];
   const freeMinutes = Object.values(query.data?.freeMinutesByDay ?? {}).reduce(
     (sum, value) => sum + value,
     0,
   );
+
+  const placedTaskIds = new Set((query.data?.taskBlocks ?? []).map((block) => block.taskId));
+  const openTasks: DragTask[] = (tasks.data?.items ?? [])
+    .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
+    .filter((task) => !placedTaskIds.has(task.id))
+    .map((task) => ({
+      id: task.id,
+      title: task.title,
+      dueDate: task.dueDate,
+      estimatedMinutes: task.estimatedMinutes,
+    }));
+
+  const stepDays = view === 'day' ? 3 : view === 'week' ? 7 : 30;
+  const baseFrom =
+    view === 'day' ? date : view === 'week' ? weekStartOf(date, weekStartsOn) : startOfMonth(date);
+  const baseTo =
+    view === 'day' ? date : view === 'week' ? addLocalDays(baseFrom, 6) : endOfMonth(date);
+  const listTo = addLocalDays(baseTo, stepDays * extraPeriods);
+  const overdueTasks = openTasks.filter((task) => task.dueDate && task.dueDate < today);
+  const rangeTasks = openTasks.filter(
+    (task) => task.dueDate && task.dueDate >= baseFrom && task.dueDate <= listTo,
+  );
+  const undatedTasks = openTasks.filter((task) => !task.dueDate);
+  const visibleTasks = new Map<string, DragTask>();
+  if (showOverdue) for (const task of overdueTasks) visibleTasks.set(task.id, task);
+  for (const task of rangeTasks) visibleTasks.set(task.id, task);
+  for (const task of undatedTasks) visibleTasks.set(task.id, task);
+  const taskGroups = groupTasksByDeadline([...visibleTasks.values()]);
+  const unplacedFlexible = (query.data?.flexible ?? []).filter((item) => item.startsAt === null);
+  const flexibleBlockById = new Map((flexibleBlocks.data ?? []).map((block) => [block.id, block]));
 
   /** Month summary per day: task-block count + planned minutes. */
   const monthStats = useMemo(() => {
@@ -382,19 +476,23 @@ export function CalendarView() {
     patchBlockFrom(event.id.split(':')[1], asDate(start), asDate(end));
   };
 
-  /** A task dragged from the side panel onto the grid (AC-CAL-10). */
+  /** A task or flexible occurrence dragged from the side panel onto the grid. */
   const onDropFromOutside = ({ start }: { start: string | Date; end: string | Date }) => {
-    const task = pendingTask;
-    if (!task) return;
-    const duration = dragDurationMinutes(task.estimatedMinutes);
+    const pending = pendingDrag;
+    if (!pending) return;
     const startWall = dateRangeToWall(asDate(start));
     const startTime = instantFromLocal(startWall.date, startWall.minutes, timeZone);
-    createBlock.mutate({
-      taskId: task.id,
-      startsAt: startTime.toISOString(),
-      endsAt: new Date(startTime.getTime() + duration * 60_000).toISOString(),
-    });
-    setPendingTask(null);
+    if (pending.type === 'task') {
+      const duration = dragDurationMinutes(pending.task.estimatedMinutes);
+      createBlock.mutate({
+        taskId: pending.task.id,
+        startsAt: startTime.toISOString(),
+        endsAt: new Date(startTime.getTime() + duration * 60_000).toISOString(),
+      });
+    } else {
+      placeFlexible.mutate({ id: pending.occurrence.id, startsAt: startTime.toISOString() });
+    }
+    setPendingDrag(null);
   };
 
   const eventPropGetter = (event: CalendarEvent) => ({
@@ -568,6 +666,7 @@ export function CalendarView() {
                   resizable
                   onEventDrop={onEventDrop}
                   onEventResize={onEventDrop}
+                  onSelectEvent={(event: CalendarEvent) => setSelectedId(event.id)}
                   onDropFromOutside={onDropFromOutside}
                   dragFromOutsideItem={() => externalDragPreview}
                 />
@@ -584,7 +683,7 @@ export function CalendarView() {
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
+                    <span className="size-2 rounded-full bg-sage" /> {t('legend.availability')}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}
@@ -598,7 +697,13 @@ export function CalendarView() {
                 </div>
               </Surface>
 
-              {selected ? (
+              {selected?.kind === 'taskBlock' && selected.taskId ? (
+                <TaskDetailsPanel
+                  taskId={selected.taskId}
+                  blockId={selected.id.split(':')[1]}
+                  onClose={() => setSelectedId(null)}
+                />
+              ) : selected ? (
                 <Surface
                   variant="plain"
                   className="flex flex-col gap-2"
@@ -614,52 +719,6 @@ export function CalendarView() {
                     {selected.date} · {wallTimeLabel(selected.startMinutes)}–
                     {wallTimeLabel(selected.endMinutes)}
                   </p>
-                  {selected.kind === 'taskBlock' && selected.status === 'PLANNED' ? (
-                    <div className="flex flex-col gap-2">
-                      <Link
-                        prefetch
-                        className="rounded-control bg-ink px-3 py-2 text-center text-xs font-medium text-white"
-                        href={`${APP_ROUTES.FOCUS}?taskBlockId=${selected.id.split(':')[1]}&task=${selected.taskId}`}
-                      >
-                        {t('panel.start')}
-                      </Link>
-                      <div className="flex gap-2">
-                        <PillButton
-                          variant="ghost"
-                          className="flex-1"
-                          disabled={updateBlock.isPending}
-                          onClick={() =>
-                            updateBlock.mutate({
-                              id: selected.id.split(':')[1],
-                              patch: { status: 'DONE' },
-                            })
-                          }
-                        >
-                          {t('panel.done')}
-                        </PillButton>
-                        <PillButton
-                          variant="ghost"
-                          className="flex-1"
-                          disabled={updateBlock.isPending}
-                          onClick={() =>
-                            updateBlock.mutate({
-                              id: selected.id.split(':')[1],
-                              patch: { status: 'CANCELLED' },
-                            })
-                          }
-                        >
-                          {t('panel.cancel')}
-                        </PillButton>
-                      </div>
-                      <PillButton
-                        variant="ghost"
-                        disabled={deleteBlock.isPending}
-                        onClick={() => deleteBlock.mutate(selected.id.split(':')[1])}
-                      >
-                        {t('panel.delete')}
-                      </PillButton>
-                    </div>
-                  ) : null}
                   <PillButton variant="ghost" onClick={() => setSelectedId(null)}>
                     {t('panel.close')}
                   </PillButton>
@@ -671,43 +730,77 @@ export function CalendarView() {
                   {t('panel.tasks')}
                 </h2>
                 <p className="text-[11px] text-muted-foreground">{t('panel.dragHint')}</p>
-                <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
-                  {(() => {
-                    const groups = groupTasksByDeadline(
-                      (tasks.data?.items ?? [])
-                        .filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT')
-                        .map((task) => ({
-                          id: task.id,
-                          title: task.title,
-                          dueDate: task.dueDate,
-                          estimatedMinutes: task.estimatedMinutes,
-                        })),
-                    );
-                    if (groups.length === 0) return null;
-                    return groups.map((group) => (
+                {overdueTasks.length > 0 ? (
+                  <PillButton
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={showOverdue}
+                    onClick={() => setShowOverdue((value) => !value)}
+                  >
+                    {showOverdue ? t('panel.hideOverdue') : t('panel.viewOverdue')}
+                  </PillButton>
+                ) : null}
+                <div className="flex max-h-72 flex-col gap-1.5 overflow-y-auto">
+                  {taskGroups.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">{t('panel.noTasks')}</p>
+                  ) : (
+                    taskGroups.map((group) => (
                       <div key={group.dueDate ?? 'none'} className="flex flex-col gap-1.5">
                         <h3 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                           {group.dueDate ? deadlineLabel(group.dueDate) : t('panel.noDeadline')}
                         </h3>
                         {group.tasks.map((task) => (
-                          <TaskChip key={task.id} task={task} onPick={setPendingTask} />
+                          <TaskChip
+                            key={task.id}
+                            task={task}
+                            onPick={(picked) => setPendingDrag({ type: 'task', task: picked })}
+                          />
                         ))}
                       </div>
-                    ));
-                  })()}
+                    ))
+                  )}
                 </div>
+                <PillButton
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setExtraPeriods((value) => value + 1)}
+                >
+                  {t('panel.nextDays', { days: stepDays })}
+                </PillButton>
               </Surface>
 
-              {unplaced.length > 0 ? (
-                <Surface variant="peach" className="flex flex-col gap-1">
-                  <h2 className="text-sm font-semibold text-ink">{t('panel.unplaced')}</h2>
-                  <ul className="flex flex-col gap-1 text-xs text-ink">
-                    {unplaced.map((item) => (
-                      <li key={item.id}>
-                        {item.title} · {t('panel.weekOf', { week: item.weekStart })}
-                      </li>
-                    ))}
-                  </ul>
+              {unplacedFlexible.length > 0 || placeFlexible.isError ? (
+                <Surface variant="plain" className="flex flex-col gap-2">
+                  <h2 className="text-sm font-semibold text-ink dark:text-white">
+                    {t('panel.flexible')}
+                  </h2>
+                  <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto">
+                    {unplacedFlexible.map((occurrence) => {
+                      const block = flexibleBlockById.get(occurrence.flexibleBlockId);
+                      return (
+                        <FlexibleChip
+                          key={occurrence.id}
+                          occurrence={occurrence}
+                          total={block?.timesPerWeek ?? occurrence.occurrence}
+                          weekLabel={t('panel.weekOf', { week: occurrence.weekStart })}
+                          onPick={(picked) =>
+                            setPendingDrag({
+                              type: 'flexible',
+                              occurrence: picked,
+                              durationMinutes: block?.durationMinutes ?? 25,
+                            })
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                  {placeFlexible.isError ? (
+                    <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                      {t('panel.flexibleError')}
+                    </p>
+                  ) : null}
                 </Surface>
               ) : null}
             </div>

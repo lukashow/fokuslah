@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
+import { ExtensionLoginTokenCard } from './extension-login-token-card';
 import { LoggedInDevices } from './logged-in-devices';
 
 interface InstallPromptEvent extends Event {
@@ -95,6 +96,8 @@ export function DeviceIntegrationSettings() {
           </div>
         </div>
       </Surface>
+
+      <ExtensionLoginTokenCard />
 
       <LoggedInDevices />
     </SettingsSection>

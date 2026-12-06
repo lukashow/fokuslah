@@ -11,6 +11,7 @@ export const focusSessionKeys = {
   detail: (id: string, connectionId?: string) =>
     ['focus-sessions', 'detail', id, connectionId ?? 'anonymous'] as const,
   summary: (id: string) => ['focus-sessions', 'summary', id] as const,
+  aiSummary: (id: string) => ['focus-sessions', 'summary', id, 'ai'] as const,
   historyRoot: ['focus-sessions', 'history'] as const,
   history: (page: number, limit: number, status?: string) =>
     ['focus-sessions', 'history', page, limit, status ?? 'all'] as const,

@@ -470,12 +470,15 @@ function FirebaseCredentials({
         accessTokenExpiresAt: data.accessTokenExpiresAt,
         userId: data.user.id,
       });
+      const target = firebaseLoginTarget(next, locale);
       router.replace(
         data.user.status === 'PENDING_DELETION'
           ? APP_ROUTES.SETTINGS_PRIVACY
-          : data.user.onboarding.completed
-            ? (firebaseLoginTarget(next, locale) ?? APP_ROUTES.DASHBOARD)
-            : APP_ROUTES.ONBOARDING,
+          : target?.startsWith('/android-handoff')
+            ? target
+            : data.user.onboarding.completed
+              ? (target ?? APP_ROUTES.DASHBOARD)
+              : APP_ROUTES.ONBOARDING,
       );
     },
     [

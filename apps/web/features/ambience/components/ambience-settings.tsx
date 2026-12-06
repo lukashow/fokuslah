@@ -4,11 +4,18 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { Icon } from '@fokuslah/ui';
-import { Badge, PillButton, Surface, SkeletonRows } from '@/components/design';
+import { PillButton, Surface, SkeletonRows } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { usePreferencesQuery, useUpdatePreferencesMutation } from '@/features/users';
 import { useMediaAssetsQuery } from '../api/catalog';
-import { useAmbienceStore } from '../stores/ambience';
+import {
+  DEFAULT_BACKGROUND_SETTINGS,
+  useAmbienceStore,
+  type BackgroundSettings,
+} from '../stores/ambience';
+import { AmbiencePlayer } from './ambience-player';
+import { CanyonAmbience } from './canyon-ambience';
+import { FocusSceneBackdrop } from './scene-backdrop';
 
 export function AmbienceSettings() {
   const t = useTranslations('ambience');
@@ -18,8 +25,9 @@ export function AmbienceSettings() {
   const store = useAmbienceStore();
   const [youtube, setYoutube] = useState('');
   const [invalidYoutube, setInvalidYoutube] = useState(false);
-  const [volume, setVolume] = useState(50);
+  const [editingYoutube, setEditingYoutube] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [adjustments, setAdjustments] = useState<BackgroundSettings>(DEFAULT_BACKGROUND_SETTINGS);
 
   useEffect(() => {
     if (loaded || !preferences.data) return;
@@ -30,13 +38,17 @@ export function AmbienceSettings() {
         ? (normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl) ?? '')
         : '',
     );
-    setVolume(ambience.streamVolume ?? 50);
+    setAdjustments(ambience.backgroundSettings ?? DEFAULT_BACKGROUND_SETTINGS);
     store.setSelection({
       musicAssetId: ambience.musicAssetId,
       backgroundAssetId: ambience.backgroundAssetId,
-      youtubeVideoId: ambience.backgroundYoutubeUrl,
+      youtubeVideoId: ambience.backgroundYoutubeUrl
+        ? normalizeYoutubeVideoId(ambience.backgroundYoutubeUrl)
+        : null,
+      backgroundScene: ambience.backgroundScene,
     });
     store.setStreamVolume(ambience.streamVolume ?? 50);
+    store.setBackgroundSettings(ambience.backgroundSettings ?? DEFAULT_BACKGROUND_SETTINGS);
   }, [loaded, preferences.data, store]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
@@ -53,11 +65,27 @@ export function AmbienceSettings() {
     save({ musicAssetId: id });
   };
 
+  const youtubeSelected = store.backgroundScene === 'YOUTUBE';
+
   const chooseBackground = (id: string | null) => {
-    store.setSelection({ backgroundAssetId: id, youtubeVideoId: null });
-    setYoutube('');
+    // Keep the saved YouTube link so switching back to it restores the video.
+    store.setSelection({ backgroundAssetId: id, backgroundScene: 'NONE' });
     setInvalidYoutube(false);
-    save({ backgroundAssetId: id, backgroundYoutubeUrl: null });
+    save({ backgroundAssetId: id, backgroundScene: 'NONE' });
+  };
+
+  const chooseCanyon = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'CANYON' });
+    setInvalidYoutube(false);
+    save({ backgroundAssetId: null, backgroundScene: 'CANYON' });
+  };
+
+  const chooseYoutube = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
+    setYoutube(store.youtubeVideoId ?? '');
+    setInvalidYoutube(false);
+    setEditingYoutube(!store.youtubeVideoId);
+    save({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
   };
 
   const applyYoutube = () => {
@@ -67,16 +95,45 @@ export function AmbienceSettings() {
       return;
     }
     setInvalidYoutube(false);
-    store.setSelection({ youtubeVideoId: id, backgroundAssetId: null });
-    save({ backgroundYoutubeUrl: id, backgroundAssetId: null });
+    setEditingYoutube(false);
+    store.setSelection({ youtubeVideoId: id, backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
+    save({ backgroundYoutubeUrl: id, backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
   };
 
   const clearYoutube = () => {
     setYoutube('');
     setInvalidYoutube(false);
-    store.setSelection({ youtubeVideoId: null });
-    save({ backgroundYoutubeUrl: null });
+    setEditingYoutube(true);
+    store.setSelection({ youtubeVideoId: null, backgroundScene: 'YOUTUBE' });
+    save({ backgroundYoutubeUrl: null, backgroundScene: 'YOUTUBE' });
   };
+
+  const applyAdjustment = (key: keyof BackgroundSettings, value: number) => {
+    setAdjustments((current) => ({ ...current, [key]: value }));
+    store.setBackgroundSettings({ [key]: value });
+  };
+
+  const saveAdjustments = () => save({ backgroundSettings: adjustments });
+
+  const resetAdjustments = () => {
+    setAdjustments(DEFAULT_BACKGROUND_SETTINGS);
+    store.setBackgroundSettings(DEFAULT_BACKGROUND_SETTINGS);
+    save({ backgroundSettings: DEFAULT_BACKGROUND_SETTINGS });
+  };
+
+  const adjustmentControls = [
+    { key: 'brightness' as const, label: t('background.brightness'), min: 50, max: 150, unit: '%' },
+    { key: 'contrast' as const, label: t('background.contrast'), min: 50, max: 150, unit: '%' },
+    { key: 'saturation' as const, label: t('background.saturation'), min: 0, max: 200, unit: '%' },
+    {
+      key: 'temperature' as const,
+      label: t('background.temperature'),
+      min: -100,
+      max: 100,
+      unit: '',
+    },
+    { key: 'blur' as const, label: t('background.blur'), min: 0, max: 20, unit: 'px' },
+  ];
 
   return (
     <SettingsSection title={t('title')} description={t('body')}>
@@ -137,23 +194,7 @@ export function AmbienceSettings() {
             );
           })}
         </div>
-        <label className="flex max-w-sm items-center gap-3 text-sm">
-          <span className="text-muted-foreground">{t('music.volume')}</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              setVolume(next);
-              store.setStreamVolume(next);
-            }}
-            onPointerUp={() => save({ streamVolume: volume })}
-            onKeyUp={() => save({ streamVolume: volume })}
-            className="flex-1 accent-current"
-          />
-        </label>
+        <AmbiencePlayer />
       </Surface>
 
       <Surface className="flex flex-col gap-4">
@@ -165,14 +206,42 @@ export function AmbienceSettings() {
           <button
             type="button"
             onClick={() => chooseBackground(null)}
-            aria-pressed={!store.backgroundAssetId && !store.youtubeVideoId}
+            aria-pressed={store.backgroundScene === 'NONE' && !store.backgroundAssetId}
             className={`flex aspect-video w-32 flex-col items-center justify-center gap-1 rounded-lg text-left text-xs transition ${
-              !store.backgroundAssetId && !store.youtubeVideoId
+              store.backgroundScene === 'NONE' && !store.backgroundAssetId
                 ? 'border-2 border-dotted border-ink dark:border-white'
                 : 'border-2 border-dotted border-black/25 hover:border-ink/50 dark:border-white/30 dark:hover:border-white/50'
             }`}
           >
             <span className="font-medium">{t('background.none')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={chooseYoutube}
+            aria-pressed={youtubeSelected}
+            className={`flex aspect-video w-32 flex-col items-center justify-center gap-1.5 rounded-lg border-2 text-xs transition ${
+              youtubeSelected
+                ? 'border-ink dark:border-white'
+                : 'border-transparent bg-black/5 dark:bg-white/5'
+            }`}
+          >
+            <Icon name="player-play" className="size-6" />
+            <span className="font-medium">{t('background.youtube')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={chooseCanyon}
+            aria-pressed={store.backgroundScene === 'CANYON'}
+            className={`relative aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
+              store.backgroundScene === 'CANYON'
+                ? 'border-ink dark:border-white'
+                : 'border-transparent'
+            }`}
+          >
+            <CanyonAmbience />
+            <span className="absolute inset-x-0 bottom-0 bg-black/45 px-2 py-1 text-[10px] font-medium text-white">
+              {t('background.canyon')}
+            </span>
           </button>
           {backgrounds.map((asset) => (
             <button
@@ -197,47 +266,109 @@ export function AmbienceSettings() {
           ))}
         </div>
 
-        <div className="grid gap-2 border-t border-black/5 pt-4 dark:border-white/10">
-          <div>
-            <h3 className="text-sm font-medium">{t('background.youtubeTitle')}</h3>
-            <p className="text-xs text-muted-foreground">{t('background.youtubeBody')}</p>
-          </div>
-          <div className="flex flex-wrap items-start gap-2">
-            <input
-              value={youtube}
-              onChange={(event) => {
-                setYoutube(event.target.value);
-                setInvalidYoutube(false);
-              }}
-              placeholder={t('background.youtubePlaceholder')}
-              aria-invalid={invalidYoutube}
-              aria-label={t('background.youtubeTitle')}
-              className="min-w-0 flex-1 rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5"
-            />
-            <PillButton size="sm" onClick={applyYoutube}>
-              {t('background.apply')}
-            </PillButton>
-            {store.youtubeVideoId ? (
-              <PillButton size="sm" variant="ghost" onClick={clearYoutube}>
-                {t('background.clear')}
-              </PillButton>
+        {youtubeSelected ? (
+          <div className="grid gap-2 border-t border-black/5 pt-4 dark:border-white/10">
+            <div>
+              <h3 className="text-sm font-medium">{t('background.youtubeTitle')}</h3>
+              <p className="text-xs text-muted-foreground">{t('background.youtubeBody')}</p>
+            </div>
+            {store.youtubeVideoId && !editingYoutube ? (
+              <div className="flex items-center justify-between gap-2 rounded-control border border-border bg-muted/40 px-3 py-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Icon name="player-play" className="size-4 shrink-0" />
+                  <span className="truncate font-mono text-xs">{store.youtubeVideoId}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setYoutube(store.youtubeVideoId ?? '');
+                    setInvalidYoutube(false);
+                    setEditingYoutube(true);
+                  }}
+                  aria-label={t('background.editYoutube')}
+                  className="grid size-8 shrink-0 place-items-center rounded-control hover:bg-black/5 dark:hover:bg-white/10"
+                >
+                  <Icon name="pencil" className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-start gap-2">
+                  <input
+                    value={youtube}
+                    onChange={(event) => {
+                      setYoutube(event.target.value);
+                      setInvalidYoutube(false);
+                    }}
+                    placeholder={t('background.youtubePlaceholder')}
+                    aria-invalid={invalidYoutube}
+                    aria-label={t('background.youtubeTitle')}
+                    className="min-w-0 flex-1 rounded-control border border-black/10 bg-white/80 px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5"
+                  />
+                  <PillButton size="sm" onClick={applyYoutube}>
+                    {t('background.apply')}
+                  </PillButton>
+                  {store.youtubeVideoId ? (
+                    <PillButton size="sm" variant="ghost" onClick={clearYoutube}>
+                      {t('background.clear')}
+                    </PillButton>
+                  ) : null}
+                </div>
+                {invalidYoutube ? (
+                  <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+                    {t('background.invalid')}
+                  </p>
+                ) : null}
+              </>
+            )}
+            {selectedBackground ? (
+              <p className="text-xs text-muted-foreground">
+                {t('background.selected', { title: selectedBackground.title })}
+              </p>
             ) : null}
           </div>
-          {invalidYoutube ? (
-            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-              {t('background.invalid')}
-            </p>
-          ) : null}
-          {store.youtubeVideoId ? (
-            <Badge variant="sage">
-              {t('background.youtubeSaved', { id: store.youtubeVideoId })}
-            </Badge>
-          ) : null}
-          {selectedBackground ? (
-            <p className="text-xs text-muted-foreground">
-              {t('background.selected', { title: selectedBackground.title })}
-            </p>
-          ) : null}
+        ) : null}
+      </Surface>
+
+      <Surface className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-medium tracking-tight">
+              {t('background.adjustmentsTitle')}
+            </h2>
+            <p className="text-xs text-muted-foreground">{t('background.adjustmentsBody')}</p>
+          </div>
+          <PillButton size="sm" variant="ghost" onClick={resetAdjustments}>
+            {t('background.resetAdjustments')}
+          </PillButton>
+        </div>
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border">
+          <FocusSceneBackdrop />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {adjustmentControls.map((control) => (
+            <label key={control.key} className="flex flex-col gap-1 text-sm">
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">{control.label}</span>
+                <span className="font-mono text-xs tabular-nums">
+                  {adjustments[control.key]}
+                  {control.unit}
+                </span>
+              </span>
+              <input
+                type="range"
+                min={control.min}
+                max={control.max}
+                step={1}
+                value={adjustments[control.key]}
+                aria-label={control.label}
+                onChange={(event) => applyAdjustment(control.key, Number(event.target.value))}
+                onPointerUp={saveAdjustments}
+                onKeyUp={saveAdjustments}
+                className="w-full accent-current"
+              />
+            </label>
+          ))}
         </div>
       </Surface>
 

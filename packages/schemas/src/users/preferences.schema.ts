@@ -1,5 +1,6 @@
 import {
   ALERT_TYPES,
+  BACKGROUND_SCENES,
   HAND_IDLE_DEFAULT,
   HAND_IDLE_MAX,
   HAND_IDLE_MIN,
@@ -55,6 +56,20 @@ export const HydrationSettingsSchema = z.object({
   onlyDuringSessions: z.boolean(),
 });
 
+/** Visual adjustments applied on top of any ambience background. */
+export const BackgroundSettingsSchema = z.object({
+  /** Percent, 100 = unchanged. */
+  brightness: z.number().int().min(50).max(150),
+  /** Percent, 100 = unchanged. */
+  contrast: z.number().int().min(50).max(150),
+  /** Percent, 100 = unchanged. */
+  saturation: z.number().int().min(0).max(200),
+  /** Warm (+) to cool (−), 0 = unchanged. */
+  temperature: z.number().int().min(-100).max(100),
+  /** Blur radius in px. */
+  blur: z.number().int().min(0).max(20),
+});
+
 export const AmbienceSettingsSchema = z.object({
   musicAssetId: z.uuid().nullable(),
   musicVolume: z.number().int().min(0).max(100),
@@ -69,6 +84,9 @@ export const AmbienceSettingsSchema = z.object({
     .refine((value) => value === null || normalizeYoutubeVideoId(value) !== null, {
       message: 'Use a supported YouTube link',
     }),
+  /** A code-rendered scene (the animated canyon) instead of a media asset. */
+  backgroundScene: z.enum(BACKGROUND_SCENES),
+  backgroundSettings: BackgroundSettingsSchema,
 });
 
 export const PlanningSettingsSchema = z.object({
@@ -119,7 +137,10 @@ export const UpdateUserPreferencesSchema = z
     focusDefaults: FocusDefaultsSchema.partial().strict().optional(),
     monitoringDefaults: MonitoringDefaultsSchema.partial().strict().optional(),
     hydration: HydrationSettingsSchema.partial().strict().optional(),
-    ambience: AmbienceSettingsSchema.partial().strict().optional(),
+    ambience: AmbienceSettingsSchema.partial()
+      .extend({ backgroundSettings: BackgroundSettingsSchema.partial().strict().optional() })
+      .strict()
+      .optional(),
     browserNudgesEnabled: z.boolean().optional(),
     planning: PlanningSettingsSchema.partial().strict().optional(),
   })
@@ -190,7 +211,16 @@ export const DEFAULT_PREFERENCES = {
     musicVolume: 50,
     streamVolume: 50,
     backgroundAssetId: null,
-    backgroundYoutubeUrl: null,
+    // Account default ambience video; the YouTube scene starts from this link.
+    backgroundYoutubeUrl: 'zhDwjnYZiCo',
+    backgroundScene: 'NONE',
+    backgroundSettings: {
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      temperature: 0,
+      blur: 0,
+    },
   },
   browserNudgesEnabled: false,
   leaderboardOptIn: false,

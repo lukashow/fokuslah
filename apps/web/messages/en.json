@@ -325,7 +325,7 @@
       "analytics": "Analytics",
       "history": "History",
       "settings": "Settings",
-      "calendar": "Calendar",
+      "calendar": "Planner",
       "habits": "Habits"
     },
     "actions": {
@@ -333,7 +333,9 @@
       "notifications": "Notifications",
       "noNotifications": "No notifications yet.",
       "accountSettings": "Account settings",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "openMenu": "Open navigation",
+      "closeMenu": "Close navigation"
     }
   },
   "landing": {
@@ -576,6 +578,10 @@
       "signInFirst": "Sign in to your existing account first.",
       "allLinked": "All available methods are already connected."
     },
+    "canyon": {
+      "copyright": "© 2026 Stuck Queue Valley. Licensed under MIT.",
+      "buildHash": "Build {hash} · illustration generated from the system build hash (just for fun!)"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "Sign-in isn’t configured for this site. Contact the site administrator.",
@@ -670,6 +676,22 @@
       "continueEmail": "Continue with email"
     },
     "footer": "Local attention & deep work suite",
+    "androidHandoff": {
+      "eyebrow": "Fokuslah! Android",
+      "title": "Sign in on Android",
+      "body": "Confirm that you want to connect your Fokuslah! account to the Android app on this device.",
+      "continueButton": "Continue to Fokuslah! Android",
+      "authorizing": "Connecting…",
+      "switchAccount": "Use a different account",
+      "returningTitle": "Returning to Fokuslah! Android…",
+      "returningBody": "If the app did not open automatically, tap the button below.",
+      "openAppButton": "Open Fokuslah! App",
+      "loadingTitle": "Checking your session…",
+      "loadingBody": "Hold on while we prepare Android sign-in.",
+      "invalidTitle": "Invalid sign-in link",
+      "invalidBody": "Start sign-in from the Fokuslah! Android app to connect your account.",
+      "loadAccountError": "Could not load your account details. Refresh and try again."
+    },
     "login": {
       "title": "Welcome back",
       "eyebrow": "Sign in",
@@ -781,7 +803,9 @@
     "SESSION_NOT_HOST": "Only the timer device can do that.",
     "TASK_NOT_FOUND": "This task no longer exists.",
     "COMPANION_OFFER_NOT_FOUND": "That phone request no longer exists.",
-    "COMPANION_OFFER_CLOSED": "That phone request has already closed."
+    "COMPANION_OFFER_CLOSED": "That phone request has already closed.",
+    "MONITORING_CONSENT_REQUIRED": "Allow monitoring before starting: grant camera consent from the camera calibration screen, or screen consent in Settings → Monitoring.",
+    "CALIBRATION_REQUIRED": "Calibrate your camera before starting a monitored session."
   },
   "onboarding": {
     "name": {
@@ -1044,7 +1068,7 @@
           "body": "Export everything Fokuslah! holds, in one file, from Privacy & data."
         }
       },
-      "reviewNote": "Continuing does not change your signup Terms acceptance or grant any new permissions."
+      "consentNote": "Continuing records your consent for camera and screen monitoring. You can withdraw either one later in Settings → Monitoring."
     },
     "launch": {
       "eyebrow": "Ready",
@@ -1279,7 +1303,12 @@
       "submit": "Add task",
       "saveError": "That change could not be saved.",
       "estimateDecrease": "Decrease estimate minutes",
-      "estimateIncrease": "Increase estimate minutes"
+      "estimateIncrease": "Increase estimate minutes",
+      "fill": {
+        "button": "Fill it for me",
+        "generating": "Filling…",
+        "error": "Could not fill the task. Try again."
+      }
     },
     "quickAdd": {
       "label": "New task",
@@ -1367,6 +1396,15 @@
         "chrome": "Chrome Web Store",
         "firefox": "Firefox Add-ons",
         "downloadZip": "Or download the zip for developer mode",
+        "loginCodeNote": "Sign in to the extension with a one-time code from",
+        "loginCodeLink": "Settings → Devices",
+        "close": "Close"
+      },
+      "androidDialog": {
+        "eyebrow": "Android app",
+        "title": "You haven't connected your phone yet.",
+        "body": "Install Fokuslah! (Full Edition) on your Android phone and sign in with this account to enable mobile app blocking during focus sessions.",
+        "downloadApk": "Download Android APK",
         "close": "Close"
       },
       "companionDialog": {
@@ -1388,6 +1426,18 @@
       "retry": "Try again",
       "defaultName": "Focus session",
       "defaultActivity": "Focus session",
+      "generate": {
+        "button": "Generate for me",
+        "generating": "Generating…",
+        "noTasks": "You must select at least 1 task to generate",
+        "error": "Could not generate the session. Try again.",
+        "success": "Session title and description generated successfully."
+      },
+      "pick": {
+        "button": "Help me to pick",
+        "generating": "Picking…",
+        "error": "Could not pick tasks. Try again."
+      },
       "name": "Session name",
       "nameRequired": "Enter a session name.",
       "category": "Category",
@@ -1396,14 +1446,23 @@
         "WORK": "Work",
         "PERSONAL_PROJECT": "Personal project"
       },
-      "intendedActivity": "Intended activity",
+      "intendedActivity": "Session description",
+      "intendedActivityPlaceholder": "e.g. Draft the outline for chapter 3 and review the introduction.",
       "tasks": {
         "label": "What are you working on?",
-        "hint": "Select up to five tasks. One task gives the most accurate proctoring.",
+        "hint": "Select up to five tasks. Drag the selected ones into the order you will work through them.",
         "empty": "No open tasks yet. You can still focus without a task.",
-        "current": "Current task ({title})",
         "max": "You can select up to five tasks.",
-        "count": "Tasks selected: {count}"
+        "count": "Tasks selected: {count}",
+        "selected": "Selected tasks",
+        "available": "Available tasks",
+        "selectedEmpty": "No tasks selected yet.",
+        "availableEmpty": "All open tasks are selected.",
+        "reorder": "Drag to reorder",
+        "moveUp": "Move {title} up",
+        "moveDown": "Move {title} down",
+        "select": "Select {title}",
+        "deselect": "Remove {title} from the session"
       },
       "timer": {
         "label": "Timer",
@@ -1474,6 +1533,7 @@
         "makeCurrent": "Make {title} the current task",
         "remove": "Remove {title}",
         "markDone": "Mark {title} done",
+        "drag": "Drag to reorder",
         "todo": "Add tasks",
         "add": "Add {title}",
         "max": "Five tasks are selected.",
@@ -1514,6 +1574,15 @@
       "unknownTask": "Task",
       "startedAt": "Started {date}",
       "notAvailable": "Not available",
+      "productiveShare": "{percent}% of focus",
+      "ai": {
+        "title": "AI summary",
+        "loading": "Generating your summary…",
+        "error": "Could not generate the AI summary.",
+        "retry": "Try again",
+        "recommendations": "Recommendations",
+        "note": "Generated from this session's data."
+      },
       "metrics": {
         "title": "Metrics",
         "focus": "Focus time",
@@ -1747,7 +1816,10 @@
       "loading": "Loading today…",
       "empty": "No blocks planned for today.",
       "start": "Start",
-      "viewAll": "View all"
+      "viewAll": "View all",
+      "quickAdd": "Add a quick to-do",
+      "add": "Add",
+      "quickAddError": "That to-do could not be added."
     },
     "todayHabits": {
       "title": "Today's habits",
@@ -1773,6 +1845,11 @@
       "loading": "Loading hydration…",
       "error": "Hydration totals could not be loaded.",
       "addError": "That glass could not be saved."
+    },
+    "category": {
+      "STUDY": "Study",
+      "WORK": "Work",
+      "PERSONAL_PROJECT": "Personal project"
     }
   },
   "analytics": {
@@ -1806,7 +1883,15 @@
       "productivity": "Productivity",
       "completion": "Goal completion",
       "noGoal": "No goal",
-      "notAvailable": "—"
+      "notAvailable": "—",
+      "ofFocus": "{percent}% of focus",
+      "unproductive": "{duration} unproductive",
+      "monitored": "{percent}% monitored",
+      "target": "Target: {minutes} min",
+      "live": "Live session",
+      "onTrack": "On track",
+      "behind": "Behind",
+      "detailHint": "Productivity counts monitored focus only."
     },
     "trend": {
       "title": "Trend",
@@ -1816,7 +1901,10 @@
       "productivity": "Productivity %",
       "date": "Date",
       "notAvailable": "—",
-      "tableCaption": "Trend values as a table"
+      "tableCaption": "Trend values as a table",
+      "monitoredNote": "{percent}% of this range was monitored.",
+      "minutesAxis": "Minutes",
+      "productivityAxis": "Productivity by bucket"
     },
     "hours": {
       "title": "Hours of the day",
@@ -1829,11 +1917,16 @@
       "focus": "Focus minutes",
       "productive": "Productive minutes",
       "productivity": "Productivity %",
-      "tooltipNoData": "Hour {hour}: not enough monitored focus"
+      "tooltipNoData": "Hour {hour}: not enough monitored focus",
+      "monitoredNote": "{percent}% of this range was monitored.",
+      "totalFocus": "{minutes} min total focus"
     },
     "distractions": {
       "title": "Distractions",
+      "subtitle": "Where your attention slipped.",
       "empty": "No distractions in this period.",
+      "emptyBody": "Keep the same setup for the next period.",
+      "totalTime": "Distraction time",
       "bySource": "By source",
       "byCategory": "By category",
       "topTargets": "Top targets",
@@ -1845,77 +1938,27 @@
       "notAvailable": "—",
       "seconds": "{seconds} s",
       "sources": {
-        "en": {
-          "FACE_ABSENT": "Face not visible",
-          "HEAD_OUT_OF_RANGE": "Head out of frame",
-          "GAZE_OUT_OF_RANGE": "Gaze away",
-          "HAND_IDLE": "Hands idle",
-          "PHONE_IN_HAND": "Phone in hand",
-          "SCREEN_IRRELEVANT": "Irrelevant screen",
-          "DISTRACTING_SITE": "Distracting site",
-          "MOBILE_DISCONNECTED": "Phone disconnected",
-          "BLOCKED_SITE": "Blocked site",
-          "BLOCKED_APP": "Blocked app"
-        },
-        "ms": {
-          "FACE_ABSENT": "Wajah tidak kelihatan",
-          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
-          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
-          "HAND_IDLE": "Tangan tidak aktif",
-          "PHONE_IN_HAND": "Telefon di tangan",
-          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
-          "DISTRACTING_SITE": "Laman mengganggu",
-          "MOBILE_DISCONNECTED": "Telefon terputus",
-          "BLOCKED_SITE": "Laman disekat",
-          "BLOCKED_APP": "Apl disekat"
-        },
-        "zh-CN": {
-          "FACE_ABSENT": "未检测到人脸",
-          "HEAD_OUT_OF_RANGE": "头部离开画面",
-          "GAZE_OUT_OF_RANGE": "视线偏离",
-          "HAND_IDLE": "双手空闲",
-          "PHONE_IN_HAND": "手持手机",
-          "SCREEN_IRRELEVANT": "无关屏幕",
-          "DISTRACTING_SITE": "干扰网站",
-          "MOBILE_DISCONNECTED": "手机已断开",
-          "BLOCKED_SITE": "已拦截网站",
-          "BLOCKED_APP": "已拦截应用"
-        }
+        "FACE_ABSENT": "Face not visible",
+        "HEAD_OUT_OF_RANGE": "Head out of frame",
+        "GAZE_OUT_OF_RANGE": "Gaze away",
+        "HAND_IDLE": "Hands idle",
+        "PHONE_IN_HAND": "Phone in hand",
+        "SCREEN_IRRELEVANT": "Irrelevant screen",
+        "DISTRACTING_SITE": "Distracting site",
+        "MOBILE_DISCONNECTED": "Phone disconnected",
+        "BLOCKED_SITE": "Blocked site",
+        "BLOCKED_APP": "Blocked app"
       },
       "categories": {
-        "en": {
-          "SOCIAL_MEDIA": "Social media",
-          "VIDEO_STREAMING": "Video streaming",
-          "GAMING": "Gaming",
-          "MESSAGING": "Messaging",
-          "NEWS": "News",
-          "SHOPPING": "Shopping",
-          "ENTERTAINMENT": "Entertainment",
-          "ADULT": "Adult content",
-          "OTHER": "Other"
-        },
-        "ms": {
-          "SOCIAL_MEDIA": "Media sosial",
-          "VIDEO_STREAMING": "Penstriman video",
-          "GAMING": "Permainan",
-          "MESSAGING": "Pemesejan",
-          "NEWS": "Berita",
-          "SHOPPING": "Beli-belah",
-          "ENTERTAINMENT": "Hiburan",
-          "ADULT": "Kandungan dewasa",
-          "OTHER": "Lain-lain"
-        },
-        "zh-CN": {
-          "SOCIAL_MEDIA": "社交媒体",
-          "VIDEO_STREAMING": "视频流媒体",
-          "GAMING": "游戏",
-          "MESSAGING": "即时通讯",
-          "NEWS": "新闻",
-          "SHOPPING": "购物",
-          "ENTERTAINMENT": "娱乐",
-          "ADULT": "成人内容",
-          "OTHER": "其他"
-        }
+        "SOCIAL_MEDIA": "Social media",
+        "VIDEO_STREAMING": "Video streaming",
+        "GAMING": "Gaming",
+        "MESSAGING": "Messaging",
+        "NEWS": "News",
+        "SHOPPING": "Shopping",
+        "ENTERTAINMENT": "Entertainment",
+        "ADULT": "Adult content",
+        "OTHER": "Other"
       }
     },
     "comparison": {
@@ -1925,6 +1968,19 @@
       "points": " pp",
       "previous": "Previous period: {percent} productivity · {productiveMinutes} min productive",
       "notAvailable": "—"
+    },
+    "highlights": {
+      "title": "Highlights",
+      "empty": "Complete a session to unlock highlights.",
+      "focusTime": "You focused {hours}h {minutes}m in this period.",
+      "productiveShare": "{percent}% of your focus time was productive.",
+      "activeDays": "You had productive time on {active} of {total} days.",
+      "bestDay": "Your best day was {date}, with {minutes} productive minutes.",
+      "bestHour": "Your most productive hour was {hour}:00.",
+      "topDistraction": "Your top distraction was {source} ({count} times).",
+      "comparisonUp": "Productive time is up {minutes} minutes from the previous period.",
+      "comparisonDown": "Productive time is down {minutes} minutes from the previous period.",
+      "monitored": "{percent}% of your focus time was monitored."
     },
     "insights": {
       "title": "Insights",
@@ -1959,7 +2015,7 @@
     "continueWithout": "Continue without hand detection"
   },
   "calendar": {
-    "title": "Calendar",
+    "title": "Planner",
     "subtitle": "Plan focus time, block commitments and let flexible time place itself.",
     "previous": "Previous period",
     "next": "Next period",
@@ -1975,11 +2031,11 @@
     "error": "The calendar could not be loaded.",
     "retry": "Try again",
     "legend": {
-      "available": "Available",
       "fixed": "Fixed block",
       "event": "Event",
       "flexible": "Flexible",
-      "taskBlock": "Task block"
+      "taskBlock": "Task block",
+      "availability": "Available"
     },
     "badges": {
       "auto": "auto",
@@ -2003,7 +2059,37 @@
       "noDeadline": "No deadline",
       "dragHint": "Drag a task onto the calendar to plan it.",
       "unplaced": "Could not be placed",
-      "weekOf": "week of {week}"
+      "weekOf": "week of {week}",
+      "taskDetails": "Task details",
+      "task": "Task",
+      "loadError": "This task could not be loaded.",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "estimate": "Estimate",
+      "noDueDate": "No due date",
+      "noEstimate": "No estimate",
+      "edit": "Edit",
+      "editTitle": "Title",
+      "editDueDate": "Due date",
+      "editPriority": "Priority",
+      "editEstimate": "Estimate (minutes)",
+      "editEstimateError": "Enter 5–600 minutes.",
+      "decreaseEstimate": "Decrease estimate",
+      "increaseEstimate": "Increase estimate",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveError": "That change could not be saved.",
+      "cancelEdit": "Cancel",
+      "removeFromPlanner": "Remove from planner",
+      "deleteTask": "Delete",
+      "confirmDeleteTask": "Delete this task and all its future blocks?",
+      "actionError": "That action could not be completed.",
+      "viewOverdue": "View all overdue tasks",
+      "hideOverdue": "Hide overdue tasks",
+      "nextDays": "View tasks for next {days} days",
+      "noTasks": "No tasks in this range.",
+      "flexible": "Flexible tasks",
+      "flexibleError": "That flexible slot could not be placed."
     }
   },
   "calendarSetup": {
@@ -2018,11 +2104,20 @@
     "color": "Color",
     "save": "Save availability",
     "saved": "Saved",
+    "edit": "Edit",
+    "discard": "Discard",
+    "delete": "Delete",
+    "saveError": "That change could not be saved.",
+    "confirmDeleteTitle": "Delete this block?",
+    "confirmDeleteBody": "“{title}” will be removed from the planner.",
     "availability": {
       "title": "Available focus time",
       "default": "Default 08:00–22:00",
       "hint": "Add one or more windows per day when you can focus.",
       "add": "Add window",
+      "duplicate": "Duplicate window",
+      "quickSetup": "Quick setup",
+      "quickSetupApply": "Use this schedule",
       "overlap": "These windows overlap. Adjust the highlighted times before saving."
     },
     "preview": {
@@ -2032,7 +2127,8 @@
       "title": "Fixed commitments",
       "name": "Title",
       "category": "Category",
-      "add": "Add fixed block"
+      "add": "Add fixed block",
+      "editTitle": "Edit fixed commitment"
     },
     "flexible": {
       "title": "Flexible time",
@@ -2041,6 +2137,7 @@
       "duration": "Minutes",
       "times": "Times per week",
       "add": "Add flexible block",
+      "editTitle": "Edit flexible time",
       "durationDecrease": "Decrease minutes",
       "durationIncrease": "Increase minutes",
       "timesDecrease": "Decrease times per week",
@@ -2097,8 +2194,13 @@
     "day": "{date}: {count} check-ins",
     "checkIn": "Check in",
     "checked": "Checked in",
-    "showHeatmap": "Streak wall",
+    "showHeatmap": "Show streak wall",
     "hideHeatmap": "Hide streak wall",
+    "waterProgress": "{total} / {target} ml",
+    "revertTitle": "Revert check-in?",
+    "revertBody": "Do you want to revert your check-in for {name}?",
+    "revertConfirm": "Revert",
+    "cancel": "Cancel",
     "edit": "Edit",
     "archive": "Archive",
     "restore": "Restore",
@@ -2109,11 +2211,43 @@
       "weekly": "{target}× per week",
       "monthly": "{target}× per month"
     },
+    "builder": {
+      "title": "How should you set your habit?",
+      "body": "Choose a starting point. You can refine every habit before saving.",
+      "cancel": "Cancel",
+      "back": "Back",
+      "ai": {
+        "title": "Help me to plan it",
+        "body": "Tell us your target and we'll propose a small habit plan."
+      },
+      "manual": {
+        "title": "I'll plan it myself",
+        "body": "Start from a blank habit and fill in the details."
+      },
+      "targetLabel": "What is your intended target?",
+      "targetPlaceholder": "e.g. Lose weight in a healthy, sustainable way",
+      "generate": "Generate habits",
+      "planning": "Planning…",
+      "planError": "Could not generate a plan. Try again.",
+      "reviewTitle": "Review your habit plan",
+      "reviewBody": "Edit, remove or add habits before saving.",
+      "addDraft": "Add habit",
+      "editDraft": "Edit habit draft",
+      "removeDraft": "Remove habit draft",
+      "emptyDrafts": "No habits left. Add one or go back.",
+      "saveAll": "Save all habits",
+      "saving": "Saving…",
+      "saveError": "Could not save the plan. Try again.",
+      "limitError": "You can keep up to {max} active habits. Archive or remove some before saving this plan."
+    },
     "form": {
       "editTitle": "Edit habit",
       "createTitle": "New habit",
       "cancel": "Cancel",
       "name": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "What does this habit mean for you?",
+      "applyDraft": "Apply",
       "icon": "Icon",
       "frequency": "Cadence",
       "frequencyValue": {
@@ -2212,7 +2346,18 @@
       "clear": "Clear",
       "youtubeSaved": "Saved video: {id}",
       "selected": "Selected: {title}",
-      "noneBody": "Keep the scene plain and quiet."
+      "noneBody": "Keep the scene plain and quiet.",
+      "canyon": "Animated canyon",
+      "youtube": "YouTube video",
+      "editYoutube": "Edit YouTube link",
+      "adjustmentsTitle": "Background adjustments",
+      "adjustmentsBody": "Tune the selected background. Changes apply live and are saved with your preferences.",
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "saturation": "Saturation",
+      "temperature": "Temperature",
+      "blur": "Blur",
+      "resetAdjustments": "Reset"
     },
     "attributions": {
       "title": "Attributions",
@@ -2251,7 +2396,11 @@
       "image": "Image",
       "youtubeSaved": "Your YouTube video",
       "hint": "Saved backgrounds from ambience settings appear here. Change the YouTube video there.",
-      "noVideo": "No ambience video yet — set one under Scene background."
+      "noVideo": "No ambience video yet — set one under Scene background.",
+      "canyon": "Animated canyon",
+      "canyonBody": "A live landscape that follows your local time",
+      "youtube": "YouTube video",
+      "youtubeBody": "Play your saved YouTube link behind the session"
     }
   },
   "pwa": {
@@ -2295,7 +2444,20 @@
     "browserPermissions": "Browser permissions",
     "browserPermissionsBody": "Grant the browser permissions the app needs. Each check opens your browser permission prompt once.",
     "screenPermission": "Screen sharing",
-    "unsupportedShort": "Not supported"
+    "unsupportedShort": "Not supported",
+    "extensionLoginTitle": "Browser extension login code",
+    "extensionLoginBody": "Generate a one-time 8-character code to sign in to the browser extension without a separate password.",
+    "extensionLoginGenerate": "Generate login code",
+    "extensionLoginRegenerate": "Generate new code",
+    "extensionLoginGenerating": "Generating…",
+    "extensionLoginEmailLabel": "Account email",
+    "extensionLoginCodeLabel": "One-time code (paste into Password)",
+    "extensionLoginCopy": "Copy",
+    "extensionLoginCopied": "Copied",
+    "extensionLoginExpiresIn": "Expires in {time}",
+    "extensionLoginExpired": "This login code has expired. Generate a new code to sign in to the extension.",
+    "extensionLoginHint": "Open the Fokuslah! extension, enter your email, and paste this code into the Password box. Each code works once.",
+    "extensionLoginError": "Could not generate an extension login code. Please try again."
   },
   "legal": {
     "privacy": {

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,6 +23,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.data.local.EndpointValidationError
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
 
 @Composable
 fun EndpointSettingsCard(
@@ -34,67 +35,62 @@ fun EndpointSettingsCard(
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    FokuslahCard(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.endpoints_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(
+                if (state.allowCleartextHttp) {
+                    R.string.endpoints_subtitle_debug
+                } else {
+                    R.string.endpoints_subtitle_release
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        EndpointUrlFields(
+            state = state,
+            onApiUrlChange = onApiUrlChange,
+            onWebAppUrlChange = onWebAppUrlChange,
+        )
+
+        Text(
+            text = stringResource(R.string.endpoints_logout_notice),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        EndpointSaveStatusBanner(status = state.saveStatus)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.endpoints_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(
-                    if (state.allowCleartextHttp) {
-                        R.string.endpoints_subtitle_debug
-                    } else {
-                        R.string.endpoints_subtitle_release
-                    },
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            EndpointUrlFields(
-                state = state,
-                onApiUrlChange = onApiUrlChange,
-                onWebAppUrlChange = onWebAppUrlChange,
-            )
-
-            Text(
-                text = stringResource(R.string.endpoints_logout_notice),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            EndpointSaveStatusBanner(status = state.saveStatus)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            OutlinedButton(
+                onClick = onReset,
+                enabled = !state.isSaving,
+                shape = FokuslahPillShape,
+                modifier = Modifier.weight(1f),
             ) {
-                OutlinedButton(
-                    onClick = onReset,
-                    enabled = !state.isSaving,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(stringResource(R.string.endpoints_reset))
-                }
-                Button(
-                    onClick = onSave,
-                    enabled = !state.isSaving,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    if (state.isSaving) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
-                        Text(stringResource(R.string.endpoints_save))
-                    }
+                Text(stringResource(R.string.endpoints_reset))
+            }
+            Button(
+                onClick = onSave,
+                enabled = !state.isSaving,
+                shape = FokuslahPillShape,
+                modifier = Modifier.weight(1f),
+            ) {
+                if (state.isSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text(stringResource(R.string.endpoints_save))
                 }
             }
         }

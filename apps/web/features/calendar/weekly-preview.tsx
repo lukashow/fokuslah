@@ -105,7 +105,7 @@ export function WeeklyPreview({ windows }: { windows: readonly AvailabilityWindo
           result.push({
             id: `default-${index}:${piece.date}`,
             kind: 'availability',
-            title: t('legend.available'),
+            title: t('legend.availability'),
             ...piece,
             isPreferred: item.isPreferred,
             isDefault: item.isDefault,
@@ -130,7 +130,7 @@ export function WeeklyPreview({ windows }: { windows: readonly AvailabilityWindo
           result.push({
             id: `draft-${index}:${piece.date}`,
             kind: 'availability',
-            title: t('legend.available'),
+            title: t('legend.availability'),
             ...piece,
             start,
             end,
@@ -192,7 +192,7 @@ export function WeeklyPreview({ windows }: { windows: readonly AvailabilityWindo
         <h2 className="text-lg font-normal text-ink dark:text-white">{tSetup('preview.title')}</h2>
         <div className="flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
+            <span className="size-2 rounded-full bg-sage" /> {t('legend.availability')}
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}

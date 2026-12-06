@@ -4,6 +4,7 @@ import type {
   CreateHabitCheckInInput,
   CreateHabitInput,
   HabitCheckIn,
+  HabitPlan,
   HabitWithStats,
   UpdateHabitInput,
 } from '@fokuslah/schemas';
@@ -78,6 +79,15 @@ export function useUpdateHabitMutation() {
       return unwrap(data, error) as unknown as HabitWithStats;
     },
     onSuccess: invalidate,
+  });
+}
+
+export function useHabitPlanMutation() {
+  return useMutation({
+    mutationFn: async (target: string) => {
+      const { data, error } = await api.POST('/habits/plan', { body: { target } });
+      return unwrap(data, error) as unknown as HabitPlan;
+    },
   });
 }
 

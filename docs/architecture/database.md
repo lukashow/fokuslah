@@ -45,7 +45,7 @@ packages/db/
 │   └── seeds/
 │       ├── index.ts             # runs all seeders idempotently
 │       ├── admin.ts, presets.ts, media-assets.ts, achievements.ts
-│       └── dev/                 # optional demo data, only when SEED_DEMO=true
+│       └── demo.ts              # demo account + month of activity (pnpm db:seed-demo)
 ```
 
 The scaffold files `sessions.ts`, `teams.ts`, `projects.ts` are **removed**; `sessions` becomes `auth_sessions` in `auth.ts`.
@@ -149,6 +149,8 @@ At M8 use **new forward migrations**, never change the M0 enum or its migration.
 On a fresh checkout, install dependencies and build the database workspace and its dependencies with `pnpm exec turbo run build --filter=@fokuslah/db...`. Export `DATABASE_URL` for the target database, `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` through your environment or secret manager. No production credentials or admin defaults ship with the repo. Run `pnpm db:migrate`, then `pnpm db:seed`; repeat both against the same scratch database to check idempotency.
 
 The seed command uses an API-owned CLI solely to supply the approved bcrypt adapter (cost 12) to `packages/db/src/seeds/index.ts`. It creates the verified admin and preferences transactionally, updates credentials only for an existing active admin, and refuses to elevate another account. Repeated runs preserve admin edits to catalog entries and do not duplicate per-user preferences, the P1 presets or the licensed built-in background. No demo data or later-phase achievement/Android catalog rows are seeded in M0-04.
+
+For a realistic local account, run `pnpm db:seed-demo <email> <password> <display-name>`. The CLI validates the email and password against the same schemas as the API, hashes the password with bcrypt (cost 12) and delegates to `packages/db/src/seeds/demo.ts`, which writes one demo user and roughly a month of tasks, focus sessions, monitoring events, habits, calendar blocks, stats, notifications, AI usage and audit history in a single transaction. The history window ends at the current instant and starts on the Sunday on or before `today − 29 days`, so every seeded day is Sunday-aligned. Onboarding is intentionally left incomplete at step `CATEGORY`; add `--complete-onboarding` to mark it complete. An existing email is refused unless `--reset` is passed, which deletes that user (cascade) and regenerates the fake history. Use `--now=<ISO date-time with offset>` to pin the clock; the generated schedule and metrics are repeatable for the same email and window, while identifiers and token hashes stay random. The seeder never runs as part of `pnpm db:seed`.
 
 ## 9. Environments
 

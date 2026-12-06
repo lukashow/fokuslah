@@ -77,16 +77,21 @@ export class HabitsService {
     if ((await this.repository.countActive(userId)) >= HABIT_ACTIVE_MAX) {
       throw new AppException('HABIT_LIMIT');
     }
-    const { name, icon, ...schedule } = input;
+    const { name, icon, description, ...schedule } = input;
     const normalized = this.normalize(schedule);
-    const row = await this.repository.create(userId, { ...normalized, name, icon });
+    const row = await this.repository.create(userId, {
+      ...normalized,
+      name,
+      icon,
+      description: description ?? '',
+    });
     const settings = await this.settings(userId);
     return this.withStats(row, [], settings.timezone, settings.weekStartsOn);
   }
 
   async update(userId: string, id: string, patch: UpdateHabitInput): Promise<HabitWithStats> {
     const current = await this.requireHabit(userId, id);
-    const { archived, ...fields } = patch;
+    const { archived, description, ...fields } = patch;
     if (archived === false && current.archivedAt) {
       if ((await this.repository.countActive(userId)) >= HABIT_ACTIVE_MAX) {
         throw new AppException('HABIT_LIMIT');
@@ -95,6 +100,7 @@ export class HabitsService {
     const merged = this.normalize({ ...this.toHabitInput(current), ...fields });
     const row = await this.repository.update(userId, id, {
       ...merged,
+      ...(description === undefined ? {} : { description }),
       ...(archived === undefined ? {} : { archivedAt: archived ? this.clock.now() : null }),
     });
     if (!row) throw new AppException('HABIT_NOT_FOUND');
@@ -384,6 +390,7 @@ export class HabitsService {
     return {
       id: row.id,
       name: row.name,
+      description: row.description,
       icon: row.icon,
       frequency: row.frequency,
       timesPerWeek: row.timesPerWeek,

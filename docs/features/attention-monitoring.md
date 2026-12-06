@@ -16,7 +16,7 @@ P2 only: the desktop host may accept an explicitly enabled pickup source from on
 
 ## 3. User Flows
 
-1. **Consent:** first time any camera component is selected → disclosure dialog (what is processed, that frames never leave the device, how to turn off) → Accept → `POST /users/me/consents {CAMERA_MONITORING}`.
+1. **Consent:** first time any camera component is selected → disclosure dialog (what is processed, that frames never leave the device, how to turn off) → Accept → `POST /users/me/consents {CAMERA_MONITORING}`. The onboarding privacy review can record the same consent earlier; the calibration page asks again only when the server has no current camera consent.
 2. **Calibration wizard** (`/focus/calibrate?profile=…`):
    - Camera selection + preview + lighting/framing check (face must be detected and centered).
    - **Head (FACE):** look forward, then turn to leftmost, rightmost, topmost, bottommost working positions (2 s hold each) → `headBounds`.
