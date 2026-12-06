@@ -32,7 +32,13 @@ function setup(components: MonitoringConfig['components'], enforcementEnabled = 
     enforcementEnabled,
   });
   engine.configure(
-    { ...DEFAULT_PREFERENCES.monitoringDefaults, components, handSource: 'PHONE_CAMERA' },
+    {
+      ...DEFAULT_PREFERENCES.monitoringDefaults,
+      // Engine behaviour cases use an explicit short grace so their timings stay stable.
+      violationGraceSeconds: 10,
+      components,
+      handSource: 'PHONE_CAMERA',
+    },
     calibration,
   );
   engine.setFocusActive(true);

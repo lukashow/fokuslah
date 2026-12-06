@@ -1,5 +1,4 @@
 import {
-  ALERT_MAX_REPEATS,
   ALERT_REPEAT_SECONDS,
   RECOVERY_STABLE_SECONDS,
   type DistractionSource,
@@ -120,11 +119,7 @@ export class EpisodeTracker {
       return;
     }
     const open = episode.open;
-    if (
-      policy.sound &&
-      open.repeats < ALERT_MAX_REPEATS &&
-      now - open.lastAlertAt >= ALERT_REPEAT_SECONDS * 1000
-    ) {
+    if (policy.sound && now - open.lastAlertAt >= ALERT_REPEAT_SECONDS * 1000) {
       // Sparse timer ticks must not burst several missed sounds into the same instant.
       open.lastAlertAt = now;
       out.push({ type: 'ALERT', source, repeat: ++open.repeats });

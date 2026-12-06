@@ -25,7 +25,7 @@ export const SESSION_MAX_EXTENSION_MINUTES = 60;
 export const SESSION_COUNTDOWN_SECONDS = 10;
 export const ADVANCE_TOLERANCE_SECONDS = 300;
 
-export const VIOLATION_GRACE_DEFAULT = 10;
+export const VIOLATION_GRACE_DEFAULT = 30;
 export const VIOLATION_GRACE_MIN = 5;
 export const VIOLATION_GRACE_MAX = 60;
 export const FACE_ABSENCE_WINDOW_MS = 2000;
@@ -79,8 +79,8 @@ export const COMPANION_HEARTBEAT_SECONDS = 5;
 export const MONITORING_ENGINE_VERSION = 1;
 
 export const RECOVERY_STABLE_SECONDS = 2;
-export const ALERT_REPEAT_SECONDS = 30;
-export const ALERT_MAX_REPEATS = 3;
+/** The reminder keeps chiming every 10 s until it is acknowledged or the condition clears. */
+export const ALERT_REPEAT_SECONDS = 10;
 
 /** Historical session snapshots only; new sessions use an eligible-time heartbeat. */
 export const SCREEN_CHECK_INTERVAL_DEFAULT = 30;

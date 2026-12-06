@@ -71,16 +71,19 @@ describe('episode tracker', () => {
     expect(e.update(20_000, [clearPhone], policy)).toEqual([]);
   });
 
-  it('allows at most three sound-only repeats spaced from confirmation, without a catch-up burst', () => {
+  it('repeats the sound every 10 s until acknowledged, without a catch-up burst', () => {
     const e = tracker();
     e.update(0, [face], policy);
     e.update(10_000, [face], policy);
-    expect(e.update(39_999, [face], policy)).toEqual([]);
-    expect(e.update(40_000, [face], policy)).toEqual([alert(face.source, 1)]);
-    expect(e.update(140_000, [face], policy)).toEqual([alert(face.source, 2)]);
-    expect(e.update(140_001, [face], policy)).toEqual([]);
-    expect(e.update(170_000, [face], policy)).toEqual([alert(face.source, 3)]);
-    expect(e.update(200_000, [face], policy)).toEqual([]);
+    expect(e.update(19_999, [face], policy)).toEqual([]);
+    expect(e.update(20_000, [face], policy)).toEqual([alert(face.source, 1)]);
+    expect(e.update(29_999, [face], policy)).toEqual([]);
+    expect(e.update(30_000, [face], policy)).toEqual([alert(face.source, 2)]);
+    // Sparse ticks never burst several missed sounds into the same instant.
+    expect(e.update(80_000, [face], policy)).toEqual([alert(face.source, 3)]);
+    expect(e.update(80_001, [face], policy)).toEqual([]);
+    expect(e.acknowledge(81_000)).toEqual([end('1', 81_000, 'ACKNOWLEDGED'), resume]);
+    expect(e.update(90_000, [face], policy)).toEqual([]);
   });
 
   it.each([false, true])(
