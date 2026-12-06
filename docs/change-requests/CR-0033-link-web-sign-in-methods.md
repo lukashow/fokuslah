@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | APPROVED |
+| Status | APPLIED |
 | Requested by | Requester |
 | Date | 2026-12-06 |
 | Approved by | Requester, 2026-12-06 |
@@ -70,4 +70,5 @@
 
 | Commit | Summary |
 | --- | --- |
-| — | Proposal only; not applied. |
+| 04a92294 / e0813bd8 | Apply owner-approved linking behavior and acceptance criteria to the source specs. |
+| 6c318172 / dd8a5a70 | Preserve legacy credentials and enforce proof, session binding, a one-use attempt and a stable provider identity. Live rollout remains separate. |

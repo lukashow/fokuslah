@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Settings → Preferences → Sign-in methods lets owners prove their original sign-in and connect another method to the same account. Legacy passwords are preserved, including for admins. Linking stays off by default (CR-0033, ADR 0034).
+
 - **web:** The first-run flow is now a focused six-step canvas: welcome and focus aims, gamified daily goal with live rank, Mad-Libs schedule with multi-select time windows and an on-device Q&A fallback, Android/browser companions with a live device count, consent review, and a launch screen with optional per-tab tours (FR-USR-07, AC-USR-11).
 - **web:** Settings → Preferences offers **Reset onboarding**, with a confirmation dialog, to restart the guided setup at step 1 without deleting goals, consents, calendar or paired devices (FR-USR-13).
 
