@@ -23,6 +23,86 @@ export const mediaAssetSeeds: (typeof mediaAssets.$inferInsert)[] = [
     "sortOrder": 1
   },
   {
+    "id": "71753569-7b66-4bc1-ba90-f75a58df9ce8",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Frosted rose leaf",
+    "url": "/media/backgrounds/camera-man-rose-leaf-6831355_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "camera-man",
+    "sortOrder": 2
+  },
+  {
+    "id": "6ba0d469-2969-4590-9ed1-6643f84f3660",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "George Peabody Library",
+    "url": "/media/backgrounds/falkenpost-george-peabody-library-1629308_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "falkenpost",
+    "sortOrder": 3
+  },
+  {
+    "id": "72fa793c-ecdb-42be-96b6-856e1504655f",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Mühlviertel morning",
+    "url": "/media/backgrounds/leonhard_niederwimmer-muhlviertel-7544316_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "leonhard_niederwimmer",
+    "sortOrder": 4
+  },
+  {
+    "id": "c4a2c4d5-a903-45a6-81b4-c2f6da5f717f",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Sunrise pier",
+    "url": "/media/backgrounds/pok_rie-sunrise-1634197_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "pok_rie",
+    "sortOrder": 5
+  },
+  {
+    "id": "6cdc2d1b-f817-4cfa-8f45-2ac96e4c9af8",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Desk and notebook",
+    "url": "/media/backgrounds/startupstockphotos-desk-593327_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "startupstockphotos",
+    "sortOrder": 6
+  },
+  {
+    "id": "e57da335-9274-402c-b76a-746461948f31",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Blue ice cave",
+    "url": "/media/backgrounds/steve_a_johnson-wallpaper-8857295_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "steve_a_johnson",
+    "sortOrder": 7
+  },
+  {
+    "id": "23b18b6f-1283-4a6c-9513-0c91fad82252",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Library shelves",
+    "url": "/media/backgrounds/stocksnap-books-2596809_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "stocksnap",
+    "sortOrder": 8
+  },
+  {
+    "id": "ef248d32-7a0e-46bd-a999-767fad9eb6ef",
+    "kind": "BACKGROUND_IMAGE",
+    "source": "STATIC",
+    "title": "Hilltop castle",
+    "url": "/media/backgrounds/tama66-castle-10573188_1920.webp",
+    "license": "Pixabay Content License",
+    "attribution": "tama66",
+    "sortOrder": 9
+  },
+  {
     "id": "02c63ed5-5515-4360-8e95-679787053eae",
     "kind": "MUSIC",
     "source": "STATIC",
