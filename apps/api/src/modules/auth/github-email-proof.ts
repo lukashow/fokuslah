@@ -15,6 +15,13 @@ export async function confirmGitHubEmail(
   if (!token || token.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(token) || !signedId.success) {
     return false;
   }
+  const identity = await readVerifiedGitHubIdentity(token, signedId.data[0]);
+  return identity?.email === normalizedEmail;
+}
+
+/** The token must come from an authenticated server-side OAuth code exchange. */
+export async function readVerifiedGitHubIdentity(token: string, expectedSubject?: string) {
+  if (token.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(token)) return undefined;
   const request: RequestInit = {
     method: 'GET',
     redirect: 'error',
@@ -28,22 +35,23 @@ export async function confirmGitHubEmail(
   };
   try {
     const user = await fetch('https://api.github.com/user', request);
-    if (!user.ok) return false;
+    if (!user.ok) return undefined;
     const authenticated = viewer.safeParse(await user.json());
-    if (!authenticated.success || String(authenticated.data.id) !== signedId.data[0]) return false;
+    if (!authenticated.success) return undefined;
+    const subject = String(authenticated.data.id);
+    if (expectedSubject !== undefined && subject !== expectedSubject) return undefined;
     const emails = await fetch('https://api.github.com/user/emails?per_page=100', request);
-    if (!emails.ok) return false;
+    if (!emails.ok) return undefined;
     const rows = emailRows.safeParse(await emails.json());
-    if (!rows.success) return false;
+    if (!rows.success) return undefined;
     const primary = rows.data.filter((row) => row.primary);
     const match = primary[0];
-    return (
-      primary.length === 1 &&
-      match?.verified === true &&
-      match.email.trim().toLowerCase() === normalizedEmail
-    );
+    if (primary.length !== 1 || match?.verified !== true) return undefined;
+    const email = z.email().max(254).safeParse(match.email.trim().toLowerCase());
+    if (!email.success) return undefined;
+    return { subject, email: email.data };
   } catch {
     // Do not forward provider errors or log authorization headers or email rows.
-    return false;
+    return undefined;
   }
 }

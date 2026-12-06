@@ -18,6 +18,13 @@ const prodExtras = {
 };
 
 describe('API configuration', () => {
+  it('leaves public mailbox linking off even when Settings linking is enabled', () => {
+    expect(parseEnv({ ...local, FEATURE_FIREBASE_ACCOUNT_LINKING: 'true' })).toMatchObject({
+      FEATURE_FIREBASE_ACCOUNT_LINKING: true,
+      FEATURE_FIREBASE_MAILBOX_LINKING: false,
+    });
+  });
+
   it('keeps browser and Android enforcement independently off by default', () => {
     expect(parseEnv(local)).toMatchObject({
       FEATURE_BROWSER_ENFORCEMENT: false,

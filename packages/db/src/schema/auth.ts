@@ -106,6 +106,40 @@ export const userActionTokens = pgTable(
   ],
 );
 
+export const authMailboxLinkAttempts = pgTable(
+  'auth_mailbox_link_attempts',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    email: text().notNull(),
+    firebaseUid: text().notNull(),
+    method: text().$type<FirebaseLinkMethod>().notNull(),
+    providerSubject: text(),
+    confirmationHash: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    claimedAt: timestamp({ withTimezone: true }),
+    finalizedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex('auth_mailbox_link_attempts_hash_uq').on(table.confirmationHash),
+    index('auth_mailbox_link_attempts_owner_idx').on(table.userId),
+    index('auth_mailbox_link_attempts_expiry_idx').on(table.expiresAt),
+    check(
+      'auth_mailbox_link_attempts_subject_chk',
+      sql`(${table.method} = 'password' AND ${table.providerSubject} IS NULL)
+        OR (${table.method} IN ('google.com', 'github.com') AND ${table.providerSubject} IS NOT NULL)`,
+    ),
+    check(
+      'auth_mailbox_link_attempts_state_chk',
+      sql`${table.finalizedAt} IS NULL OR
+        (${table.claimedAt} IS NOT NULL AND ${table.finalizedAt} >= ${table.claimedAt})`,
+    ),
+  ],
+);
+
 export const authSessionsRelations = relations(authSessions, ({ one, many }) => ({
   user: one(users, { fields: [authSessions.userId], references: [users.id] }),
   focusSession: one(focusSessions, {

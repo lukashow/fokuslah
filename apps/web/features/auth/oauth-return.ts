@@ -22,7 +22,7 @@ export function rememberOAuthReturn(provider: SocialProvider) {
   }
 }
 
-export function hasOAuthReturn(): boolean {
+export function oauthReturnProvider(): SocialProvider | undefined {
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
     if (
@@ -36,10 +36,13 @@ export function hasOAuthReturn(): boolean {
       typeof value.startedAt === 'number'
     ) {
       const age = Date.now() - value.startedAt;
-      return age >= 0 && age < MAX_AGE;
+      if (age >= 0 && age < MAX_AGE) return value.provider;
     }
   } catch {
     /* no marker */
   }
-  return false;
+}
+
+export function hasOAuthReturn(): boolean {
+  return oauthReturnProvider() !== undefined;
 }

@@ -13,11 +13,21 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { AUTH_REFRESH_TOKEN_TTL_DAYS, type AuthClientType } from '@fokuslah/shared';
-import { FirebaseExchangeSchema, type FirebaseExchangeInput } from '@fokuslah/schemas';
+import type Redis from 'ioredis';
+import { z } from 'zod';
+import {
+  AUTH_FIREBASE_REAUTH_SECONDS,
+  AUTH_REFRESH_TOKEN_TTL_DAYS,
+  type AuthClientType,
+} from '@fokuslah/shared';
+import {
+  FirebaseExchangeSchema,
+  RegisterSchema,
+  type FirebaseExchangeInput,
+} from '@fokuslah/schemas';
 import { RequestValidationPipe } from '../../common/pipes/request-validation.pipe';
 import { API_ENV, type ApiEnv } from '../../config/env';
-import { ZodResponse } from 'nestjs-zod';
+import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { Public } from '../../common/auth/public.decorator';
 import {
   AllowPendingDeletion,
@@ -30,21 +40,27 @@ import { AppException } from '../../common/errors/app.exception';
 import { parseClientType } from '../../common/auth/client-type';
 import { FirebaseBroker } from './firebase-broker';
 import { AuthService } from './auth.service';
+import { EmailSignInService } from './email-sign-in.service';
+import { REDIS } from '../../infrastructure/redis/redis.module';
+import { generateToken, hashToken } from './auth-token.service';
+import { mailboxBrowserCookie, mailboxOpaque, redeemMailboxRequest } from './mailbox-continuation';
 import {
   ForgotPasswordRateLimit,
   HandoffExchangeRateLimit,
   LoginRateLimit,
   FirebaseExchangeRateLimit,
+  FirebaseLinkingRateLimit,
   RefreshRateLimit,
   RegisterRateLimit,
 } from './auth-rate-limit.decorator';
-import { FirebaseAuthRoute } from './firebase-auth-feature.guard';
+import { FirebaseAuthRoute, MailboxLinkingRoute } from './firebase-auth-feature.guard';
 import {
   AuthHandoffExchangeDto,
   AuthHandoffIssueDto,
   AuthHandoffIssueResultDto,
   AuthResultDto,
   AuthSessionListDto,
+  ExtensionLoginTokenResponseDto,
   ForgotPasswordDto,
   FirebaseDeletionProofDto,
   FirebaseExchangeDto,
@@ -58,6 +74,16 @@ import {
 
 const REFRESH_COOKIE = 'fk_rt';
 const dayMs = 24 * 60 * 60 * 1000;
+const emailBrowserCookie = 'fk_email_signin';
+const emailBrowserPath = '/api/v1/auth/firebase/email';
+class EmailSignInStartDto extends createZodDto(
+  z.strictObject({ email: RegisterSchema.shape.email }),
+) {}
+class MailboxResumeDto extends createZodDto(
+  z.strictObject({
+    confirmation: mailboxOpaque.meta({ writeOnly: true }),
+  }),
+) {}
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -66,7 +92,118 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly firebase: FirebaseBroker,
     @Inject(API_ENV) private readonly env: ApiEnv,
+    @Inject(REDIS) private readonly redis: Redis,
+    private readonly emailSignIn: EmailSignInService,
   ) {}
+
+  @Post('firebase/email/start')
+  @Public()
+  @FirebaseAuthRoute()
+  @FirebaseLinkingRateLimit()
+  @HttpCode(202)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'auth_emailSignInStart',
+    summary: 'Request a Web sign-in link by email',
+  })
+  @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN', 'RATE_LIMITED', 'VALIDATION_FAILED')
+  async startEmailSignIn(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body() body: EmailSignInStartDto,
+  ): Promise<void> {
+    this.requireWebOrigin(request);
+    this.emailSignIn.requireEnabled();
+    const existing = mailboxOpaque.safeParse(request.cookies?.[emailBrowserCookie]);
+    const browser = existing.success ? existing.data : generateToken();
+    response.cookie(emailBrowserCookie, browser, {
+      httpOnly: true,
+      secure: this.env.COOKIE_SECURE,
+      sameSite: 'lax',
+      path: emailBrowserPath,
+      maxAge: AUTH_FIREBASE_REAUTH_SECONDS * 1000,
+    });
+    void this.emailSignIn.request(body.email, browser).catch(() => undefined);
+  }
+
+  @Post('firebase/email/complete')
+  @Public()
+  @FirebaseAuthRoute()
+  @FirebaseLinkingRateLimit()
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'auth_emailSignInComplete',
+    summary: 'Sign in with a one-time email link in the requesting browser',
+  })
+  @ZodResponse({ status: 200, type: AuthResultDto })
+  @ApiErrors(
+    'FEATURE_DISABLED',
+    'FORBIDDEN',
+    'AUTH_TOKEN_INVALID',
+    'AUTH_INVALID_CREDENTIALS',
+    'RATE_LIMITED',
+  )
+  async completeEmailSignIn(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body() body: MailboxResumeDto,
+  ) {
+    this.requireWebOrigin(request);
+    this.emailSignIn.requireEnabled();
+    if (request.cookies?.[REFRESH_COOKIE] || request.get('authorization'))
+      throw new AppException('FORBIDDEN');
+    const browser = mailboxOpaque.safeParse(request.cookies?.[emailBrowserCookie]);
+    if (!browser.success) throw new AppException('AUTH_TOKEN_INVALID');
+    const proof = await this.emailSignIn.redeem(body.confirmation, browser.data);
+    return this.respond(
+      await this.auth.completeEmailSignIn(proof, this.client(request)),
+      request,
+      response,
+    );
+  }
+
+  @Post('firebase/mailbox/resume')
+  @Public()
+  @MailboxLinkingRoute()
+  @FirebaseLinkingRateLimit()
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'auth_mailboxResume',
+    summary: 'Resume a mailbox-confirmed sign-in in the initiating browser',
+  })
+  @ZodResponse({ status: 200, type: AuthResultDto })
+  @ApiErrors(
+    'FEATURE_DISABLED',
+    'FORBIDDEN',
+    'AUTH_TOKEN_INVALID',
+    'AUTH_INVALID_CREDENTIALS',
+    'RATE_LIMITED',
+  )
+  async resumeMailbox(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body() body: MailboxResumeDto,
+  ) {
+    this.requireWebOrigin(request);
+    if (!this.env.FEATURE_FIREBASE_MAILBOX_RESUME) throw new AppException('FEATURE_DISABLED');
+    if (request.cookies?.[REFRESH_COOKIE] || request.get('authorization'))
+      throw new AppException('FORBIDDEN');
+    const browser = mailboxOpaque.safeParse(request.cookies?.[mailboxBrowserCookie]);
+    if (!browser.success) throw new AppException('AUTH_TOKEN_INVALID');
+    const proof = await redeemMailboxRequest(
+      this.redis,
+      hashToken(body.confirmation),
+      browser.data,
+    );
+    if (!proof) throw new AppException('AUTH_TOKEN_INVALID');
+    return this.respond(
+      await this.auth.resumeMailboxSignIn(proof, this.client(request)),
+      request,
+      response,
+    );
+  }
 
   @Post('register')
   @Public()
@@ -167,10 +304,23 @@ export class AuthController {
     };
   }
 
+  @Post('extension-login-token')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Issue a one-time 8-character login code for the browser extension',
+    operationId: 'auth_issueExtensionLoginToken',
+  })
+  @ZodResponse({ status: 201, type: ExtensionLoginTokenResponseDto })
+  @ApiErrors('FORBIDDEN', 'RATE_LIMITED')
+  async issueExtensionLoginToken(@Req() request: Request, @CurrentUser() user: User) {
+    return this.auth.issueExtensionLoginToken(user.id, user.authSessionId, this.client(request));
+  }
+
   @Post('handoff/issue')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: 'Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in',
+    summary:
+      'Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in',
     operationId: 'auth_issueHandoff',
   })
   @ZodResponse({ status: 201, type: AuthHandoffIssueResultDto })

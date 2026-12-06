@@ -2,6 +2,9 @@ import { Module, type OnModuleInit } from '@nestjs/common';
 import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { RedisModule } from '../../infrastructure/redis/redis.module';
 import { AuthRepository } from './auth.repository';
+import { MailboxChallengeService } from './mailbox-challenge.service';
+import { EmailSignInService } from './email-sign-in.service';
+import { MailboxLinkingController } from './mailbox-linking.controller';
 import { FirebaseBrokerModule } from './firebase-broker';
 import { AuthService } from './auth.service';
 import { AuthTokensModule } from './auth-tokens.module';
@@ -23,8 +26,8 @@ import { setRefreshSessionProbe } from './auth-rate-limit.decorator';
     RealtimeModule,
     FirebaseBrokerModule,
   ],
-  controllers: [AuthController, FirebaseLinkingController],
-  providers: [AuthRepository, AuthService, FirebaseLinkingService, Clock],
+  controllers: [AuthController, FirebaseLinkingController, MailboxLinkingController],
+  providers: [AuthRepository, AuthService, FirebaseLinkingService, MailboxChallengeService, EmailSignInService, Clock],
   exports: [AuthService, AuthTokensModule, AuthRepository],
 })
 export class AuthModule implements OnModuleInit {

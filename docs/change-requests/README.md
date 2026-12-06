@@ -61,3 +61,10 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0033](./CR-0033-link-web-sign-in-methods.md) | Link Web sign-in methods to one Fokuslah! account | APPLIED | P1 (M1-04) | 2026-12-06 |
 | [CR-0034](./CR-0034-account-settings.md) | Add an Account page to Web Settings | APPLIED | P1 (M1-04, M6-05) | 2026-12-06 |
 | [CR-0035](./CR-0035-account-profile-and-linking.md)              | Refresh the Web Account profile and simplify sign-in linking                                        | APPLIED  | P1 (M1-04, M6-05)          | 2026-12-06 |
+| [CR-0036](./CR-0036-reuse-recent-web-sign-in-proof.md) | Reuse recent Web sign-in proof for all linking methods | APPROVED | P1 (M1-04) | 2026-12-06 |
+| [CR-0037](./CR-0037-retire-legacy-web-login-entry.md) | Retire the separate legacy Web login entry when the broker is enabled | APPLIED | P1 (M1-04) | 2026-12-06 |
+| [CR-0038](./CR-0038-link-from-web-sign-in.md) | Complete account linking from Web sign-in after proving both methods | APPROVED | P1 (M1-04) | 2026-12-06 |
+| [CR-0039](./CR-0039-extension-login-token.md) | 8-character one-time extension login token on `/auth/login` | APPLIED | P1 (M1-04, M7) | 2026-12-06 |
+| [CR-0040](./CR-0040-google-account-password-setup.md) | Independent Web sign-in and signup with verified account linking | APPROVED | P1 (M1-04) | 2026-12-07 |
+| [CR-0041](./CR-0041-resume-web-sign-in-after-mailbox-confirmation.md) | Resume Web sign-in after mailbox confirmation | APPROVED | P1 (M1-04) | 2026-12-07 |
+| [CR-0042](./CR-0042-email-first-web-sign-in.md) | Email-only Web sign-in and a shared registration verification screen | APPROVED | P1 (M1-04) | 2026-12-07 |

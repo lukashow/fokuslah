@@ -161,6 +161,124 @@ export class FirebaseBroker {
     return this.verify(idToken, githubAccessToken, true);
   }
 
+  /** First-time password attachment against the isolated Auth Emulator only.
+   * UserRecord.passwordHash is not an authoritative absence check. */
+  async attachMailboxPassword(input: {
+    uid: string;
+    email: string;
+    issuedAt: Date;
+    password: string;
+  }): Promise<boolean> {
+    const host = this.env.FIREBASE_AUTH_EMULATOR_HOST;
+    const project = this.env.FIREBASE_AUTH_PROJECT_ID;
+    if (
+      !this.env.FEATURE_FIREBASE_AUTH ||
+      !this.env.FEATURE_FIREBASE_MAILBOX_LINKING ||
+      this.env.NODE_ENV === 'production' ||
+      !host ||
+      !project?.startsWith('demo-')
+    )
+      throw new AppException('FEATURE_DISABLED');
+    const admin = this.admin();
+    const snapshot = z.object({
+      users: z.tuple([
+        z.object({
+          localId: z.string(),
+          email: z.string(),
+          emailVerified: z.boolean(),
+          disabled: z.boolean().optional(),
+          validSince: z.string().regex(/^\d+$/).optional(),
+          passwordHash: z.string().optional(),
+          passwordUpdatedAt: z.number().optional(),
+          providerUserInfo: z.array(z.object({ providerId: z.string() })).optional(),
+        }),
+      ]),
+    });
+    const lookup = async () => {
+      const response = await fetch(
+        `http://${host}/identitytoolkit.googleapis.com/v1/projects/${project}/accounts:lookup`,
+        {
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(3000),
+          headers: { authorization: 'Bearer owner', 'content-type': 'application/json' },
+          body: JSON.stringify({ localId: [input.uid] }),
+        },
+      );
+      if (!response.ok) throw new AppException('INTERNAL_ERROR');
+      return snapshot.parse(await response.json()).users[0];
+    };
+    const matches = (record: Awaited<ReturnType<typeof lookup>>) =>
+      record.localId === input.uid &&
+      record.email.trim().toLowerCase() === input.email &&
+      record.emailVerified &&
+      !record.disabled;
+    const hasPassword = (record: Awaited<ReturnType<typeof lookup>>) =>
+      record.passwordHash !== undefined ||
+      record.passwordUpdatedAt !== undefined ||
+      record.providerUserInfo?.some((provider) => provider.providerId === 'password') === true;
+    try {
+      const before = await lookup();
+      if (
+        !matches(before) ||
+        hasPassword(before) ||
+        Number(before.validSince ?? 0) * 1000 > input.issuedAt.getTime()
+      )
+        return false;
+      await admin.updateUser(input.uid, { password: input.password });
+      const after = await lookup();
+      return matches(after) && hasPassword(after);
+    } catch {
+      throw new AppException('INTERNAL_ERROR');
+    }
+  }
+
+  /** Internal mailbox completion only. The caller must hold the owner row lock
+   * and obtain the subject from fresh, verified provider proof, not the request. */
+  async attachMailboxSocial(input: {
+    uid: string;
+    email: string;
+    method: 'google.com' | 'github.com';
+    subject: string;
+    issuedAt: Date;
+  }): Promise<boolean> {
+    if (!this.env.FEATURE_FIREBASE_AUTH || !this.env.FEATURE_FIREBASE_MAILBOX_LINKING)
+      throw new AppException('FEATURE_DISABLED');
+    const admin = this.admin();
+    const eligible = (record: Awaited<ReturnType<Auth['getUser']>>) => {
+      const validSince = record.tokensValidAfterTime ? Date.parse(record.tokensValidAfterTime) : 0;
+      return (
+        record.uid === input.uid &&
+        !record.disabled &&
+        record.emailVerified &&
+        record.email?.trim().toLowerCase() === input.email &&
+        Number.isFinite(validSince) &&
+        validSince <= input.issuedAt.getTime()
+      );
+    };
+    const matched = (record: Awaited<ReturnType<Auth['getUser']>>) =>
+      record.providerData.some((p) => p.providerId === input.method && p.uid === input.subject);
+    const owner = await admin.getUser(input.uid);
+    if (!eligible(owner)) return false;
+    const existing = await admin
+      .getUserByProviderUid(input.method, input.subject)
+      .catch((error: unknown) => {
+        const code = providerError.safeParse(error);
+        if (code.success && code.data.code === 'auth/user-not-found') return undefined;
+        throw new AppException('INTERNAL_ERROR');
+      });
+    if (existing) return eligible(existing) && matched(existing);
+    if (owner.providerData.some((p) => p.providerId === input.method)) return false;
+    const updated = await admin
+      .updateUser(input.uid, {
+        providerToLink: { providerId: input.method, uid: input.subject, email: input.email },
+      })
+      .catch(() => {
+        throw new AppException('INTERNAL_ERROR');
+      });
+    return eligible(updated) && matched(updated);
+  }
+
   async originalMethodBaseline(identity: FirebaseIdentity): Promise<FirebaseApprovedMethods> {
     const record = await this.admin()
       .getUser(identity.uid)
@@ -229,6 +347,46 @@ export class FirebaseBroker {
       // An unavailable provider is not evidence of revocation. Do not rotate or revoke.
       throw new AppException('INTERNAL_ERROR');
     }
+  }
+
+  async mailboxIdentityStillCurrent(identity: Required<FirebaseIdentity>): Promise<boolean> {
+    const record = await this.admin()
+      .getUser(identity.uid)
+      .catch(() => undefined);
+    if (
+      !record ||
+      record.disabled ||
+      !record.emailVerified ||
+      record.email?.trim().toLowerCase() !== identity.email
+    )
+      return false;
+    if (record.tokensValidAfterTime) {
+      const revokedBefore = Date.parse(record.tokensValidAfterTime);
+      if (!Number.isFinite(revokedBefore) || identity.authenticatedAt * 1000 < revokedBefore)
+        return false;
+    }
+    return record.providerData.some(
+      (provider) =>
+        provider.providerId === identity.method &&
+        (identity.method === 'password'
+          ? identity.subject === identity.uid
+          : provider.uid === identity.subject),
+    );
+  }
+
+  async mailboxEmailStillCurrent(uid: string, email: string, issuedAt: Date): Promise<boolean> {
+    const record = await this.admin()
+      .getUser(uid)
+      .catch(() => undefined);
+    if (
+      !record ||
+      record.disabled ||
+      !record.emailVerified ||
+      record.email?.trim().toLowerCase() !== email
+    )
+      return false;
+    const revokedBefore = record.tokensValidAfterTime ? Date.parse(record.tokensValidAfterTime) : 0;
+    return Number.isFinite(revokedBefore) && +issuedAt >= revokedBefore;
   }
 
   async deleteIdentity(uid: string): Promise<void> {

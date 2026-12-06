@@ -20,6 +20,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Add eight self-hosted stock scene backgrounds (rose leaf, George Peabody Library, Mühlviertel, sunrise pier, desk, blue ice cave, library shelves, hilltop castle), compressed to WebP.
 - **web, api:** The task page can now plan an assignment from 1–3 uploaded PDF/image files plus optional 250-character context. AI proposes tasks with due dates, estimates, priorities and a short rationale; the user selects which tasks to add.
 - **web, api:** Fixed commitments can now be extracted from up to 3 PDF/JPG/JPEG/PNG documents (1 MB each) with an AI review dialog; users tick the suggested commitments they want and add them as normal fixed blocks. Each user gets 3 extractions per local day.
+- **auth/web:** Add 8-character single-use browser extension login code (`POST /api/v1/auth/extension-login-token`, 5-minute TTL, SHA-256 hashed in Redis, accepted case-insensitively on `POST /api/v1/auth/login` with atomic single-use consume) and a **Browser extension login code** card on **Settings → Devices** plus a link from the Focus Extension Install dialog, allowing Google/GitHub/Firebase users to sign into the unchanged browser extension (CR-0039).
 - **android:** Bundle the self-hosted Plus Jakarta Sans variable font (`res/font/plus_jakarta_sans.ttf`, SIL OFL 1.1) and apply it across `FokuslahTypography` to match the Web app's typography without external font requests (M8-04).
 - **ci/android:** Update `.github/workflows/release.yml` to build, verify (`apksigner` + `aapt2` Standard permission hygiene), and publish signed `fokuslah-standard-vX.Y.Z.apk` and `fokuslah-full-vX.Y.Z.apk` assets (with `SHA256SUMS.txt`) directly to GitHub Releases on `v*` tags and as workflow artifacts on manual `workflow_dispatch`, fixing signing environment variable names to match `apps/android/app/build.gradle.kts` (M8-04).
 - **android:** Add automatic silent refresh on foreground resume and tab switches plus native pull-to-refresh (`PullToRefreshBox`) on Home, Tasks, and Stats, and apply the Fokuslah Bento design system across all remaining secondary screens (`Devices`, `CameraCompanion`, `CompanionOfferSheet`, `Permissions`, `Allowlist`, `LockdownScan`, and `EndpointSettings`) (M8-04).
@@ -37,6 +38,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- Web mailbox confirmation can resume sign-in in the initiating browser when the default-off continuation flag is enabled. (CR-0041)
+
+- With email-only Web sign-in enabled, login asks for an email instead of a password; registration still asks for both and uses a shared inbox screen for new and existing addresses. (CR-0042)
+
 - **android:** Restrict custom server endpoint switching to Debug builds only (`ENABLE_CUSTOM_ENDPOINTS = false` in Release), move Phone Blocking Policy controls (with persistent offline-safe DataStore defaults: focus lock ON, daily goal lock OFF, notification snooze ON for blocked apps only, plus immediate offline disable + reconnect auto-sync), Manual Lockdown QR, and Devices exclusively into Settings while adding a clickable Settings policy hint on Home's lock status card, place the Temporary Unlock notice and errors directly below the 5/10/15 min buttons, add navigation bar inset padding to the Blocked Apps save button, and add a "Manage in system settings" shortcut to enabled rows on the Permissions screen (M8-03, M8-04).
 - **BREAKING** **android, api, web, db:** Switch Android app blocking from allowlist (`allowedPackages`, `allowDuringFocus` / `allowBeforeDailyGoal`) to blocklist mode (`blockedPackages`, `blockDuringFocus` / `blockBeforeDailyGoal`, excluding system-critical packages), add Drizzle migration `0025` and user-selectable `notificationSuppressionMode` (`BLOCKED_APPS` vs `ALL_NON_EXEMPT`) across Android Home/Settings and Web Blocking Settings (EN/MS/ZH), and exempt system clock apps plus urgent full-screen/insistent alarm notifications (M8-03).
 - **screen monitoring:** Eligible screen checks now run every 30 s by default and active sessions cap the interval at 30 s; a single IRRELEVANT result at confidence 0.8 or above confirms immediately instead of waiting for a second check.
@@ -49,6 +54,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web:** Serve focus-session sounds from the static `/sounds` path and keep the YouTube ambience volume enabled unless a separate music track is actually playing.
 - **web:** The active focus HUD now keeps only one drawer open at a time; the due-habits drawer uses the shared padding and shows an empty state when nothing is due, and the cycle/ETA line uses white text in dark mode.
 - **web:** Focus Proctoring selected cards now use a full ink/white inversion and the panel shows the selected method count as n/5.
+- **web:** Retire the separate legacy sign-in option when Web broker sign-in is enabled. Flag-off Web fallback and existing client APIs are unchanged (CR-0037).
+
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
 - **web:** Account puts the photo edit pencil on the avatar, shows colored private status markers in the picker and on the avatar, and returns to Account automatically after a successful direct connection. Re-authentication still appears when fresh proof is needed (CR-0035).
 - **web:** Simplified the Account status picker to No status, Online, and Offline. The helper copy was removed; previously saved custom statuses remain stored (CR-0035).
@@ -77,6 +84,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- The waiting Web sign-in tab now picks up a successful mailbox sign-in from another tab without a manual refresh. The confirmation tab closes after the handoff when the browser permits it, and opens the signed-in page otherwise. (CR-0041)
+
 - **web:** The session summary now shows skeleton placeholders for the AI overview, per-task titles and screen timeline while their data loads.
 - **web:** A screen share granted during focus setup no longer stops when the active session opens; transient lease denials are retried instead of tearing down the share. Resume screen sharing after a refresh re-requests the lease and restarts the capture without asking for consent again. Host loss or a component remount now only suspends checks; the lease keeps the capture track until revoke, session end or navigation away.
 - **api:** Screen checks no longer fail with `AI_PROVIDER_UNAVAILABLE` when ILMU is configured with the legacy shorthand `AI_MODEL_SCREEN=ilmu`; it resolves to the reviewed `ilmu-vision-v1.3` model.
@@ -86,6 +95,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **shared/api:** Decouple Android focus and daily enforcement lock computation in `computeEnforcementState` from browser `focusModeEnabled` / `dailyAccountabilityEnabled`, so Android app blocking activates whenever `androidFocusEnabled` or `androidDailyEnabled` is enabled even when browser blocking is off.
 - **web:** Decouple Mobile App Blocking from Hand Detection in `FocusProctoringPanel` so selecting mobile app blocking checks registered Android devices (`GET /devices`) and persists `androidFocusEnabled` / `focusModeEnabled` on session start instead of triggering a camera Hand-Detection Companion Offer (`POST /companion-offers`).
 - **android:** Default the Hand Detection Camera Companion (`CameraCompanionPipeline`) to the front camera (`DEFAULT_FRONT_CAMERA`) with rear-camera fallback.
+- **api:** Pin historical Web broker accounts to their verified, unambiguous original provider at sign-in, and require a provider subject on signup (CR-0033).
+- **web:** Clear proof and sign out of the provider session on a failed or cancelled link. If a Connect popup is blocked, continue in the current tab (CR-0033, CR-0035).
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.

@@ -117,6 +117,18 @@ export function firebaseAccountLinkingEnabled(): boolean {
   );
 }
 
+export function mailboxLinkingEnabled(): boolean {
+  return (
+    firebaseBrowserEnabled() && process.env.NEXT_PUBLIC_FEATURE_FIREBASE_MAILBOX_LINKING === 'true'
+  );
+}
+
+export function emailSignInEnabled(): boolean {
+  return (
+    firebaseBrowserEnabled() && process.env.NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN === 'true'
+  );
+}
+
 /** Recognize the exact dummy configuration used by the local UI preview. */
 export function isAuthUiPreview(): boolean {
   return (

@@ -583,12 +583,32 @@
       "connecting": "正在关联登录方式…",
       "connectedReturning": "关联成功，正在返回账号设置…",
       "signInFirst": "请先登录已有账号。",
-      "allLinked": "所有可用的登录方式均已关联。",
-      "legacy": "使用原 Fokuslah! 密码"
+      "allLinked": "所有可用的登录方式均已关联。"
     },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley。基于 MIT 许可证授权。",
       "buildHash": "构建 {hash} · 插图根据系统构建哈希生成（纯属娱乐！）"
+    },
+    "emailSignIn": {
+      "waiting": "如果此邮箱可用，你将收到一封包含链接的邮件。请在此浏览器中打开链接以继续。",
+      "confirm": "确认登录",
+      "invalid": "此链接无法在这里登录。请返回发起请求的浏览器，或重新申请链接。"
+    },
+    "mailboxLinking": {
+      "email": "邮箱",
+      "password": "请求设置密码",
+      "newPassword": "新密码",
+      "savePassword": "设置密码",
+      "title": "为现有账号添加登录方式",
+      "instructions": "请选择要添加的登录方式。我们会请你通过账号绑定的邮箱确认。",
+      "google": "绑定 Google",
+      "github": "绑定 GitHub",
+      "working": "请稍候…",
+      "retry": "未能开始绑定。请返回后重试。",
+      "requested": "如果你的账号符合条件，你将收到确认邮件。请打开邮件完成绑定。",
+      "invalid": "此链接无效、已过期或已被使用。请返回登录页重新操作。",
+      "connected": "登录方式已绑定。现在可以使用它登录。",
+      "back": "返回登录"
     },
     "firebase": {
       "credentialErrors": {
@@ -655,7 +675,7 @@
       "retryAction": "重试",
       "verificationSent": "请查看收件箱并验证邮箱，然后返回此处，使用相同的登录方式继续。",
       "githubEmailRequired": "GitHub 未提供可接收验证邮件的邮箱。请在 GitHub 使用可正常收信的邮箱，或选择其他登录方式。",
-      "accountSignInConflict": "此邮箱已注册。请使用您注册时选择的方式登录，例如 Google。",
+      "accountSignInConflict": "此邮箱已注册。请使用已关联的方式登录，再前往设置关联新的登录方式。",
       "passwordRules": {
         "localTitle": "基本密码要求",
         "title": "密码要求",
@@ -1442,6 +1462,8 @@
         "chrome": "Chrome 应用商店",
         "firefox": "Firefox 附加组件",
         "downloadZip": "或下载 zip 以开发者模式安装",
+        "loginCodeNote": "在以下位置生成一次性登录码即可登录扩展：",
+        "loginCodeLink": "设置 → 设备",
         "close": "关闭"
       },
       "androidDialog": {
@@ -2588,7 +2610,20 @@
     "browserPermissions": "浏览器权限",
     "browserPermissionsBody": "授予应用所需的浏览器权限。每项检查只会打开一次浏览器权限提示。",
     "screenPermission": "屏幕共享",
-    "unsupportedShort": "不支持"
+    "unsupportedShort": "不支持",
+    "extensionLoginTitle": "浏览器扩展登录码",
+    "extensionLoginBody": "生成一次性 8 位登录码，无需单独密码即可登录浏览器扩展。",
+    "extensionLoginGenerate": "生成登录码",
+    "extensionLoginRegenerate": "重新生成",
+    "extensionLoginGenerating": "生成中…",
+    "extensionLoginEmailLabel": "账号邮箱",
+    "extensionLoginCodeLabel": "一次性登录码（粘贴到密码栏）",
+    "extensionLoginCopy": "复制",
+    "extensionLoginCopied": "已复制",
+    "extensionLoginExpiresIn": "{time} 后过期",
+    "extensionLoginExpired": "此登录码已过期，请重新生成后再登录扩展。",
+    "extensionLoginHint": "打开 Fokuslah! 扩展，输入你的邮箱，并将此登录码粘贴到“密码”输入框中。每个登录码仅可使用一次。",
+    "extensionLoginError": "无法生成扩展登录码，请重试。"
   },
   "legal": {
     "privacy": {

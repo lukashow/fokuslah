@@ -16,7 +16,14 @@ const nextConfig: NextConfig = {
     'http://192.168.1.112',
   ],
   reactStrictMode: true,
-  logging: { incomingRequests: { ignore: [/\/(?:en|ms|zh-CN)\/auth\/action(?:[/?]|$)/] } },
+  logging: {
+    incomingRequests: {
+      ignore: [
+        /\/(?:en|ms|zh-CN)\/auth\/action(?:[/?]|$)/,
+        /\/api\/v1\/auth\/firebase\/mailbox\/callback\//,
+      ],
+    },
+  },
   async headers() {
     return [
       {

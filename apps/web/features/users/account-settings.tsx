@@ -9,6 +9,7 @@ import { Icon, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } f
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
 import { Link } from '@/i18n/navigation';
+import { openSignInMethod } from './open-sign-in-method';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 import {
@@ -336,11 +337,7 @@ function AccountMethods({ user }: { user: Me }) {
                         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
                           return;
                         event.preventDefault();
-                        window.open(
-                          event.currentTarget.href,
-                          '_blank',
-                          'popup,noopener,width=560,height=720',
-                        );
+                        openSignInMethod(event.currentTarget.href);
                       }}
                       href={{ pathname: APP_ROUTES.LOGIN, query: { link: '1', method: value } }}
                     >

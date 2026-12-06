@@ -16,6 +16,8 @@ const privateFields = [
   'refreshToken',
   'accessToken',
   'code',
+  'state',
+  'confirmation',
   'image',
   'fcmToken',
   'keys',

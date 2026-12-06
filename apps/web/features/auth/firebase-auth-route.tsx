@@ -11,9 +11,12 @@ import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
 import {
   firebaseAccountLinkingEnabled,
+  emailSignInEnabled,
+  firebaseAuthEmulatorUrl,
   firebaseBrowserEnabled,
   firebaseLoginTarget,
   isAuthUiPreview,
+  mailboxLinkingEnabled,
 } from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -37,8 +40,15 @@ import {
   VERIFICATION_TTL,
 } from './pending-email-verification';
 import { AuthProgress } from './auth-progress';
+import { beginMailboxSocial } from './mailbox-linking';
+import { useMailboxSessionResume } from './use-mailbox-session-resume';
 import { authSecondaryLinkClass } from './auth-action-styles';
-import { clearOAuthReturn, hasOAuthReturn, rememberOAuthReturn } from './oauth-return';
+import {
+  clearOAuthReturn,
+  hasOAuthReturn,
+  oauthReturnProvider,
+  rememberOAuthReturn,
+} from './oauth-return';
 import {
   clearRedirectAttempt,
   takeSocialSignup,
@@ -139,10 +149,7 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
   ) {
     return <FirebaseLinking requestedMethod={params.get('method')} />;
   }
-  if (
-    (!firebase && !reauth) ||
-    (!reauth && params.get('legacy') === '1' && (route === 'login' || route === 'forgot'))
-  ) {
+  if (!firebase && !reauth) {
     if (route === 'register') return <RegisterForm />;
     if (route === 'forgot') return <ForgotPasswordForm />;
     if (route === 'verify') return <VerifyEmailPanel />;
@@ -190,7 +197,20 @@ function FirebaseCredentials({
   const pendingSetup = useRef<VerifiedSignup>(undefined);
   const firebaseUser = setup?.signupUser;
   const [proof, setProof] = useState('');
-  const [notice, setNotice] = useState<'verificationSent' | 'resetSent' | 'githubEmailRequired'>();
+  const [notice, setNotice] = useState<
+    | 'verificationSent'
+    | 'resetSent'
+    | 'githubEmailRequired'
+    | 'mailboxRequested'
+    | 'emailSignInRequested'
+  >();
+  const tMailbox = useTranslations('auth.mailboxLinking');
+  const tEmailSignIn = useTranslations('auth.emailSignIn');
+  useMailboxSessionResume(
+    (notice === 'mailboxRequested' || notice === 'emailSignInRequested') &&
+      !reauth &&
+      route !== 'forgot',
+  );
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(() => route !== 'forgot' && !isAuthUiPreview());
@@ -467,7 +487,19 @@ function FirebaseCredentials({
         }
       }
       await sdk.signOut(await openFirebase());
-      if (!data) throw error;
+      if (!data) {
+        const code = authErrorCode(error, 'GENERIC');
+        if (
+          socialProvider &&
+          mailboxLinkingEnabled() &&
+          (code === 'AUTH_EMAIL_TAKEN' || code === 'AUTH_INVALID_CREDENTIALS')
+        ) {
+          clearOAuthReturn();
+          await beginMailboxSocial(socialProvider === 'github' ? 'github.com' : 'google.com');
+          return;
+        }
+        throw error;
+      }
       setSession({
         accessToken: data.accessToken,
         accessTokenExpiresAt: data.accessTokenExpiresAt,
@@ -532,9 +564,25 @@ function FirebaseCredentials({
           attempt?.release();
         }
       })
-      .catch((reason: unknown) => {
+      .catch(async (reason: unknown) => {
         if (mounted) {
           takeSocialSignup();
+          const provider = oauthReturnProvider();
+          if (
+            !reauth &&
+            mailboxLinkingEnabled() &&
+            provider &&
+            credentialErrorCode(reason) === PROVIDER_ACCOUNT_CONFLICT
+          ) {
+            clearOAuthReturn();
+            try {
+              await beginMailboxSocial(provider === 'github' ? 'github.com' : 'google.com');
+              return;
+            } catch {
+              if (mounted) setError('GENERIC');
+              return;
+            }
+          }
           setError(credentialErrorCode(reason));
         }
       })
@@ -583,6 +631,20 @@ function FirebaseCredentials({
   function submit(event: FormEvent) {
     event.preventDefault();
     void perform(async (attempt) => {
+      const requestEmailSignIn = async () => {
+        const { error } = await api.POST('/auth/firebase/email/start', {
+          body: { email: email.trim() },
+        });
+        if (error) throw error;
+        if (!attempt || attempt.isActive()) {
+          setPassword('');
+          setNotice('emailSignInRequested');
+        }
+      };
+      if (route === 'login' && !reauth && emailSignInEnabled()) {
+        await requestEmailSignIn();
+        return;
+      }
       const { sdk, openFirebase } = await loadFirebase();
       const auth = await openFirebase();
       if (attempt && !attempt.isActive()) return;
@@ -604,6 +666,25 @@ function FirebaseCredentials({
       const registration = signup && !finishing;
       const validNewPassword = RegisterSchema.shape.password.safeParse(password).success;
       const address = email.trim();
+      const requestMailboxPassword = async (reason: unknown) => {
+        if (
+          reauth ||
+          !mailboxLinkingEnabled() ||
+          !firebaseAuthEmulatorUrl() ||
+          !invalidEmailCredentials(reason) ||
+          (attempt && !attempt.isActive())
+        )
+          return false;
+        const result = await api.POST('/auth/firebase/mailbox/start', {
+          body: { method: 'password', email: address },
+        });
+        if (result.error) return false;
+        if (!attempt || attempt.isActive()) {
+          setPassword('');
+          setNotice('mailboxRequested');
+        }
+        return true;
+      };
       let result: Awaited<ReturnType<typeof sdk.signInWithEmailAndPassword>>;
       if (registration && validNewPassword) {
         try {
@@ -613,13 +694,23 @@ function FirebaseCredentials({
           // An email collision is not proof of ownership. Authenticate it without
           // leaking the collision if the password is wrong.
           if (credentialErrorCode(reason) !== 'auth/email-already-in-use') throw reason;
-          result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          if (emailSignInEnabled()) {
+            await requestEmailSignIn();
+            return;
+          }
+          try {
+            result = await sdk.signInWithEmailAndPassword(auth, address, password);
+          } catch (signInError) {
+            if (await requestMailboxPassword(signInError)) return;
+            throw signInError;
+          }
         }
       } else {
         try {
           result = await sdk.signInWithEmailAndPassword(auth, address, password);
         } catch (reason) {
           if (attempt && !attempt.isActive()) return;
+          if (await requestMailboxPassword(reason)) return;
           if (!registration || !invalidEmailCredentials(reason)) throw reason;
           setError('policyRejected');
           return;
@@ -678,6 +769,26 @@ function FirebaseCredentials({
 
   if (showReturn && restoring) return <AuthProgress label={t('signingIn')} />;
 
+  if (notice === 'emailSignInRequested' || (waiting && emailSignInEnabled()))
+    return (
+      <div className="mx-auto grid w-full max-w-[420px] gap-4 text-center">
+        <h1 className="text-3xl font-semibold">{t('waitingTitle')}</h1>
+        <p role="status">{tEmailSignIn('waiting')}</p>
+        <PillButton
+          variant="outline"
+          onClick={() => {
+            if (waiting) {
+              cancelVerification();
+              cancel();
+            }
+            setNotice(undefined);
+          }}
+        >
+          {t('cancelVerification')}
+        </PillButton>
+      </div>
+    );
+
   if (waiting)
     return (
       <div className="grid gap-4">
@@ -725,7 +836,9 @@ function FirebaseCredentials({
           </p>
         )}
       </header>
-      {notice && !waitingError && <p role="status">{t(notice)}</p>}
+      {notice && !waitingError && (
+        <p role="status">{notice === 'mailboxRequested' ? tMailbox('requested') : t(notice)}</p>
+      )}
       {waitingError === 'verificationExpired' && !busy && <p role="status">{t(waitingError)}</p>}
       {error && error !== 'policyRejected' && (
         <AuthErrorAlert>
@@ -750,6 +863,7 @@ function FirebaseCredentials({
       )}
       {route === 'login' &&
       !reauth &&
+      !mailboxLinkingEnabled() &&
       firebaseAccountLinkingEnabled() &&
       (accountConflict || credentialError === 'emailTaken') ? (
         <div className="grid gap-2 text-center text-sm">
@@ -758,12 +872,6 @@ function FirebaseCredentials({
             className={authSecondaryLinkClass}
           >
             {tLink('signInFirst')}
-          </Link>
-          <Link
-            href={'/login?legacy=1&next=' + encodeURIComponent('/' + locale + '/login?link=1')}
-            className={authSecondaryLinkClass}
-          >
-            {tLink('legacy')}
           </Link>
         </div>
       ) : null}
@@ -872,7 +980,7 @@ function FirebaseCredentials({
                     if (error === 'policyRejected') setError('');
                   }}
                 />
-              ) : !forgot ? (
+              ) : !forgot && (route !== 'login' || reauth || !emailSignInEnabled()) ? (
                 <AuthPasswordInput
                   label={t('password')}
                   required

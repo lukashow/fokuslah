@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge, PillButton } from '@/components/design';
+import { Link } from '@/i18n/navigation';
 
 /**
  * Opened from the browser-blocking card when no extension installation is
@@ -72,6 +74,17 @@ export function ExtensionInstallDialog({ onDismiss }: { onDismiss: () => void })
           </a>
         ))}
       </div>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        {t('loginCodeNote')}{' '}
+        <Link
+          href={APP_ROUTES.SETTINGS_DEVICES}
+          onClick={onDismiss}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          {t('loginCodeLink')}
+        </Link>
+      </p>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <a

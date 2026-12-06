@@ -132,6 +132,14 @@ Invariants: email unique (case-insensitive); exactly one `UserPreferences` row c
 
 ---
 
+### CR-0040 public sign-in method links
+
+A mailbox link attempt belongs to one existing user and records the expected verified
+email, upstream UID, method and (for Google or GitHub) verified provider subject.
+The attempt stores only a confirmation hash, expires, and records whether it has been
+claimed and finalized. It cannot authorize an ordinary session or itself grant a method.
+It is deleted with its owner. Passwords and provider credentials are never stored in it.
+
 ## 3. Focus Sessions (Phase 1)
 
 ### 3.1 FocusSession (owned)

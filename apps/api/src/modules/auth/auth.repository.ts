@@ -13,8 +13,10 @@ import {
   type FirebaseLinkMethod,
 } from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
+import { mailboxLinkOwnerEligible, matchesMailboxLinkOwner } from './mailbox-linking.policy';
 import {
   auditLogs,
+  authMailboxLinkAttempts,
   authSessionRotations,
   authSessions,
   habits,
@@ -55,6 +57,17 @@ export interface CreateSessionData {
 export type AuthSessionRow = typeof authSessions.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type UserActionTokenRow = typeof userActionTokens.$inferSelect;
+type MailboxLinkAttemptRow = typeof authMailboxLinkAttempts.$inferSelect;
+type MailboxLinkAttemptInput = Pick<
+  MailboxLinkAttemptRow,
+  | 'userId'
+  | 'email'
+  | 'firebaseUid'
+  | 'method'
+  | 'providerSubject'
+  | 'confirmationHash'
+  | 'expiresAt'
+>;
 
 export interface AuditRow {
   userId?: string;
@@ -68,6 +81,107 @@ export interface AuditRow {
 @Injectable()
 export class AuthRepository {
   constructor(@Inject(DB) private readonly db: Database) {}
+
+  async issueMailboxLink(data: MailboxLinkAttemptInput): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [owner] = await tx.select().from(users).where(eq(users.id, data.userId)).for('update');
+      if (!owner || !matchesMailboxLinkOwner(owner, data)) return false;
+      await tx.insert(authMailboxLinkAttempts).values(data);
+      return true;
+    });
+  }
+
+  /** Atomically consume a confirmation; a page view never calls this method. */
+  async claimMailboxLink(
+    confirmationHash: string,
+    method: FirebaseLinkMethod,
+    now: () => Date,
+  ): Promise<MailboxLinkAttemptRow | undefined> {
+    return this.db.transaction(async (tx) => {
+      const [attempt] = await tx
+        .select()
+        .from(authMailboxLinkAttempts)
+        .where(eq(authMailboxLinkAttempts.confirmationHash, confirmationHash))
+        .limit(1);
+      if (!attempt || attempt.method !== method || attempt.claimedAt !== null) return undefined;
+      const [owner] = await tx
+        .select()
+        .from(users)
+        .where(eq(users.id, attempt.userId))
+        .for('update');
+      if (!owner || !matchesMailboxLinkOwner(owner, attempt)) return undefined;
+      const claimedAt = now();
+      const [claimed] = await tx
+        .update(authMailboxLinkAttempts)
+        .set({ claimedAt })
+        .where(
+          and(
+            eq(authMailboxLinkAttempts.id, attempt.id),
+            isNull(authMailboxLinkAttempts.claimedAt),
+            gt(authMailboxLinkAttempts.expiresAt, claimedAt),
+          ),
+        )
+        .returning();
+      return claimed;
+    });
+  }
+
+  /** Hold the owner lock while the broker attaches and verifies the exact upstream identity. */
+  async finalizeMailboxLink(
+    claimId: string,
+    ownerId: string,
+    upstream: { uid: string; method: FirebaseLinkMethod; subject: string },
+    now: () => Date,
+    attachAndVerify: (owner: UserRow) => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [owner] = await tx.select().from(users).where(eq(users.id, ownerId)).for('update');
+      if (!owner || !mailboxLinkOwnerEligible(owner, upstream.method)) return false;
+      const [attempt] = await tx
+        .select()
+        .from(authMailboxLinkAttempts)
+        .where(
+          and(eq(authMailboxLinkAttempts.id, claimId), eq(authMailboxLinkAttempts.userId, ownerId)),
+        )
+        .for('update');
+      if (
+        !attempt?.claimedAt ||
+        attempt.finalizedAt ||
+        attempt.expiresAt <= now() ||
+        attempt.method !== upstream.method ||
+        attempt.firebaseUid !== upstream.uid ||
+        (upstream.method === 'password' ? upstream.uid : attempt.providerSubject) !==
+          upstream.subject ||
+        !matchesMailboxLinkOwner(owner, attempt)
+      )
+        return false;
+      if (!(await attachAndVerify(owner))) return false;
+      const finalizedAt = now();
+      if (attempt.expiresAt <= finalizedAt) return false;
+      await tx
+        .update(users)
+        .set({
+          firebaseApprovedMethods: {
+            ...owner.firebaseApprovedMethods,
+            [upstream.method]: upstream.subject,
+          },
+          updatedAt: finalizedAt,
+        })
+        .where(eq(users.id, ownerId));
+      await tx
+        .update(authMailboxLinkAttempts)
+        .set({ finalizedAt })
+        .where(eq(authMailboxLinkAttempts.id, claimId));
+      await tx.insert(auditLogs).values({
+        userId: ownerId,
+        actorRole: owner.role,
+        action: 'AUTH_METHOD_LINKED',
+        entity: 'USER',
+        entityId: ownerId,
+      });
+      return true;
+    });
+  }
 
   async withFirebaseLinkOwner<T>(
     userId: string,
@@ -132,6 +246,30 @@ export class AuthRepository {
         session,
       );
     });
+  }
+
+  async enrollFirebaseApprovedMethods(
+    userId: string,
+    uid: string,
+    email: string,
+    methods: FirebaseApprovedMethods,
+    now: Date,
+  ): Promise<UserRow | undefined> {
+    const [user] = await this.db
+      .update(users)
+      .set({ firebaseApprovedMethods: methods, updatedAt: now })
+      .where(
+        and(
+          eq(users.id, userId),
+          eq(users.firebaseUid, uid),
+          eq(users.email, email),
+          isNotNull(users.emailVerifiedAt),
+          ne(users.status, 'PENDING_VERIFICATION'),
+          isNull(users.firebaseApprovedMethods),
+        ),
+      )
+      .returning();
+    return user;
   }
 
   async findUserByEmail(email: string): Promise<UserRow | undefined> {

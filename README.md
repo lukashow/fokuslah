@@ -67,13 +67,13 @@ Fokuslah! is a focus accountability app for individual students and professional
 
 This setup assume that you have **Node 22.x**, **pnpm 11.22.0**, and Docker with Compose v2 or newer. Run the commands from the repository root.
 
-1. Install dependencies: 
+1. Install dependencies:
 
 ```sh
 pnpm install --frozen-lockfile
 ```
 
-2. Copy `.env.example` to `.env` and fill in the required values. 
+2. Copy `.env.example` to `.env` and fill in the required values.
 
 ```sh
 cp .env.example .env
@@ -145,7 +145,7 @@ Run only one of these stacks at a time: they both use ports 3000 and 4000. Keep 
 > Our production server with 4 GB RAM and 2 cores takes 700 seconds to build the stack entirely, and can run the stack with a few dozen concurrent users without issues. For more, scale vertically or horizontally.
 
 
-1. **Create the environment file.** 
+1. **Create the environment file.**
 
    ```sh
    cp .env.prod.example .env.prod

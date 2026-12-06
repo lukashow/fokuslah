@@ -35,7 +35,7 @@ export function SessionTaskPanel({
 }) {
   const t = useTranslations('focus.session.tasks');
   const tError = useTranslations('errors');
-  const [prompt, setPrompt] = useState<NextPrompt | null>(null);
+  const [, setPrompt] = useState<NextPrompt | null>(null);
   const [quickTitle, setQuickTitle] = useState('');
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const panel = useSessionTaskPanelQuery(sessionId);

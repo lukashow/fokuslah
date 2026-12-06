@@ -26,7 +26,8 @@ function pickApkAsset(
   if (apks.length === 0) return undefined;
 
   const preferred = apks.find((a) => {
-    const lower = a.name!.toLowerCase();
+    if (typeof a.name !== 'string') return false;
+    const lower = a.name.toLowerCase();
     return edition === 'standard' ? lower.includes('standard') : lower.includes('full');
   });
   return preferred ?? apks[0];

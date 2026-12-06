@@ -94,6 +94,14 @@ Before enabling public Firebase recovery, verify [email enumeration protection](
 
 With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm dev:auth` from the repository root. This builds the workspace packages, starts disposable local PostgreSQL and Redis, applies the database migrations, and runs the Auth Emulator, Web and API in one terminal. It uses the demo project and does not edit either local env file. Open [local signup](http://localhost:3000/en/register) when Web is ready. Press Enter in the launcher terminal to stop the stack. Test accounts and database contents are not kept. If the terminal was forcibly closed, run `pnpm dev:auth --stop` to remove any leftover launcher containers. Do not expose the development servers through a tunnel. The first run can require downloads.
 
+For the CR-0040 browser smoke, run `node scripts/dev-auth.mjs --smoke-mailbox` (Chromium) or add `--firefox`. The launcher enables the default-off mailbox flags only for that run, starts a disposable [Mailpit inbox](http://127.0.0.1:28025), and uses test-only OAuth replies for fictional accounts. It tears down its processes and containers on completion. This mode does not qualify live Google or GitHub credentials.
+
+The launcher creates a fresh local file-storage directory before starting the API. Readiness checks that this directory is writable, in addition to checking PostgreSQL and Redis.
+
+The mailbox smoke also enables CR-0041's API and Web resume flags for its disposable run. After explicit confirmation, it checks the resumed session's user ID against the original app account. The regular launcher and production example keep the continuation flags off.
+
+To try CR-0042 manually on the disposable stack, set `$env:FOKUSLAH_DEV_EMAIL_SIGN_IN = 'true'` in PowerShell before running `pnpm dev:auth`. That enables only the email-only flow for the local run; it needs no real OAuth credentials to test an already registered emulator account. Use the Mailpit address printed by the launcher and open the link in the requesting browser profile.
+
 With that disposable stack running, execute `node --import tsx apps/web/tests/local/auth-emulator-smoke.ts` from the root. The smoke check asserts the two app listener addresses, simulated signup and the dark-mode login and dashboard CTA contrast. It creates a fictional emulator account.
 
 For CR-0031, run `node --import tsx apps/web/tests/local/auth-reset-smoke.ts` with the disposable stack. It tests a fictional signup and opens a fresh reset code on the first-party form in Chromium and Firefox. In a manual test, open `/en/auth/action` on the Web origin printed by the launcher, with the `mode=resetPassword` and `oobCode` from the local emulator. Enter the new password in the form, not in the URL. The raw emulator URL is a debug action, not the Fokuslah! page. Do not save or share the code. No production template, origin, or flag changes are part of this localhost test.

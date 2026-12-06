@@ -7,6 +7,8 @@ import { FirebaseBroker } from '../firebase-broker';
 const provider = vi.hoisted(() => ({
   verifyIdToken: vi.fn(),
   getUser: vi.fn(),
+  getUserByProviderUid: vi.fn(),
+  updateUser: vi.fn(),
   initializeApp: vi.fn(),
   cert: vi.fn(),
 }));
@@ -44,6 +46,58 @@ describe('FirebaseBroker identity verification', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+
+  const mailboxTarget = {
+    uid: 'original',
+    email: 'owner@example.test',
+    method: 'github.com' as const,
+    subject: '12345',
+    issuedAt: authTime,
+  };
+  const mailboxOwner = {
+    uid: 'original',
+    email: mailboxTarget.email,
+    emailVerified: true,
+    providerData: [],
+  };
+  const mailboxBroker = () =>
+    new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_MAILBOX_LINKING: true },
+      {} as Redis,
+      {} as Clock,
+    );
+
+  it('does not move a provider already attached to another upstream user', async () => {
+    provider.getUser.mockResolvedValue(mailboxOwner);
+    provider.getUserByProviderUid.mockResolvedValue({ ...mailboxOwner, uid: 'other' });
+    await expect(mailboxBroker().attachMailboxSocial(mailboxTarget)).resolves.toBe(false);
+    expect(provider.updateUser).not.toHaveBeenCalled();
+  });
+
+  it('preserves the release gate and rejects a stale proof after provider revocation', async () => {
+    await expect(broker.attachMailboxSocial(mailboxTarget)).rejects.toMatchObject({
+      code: 'FEATURE_DISABLED',
+    });
+    provider.getUser.mockResolvedValue({
+      ...mailboxOwner,
+      tokensValidAfterTime: new Date(+authTime + 1000).toISOString(),
+    });
+    await expect(mailboxBroker().attachMailboxSocial(mailboxTarget)).resolves.toBe(false);
+    expect(provider.updateUser).not.toHaveBeenCalled();
+  });
+
+  it('attaches only to the original UID and checks the returned subject', async () => {
+    provider.getUser.mockResolvedValue(mailboxOwner);
+    provider.getUserByProviderUid.mockRejectedValue({ code: 'auth/user-not-found' });
+    provider.updateUser.mockResolvedValue({
+      ...mailboxOwner,
+      providerData: [{ providerId: mailboxTarget.method, uid: mailboxTarget.subject }],
+    });
+    await expect(mailboxBroker().attachMailboxSocial(mailboxTarget)).resolves.toBe(true);
+    expect(provider.updateUser).toHaveBeenCalledWith('original', {
+      providerToLink: { providerId: 'github.com', uid: '12345', email: mailboxTarget.email },
+    });
   });
 
   const host = '127.0.0.1:9099';

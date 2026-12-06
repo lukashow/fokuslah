@@ -47,6 +47,6 @@ import { WebPushSender } from './web-push.sender';
     { provide: NOTIFICATION_FOCUS_STATE, useExisting: DatabaseFocusState },
     Clock,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, NotificationEmailService],
 })
 export class NotificationsModule {}

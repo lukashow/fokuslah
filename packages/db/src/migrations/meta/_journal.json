@@ -183,6 +183,13 @@
       "when": 1796579531666,
       "tag": "0025_android_blocklist_and_notification_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796586422637,
+      "tag": "0026_auth_mailbox_link_attempts",
+      "breakpoints": true
     }
   ]
 }

@@ -135,6 +135,13 @@ const schema = z
     VAPID_SUBJECT: z.string().trim().min(3).optional(),
     FEATURE_FIREBASE_AUTH: flag.default(false),
     FEATURE_FIREBASE_ACCOUNT_LINKING: flag.default(false),
+    FEATURE_FIREBASE_MAILBOX_LINKING: flag.default(false),
+    FEATURE_FIREBASE_MAILBOX_RESUME: flag.default(false),
+    FEATURE_FIREBASE_EMAIL_SIGN_IN: flag.default(false),
+    MAILBOX_GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
+    MAILBOX_GOOGLE_CLIENT_SECRET: z.string().trim().min(1).optional(),
+    MAILBOX_GITHUB_CLIENT_ID: z.string().trim().min(1).optional(),
+    MAILBOX_GITHUB_CLIENT_SECRET: z.string().trim().min(1).optional(),
     FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: flag.default(false),
     FIREBASE_AUTH_EMULATOR_HOST: firebaseAuthEmulatorHost.optional(),
     FIREBASE_AUTH_PROJECT_ID: z.preprocess(

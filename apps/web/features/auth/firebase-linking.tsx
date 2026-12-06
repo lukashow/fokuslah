@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { APP_ROUTES, AUTH_FIREBASE_REAUTH_SECONDS, hasUsableGitHubEmail } from '@fokuslah/shared';
 import {
   FirebaseLinkMethodsSchema,
@@ -15,7 +15,7 @@ import {
   AUTH_LINKING_REFRESH_CHANNEL,
   firebaseAuthEmulatorUrl,
 } from '@/lib/firebase-auth-boundary';
-import { Link, useRouter } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { useAuthStore } from '@/providers/auth-provider';
 import { PillButton } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
@@ -77,6 +77,12 @@ async function proof(client: Client, result: Result, priorGitHubToken?: string) 
   };
 }
 
+async function clearProviderSession(client: Client) {
+  client.clearReturnedUser();
+  const auth = await client.openFirebase();
+  await client.sdk.signOut(auth);
+}
+
 const redirectKey = 'fk_link_redirect';
 const redirectSchema = FirebaseLinkAttemptSchema.extend({
   owner: z.uuid(),
@@ -123,13 +129,16 @@ async function startLegacyRedirect(
     await client.sdk.signInWithRedirect(auth, provider(client, target));
   } catch (error) {
     sessionStorage.removeItem(redirectKey);
+    await clearProviderSession(client);
     throw error;
   }
 }
 
 export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string | null }) {
   const t = useTranslations('auth.linking');
-  const router = useRouter();
+  const locale = useLocale();
+  const accountHref = `/${locale}${accountMethodsUrl}`;
+  const backToAccount = useRef<HTMLAnchorElement>(null);
   const directMethod = methods.find((method) => method === requestedMethod);
   const direct = directMethod !== undefined;
   const restored = useAuthStore(({ restored }) => restored);
@@ -143,7 +152,9 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<'failed' | 'conflict' | 'expired' | 'passwordPolicy'>();
-  const [retryExisting, setRetryExisting] = useState(false);
+  // Retrying an already-attached upstream method still starts a new local attempt.
+  const [retryMethod, setRetryMethod] = useState<FirebaseLinkMethod>();
+  const retryExisting = retryMethod === target;
   const attemptedSessionProof = useRef(false);
   const originalUser = useRef<FirebaseUser | undefined>(undefined);
   const clientUsed = useRef<Client | undefined>(undefined);
@@ -153,14 +164,20 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
   useEffect(() => {
     const id = {};
     active.current = id;
+    if (restored && !owner && sessionStorage.getItem(redirectKey) !== null) {
+      sessionStorage.removeItem(redirectKey);
+      void loadSdk()
+        .then(clearProviderSession)
+        .catch(() => undefined);
+    }
     if (restored && owner) {
+      let pendingReturn = sessionStorage.getItem(redirectKey) !== null;
       void (async () => {
         const { data: body, error } = await api.POST('/auth/firebase/linking/methods', {});
         const parsed = FirebaseLinkMethodsSchema.safeParse(body);
         if (active.current !== id) return;
         if (error || !parsed.success) {
-          setProblem('failed');
-          return;
+          throw error ?? new Error('Missing sign-in methods');
         }
         const data = parsed.data;
         setState(data);
@@ -180,8 +197,9 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         if (returned) {
           setBusy(true);
           const client = await loadSdk();
-          const auth = await client.openFirebase();
+          pendingReturn = false;
           try {
+            if (!current()) return;
             const result = await client.returnedUser();
             if (!current()) return;
             if (!result) {
@@ -198,12 +216,11 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
               body: { attempt: returned.attempt, ...candidate },
             });
             if (linkError) throw linkError;
-            if (current()) setDone(true);
           } finally {
-            client.clearReturnedUser();
-            await client.sdk.signOut(auth).catch(() => undefined);
+            await clearProviderSession(client);
             if (current()) setBusy(false);
           }
+          if (current()) setDone(true);
         } else if (
           !attemptedSessionProof.current &&
           data.canUseSessionProof &&
@@ -221,7 +238,13 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
             }
           }
         }
-      })().catch((error: unknown) => {
+      })().catch(async (error: unknown) => {
+        if (pendingReturn && active.current === id) {
+          sessionStorage.removeItem(redirectKey);
+          await loadSdk()
+            .then(clearProviderSession)
+            .catch(() => undefined);
+        }
         if (active.current === id) {
           setBusy(false);
           setProblem(linkProblem(linkErrorCode(error)));
@@ -233,11 +256,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
       originalUser.current = undefined;
       const client = clientUsed.current;
       clientUsed.current = undefined;
-      if (client)
-        void client
-          .openFirebase()
-          .then(client.sdk.signOut)
-          .catch(() => undefined);
+      if (client) void clearProviderSession(client).catch(() => undefined);
     };
   }, [restored, owner, requestedMethod]);
 
@@ -250,9 +269,20 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     }
     // Script-opened windows close; a manually opened link returns here instead.
     window.close();
-    const fallback = window.setTimeout(() => router.replace(accountMethodsUrl), 150);
+    const fallback = window.setTimeout(() => backToAccount.current?.click(), 150);
     return () => window.clearTimeout(fallback);
-  }, [busy, direct, done, router]);
+  }, [accountHref, busy, direct, done]);
+
+  async function clearAttempt(current: () => boolean) {
+    if (!current()) return;
+    const client = clientUsed.current;
+    clientUsed.current = undefined;
+    originalUser.current = undefined;
+    sessionStorage.removeItem(redirectKey);
+    setAttempt('');
+    setPassword('');
+    if (client) await clearProviderSession(client);
+  }
 
   async function run(action: (current: () => boolean) => Promise<void>) {
     const id = active.current;
@@ -266,13 +296,15 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     } catch (err) {
       if (!current()) return;
       const code = linkErrorCode(err);
-      if (code === 'auth/provider-already-linked') {
-        setRetryExisting(true);
-      } else {
-        const reason = linkProblem(code);
-        if (reason === 'expired') setAttempt('');
-        setProblem(reason);
+      try {
+        await clearAttempt(current);
+      } catch {
+        if (current()) setProblem('failed');
+        return;
       }
+      if (!current()) return;
+      setRetryMethod(code === 'auth/provider-already-linked' ? target : undefined);
+      setProblem(linkProblem(code));
     } finally {
       sending.current = false;
       if (current()) setBusy(false);
@@ -345,7 +377,13 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         return;
       }
       result = await client.sdk.signInWithEmailAndPassword(auth, address, password);
-    } else if (!user || retryExisting) {
+    } else if (
+      !user ||
+      retryExisting ||
+      (firebaseAuthEmulatorUrl() && user.providerData?.some(({ providerId }) => providerId === target))
+    ) {
+      // An interrupted local attempt may already have attached the provider upstream.
+      // The API still verifies the target proof against the original attempt's UID.
       result = await client.sdk.signInWithPopup(auth, provider(client, target));
     } else {
       const linked = await client.sdk.linkWithPopup(user, provider(client, target));
@@ -353,13 +391,18 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         await client.sdk.signOut(auth);
         return;
       }
-      const credential =
-        target === 'google.com'
-          ? client.sdk.GoogleAuthProvider.credentialFromResult(linked)
-          : client.sdk.GithubAuthProvider.credentialFromResult(linked);
-      if (!credential) throw new Error('Missing provider proof');
-      if (target === 'github.com') githubAccessToken = credential.accessToken;
-      result = await client.sdk.signInWithCredential(auth, credential);
+      if (firebaseAuthEmulatorUrl()) {
+        // The emulator issues a token on link but cannot replay its synthetic OAuth credential.
+        result = linked;
+      } else {
+        const credential =
+          target === 'google.com'
+            ? client.sdk.GoogleAuthProvider.credentialFromResult(linked)
+            : client.sdk.GithubAuthProvider.credentialFromResult(linked);
+        if (!credential) throw new Error('Missing provider proof');
+        if (target === 'github.com') githubAccessToken = credential.accessToken;
+        result = await client.sdk.signInWithCredential(auth, credential);
+      }
     }
     if (!current()) {
       await client.sdk.signOut(auth);
@@ -372,10 +415,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     const { error } = await api.POST('/auth/firebase/linking/complete', { body });
     if (!current()) return;
     if (error) throw error;
-    setPassword('');
-    originalUser.current = undefined;
-    setAttempt('');
-    await client.sdk.signOut(auth).catch(() => undefined);
+    await clearAttempt(current);
     if (current()) setDone(true);
   }
 
@@ -402,6 +442,11 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     return (
       <section className="mx-auto w-full max-w-[420px]">
         <AuthProgress label={done ? t('connectedReturning') : t('connecting')} />
+        {done ? (
+          <a ref={backToAccount} href={accountHref} hidden>
+            {t('back')}
+          </a>
+        ) : null}
       </section>
     );
   }
@@ -417,7 +462,9 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         {directMethod ? (
           <>
             <h1 className="text-xl font-semibold">
-              {needsOriginalProof ? t('prove') : t('connect', { method: methodLabel(directMethod) })}
+              {needsOriginalProof
+                ? t('prove')
+                : t('connect', { method: methodLabel(directMethod) })}
             </h1>
             {needsOriginalProof ? (
               <p className="text-sm text-muted-foreground">
@@ -551,16 +598,16 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           </form>
         )
       ) : null}
-      <Link
+      <a
         className={pillButtonClasses({
           variant: 'outline',
           size: 'sm',
           className: 'mx-auto rounded-lg',
         })}
-        href={accountMethodsUrl}
+        href={accountHref}
       >
         {t('back')}
-      </Link>
+      </a>
     </section>
   );
 }

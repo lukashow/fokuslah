@@ -583,12 +583,32 @@
       "connecting": "Menyambungkan kaedah log masuk anda…",
       "connectedReturning": "Kaedah disambungkan. Kembali ke akaun anda…",
       "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
-      "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
-      "legacy": "Gunakan kata laluan asal Fokuslah!"
+      "allLinked": "Semua kaedah yang tersedia telah disambungkan."
     },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Dilesenkan di bawah MIT.",
       "buildHash": "Binaan {hash} · ilustrasi dijana daripada hash binaan sistem (sekadar suka-suka!)"
+    },
+    "emailSignIn": {
+      "waiting": "Jika alamat ini boleh digunakan, anda akan menerima pautan. Buka pautan dalam pelayar ini untuk meneruskan.",
+      "confirm": "Sahkan log masuk",
+      "invalid": "Pautan ini tidak boleh digunakan untuk log masuk di sini. Kembali ke pelayar asal atau minta pautan baharu."
+    },
+    "mailboxLinking": {
+      "email": "E-mel",
+      "password": "Minta pautan menetapkan kata laluan",
+      "newPassword": "Kata laluan baharu",
+      "savePassword": "Tetapkan kata laluan",
+      "title": "Tambah kaedah log masuk pada akaun sedia ada",
+      "instructions": "Pilih kaedah yang ingin ditambah. Anda perlu mengesahkannya melalui peti masuk e-mel akaun anda.",
+      "google": "Sambungkan Google",
+      "github": "Sambungkan GitHub",
+      "working": "Sila tunggu…",
+      "retry": "Sambungan tidak dimulakan. Kembali dan cuba lagi.",
+      "requested": "Jika akaun anda layak, anda akan menerima e-mel pengesahan. Bukanya untuk menyelesaikan sambungan.",
+      "invalid": "Pautan ini tidak sah, telah tamat tempoh atau sudah digunakan. Mulakan semula dari halaman log masuk.",
+      "connected": "Kaedah log masuk telah disambungkan. Anda kini boleh menggunakannya untuk log masuk.",
+      "back": "Kembali ke log masuk"
     },
     "firebase": {
       "credentialErrors": {
@@ -655,7 +675,7 @@
       "retryAction": "Cuba lagi",
       "verificationSent": "Semak peti masuk untuk mengesahkan emel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
       "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
-      "accountSignInConflict": "Akaun dengan alamat emel ini sudah wujud. Gunakan kaedah log masuk asal anda, contohnya Google.",
+      "accountSignInConflict": "Akaun dengan alamat e-mel ini sudah wujud. Log masuk dengan kaedah yang sudah disambungkan, kemudian sambungkan kaedah baharu dalam Tetapan.",
       "passwordRules": {
         "localTitle": "Syarat asas kata laluan",
         "title": "Syarat kata laluan",
@@ -1442,6 +1462,8 @@
         "chrome": "Chrome Web Store",
         "firefox": "Firefox Add-ons",
         "downloadZip": "Atau muat turun zip untuk mod pembangun",
+        "loginCodeNote": "Log masuk ke sambungan dengan kod sekali guna daripada",
+        "loginCodeLink": "Tetapan → Peranti",
         "close": "Tutup"
       },
       "androidDialog": {
@@ -2588,7 +2610,20 @@
     "browserPermissions": "Kebenaran pelayar",
     "browserPermissionsBody": "Berikan kebenaran pelayar yang diperlukan aplikasi. Setiap semakan membuka gesaan kebenaran pelayar sekali.",
     "screenPermission": "Perkongsian skrin",
-    "unsupportedShort": "Tidak disokong"
+    "unsupportedShort": "Tidak disokong",
+    "extensionLoginTitle": "Kod log masuk sambungan pelayar",
+    "extensionLoginBody": "Jana kod 8 aksara sekali guna untuk log masuk ke sambungan pelayar tanpa kata laluan berasingan.",
+    "extensionLoginGenerate": "Jana kod log masuk",
+    "extensionLoginRegenerate": "Jana kod baharu",
+    "extensionLoginGenerating": "Menjana…",
+    "extensionLoginEmailLabel": "E-mel akaun",
+    "extensionLoginCodeLabel": "Kod sekali guna (tampal dalam Kata Laluan)",
+    "extensionLoginCopy": "Salin",
+    "extensionLoginCopied": "Disalin",
+    "extensionLoginExpiresIn": "Tamat dalam {time}",
+    "extensionLoginExpired": "Kod log masuk ini telah tamat tempoh. Jana kod baharu untuk log masuk ke sambungan.",
+    "extensionLoginHint": "Buka sambungan Fokuslah!, masukkan e-mel anda, dan tampal kod ini ke dalam kotak Kata Laluan. Setiap kod hanya boleh digunakan sekali.",
+    "extensionLoginError": "Tidak dapat menjana kod log masuk sambungan. Sila cuba lagi."
   },
   "legal": {
     "privacy": {
