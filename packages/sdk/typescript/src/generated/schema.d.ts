@@ -229,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/extension-login-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a one-time 8-character login code for the browser extension */
+        post: operations["auth_issueExtensionLoginToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/firebase": {
         parameters: {
             query?: never;
@@ -3032,6 +3049,11 @@ export interface components {
             /** @enum {integer} */
             minutes: 5 | 10 | 15;
         };
+        ExtensionLoginTokenResponseDto_Output: {
+            /** Format: date-time */
+            expiresAt: string;
+            token: string;
+        };
         FirebaseDeletionProofDto: {
             proof: string;
         };
@@ -5383,6 +5405,43 @@ export interface operations {
             };
             /** @description ANDROID_RULE_LIMIT */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_issueExtensionLoginToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtensionLoginTokenResponseDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
