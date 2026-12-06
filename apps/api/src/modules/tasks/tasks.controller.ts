@@ -1,18 +1,39 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
 import { ZodResponse } from 'nestjs-zod';
+import { TaskPlanRequestSchema } from '@fokuslah/schemas';
 import type {
   TaskSchema,
   TaskDetailSchema,
   TaskFillResultSchema,
   TaskListSchema,
+  TaskPlanSchema,
   SessionTaskPanelSchema,
 } from '@fokuslah/schemas';
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
+import { AppException } from '../../common/errors/app.exception';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
+import {
+  FIXED_COMMITMENT_UPLOAD_MAX_BYTES,
+  FIXED_COMMITMENT_UPLOAD_MAX_FILES,
+} from '@fokuslah/shared';
 import { TaskFillService } from './task-fill.service';
+import { TaskPlanService } from './task-plan.service';
 import { TasksService } from './tasks.service';
 import {
   CreateTaskDto,
@@ -26,6 +47,7 @@ import {
   TaskListQueryDto,
   TaskPanelDto,
   TaskPanelQueryDto,
+  TaskPlanDto,
   UpdateTaskDto,
 } from './dto/tasks.dto';
 
@@ -34,6 +56,7 @@ type TaskListBody = z.input<typeof TaskListSchema>;
 type TaskDetailBody = z.input<typeof TaskDetailSchema>;
 type TaskPanelBody = z.input<typeof SessionTaskPanelSchema>;
 type TaskFillBody = z.input<typeof TaskFillResultSchema>;
+type TaskPlanBody = z.input<typeof TaskPlanSchema>;
 
 @ApiTags('Tasks')
 @Controller('tasks')
@@ -41,6 +64,7 @@ export class TasksController {
   constructor(
     private readonly tasks: TasksService,
     private readonly fillService: TaskFillService,
+    private readonly planService: TaskPlanService,
   ) {}
 
   @Get()
@@ -86,6 +110,58 @@ export class TasksController {
   @ApiErrors('AI_PROVIDER_UNAVAILABLE', 'AI_INVALID_OUTPUT', 'VALIDATION_FAILED', 'RATE_LIMITED')
   async fill(@Body() body: TaskFillRequestDto) {
     return (await this.fillService.fill(body.title)) as unknown as TaskFillBody;
+  }
+
+  @Post('plan')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseInterceptors(
+    FilesInterceptor('files', FIXED_COMMITMENT_UPLOAD_MAX_FILES, {
+      limits: {
+        fileSize: FIXED_COMMITMENT_UPLOAD_MAX_BYTES,
+        files: FIXED_COMMITMENT_UPLOAD_MAX_FILES,
+      },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['files'],
+      properties: {
+        files: {
+          type: 'array',
+          maxItems: FIXED_COMMITMENT_UPLOAD_MAX_FILES,
+          items: { type: 'string', format: 'binary' },
+        },
+        context: { type: 'string', maxLength: 250 },
+      },
+    },
+  })
+  @ApiOperation({
+    summary: 'Plan tasks from an assignment brief',
+    operationId: 'tasks_plan',
+  })
+  @ZodResponse({ status: 200, type: TaskPlanDto })
+  @ApiErrors(
+    'DOCUMENT_TOO_LARGE',
+    'DOCUMENT_TYPE_UNSUPPORTED',
+    'AI_PROVIDER_UNAVAILABLE',
+    'AI_INVALID_OUTPUT',
+    'VALIDATION_FAILED',
+    'RATE_LIMITED',
+  )
+  async plan(
+    @Body() body: unknown,
+    @UploadedFiles()
+    files: import('../../infrastructure/ai/document-upload').DocumentUpload[] | undefined,
+  ) {
+    const parts = TaskPlanRequestSchema.safeParse(body ?? {});
+    if (!parts.success) throw new AppException('VALIDATION_FAILED');
+    return (await this.planService.plan(
+      files ?? [],
+      parts.data.context,
+    )) as unknown as TaskPlanBody;
   }
 
   @Get(':id')

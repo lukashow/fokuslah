@@ -82,6 +82,27 @@ export const TaskFillResultSchema = z.strictObject({
 export type TaskFillRequest = z.infer<typeof TaskFillRequestSchema>;
 export type TaskFillResult = z.infer<typeof TaskFillResultSchema>;
 
+export const TaskPlanRequestSchema = z.strictObject({
+  context: z.string().trim().max(250).optional(),
+});
+
+export const PlannedTaskSuggestionSchema = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+  dueDate: LocalDate.nullable(),
+  estimatedMinutes: z.int().min(5).max(600).nullable(),
+  priority: z.enum(TASK_PRIORITIES),
+});
+
+export type PlannedTaskSuggestion = z.infer<typeof PlannedTaskSuggestionSchema>;
+
+/** `POST /tasks/plan`: AI-suggested tasks plus a short overall rationale. */
+export const TaskPlanSchema = z.strictObject({
+  tasks: z.array(PlannedTaskSuggestionSchema).max(1000),
+  rationale: z.string().trim().min(1).max(4000),
+});
+
+export type TaskPlan = z.infer<typeof TaskPlanSchema>;
+
 /** `GET /tasks/panel?sessionId=` (FR-TLS-05a). */
 export const TaskSummarySchema = z.object({
   id: z.uuid(),

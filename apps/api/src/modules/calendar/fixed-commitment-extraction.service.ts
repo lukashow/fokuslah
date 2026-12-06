@@ -3,9 +3,6 @@ import type Redis from 'ioredis';
 import {
   FIXED_COMMITMENT_EXTRACTION_DAILY_LIMIT,
   FIXED_COMMITMENT_EXTRACTION_MAX_ITEMS,
-  FIXED_COMMITMENT_UPLOAD_MAX_BYTES,
-  FIXED_COMMITMENT_UPLOAD_MAX_FILES,
-  FIXED_COMMITMENT_UPLOAD_TYPES,
 } from '@fokuslah/shared';
 import {
   FixedCommitmentExtractionSchema,
@@ -14,20 +11,15 @@ import {
 } from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
+import { AI_PROVIDER, type AiProvider } from '../../infrastructure/ai/ai-provider';
 import {
-  AI_PROVIDER,
-  type AiFileInput,
-  type AiProvider,
-} from '../../infrastructure/ai/ai-provider';
+  validateDocumentUploads,
+  type DocumentUpload,
+} from '../../infrastructure/ai/document-upload';
 import { QuotaRepository } from '../../infrastructure/ai/quota.repository';
 import { REDIS } from '../../infrastructure/redis/redis.module';
 
-export type FixedCommitmentUpload = {
-  buffer: Buffer;
-  mimetype: string;
-  size: number;
-  originalname: string;
-};
+export type FixedCommitmentUpload = DocumentUpload;
 
 const KEY_TTL_SECONDS = 60 * 60 * 48;
 
@@ -53,7 +45,7 @@ export class FixedCommitmentExtractionService {
     userId: string,
     uploads: readonly FixedCommitmentUpload[],
   ): Promise<FixedCommitmentExtractionResponse> {
-    const files = this.validate(uploads);
+    const files = validateDocumentUploads(uploads);
     const day = await this.quota.localDate(userId, this.clock.now());
     const key = `ai:quota:FIXED_EXTRACTION:${userId}:${day}`;
     const used = await this.redis.incr(key);
@@ -83,42 +75,5 @@ export class FixedCommitmentExtractionService {
       await this.redis.decr(key);
       throw error;
     }
-  }
-
-  private validate(uploads: readonly FixedCommitmentUpload[]): AiFileInput[] {
-    if (!uploads.length || uploads.length > FIXED_COMMITMENT_UPLOAD_MAX_FILES) {
-      throw new AppException('VALIDATION_FAILED');
-    }
-    return uploads.map((upload) => {
-      if (upload.size > FIXED_COMMITMENT_UPLOAD_MAX_BYTES) {
-        throw new AppException('DOCUMENT_TOO_LARGE');
-      }
-      const mediaType = upload.mimetype.toLowerCase();
-      if (
-        !FIXED_COMMITMENT_UPLOAD_TYPES.includes(
-          mediaType as (typeof FIXED_COMMITMENT_UPLOAD_TYPES)[number],
-        )
-      ) {
-        throw new AppException('DOCUMENT_TYPE_UNSUPPORTED');
-      }
-      if (!this.signatureMatches(upload.buffer, mediaType)) {
-        throw new AppException('DOCUMENT_TYPE_UNSUPPORTED');
-      }
-      return {
-        data: new Uint8Array(upload.buffer),
-        mediaType: mediaType as AiFileInput['mediaType'],
-        filename: upload.originalname,
-      };
-    });
-  }
-
-  private signatureMatches(buffer: Buffer, mediaType: string): boolean {
-    if (mediaType === 'application/pdf') return buffer.subarray(0, 5).toString() === '%PDF-';
-    if (mediaType === 'image/jpeg') return buffer[0] === 0xff && buffer[1] === 0xd8;
-    if (mediaType === 'image/png')
-      return buffer
-        .subarray(0, 8)
-        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-    return false;
   }
 }

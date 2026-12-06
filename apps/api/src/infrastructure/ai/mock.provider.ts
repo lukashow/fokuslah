@@ -46,7 +46,7 @@ export class MockProvider implements AiProvider {
     if (signal?.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
     // Deterministic tests supply the expected object through `data`; a file-only
     // request still returns one stable fixed commitment for UI/e2e flows.
-    const fixture = files?.length
+    const commitmentFixture = files?.length
       ? {
           commitments: [
             {
@@ -59,8 +59,30 @@ export class MockProvider implements AiProvider {
           ],
         }
       : {};
-    const parsed = schema.safeParse(data ?? fixture);
-    if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
-    return { object: parsed.data, inputTokens: 0, outputTokens: 0 };
+    const planFixture = files?.length
+      ? {
+          tasks: [
+            {
+              title: 'Read the brief',
+              dueDate: null,
+              estimatedMinutes: 30,
+              priority: 'MEDIUM',
+            },
+            {
+              title: 'Draft the submission',
+              dueDate: null,
+              estimatedMinutes: 120,
+              priority: 'HIGH',
+            },
+          ],
+          rationale:
+            'Start by reading the brief so the scope is clear. Then split the work into a focused drafting block before review.',
+        }
+      : {};
+    for (const candidate of [data, commitmentFixture, planFixture]) {
+      const parsed = schema.safeParse(candidate);
+      if (parsed.success) return { object: parsed.data, inputTokens: 0, outputTokens: 0 };
+    }
+    throw new AppException('AI_INVALID_OUTPUT');
   }
 }

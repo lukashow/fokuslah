@@ -8,6 +8,7 @@ import {
   TaskFillResultSchema,
   TaskListQuerySchema,
   TaskListSchema,
+  TaskPlanSchema,
   TaskSchema,
   UpdateTaskSchema,
 } from '@fokuslah/schemas';
@@ -24,5 +25,6 @@ export class TaskPanelDto extends createZodDto(SessionTaskPanelSchema) {}
 export class ReorderTasksDto extends createZodDto(ReorderTasksSchema) {}
 export class TaskFillRequestDto extends createZodDto(TaskFillRequestSchema) {}
 export class TaskFillResultDto extends createZodDto(TaskFillResultSchema) {}
+export class TaskPlanDto extends createZodDto(TaskPlanSchema) {}
 export class TaskIdParamDto extends createZodDto(IdParamSchema) {}
 export class TaskPanelQueryDto extends createZodDto(z.strictObject({ sessionId: z.uuid() })) {}
