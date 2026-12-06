@@ -29,11 +29,16 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
   const clock = new FakeClock(start);
   const owners = new Set<string>();
   const email = () => `broker-${randomUUID()}@example.test`;
-  const sample = (address = email()) => ({
-    uid: randomUUID(),
-    email: address,
-    authenticatedAt: Math.floor(+clock.now() / 1000),
-  });
+  const sample = (address = email()) => {
+    const uid = randomUUID();
+    return {
+      uid,
+      email: address,
+      authenticatedAt: Math.floor(+clock.now() / 1000),
+      method: 'password' as const,
+      subject: uid,
+    };
+  };
   const legacy = {
     displayName: 'Legacy account',
     password: 'focus1234',

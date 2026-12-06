@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type Redis from 'ioredis';
+import { TERMS_VERSION } from '@fokuslah/shared';
 import { describe, expect, it, vi } from 'vitest';
 import { parseEnv } from '../../../config/env';
 import { AppException } from '../../../common/errors/app.exception';
@@ -207,7 +208,10 @@ describe('AuthService PKCE handoff', () => {
 
     // One-time consumption: replaying the same code fails.
     await expect(
-      service.exchangeHandoff({ code: issued.code, codeVerifier: verifier }, { clientType: 'ANDROID' }),
+      service.exchangeHandoff(
+        { code: issued.code, codeVerifier: verifier },
+        { clientType: 'ANDROID' },
+      ),
     ).rejects.toMatchObject({ code: 'AUTH_TOKEN_INVALID' });
   });
 
@@ -238,7 +242,10 @@ describe('AuthService PKCE handoff', () => {
     );
 
     await expect(
-      service.exchangeHandoff({ code: issued.code, codeVerifier: verifier }, { clientType: 'EXTENSION' }),
+      service.exchangeHandoff(
+        { code: issued.code, codeVerifier: verifier },
+        { clientType: 'EXTENSION' },
+      ),
     ).rejects.toMatchObject({ code: 'AUTH_TOKEN_INVALID' });
   });
 
@@ -253,7 +260,132 @@ describe('AuthService PKCE handoff', () => {
     );
 
     await expect(
-      service.exchangeHandoff({ code: issued.code, codeVerifier: verifier }, { clientType: 'ANDROID' }),
+      service.exchangeHandoff(
+        { code: issued.code, codeVerifier: verifier },
+        { clientType: 'ANDROID' },
+      ),
     ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+  });
+});
+
+describe('AuthService Firebase provider enrollment', () => {
+  const now = new Date('2026-12-06T00:00:00Z');
+  const identity = {
+    uid: 'historical-uid',
+    email: 'historical@example.test',
+    authenticatedAt: +now / 1000,
+    method: 'google.com' as const,
+    subject: 'established-subject',
+  };
+  const owner = {
+    id: 'historical-owner',
+    status: 'ACTIVE',
+    role: 'ADMIN',
+    email: identity.email,
+    firebaseUid: identity.uid,
+    firebaseApprovedMethods: null,
+    emailVerifiedAt: now,
+    focusAims: [],
+    onboardingCompletedAt: now,
+  } as unknown as UserRow;
+  const client = { clientType: 'WEB' } as const;
+  const login = { intent: 'LOGIN', idToken: 'mock' } as const;
+  const approved = { 'google.com': identity.subject };
+
+  function fixture() {
+    const repository = {
+      findUserByFirebaseUid: vi.fn().mockResolvedValue(owner),
+      findUserByEmail: vi.fn().mockResolvedValue(undefined),
+      enrollFirebaseApprovedMethods: vi.fn().mockResolvedValue({
+        ...owner,
+        firebaseApprovedMethods: approved,
+      }),
+      createUser: vi.fn().mockResolvedValue(owner),
+      insertAudit: vi.fn(),
+      createAuthSession: vi.fn().mockResolvedValue({ id: 'session' }),
+      updateLastActiveAt: vi.fn(),
+      findPreferences: vi.fn().mockResolvedValue({}),
+      listGoalPeriods: vi.fn().mockResolvedValue([]),
+    };
+    const broker = {
+      originalMethodBaseline: vi.fn().mockResolvedValue(approved),
+      identityStillCurrent: vi.fn().mockResolvedValue(true),
+    };
+    const service = new AuthService(
+      repository as unknown as AuthRepository,
+      {
+        signAccessToken: vi.fn().mockReturnValue({ accessToken: 'local-token' }),
+      } as unknown as AuthTokenService,
+      {} as NotificationsService,
+      {} as RealtimeEmitter,
+      { now: () => now } as Clock,
+      env,
+      {} as Redis,
+      broker as unknown as FirebaseBroker,
+    );
+    return { repository, broker, service };
+  }
+
+  it('enrolls the established provider and rejects a different, upstream-only method thereafter', async () => {
+    const { service, repository, broker } = fixture();
+    await expect(service.exchangeFirebase(identity, login, client)).resolves.toMatchObject({
+      user: { id: owner.id, role: 'ADMIN' },
+    });
+    expect(broker.originalMethodBaseline).toHaveBeenCalledWith(identity);
+    expect(repository.enrollFirebaseApprovedMethods).toHaveBeenCalledWith(
+      owner.id,
+      identity.uid,
+      identity.email,
+      approved,
+      now,
+    );
+    repository.findUserByFirebaseUid.mockResolvedValue({
+      ...owner,
+      firebaseApprovedMethods: approved,
+    });
+    await expect(
+      service.exchangeFirebase(
+        { ...identity, method: 'github.com', subject: 'different' },
+        login,
+        client,
+      ),
+    ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+    expect(repository.createAuthSession).toHaveBeenCalledOnce();
+  });
+
+  it('does not enroll a historical row from an ambiguous provider baseline', async () => {
+    const { service, repository, broker } = fixture();
+    broker.originalMethodBaseline.mockRejectedValue(new AppException('AUTH_LINK_CONFLICT'));
+    await expect(service.exchangeFirebase(identity, login, client)).rejects.toMatchObject({
+      code: 'AUTH_INVALID_CREDENTIALS',
+    });
+    expect(repository.enrollFirebaseApprovedMethods).not.toHaveBeenCalled();
+    expect(repository.createAuthSession).not.toHaveBeenCalled();
+  });
+
+  it('does not overwrite a map enrolled by a concurrent request', async () => {
+    const { service, repository } = fixture();
+    repository.enrollFirebaseApprovedMethods.mockResolvedValue(undefined);
+    repository.findUserByFirebaseUid.mockResolvedValueOnce(owner).mockResolvedValue({
+      ...owner,
+      firebaseApprovedMethods: { 'github.com': 'other' },
+    });
+    await expect(service.exchangeFirebase(identity, login, client)).rejects.toMatchObject({
+      code: 'AUTH_INVALID_CREDENTIALS',
+    });
+    expect(repository.createAuthSession).not.toHaveBeenCalled();
+  });
+
+  it('does not create a new Firebase user without a verified provider subject', async () => {
+    const { service, repository } = fixture();
+    repository.findUserByFirebaseUid.mockResolvedValue(undefined);
+    await expect(
+      service.exchangeFirebase(
+        { uid: identity.uid, email: identity.email, authenticatedAt: identity.authenticatedAt },
+        { intent: 'SIGNUP', idToken: 'mock', acceptTerms: true, termsVersion: TERMS_VERSION },
+        client,
+      ),
+    ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+    expect(repository.createUser).not.toHaveBeenCalled();
   });
 });
