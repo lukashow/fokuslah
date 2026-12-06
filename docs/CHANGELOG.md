@@ -24,7 +24,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and show a privacy review without asking for consent again (CR-0032).
+- **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and have the privacy review record camera and screen monitoring consent (CR-0032).
 
 - **web:** Finish new Firebase Web signup with display name and Terms after identity verification, keep the selected theme through loading, and set a new password on the branded first-party page (CR-0031).
 
@@ -49,6 +49,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
 - **web:** Analytics and the dashboard now show localized distraction source/category labels and session categories instead of raw message keys.
 - **web:** The calendar legend and availability labels now resolve their localized keys instead of rendering the raw `calendar.legend.availability` key.
