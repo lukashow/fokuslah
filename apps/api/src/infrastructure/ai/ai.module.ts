@@ -88,6 +88,6 @@ export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
     ScreenAiService,
     { provide: AI_PROVIDER, inject: [API_ENV, Clock], useFactory: createScreenProvider },
   ],
-  exports: [ScreenAiService, AI_PROVIDER],
+  exports: [ScreenAiService, AI_PROVIDER, QuotaRepository],
 })
 export class AiModule {}

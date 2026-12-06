@@ -11,6 +11,7 @@ import {
   CreateFlexibleBlockSchema,
   FixedBlockListSchema,
   FixedBlockSchema,
+  FixedCommitmentExtractionResponseSchema,
   FlexibleBlockListSchema,
   FlexibleBlockSchema,
   FlexiblePlacementSchema,
@@ -40,6 +41,9 @@ export class FixedBlockDto extends createZodDto(FixedBlockSchema) {}
 export class FixedBlockListDto extends createZodDto(FixedBlockListSchema) {}
 export class CreateFixedBlockDto extends createZodDto(CreateFixedBlockSchema) {}
 export class UpdateFixedBlockDto extends createZodDto(UpdateFixedBlockSchema) {}
+export class FixedCommitmentExtractionResponseDto extends createZodDto(
+  FixedCommitmentExtractionResponseSchema,
+) {}
 
 export class FlexibleBlockDto extends createZodDto(FlexibleBlockSchema) {}
 export class FlexibleBlockListDto extends createZodDto(FlexibleBlockListSchema) {}

@@ -174,6 +174,13 @@ export const DEFAULT_AVAILABILITY = {
 export const CALENDAR_MAX_RANGE_DAYS = 62;
 export const AVAILABILITY_WINDOW_MAX = 50;
 export const FIXED_BLOCK_MAX = 100;
+
+/** Fixed-commitment document extraction (calendar setup). */
+export const FIXED_COMMITMENT_UPLOAD_MAX_FILES = 3;
+export const FIXED_COMMITMENT_UPLOAD_MAX_BYTES = 1_048_576;
+export const FIXED_COMMITMENT_EXTRACTION_DAILY_LIMIT = 3;
+export const FIXED_COMMITMENT_EXTRACTION_MAX_ITEMS = 50;
+export const FIXED_COMMITMENT_UPLOAD_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 export const FLEXIBLE_BLOCK_MAX = 20;
 export const FLEXIBLE_DURATION_MIN_MINUTES = 15;
 export const FLEXIBLE_DURATION_MAX_MINUTES = 480;

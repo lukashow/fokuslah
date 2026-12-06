@@ -9,6 +9,7 @@ import {
   wrapLanguageModel,
   type LanguageModel,
   type ModelMessage,
+  type UserContent,
 } from 'ai';
 import type { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
@@ -64,11 +65,10 @@ type JsonRequest = {
   model: LanguageModel;
   schema: JsonGenerationInput['schema'];
   system: string;
-  prompt: string;
   abortSignal: AbortSignal;
   maxRetries: number;
   experimental_telemetry: { isEnabled: false; recordInputs: false; recordOutputs: false };
-};
+} & ({ prompt: string } | { messages: ModelMessage[] });
 type GenerateJson = (options: JsonRequest) => Promise<{ object: unknown; usage: Usage }>;
 
 const JSON_SYSTEM =
@@ -188,12 +188,32 @@ export class AiSdkProvider implements AiProvider {
         input.data === undefined
           ? input.prompt
           : `${input.prompt}\n\n<<<DATA>>>\n${JSON.stringify(input.data)}\n<<<END_DATA>>>`;
+      const vision = Boolean(input.files?.length);
+      const content: UserContent = vision
+        ? [
+            { type: 'text', text: prompt },
+            ...(input.files ?? []).map((file) =>
+              file.mediaType === 'application/pdf'
+                ? {
+                    type: 'file' as const,
+                    data: file.data,
+                    mediaType: file.mediaType,
+                    ...(file.filename ? { filename: file.filename } : {}),
+                  }
+                : {
+                    type: 'image' as const,
+                    image: file.data,
+                    mediaType: file.mediaType,
+                  },
+            ),
+          ]
+        : prompt;
       const result = await Promise.race([
         this.generateJsonObject({
-          model: this.jsonModel,
+          model: vision ? this.model : this.jsonModel,
           schema: input.schema,
           system: input.system ?? JSON_SYSTEM,
-          prompt,
+          ...(vision ? { messages: [{ role: 'user' as const, content }] } : { prompt }),
           abortSignal: signal,
           maxRetries: 0,
           experimental_telemetry: { isEnabled: false, recordInputs: false, recordOutputs: false },
@@ -214,7 +234,7 @@ export class AiSdkProvider implements AiProvider {
       if (onAbort) signal.removeEventListener('abort', onAbort);
       this.logger.log({
         provider: this.provider,
-        model: this.jsonModelName,
+        model: input.files?.length ? this.modelName : this.jsonModelName,
         kind: 'json',
         latencyMs: this.clock.now().getTime() - start,
         ...usage,

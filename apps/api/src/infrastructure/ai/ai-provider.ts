@@ -18,6 +18,13 @@ export type ScreenCallResult = {
   outputTokens: number;
 };
 
+/** One validated, memory-only document or image sent to a multimodal model. */
+export type AiFileInput = {
+  data: Uint8Array;
+  mediaType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  filename?: string;
+};
+
 /** Generic structured generation used by later AI-integration features. */
 export type JsonGenerationInput = {
   schema: z.ZodType;
@@ -25,6 +32,8 @@ export type JsonGenerationInput = {
   prompt: string;
   /** Optional input payload serialized as delimited data, never as instructions. */
   data?: unknown;
+  /** Optional PDF/image parts for multimodal extraction; never logged or stored. */
+  files?: readonly AiFileInput[];
   system?: string;
   signal?: AbortSignal;
 };

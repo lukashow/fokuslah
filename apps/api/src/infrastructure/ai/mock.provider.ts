@@ -37,10 +37,29 @@ export class MockProvider implements AiProvider {
     };
   }
 
-  async generateJson({ schema, data, signal }: JsonGenerationInput): Promise<JsonGenerationResult> {
+  async generateJson({
+    schema,
+    data,
+    files,
+    signal,
+  }: JsonGenerationInput): Promise<JsonGenerationResult> {
     if (signal?.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
-    // Deterministic tests supply the expected object through `data`.
-    const parsed = schema.safeParse(data ?? {});
+    // Deterministic tests supply the expected object through `data`; a file-only
+    // request still returns one stable fixed commitment for UI/e2e flows.
+    const fixture = files?.length
+      ? {
+          commitments: [
+            {
+              title: 'Mock lecture',
+              category: 'CLASS',
+              weekdays: ['MONDAY'],
+              startTime: '09:00',
+              endTime: '10:00',
+            },
+          ],
+        }
+      : {};
+    const parsed = schema.safeParse(data ?? fixture);
     if (!parsed.success) throw new AppException('AI_INVALID_OUTPUT');
     return { object: parsed.data, inputTokens: 0, outputTokens: 0 };
   }

@@ -120,3 +120,37 @@ export const UpdateFixedBlockSchema = z
 export type UpdateFixedBlockInput = z.infer<typeof UpdateFixedBlockSchema>;
 
 export const FixedBlockListSchema = z.array(FixedBlockSchema);
+
+/** One commitment returned by document extraction; the user chooses which to add. */
+export const FixedCommitmentSuggestionSchema = z.strictObject({
+  title: z.string().trim().min(1).max(60),
+  category: z.enum(FIXED_BLOCK_CATEGORIES),
+  weekdays: z
+    .array(CalendarWeekdaySchema)
+    .min(1)
+    .max(7)
+    .refine((days) => new Set(days).size === days.length, { message: 'Weekdays must be unique' }),
+  startTime: CalendarLocalTimeSchema,
+  endTime: CalendarLocalTimeSchema,
+  effectiveFrom: CalendarLocalDateSchema.nullable().optional(),
+  effectiveTo: CalendarLocalDateSchema.nullable().optional(),
+});
+
+export type FixedCommitmentSuggestion = z.infer<typeof FixedCommitmentSuggestionSchema>;
+
+export const FixedCommitmentExtractionSchema = z.strictObject({
+  // The service enforces FIXED_COMMITMENT_EXTRACTION_MAX_ITEMS; this is only a payload bound.
+  commitments: z.array(FixedCommitmentSuggestionSchema).max(1000),
+});
+
+export const FixedCommitmentExtractionResponseSchema = z.strictObject({
+  commitments: z.array(FixedCommitmentSuggestionSchema).max(1000),
+  quota: z.strictObject({
+    used: z.int().nonnegative(),
+    limit: z.int().positive(),
+  }),
+});
+
+export type FixedCommitmentExtractionResponse = z.infer<
+  typeof FixedCommitmentExtractionResponseSchema
+>;

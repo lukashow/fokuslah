@@ -156,6 +156,10 @@ export const ERROR_CODES = {
   AVAILABILITY_LIMIT: { status: 409, defaultMessage: 'The availability window limit was reached.' },
   FIXED_BLOCK_NOT_FOUND: { status: 404, defaultMessage: 'The fixed block was not found.' },
   FIXED_BLOCK_LIMIT: { status: 409, defaultMessage: 'The fixed block limit was reached.' },
+  FIXED_EXTRACTION_LIMIT: {
+    status: 429,
+    defaultMessage: 'The daily fixed-commitment extraction limit was reached.',
+  },
   FLEXIBLE_BLOCK_NOT_FOUND: { status: 404, defaultMessage: 'The flexible block was not found.' },
   FLEXIBLE_BLOCK_LIMIT: { status: 409, defaultMessage: 'The flexible block limit was reached.' },
   FLEXIBLE_PLACEMENT_NOT_FOUND: {
