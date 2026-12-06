@@ -7,7 +7,6 @@ import type { FocusSessionState } from '@fokuslah/schemas';
 import { HEAD_MARGIN_DEGREES } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
-import { gazeTest } from '@/features/attention-monitoring/engine/camera';
 import {
   useWebcamRuntime,
   violationSeconds,
@@ -57,17 +56,12 @@ export function LiveFace({
         reading.pitchDeg >= headBounds.pitchMin - HEAD_MARGIN_DEGREES &&
         reading.pitchDeg <= headBounds.pitchMax + HEAD_MARGIN_DEGREES
       : null;
-  const gazeCheck = runtime.calibration?.gazeBounds
-    ? gazeTest(runtime.calibration.gazeBounds)
-    : null;
-  const gazeInRange = reading && gazeCheck ? gazeCheck(reading.gaze) : null;
   const violation = runtime.violation;
   const showDialog =
     violation !== null &&
     session.monitoringConfig.alertTypes.includes('OVERLAY') &&
     !runtime.snoozed;
-  const inFocus =
-    reading !== null && headInRange !== false && (!runtime.gazeEnabled || gazeInRange !== false);
+  const inFocus = reading !== null && headInRange !== false;
   const status = !runtime.monitoring
     ? t('status.paused')
     : runtime.camera.state.kind === 'error'
@@ -78,9 +72,7 @@ export function LiveFace({
           ? t('status.absent')
           : headInRange === false
             ? t('status.headOut')
-            : runtime.gazeEnabled && gazeInRange === false
-              ? t('status.gazeOut')
-              : t('status.inFocus');
+            : t('status.inFocus');
   const elapsed = violation ? violationSeconds(violation.since, offset, now) : 0;
 
   return (
@@ -143,13 +135,6 @@ export function LiveFace({
               <dd>
                 {reading ? `${reading.yawDeg.toFixed(1)}° / ${reading.pitchDeg.toFixed(1)}°` : '—'}
                 {headInRange === false ? (
-                  <span className="text-red-600 dark:text-red-400"> · {t('data.outOfRange')}</span>
-                ) : null}
-              </dd>
-              <dt className="text-muted-foreground">{t('data.gaze')}</dt>
-              <dd>
-                {reading ? `${reading.gaze.x.toFixed(2)} / ${reading.gaze.y.toFixed(2)}` : '—'}
-                {gazeInRange === false ? (
                   <span className="text-red-600 dark:text-red-400"> · {t('data.outOfRange')}</span>
                 ) : null}
               </dd>

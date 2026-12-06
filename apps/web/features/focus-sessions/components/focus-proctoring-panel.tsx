@@ -108,7 +108,6 @@ export function FocusProctoringPanel({
             (component) => component !== 'FACE' && component !== 'GAZE',
           ),
           'FACE' as const,
-          'GAZE' as const,
         ];
     onSelectionChange({ ...selection, components: nextComponents });
   };

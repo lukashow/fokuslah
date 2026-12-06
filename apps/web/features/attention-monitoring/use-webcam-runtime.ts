@@ -35,7 +35,6 @@ export type WebcamRuntime = {
   /** The locally saved webcam bounds used for the live in-range indicators. */
   calibration: CameraCalibration | null;
   faceEnabled: boolean;
-  gazeEnabled: boolean;
   /** Camera-based conditions are only evaluated during an eligible focus interval. */
   monitoring: boolean;
   violation: Violation | null;
@@ -53,12 +52,7 @@ export function toCameraCalibration(
   if (!local) return null;
   return {
     headBounds: local.headBounds,
-    gazeBounds: {
-      tl: local.gazeBounds.TL,
-      tr: local.gazeBounds.TR,
-      bl: local.gazeBounds.BL,
-      br: local.gazeBounds.BR,
-    },
+    gazeBounds: null,
   };
 }
 
@@ -203,9 +197,12 @@ export function useWebcamRuntime({
     engine.configure(
       {
         ...config,
-        components: config.components.filter(
+        // Gaze position is no longer collected; legacy GAZE sessions use face/head monitoring.
+        components: config.components.some(
           (component) => component === 'FACE' || component === 'GAZE',
-        ),
+        )
+          ? ['FACE']
+          : [],
       },
       calibration,
     );
@@ -269,8 +266,9 @@ export function useWebcamRuntime({
   return {
     camera,
     calibration,
-    faceEnabled: session.monitoringConfig.components.includes('FACE'),
-    gazeEnabled: session.monitoringConfig.components.includes('GAZE'),
+    faceEnabled:
+      session.monitoringConfig.components.includes('FACE') ||
+      session.monitoringConfig.components.includes('GAZE'),
     monitoring: shouldMonitor,
     violation,
     acknowledge,

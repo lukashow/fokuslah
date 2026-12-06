@@ -1372,7 +1372,7 @@
       "methods": {
         "browserBlocking": "Browser blocking",
         "mobileAppBlocking": "Mobile app blocking",
-        "faceGaze": "Face and eye tracking",
+        "faceGaze": "Face tracking",
         "hand": "Hand tracking",
         "screen": "Screen monitoring"
       },
@@ -1689,8 +1689,8 @@
       }
     },
     "face": {
-      "title": "Face and eye tracking",
-      "eyebrow": "Face & eyes",
+      "title": "Face tracking",
+      "eyebrow": "Face",
       "live": "Live",
       "recalibrate": "Recalibrate",
       "retryCamera": "Retry camera",
@@ -1734,7 +1734,7 @@
   },
   "calibrate": {
     "title": "Calibrate your webcam",
-    "body": "A short guided flow positions your head and gaze so focus monitoring matches you.",
+    "body": "A short guided flow positions your head so focus monitoring matches you.",
     "startCamera": "Start camera",
     "stopCamera": "Stop camera",
     "startCalibration": "Start calibration",

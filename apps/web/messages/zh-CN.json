@@ -1372,7 +1372,7 @@
       "methods": {
         "browserBlocking": "浏览器拦截",
         "mobileAppBlocking": "手机应用拦截",
-        "faceGaze": "面部与眼部追踪",
+        "faceGaze": "面部追踪",
         "hand": "手部追踪",
         "screen": "屏幕监控"
       },
@@ -1689,8 +1689,8 @@
       }
     },
     "face": {
-      "title": "面部与视线追踪",
-      "eyebrow": "面部与视线",
+      "title": "面部追踪",
+      "eyebrow": "面部",
       "live": "实时",
       "recalibrate": "重新校准",
       "retryCamera": "重试摄像头",
@@ -1734,7 +1734,7 @@
   },
   "calibrate": {
     "title": "校准你的摄像头",
-    "body": "一个简短的引导流程会记录你的头部和视线位置，让专注监测贴合你。",
+    "body": "通过简短的引导流程记录你的头部位置，让专注监控更贴合你。",
     "startCamera": "开启摄像头",
     "stopCamera": "关闭摄像头",
     "startCalibration": "开始校准",

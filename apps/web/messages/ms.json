@@ -1372,7 +1372,7 @@
       "methods": {
         "browserBlocking": "Sekatan pelayar",
         "mobileAppBlocking": "Sekatan apl mudah alih",
-        "faceGaze": "Penjejakan wajah dan mata",
+        "faceGaze": "Pemantauan wajah",
         "hand": "Penjejakan tangan",
         "screen": "Pemantauan skrin"
       },
@@ -1689,8 +1689,8 @@
       }
     },
     "face": {
-      "title": "Pemantauan wajah dan mata",
-      "eyebrow": "Wajah & mata",
+      "title": "Pemantauan wajah",
+      "eyebrow": "Wajah",
       "live": "Langsung",
       "recalibrate": "Kalibrasi semula",
       "retryCamera": "Cuba kamera lagi",
@@ -1734,7 +1734,7 @@
   },
   "calibrate": {
     "title": "Kalibrasi webcam anda",
-    "body": "Aliran berpanduan singkat menyesuaikan kedudukan kepala dan pandangan anda supaya pemantauan fokus tepat.",
+    "body": "Aliran berpandu yang singkat menetapkan kedudukan kepala anda supaya pemantauan tumpuan sepadan dengan anda.",
     "startCamera": "Mulakan kamera",
     "stopCamera": "Hentikan kamera",
     "startCalibration": "Mula kalibrasi",

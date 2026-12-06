@@ -32,12 +32,7 @@ export function loadLocalCalibration(): LocalCalibration | null {
     const raw = storage()?.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LocalCalibration;
-    if (
-      typeof parsed?.headBounds?.yawMin !== 'number' ||
-      typeof parsed?.gazeBounds?.TL?.x !== 'number'
-    ) {
-      return null;
-    }
+    if (typeof parsed?.headBounds?.yawMin !== 'number') return null;
     return parsed;
   } catch {
     return null;

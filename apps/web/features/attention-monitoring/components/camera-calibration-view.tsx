@@ -21,7 +21,6 @@ import { api } from '@/lib/api-client';
 import { usePreferencesQuery, userKeys } from '@/features/users/hooks';
 import {
   CalibrationWizard,
-  GAZE_ROUNDS,
   HOLD_MS,
   type CalibrationResult,
   type WaitingKind,
@@ -196,8 +195,6 @@ export function CameraCalibrationView() {
           ) : stage === 'wizard' && current ? (
             <WizardOverlay
               step={current.step}
-              phase={current.phase}
-              round={current.round}
               progress={wizardRef.current?.progress(performance.now()) ?? 0}
               waiting={waiting}
               tick={wizardTick}
@@ -302,16 +299,12 @@ function CameraPlaceholder({
 
 function WizardOverlay({
   step,
-  phase,
-  round,
   progress,
   waiting,
   tick,
   onCancel,
 }: {
   step: string;
-  phase: 'HEAD' | 'GAZE' | 'DONE';
-  round: number;
   progress: number;
   waiting: { kind: WaitingKind; remainingMs: number } | null;
   tick: number;
@@ -328,18 +321,12 @@ function WizardOverlay({
     RIGHT: { top: '50%', left: '96%', box: 'right-8 top-1/2 -translate-y-1/2' },
     UP: { top: '5%', left: '50%', box: 'top-8 left-1/2 -translate-x-1/2' },
     DOWN: { top: '95%', left: '50%', box: 'bottom-8 left-1/2 -translate-x-1/2' },
-    TL: { top: '6%', left: '6%', box: 'left-8 top-1/2 -translate-y-1/2' },
-    TR: { top: '6%', left: '94%', box: 'right-8 top-1/2 -translate-y-1/2' },
-    BL: { top: '94%', left: '6%', box: 'left-8 top-1/2 -translate-y-1/2' },
-    BR: { top: '94%', left: '94%', box: 'right-8 top-1/2 -translate-y-1/2' },
   };
   const pos = positions[step] ?? positions.FORWARD;
   const waitingText = waiting
     ? waiting.kind === 'START'
       ? t('startsIn', { seconds: Math.ceil(waiting.remainingMs / 1000) })
-      : waiting.kind === 'PHASE'
-        ? t('phaseBreak', { seconds: Math.ceil(waiting.remainingMs / 1000) })
-        : t('nextPoint')
+      : t('nextPoint')
     : null;
   return (
     <div className="absolute inset-0" data-testid="wizard-overlay">
@@ -363,13 +350,7 @@ function WizardOverlay({
           className={`absolute w-56 rounded-card border border-border bg-background p-3 text-foreground shadow-lg ${pos.box}`}
         >
           <p className="text-sm font-medium" role="status">
-            {waitingText
-              ? waitingText
-              : `${phase === 'HEAD' ? t(`head.${step}`) : t(`gaze.${step}`)}${
-                  phase === 'GAZE' && GAZE_ROUNDS > 1
-                    ? ` · ${t('round', { round, total: GAZE_ROUNDS })}`
-                    : ''
-                }`}
+            {waitingText ?? t(`head.${step}`)}
           </p>
           <div
             className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
@@ -407,25 +388,17 @@ function StatusChip({
       </div>
     );
   }
-  const { headBounds, gazeBounds } = result ?? {};
+  const { headBounds } = result ?? {};
   const headOk =
     !headBounds ||
     (reading.yawDeg >= headBounds.yawMin &&
       reading.yawDeg <= headBounds.yawMax &&
       reading.pitchDeg >= headBounds.pitchMin &&
       reading.pitchDeg <= headBounds.pitchMax);
-  const gazeOk =
-    !gazeBounds ||
-    reading.isBlinking ||
-    (reading.gaze.x >= 0.1 &&
-      reading.gaze.x <= 0.9 &&
-      reading.gaze.y >= 0.1 &&
-      reading.gaze.y <= 0.9);
   return (
     <div className="absolute left-3 top-3 flex gap-2" data-testid="face-status">
       <Badge variant={reading.isBlinking ? 'sky' : 'sage'}>{t('facePresent')}</Badge>
       {result ? <Badge variant={headOk ? 'sage' : 'peach'}>{t('head')}</Badge> : null}
-      {result ? <Badge variant={gazeOk ? 'sage' : 'peach'}>{t('gaze')}</Badge> : null}
     </div>
   );
 }
@@ -452,10 +425,6 @@ function TrackingPanel({
             <dd>{reading ? `${reading.yawDeg.toFixed(1)}°` : '—'}</dd>
             <dt className="text-muted-foreground">pitch</dt>
             <dd>{reading ? `${reading.pitchDeg.toFixed(1)}°` : '—'}</dd>
-            <dt className="text-muted-foreground">gaze x</dt>
-            <dd>{reading ? reading.gaze.x.toFixed(2) : '—'}</dd>
-            <dt className="text-muted-foreground">gaze y</dt>
-            <dd>{reading ? reading.gaze.y.toFixed(2) : '—'}</dd>
           </dl>
         </div>
         <div className="rounded-lg border border-black/10 p-3 text-sm dark:border-white/10">
