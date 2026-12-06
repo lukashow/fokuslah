@@ -49,7 +49,7 @@ async function proof(client: Client, result: Result, priorGitHubToken?: string) 
   };
 }
 
-export function FirebaseLinking() {
+export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string | null }) {
   const t = useTranslations('auth.linking');
   const restored = useAuthStore(({ restored }) => restored);
   const owner = useAuthStore(({ session }) => session?.userId);
@@ -86,7 +86,9 @@ export function FirebaseLinking() {
           (method) =>
             !data.methods.includes(method) && !(method === 'password' && data.legacyPassword),
         );
-        const choice = choices.includes('github.com') ? 'github.com' : choices[0];
+        const choice =
+          choices.find((method) => method === requestedMethod) ??
+          (choices.includes('github.com') ? 'github.com' : choices[0]);
         if (choice) setTarget(choice);
         if (data.methods[0]) setOriginal(data.methods[0]);
       })().catch(() => {
@@ -104,7 +106,7 @@ export function FirebaseLinking() {
           .then(client.sdk.signOut)
           .catch(() => undefined);
     };
-  }, [restored, owner]);
+  }, [restored, owner, requestedMethod]);
 
   async function run(action: (current: () => boolean) => Promise<void>) {
     const id = active.current;
@@ -358,7 +360,10 @@ export function FirebaseLinking() {
           </form>
         )
       ) : null}
-      <Link className="text-center text-sm underline" href={APP_ROUTES.SETTINGS_PREFERENCES}>
+      <Link
+        className="text-center text-sm underline"
+        href={APP_ROUTES.SETTINGS_ACCOUNT + '#sign-in-methods'}
+      >
         {t('back')}
       </Link>
     </section>

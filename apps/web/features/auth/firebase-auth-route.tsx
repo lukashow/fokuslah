@@ -137,7 +137,7 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
     params.get('link') === '1' &&
     firebaseAccountLinkingEnabled()
   ) {
-    return <FirebaseLinking />;
+    return <FirebaseLinking requestedMethod={params.get('method')} />;
   }
   if (
     (!firebase && !reauth) ||

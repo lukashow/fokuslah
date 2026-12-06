@@ -86,9 +86,13 @@ async function main() {
 
     phase = 'first-party sign-in methods handoff';
     await page.waitForURL(/\/en\/(dashboard|onboarding)$/, { timeout: 60_000 });
-    await page.goto(web + '/en/settings/preferences', { timeout: 90_000 });
-    const settingsLink = page.getByRole('link', { name: 'Sign-in methods' });
-    await expect(settingsLink).toHaveAttribute('href', '/en/login?link=1', { timeout: 60_000 });
+    await page.goto(web + '/en/settings/account', { timeout: 90_000 });
+    const settingsLink = page.getByRole('link', { name: 'Connect GitHub' });
+    await expect(settingsLink).toHaveAttribute(
+      'href',
+      /\/en\/login\?link=1&method=github(?:%2E|\.)com$/,
+      { timeout: 60_000 },
+    );
     phase = 'open linking page from settings';
     await settingsLink.click();
     await expect(page.getByRole('heading', { name: 'Sign-in methods' })).toBeVisible();
@@ -110,6 +114,14 @@ async function main() {
     await expect(page.getByRole('status')).toHaveText(
       'GitHub is connected. You can use it to sign in to this account.',
     );
+    phase = 'return to Account and show connected method';
+    await page.getByRole('link', { name: 'Back to account' }).click();
+    await expect(page).toHaveURL(web + '/en/settings/account#sign-in-methods');
+    const linkedMethod = page
+      .getByRole('region', { name: 'Sign-in methods' })
+      .getByRole('listitem')
+      .filter({ hasText: 'GitHub' });
+    await expect(linkedMethod.getByText('Connected', { exact: true })).toBeVisible();
     phase = 'original legacy password still works after link';
     const legacy = await browser.newContext({ serviceWorkers: 'block' });
     assert.deepEqual(
