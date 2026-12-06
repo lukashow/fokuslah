@@ -1845,6 +1845,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan tasks from an assignment brief */
+        post: operations["tasks_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/reorder": {
         parameters: {
             query?: never;
@@ -4548,6 +4565,17 @@ export interface components {
                 priority: "LOW" | "MEDIUM" | "HIGH";
                 /** @enum {string} */
                 status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
+                title: string;
+            }[];
+        };
+        TaskPlanDto_Output: {
+            rationale: string;
+            tasks: {
+                /** Format: date */
+                dueDate: string | null;
+                estimatedMinutes: number | null;
+                /** @enum {string} */
+                priority: "LOW" | "MEDIUM" | "HIGH";
                 title: string;
             }[];
         };
@@ -9993,6 +10021,77 @@ export interface operations {
             };
             /** @description SESSION_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    context?: string;
+                    files: Blob[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskPlanDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DOCUMENT_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DOCUMENT_TYPE_UNSUPPORTED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
