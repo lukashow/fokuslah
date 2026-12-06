@@ -68,6 +68,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** A screen share granted during focus setup no longer stops when the active session opens; transient lease denials are retried instead of tearing down the share.
 - **api:** Screen checks no longer fail with `AI_PROVIDER_UNAVAILABLE` when ILMU is configured with the legacy shorthand `AI_MODEL_SCREEN=ilmu`; it resolves to the reviewed `ilmu-vision-v1.3` model.
 - **web:** Losing the face or moving the head out of range now needs 30 s to count as one violation; the reminder chimes every 10 s until acknowledged or recovered and can be snoozed for a minute.
 - **web:** The active focus HUD gains a **Face tracking** widget with a local live preview, head readings and monitoring state, including a status pill that shows when the head leaves the calibrated range.
