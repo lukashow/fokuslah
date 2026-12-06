@@ -52,6 +52,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Keep signup confirmation on a localized loading screen through the onboarding handoff and hide its redundant Sign in link (CR-0030).
 - **web:** Show progress when an email link opens, and handle verification already completed in another tab without treating a normal handoff as an expired link (CR-0029).
 

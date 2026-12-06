@@ -98,3 +98,38 @@ it('returns to Account automatically only after a matching provider return and s
     expect(fixture.replace).toHaveBeenCalledWith('/settings/account#sign-in-methods'),
   );
 });
+
+it.each(['google.com', 'github.com'] as const)(
+  'explains a missing %s redirect result without completing the link',
+  async (target) => {
+    sessionStorage.setItem(
+      'fk_link_redirect',
+      JSON.stringify({ owner, target, attempt: 'a'.repeat(43), startedAt: Date.now() }),
+    );
+    fixture.post.mockResolvedValueOnce({ data: existingMethods });
+    fixture.returnedUser.mockResolvedValue(null);
+
+    await act(async () => root.render(<FirebaseLinking requestedMethod={target} />));
+    await act(async () => vi.dynamicImportSettled());
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toBe('expired');
+    expect(fixture.post).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem('fk_link_redirect')).toBeNull();
+  },
+);
+
+it('explains a provider account conflict on redirect instead of asking users to check their password', async () => {
+  const target = 'google.com';
+  sessionStorage.setItem(
+    'fk_link_redirect',
+    JSON.stringify({ owner, target, attempt: 'a'.repeat(43), startedAt: Date.now() }),
+  );
+  fixture.post.mockResolvedValueOnce({ data: existingMethods });
+  fixture.returnedUser.mockRejectedValue({ code: 'auth/account-exists-with-different-credential' });
+
+  await act(async () => root.render(<FirebaseLinking requestedMethod={target} />));
+  await act(async () => vi.dynamicImportSettled());
+
+  expect(element.querySelector('[role="alert"]')?.textContent).toBe('conflict');
+  expect(fixture.post).toHaveBeenCalledTimes(1);
+});

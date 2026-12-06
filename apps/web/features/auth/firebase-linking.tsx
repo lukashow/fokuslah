@@ -36,6 +36,25 @@ type Proof =
   | { kind: 'LEGACY'; password: string }
   | { kind: 'FIREBASE'; idToken: string; githubAccessToken?: string };
 
+function linkErrorCode(error: unknown): string {
+  const fallback =
+    typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
+      ? error.code
+      : '';
+  return authErrorCode(error, fallback);
+}
+
+function linkProblem(code: string): 'failed' | 'conflict' | 'expired' {
+  if (code === 'AUTH_TOKEN_INVALID') return 'expired';
+  if (
+    code === 'AUTH_LINK_CONFLICT' ||
+    code === 'auth/credential-already-in-use' ||
+    code === 'auth/account-exists-with-different-credential'
+  )
+    return 'conflict';
+  return 'failed';
+}
+
 function provider(client: Client, method: 'google.com' | 'github.com') {
   if (method === 'github.com') {
     const github = new client.sdk.GithubAuthProvider();
@@ -163,8 +182,12 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           try {
             const result = await client.returnedUser();
             if (!current()) return;
-            if (!result || result.providerId !== returned.target)
-              throw new Error('Missing provider result');
+            if (!result) {
+              setProblem('expired');
+              return;
+            }
+            if (result.providerId !== returned.target)
+              throw new Error('Unexpected provider result');
             if (returned.target === 'github.com' && !hasUsableGitHubEmail(result.user.email))
               throw new Error('Unreachable GitHub email');
             const candidate = await proof(client, result);
@@ -196,10 +219,10 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
             }
           }
         }
-      })().catch(() => {
+      })().catch((error: unknown) => {
         if (active.current === id) {
           setBusy(false);
-          setProblem('failed');
+          setProblem(linkProblem(linkErrorCode(error)));
         }
       });
     }
@@ -240,26 +263,13 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
       await action(current);
     } catch (err) {
       if (!current()) return;
-      const fallback =
-        typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string'
-          ? err.code
-          : '';
-      const code = authErrorCode(err, fallback);
+      const code = linkErrorCode(err);
       if (code === 'auth/provider-already-linked') {
         setRetryExisting(true);
-      } else if (code === 'AUTH_TOKEN_INVALID') {
-        setAttempt('');
-        setProblem('expired');
-      } else if (
-        [
-          'AUTH_LINK_CONFLICT',
-          'auth/credential-already-in-use',
-          'auth/account-exists-with-different-credential',
-        ].includes(code)
-      ) {
-        setProblem('conflict');
       } else {
-        setProblem('failed');
+        const reason = linkProblem(code);
+        if (reason === 'expired') setAttempt('');
+        setProblem(reason);
       }
     } finally {
       sending.current = false;
