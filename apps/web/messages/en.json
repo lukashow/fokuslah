@@ -1935,11 +1935,11 @@
     "error": "The calendar could not be loaded.",
     "retry": "Try again",
     "legend": {
-      "available": "Available",
       "fixed": "Fixed block",
       "event": "Event",
       "flexible": "Flexible",
-      "taskBlock": "Task block"
+      "taskBlock": "Task block",
+      "availability": "Available"
     },
     "badges": {
       "auto": "auto",

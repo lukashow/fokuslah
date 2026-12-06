@@ -375,7 +375,7 @@ export function CalendarView() {
         result.push({
           id: `availability-${index}:${piece.date}`,
           kind: 'availability',
-          title: t('legend.available'),
+          title: t('legend.availability'),
           ...piece,
           isPreferred: item.isPreferred,
           isDefault: item.isDefault,
@@ -683,7 +683,7 @@ export function CalendarView() {
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <span className="size-2 rounded-full bg-sage" /> {t('legend.available')}
+                    <span className="size-2 rounded-full bg-sage" /> {t('legend.availability')}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="size-2 rounded-full bg-lavender" /> {t('legend.fixed')}

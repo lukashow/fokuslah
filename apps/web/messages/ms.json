@@ -1935,11 +1935,11 @@
     "error": "Kalendar tidak dapat dimuatkan.",
     "retry": "Cuba lagi",
     "legend": {
-      "available": "Tersedia",
       "fixed": "Blok tetap",
       "event": "Acara",
       "flexible": "Fleksibel",
-      "taskBlock": "Blok tugasan"
+      "taskBlock": "Blok tugasan",
+      "availability": "Tersedia"
     },
     "badges": {
       "auto": "auto",

@@ -1935,11 +1935,11 @@
     "error": "无法加载日历。",
     "retry": "重试",
     "legend": {
-      "available": "可用",
       "fixed": "固定安排",
       "event": "事件",
       "flexible": "灵活安排",
-      "taskBlock": "任务时段"
+      "taskBlock": "任务时段",
+      "availability": "可用"
     },
     "badges": {
       "auto": "自动",
