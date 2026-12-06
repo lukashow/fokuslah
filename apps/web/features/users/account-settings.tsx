@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
@@ -10,22 +10,33 @@ import {
   UpdateMeSchema,
   type Me,
 } from '@fokuslah/schemas';
-import { Icon } from '@fokuslah/ui';
+import { Icon, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@fokuslah/ui';
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
 import { Link } from '@/i18n/navigation';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
-import { firebaseAccountLinkingEnabled } from '@/lib/firebase-auth-boundary';
+import {
+  AUTH_LINKING_REFRESH_CHANNEL,
+  firebaseAccountLinkingEnabled,
+} from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { useMeQuery, useUpdateMeMutation } from './hooks';
 import { PrivacySettings } from './privacy-settings';
 import { AccountAvatar } from './account-avatar';
+import { AccountStatusDot, type AccountStatus } from './account-status-dot';
 
 const inputClass =
   'min-w-0 w-full rounded-control border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const rowClass =
   'grid gap-2 border-t border-border py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:gap-6';
+const statusLabels = {
+  NONE: 'statusNone',
+  ONLINE: 'statusOnline',
+  OFFLINE: 'statusOffline',
+  CUSTOM: 'statusCustom',
+} as const satisfies Record<AccountStatus, string>;
+const statusOptions = ['NONE', 'ONLINE', 'OFFLINE', 'CUSTOM'] as const;
 
 export function AccountSettings() {
   const t = useTranslations('settings.account');
@@ -60,16 +71,17 @@ function AccountProfile({ user }: { user: Me }) {
   const now = useNow();
   const mutation = useUpdateMeMutation();
   const [nameDraft, setNameDraft] = useState<string>();
-  const [statusDraft, setStatusDraft] = useState<'' | 'ONLINE' | 'OFFLINE' | 'CUSTOM'>();
+  const [statusDraft, setStatusDraft] = useState<AccountStatus>();
   const [customDraft, setCustomDraft] = useState<string>();
   const [validation, setValidation] = useState<'name' | 'status'>();
   const name = nameDraft ?? user.displayName;
   const savedStatus = user.profileStatus ?? null;
-  const status = statusDraft ?? savedStatus?.kind ?? '';
+  const avatarStatus = savedStatus?.kind ?? 'NONE';
+  const status = statusDraft ?? avatarStatus;
   const savedCustom = savedStatus?.kind === 'CUSTOM' ? savedStatus.text : '';
   const custom = customDraft ?? savedCustom;
   const statusChanged =
-    status !== (savedStatus?.kind ?? '') || (status === 'CUSTOM' && custom.trim() !== savedCustom);
+    status !== avatarStatus || (status === 'CUSTOM' && custom.trim() !== savedCustom);
   const joined = user.createdAt ? new Date(user.createdAt) : undefined;
   const initials = user.displayName
     .trim()
@@ -84,7 +96,11 @@ function AccountProfile({ user }: { user: Me }) {
     if (mutation.isPending || !dirty) return;
     const nameChange = name.trim() !== user.displayName;
     const profileStatus = ProfileStatusSchema.safeParse(
-      status === 'CUSTOM' ? { kind: status, text: custom } : status ? { kind: status } : null,
+      status === 'CUSTOM'
+        ? { kind: status, text: custom }
+        : status === 'NONE'
+          ? null
+          : { kind: status },
     );
     if (statusChanged && !profileStatus.success) {
       setValidation('status');
@@ -118,6 +134,10 @@ function AccountProfile({ user }: { user: Me }) {
             owner={user.id}
             present={user.hasProfileAvatar === true}
             initials={initials}
+            status={avatarStatus}
+            statusLabel={
+              savedStatus?.kind === 'CUSTOM' ? savedStatus.text : t(statusLabels[avatarStatus])
+            }
           />
           <div className="min-w-0">
             <h2 id="account-profile-title" className="text-lg font-medium">
@@ -147,7 +167,11 @@ function AccountProfile({ user }: { user: Me }) {
           </div>
           <div className={rowClass}>
             <div>
-              <label htmlFor="account-profile-status" className="text-sm font-medium">
+              <label
+                id="account-status-label"
+                htmlFor="account-profile-status"
+                className="text-sm font-medium"
+              >
                 {t('status')}
               </label>
               <p id="account-status-help" className="text-xs text-muted-foreground">
@@ -155,30 +179,38 @@ function AccountProfile({ user }: { user: Me }) {
               </p>
             </div>
             <div className="grid gap-2">
-              <select
-                id="account-profile-status"
-                aria-describedby="account-status-help"
-                className={inputClass}
+              <Select
                 value={status}
                 disabled={mutation.isPending}
-                onChange={(event) => {
-                  const choice = event.target.value;
-                  if (
-                    choice === '' ||
-                    choice === 'ONLINE' ||
-                    choice === 'OFFLINE' ||
-                    choice === 'CUSTOM'
-                  )
-                    setStatusDraft(choice);
+                onValueChange={(value) => {
+                  const choice = statusOptions.find((option) => option === value);
+                  if (!choice) return;
+                  setStatusDraft(choice);
                   setValidation(undefined);
                   mutation.reset();
                 }}
               >
-                <option value="">{t('statusNone')}</option>
-                <option value="ONLINE">{t('statusOnline')}</option>
-                <option value="OFFLINE">{t('statusOffline')}</option>
-                <option value="CUSTOM">{t('statusCustom')}</option>
-              </select>
+                <SelectTrigger
+                  id="account-profile-status"
+                  aria-labelledby="account-status-label"
+                  aria-describedby="account-status-help"
+                >
+                  <span className="flex items-center gap-2">
+                    <AccountStatusDot status={status} />
+                    <SelectValue>{t(statusLabels[status])}</SelectValue>
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  {statusOptions.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      <span className="flex items-center gap-2 pr-5">
+                        <AccountStatusDot status={option} />
+                        {t(statusLabels[option])}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {status === 'CUSTOM' ? (
                 <input
                   aria-label={t('statusCustom')}
@@ -242,6 +274,7 @@ const methods = [
 
 function AccountMethods({ user }: { user: Me }) {
   const t = useTranslations('settings.account');
+  const section = useRef<HTMLElement>(null);
   const enabled = firebaseAccountLinkingEnabled();
   const canLink = enabled && user.status === 'ACTIVE';
   const methodsQuery = useQuery({
@@ -258,7 +291,19 @@ function AccountMethods({ user }: { user: Me }) {
     if (!canLink) return;
     const refresh = () => void refetch();
     window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
+    const channel =
+      typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel(AUTH_LINKING_REFRESH_CHANNEL)
+        : undefined;
+    channel?.addEventListener('message', (event) => {
+      if (event.data !== 'refresh') return;
+      section.current?.focus({ preventScroll: true });
+      refresh();
+    });
+    return () => {
+      window.removeEventListener('focus', refresh);
+      channel?.close();
+    };
   }, [canLink, refetch]);
   const state = methodsQuery.data;
   const legacyPassword =
@@ -269,6 +314,7 @@ function AccountMethods({ user }: { user: Me }) {
     <Surface>
       <section
         id="sign-in-methods"
+        ref={section}
         tabIndex={-1}
         aria-labelledby="account-methods-title"
         className="scroll-mt-6"

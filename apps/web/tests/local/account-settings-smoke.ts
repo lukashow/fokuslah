@@ -85,14 +85,22 @@ async function main() {
     await expect(joined).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/);
     const createdAt = await joined.getAttribute('datetime');
     await expect(page.getByLabel('Pronouns', { exact: true })).toHaveCount(0);
-    const status = page.getByLabel('Status', { exact: true });
-    await expect(status).toHaveValue('');
-    await status.selectOption('CUSTOM');
+    const status = page.getByRole('combobox', { name: 'Status', exact: true });
+    await expect(status).toContainText('No status');
+    await status.click();
+    await expect(
+      page
+        .getByRole('option', { name: 'Online', exact: true })
+        .locator('[aria-hidden="true"]')
+        .first(),
+    ).toBeVisible();
+    await page.getByRole('option', { name: 'Custom status', exact: true }).click();
     await page.getByLabel('Custom status').fill('Writing notes');
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(status).toHaveValue('CUSTOM');
+    await expect(status).toContainText('Custom status');
+    await expect(page.getByTitle('Writing notes')).toBeVisible();
     await expect(page.getByLabel('Custom status')).toHaveValue('Writing notes');
     await expect(joined).toHaveAttribute('datetime', createdAt ?? 'missing-creation-date');
 
@@ -106,7 +114,11 @@ async function main() {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       return canvas.toDataURL().split(',')[1] ?? '';
     });
-    await page.getByLabel('Change photo', { exact: true }).setInputFiles({
+    const choose = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Change photo', exact: true }).click();
+    await (
+      await choose
+    ).setFiles({
       name: 'avatar.png',
       mimeType: 'image/png',
       buffer: Buffer.from(image, 'base64'),
@@ -117,11 +129,13 @@ async function main() {
     await page.getByRole('button', { name: 'Remove photo' }).click();
     await expect(page.getByRole('img', { name: 'Your profile photo' })).toHaveCount(0);
 
-    await status.selectOption('');
+    await status.click();
+    await page.getByRole('option', { name: 'No status', exact: true }).click();
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(status).toHaveValue('');
+    await expect(status).toContainText('No status');
+    await expect(page.getByTitle('Writing notes')).toHaveCount(0);
     for (const [locale, title] of [
       ['ms', 'Akaun'],
       ['zh-CN', '账号'],

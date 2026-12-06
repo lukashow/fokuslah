@@ -13,6 +13,7 @@ import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
 import { userKeys } from './hooks';
+import { AccountStatusDot, type AccountStatus } from './account-status-dot';
 
 function dimensions(buffer: ArrayBuffer): [number, number] | undefined {
   const v = new DataView(buffer);
@@ -105,10 +106,14 @@ export function AccountAvatar({
   owner,
   present,
   initials,
+  status,
+  statusLabel,
 }: {
   owner: string;
   present: boolean;
   initials: string;
+  status: AccountStatus;
+  statusLabel: string;
 }) {
   const t = useTranslations('settings.account');
   const queries = useQueryClient();
@@ -160,13 +165,35 @@ export function AccountAvatar({
   });
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-foreground">
-        {url && present ? (
-          <Image alt={t('avatarAlt')} src={url} width={56} height={56} unoptimized />
-        ) : (
-          <span aria-hidden="true">{initials || <Icon name="user" className="size-5" />}</span>
-        )}
-      </span>
+      <div className="relative mr-2 shrink-0">
+        <span className="grid size-14 place-items-center overflow-hidden rounded-full bg-muted font-semibold text-foreground">
+          {url && present ? (
+            <Image alt={t('avatarAlt')} src={url} width={56} height={56} unoptimized />
+          ) : (
+            <span aria-hidden="true">{initials || <Icon name="user" className="size-5" />}</span>
+          )}
+        </span>
+        <button
+          type="button"
+          className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full border border-border bg-background text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+          aria-label={t('changePhoto')}
+          title={t('changePhoto')}
+          disabled={edit.isPending}
+          aria-controls={id}
+          onClick={() => field.current?.click()}
+        >
+          <Icon name="pencil" className="size-4" />
+        </button>
+        {status !== 'NONE' ? (
+          <span
+            className="absolute right-0 bottom-0 rounded-full bg-card p-0.5"
+            title={statusLabel}
+          >
+            <AccountStatusDot status={status} />
+            <span className="sr-only">{statusLabel}</span>
+          </span>
+        ) : null}
+      </div>
       <input
         id={id}
         ref={field}
@@ -180,15 +207,6 @@ export function AccountAvatar({
           if (file) edit.mutate(file);
         }}
       />
-      <PillButton
-        size="sm"
-        variant="outline"
-        disabled={edit.isPending}
-        aria-controls={id}
-        onClick={() => field.current?.click()}
-      >
-        {t('changePhoto')}
-      </PillButton>
       {present ? (
         <PillButton
           size="sm"
