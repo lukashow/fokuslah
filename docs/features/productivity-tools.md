@@ -23,6 +23,7 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 | FR-TLS-25 | Subtask CRUD: `POST /tasks` accepts optional `parentId` (BR-TLS-13 validation → `400 TASK_PARENT_INVALID`, `400 TASK_SUBTASK_LIMIT`); `PATCH /tasks/:id` may change `parentId` (cycle-checked). Every task response includes `parentId`, `subtaskCount`, and computed `deadlineAfterAncestor` (BR-TLS-14). |
 | FR-TLS-26 | The `/tasks` list renders the hierarchy nested: indented children, expand/collapse per parent, collapse state persisted client-side. Each task at every level has a due-date picker; a task with `deadlineAfterAncestor = true` shows a warning with the ancestor's date. Quick-add inside a subtree sets that parent's `parentId`. |
 | FR-TLS-27 | `DELETE /tasks/:id` deletes the whole subtree (BR-TLS-13); the client shows a confirm dialog naming the descendant count and the future blocks to be cancelled. |
+| FR-TLS-28 | The Add-task panel offers **Plan task for me**. The dialog accepts 1–3 PDF/JPG/JPEG/PNG files at most 1 MB each plus an optional 250-character context note. `POST /tasks/plan` sends memory-only files to the configured AI model and returns suggested tasks (`title`, `dueDate`, `estimatedMinutes`, `priority`) and a 1–2 paragraph overall rationale. The user ticks individual suggestions or **Select all**, then creates them as normal tasks. Completed tasks remain authored as `TODO`; no planner project or stage is created. |
 
 ### API
 
@@ -34,11 +35,12 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 | `PATCH /tasks/:id`    | `UpdateTaskSchema` (incl. `parentId`, `dueDate`) | `Task` | `TASK_NOT_FOUND`, `TASK_INVALID_STATUS`, `TASK_PARENT_INVALID` |
 | `DELETE /tasks/:id`   | —                     | `204` (session task rows keep `taskTitleSnapshot`; future blocks deleted) | `TASK_NOT_FOUND`                        |
 | `POST /tasks/reorder` | `{ parentId?: uuid, ids: uuid[] }` | `204` | `TASK_NOT_FOUND`, `TASK_PARENT_INVALID` |
+| `POST /tasks/plan`    | multipart `files[]` (1–3 PDF/JPEG/PNG, ≤ 1 MB each) + optional `context` (≤ 250 chars) | `{ tasks, rationale }` | `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_UNSUPPORTED`, `AI_PROVIDER_UNAVAILABLE`, `AI_INVALID_OUTPUT` |
 | `GET /tasks/panel`    | `sessionId`           | `SessionTaskPanelSchema`                                                  | `SESSION_NOT_FOUND`                     |
 
 ### UI
 
-`/tasks`: nested list per FR-TLS-26 with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due-date picker at every level, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel; any level may be dragged), stage-task groups (P3), filters, empty state.
+`/tasks`: the Add-task panel offers **Plan task for me** beside Add task; its dialog lists selected assignment files, a 250-character context field and reviewable tasks with an overall rationale. The list itself is nested per FR-TLS-26 with quick-add input (Enter to add), inline edit, checkbox to complete, priority badge, due-date picker at every level, estimate input, "scheduled" indicator, drag handle (also draggable onto the calendar side panel; any level may be dragged), stage-task groups (P3), filters, empty state.
 
 ---
 
