@@ -19,7 +19,8 @@ async function legacyLogin(page: Page) {
   await page.getByLabel('Email', { exact: true }).fill(address);
   await page.getByLabel('Password', { exact: true }).fill(password);
   const response = page.waitForResponse(
-    (res) => new URL(res.url()).pathname === '/api/v1/auth/login' && res.request().method() === 'POST',
+    (res) =>
+      new URL(res.url()).pathname === '/api/v1/auth/login' && res.request().method() === 'POST',
     { timeout: 30_000 },
   );
   await submit.click();
@@ -40,15 +41,30 @@ async function emulatorAccount(page: Page) {
 }
 
 async function main() {
+  // Use a required argument so a launcher filtering environment variables cannot silently switch engines.
+  const [requested, ...extraArgs] = process.argv.slice(2);
+  if (extraArgs.length || (requested !== 'chromium' && requested !== 'firefox')) {
+    throw new Error('Specify exactly one browser argument: chromium or firefox.');
+  }
   const ready = await fetch(emulator + '/emulator/v1/projects/demo-fokuslah/oobCodes');
   if (!ready.ok) throw new Error('Local demo emulator is not ready.');
-  const engine = process.env.FOKUSLAH_LINK_SMOKE_BROWSER === 'firefox' ? firefox : chromium;
+  const engine = requested === 'firefox' ? firefox : chromium;
   const browser = await engine.launch();
-  let phase = 'legacy sign-in';
+  let phase = 'browser identity';
   const diagnostics: string[] = [];
   try {
+    const actual = browser.browserType().name();
+    console.log(`CR-0033 browser: requested=${requested}, running=${actual} ${browser.version()}`);
+    assert.equal(actual, requested, 'Playwright browser must match the requested engine');
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
+    const userAgent = await page.evaluate(() => navigator.userAgent);
+    assert.match(
+      userAgent,
+      requested === 'firefox' ? /\bFirefox\/\d/ : /\b(?:HeadlessChrome|Chrome|Chromium)\/\d/,
+      'The running page must identify itself as the requested browser',
+    );
+    phase = 'legacy sign-in';
     context.on('response', async (response) => {
       const endpoint = new URL(response.url()).pathname.split('/').at(-1);
       if (endpoint && ['start', 'complete', 'accounts:signInWithIdp'].includes(endpoint)) {
@@ -116,7 +132,8 @@ async function main() {
     await incoming.waitForURL((url) => url.origin === emulator);
     const linkedLogin = incoming.waitForResponse(
       (res) =>
-        new URL(res.url()).pathname === '/api/v1/auth/firebase' && res.request().method() === 'POST',
+        new URL(res.url()).pathname === '/api/v1/auth/firebase' &&
+        res.request().method() === 'POST',
       { timeout: 30_000 },
     );
     await incoming.getByText(address, { exact: true }).click();
@@ -129,7 +146,7 @@ async function main() {
     assert.deepEqual(signedIn.user, owner);
     await incoming.waitForURL(/\/en\/dashboard$/, { timeout: 30_000 });
     console.log(
-      engine.name() + ': original admin password and linked GitHub both opened the same ADMIN account.',
+      actual + ': original admin password and linked GitHub both opened the same ADMIN account.',
     );
   } catch (error) {
     if (error instanceof Error) diagnostics.push(error.name);
@@ -138,7 +155,15 @@ async function main() {
       const url = new URL(route);
       if (url.origin === web) diagnostics.push(url.pathname);
     }
-    throw new Error('Local admin linking smoke failed at: ' + phase + ' (' + diagnostics.join(', ') + ')');
+    throw new Error(
+      'Local admin linking smoke failed in ' +
+        requested +
+        ' at: ' +
+        phase +
+        ' (' +
+        diagnostics.join(', ') +
+        ')',
+    );
   } finally {
     await browser.close();
   }
