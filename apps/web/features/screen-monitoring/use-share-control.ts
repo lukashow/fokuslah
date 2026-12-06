@@ -66,20 +66,30 @@ export function useShareControl(
     }
     if (!session || !connection || consent !== true || !share || source.read(scope).fallbackLease)
       return;
-    let current = true;
     // Keep the transferred track while the server acknowledges the active scope.
-    void source.requestFallback?.(scope).then((ok) => {
+    // A transient denial (socket reconnect, setup→session handoff, preparation
+    // pause) must never stop a share the user already granted; retry instead.
+    let current = true;
+    let attempt = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const request = () => {
       if (
-        current &&
-        ok === false &&
-        valid.current === true &&
-        !source.read(scope).fallbackLease &&
-        lease.for(owner, session) === share
+        !current ||
+        valid.current !== true ||
+        lease.for(owner, session) !== share ||
+        !share.isLive()
       )
-        stop();
-    });
+        return;
+      void source.requestFallback?.(scope).then((ok) => {
+        if (!current || ok === true || source.read(scope).fallbackLease) return;
+        attempt += 1;
+        timer = setTimeout(request, Math.min(10_000, 500 * 2 ** attempt));
+      });
+    };
+    request();
     return () => {
       current = false;
+      if (timer) clearTimeout(timer);
     };
   }, [
     consent,
