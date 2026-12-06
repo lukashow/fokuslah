@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.
 - **web:** New habits now start from a builder dialog — plan with AI from an intended target, or fill the form manually. AI plans appear as editable, removable drafts saved in one go, and habits gained a description field (FR-TLS-11).
 - **api:** `POST /habits/plan` turns a goal into a small validated habit plan for the habit builder.
 - **web:** The first-run flow is now a focused six-step canvas: welcome and focus aims, gamified daily goal with live rank, Mad-Libs schedule with multi-select time windows and an on-device Q&A fallback, Android/browser companions with a live device count, consent review, and a launch screen with optional per-tab tours (FR-USR-07, AC-USR-11).

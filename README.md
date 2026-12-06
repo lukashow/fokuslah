@@ -26,6 +26,16 @@ You need **Node 22** (a current 22.x patch), **pnpm 11.22.0** (pinned in [packag
 
 Open [the landing page](http://localhost:3000/en), [API readiness](http://localhost:4000/api/v1/health/ready) or [Mailpit](http://localhost:8025). PostgreSQL (5432), Redis (6379), the disposable test Redis (6380), Mailpit SMTP (1025) and the Mailpit UI (8025) are bound to loopback. If you change ports, also update the corresponding URLs. Stop the apps with Ctrl+C and use `docker compose stop` to keep your data.
 
+### Demo account
+
+Create a realistic local account with about a month of activity (tasks, focus sessions, monitoring events, habits, calendar blocks, analytics, notifications and audit history):
+
+```sh
+pnpm db:seed-demo you@example.com 'Password123' 'Your Name'
+```
+
+The command validates the email, password and display name, then seeds transactionally. The history ends now and starts on the Sunday on or before 29 days ago. Onboarding is left at step `CATEGORY`; add `--complete-onboarding` to finish it. Reusing an email is refused unless you pass `--reset`, which deletes that user and regenerates the demo history. `--now=<ISO date-time with offset>` pins the clock; the generated schedule and metrics repeat for the same email and window, but identifiers and token hashes stay random. The demo seeder is separate from `pnpm db:seed` and is intended for local development only.
+
 **Existing PostgreSQL volume?** Keep its existing credentials; changing `.env` does not change an initialized role's password. A fresh volume creates `fokuslah_test` automatically. For an older volume, run the idempotent initializer once (substitute your configured `POSTGRES_USER` if different):
 
 ```sh
