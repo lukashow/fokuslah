@@ -1548,7 +1548,8 @@
       },
       "habits": {
         "title": "待完成的习惯",
-        "check": "打卡 {name}"
+        "check": "打卡 {name}",
+        "empty": "现在没有到期的习惯。"
       },
       "etaRest": "{time} 后休息",
       "etaFocus": "{time} 后专注",

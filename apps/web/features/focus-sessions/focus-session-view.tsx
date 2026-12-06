@@ -392,7 +392,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             <h1 className="text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
               {session.name}
             </h1>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground dark:text-white">
               <span>
                 {t('cycle', { current: session.currentCycle, total: session.plannedCycles })}
               </span>
@@ -698,7 +698,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
 function SceneHabitsDrawer({ children }: { children: React.ReactNode }) {
   const t = useTranslations('focus.scene');
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-2 p-4">
       <SceneDrawerHeader title={t('drawer.habits')} />
       {children}
     </div>

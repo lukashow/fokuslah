@@ -1548,7 +1548,8 @@
       },
       "habits": {
         "title": "Due habits",
-        "check": "Check in {name}"
+        "check": "Check in {name}",
+        "empty": "No habits are due right now."
       },
       "etaRest": "{time} to rest",
       "etaFocus": "{time} to focus",

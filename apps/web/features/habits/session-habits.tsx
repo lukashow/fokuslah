@@ -44,16 +44,19 @@ export function SessionHabits({ session, nowMs }: { session: FocusSessionState; 
     }),
   );
 
-  if (session.status !== 'ACTIVE' || session.runState !== 'RUNNING' || due.length === 0)
-    return null;
+  if (session.status !== 'ACTIVE') return null;
 
   return (
-    <aside aria-label={t('title')} className="w-full" data-testid="session-habits">
-      <div className="flex flex-col gap-3 rounded-tile border border-black/10 p-3 dark:border-white/10">
-        <h2 className="text-sm font-semibold text-ink dark:text-white">{t('title')}</h2>
+    <div className="flex flex-col gap-2" data-testid="session-habits">
+      {due.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+      ) : (
         <ul className="flex flex-col gap-2">
           {due.map((habit) => (
-            <li key={habit.id} className="flex items-center gap-2">
+            <li
+              key={habit.id}
+              className="flex items-center gap-2 rounded-lg bg-black/[0.03] px-3 py-2.5 dark:bg-white/5"
+            >
               <Icon name={habit.icon} className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate text-sm text-ink dark:text-white">
                 {habit.name}
@@ -72,7 +75,7 @@ export function SessionHabits({ session, nowMs }: { session: FocusSessionState; 
             </li>
           ))}
         </ul>
-      </div>
-    </aside>
+      )}
+    </div>
   );
 }

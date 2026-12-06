@@ -1548,7 +1548,8 @@
       },
       "habits": {
         "title": "Tabiat yang perlu",
-        "check": "Daftar masuk {name}"
+        "check": "Daftar masuk {name}",
+        "empty": "Tiada tabiat yang perlu dilakukan sekarang."
       },
       "etaRest": "{time} untuk rehat",
       "etaFocus": "{time} untuk fokus",
