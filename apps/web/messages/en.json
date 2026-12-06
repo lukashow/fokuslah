@@ -1399,6 +1399,13 @@
         "downloadZip": "Or download the zip for developer mode",
         "close": "Close"
       },
+      "androidDialog": {
+        "eyebrow": "Android app",
+        "title": "You haven't connected your phone yet.",
+        "body": "Install Fokuslah! (Full Edition) on your Android phone and sign in with this account to enable mobile app blocking during focus sessions.",
+        "downloadApk": "Download Android APK",
+        "close": "Close"
+      },
       "companionDialog": {
         "eyebrow": "Phone setup",
         "title": "Connect your phone",

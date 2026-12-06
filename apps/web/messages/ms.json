@@ -1399,6 +1399,13 @@
         "downloadZip": "Atau muat turun zip untuk mod pembangun",
         "close": "Tutup"
       },
+      "androidDialog": {
+        "eyebrow": "Aplikasi Android",
+        "title": "Anda belum menyambungkan telefon anda.",
+        "body": "Pasang Fokuslah! (Edisi Penuh) pada telefon Android anda dan log masuk dengan akaun ini untuk mengaktifkan sekatan apl mudah alih semasa sesi fokus.",
+        "downloadApk": "Muat turun APK Android",
+        "close": "Tutup"
+      },
       "companionDialog": {
         "eyebrow": "Persediaan telefon",
         "title": "Sambungkan telefon anda",

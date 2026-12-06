@@ -59,6 +59,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Decouple Mobile App Blocking from Hand Detection in `FocusProctoringPanel` so selecting mobile app blocking checks registered Android devices (`GET /devices`) and persists `androidFocusEnabled` / `focusModeEnabled` on session start instead of triggering a camera Hand-Detection Companion Offer (`POST /companion-offers`).
+- **android:** Default the Hand Detection Camera Companion (`CameraCompanionPipeline`) to the front camera (`DEFAULT_FRONT_CAMERA`) with rear-camera fallback.
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
