@@ -284,11 +284,16 @@ export function parseEnv(input: Record<string, string | undefined>) {
   }
   const env = result.data;
   const test = env.NODE_ENV === 'test';
+  // "ilmu" is the provider name, not a model id. Older local .env files used it
+  // as a shorthand; resolve it to the reviewed vision model instead of sending
+  // an invalid model and turning every screen check into AI_PROVIDER_UNAVAILABLE.
+  const ilmuScreenModel =
+    env.AI_PROVIDER === 'ilmu' && env.AI_MODEL_SCREEN === 'ilmu' ? undefined : env.AI_MODEL_SCREEN;
   return {
     ...env,
     AI_MODEL_SCREEN:
       env.AI_PROVIDER === 'ilmu'
-        ? env.AI_MODEL_SCREEN || 'ilmu-vision-v1.3'
+        ? ilmuScreenModel || 'ilmu-vision-v1.3'
         : env.AI_PROVIDER === 'anthropic'
           ? env.AI_MODEL_SCREEN || env.ANTHROPIC_MODEL
           : env.AI_MODEL_SCREEN,

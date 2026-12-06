@@ -75,6 +75,7 @@ describe('AI dispatch configuration', () => {
       AI_MODEL_SCREEN: 'ilmu-vision-v1.3',
       ILMU_API_BASE_URL: 'https://api.ilmu.ai/v1',
     });
+    expect(parseEnv({ ...ilmu, AI_MODEL_SCREEN: 'ilmu' }).AI_MODEL_SCREEN).toBe('ilmu-vision-v1.3');
     expect(
       parseEnv({
         ...ilmu,
