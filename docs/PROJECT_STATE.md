@@ -237,6 +237,8 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
+- 2026-12-06 — **CR-0037 implemented locally.** Broker-on Web login and forgot-password no longer expose the separate legacy forms; flag-off Web fallback and compatible API clients remain unchanged.
+
 - 2026-12-06 — **CR-0035 Account status picker simplified.** Web Account shows No status, Online, and Offline without helper copy; stored custom statuses and the API contract are unchanged.
 
 - 2026-12-06 — **CR-0035 Account presentation polish.** Added an avatar edit pencil, private status dots, and a progress view with automatic return after successful direct linking. Fresh proof remains required when needed.
