@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAmbienceStore } from '../stores/ambience';
 import { useMediaAssetsQuery } from '../api/catalog';
 import { CanyonAmbience } from './canyon-ambience';
+import { FireplaceAmbience } from './fireplace-ambience';
 
 const YOUTUBE_EMBED = 'https://www.youtube-nocookie.com/embed';
 
@@ -107,12 +108,7 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
     media = reducedMotion ? (
       <div className={`size-full ${sceneClass}`} />
     ) : (
-      <iframe
-        title=""
-        src="/animations/cozy-fireplace.html"
-        tabIndex={-1}
-        className="size-full border-0"
-      />
+      <FireplaceAmbience paused={!active} />
     );
   }
 

@@ -15,6 +15,7 @@ import {
 } from '../stores/ambience';
 import { AmbiencePlayer } from './ambience-player';
 import { CanyonAmbience } from './canyon-ambience';
+import { FireplaceAmbience } from './fireplace-ambience';
 import { FocusSceneBackdrop } from './scene-backdrop';
 
 export function AmbienceSettings() {
@@ -238,14 +239,16 @@ export function AmbienceSettings() {
             type="button"
             onClick={chooseFireplace}
             aria-pressed={store.backgroundScene === 'FIREPLACE'}
-            className={`flex aspect-video w-32 flex-col items-center justify-center gap-1.5 rounded-lg border-2 text-xs transition ${
+            className={`relative aspect-video w-32 overflow-hidden rounded-lg border-2 text-left ${
               store.backgroundScene === 'FIREPLACE'
-                ? 'border-ink bg-black text-white dark:border-white dark:bg-black'
-                : 'border-transparent bg-black/5 dark:bg-white/5'
+                ? 'border-ink dark:border-white'
+                : 'border-transparent'
             }`}
           >
-            <Icon name="flame" className="size-6 text-amber-500" />
-            <span className="font-medium">{t('background.fireplace')}</span>
+            <FireplaceAmbience />
+            <span className="absolute inset-x-0 bottom-0 bg-black/45 px-2 py-1 text-[10px] font-medium text-white">
+              {t('background.fireplace')}
+            </span>
           </button>
           <button
             type="button"
