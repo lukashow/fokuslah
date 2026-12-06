@@ -23,6 +23,7 @@ export function useScreenRuntime(
   targetDomains?: ReadonlySet<string>,
   targetCatalog?: readonly unknown[],
   onAlert?: () => void,
+  preparationPaused?: boolean,
 ) {
   const quota = useScreenQuota(true),
     q = useQueryClient(),
@@ -33,8 +34,28 @@ export function useScreenRuntime(
       category: NonNullable<ScreenHostState['lastCheck']>['category'];
     } | null>(null),
     [error, setError] = useState(false);
-  const latest = useRef({ s, c, consent, offset, quota, targetDomains, targetCatalog, onAlert });
-  latest.current = { s, c, consent, offset, quota, targetDomains, targetCatalog, onAlert };
+  const latest = useRef({
+    s,
+    c,
+    consent,
+    offset,
+    quota,
+    targetDomains,
+    targetCatalog,
+    onAlert,
+    preparationPaused,
+  });
+  latest.current = {
+    s,
+    c,
+    consent,
+    offset,
+    quota,
+    targetDomains,
+    targetCatalog,
+    onAlert,
+    preparationPaused,
+  };
   const acknowledge = useRef<() => void>(() => undefined);
   const refresh = useRef<() => void>(() => undefined);
   useLayoutEffect(() => {
@@ -72,6 +93,7 @@ export function useScreenRuntime(
     const live = () =>
       alive &&
       latest.current.consent === true &&
+      latest.current.preparationPaused !== true &&
       verifiedConsent() &&
       share.isLive() &&
       latest.current.s.isHost &&
@@ -300,7 +322,16 @@ export function useScreenRuntime(
   }, [s.id, c.share, c.owner, c.scope.connection, c.source, q]);
   useLayoutEffect(() => {
     refresh.current();
-  }, [s, consent, quota.data, quota.isError, c.binding, targetDomains, targetCatalog]);
+  }, [
+    s,
+    consent,
+    quota.data,
+    quota.isError,
+    c.binding,
+    targetDomains,
+    targetCatalog,
+    preparationPaused,
+  ]);
   // Recover a quota latch at the server's reset instant, never a client-guessed midnight.
   useEffect(() => {
     if (!quota.data || quota.data.usedToday < quota.data.limit) return;

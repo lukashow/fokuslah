@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
 import { Icon } from '@fokuslah/ui';
@@ -10,6 +11,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
 import { useUiStore } from '@/stores/ui';
 import { FocusSessionScene } from './components/focus-session-scene';
+import { SessionPreparationDialog } from './components/session-preparation-dialog';
 import { SceneDrawerHeader } from '@/features/ambience/components/scene-drawers';
 import { SessionHabits } from '@/features/habits';
 import { PageSkeleton } from '@/components/design/skeleton';
@@ -37,6 +39,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const tError = useTranslations('errors');
   const locale = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { socket, connected, connectionId } = useRealtimeSocket();
   const detail = useFocusSessionQuery(sessionId, connectionId);
   const preferences = usePreferencesQuery();
@@ -49,13 +52,21 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const advance = useAdvanceFocusSessionMutation();
   const [confirmingStop, setConfirmingStop] = useState(false);
   const [confirmingSkip, setConfirmingSkip] = useState(false);
+  const preparingParam = searchParams.get('prepare') === '1';
+  const [preparing, setPreparing] = useState(preparingParam);
   const [abortReason, setAbortReason] = useState('');
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const [offset, setOffset] = useState(0);
   const advancedFor = useRef<string | null>(null);
+  const requestedPreparationPause = useRef(false);
+
+  useEffect(() => {
+    if (preparingParam) setPreparing(true);
+  }, [preparingParam]);
 
   const session = detail.data?.session;
+  const preparingNow = preparing && session?.status === 'ACTIVE' && session.isHost === true;
   const screenRequired = session?.monitoringConfig.components.includes('SCREEN') === true;
   const screenGuard = useRef<(() => boolean) | null>(null);
   const registerResume = useCallback((read: (() => boolean) | null) => {
@@ -73,6 +84,18 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     if (!serverTime) return;
     setOffset(clockOffsetMs(serverTime, Date.now()));
   }, [serverTime]);
+
+  // The preparation overlay runs on the active screen but the server clock must
+  // not consume focus time. Pause on arrival, then resume when the buffer ends.
+  useEffect(() => {
+    if (!preparingNow) {
+      requestedPreparationPause.current = false;
+      return;
+    }
+    if (session?.runState !== 'RUNNING' || requestedPreparationPause.current) return;
+    requestedPreparationPause.current = true;
+    pause.mutate({ id: sessionId, ...(connectionId ? { connectionId } : {}) });
+  }, [preparingNow, session?.runState, sessionId, connectionId, pause]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -264,7 +287,36 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     remainingSeconds: session ? readTimer(session, soundNow).remainingSeconds : 0,
     nowMs: soundNow,
     volume: preferences.data?.notificationSettings.volume,
+    suppressStart: preparingNow,
   });
+
+  const finishPreparation = () => {
+    const done = () => {
+      setPreparing(false);
+      router.replace(APP_ROUTES.FOCUS_SESSION(sessionId));
+      sounds.playStart();
+    };
+    if (session?.runState === 'PAUSED') {
+      resume.mutate(
+        { id: sessionId, ...(connectionId ? { connectionId } : {}) },
+        {
+          onSuccess: done,
+          onError: () => {
+            setPreparing(false);
+            router.replace(APP_ROUTES.FOCUS_SESSION(sessionId));
+          },
+        },
+      );
+      return;
+    }
+    done();
+  };
+
+  const quitPreparation = () => {
+    setPreparing(false);
+    router.replace(APP_ROUTES.FOCUS_SESSION(sessionId));
+    end.mutate({ id: sessionId, ...(connectionId ? { connectionId } : {}) });
+  };
 
   if (detail.isLoading) {
     return <PageSkeleton label={t('loading')} />;
@@ -361,6 +413,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                   registerResume={registerResume}
                   details={details}
                   onAlert={sounds.playLoseFocus}
+                  preparationPaused={preparingNow}
                 />
               )
             : undefined
@@ -627,6 +680,14 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               </div>
             </ModalPanel>
           </ModalOverlay>
+        ) : null}
+
+        {preparingNow ? (
+          <SessionPreparationDialog
+            busy={pause.isPending || resume.isPending || end.isPending}
+            onReady={finishPreparation}
+            onQuit={quitPreparation}
+          />
         ) : null}
       </AnimatePresence>
     </div>

@@ -1481,18 +1481,7 @@
       "ongoingBody": "\"{name}\" is still in progress on another device or tab.",
       "ongoingContinue": "Continue on this device",
       "ongoingEnd": "End it now",
-      "ongoingDismissing": "Ending…",
-      "prepare": {
-        "eyebrow": "Preparation",
-        "title": "Get ready",
-        "body": "Your focus session starts in a moment. Settle in and close anything that could distract you.",
-        "remaining": "Starting in {time}",
-        "anotherMinute": "Give me another minute",
-        "extendHint": "You can add a minute only in the last 30 seconds.",
-        "extendLimit": "You can extend the preparation three times.",
-        "quit": "Quit",
-        "starting": "Starting…"
-      }
+      "ongoingDismissing": "Ending…"
     },
     "session": {
       "title": "Focus session",
@@ -1568,7 +1557,18 @@
       "skipBodyBreak": "You are {time} away from focusing. Are you sure to skip now?",
       "skipCancel": "Keep going",
       "skipConfirm": "Skip now",
-      "skipNotDue": "Skip unlocks in the last 5 minutes of focus."
+      "skipNotDue": "Skip unlocks in the last 5 minutes of focus.",
+      "prepare": {
+        "eyebrow": "Preparation",
+        "title": "Get ready",
+        "body": "Your focus session starts in a moment. Settle in and close anything that could distract you.",
+        "remaining": "Starting in {time}",
+        "anotherMinute": "Give me another minute",
+        "extendHint": "You can add a minute only in the last 30 seconds.",
+        "extendLimit": "You can extend the preparation three times.",
+        "quit": "Quit",
+        "starting": "Starting…"
+      }
     },
     "summary": {
       "title": "Session summary",

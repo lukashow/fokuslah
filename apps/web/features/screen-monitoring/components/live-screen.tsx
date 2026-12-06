@@ -17,6 +17,7 @@ export function LiveScreen({
   registerResume,
   details,
   onAlert,
+  preparationPaused,
 }: {
   session: FocusSessionState;
   connection: string | undefined;
@@ -24,6 +25,7 @@ export function LiveScreen({
   registerResume: (read: (() => boolean) | null) => void;
   details: HTMLDivElement | null;
   onAlert?: () => void;
+  preparationPaused?: boolean;
 }) {
   const t = useTranslations('screen'),
     category = useTranslations('catalog.category'),
@@ -65,6 +67,7 @@ export function LiveScreen({
     domains,
     targets.data,
     onAlert,
+    preparationPaused,
   );
   useLayoutEffect(() => {
     registerResume(() => c.ready() && !!c.lease.for(c.owner, session.id)?.isLive());

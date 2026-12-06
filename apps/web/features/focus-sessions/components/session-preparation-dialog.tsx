@@ -25,7 +25,7 @@ export function SessionPreparationDialog({
   onReady: () => void;
   onQuit: () => void;
 }) {
-  const t = useTranslations('focus.setup.prepare');
+  const t = useTranslations('focus.session.prepare');
   const [deadline, setDeadline] = useState(() => Date.now() + PREPARATION_SECONDS * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [extensions, setExtensions] = useState(0);
@@ -58,7 +58,7 @@ export function SessionPreparationDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-preparation-title"
-      className="fixed inset-0 z-50 grid place-items-center bg-ink/40 bg-blur-sm p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-ink/60 bg-blur-sm p-4"
     >
       <ModalPanel className="flex w-full max-w-sm flex-col gap-4 rounded-tile bg-white p-6 dark:bg-[#1d1e24]">
         <div className="text-center">

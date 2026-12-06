@@ -54,7 +54,6 @@ import {
   type ProctoringSelection,
 } from './components/focus-proctoring-panel';
 import { FocusSetupTasks } from './components/focus-setup-tasks';
-import { SessionPreparationDialog } from './components/session-preparation-dialog';
 import { readCustomTimerQuery } from './components/custom-timer';
 import {
   sessionErrorCode,
@@ -160,7 +159,6 @@ export function FocusSetupForm() {
   const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
   const [pickError, setPickError] = useState(false);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
-  const [preparedInput, setPreparedInput] = useState<StartFocusSessionInput | null>(null);
   const taskSignature = taskIds.join(',');
   const generated = generatedFor !== null && generatedFor === taskSignature;
 
@@ -277,18 +275,6 @@ export function FocusSetupForm() {
     });
   };
 
-  const begin = (input: StartFocusSessionInput) => {
-    start.mutate(input, {
-      onSuccess: (session) => {
-        if (screen.selected) screen.control.lease.transfer(screen.control.owner, session.id);
-        // FR-SES-11: this tab is the host; a reload resumes hosting from here.
-        rememberHostSession(session.id);
-        router.push(APP_ROUTES.FOCUS_SESSION(session.id));
-      },
-      onError: () => setPreparedInput(null),
-    });
-  };
-
   const submit = handleSubmit((values) => {
     if (
       screen.selected &&
@@ -318,8 +304,14 @@ export function FocusSetupForm() {
       ...(connectionId ? { connectionId } : {}),
       ...(taskBlockId ? { taskBlockId } : {}),
     };
-    start.reset();
-    setPreparedInput(input);
+    start.mutate(input, {
+      onSuccess: (session) => {
+        if (screen.selected) screen.control.lease.transfer(screen.control.owner, session.id);
+        // FR-SES-11: this tab is the host; a reload resumes hosting from here.
+        rememberHostSession(session.id);
+        router.push(`${APP_ROUTES.FOCUS_SESSION(session.id)}?prepare=1`);
+      },
+    });
   });
 
   if (tasks.isError) {
@@ -615,19 +607,6 @@ export function FocusSetupForm() {
                     </div>
                   </ModalPanel>
                 </ModalOverlay>
-              ) : null}
-            </AnimatePresence>
-
-            <AnimatePresence>
-              {preparedInput ? (
-                <SessionPreparationDialog
-                  busy={start.isPending}
-                  onReady={() => begin(preparedInput)}
-                  onQuit={() => {
-                    setPreparedInput(null);
-                    if (screen.selected) screen.select();
-                  }}
-                />
               ) : null}
             </AnimatePresence>
           </form>

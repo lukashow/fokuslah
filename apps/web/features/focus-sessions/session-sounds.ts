@@ -80,13 +80,16 @@ export function useSessionSounds({
   remainingSeconds,
   nowMs,
   volume,
+  suppressStart = false,
 }: {
   session: FocusSessionState | undefined;
   distractions: readonly DistractionEvent[] | undefined;
   remainingSeconds: number;
   nowMs: number;
   volume: number | undefined;
-}): { playLoseFocus: () => void } {
+  /** The preparation buffer holds the timer paused; call `playStart` when it ends. */
+  suppressStart?: boolean;
+}): { playLoseFocus: () => void; playStart: () => void } {
   const player = useMemo(() => new SessionSoundPlayer(), []);
   const phaseKey = useRef<string | null>(null);
   const tickKey = useRef<string | null>(null);
@@ -113,7 +116,7 @@ export function useSessionSounds({
     const isFocus = session.currentPhase === 'FOCUS';
     const isRest = session.currentPhase === 'SHORT_BREAK' || session.currentPhase === 'LONG_BREAK';
     if (isFocus) {
-      if (session.runState !== 'RUNNING') return;
+      if (session.runState !== 'RUNNING' || suppressStart) return;
       // A phase that started long ago is a resume/observer load, not a fresh start.
       const startedRecently = nowMs - Date.parse(session.phaseStartedAt) < START_REPLAY_WINDOW_MS;
       if (previous !== null || startedRecently) {
@@ -130,7 +133,7 @@ export function useSessionSounds({
     } else if (isRest && previous?.startsWith('FOCUS:')) {
       player.play('finishRest');
     }
-  }, [session, nowMs, player]);
+  }, [session, nowMs, player, suppressStart]);
 
   useEffect(() => {
     if (
@@ -184,5 +187,20 @@ export function useSessionSounds({
     }
   }, [session, distractions, player]);
 
-  return { playLoseFocus: useCallback(() => player.play('loseFocus'), [player]) };
+  const playStart = useCallback(() => {
+    if (!session) return;
+    const key = `${session.currentPhase}:${session.currentCycle}:${session.phaseStartedAt}`;
+    phaseKey.current = key;
+    try {
+      sessionStorage.setItem(`fokuslah:session-sound:${session.id}:${key}`, '1');
+    } catch {
+      // Play without the replay guard when storage is unavailable.
+    }
+    player.play('start');
+  }, [player, session]);
+
+  return {
+    playLoseFocus: useCallback(() => player.play('loseFocus'), [player]),
+    playStart,
+  };
 }

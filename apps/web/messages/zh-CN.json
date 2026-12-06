@@ -1481,18 +1481,7 @@
       "ongoingBody": "\"{name}\" 仍在其他设备或标签页中进行。",
       "ongoingContinue": "在此设备继续",
       "ongoingEnd": "立即结束",
-      "ongoingDismissing": "正在结束…",
-      "prepare": {
-        "eyebrow": "准备",
-        "title": "准备开始",
-        "body": "专注会话即将开始。请安顿好，并关闭可能让你分心的事物。",
-        "remaining": "{time} 后开始",
-        "anotherMinute": "再给我一分钟",
-        "extendHint": "只能在最后 30 秒内延长一分钟。",
-        "extendLimit": "最多可以延长三次。",
-        "quit": "退出",
-        "starting": "正在开始…"
-      }
+      "ongoingDismissing": "正在结束…"
     },
     "session": {
       "title": "专注会话",
@@ -1568,7 +1557,18 @@
       "skipBodyBreak": "距离专注还有 {time}。确定要现在跳过吗？",
       "skipCancel": "继续当前阶段",
       "skipConfirm": "现在跳过",
-      "skipNotDue": "专注阶段最后 5 分钟才能跳过。"
+      "skipNotDue": "专注阶段最后 5 分钟才能跳过。",
+      "prepare": {
+        "eyebrow": "准备",
+        "title": "准备开始",
+        "body": "专注会话即将开始。请安顿好，并关闭可能让你分心的事物。",
+        "remaining": "{time} 后开始",
+        "anotherMinute": "再给我一分钟",
+        "extendHint": "只能在最后 30 秒内延长一分钟。",
+        "extendLimit": "最多可以延长三次。",
+        "quit": "退出",
+        "starting": "正在开始…"
+      }
     },
     "summary": {
       "title": "会话总结",
