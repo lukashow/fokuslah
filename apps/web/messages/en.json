@@ -135,7 +135,7 @@
       "noConsent": "Screen consent is not active. No frames are sampled.",
       "stopped": "Screen sharing is stopped. This is not a violation.",
       "fallback": "Local change detection is unavailable. Checks use the heartbeat only.",
-      "last": "{at} · {result}",
+      "last": "Last checked: {seconds} seconds ago (next: {next} seconds)",
       "used": "{used} of {limit} checks used today",
       "violation": "Your screen looks unrelated to {task}.",
       "siteViolation": "This tab matches one of your distraction targets. Return to {task} when you’re ready.",
@@ -149,7 +149,8 @@
       "QUOTA_EXHAUSTED": "No screen checks remain today.",
       "lastSeven": "Last 7 checks",
       "noCheck": "No check",
-      "checkTooltip": "{time} · {result} · {confidence}% confidence"
+      "checkTooltip": "{time} · {result} · {confidence}% confidence",
+      "waitingFirst": "Waiting for the first check (next: {next} seconds)"
     },
     "settings": {
       "title": "Monitoring permissions",

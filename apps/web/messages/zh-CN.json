@@ -135,7 +135,7 @@
       "noConsent": "屏幕监测未获授权。不会采集画面。",
       "stopped": "屏幕共享已停止。这不会计为分心。",
       "fallback": "本地变化检测不可用，仅执行定期检查。",
-      "last": "{at} · {result}",
+      "last": "上次检查：{seconds} 秒前（下次：{next} 秒）",
       "used": "今日已用 {used} 次，共 {limit} 次",
       "violation": "屏幕内容似乎与“{task}”无关。",
       "category": "类别：{category}",
@@ -149,7 +149,8 @@
       "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。",
       "lastSeven": "最近 7 次检查",
       "noCheck": "未检查",
-      "checkTooltip": "{time} · {result} · 置信度 {confidence}%"
+      "checkTooltip": "{time} · {result} · 置信度 {confidence}%",
+      "waitingFirst": "等待首次检查（下次：{next} 秒）"
     },
     "settings": {
       "title": "监测权限",

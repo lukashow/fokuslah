@@ -135,7 +135,7 @@
       "noConsent": "Tiada persetujuan aktif untuk skrin. Tiada imej diambil.",
       "stopped": "Perkongsian skrin dihentikan. Ini bukan pelanggaran.",
       "fallback": "Pengesanan perubahan setempat tidak tersedia. Hanya semakan berkala digunakan.",
-      "last": "{at} · {result}",
+      "last": "Terakhir diperiksa: {seconds} saat lalu (seterusnya: {next} saat)",
       "used": "{used} daripada {limit} semakan digunakan hari ini",
       "violation": "Skrin anda kelihatan tidak berkaitan dengan {task}.",
       "category": "Kategori: {category}",
@@ -149,7 +149,8 @@
       "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis.",
       "lastSeven": "7 semakan terakhir",
       "noCheck": "Tiada semakan",
-      "checkTooltip": "{time} · {result} · {confidence}% keyakinan"
+      "checkTooltip": "{time} · {result} · {confidence}% keyakinan",
+      "waitingFirst": "Menunggu semakan pertama (seterusnya: {next} saat)"
     },
     "settings": {
       "title": "Keizinan pemantauan",

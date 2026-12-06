@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { Icon } from '@fokuslah/ui';
@@ -37,7 +37,6 @@ export function LiveScreen({
 }) {
   const t = useTranslations('screen'),
     category = useTranslations('catalog.category'),
-    format = useFormatter(),
     prefs = useScreenPreferences(),
     targets = useDistractionTargetList(),
     history = useScreenHistory(session.id);
@@ -96,6 +95,21 @@ export function LiveScreen({
   useEffect(() => {
     onMonitoringChange?.(active);
   }, [active, onMonitoringChange]);
+
+  const [nowMs, setNowMs] = useState(() => Date.now() + offset);
+  useEffect(() => {
+    setNowMs(Date.now() + offset);
+    const timer = window.setInterval(() => setNowMs(Date.now() + offset), 1000);
+    return () => window.clearInterval(timer);
+  }, [offset]);
+  const heartbeat = Math.max(1, session.monitoringConfig.screenHeartbeatSeconds);
+  const lastCheckedAt = status?.lastCheck ? Date.parse(status.lastCheck.checkedAt) : null;
+  const elapsedSeconds =
+    lastCheckedAt === null ? null : Math.max(0, Math.floor((nowMs - lastCheckedAt) / 1000));
+  const nextSeconds =
+    elapsedSeconds === null
+      ? heartbeat
+      : Math.max(1, Math.ceil(heartbeat - (elapsedSeconds % heartbeat)));
 
   const activeTask =
     session.tasks.find((x) => x.isCurrent && !x.removed)?.title ??
@@ -191,14 +205,11 @@ export function LiveScreen({
               )}
             </div>
 
-            {status?.lastCheck && (
-              <p className="text-xs text-muted-foreground">
-                {t('live.last', {
-                  at: format.dateTime(new Date(status.lastCheck.checkedAt), { timeStyle: 'short' }),
-                  result: t('verdict.' + status.lastCheck.relevance),
-                })}
-              </p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {elapsedSeconds === null
+                ? t('live.waitingFirst', { next: heartbeat })
+                : t('live.last', { seconds: elapsedSeconds, next: nextSeconds })}
+            </p>
             {c.notShared && <p role="status">{t('notShared')}</p>}
             {(error || c.failure) && <p role="alert">{t(c.failure ? 'pickerError' : 'error')}</p>}
             {history.isError ? <p role="alert">{t('error')}</p> : null}
