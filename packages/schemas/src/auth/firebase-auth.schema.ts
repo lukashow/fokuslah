@@ -40,6 +40,7 @@ export const FirebaseLinkStartSchema = z.strictObject({
       password: z.string().min(1).max(72).meta({ writeOnly: true }),
     }),
     z.strictObject({ kind: z.literal('FIREBASE'), idToken, githubAccessToken }),
+    z.strictObject({ kind: z.literal('SESSION') }),
   ]),
 });
 export type FirebaseLinkStartInput = z.infer<typeof FirebaseLinkStartSchema>;
@@ -54,4 +55,6 @@ export const FirebaseLinkMethodsSchema = z.strictObject({
   legacyPassword: z.boolean(),
   firebaseIdentity: z.boolean(),
   methods: z.array(FirebaseLinkMethodSchema),
+  currentMethod: FirebaseLinkMethodSchema.optional(),
+  canUseSessionProof: z.literal(true).optional(),
 });

@@ -1,6 +1,7 @@
 import {
   FOCUS_AIMS,
   ONBOARDING_STEPS,
+  PROFILE_STATUS_MAX_CODE_POINTS,
   USER_CATEGORIES,
   USER_ROLES,
   USER_STATUSES,
@@ -27,6 +28,26 @@ const PronounsSchema = z
   .refine((value) => [...value].length <= 50 && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value))
   .transform((value) => value || null)
   .nullable();
+export const ProfileStatusSchema = z
+  .discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('ONLINE') }),
+    z.strictObject({ kind: z.literal('OFFLINE') }),
+    z.strictObject({
+      kind: z.literal('CUSTOM'),
+      text: z
+        .string()
+        .trim()
+        .min(1)
+        .refine(
+          (value) =>
+            [...value].length <= PROFILE_STATUS_MAX_CODE_POINTS &&
+            !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value),
+        ),
+    }),
+  ])
+  .nullable();
+export type ProfileStatus = z.infer<typeof ProfileStatusSchema>;
+export const ProfileAvatarMultipartSchema = z.strictObject({ pixels: z.file() });
 /** `GET /users/me` (FR-USR-01): never includes hashes or internal fields. */
 export const MeSchema = z.object({
   id: z.uuid(),
@@ -34,6 +55,8 @@ export const MeSchema = z.object({
   displayName: z.string().min(2).max(50),
   pronouns: z.string().nullable().optional(),
   createdAt: z.iso.datetime().optional(),
+  profileStatus: ProfileStatusSchema.optional(),
+  hasProfileAvatar: z.boolean().optional(),
   role: z.enum(USER_ROLES),
   status: z.enum(USER_STATUSES),
   emailVerified: z.boolean(),
@@ -54,6 +77,7 @@ export type Me = z.infer<typeof MeSchema>;
 export const UpdateMeSchema = z.strictObject({
   displayName: z.string().min(2).max(50).optional(),
   pronouns: PronounsSchema.optional(),
+  profileStatus: ProfileStatusSchema.optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable().optional(),
 });
 
