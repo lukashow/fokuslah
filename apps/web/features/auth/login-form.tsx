@@ -57,7 +57,7 @@ export function LoginForm() {
             }
             router.push(target);
           } catch {
-            // The banner below renders AUTH_INVALID_CREDENTIALS.
+            // The banner below maps the error code; non-API failures render GENERIC.
           }
         }}
       >
@@ -73,7 +73,8 @@ export function LoginForm() {
 
       {login.error ? (
         <AuthErrorAlert>
-          {tError(authErrorCode(login.error, 'AUTH_INVALID_CREDENTIALS'))}
+          {/* Only an explicit AUTH_INVALID_CREDENTIALS response may blame the credentials. */}
+          {tError(authErrorCode(login.error, 'GENERIC'))}
         </AuthErrorAlert>
       ) : null}
       <p className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">

@@ -81,13 +81,6 @@ export function SessionTaskPanel({
     });
   };
 
-  const useNext = () => {
-    if (!prompt?.next) return;
-    setCurrent.mutate(
-      { id: sessionId, taskId: prompt.next.id, connectionId },
-      { onSuccess: () => setPrompt(null) },
-    );
-  };
 
   const add = (task: PanelTask) => {
     if (ids.length >= SESSION_MAX_TASKS) return;
@@ -250,39 +243,6 @@ export function SessionTaskPanel({
           </p>
         ) : null}
       </div>
-
-      {prompt ? (
-        <div
-          role="alertdialog"
-          aria-labelledby="next-task-prompt"
-          className="mt-3 flex flex-col gap-2 rounded-lg border border-black/10 dark:border-white/15 bg-amber-50 p-3"
-        >
-          <p id="next-task-prompt" className="text-sm text-ink dark:text-white">
-            {prompt.next
-              ? t('prompt', { done: prompt.doneTitle, next: prompt.next.title })
-              : t('promptNoNext', { done: prompt.doneTitle })}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {prompt.next ? (
-              <button
-                type="button"
-                className="rounded-control bg-ink px-3 py-1 text-xs font-medium text-white"
-                disabled={setTasks.isPending}
-                onClick={useNext}
-              >
-                {t('useNext')}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="rounded-control border border-black/10 dark:border-white/15 px-3 py-1 text-xs font-medium"
-              onClick={() => setPrompt(null)}
-            >
-              {t('dismiss')}
-            </button>
-          </div>
-        </div>
-      ) : null}
     </aside>
   );
 }

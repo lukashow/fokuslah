@@ -77,10 +77,11 @@ export function TaskAddForm() {
     <Surface className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-medium text-ink dark:text-white">{t('title')}</h2>
-        <PillButton variant="outline" size="sm" onClick={() => setPlanOpen(true)}>
+        {/* Temporarily disabled the button as Ilmu crashes taking large context content */}
+		{/* <PillButton variant="outline" size="sm" onClick={() => setPlanOpen(true)}>
           <Icon name="sparkles" className="size-4" />
           {t('plan.button')}
-        </PillButton>
+        </PillButton> */}
       </div>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <label className={fieldClasses} htmlFor="add-title">

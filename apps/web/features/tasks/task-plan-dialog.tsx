@@ -212,7 +212,7 @@ export function TaskPlanDialog({ open, onClose }: { open: boolean; onClose: () =
                 maxLength={CONTEXT_MAX}
                 rows={3}
                 placeholder={t('contextPlaceholder')}
-                className="min-h-20 w-full resize-y rounded-control border border-black/10 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
+                className="min-h-20 w-full resize-y rounded-lg border border-black/10 bg-white/80 px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
               />
               <span className="text-right text-[11px] font-normal text-muted-foreground">
                 {t('contextCount', { count: context.length, max: CONTEXT_MAX })}
