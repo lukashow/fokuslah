@@ -27,7 +27,7 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 4. **Phase end:** host plays the finish/rest effect, shows OS notification if tab hidden, calls `advance`.
 5. **Stop:** confirmation dialog; if completion ratio < 50% → ask optional reason → `end` → summary page.
 6. **Summary** (`/focus/session/[id]/summary`): metrics (journey 5.1), goal progress (5.3), insights (5.4), next actions (5.5).
-7. **Another device / tab:** shows a read-only "Session in progress" banner with remaining time; "Make this device the timer" calls `claim-host`.
+7. **Another device / tab:** opens a full-screen dialog with the title "This session is running elsewhere". The user can switch the timer to this device (`claim-host`) or end the session; the dialog shows an error if the takeover is refused.
 
 ## 4. Functional Requirements
 
