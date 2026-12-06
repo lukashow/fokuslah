@@ -41,7 +41,7 @@ Fokuslah! is a focus accountability app for individual students and professional
 >
 > ### Looking For Demo Link?
 >
-> Here is a [demo link](https://fokuslah.com/en) for the Fokuslah! app. You can register your own account and explore the app. The demo account is reset every 24 hours, so you can try it out without worrying about your data. 
+> Here is a [demo link](https://fokuslah.lukas.how/en) for the Fokuslah! app. You can register your own account and explore the app. The demo account is reset every 24 hours, so you can try it out without worrying about your data. 
 > 
 > Alternatively, if you want to run the app locally, please follow the instructions below.
 
