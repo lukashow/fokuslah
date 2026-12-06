@@ -21,6 +21,8 @@ The current identity constraint requires exactly one of the local password hash 
 
 The app can keep old admin passwords working while admitting a verified additional method without a new local account. An app-authorized provider record adds a small schema and lifecycle surface, including concurrency, purge and rollout tests. It lets the app reject an upstream-only or partially completed link without disabling the original sign-in. Exact endpoint shapes and provider return handling belong in the auth spec after approval.
 
+CR-0034 places the first-party entry point in Settings → Account. The isolated Web auth document remains the only place that loads provider code.
+
 ## Release gates
 
 - A previously unmanaged account with a single proven existing Firebase method can enroll that method as its baseline. If the upstream record already lists multiple methods, preserve existing sign-in and withhold new linking until a trusted baseline is established.

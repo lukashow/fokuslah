@@ -2,8 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPROVED |
 | Requested by | Requester |
+| Approved by | Requester, 2026-12-06 |
 | Date | 2026-12-06 |
 | Phase | P1 · M1-04 and M6-05 follow-up |
 | Type | CHANGE_BEHAVIOR |
@@ -29,11 +30,11 @@
 
 ## 3. Decisions
 
-| # | Question | Proposed decision | Decided by |
+| # | Question | Decision | Decided by |
 | --- | --- | --- | --- |
-| 1 | What should account age mean? | Show localized **Member since** from the original local user creation date and a short relative age. Format using the user's current locale/timezone; no stored age, birthday, or new time service. | Recommendation, pending approval |
-| 2 | How should pronouns work? | Optional private plain text, trimmed, up to 50 Unicode code points, clearable to null; no suggested identity, no new onboarding requirement, no exposure in public profiles, search, analytics, provider metadata, or realtime payload values. Include the owner's saved value in their export and remove it with their account. | Recommendation, pending approval |
-| 3 | What should method status mean with missing data or flags off? | Only claim **Connected** from locally trusted provider enrollment or existing legacy-password state. For an unmanaged Firebase identity, show that existing methods need confirmation rather than claiming they are disconnected. Show loading and retryable errors distinctly. When linking is disabled, keep Account and Privacy & Data usable, with no provider calls or connect controls. Keep both production flags off. | Recommendation, pending approval |
+| 1 | What should account age mean? | Show localized **Member since** from the original local user creation date and a short relative age. Format using the user's current locale/timezone; no stored age, birthday, or new time service. | Requester approved |
+| 2 | How should pronouns work? | Optional private plain text, trimmed, up to 50 Unicode code points, clearable to null; no suggested identity, no new onboarding requirement, no exposure in public profiles, search, analytics, provider metadata, or realtime payload values. Include the owner's saved value in their export and remove it with their account. | Requester approved |
+| 3 | What should method status mean with missing data or flags off? | Only claim **Connected** from locally trusted provider enrollment or existing legacy-password state. For an unmanaged Firebase identity, show that existing methods need confirmation rather than claiming they are disconnected. Show loading and retryable errors distinctly. When linking is disabled, keep Account and Privacy & Data usable, with no provider calls or connect controls. Keep both production flags off. | Requester approved |
 
 ## 4. Impact Analysis
 

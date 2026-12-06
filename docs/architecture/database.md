@@ -117,6 +117,8 @@ Forward migrations add nullable membership, new tables and indexes without rewri
 
 CR-0033: users may retain a local password and one unique Firebase UID. A nullable Firebase approved-method map records explicitly admitted provider identities; accounts that have not entered linking retain their existing sign-in. A non-null map requires a Firebase UID.
 
+CR-0034: users.pronouns is nullable private profile text. No backfill; the existing account creation timestamp remains unchanged.
+
 ## 4. Enums
 
 PostgreSQL enums are created with `pgEnum('<snake_name>', TUPLE)` in `src/enums.ts`, where `TUPLE` is imported from `@fokuslah/shared` (e.g. `SESSION_STATUSES = ['ACTIVE','COMPLETED','ABORTED'] as const`). Adding a value = add to the tuple → `pnpm db:generate` → migration `ALTER TYPE … ADD VALUE`. Removing/renaming enum values requires approval (destructive).

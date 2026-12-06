@@ -69,6 +69,8 @@ No automatic deactivation for inactivity. `lastActiveAt` is maintained for analy
 
 ## 5. Data Export
 
+CR-0034: Include the owner's optional pronouns in their account export. Final account purge removes the value with the User row.
+
 `POST /users/me/exports` queues a `data-export` job producing an encrypted JSON file (`StoredObject` purpose `DATA_EXPORT`). Rules: BR-DATA-04. Exports are deleted on expiry and on hard deletion.
 
 On revocation, stop the affected monitoring/enrichment immediately, discard transient state and withhold pending results. Disclose the configured provider as recipient and the limits of browser sensitive-page detection. Declining enrichment leaves base SCREEN available; eligible local blocking does not require enrichment.

@@ -57,6 +57,8 @@ System: AuditLog, LeaderboardEntry (P4)
 
 ## 2. Identity & Account (Phase 1)
 
+CR-0034: User has nullable, owner-edited pronouns. The existing User.createdAt is the original account join instant; account age is computed, not persisted.
+
 ### 2.1 User
 
 | Attribute             | Type              | Rules                                                                                                   |
