@@ -2408,6 +2408,8 @@ export interface components {
             accessTokenExpiresAt: string;
             refreshToken?: string;
             user: {
+                /** Format: date-time */
+                createdAt?: string;
                 displayName: string;
                 /** Format: email */
                 email: string;
@@ -2434,6 +2436,7 @@ export interface components {
                     theme: "LIGHT" | "DARK" | "SYSTEM";
                     timezone: string;
                 };
+                pronouns?: string | null;
                 /** @enum {string} */
                 role: "USER" | "ADMIN";
                 /** @enum {string} */
@@ -3452,6 +3455,8 @@ export interface components {
             password: string;
         };
         MeDto_Output: {
+            /** Format: date-time */
+            createdAt?: string;
             displayName: string;
             /** Format: email */
             email: string;
@@ -3478,6 +3483,7 @@ export interface components {
                 theme: "LIGHT" | "DARK" | "SYSTEM";
                 timezone: string;
             };
+            pronouns?: string | null;
             /** @enum {string} */
             role: "USER" | "ADMIN";
             /** @enum {string} */
@@ -4361,6 +4367,7 @@ export interface components {
         };
         UpdateMeDto: {
             displayName?: string;
+            pronouns?: string | null;
             /** @enum {string|null} */
             userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
         };
