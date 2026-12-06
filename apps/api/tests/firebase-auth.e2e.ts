@@ -130,6 +130,23 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
     const android = await legacySignIn('ANDROID').expect(200);
     expect(oldSession.body.user).toMatchObject({ id: ownerId, role: 'ADMIN' });
     const headers = { ...auth(oldSession.body.accessToken as string), 'X-Client-Type': 'WEB' };
+    const methods = await http
+      .post('/api/v1/auth/firebase/linking/methods')
+      .set(headers)
+      .expect(200);
+    expect(methods.body).toMatchObject({ currentMethod: 'password', canUseSessionProof: true });
+    await http
+      .post('/api/v1/auth/firebase/linking/start')
+      .set(headers)
+      .send({ method: 'github.com', original: { kind: 'SESSION' } })
+      .expect(201);
+    clock.setNow(new Date(start.getTime() + 6 * 60 * 1000));
+    await http
+      .post('/api/v1/auth/firebase/linking/start')
+      .set(headers)
+      .send({ method: 'github.com', original: { kind: 'SESSION' } })
+      .expect(401);
+    clock.setNow(start);
     const begin = (password: string) =>
       http
         .post('/api/v1/auth/firebase/linking/start')

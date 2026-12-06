@@ -143,6 +143,10 @@ export class AuthService {
       try {
         user = await this.repository.createUser({
           firebaseUid: identity.uid,
+          firebaseApprovedMethods:
+            identity.method && identity.subject
+              ? { [identity.method]: identity.subject }
+              : undefined,
           email: identity.email,
           passwordHash: null,
           displayName: input.displayName ?? pendingDisplayName,
@@ -185,11 +189,7 @@ export class AuthService {
       entityId: user.id,
       ipHash: hashIp(client.ip),
     });
-    return this.startSession(
-      user,
-      { ...client, clientType: 'WEB' },
-      new Date(identity.authenticatedAt * 1000),
-    );
+    return this.startSession(user, { ...client, clientType: 'WEB' }, identity);
   }
 
   async firebaseDeletionUid(userId: string, authSessionId: string, identity?: FirebaseIdentity) {
@@ -239,7 +239,7 @@ export class AuthService {
       entityId: user.id,
       ipHash: hashIp(client.ip),
     });
-    return this.startSession(user, client);
+    return this.startSession(user, client, undefined, true);
   }
 
   // FR-AUTH-07 / architecture/auth.md §2.2: rotation with reuse detection
@@ -506,7 +506,8 @@ export class AuthService {
   private async startSession(
     user: UserRow,
     client: ClientContext,
-    firebaseAuthenticatedAt?: Date,
+    firebaseIdentity?: FirebaseIdentity,
+    passwordVerified = false,
   ): Promise<AuthResultBody & SessionCookies> {
     const refreshToken = generateToken();
     const expiresAt = new Date(this.clock.now().getTime() + AUTH_REFRESH_TOKEN_TTL_DAYS * dayMs);
@@ -517,7 +518,16 @@ export class AuthService {
       expiresAt,
       ipHash: hashIp(client.ip),
       userAgent: client.userAgent,
-      firebaseAuthenticatedAt,
+      firebaseAuthenticatedAt: firebaseIdentity
+        ? new Date(firebaseIdentity.authenticatedAt * 1000)
+        : undefined,
+      verifiedFirebaseMethod: firebaseIdentity?.method,
+      ...(passwordVerified && client.clientType === 'WEB' && user.passwordHash
+        ? {
+            legacyPasswordVerifiedAt: this.clock.now(),
+            legacyPasswordProofVersion: hashToken(user.passwordHash),
+          }
+        : {}),
     });
     const authSessionId = session.id;
     const tokens = this.tokens.signAccessToken({

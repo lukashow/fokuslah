@@ -14,7 +14,7 @@ import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
 import { isUniqueViolation } from '../../infrastructure/database/unique-violation';
 import { REDIS } from '../../infrastructure/redis/redis.module';
-import { AuthRepository } from './auth.repository';
+import { AuthRepository, type AuthSessionRow, type UserRow } from './auth.repository';
 import { generateToken, hashToken } from './auth-token.service';
 import { FirebaseBroker, approvedFirebaseIdentity, type FirebaseIdentity } from './firebase-broker';
 
@@ -37,13 +37,14 @@ export class FirebaseLinkingService {
   ) {}
 
   async methods(owner: Owner) {
-    const user = await this.repository.withFirebaseLinkOwner(
+    const found = await this.repository.withFirebaseLinkOwner(
       owner.id,
       owner.authSessionId,
       () => this.clock.now(),
-      (row) => row,
+      (user, _persist, session) => ({ user, session }),
     );
-    if (!user) throw new AppException('AUTH_INVALID_CREDENTIALS');
+    if (!found) throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const { user, session } = found;
     const methods = Object.keys(user.firebaseApprovedMethods ?? {}).map((value) =>
       FirebaseLinkMethodSchema.parse(value),
     );
@@ -51,6 +52,10 @@ export class FirebaseLinkingService {
       legacyPassword: user.passwordHash !== null,
       firebaseIdentity: user.firebaseUid !== null,
       methods,
+      currentMethod:
+        session.verifiedFirebaseMethod ??
+        (session.legacyPasswordVerifiedAt && user.passwordHash ? ('password' as const) : undefined),
+      ...(this.canUseSession(user, session) ? { canUseSessionProof: true as const } : {}),
     };
   }
 
@@ -77,7 +82,7 @@ export class FirebaseLinkingService {
         !(await compare(input.original.password, initial.passwordHash).catch(() => false))
       )
         throw new AppException('AUTH_INVALID_CREDENTIALS');
-    } else {
+    } else if (input.original.kind === 'FIREBASE') {
       originalFirebase = await this.broker.verifyLink(
         input.original.idToken,
         input.original.githubAccessToken,
@@ -103,8 +108,9 @@ export class FirebaseLinkingService {
       owner.id,
       owner.authSessionId,
       () => this.clock.now(),
-      async (row, persist) => {
+      async (row, persist, session) => {
         if (
+          (input.original.kind === 'SESSION' && !this.canUseSession(row, session)) ||
           row.email !== initial.email ||
           row.firebaseUid !== initial.firebaseUid ||
           row.firebaseApprovedMethods?.[input.method] ||
@@ -202,6 +208,19 @@ export class FirebaseLinkingService {
         throw new AppException('AUTH_LINK_CONFLICT');
       throw error;
     }
+  }
+
+  private canUseSession(
+    user: UserRow,
+    session: Pick<AuthSessionRow, 'legacyPasswordVerifiedAt' | 'legacyPasswordProofVersion'>,
+  ) {
+    if (user.firebaseUid || !user.passwordHash || !session.legacyPasswordVerifiedAt) return false;
+    const age = this.clock.now().getTime() - session.legacyPasswordVerifiedAt.getTime();
+    return (
+      age >= 0 &&
+      age < AUTH_FIREBASE_REAUTH_SECONDS * 1000 &&
+      session.legacyPasswordProofVersion === hashToken(user.passwordHash)
+    );
   }
 
   private fresh(identity: FirebaseIdentity, now: Date) {

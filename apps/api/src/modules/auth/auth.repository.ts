@@ -7,7 +7,11 @@ import {
   type Locale,
   type UserStatus,
 } from '@fokuslah/shared';
-import { DEFAULT_PREFERENCES, type FirebaseApprovedMethods } from '@fokuslah/schemas';
+import {
+  DEFAULT_PREFERENCES,
+  type FirebaseApprovedMethods,
+  type FirebaseLinkMethod,
+} from '@fokuslah/schemas';
 import { DB } from '../../infrastructure/database/database.module';
 import {
   auditLogs,
@@ -25,6 +29,7 @@ export interface CreateUserData {
   email: string;
   passwordHash: string | null;
   firebaseUid?: string;
+  firebaseApprovedMethods?: FirebaseApprovedMethods;
   displayName: string;
   displayNameRequired?: boolean;
   timezone: string;
@@ -39,6 +44,9 @@ export interface CreateSessionData {
   familyId?: string;
   refreshTokenHash: string;
   firebaseAuthenticatedAt?: Date;
+  verifiedFirebaseMethod?: FirebaseLinkMethod;
+  legacyPasswordVerifiedAt?: Date;
+  legacyPasswordProofVersion?: string;
   expiresAt: Date;
   ipHash?: string;
   userAgent?: string;
@@ -68,6 +76,10 @@ export class AuthRepository {
     apply: (
       user: UserRow,
       persist: (uid: string, methods: FirebaseApprovedMethods, audit?: boolean) => Promise<void>,
+      session: Pick<
+        AuthSessionRow,
+        'verifiedFirebaseMethod' | 'legacyPasswordVerifiedAt' | 'legacyPasswordProofVersion'
+      >,
     ) => T | Promise<T>,
   ): Promise<T | undefined> {
     return this.db.transaction(async (tx) => {
@@ -81,7 +93,13 @@ export class AuthRepository {
         .limit(1);
       if (!user) return undefined;
       const [session] = await tx
-        .select({ id: authSessions.id, expiresAt: authSessions.expiresAt })
+        .select({
+          id: authSessions.id,
+          expiresAt: authSessions.expiresAt,
+          verifiedFirebaseMethod: authSessions.verifiedFirebaseMethod,
+          legacyPasswordVerifiedAt: authSessions.legacyPasswordVerifiedAt,
+          legacyPasswordProofVersion: authSessions.legacyPasswordProofVersion,
+        })
         .from(authSessions)
         .where(
           and(
@@ -95,20 +113,24 @@ export class AuthRepository {
         .for('update')
         .limit(1);
       if (!session || session.expiresAt <= now()) return undefined;
-      return apply(user, async (uid, methods, audit) => {
-        await tx
-          .update(users)
-          .set({ firebaseUid: uid, firebaseApprovedMethods: methods, updatedAt: now() })
-          .where(eq(users.id, userId));
-        if (audit)
-          await tx.insert(auditLogs).values({
-            userId,
-            actorRole: user.role,
-            action: 'AUTH_METHOD_LINKED',
-            entity: 'USER',
-            entityId: userId,
-          });
-      });
+      return apply(
+        user,
+        async (uid, methods, audit) => {
+          await tx
+            .update(users)
+            .set({ firebaseUid: uid, firebaseApprovedMethods: methods, updatedAt: now() })
+            .where(eq(users.id, userId));
+          if (audit)
+            await tx.insert(auditLogs).values({
+              userId,
+              actorRole: user.role,
+              action: 'AUTH_METHOD_LINKED',
+              entity: 'USER',
+              entityId: userId,
+            });
+        },
+        session,
+      );
     });
   }
 
@@ -148,6 +170,7 @@ export class AuthRepository {
           displayName: data.displayName,
           displayNameRequired: data.displayNameRequired,
           firebaseUid: data.firebaseUid,
+          firebaseApprovedMethods: data.firebaseApprovedMethods,
           status: data.firebaseUid ? 'ACTIVE' : 'PENDING_VERIFICATION',
           emailVerifiedAt: data.firebaseUid ? data.termsAcceptedAt : null,
           termsVersion: data.termsVersion,
@@ -180,6 +203,9 @@ export class AuthRepository {
         familyId: data.familyId ?? crypto.randomUUID(),
         refreshTokenHash: data.refreshTokenHash,
         firebaseAuthenticatedAt: data.firebaseAuthenticatedAt,
+        verifiedFirebaseMethod: data.verifiedFirebaseMethod,
+        legacyPasswordVerifiedAt: data.legacyPasswordVerifiedAt,
+        legacyPasswordProofVersion: data.legacyPasswordProofVersion,
         expiresAt: data.expiresAt,
         lastUsedAt: new Date(),
         ipHash: data.ipHash,
