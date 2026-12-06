@@ -142,44 +142,6 @@
       pointer-events: none;
     }
 
-    /* Floating controls overlay */
-    .hud-controls {
-      display: none;
-    }
-
-    .scene-16-9:hover .hud-controls,
-    .hud-controls:focus-within {
-      opacity: 1;
-    }
-
-    .hud-btn {
-      background: rgba(15, 20, 32, 0.78);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 195, 113, 0.28);
-      color: #f6dcb4;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-      transition: all 0.2s ease;
-    }
-
-    .hud-btn:hover {
-      background: rgba(38, 28, 22, 0.92);
-      border-color: rgba(255, 185, 90, 0.65);
-      transform: translateY(-1px);
-    }
-
-    .hud-btn.active {
-      background: rgba(185, 84, 24, 0.45);
-      border-color: rgba(255, 185, 90, 0.85);
-      color: #fff3df;
-    }
   </style>
 </head>
 <body>
@@ -787,17 +749,6 @@
       <!-- Dynamic Procedural Canvas (Flames, Embers, Iron Grate Foreground, Snowfall) -->
       <canvas id="fxCanvas"></canvas>
 
-      <!-- Subtle Interactive Controls (Bottom Right) -->
-      <div class="hud-controls" aria-label="Fireplace Controls">
-        <button id="stokeBtn" class="hud-btn" title="Toss a fresh log onto the fire">
-          <span>🔥</span>
-          <span>Stoke Fire</span>
-        </button>
-        <button id="soundBtn" class="hud-btn" title="Toggle cozy fireplace crackle audio">
-          <span id="soundIcon">🔇</span>
-          <span id="soundLabel">Crackle Off</span>
-        </button>
-      </div>
     </div>
   </div>
 
@@ -805,11 +756,6 @@
     (function () {
       const canvas = document.getElementById('fxCanvas');
       const ctx = canvas.getContext('2d');
-      const stokeBtn = document.getElementById('stokeBtn');
-      const soundBtn = document.getElementById('soundBtn');
-      const soundIcon = document.getElementById('soundIcon');
-      const soundLabel = document.getElementById('soundLabel');
-
       // Virtual resolution matches SVG viewBox 1600x900
       const VIRTUAL_W = 1600;
       const VIRTUAL_H = 900;
@@ -893,7 +839,7 @@
       // -------------------------------------------------------------
       // 3. ORGANIC ILLUSTRATED FIRE & RISING EMBERS
       // -------------------------------------------------------------
-      let fireBoost = 0; // Decays smoothly after clicking "Stoke Fire"
+      let fireBoost = 0; // Decays smoothly for occasional brighter fire
       const embers = [];
 
       function spawnEmber(burst = false) {
@@ -1174,125 +1120,6 @@
 
         ctx.restore();
       }
-
-      // -------------------------------------------------------------
-      // 4. PROCEDURAL WEB AUDIO API FIRE CRACKLE GENERATOR
-      // -------------------------------------------------------------
-      let audioCtx = null;
-      let isAudioPlaying = false;
-      let masterGain = null;
-      let crackleTimer = null;
-
-      function initAudio() {
-        if (audioCtx) return;
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.35;
-        masterGain.connect(audioCtx.destination);
-
-        // Continuous low warm rumble / air draft (Brownian noise filtered low)
-        const bufferSize = audioCtx.sampleRate * 3;
-        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = output[i];
-          output[i] *= 2.8;
-        }
-
-        const rumbleSource = audioCtx.createBufferSource();
-        rumbleSource.buffer = noiseBuffer;
-        rumbleSource.loop = true;
-
-        const lowpass = audioCtx.createBiquadFilter();
-        lowpass.type = 'lowpass';
-        lowpass.frequency.value = 175;
-
-        const rumbleGain = audioCtx.createGain();
-        rumbleGain.gain.value = 0.45;
-
-        rumbleSource.connect(lowpass);
-        lowpass.connect(rumbleGain);
-        rumbleGain.connect(masterGain);
-        rumbleSource.start();
-      }
-
-      // Trigger a single sharp wood pop/crackle impulse
-      function playPopImpulse(loudness = 1) {
-        if (!audioCtx || !isAudioPlaying) return;
-        const now = audioCtx.currentTime;
-        const dur = 0.015 + Math.random() * 0.025;
-        const bufLen = Math.floor(audioCtx.sampleRate * dur);
-        const popBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
-        const data = popBuf.getChannelData(0);
-
-        for (let i = 0; i < bufLen; i++) {
-          const env = Math.pow(1 - i / bufLen, 2.2);
-          data[i] = (Math.random() * 2 - 1) * env;
-        }
-
-        const src = audioCtx.createBufferSource();
-        src.buffer = popBuf;
-
-        const bandpass = audioCtx.createBiquadFilter();
-        bandpass.type = 'bandpass';
-        bandpass.frequency.value = 900 + Math.random() * 2400;
-        bandpass.Q.value = 1.4;
-
-        const gain = audioCtx.createGain();
-        gain.gain.value = (0.12 + Math.random() * 0.28) * loudness;
-
-        src.connect(bandpass);
-        bandpass.connect(gain);
-        gain.connect(masterGain);
-        src.start(now);
-      }
-
-      function scheduleCrackles() {
-        if (!isAudioPlaying) return;
-        playPopImpulse(1 + fireBoost * 0.6);
-        const nextDelay = 65 + Math.random() * 290;
-        crackleTimer = setTimeout(scheduleCrackles, nextDelay);
-      }
-
-      soundBtn.addEventListener('click', () => {
-        initAudio();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
-
-        isAudioPlaying = !isAudioPlaying;
-        if (isAudioPlaying) {
-          masterGain.gain.setTargetAtTime(0.38, audioCtx.currentTime, 0.15);
-          soundBtn.classList.add('active');
-          soundIcon.textContent = '🔊';
-          soundLabel.textContent = 'Crackle On';
-          scheduleCrackles();
-        } else {
-          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
-          soundBtn.classList.remove('active');
-          soundIcon.textContent = '🔇';
-          soundLabel.textContent = 'Crackle Off';
-          clearTimeout(crackleTimer);
-        }
-      });
-
-      // Stoke Fire interaction
-      stokeBtn.addEventListener('click', () => {
-        fireBoost = Math.min(1.5, fireBoost + 0.95);
-        for (let i = 0; i < 22; i++) {
-          spawnEmber(true);
-        }
-        if (isAudioPlaying) {
-          playPopImpulse(1.8);
-          setTimeout(() => playPopImpulse(1.5), 70);
-          setTimeout(() => playPopImpulse(1.3), 150);
-        }
-      });
 
       // -------------------------------------------------------------
       // 5. MAIN ANIMATION LOOP
