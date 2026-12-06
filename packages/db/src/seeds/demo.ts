@@ -184,7 +184,7 @@ async function seedUser(tx: SeedTransaction, input: SeedUserInput): Promise<void
     screenConsentAt: dateAt(addDays(window.startDate, 2), 14),
     browserEnrichmentConsentAt: dateAt(addDays(window.startDate, 2), 14, 5),
     browserNudgesEnabled: true,
-    leaderboardOptIn: true,
+    leaderboardOptIn: false,
     publicDisplayName: account.displayName.length >= 3 ? account.displayName.slice(0, 24) : null,
     shareFocusStatusInRooms: false,
   };
@@ -656,7 +656,7 @@ class DemoSeedBuilder {
     ]);
     await this.tx.insert(pushSubscriptions).values({
       userId: this.userId,
-      endpoint: 'https://push.example.invalid/demo-fokuslah',
+      endpoint: `https://push.example.invalid/demo-${this.userId}`,
       p256dh: 'demo-p256dh-key',
       auth: 'demo-auth-secret',
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15',
