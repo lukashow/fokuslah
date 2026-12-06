@@ -64,3 +64,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0036](./CR-0036-reuse-recent-web-sign-in-proof.md) | Reuse recent Web sign-in proof for all linking methods | APPROVED | P1 (M1-04) | 2026-12-06 |
 | [CR-0037](./CR-0037-retire-legacy-web-login-entry.md) | Retire the separate legacy Web login entry when the broker is enabled | APPLIED | P1 (M1-04) | 2026-12-06 |
 | [CR-0038](./CR-0038-link-from-web-sign-in.md) | Complete account linking from Web sign-in after proving both methods | APPROVED | P1 (M1-04) | 2026-12-06 |
+| [CR-0039](./CR-0039-extension-login-token.md) | 8-character one-time extension login token on `/auth/login` | APPLIED | P1 (M1-04, M7) | 2026-12-06 |

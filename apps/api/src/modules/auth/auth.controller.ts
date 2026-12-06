@@ -45,6 +45,7 @@ import {
   AuthHandoffIssueResultDto,
   AuthResultDto,
   AuthSessionListDto,
+  ExtensionLoginTokenResponseDto,
   ForgotPasswordDto,
   FirebaseDeletionProofDto,
   FirebaseExchangeDto,
@@ -165,6 +166,18 @@ export class AuthController {
     return {
       proof: await this.firebase.issueDeletionProof(identity, uid, user.id, user.authSessionId),
     };
+  }
+
+  @Post('extension-login-token')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Issue a one-time 8-character login code for the browser extension',
+    operationId: 'auth_issueExtensionLoginToken',
+  })
+  @ZodResponse({ status: 201, type: ExtensionLoginTokenResponseDto })
+  @ApiErrors('FORBIDDEN', 'RATE_LIMITED')
+  async issueExtensionLoginToken(@Req() request: Request, @CurrentUser() user: User) {
+    return this.auth.issueExtensionLoginToken(user.id, user.authSessionId, this.client(request));
   }
 
   @Post('handoff/issue')

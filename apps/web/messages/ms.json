@@ -576,7 +576,8 @@
       "connecting": "Menyambungkan kaedah log masuk anda…",
       "connectedReturning": "Kaedah disambungkan. Kembali ke akaun anda…",
       "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
-      "allLinked": "Semua kaedah yang tersedia telah disambungkan."
+      "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
+      "legacy": "Gunakan kata laluan asal Fokuslah!"
     },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Dilesenkan di bawah MIT.",
@@ -1396,6 +1397,8 @@
         "chrome": "Chrome Web Store",
         "firefox": "Firefox Add-ons",
         "downloadZip": "Atau muat turun zip untuk mod pembangun",
+        "loginCodeNote": "Log masuk ke sambungan dengan kod sekali guna daripada",
+        "loginCodeLink": "Tetapan → Peranti",
         "close": "Tutup"
       },
       "androidDialog": {
@@ -2442,7 +2445,20 @@
     "browserPermissions": "Kebenaran pelayar",
     "browserPermissionsBody": "Berikan kebenaran pelayar yang diperlukan aplikasi. Setiap semakan membuka gesaan kebenaran pelayar sekali.",
     "screenPermission": "Perkongsian skrin",
-    "unsupportedShort": "Tidak disokong"
+    "unsupportedShort": "Tidak disokong",
+    "extensionLoginTitle": "Kod log masuk sambungan pelayar",
+    "extensionLoginBody": "Jana kod 8 aksara sekali guna untuk log masuk ke sambungan pelayar tanpa kata laluan berasingan.",
+    "extensionLoginGenerate": "Jana kod log masuk",
+    "extensionLoginRegenerate": "Jana kod baharu",
+    "extensionLoginGenerating": "Menjana…",
+    "extensionLoginEmailLabel": "E-mel akaun",
+    "extensionLoginCodeLabel": "Kod sekali guna (tampal dalam Kata Laluan)",
+    "extensionLoginCopy": "Salin",
+    "extensionLoginCopied": "Disalin",
+    "extensionLoginExpiresIn": "Tamat dalam {time}",
+    "extensionLoginExpired": "Kod log masuk ini telah tamat tempoh. Jana kod baharu untuk log masuk ke sambungan.",
+    "extensionLoginHint": "Buka sambungan Fokuslah!, masukkan e-mel anda, dan tampal kod ini ke dalam kotak Kata Laluan. Setiap kod hanya boleh digunakan sekali.",
+    "extensionLoginError": "Tidak dapat menjana kod log masuk sambungan. Sila cuba lagi."
   },
   "legal": {
     "privacy": {

@@ -49,7 +49,14 @@ vi.mock('next-intl', () => ({
   useTranslations: () => Object.assign((key: string) => key, { has: () => true }),
   useFormatter: () => ({ dateTime: () => '5 Dec 2026' }),
 }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: fixture.push }) }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: fixture.push }),
+  Link: ({ children, href, onClick }: { children?: ReactNode; href: string; onClick?: () => void }) => (
+    <a href={href} onClick={onClick}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/components/design', () => ({
   Surface: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   Badge: ({ children }: { children?: ReactNode }) => <span>{children}</span>,

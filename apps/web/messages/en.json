@@ -576,7 +576,8 @@
       "connecting": "Connecting your sign-in method…",
       "connectedReturning": "Connected. Returning to your account…",
       "signInFirst": "Sign in to your existing account first.",
-      "allLinked": "All available methods are already connected."
+      "allLinked": "All available methods are already connected.",
+      "legacy": "Use your original Fokuslah! password"
     },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Licensed under MIT.",
@@ -1396,6 +1397,8 @@
         "chrome": "Chrome Web Store",
         "firefox": "Firefox Add-ons",
         "downloadZip": "Or download the zip for developer mode",
+        "loginCodeNote": "Sign in to the extension with a one-time code from",
+        "loginCodeLink": "Settings → Devices",
         "close": "Close"
       },
       "androidDialog": {
@@ -2442,7 +2445,20 @@
     "browserPermissions": "Browser permissions",
     "browserPermissionsBody": "Grant the browser permissions the app needs. Each check opens your browser permission prompt once.",
     "screenPermission": "Screen sharing",
-    "unsupportedShort": "Not supported"
+    "unsupportedShort": "Not supported",
+    "extensionLoginTitle": "Browser extension login code",
+    "extensionLoginBody": "Generate a one-time 8-character code to sign in to the browser extension without a separate password.",
+    "extensionLoginGenerate": "Generate login code",
+    "extensionLoginRegenerate": "Generate new code",
+    "extensionLoginGenerating": "Generating…",
+    "extensionLoginEmailLabel": "Account email",
+    "extensionLoginCodeLabel": "One-time code (paste into Password)",
+    "extensionLoginCopy": "Copy",
+    "extensionLoginCopied": "Copied",
+    "extensionLoginExpiresIn": "Expires in {time}",
+    "extensionLoginExpired": "This login code has expired. Generate a new code to sign in to the extension.",
+    "extensionLoginHint": "Open the Fokuslah! extension, enter your email, and paste this code into the Password box. Each code works once.",
+    "extensionLoginError": "Could not generate an extension login code. Please try again."
   },
   "legal": {
     "privacy": {
