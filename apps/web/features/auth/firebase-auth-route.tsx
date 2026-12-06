@@ -139,10 +139,7 @@ export function FirebaseAuthRoute({ route }: { route: Route }) {
   ) {
     return <FirebaseLinking requestedMethod={params.get('method')} />;
   }
-  if (
-    (!firebase && !reauth) ||
-    (!reauth && params.get('legacy') === '1' && (route === 'login' || route === 'forgot'))
-  ) {
+  if (!firebase && !reauth) {
     if (route === 'register') return <RegisterForm />;
     if (route === 'forgot') return <ForgotPasswordForm />;
     if (route === 'verify') return <VerifyEmailPanel />;
@@ -758,12 +755,6 @@ function FirebaseCredentials({
             className={authSecondaryLinkClass}
           >
             {tLink('signInFirst')}
-          </Link>
-          <Link
-            href={'/login?legacy=1&next=' + encodeURIComponent('/' + locale + '/login?link=1')}
-            className={authSecondaryLinkClass}
-          >
-            {tLink('legacy')}
           </Link>
         </div>
       ) : null}
