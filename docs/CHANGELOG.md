@@ -59,6 +59,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **api:** Pin historical Web broker accounts to their verified, unambiguous original provider at sign-in, and require a provider subject on signup (CR-0033).
+- **web:** Clear proof and sign out of the provider session on a failed or cancelled link. If a Connect popup is blocked, continue in the current tab (CR-0033, CR-0035).
+
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
