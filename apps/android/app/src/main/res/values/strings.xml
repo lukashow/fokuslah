@@ -114,6 +114,7 @@
     <string name="home_lock_focus_active">Focus lock active</string>
     <string name="home_lock_daily_active">Daily goal lock active</string>
     <string name="home_lock_inactive">Apps unlocked</string>
+    <string name="home_lock_policy_settings_hint">Adjust phone blocking policy in Settings.</string>
     <string name="home_notifications_snoozed">Non-exempt notifications are snoozed while focus lock is active.</string>
     <string name="home_notifications_snoozed_blocked_only">Notifications from blocked apps are snoozed while focus lock is active.</string>
     <string name="home_daily_goal_title">Today\'s focus goal</string>

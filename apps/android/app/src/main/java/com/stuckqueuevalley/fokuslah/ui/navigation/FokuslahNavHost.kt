@@ -236,11 +236,17 @@ fun FokuslahNavHost(
                     onRefresh = { statusVm.refresh() },
                     onAutoRefresh = statusVm::refreshIfStale,
                     onQuickLogWater = { statusVm.logQuickWater() },
-                    onToggleFocusLock = statusVm::toggleFocusLock,
                     onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
                     onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
-                    onOpenDevices = { navController.navigate(Routes.DEVICES) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onOpenSettings = {
+                        navController.navigate(Routes.SETTINGS) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                     onPhraseChange = unlockVm::onPhraseChange,
                     onTemporaryUnlock = unlockVm::requestTemporaryUnlock,
                     onEmergencyUnlock = unlockVm::requestEmergencyUnlock,

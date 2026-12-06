@@ -114,6 +114,7 @@
     <string name="home_lock_focus_active">专注锁定中</string>
     <string name="home_lock_daily_active">每日目标锁定中</string>
     <string name="home_lock_inactive">应用已解锁</string>
+    <string name="home_lock_policy_settings_hint">可在「设置」中调整手机屏蔽策略。</string>
     <string name="home_notifications_snoozed">专注锁定期间所有非豁免通知将由系统暂缓。</string>
     <string name="home_notifications_snoozed_blocked_only">专注锁定期间仅暂缓黑名单应用的通知。</string>
     <string name="home_daily_goal_title">今日专注目标</string>

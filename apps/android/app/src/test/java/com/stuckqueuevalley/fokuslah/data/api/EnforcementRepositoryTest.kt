@@ -195,6 +195,15 @@ class EnforcementRepositoryTest {
     }
 
     @Test
+    fun defaultPersistedPolicyMatchesFirstInstallDefaults() {
+        val defaults = PersistedPhoneBlockingPolicy()
+        assertTrue(defaults.androidFocusEnabled)
+        assertFalse(defaults.androidDailyEnabled)
+        assertTrue(defaults.suppressNotifications)
+        assertEquals(NotificationSnoozeScope.BLOCKED_APPS, defaults.notificationSuppressionMode)
+    }
+
+    @Test
     fun offlineDisableUnlocksLocallyAndFlushesOnReconnect() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val repo = createRepo(dispatcher)

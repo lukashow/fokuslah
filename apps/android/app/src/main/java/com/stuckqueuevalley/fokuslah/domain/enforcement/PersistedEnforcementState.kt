@@ -51,7 +51,7 @@ data class PersistedEnforcementState(
  */
 @Serializable
 data class PersistedPhoneBlockingPolicy(
-    val androidFocusEnabled: Boolean = false,
+    val androidFocusEnabled: Boolean = true,
     val androidDailyEnabled: Boolean = false,
     val suppressNotifications: Boolean = true,
     val notificationSuppressionMode: NotificationSnoozeScope = NotificationSnoozeScope.BLOCKED_APPS,

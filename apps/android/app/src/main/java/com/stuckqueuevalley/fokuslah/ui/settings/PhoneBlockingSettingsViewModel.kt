@@ -22,7 +22,7 @@ import javax.inject.Inject
 data class PhoneBlockingSettingsUiState(
     val featureDisabled: Boolean = false,
     val saving: Boolean = false,
-    val androidFocusEnabled: Boolean = false,
+    val androidFocusEnabled: Boolean = true,
     val androidDailyEnabled: Boolean = false,
     val suppressNotifications: Boolean = true,
     val notificationSuppressionMode: NotificationSnoozeScope = NotificationSnoozeScope.BLOCKED_APPS,

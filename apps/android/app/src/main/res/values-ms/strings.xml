@@ -114,6 +114,7 @@
     <string name="home_lock_focus_active">Kunci fokus aktif</string>
     <string name="home_lock_daily_active">Kunci matlamat harian aktif</string>
     <string name="home_lock_inactive">Aplikasi dibuka</string>
+    <string name="home_lock_policy_settings_hint">Laraskan dasar sekatan telefon dalam Tetapan.</string>
     <string name="home_notifications_snoozed">Pemberitahuan tidak dikecualikan ditunda semasa kunci fokus aktif.</string>
     <string name="home_notifications_snoozed_blocked_only">Pemberitahuan daripada aplikasi yang disekat ditunda semasa kunci fokus aktif.</string>
     <string name="home_daily_goal_title">Matlamat fokus hari ini</string>

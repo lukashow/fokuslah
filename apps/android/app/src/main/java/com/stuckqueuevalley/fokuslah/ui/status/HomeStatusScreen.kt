@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah.ui.status
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -59,8 +59,8 @@ import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 /**
  * Fokuslah Bento Home screen:
  * - Standard flavor: Live dashboard (greeting, active session, daily goal ring, focus &
- *   productivity tiles, quick hydration log, Hand Detection Companion, devices).
- * - Full flavor: adds App Blocking lock status, quick focus-blocking switch, permissions, and blocklist.
+ *   productivity tiles, quick hydration log, Hand Detection Companion).
+ * - Full flavor: adds App Blocking lock status (with a shortcut hint to Settings), permissions, and blocklist.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,10 +70,8 @@ fun HomeStatusScreen(
     onRefresh: () -> Unit,
     onAutoRefresh: () -> Unit = onRefresh,
     onQuickLogWater: () -> Unit = {},
-    onToggleFocusLock: (Boolean) -> Unit = {},
     onOpenPermissions: () -> Unit,
     onOpenAllowlist: () -> Unit,
-    onOpenDevices: () -> Unit,
     onOpenSettings: () -> Unit,
     onPhraseChange: (String) -> Unit,
     onTemporaryUnlock: (Int) -> Unit,
@@ -391,46 +389,42 @@ fun HomeStatusScreen(
                             )
                         }
 
+                        if (!state.featureDisabled) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = onOpenSettings)
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_tabler_settings),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_lock_policy_settings_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_tabler_chevron_right),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+
                         if (isLocked) {
                             FokuslahOutlinedPillButton(
                                 text = stringResource(R.string.block_screen_request_unlock),
                                 onClick = { showUnlockSheet = true },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                        }
-                    }
-
-                    if (!state.featureDisabled) {
-                        FokuslahCard {
-                            Text(
-                                text = stringResource(R.string.home_policy_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            PolicySwitchRow(
-                                label = stringResource(R.string.home_policy_focus_lock),
-                                checked = state.policy.androidFocusEnabled,
-                                enabled = !state.policy.saving,
-                                onCheckedChange = onToggleFocusLock,
-                            )
-                            if (state.policy.offlineDisabledNotice) {
-                                Text(
-                                    text = stringResource(R.string.policy_offline_disabled_notice),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            } else if (state.policy.offlineRequiresConnection) {
-                                Text(
-                                    text = stringResource(R.string.policy_offline_requires_connection),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            } else if (state.policy.updateError) {
-                                Text(
-                                    text = stringResource(R.string.home_policy_update_failed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
                         }
                     }
 
@@ -445,13 +439,6 @@ fun HomeStatusScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-
-                FokuslahOutlinedPillButton(
-                    text = stringResource(R.string.devices_title),
-                    onClick = onOpenDevices,
-                    iconRes = R.drawable.ic_tabler_device_mobile,
-                    modifier = Modifier.fillMaxWidth(),
-                )
                 }
             }
         }
@@ -548,31 +535,6 @@ private fun ActiveSessionCard(session: ActiveFocusSessionDtoOutputSession) {
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(FokuslahPillShape),
-        )
-    }
-}
-
-@Composable
-private fun PolicySwitchRow(
-    label: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f).padding(end = 12.dp),
-        )
-        Switch(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = onCheckedChange,
         )
     }
 }
