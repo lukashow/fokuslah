@@ -306,3 +306,7 @@ export const AUTH_REFRESH_PER_MINUTE = 30;
 export const AUTH_RATE_AUTHENTICATED_MULTIPLIER = 2;
 export const AUTH_TOKEN_BYTES = 32;
 export const AUTH_BCRYPT_COST = 12;
+/** CR-0036: 8-character single-use extension login token accepted on POST /auth/login. */
+export const EXTENSION_LOGIN_TOKEN_LENGTH = 8;
+export const EXTENSION_LOGIN_TOKEN_TTL_SECONDS = 300;
+export const EXTENSION_LOGIN_TOKEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
