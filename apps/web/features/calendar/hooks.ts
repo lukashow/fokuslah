@@ -9,6 +9,7 @@ import type {
   CreateFlexibleBlockInput,
   CreateTaskBlockInput,
   FixedBlock,
+  FixedCommitmentExtractionResponse,
   FlexibleBlock,
   FreeTimeResponse,
   ReplaceAvailabilityWindowsInput,
@@ -106,6 +107,20 @@ export function useCreateFixedBlockMutation() {
       return unwrap(data, error) as unknown as FixedBlock;
     },
     onSuccess: () => queries.invalidateQueries({ queryKey: calendarKeys.all }),
+  });
+}
+
+export function useExtractFixedCommitmentsMutation() {
+  return useMutation({
+    mutationFn: async (files: File[]) => {
+      const form = new FormData();
+      for (const file of files) form.append('files', file, file.name);
+      const { data, error } = await api.POST('/fixed-blocks/extract', {
+        body: { files },
+        bodySerializer: () => form,
+      });
+      return unwrap(data, error) as unknown as FixedCommitmentExtractionResponse;
+    },
   });
 }
 

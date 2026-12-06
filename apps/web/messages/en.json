@@ -810,7 +810,13 @@
     "COMPANION_OFFER_NOT_FOUND": "That phone request no longer exists.",
     "COMPANION_OFFER_CLOSED": "That phone request has already closed.",
     "MONITORING_CONSENT_REQUIRED": "Allow monitoring before starting: grant camera consent from the camera calibration screen, or screen consent in Settings → Monitoring.",
-    "CALIBRATION_REQUIRED": "Calibrate your camera before starting a monitored session."
+    "CALIBRATION_REQUIRED": "Calibrate your camera before starting a monitored session.",
+    "FIXED_EXTRACTION_LIMIT": "You have used all 3 document extractions for today. Try again tomorrow.",
+    "DOCUMENT_TOO_LARGE": "Each document must be 1 MB or smaller.",
+    "DOCUMENT_TYPE_UNSUPPORTED": "Only PDF, JPG, JPEG and PNG files are accepted.",
+    "AI_PROVIDER_UNAVAILABLE": "The AI provider is temporarily unavailable. Try again.",
+    "AI_INVALID_OUTPUT": "The documents could not be read reliably. Try clearer files.",
+    "FIXED_BLOCK_LIMIT": "The fixed commitment limit was reached."
   },
   "onboarding": {
     "name": {
@@ -2243,6 +2249,30 @@
       "amber": "Amber",
       "violet": "Violet",
       "slate": "Slate"
+    },
+    "extract": {
+      "button": "Upload documents",
+      "eyebrow": "AI document import",
+      "title": "Extract fixed commitments",
+      "body": "Upload up to 3 PDF or image briefs (1 MB each). AI suggests recurring commitments you can review before adding.",
+      "close": "Close",
+      "selectFiles": "Documents",
+      "hint": "Up to {max} files. PDF, JPG, JPEG or PNG, 1 MB each.",
+      "removeFile": "Remove {name}",
+      "quota": "{used} of {limit} extractions used today",
+      "dailyLimit": "Up to {limit} extractions per day",
+      "extract": "Extract commitments",
+      "extracting": "Extracting…",
+      "maxFiles": "Choose at most {max} files.",
+      "tooLarge": "Each file must be {megabytes} MB or smaller.",
+      "unsupported": "Only PDF, JPG, JPEG and PNG files are accepted.",
+      "error": "The documents could not be processed. Try again.",
+      "found": "Found {count} commitments. Choose the ones to add.",
+      "selectAll": "Select all",
+      "empty": "No fixed commitments were found.",
+      "back": "Choose files again",
+      "adding": "Adding…",
+      "addSelected": "Add selected ({count})"
     }
   },
   "habits": {

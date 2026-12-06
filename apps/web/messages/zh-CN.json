@@ -810,7 +810,13 @@
     "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
     "COMPANION_OFFER_CLOSED": "该手机请求已关闭。",
     "MONITORING_CONSENT_REQUIRED": "开始前请先授权监控：在摄像头校准页面授权摄像头，或在“设置 → 监控”中授权屏幕监控。",
-    "CALIBRATION_REQUIRED": "开始监控会话前，请先校准摄像头。"
+    "CALIBRATION_REQUIRED": "开始监控会话前，请先校准摄像头。",
+    "FIXED_EXTRACTION_LIMIT": "今日 3 次文档提取已用完，请明天再试。",
+    "DOCUMENT_TOO_LARGE": "每个文档必须不超过 1 MB。",
+    "DOCUMENT_TYPE_UNSUPPORTED": "仅支持 PDF、JPG、JPEG 和 PNG 文件。",
+    "AI_PROVIDER_UNAVAILABLE": "AI 服务暂时不可用，请重试。",
+    "AI_INVALID_OUTPUT": "文档无法可靠读取，请尝试更清晰的文件。",
+    "FIXED_BLOCK_LIMIT": "固定安排数量已达上限。"
   },
   "onboarding": {
     "name": {
@@ -2243,6 +2249,30 @@
       "amber": "琥珀",
       "violet": "紫罗兰",
       "slate": "石板"
+    },
+    "extract": {
+      "button": "上传文档",
+      "eyebrow": "AI 文档导入",
+      "title": "提取固定安排",
+      "body": "最多上传 3 个 PDF 或图片文件（每个 1 MB）。AI 会建议重复性安排，供你确认后添加。",
+      "close": "关闭",
+      "selectFiles": "文档",
+      "hint": "最多 {max} 个文件。支持 PDF、JPG、JPEG 或 PNG，每个 1 MB。",
+      "removeFile": "移除 {name}",
+      "quota": "今日已用 {used}/{limit} 次提取",
+      "dailyLimit": "每天最多 {limit} 次提取",
+      "extract": "提取安排",
+      "extracting": "正在提取…",
+      "maxFiles": "最多选择 {max} 个文件。",
+      "tooLarge": "每个文件必须不超过 {megabytes} MB。",
+      "unsupported": "仅支持 PDF、JPG、JPEG 和 PNG 文件。",
+      "error": "文档无法处理，请重试。",
+      "found": "找到 {count} 项安排。请选择要添加的项目。",
+      "selectAll": "全选",
+      "empty": "未找到固定安排。",
+      "back": "重新选择文件",
+      "adding": "正在添加…",
+      "addSelected": "添加所选（{count}）"
     }
   },
   "habits": {

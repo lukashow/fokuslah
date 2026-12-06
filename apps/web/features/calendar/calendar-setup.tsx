@@ -43,6 +43,7 @@ import {
 } from './hooks';
 import { findAvailabilityOverlaps } from './availability';
 import { WeeklyPreview } from './weekly-preview';
+import { FixedExtractionDialog } from './fixed-extraction-dialog';
 
 const COLORS = ['lavender', 'sky', 'sage', 'peach', 'rose', 'amber', 'violet', 'slate'] as const;
 type Color = (typeof COLORS)[number];
@@ -415,6 +416,7 @@ export function CalendarSetup() {
   } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [quickDraft, setQuickDraft] = useState<OnboardingDraft | null>(null);
+  const [extractOpen, setExtractOpen] = useState(false);
 
   const drafts: AvailabilityDraft[] =
     windows ??
@@ -648,7 +650,13 @@ export function CalendarSetup() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Surface className="flex min-w-0 flex-col gap-4">
-          <h2 className="text-lg font-normal text-ink dark:text-white">{t('fixed.title')}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-normal text-ink dark:text-white">{t('fixed.title')}</h2>
+            <PillButton variant="outline" size="sm" onClick={() => setExtractOpen(true)}>
+              <Icon name="sparkles" className="size-4" />
+              {t('extract.button')}
+            </PillButton>
+          </div>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -940,6 +948,8 @@ export function CalendarSetup() {
           </ModalPanel>
         </ModalOverlay>
       ) : null}
+
+      <FixedExtractionDialog open={extractOpen} onClose={() => setExtractOpen(false)} />
 
       {deleteTarget ? (
         <ModalOverlay

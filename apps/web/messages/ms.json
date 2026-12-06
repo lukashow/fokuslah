@@ -810,7 +810,13 @@
     "COMPANION_OFFER_NOT_FOUND": "Permintaan telefon itu tidak lagi wujud.",
     "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup.",
     "MONITORING_CONSENT_REQUIRED": "Benarkan pemantauan sebelum bermula: berikan persetujuan kamera dari skrin kalibrasi kamera, atau persetujuan skrin dalam Tetapan → Pemantauan.",
-    "CALIBRATION_REQUIRED": "Kalibrasi kamera anda sebelum memulakan sesi yang dipantau."
+    "CALIBRATION_REQUIRED": "Kalibrasi kamera anda sebelum memulakan sesi yang dipantau.",
+    "FIXED_EXTRACTION_LIMIT": "Anda telah menggunakan semua 3 pengekstrakan dokumen hari ini. Cuba lagi esok.",
+    "DOCUMENT_TOO_LARGE": "Setiap dokumen mesti 1 MB atau lebih kecil.",
+    "DOCUMENT_TYPE_UNSUPPORTED": "Hanya fail PDF, JPG, JPEG dan PNG diterima.",
+    "AI_PROVIDER_UNAVAILABLE": "Penyedia AI tidak tersedia buat sementara. Cuba lagi.",
+    "AI_INVALID_OUTPUT": "Dokumen tidak dapat dibaca dengan pasti. Cuba fail yang lebih jelas.",
+    "FIXED_BLOCK_LIMIT": "Had komitmen tetap telah dicapai."
   },
   "onboarding": {
     "name": {
@@ -2243,6 +2249,30 @@
       "amber": "Amber",
       "violet": "Violet",
       "slate": "Slate"
+    },
+    "extract": {
+      "button": "Muat naik dokumen",
+      "eyebrow": "Import dokumen AI",
+      "title": "Ekstrak komitmen tetap",
+      "body": "Muat naik sehingga 3 fail PDF atau imej (1 MB setiap satu). AI mencadangkan komitmen berulang untuk anda semak sebelum menambah.",
+      "close": "Tutup",
+      "selectFiles": "Dokumen",
+      "hint": "Sehingga {max} fail. PDF, JPG, JPEG atau PNG, 1 MB setiap satu.",
+      "removeFile": "Buang {name}",
+      "quota": "{used} daripada {limit} pengekstrakan digunakan hari ini",
+      "dailyLimit": "Sehingga {limit} pengekstrakan sehari",
+      "extract": "Ekstrak komitmen",
+      "extracting": "Mengekstrak…",
+      "maxFiles": "Pilih paling banyak {max} fail.",
+      "tooLarge": "Setiap fail mesti {megabytes} MB atau lebih kecil.",
+      "unsupported": "Hanya fail PDF, JPG, JPEG dan PNG diterima.",
+      "error": "Dokumen tidak dapat diproses. Cuba lagi.",
+      "found": "Ditemui {count} komitmen. Pilih yang hendak ditambah.",
+      "selectAll": "Pilih semua",
+      "empty": "Tiada komitmen tetap ditemui.",
+      "back": "Pilih fail semula",
+      "adding": "Menambah…",
+      "addSelected": "Tambah dipilih ({count})"
     }
   },
   "habits": {
