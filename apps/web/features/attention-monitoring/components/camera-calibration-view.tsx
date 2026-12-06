@@ -16,7 +16,7 @@ import { cn } from '@fokuslah/ui/lib/utils';
 import { Icon } from '@fokuslah/ui';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { api } from '@/lib/api-client';
-import { userKeys } from '@/features/users/hooks';
+import { usePreferencesQuery, userKeys } from '@/features/users/hooks';
 import {
   CalibrationWizard,
   GAZE_ROUNDS,
@@ -29,11 +29,10 @@ import { CameraConsentDialog } from './camera-consent-dialog';
 
 type Stage = 'preview' | 'wizard' | 'tracking';
 
-const CONSENT_GRANTED_KEY = 'fokuslah:camera-consent-seen';
-
 export function CameraCalibrationView() {
   const t = useTranslations('calibrate');
   const camera = useCalibrationCamera();
+  const preferences = usePreferencesQuery();
   const queryClient = useQueryClient();
   const [consentOpen, setConsentOpen] = useState(false);
   const [stage, setStage] = useState<Stage>('preview');
@@ -46,11 +45,10 @@ export function CameraCalibrationView() {
   const stageBoxRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setFullscreen] = useState(false);
 
-  // Offer the consent dialog before the camera gesture, unless the user
-  // already granted it in this browser (server keeps the authoritative copy).
-  const [consented, setConsented] = useState(false);
+  // The server consent is authoritative: a stale local marker must not let a
+  // user skip the disclosure (and then fail session start with 422).
+  const serverConsented = Boolean(preferences.data?.monitoringConsentAt);
   useEffect(() => {
-    setConsented(localStorage.getItem(CONSENT_GRANTED_KEY) === '1');
     setResult(loadLocalCalibration());
   }, []);
 
@@ -60,8 +58,6 @@ export function CameraCalibrationView() {
       if (error) throw error;
     },
     onSuccess: () => {
-      localStorage.setItem(CONSENT_GRANTED_KEY, '1');
-      setConsented(true);
       setConsentOpen(false);
       void queryClient.invalidateQueries({ queryKey: userKeys.preferences });
       void camera.start();
@@ -69,12 +65,12 @@ export function CameraCalibrationView() {
   });
 
   const requestCamera = useCallback(() => {
-    if (consented) {
+    if (serverConsented) {
       void camera.start();
     } else {
       setConsentOpen(true);
     }
-  }, [consented, camera]);
+  }, [serverConsented, camera]);
 
   // Track fullscreen loss (Esc / browser chrome) so the overlay state stays
   // true to what the user sees.

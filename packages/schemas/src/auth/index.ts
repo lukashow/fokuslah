@@ -1,4 +1,5 @@
 export * from './firebase-auth.schema';
+export * from './handoff.schema';
 export * from './auth-result.schema';
 export * from './client-type.schema';
 export * from './login.schema';

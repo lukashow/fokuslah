@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { compare, hash } from 'bcrypt';
 import { Inject, Injectable } from '@nestjs/common';
 import type Redis from 'ioredis';
@@ -20,7 +21,14 @@ import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { FirebaseBroker, approvedFirebaseIdentity, type FirebaseIdentity } from './firebase-broker';
-import { AuthResultSchema, type FirebaseExchangeInput, type Me } from '@fokuslah/schemas';
+import {
+  AuthResultSchema,
+  type AuthHandoffExchangeInput,
+  type AuthHandoffIssueInput,
+  type AuthHandoffIssueResult,
+  type FirebaseExchangeInput,
+  type Me,
+} from '@fokuslah/schemas';
 import type { z } from 'zod';
 
 /** The pre-serialization shape: isoDateTime fields are still Dates. */
@@ -50,6 +58,7 @@ export interface SessionCookies {
 }
 
 const dayMs = 24 * 60 * 60 * 1000;
+const AUTH_HANDOFF_TTL_SECONDS = 120;
 const pendingDisplayName = 'Fokuslah member';
 
 @Injectable()
@@ -210,6 +219,115 @@ export class AuthService {
     )
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     return user.firebaseUid;
+  }
+
+  async issueHandoff(
+    userId: string,
+    authSessionId: string,
+    input: AuthHandoffIssueInput,
+    client: ClientContext,
+  ): Promise<AuthHandoffIssueResult> {
+    if (client.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    const user = await this.repository.findUserById(userId);
+    if (!user || user.status !== 'ACTIVE') throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const session = await this.repository.findSessionByIdForUser(userId, authSessionId);
+    if (
+      !session ||
+      session.clientType !== 'WEB' ||
+      session.revokedAt ||
+      session.expiresAt <= this.clock.now()
+    )
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    if (user.firebaseUid && !session.firebaseAuthenticatedAt)
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+
+    const code = generateToken();
+    const payload = {
+      userId: user.id,
+      codeChallenge: input.codeChallenge,
+      clientType: input.clientType,
+      ...(session.firebaseAuthenticatedAt
+        ? { firebaseAuthenticatedAt: session.firebaseAuthenticatedAt.toISOString() }
+        : {}),
+    };
+    await this.redis.set(
+      this.handoffKey(code),
+      JSON.stringify(payload),
+      'EX',
+      AUTH_HANDOFF_TTL_SECONDS,
+    );
+    await this.repository.insertAudit({
+      userId: user.id,
+      actorRole: 'USER',
+      action: 'AUTH_HANDOFF_ISSUED',
+      entity: 'USER',
+      entityId: user.id,
+      ipHash: hashIp(client.ip),
+    });
+    return { code, expiresInSeconds: AUTH_HANDOFF_TTL_SECONDS };
+  }
+
+  async exchangeHandoff(
+    input: AuthHandoffExchangeInput,
+    client: ClientContext,
+  ): Promise<AuthResultBody & SessionCookies> {
+    if (client.clientType !== 'ANDROID' && client.clientType !== 'EXTENSION')
+      throw new AppException('FORBIDDEN');
+    const raw = await this.redis.getdel(this.handoffKey(input.code));
+    if (!raw) throw new AppException('AUTH_TOKEN_INVALID');
+
+    let payload: {
+      userId?: unknown;
+      codeChallenge?: unknown;
+      clientType?: unknown;
+      firebaseAuthenticatedAt?: unknown;
+    };
+    try {
+      payload = JSON.parse(raw) as typeof payload;
+    } catch {
+      throw new AppException('AUTH_TOKEN_INVALID');
+    }
+
+    if (
+      typeof payload.userId !== 'string' ||
+      typeof payload.codeChallenge !== 'string' ||
+      payload.clientType !== client.clientType
+    )
+      throw new AppException('AUTH_TOKEN_INVALID');
+
+    const computedChallenge = createHash('sha256').update(input.codeVerifier).digest('base64url');
+    const expectedBuf = Buffer.from(payload.codeChallenge, 'utf8');
+    const actualBuf = Buffer.from(computedChallenge, 'utf8');
+    if (expectedBuf.length !== actualBuf.length || !timingSafeEqual(expectedBuf, actualBuf))
+      throw new AppException('AUTH_TOKEN_INVALID');
+
+    const user = await this.repository.findUserById(payload.userId);
+    if (!user || user.status !== 'ACTIVE') throw new AppException('AUTH_INVALID_CREDENTIALS');
+
+    let firebaseAuthenticatedAt: Date | undefined;
+    if (user.firebaseUid) {
+      if (typeof payload.firebaseAuthenticatedAt !== 'string')
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      const parsed = new Date(payload.firebaseAuthenticatedAt);
+      if (Number.isNaN(parsed.getTime())) throw new AppException('AUTH_INVALID_CREDENTIALS');
+      if (!(await this.firebase.identityStillCurrent(user.firebaseUid, parsed)))
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      firebaseAuthenticatedAt = parsed;
+    }
+
+    await this.repository.insertAudit({
+      userId: user.id,
+      actorRole: 'USER',
+      action: 'AUTH_LOGIN',
+      entity: 'USER',
+      entityId: user.id,
+      ipHash: hashIp(client.ip),
+    });
+    return this.startSession(user, client, firebaseAuthenticatedAt);
+  }
+
+  private handoffKey(code: string): string {
+    return `fokuslah:auth-handoff:${hashToken(code)}`;
   }
 
   // FR-AUTH-06: login (same error for unknown email and wrong password)
@@ -506,7 +624,7 @@ export class AuthService {
   private async startSession(
     user: UserRow,
     client: ClientContext,
-    firebaseIdentity?: FirebaseIdentity,
+    firebaseIdentity?: FirebaseIdentity | Date,
     passwordVerified = false,
   ): Promise<AuthResultBody & SessionCookies> {
     const refreshToken = generateToken();
@@ -518,10 +636,11 @@ export class AuthService {
       expiresAt,
       ipHash: hashIp(client.ip),
       userAgent: client.userAgent,
-      firebaseAuthenticatedAt: firebaseIdentity
-        ? new Date(firebaseIdentity.authenticatedAt * 1000)
-        : undefined,
-      verifiedFirebaseMethod: firebaseIdentity?.method,
+      firebaseAuthenticatedAt:
+        firebaseIdentity instanceof Date
+          ? firebaseIdentity
+          : firebaseIdentity && new Date(firebaseIdentity.authenticatedAt * 1000),
+      verifiedFirebaseMethod: firebaseIdentity instanceof Date ? undefined : firebaseIdentity?.method,
       ...(passwordVerified && client.clientType === 'WEB' && user.passwordHash
         ? {
             legacyPasswordVerifiedAt: this.clock.now(),
@@ -629,9 +748,8 @@ export class AuthService {
     if (!user.firebaseUid) return;
     if (session.firebaseAuthenticatedAt === null && user.passwordHash !== null) return;
     if (
-      client.clientType !== 'WEB' ||
-      !client.firstPartyCookie ||
-      session.clientType !== 'WEB' ||
+      session.clientType !== client.clientType ||
+      (session.clientType === 'WEB' && !client.firstPartyCookie) ||
       session.revokedAt ||
       session.expiresAt <= this.clock.now() ||
       !session.firebaseAuthenticatedAt

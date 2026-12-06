@@ -1,12 +1,16 @@
 package com.stuckqueuevalley.fokuslah.ui.auth
 
 import app.cash.turbine.test
+import com.stuckqueuevalley.fokuslah.data.api.AuthHandoffCrypto
 import com.stuckqueuevalley.fokuslah.data.api.AuthRepository
 import com.stuckqueuevalley.fokuslah.data.api.AuthRepositoryTest
+import com.stuckqueuevalley.fokuslah.data.api.BrowserAuthCallback
 import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
 import com.stuckqueuevalley.fokuslah.data.api.FakeDeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.api.FakeInstallationIdProvider
 import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
+import com.stuckqueuevalley.fokuslah.data.api.InMemoryAuthHandoffCoordinator
+import com.stuckqueuevalley.fokuslah.data.local.InMemoryEndpointConfigStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
@@ -31,6 +35,7 @@ import org.junit.Test
 class LoginViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var server: MockWebServer
+    private lateinit var handoffCoordinator: InMemoryAuthHandoffCoordinator
     private lateinit var viewModel: LoginViewModel
 
     @Before
@@ -50,7 +55,12 @@ class LoginViewModelTest {
             deviceRepo,
             testDispatcher,
         )
-        viewModel = LoginViewModel(repo)
+        handoffCoordinator = InMemoryAuthHandoffCoordinator()
+        viewModel = LoginViewModel(
+            authRepository = repo,
+            handoffCoordinator = handoffCoordinator,
+            endpointConfigStorage = InMemoryEndpointConfigStorage(),
+        )
     }
 
     @After
@@ -114,5 +124,52 @@ class LoginViewModelTest {
             assertFalse(latest.isSuccess)
             assertEquals(LoginError.INVALID_CREDENTIALS, latest.error)
         }
+    }
+
+    @Test
+    fun browserHandoffCallbackExchangesCodeAndTransitionsToSuccess() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(AuthRepositoryTest.VALID_AUTH_RESULT_JSON),
+        )
+        server.enqueue(MockResponse().setResponseCode(500))
+
+        val url = viewModel.prepareBrowserSignIn("en-US")
+        val state = Regex("state=([^&]+)").find(url)!!.groupValues[1]
+
+        viewModel.state.test {
+            awaitItem() // initial
+            handoffCoordinator.deliverCallback(
+                BrowserAuthCallback(code = "valid_handoff_code_1234567890", state = state),
+            )
+            var latest = awaitItem()
+            while (latest.isLoading) {
+                latest = awaitItem()
+            }
+            assertFalse(latest.isLoading)
+            assertTrue(latest.isSuccess)
+            assertNull(latest.error)
+        }
+    }
+
+    @Test
+    fun browserHandoffWithMismatchedStateFailsWithoutCallingServer() = runTest {
+        viewModel.prepareBrowserSignIn("en-US")
+
+        viewModel.state.test {
+            awaitItem() // initial
+            handoffCoordinator.deliverCallback(
+                BrowserAuthCallback(
+                    code = "valid_handoff_code_1234567890",
+                    state = "wrong_state_value_1234567890",
+                ),
+            )
+            val latest = awaitItem()
+            assertFalse(latest.isSuccess)
+            assertEquals(LoginError.HANDOFF_FAILED, latest.error)
+        }
+        assertEquals(0, server.requestCount)
     }
 }

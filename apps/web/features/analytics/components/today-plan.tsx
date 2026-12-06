@@ -1,11 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
+import { Input } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
-import { Badge, Skeleton, SkeletonRows, Surface, TodoCheckboxItem } from '@/components/design';
+import {
+  Badge,
+  PillButton,
+  Skeleton,
+  SkeletonRows,
+  Surface,
+  TodoCheckboxItem,
+} from '@/components/design';
 import { useCalendarViewQuery } from '@/features/calendar';
-import { useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
+import { useCreateTaskMutation, useUpdateTaskMutation, useTasksQuery } from '@/features/tasks';
 import { usePreferencesQuery } from '@/features/users';
 
 function localDate(timeZone: string): string {
@@ -36,6 +45,15 @@ export function TodayPlan() {
   const calendar = useCalendarViewQuery(today, today);
   const due = useTasksQuery({ due: 'TODAY' });
   const update = useUpdateTaskMutation();
+  const create = useCreateTaskMutation();
+  const [quickTitle, setQuickTitle] = useState('');
+
+  const addQuickTodo = (event: React.FormEvent) => {
+    event.preventDefault();
+    const title = quickTitle.trim();
+    if (!title) return;
+    create.mutate({ title, dueDate: today }, { onSuccess: () => setQuickTitle('') });
+  };
   const blocks = [...(calendar.data?.taskBlocks ?? [])].sort((a, b) =>
     a.startsAt.localeCompare(b.startsAt),
   );
@@ -64,9 +82,9 @@ export function TodayPlan() {
       {!calendar.isLoading && blocks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-tile border border-black/5 dark:border-white/10">
+        <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
           {blocks.map((block) => (
-            <li key={block.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
+            <li key={block.id} className="flex flex-wrap items-center gap-3 px-4 py-2">
               <span className="w-24 text-xs tabular-nums text-muted-foreground">
                 {localTime(block.startsAt, timeZone)}–{localTime(block.endsAt, timeZone)}
               </span>
@@ -74,20 +92,11 @@ export function TodayPlan() {
                 {block.title}
               </span>
               <Badge variant={block.status === 'DONE' ? 'sage' : 'lavender'}>{block.status}</Badge>
-              {block.status === 'PLANNED' ? (
-                <Link
-                  prefetch
-                  href={`${APP_ROUTES.FOCUS}?taskBlockId=${block.id}&task=${block.taskId}`}
-                  className="text-xs font-medium text-ink underline-offset-2 hover:underline dark:text-white"
-                >
-                  {t('start')}
-                </Link>
-              ) : null}
             </li>
           ))}
         </ul>
       )}
-      <ul className="flex flex-col gap-1 border-t border-black/5 pt-2 dark:border-white/10">
+      <ul className="flex flex-col divide-y divide-black/5 rounded-tile border border-black/10 dark:divide-white/10 dark:border-white/10">
         {due.isLoading ? <Skeleton className="h-5 w-40" /> : null}
         {(due.data?.items ?? []).map((task) => (
           <li key={task.id}>
@@ -105,6 +114,35 @@ export function TodayPlan() {
           </li>
         ))}
       </ul>
+      <form
+        className="flex gap-2 border-t border-black/5 pt-3 dark:border-white/10"
+        onSubmit={addQuickTodo}
+      >
+        <label className="sr-only" htmlFor="dashboard-quick-todo">
+          {t('quickAdd')}
+        </label>
+        <Input
+          id="dashboard-quick-todo"
+          value={quickTitle}
+          onChange={(event) => setQuickTitle(event.target.value)}
+          placeholder={t('quickAdd')}
+          className="min-w-0 flex-1"
+          disabled={create.isPending}
+        />
+        <PillButton
+          type="submit"
+          size="md"
+          variant="outline"
+          disabled={create.isPending || quickTitle.trim().length === 0}
+        >
+          {t('add')}
+        </PillButton>
+      </form>
+      {create.isError ? (
+        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          {t('quickAddError')}
+        </p>
+      ) : null}
     </Surface>
   );
 }

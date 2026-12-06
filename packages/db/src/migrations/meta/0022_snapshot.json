@@ -1,6 +1,6 @@
 {
-  "id": "9eef035c-8f3e-4695-a060-cd1193c569f0",
-  "prevId": "476d3eb8-5c74-43f7-89a2-9b6577397657",
+  "id": "29dec360-80ed-40d5-801e-7fb5dab3d47b",
+  "prevId": "abd0b5a1-8f2d-427d-bcce-6aacbb1e7f1b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4074,6 +4074,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "icon": {
           "name": "icon",
           "type": "text",
@@ -6863,8 +6870,7 @@
       "values": [
         "LARGE_TASK_DOCUMENT",
         "EXTRACTED_TEXT",
-        "DATA_EXPORT",
-        "PROFILE_AVATAR"
+        "DATA_EXPORT"
       ]
     },
     "public.task_block_source": {

@@ -69,6 +69,33 @@
 }
 
 /* Events keep the segment palette from the original grids. */
+.rbc-background-event {
+  pointer-events: none;
+}
+.rbc-time-view .rbc-background-event.rbc-event-week-availability,
+.rbc-time-view .rbc-background-event.rbc-event-week-availability-preferred {
+  @apply rounded-none border-0 p-0 shadow-none;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-sage) 28%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  border-left: 3px solid var(--color-sage);
+}
+.rbc-time-view .rbc-background-event.rbc-event-week-availability-preferred {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-sage) 48%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+.rbc-month-view .rbc-background-event.rbc-event-week-availability,
+.rbc-month-view .rbc-background-event.rbc-event-week-availability-preferred {
+  @apply rounded-none border-0 bg-sage/20 p-0 shadow-none;
+}
+.rbc-month-view .rbc-background-event.rbc-event-week-availability-preferred {
+  @apply bg-sage/35;
+}
 .rbc-event-week-availability {
   @apply bg-sage/40;
 }

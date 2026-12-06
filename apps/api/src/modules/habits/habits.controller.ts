@@ -1,10 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 import type { z } from 'zod';
-import type { HabitCheckInSchema, HabitWithStatsSchema } from '@fokuslah/schemas';
+import type { HabitCheckInSchema, HabitPlanSchema, HabitWithStatsSchema } from '@fokuslah/schemas';
 import { CurrentUser, type CurrentUser as User } from '../../common/auth/current-user.decorator';
 import { ApiErrors } from '../../common/errors/api-errors.decorator';
+import { HabitPlanService } from './habit-plan.service';
 import { HabitsService } from './habits.service';
 import {
   CreateHabitCheckInDto,
@@ -14,17 +16,23 @@ import {
   HabitCheckInQueryDto,
   HabitIdParamDto,
   HabitListQueryDto,
+  HabitPlanDto,
+  HabitPlanRequestDto,
   HabitWithStatsDto,
   UpdateHabitDto,
 } from './dto/habits.dto';
 
 type HabitBody = z.input<typeof HabitWithStatsSchema>;
+type HabitPlanBody = z.input<typeof HabitPlanSchema>;
 type HabitCheckInBody = z.input<typeof HabitCheckInSchema>;
 
 @ApiTags('Habits')
 @Controller('habits')
 export class HabitsController {
-  constructor(private readonly habits: HabitsService) {}
+  constructor(
+    private readonly habits: HabitsService,
+    private readonly planner: HabitPlanService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'List habits', operationId: 'habits_list' })
@@ -39,6 +47,16 @@ export class HabitsController {
   @ApiErrors('HABIT_LIMIT', 'VALIDATION_FAILED')
   async create(@CurrentUser() user: User, @Body() body: CreateHabitDto) {
     return (await this.habits.create(user.id, body)) as unknown as HabitBody;
+  }
+
+  @Post('plan')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Plan habits from a target', operationId: 'habits_plan' })
+  @ZodResponse({ status: 200, type: HabitPlanDto })
+  @ApiErrors('AI_PROVIDER_UNAVAILABLE', 'AI_INVALID_OUTPUT', 'VALIDATION_FAILED', 'RATE_LIMITED')
+  async plan(@Body() body: HabitPlanRequestDto) {
+    return (await this.planner.plan(body.target)) as unknown as HabitPlanBody;
   }
 
   @Get(':id/check-ins')

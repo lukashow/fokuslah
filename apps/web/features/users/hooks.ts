@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiError } from '@fokuslah/sdk';
+import type { ConsentType } from '@fokuslah/shared';
 import type {
   Goals,
   Me,
@@ -81,6 +82,21 @@ export function useUpdatePreferencesMutation() {
     onSuccess: (data) => {
       queries.setQueryData(userKeys.preferences, data);
       void queries.invalidateQueries({ queryKey: userKeys.me });
+    },
+  });
+}
+
+export function useSetConsentMutation() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async (types: readonly ConsentType[]) => {
+      for (const type of types) {
+        const { error } = await api.POST('/users/me/consents', { body: { type } });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      void queries.invalidateQueries({ queryKey: userKeys.preferences });
     },
   });
 }

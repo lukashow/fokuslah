@@ -25,8 +25,28 @@ export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
         provider: 'ilmu',
         apiKey: env.ILMU_API_KEY,
         model: env.AI_MODEL_SCREEN,
+        textModel: env.AI_MODEL_TEXT,
         timeoutMs: env.AI_TIMEOUT_MS,
         baseURL: env.ILMU_API_BASE_URL,
+      },
+      clock,
+    );
+  }
+  if (
+    env.AI_PROVIDER === 'anthropic' &&
+    env.ANTHROPIC_BASE_URL &&
+    env.ANTHROPIC_API_KEY &&
+    env.AI_MODEL_SCREEN &&
+    env.AI_PROVIDER_RETENTION_VERIFIED
+  ) {
+    return new AiSdkProvider(
+      {
+        provider: 'anthropic',
+        apiKey: env.ANTHROPIC_API_KEY,
+        model: env.AI_MODEL_SCREEN,
+        textModel: env.AI_MODEL_TEXT,
+        timeoutMs: env.AI_TIMEOUT_MS,
+        baseURL: env.ANTHROPIC_BASE_URL,
       },
       clock,
     );
@@ -42,6 +62,7 @@ export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
         provider: 'openai',
         apiKey: env.OPENAI_API_KEY,
         model: env.AI_MODEL_SCREEN,
+        textModel: env.AI_MODEL_TEXT,
         timeoutMs: env.AI_TIMEOUT_MS,
       },
       clock,
@@ -50,6 +71,9 @@ export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
   // No active provider: do not send data or silently classify through a mock.
   return {
     classifyScreen: async () => {
+      throw new AppException('AI_PROVIDER_UNAVAILABLE');
+    },
+    generateJson: async () => {
       throw new AppException('AI_PROVIDER_UNAVAILABLE');
     },
   };
@@ -64,6 +88,6 @@ export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
     ScreenAiService,
     { provide: AI_PROVIDER, inject: [API_ENV, Clock], useFactory: createScreenProvider },
   ],
-  exports: [ScreenAiService],
+  exports: [ScreenAiService, AI_PROVIDER],
 })
 export class AiModule {}

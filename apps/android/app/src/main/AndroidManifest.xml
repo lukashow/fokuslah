@@ -70,6 +70,14 @@
                     android:host="lockdown"
                     android:scheme="fokuslah" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth-callback"
+                    android:scheme="fokuslah" />
+            </intent-filter>
         </activity>
 
         <activity

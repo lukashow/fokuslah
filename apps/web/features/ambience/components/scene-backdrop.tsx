@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAmbienceStore } from '../stores/ambience';
 import { useMediaAssetsQuery } from '../api/catalog';
+import { CanyonAmbience } from './canyon-ambience';
 
 const YOUTUBE_EMBED = 'https://www.youtube-nocookie.com/embed';
 
@@ -59,8 +60,12 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
   const sceneClass =
     'bg-[radial-gradient(circle_at_15%_20%,#D3D5FD_0%,#F7F8FA_50%,#C6E4F8_100%)] dark:bg-[radial-gradient(circle_at_15%_20%,#31255A_0%,#151722_48%,#1B2838_100%)]';
 
+  const { brightness, contrast, saturation, temperature, blur } = store.backgroundSettings;
+  const filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)${blur > 0 ? ` blur(${blur}px)` : ''}`;
+  const temperatureColor = temperature === 0 ? null : temperature > 0 ? '#ff9a3c' : '#4aa8ff';
+
   let media: React.ReactNode = null;
-  if (store.youtubeVideoId) {
+  if (store.backgroundScene === 'YOUTUBE' && store.youtubeVideoId) {
     media = reducedMotion ? (
       poster ? (
         <img src={poster.url} alt="" className="size-full object-cover" />
@@ -96,15 +101,31 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
     );
   } else if (background?.kind === 'BACKGROUND_IMAGE') {
     media = <img src={background.url} alt="" className="size-full object-cover" />;
+  } else if (store.backgroundScene === 'CANYON') {
+    media = <CanyonAmbience paused={!active} />;
   }
 
   return (
     <div
       aria-hidden="true"
       data-testid="scene-backdrop"
-      className={`pointer-events-none absolute inset-0 z-0 select-none overflow-hidden ${media ? '' : sceneClass}`}
+      className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden"
     >
-      {media}
+      <div
+        className={`absolute inset-0 ${media ? '' : sceneClass}`}
+        style={{ filter, transform: blur > 0 ? 'scale(1.04)' : undefined }}
+      >
+        {media}
+      </div>
+      {temperatureColor ? (
+        <div
+          className="absolute inset-0 mix-blend-soft-light"
+          style={{
+            backgroundColor: temperatureColor,
+            opacity: (Math.abs(temperature) / 100) * 0.32,
+          }}
+        />
+      ) : null}
     </div>
   );
 }

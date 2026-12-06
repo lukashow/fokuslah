@@ -325,7 +325,7 @@
       "analytics": "分析",
       "history": "历史",
       "settings": "设置",
-      "calendar": "日历",
+      "calendar": "规划器",
       "habits": "习惯"
     },
     "actions": {
@@ -333,7 +333,9 @@
       "notifications": "通知",
       "noNotifications": "暂无通知。",
       "accountSettings": "账户设置",
-      "signOut": "退出登录"
+      "signOut": "退出登录",
+      "openMenu": "打开导航",
+      "closeMenu": "关闭导航"
     }
   },
   "landing": {
@@ -577,6 +579,10 @@
       "allLinked": "所有可用的登录方式均已关联。",
       "legacy": "使用原 Fokuslah! 密码"
     },
+    "canyon": {
+      "copyright": "© 2026 Stuck Queue Valley。基于 MIT 许可证授权。",
+      "buildHash": "构建 {hash} · 插图根据系统构建哈希生成（纯属娱乐！）"
+    },
     "firebase": {
       "credentialErrors": {
         "configuration": "此网站尚未配置登录服务。请联系网站管理员。",
@@ -671,6 +677,22 @@
       "continueEmail": "使用邮箱继续"
     },
     "footer": "本地注意力与深度工作套件",
+    "androidHandoff": {
+      "eyebrow": "Fokuslah! Android",
+      "title": "登录到 Android 客户端",
+      "body": "确认将此 Fokuslah! 账号授权登录到本机的 Android 应用。",
+      "continueButton": "继续前往 Fokuslah! Android",
+      "authorizing": "正在授权…",
+      "switchAccount": "切换其他账号",
+      "returningTitle": "正在返回 Fokuslah! Android…",
+      "returningBody": "如果应用没有自动打开，请点击下方按钮手动返回。",
+      "openAppButton": "打开 Fokuslah! 应用",
+      "loadingTitle": "正在检查登录状态…",
+      "loadingBody": "请稍候，正在准备 Android 授权登录。",
+      "invalidTitle": "无效的登录链接",
+      "invalidBody": "请从 Fokuslah! Android 应用中发起登录以绑定您的账号。",
+      "loadAccountError": "无法加载账号信息，请刷新页面后重试。"
+    },
     "login": {
       "title": "欢迎回来",
       "eyebrow": "登录",
@@ -782,7 +804,9 @@
     "SESSION_NOT_HOST": "只有计时设备可以执行该操作。",
     "TASK_NOT_FOUND": "该任务已不存在。",
     "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
-    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。"
+    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。",
+    "MONITORING_CONSENT_REQUIRED": "开始前请先授权监控：在摄像头校准页面授权摄像头，或在“设置 → 监控”中授权屏幕监控。",
+    "CALIBRATION_REQUIRED": "开始监控会话前，请先校准摄像头。"
   },
   "onboarding": {
     "name": {
@@ -1045,7 +1069,7 @@
           "body": "可在“隐私与数据”中一次性导出 Fokuslah! 保存的全部数据。"
         }
       },
-      "reviewNote": "继续不会更改你注册时接受的条款，也不会授予任何新权限。"
+      "consentNote": "继续即表示你同意摄像头和屏幕监控。你可以稍后在“设置 → 监控”中撤回任一授权。"
     },
     "launch": {
       "eyebrow": "就绪",
@@ -1280,7 +1304,12 @@
       "submit": "添加任务",
       "saveError": "无法保存该更改。",
       "estimateDecrease": "减少预计分钟数",
-      "estimateIncrease": "增加预计分钟数"
+      "estimateIncrease": "增加预计分钟数",
+      "fill": {
+        "button": "为我填写",
+        "generating": "填写中…",
+        "error": "无法填写任务，请重试。"
+      }
     },
     "quickAdd": {
       "label": "新任务",
@@ -1389,6 +1418,18 @@
       "retry": "重试",
       "defaultName": "专注会话",
       "defaultActivity": "专注会话",
+      "generate": {
+        "button": "为我生成",
+        "generating": "生成中…",
+        "noTasks": "请至少选择一个任务才能生成",
+        "error": "无法生成会话，请重试。",
+        "success": "会话标题和描述已成功生成。"
+      },
+      "pick": {
+        "button": "帮我挑选",
+        "generating": "挑选中…",
+        "error": "无法挑选任务，请重试。"
+      },
       "name": "会话名称",
       "nameRequired": "请输入会话名称。",
       "category": "类别",
@@ -1397,14 +1438,23 @@
         "WORK": "工作",
         "PERSONAL_PROJECT": "个人项目"
       },
-      "intendedActivity": "计划进行的活动",
+      "intendedActivity": "会话描述",
+      "intendedActivityPlaceholder": "例如：起草第三章大纲并检查引言。",
       "tasks": {
         "label": "你在做什么？",
-        "hint": "最多选择五个任务。只选一个任务可以得到最准确的监督。",
+        "hint": "最多选择五个任务。拖动已选任务来安排你的处理顺序。",
         "empty": "还没有未完成任务。你也可以不选任务直接专注。",
-        "current": "当前任务（{title}）",
         "max": "最多可以选择五个任务。",
-        "count": "已选择任务：{count}"
+        "count": "已选择任务：{count}",
+        "selected": "已选任务",
+        "available": "可选任务",
+        "selectedEmpty": "还没有选择任务。",
+        "availableEmpty": "所有未完成任务都已选择。",
+        "reorder": "拖动以重新排序",
+        "moveUp": "上移 {title}",
+        "moveDown": "下移 {title}",
+        "select": "选择 {title}",
+        "deselect": "从会话中移除 {title}"
       },
       "timer": {
         "label": "计时器",
@@ -1475,6 +1525,7 @@
         "makeCurrent": "将 {title} 设为当前任务",
         "remove": "移除 {title}",
         "markDone": "将 {title} 标记为完成",
+        "drag": "拖动以重新排序",
         "todo": "添加任务",
         "add": "添加 {title}",
         "max": "已选择五个任务。",
@@ -1515,6 +1566,15 @@
       "unknownTask": "任务",
       "startedAt": "开始于 {date}",
       "notAvailable": "不可用",
+      "productiveShare": "占专注的 {percent}%",
+      "ai": {
+        "title": "AI 总结",
+        "loading": "正在生成你的总结…",
+        "error": "无法生成 AI 总结。",
+        "retry": "重试",
+        "recommendations": "建议",
+        "note": "根据本次会话数据生成。"
+      },
       "metrics": {
         "title": "指标",
         "focus": "专注时间",
@@ -1748,7 +1808,10 @@
       "loading": "正在加载今天…",
       "empty": "今天没有计划时段。",
       "start": "开始",
-      "viewAll": "查看全部"
+      "viewAll": "查看全部",
+      "quickAdd": "添加快速待办",
+      "add": "添加",
+      "quickAddError": "无法添加该待办。"
     },
     "todayHabits": {
       "title": "今天的习惯",
@@ -1774,6 +1837,11 @@
       "loading": "正在加载补水数据…",
       "error": "无法加载补水总量。",
       "addError": "无法保存这杯水。"
+    },
+    "category": {
+      "STUDY": "学习",
+      "WORK": "工作",
+      "PERSONAL_PROJECT": "个人项目"
     }
   },
   "analytics": {
@@ -1807,7 +1875,15 @@
       "productivity": "专注效率",
       "completion": "目标完成度",
       "noGoal": "未设置目标",
-      "notAvailable": "—"
+      "notAvailable": "—",
+      "ofFocus": "占专注的 {percent}%",
+      "unproductive": "{duration} 非生产",
+      "monitored": "已监测 {percent}%",
+      "target": "目标：{minutes} 分钟",
+      "live": "实时会话",
+      "onTrack": "进展顺利",
+      "behind": "落后",
+      "detailHint": "生产力仅统计已监测的专注时间。"
     },
     "trend": {
       "title": "趋势",
@@ -1817,7 +1893,10 @@
       "productivity": "专注效率 %",
       "date": "日期",
       "notAvailable": "—",
-      "tableCaption": "趋势数据表"
+      "tableCaption": "趋势数据表",
+      "monitoredNote": "此范围中 {percent}% 的时间已监测。",
+      "minutesAxis": "分钟",
+      "productivityAxis": "各时段生产力"
     },
     "hours": {
       "title": "一天中的时段",
@@ -1830,11 +1909,16 @@
       "focus": "专注分钟",
       "productive": "高效分钟",
       "productivity": "高效占比 %",
-      "tooltipNoData": "{hour} 点：受监控的专注时间不足"
+      "tooltipNoData": "{hour} 点：受监控的专注时间不足",
+      "monitoredNote": "此范围中 {percent}% 的时间已监测。",
+      "totalFocus": "共 {minutes} 分钟专注"
     },
     "distractions": {
       "title": "分心记录",
+      "subtitle": "注意力在哪里溜走。",
       "empty": "此周期没有分心记录。",
+      "emptyBody": "下一个周期保持同样的安排。",
+      "totalTime": "干扰时长",
       "bySource": "按来源",
       "byCategory": "按类别",
       "topTargets": "主要目标",
@@ -1846,77 +1930,27 @@
       "notAvailable": "—",
       "seconds": "{seconds} 秒",
       "sources": {
-        "en": {
-          "FACE_ABSENT": "Face not visible",
-          "HEAD_OUT_OF_RANGE": "Head out of frame",
-          "GAZE_OUT_OF_RANGE": "Gaze away",
-          "HAND_IDLE": "Hands idle",
-          "PHONE_IN_HAND": "Phone in hand",
-          "SCREEN_IRRELEVANT": "Irrelevant screen",
-          "DISTRACTING_SITE": "Distracting site",
-          "MOBILE_DISCONNECTED": "Phone disconnected",
-          "BLOCKED_SITE": "Blocked site",
-          "BLOCKED_APP": "Blocked app"
-        },
-        "ms": {
-          "FACE_ABSENT": "Wajah tidak kelihatan",
-          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
-          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
-          "HAND_IDLE": "Tangan tidak aktif",
-          "PHONE_IN_HAND": "Telefon di tangan",
-          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
-          "DISTRACTING_SITE": "Laman mengganggu",
-          "MOBILE_DISCONNECTED": "Telefon terputus",
-          "BLOCKED_SITE": "Laman disekat",
-          "BLOCKED_APP": "Apl disekat"
-        },
-        "zh-CN": {
-          "FACE_ABSENT": "未检测到人脸",
-          "HEAD_OUT_OF_RANGE": "头部离开画面",
-          "GAZE_OUT_OF_RANGE": "视线偏离",
-          "HAND_IDLE": "双手空闲",
-          "PHONE_IN_HAND": "手持手机",
-          "SCREEN_IRRELEVANT": "无关屏幕",
-          "DISTRACTING_SITE": "干扰网站",
-          "MOBILE_DISCONNECTED": "手机已断开",
-          "BLOCKED_SITE": "已拦截网站",
-          "BLOCKED_APP": "已拦截应用"
-        }
+        "FACE_ABSENT": "未检测到人脸",
+        "HEAD_OUT_OF_RANGE": "头部离开画面",
+        "GAZE_OUT_OF_RANGE": "视线偏离",
+        "HAND_IDLE": "双手空闲",
+        "PHONE_IN_HAND": "手持手机",
+        "SCREEN_IRRELEVANT": "无关屏幕",
+        "DISTRACTING_SITE": "干扰网站",
+        "MOBILE_DISCONNECTED": "手机已断开",
+        "BLOCKED_SITE": "已拦截网站",
+        "BLOCKED_APP": "已拦截应用"
       },
       "categories": {
-        "en": {
-          "SOCIAL_MEDIA": "Social media",
-          "VIDEO_STREAMING": "Video streaming",
-          "GAMING": "Gaming",
-          "MESSAGING": "Messaging",
-          "NEWS": "News",
-          "SHOPPING": "Shopping",
-          "ENTERTAINMENT": "Entertainment",
-          "ADULT": "Adult content",
-          "OTHER": "Other"
-        },
-        "ms": {
-          "SOCIAL_MEDIA": "Media sosial",
-          "VIDEO_STREAMING": "Penstriman video",
-          "GAMING": "Permainan",
-          "MESSAGING": "Pemesejan",
-          "NEWS": "Berita",
-          "SHOPPING": "Beli-belah",
-          "ENTERTAINMENT": "Hiburan",
-          "ADULT": "Kandungan dewasa",
-          "OTHER": "Lain-lain"
-        },
-        "zh-CN": {
-          "SOCIAL_MEDIA": "社交媒体",
-          "VIDEO_STREAMING": "视频流媒体",
-          "GAMING": "游戏",
-          "MESSAGING": "即时通讯",
-          "NEWS": "新闻",
-          "SHOPPING": "购物",
-          "ENTERTAINMENT": "娱乐",
-          "ADULT": "成人内容",
-          "OTHER": "其他"
-        }
+        "SOCIAL_MEDIA": "社交媒体",
+        "VIDEO_STREAMING": "视频流媒体",
+        "GAMING": "游戏",
+        "MESSAGING": "即时通讯",
+        "NEWS": "新闻",
+        "SHOPPING": "购物",
+        "ENTERTAINMENT": "娱乐",
+        "ADULT": "成人内容",
+        "OTHER": "其他"
       }
     },
     "comparison": {
@@ -1926,6 +1960,19 @@
       "points": " 个百分点",
       "previous": "上一周期：{percent} 专注效率 · {productiveMinutes} 分钟高效",
       "notAvailable": "—"
+    },
+    "highlights": {
+      "title": "亮点",
+      "empty": "完成一次会话即可解锁亮点。",
+      "focusTime": "本周期你专注了 {hours} 小时 {minutes} 分钟。",
+      "productiveShare": "你的专注时间中有 {percent}% 是高效的。",
+      "activeDays": "{total} 天中有 {active} 天有高效时间。",
+      "bestDay": "你最好的一天是 {date}，高效 {minutes} 分钟。",
+      "bestHour": "你最高效的小时是 {hour}:00。",
+      "topDistraction": "你最大的干扰是 {source}（{count} 次）。",
+      "comparisonUp": "高效时间比上一周期增加了 {minutes} 分钟。",
+      "comparisonDown": "高效时间比上一周期减少了 {minutes} 分钟。",
+      "monitored": "你的专注时间中有 {percent}% 已监测。"
     },
     "insights": {
       "title": "洞察",
@@ -1960,7 +2007,7 @@
     "continueWithout": "不使用手部检测继续"
   },
   "calendar": {
-    "title": "日历",
+    "title": "规划器",
     "subtitle": "规划专注时间、固定安排，并让灵活时间自动落位。",
     "previous": "上一时段",
     "next": "下一时段",
@@ -1976,11 +2023,11 @@
     "error": "无法加载日历。",
     "retry": "重试",
     "legend": {
-      "available": "可用",
       "fixed": "固定安排",
       "event": "事件",
       "flexible": "灵活安排",
-      "taskBlock": "任务时段"
+      "taskBlock": "任务时段",
+      "availability": "可用"
     },
     "badges": {
       "auto": "自动",
@@ -2004,13 +2051,43 @@
       "noDeadline": "无截止日期",
       "dragHint": "将任务拖到日历上即可安排。",
       "unplaced": "无法安排",
-      "weekOf": "{week} 当周"
+      "weekOf": "{week} 当周",
+      "taskDetails": "任务详情",
+      "task": "任务",
+      "loadError": "无法加载该任务。",
+      "priority": "优先级",
+      "dueDate": "截止日期",
+      "estimate": "预计时间",
+      "noDueDate": "无截止日期",
+      "noEstimate": "无预计时间",
+      "edit": "编辑",
+      "editTitle": "标题",
+      "editDueDate": "截止日期",
+      "editPriority": "优先级",
+      "editEstimate": "预计时间（分钟）",
+      "editEstimateError": "请输入 5–600 分钟。",
+      "decreaseEstimate": "减少预计时间",
+      "increaseEstimate": "增加预计时间",
+      "save": "保存",
+      "saving": "保存中…",
+      "saveError": "无法保存该更改。",
+      "cancelEdit": "取消",
+      "removeFromPlanner": "从规划器中移除",
+      "deleteTask": "删除",
+      "confirmDeleteTask": "删除此任务及其所有未来时间块？",
+      "actionError": "无法完成该操作。",
+      "viewOverdue": "查看所有逾期任务",
+      "hideOverdue": "隐藏逾期任务",
+      "nextDays": "查看未来 {days} 天的任务",
+      "noTasks": "此范围内没有任务。",
+      "flexible": "弹性任务",
+      "flexibleError": "无法放置该弹性时间段。"
     }
   },
   "calendarSetup": {
     "title": "设置你的一周",
     "subtitle": "标出可以专注的时间，再把无法调整的安排固定下来。",
-    "back": "返回日历",
+    "back": "返回规划器",
     "day": "星期",
     "from": "从",
     "to": "到",
@@ -2019,11 +2096,20 @@
     "color": "颜色",
     "save": "保存可用时间",
     "saved": "已保存",
+    "edit": "编辑",
+    "discard": "放弃",
+    "delete": "删除",
+    "saveError": "无法保存该更改。",
+    "confirmDeleteTitle": "删除此时间块？",
+    "confirmDeleteBody": "“{title}”将从规划器中移除。",
     "availability": {
       "title": "可用专注时间",
       "default": "默认 08:00–22:00",
       "hint": "每天添加一个或多个你可以专注的时间段。",
       "add": "添加时间段",
+      "duplicate": "复制时间段",
+      "quickSetup": "快速设置",
+      "quickSetupApply": "使用此时间表",
       "overlap": "这些时段有重叠。保存前请调整高亮的时间。"
     },
     "preview": {
@@ -2033,7 +2119,8 @@
       "title": "固定安排",
       "name": "标题",
       "category": "类别",
-      "add": "添加固定安排"
+      "add": "添加固定安排",
+      "editTitle": "编辑固定安排"
     },
     "flexible": {
       "title": "灵活时间",
@@ -2042,6 +2129,7 @@
       "duration": "分钟",
       "times": "每周次数",
       "add": "添加灵活安排",
+      "editTitle": "编辑灵活时间",
       "durationDecrease": "减少分钟数",
       "durationIncrease": "增加分钟数",
       "timesDecrease": "减少每周次数",
@@ -2098,8 +2186,13 @@
     "day": "{date}：{count} 次打卡",
     "checkIn": "打卡",
     "checked": "已打卡",
-    "showHeatmap": "连续记录墙",
+    "showHeatmap": "显示连续记录墙",
     "hideHeatmap": "隐藏连续记录墙",
+    "waterProgress": "{total} / {target} 毫升",
+    "revertTitle": "撤销打卡？",
+    "revertBody": "要撤销 {name} 的本次打卡吗？",
+    "revertConfirm": "撤销",
+    "cancel": "取消",
     "edit": "编辑",
     "archive": "归档",
     "restore": "恢复",
@@ -2110,11 +2203,43 @@
       "weekly": "每周 {target} 次",
       "monthly": "每月 {target} 次"
     },
+    "builder": {
+      "title": "你希望如何设置习惯？",
+      "body": "选择一个起点。保存前你可以调整每个习惯。",
+      "cancel": "取消",
+      "back": "返回",
+      "ai": {
+        "title": "帮我规划",
+        "body": "告诉我们你的目标，我们会提出一组小习惯计划。"
+      },
+      "manual": {
+        "title": "我自己规划",
+        "body": "从空白习惯开始，自己填写细节。"
+      },
+      "targetLabel": "你的目标是什么？",
+      "targetPlaceholder": "例如：以健康、可持续的方式减重",
+      "generate": "生成习惯",
+      "planning": "规划中…",
+      "planError": "无法生成计划，请重试。",
+      "reviewTitle": "查看你的习惯计划",
+      "reviewBody": "保存前可以编辑、删除或添加习惯。",
+      "addDraft": "添加习惯",
+      "editDraft": "编辑习惯草稿",
+      "removeDraft": "删除习惯草稿",
+      "emptyDrafts": "没有习惯了。请添加或返回。",
+      "saveAll": "保存全部习惯",
+      "saving": "保存中…",
+      "saveError": "无法保存计划，请重试。",
+      "limitError": "最多只能保留 {max} 个活跃习惯。请先归档或删除一些，再保存此计划。"
+    },
     "form": {
       "editTitle": "编辑习惯",
       "createTitle": "新习惯",
       "cancel": "取消",
       "name": "名称",
+      "description": "描述",
+      "descriptionPlaceholder": "这个习惯对你意味着什么？",
+      "applyDraft": "应用",
       "icon": "图标",
       "frequency": "周期",
       "frequencyValue": {
@@ -2213,7 +2338,18 @@
       "clear": "清除",
       "youtubeSaved": "已保存视频：{id}",
       "selected": "已选择：{title}",
-      "noneBody": "保持简洁安静的场景。"
+      "noneBody": "保持简洁安静的场景。",
+      "canyon": "动画峡谷",
+      "youtube": "YouTube 视频",
+      "editYoutube": "编辑 YouTube 链接",
+      "adjustmentsTitle": "背景调整",
+      "adjustmentsBody": "调整所选背景。更改会实时应用并随你的偏好保存。",
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "saturation": "饱和度",
+      "temperature": "色温",
+      "blur": "模糊",
+      "resetAdjustments": "重置"
     },
     "attributions": {
       "title": "署名",
@@ -2252,7 +2388,11 @@
       "image": "图片",
       "youtubeSaved": "你的 YouTube 视频",
       "hint": "氛围设置中保存的背景会显示在这里。请在氛围设置中更改 YouTube 视频。",
-      "noVideo": "还没有氛围视频 —— 请在场景背景中设置。"
+      "noVideo": "还没有氛围视频 —— 请在场景背景中设置。",
+      "canyon": "动画峡谷",
+      "canyonBody": "跟随本地时间变化的实时风景",
+      "youtube": "YouTube 视频",
+      "youtubeBody": "在专注会话背后播放你保存的 YouTube 链接"
     }
   },
   "pwa": {

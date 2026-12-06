@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TASK_PRIORITIES, type TaskPriority } from '@fokuslah/shared';
 import type { CreateTaskInput } from '@fokuslah/schemas';
-import { NumberInput } from '@fokuslah/ui';
+import { Icon, NumberInput } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
-import { useCreateTaskMutation } from './hooks';
+import { useCreateTaskMutation, useFillTaskMutation } from './hooks';
 
 const ESTIMATE_MIN = 5;
 const ESTIMATE_MAX = 600;
@@ -25,7 +25,22 @@ export function TaskAddForm() {
   const [priority, setPriority] = useState<TaskPriority>('MEDIUM');
   const [dueDate, setDueDate] = useState('');
   const [estimate, setEstimate] = useState('');
+  const [fillError, setFillError] = useState(false);
   const create = useCreateTaskMutation();
+  const fill = useFillTaskMutation();
+
+  const fillForMe = () => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setFillError(false);
+    fill.mutate(trimmed, {
+      onSuccess: (result) => {
+        setPriority(result.priority);
+        setEstimate(String(result.estimatedMinutes));
+      },
+      onError: () => setFillError(true),
+    });
+  };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -44,6 +59,7 @@ export function TaskAddForm() {
         setPriority('MEDIUM');
         setDueDate('');
         setEstimate('');
+        setFillError(false);
       },
     });
   };
@@ -51,7 +67,9 @@ export function TaskAddForm() {
   const parsedEstimate = Number.parseInt(estimate, 10);
   const estimateValid =
     estimate.trim().length === 0 ||
-    (Number.isFinite(parsedEstimate) && parsedEstimate >= ESTIMATE_MIN && parsedEstimate <= ESTIMATE_MAX);
+    (Number.isFinite(parsedEstimate) &&
+      parsedEstimate >= ESTIMATE_MIN &&
+      parsedEstimate <= ESTIMATE_MAX);
 
   return (
     <Surface className="flex flex-col gap-4">
@@ -64,33 +82,15 @@ export function TaskAddForm() {
             className={inputClasses}
             placeholder={t('titlePlaceholder')}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setFillError(false);
+            }}
             disabled={create.isPending}
             required
             maxLength={200}
           />
         </label>
-
-        <fieldset className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
-          <legend>{t('priority')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {TASK_PRIORITIES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={priority === value}
-                onClick={() => setPriority(value)}
-                className={
-                  priority === value
-                    ? 'rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors'
-                    : 'rounded-control bg-white/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-ink dark:bg-white/10 dark:hover:text-white'
-                }
-              >
-                {t(`priorityValues.${value}`)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
 
         <label className={fieldClasses} htmlFor="add-due-date">
           {t('dueDate')}
@@ -103,6 +103,47 @@ export function TaskAddForm() {
             disabled={create.isPending}
           />
         </label>
+
+        <fieldset className="flex flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+          <legend>{t('priority')}</legend>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap gap-2">
+              {TASK_PRIORITIES.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={priority === value}
+                  onClick={() => setPriority(value)}
+                  className={
+                    priority === value
+                      ? 'rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors'
+                      : 'rounded-control bg-white/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-ink dark:bg-white/10 dark:hover:text-white'
+                  }
+                >
+                  {t(`priorityValues.${value}`)}
+                </button>
+              ))}
+            </div>
+            {title.trim().length > 0 ? (
+              <PillButton
+                type="button"
+                size="sm"
+                variant="outline"
+                className="min-w-32 flex-1 gap-2"
+                onClick={fillForMe}
+                disabled={fill.isPending || create.isPending}
+              >
+                <Icon name="sparkles" className="size-4" />
+                {fill.isPending ? t('fill.generating') : t('fill.button')}
+              </PillButton>
+            ) : null}
+          </div>
+          {fillError ? (
+            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+              {t('fill.error')}
+            </p>
+          ) : null}
+        </fieldset>
 
         <label className={fieldClasses} htmlFor="add-estimate">
           {t('estimate')}
@@ -118,10 +159,15 @@ export function TaskAddForm() {
             disabled={create.isPending}
             aria-invalid={!estimateValid}
           />
-          {!estimateValid ? <span className="text-red-600 dark:text-red-400">{t('estimateError')}</span> : null}
+          {!estimateValid ? (
+            <span className="text-red-600 dark:text-red-400">{t('estimateError')}</span>
+          ) : null}
         </label>
 
-        <PillButton type="submit" disabled={create.isPending || title.trim().length === 0 || !estimateValid}>
+        <PillButton
+          type="submit"
+          disabled={create.isPending || title.trim().length === 0 || !estimateValid}
+        >
           {t('submit')}
         </PillButton>
         {create.isError ? (

@@ -4,6 +4,7 @@ export {
   useTasksQuery,
   useTaskDetailQuery,
   useCreateTaskMutation,
+  useDeleteTaskMutation,
   useUpdateTaskMutation,
   useReorderTasksMutation,
 } from './hooks';

@@ -97,6 +97,17 @@ export const FirebaseLinkingRateLimit = (): MethodDecorator & ClassDecorator =>
     },
   } as Record<string, ThrottlerOptions>);
 
+/** Handoff exchange: 20/min per IP (same anonymous IP budget as login). */
+export const HandoffExchangeRateLimit = (): MethodDecorator & ClassDecorator =>
+  Throttle({
+    'handoff-exchange-ip': {
+      limit: AUTH_LOGIN_IP_PER_MINUTE,
+      ttl: minute,
+      getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
+      generateKey: keyGenerator,
+    },
+  } as Record<string, ThrottlerOptions>);
+
 /** Forgot password: 3/hour per email (enumeration-resistant keying). */
 export const ForgotPasswordRateLimit = (): MethodDecorator & ClassDecorator =>
   Throttle({
@@ -220,6 +231,12 @@ export const AUTH_ROUTE_THROTTLERS: ThrottlerOptions[] = [
     skipIf: (context) =>
       skipUndecorated('firebase-signup-ip')(context) ||
       context.switchToHttp().getRequest<AnyRequest>().body?.intent !== 'SIGNUP',
+  },
+  {
+    name: 'handoff-exchange-ip',
+    ttl: minute,
+    limit: AUTH_LOGIN_IP_PER_MINUTE,
+    skipIf: skipUndecorated('handoff-exchange-ip'),
   },
   {
     name: 'forgot-email',

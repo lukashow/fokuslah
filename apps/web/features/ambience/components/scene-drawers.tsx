@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon, Input } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
@@ -8,6 +8,8 @@ import { normalizeYoutubeVideoId } from '@fokuslah/shared';
 import { useAmbienceStore } from '@/features/ambience/stores/ambience';
 import { useMediaAssetsQuery } from '@/features/ambience/api/catalog';
 import { useUpdatePreferencesMutation } from '@/features/users';
+import { AmbiencePlayer } from './ambience-player';
+import { CanyonAmbience } from './canyon-ambience';
 
 /** Shared header of a stacked HUD drawer. */
 export function SceneDrawerHeader({ title }: { title: string }) {
@@ -38,6 +40,7 @@ export function SceneMusicDrawer() {
   return (
     <div className="flex flex-col gap-2 p-4">
       <SceneDrawerHeader title={t('drawerTitle')} />
+      <AmbiencePlayer />
       {hasVideo ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3 rounded-lg bg-black/[0.03] p-3.5 dark:bg-white/5">
@@ -45,10 +48,7 @@ export function SceneMusicDrawer() {
               aria-hidden="true"
               className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-white dark:bg-white dark:text-ink"
             >
-              <Icon
-                name={store.youtubeVolume > 0 ? 'volume' : 'volume-off'}
-                className="size-4"
-              />
+              <Icon name={store.youtubeVolume > 0 ? 'volume' : 'volume-off'} className="size-4" />
             </span>
             <label className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="text-xs font-semibold">{t('youtubeVolume')}</span>
@@ -121,16 +121,34 @@ export function SceneBackgroundDrawer() {
   const store = useAmbienceStore();
   const assets = useMediaAssetsQuery();
   const update = useUpdatePreferencesMutation();
-  const [youtube, setYoutube] = useState('');
+  const [youtube, setYoutube] = useState(store.youtubeVideoId ?? '');
   const [invalid, setInvalid] = useState(false);
+  const [editingYoutube, setEditingYoutube] = useState(false);
   const backgrounds = (assets.data ?? []).filter(
     (asset) => asset.kind === 'BACKGROUND_IMAGE' || asset.kind === 'BACKGROUND_VIDEO',
   );
+  const youtubeSelected = store.backgroundScene === 'YOUTUBE';
+
+  useEffect(() => {
+    setYoutube(store.youtubeVideoId ?? '');
+  }, [store.youtubeVideoId]);
 
   const choose = (id: string | null) => {
-    store.setSelection({ backgroundAssetId: id, youtubeVideoId: null });
+    // Keep the saved YouTube link so the YouTube scene can restore it.
+    store.setSelection({ backgroundAssetId: id, backgroundScene: 'NONE' });
     if (id === null)
-      update.mutate({ ambience: { backgroundAssetId: null, backgroundYoutubeUrl: null } });
+      update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'NONE' } });
+  };
+
+  const chooseCanyon = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'CANYON' });
+    update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'CANYON' } });
+  };
+
+  const chooseYoutube = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
+    setEditingYoutube(!store.youtubeVideoId);
+    update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'YOUTUBE' } });
   };
 
   const applyYoutube = () => {
@@ -140,15 +158,25 @@ export function SceneBackgroundDrawer() {
       return;
     }
     setInvalid(false);
-    store.setSelection({ youtubeVideoId: id, backgroundAssetId: null });
-    update.mutate({ ambience: { backgroundYoutubeUrl: id, backgroundAssetId: null } });
+    setEditingYoutube(false);
+    store.setSelection({ youtubeVideoId: id, backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
+    update.mutate({
+      ambience: { backgroundYoutubeUrl: id, backgroundAssetId: null, backgroundScene: 'YOUTUBE' },
+    });
   };
 
   const clearYoutube = () => {
     setYoutube('');
     setInvalid(false);
-    store.setSelection({ backgroundAssetId: null, youtubeVideoId: null });
-    update.mutate({ ambience: { backgroundYoutubeUrl: null, backgroundAssetId: null } });
+    setEditingYoutube(true);
+    store.setSelection({
+      backgroundAssetId: null,
+      youtubeVideoId: null,
+      backgroundScene: 'YOUTUBE',
+    });
+    update.mutate({
+      ambience: { backgroundYoutubeUrl: null, backgroundAssetId: null, backgroundScene: 'YOUTUBE' },
+    });
   };
 
   return (
@@ -161,7 +189,7 @@ export function SceneBackgroundDrawer() {
             onClick={() => choose(null)}
             className={cn(
               'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition',
-              !store.backgroundAssetId && !store.youtubeVideoId
+              !store.backgroundAssetId && store.backgroundScene === 'NONE'
                 ? 'bg-ink text-white dark:bg-white dark:text-ink'
                 : 'bg-black/[0.03] hover:bg-black/5 dark:bg-white/5 dark:hover:bg-white/10',
             )}
@@ -176,6 +204,47 @@ export function SceneBackgroundDrawer() {
             />
           </button>
         </li>
+        <li>
+          <button
+            type="button"
+            onClick={chooseYoutube}
+            className={cn(
+              'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition',
+              youtubeSelected
+                ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                : 'bg-black/[0.03] hover:bg-black/5 dark:bg-white/5 dark:hover:bg-white/10',
+            )}
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-semibold">{t('youtube')}</span>
+              <span className="block text-[11px] text-muted-foreground">{t('youtubeBody')}</span>
+            </span>
+            <Icon name="player-play" className="size-4 shrink-0" />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={chooseCanyon}
+            className={cn(
+              'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition',
+              store.backgroundScene === 'CANYON'
+                ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                : 'bg-black/[0.03] hover:bg-black/5 dark:bg-white/5 dark:hover:bg-white/10',
+            )}
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-semibold">{t('canyon')}</span>
+              <span className="block text-[11px] text-muted-foreground">{t('canyonBody')}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="relative size-8 shrink-0 overflow-hidden rounded-lg border border-black/10"
+            >
+              <CanyonAmbience />
+            </span>
+          </button>
+        </li>
         {backgrounds.map((asset) => {
           const selected = asset.id === store.backgroundAssetId;
           const isVideo = asset.kind === 'BACKGROUND_VIDEO';
@@ -184,9 +253,15 @@ export function SceneBackgroundDrawer() {
               <button
                 type="button"
                 onClick={() => {
-                  store.setSelection({ backgroundAssetId: asset.id, youtubeVideoId: null });
+                  store.setSelection({
+                    backgroundAssetId: asset.id,
+                    backgroundScene: 'NONE',
+                  });
                   update.mutate({
-                    ambience: { backgroundAssetId: asset.id, backgroundYoutubeUrl: null },
+                    ambience: {
+                      backgroundAssetId: asset.id,
+                      backgroundScene: 'NONE',
+                    },
                   });
                 }}
                 className={cn(
@@ -220,69 +295,73 @@ export function SceneBackgroundDrawer() {
             </li>
           );
         })}
-        {store.youtubeVideoId ? (
-          <li>
-            <button
-              type="button"
-              onClick={() =>
-                store.setSelection({
-                  backgroundAssetId: null,
-                  youtubeVideoId: store.youtubeVideoId,
-                })
-              }
-              className="flex w-full items-center justify-between rounded-lg bg-lavender px-3 py-2.5 text-left text-ink"
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-semibold">
-                  {tBackground('youtubeSaved', { id: store.youtubeVideoId })}
-                </span>
-              </span>
-              <Icon name="player-play" className="size-4 shrink-0" />
-            </button>
-          </li>
-        ) : null}
       </ul>
 
-      <div className="flex flex-col gap-1.5 border-t border-black/5 pt-3 dark:border-white/10">
-        <label className="text-xs font-semibold" htmlFor="scene-youtube">
-          {tBackground('youtubeTitle')}
-        </label>
-        <div className="flex gap-1.5">
-          <Input
-            id="scene-youtube"
-            variant="compact"
-            placeholder={tBackground('youtubePlaceholder')}
-            value={youtube}
-            onChange={(event) => setYoutube(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') applyYoutube();
-            }}
-            className={cn('min-w-0 flex-1', invalid && 'border-red-400 focus:border-red-500')}
-          />
-          <button
-            type="button"
-            onClick={applyYoutube}
-            className="shrink-0 rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
-          >
-            {tBackground('apply')}
-          </button>
-          {store.youtubeVideoId ? (
-            <button
-              type="button"
-              onClick={clearYoutube}
-              className="shrink-0 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium dark:border-white/15"
-            >
-              {tBackground('clear')}
-            </button>
+      {youtubeSelected ? (
+        <div className="flex flex-col gap-1.5 border-t border-black/5 pt-3 dark:border-white/10">
+          {store.youtubeVideoId && !editingYoutube ? (
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-black/10 px-3 py-2 dark:border-white/15">
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon name="player-play" className="size-4 shrink-0" />
+                <span className="truncate font-mono text-xs">{store.youtubeVideoId}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setYoutube(store.youtubeVideoId ?? '');
+                  setInvalid(false);
+                  setEditingYoutube(true);
+                }}
+                aria-label={tBackground('editYoutube')}
+                className="grid size-8 shrink-0 place-items-center rounded-control hover:bg-black/5 dark:hover:bg-white/10"
+              >
+                <Icon name="pencil" className="size-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <label className="text-xs font-semibold" htmlFor="scene-youtube">
+                {tBackground('youtubeTitle')}
+              </label>
+              <div className="flex gap-1.5">
+                <Input
+                  id="scene-youtube"
+                  variant="compact"
+                  placeholder={tBackground('youtubePlaceholder')}
+                  value={youtube}
+                  onChange={(event) => setYoutube(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') applyYoutube();
+                  }}
+                  className={cn('min-w-0 flex-1', invalid && 'border-red-400 focus:border-red-500')}
+                />
+                <button
+                  type="button"
+                  onClick={applyYoutube}
+                  className="shrink-0 rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
+                >
+                  {tBackground('apply')}
+                </button>
+                {store.youtubeVideoId ? (
+                  <button
+                    type="button"
+                    onClick={clearYoutube}
+                    className="shrink-0 rounded-control border border-black/10 px-3 py-1.5 text-xs font-medium dark:border-white/15"
+                  >
+                    {tBackground('clear')}
+                  </button>
+                ) : null}
+              </div>
+            </>
+          )}
+          {invalid ? (
+            <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+              {tBackground('invalid')}
+            </p>
           ) : null}
+          <p className="text-[11px] text-muted-foreground">{tBackground('youtubeBody')}</p>
         </div>
-        {invalid ? (
-          <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
-            {tBackground('invalid')}
-          </p>
-        ) : null}
-        <p className="text-[11px] text-muted-foreground">{tBackground('youtubeBody')}</p>
-      </div>
+      ) : null}
     </div>
   );
 }

@@ -20,6 +20,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - **web:** Settings → Preferences → Sign-in methods lets owners prove their original sign-in and connect another method to the same account. Legacy passwords are preserved, including for admins. Linking stays off by default (CR-0033, ADR 0034).
 
+- **auth/web/android:** Add one-time PKCE (`S256`) browser sign-in handoff (`POST /api/v1/auth/handoff/issue`, `POST /api/v1/auth/handoff/exchange`, `/[locale]/android-handoff`, and `fokuslah://auth-callback` deep link) so Android users can sign in with Firebase Email/Password, Google, GitHub, or legacy accounts via the web app while preserving Firebase refresh-token revocation checks on Android sessions.
+- **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.
+- **web:** New habits now start from a builder dialog — plan with AI from an intended target, or fill the form manually. AI plans appear as editable, removable drafts saved in one go, and habits gained a description field (FR-TLS-11).
+- **api:** `POST /habits/plan` turns a goal into a small validated habit plan for the habit builder.
 - **web:** The first-run flow is now a focused six-step canvas: welcome and focus aims, gamified daily goal with live rank, Mad-Libs schedule with multi-select time windows and an on-device Q&A fallback, Android/browser companions with a live device count, consent review, and a launch screen with optional per-tab tours (FR-USR-07, AC-USR-11).
 - **web:** Settings → Preferences offers **Reset onboarding**, with a confirmation dialog, to restart the guided setup at step 1 without deleting goals, consents, calendar or paired devices (FR-USR-13).
 
@@ -28,7 +32,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
 - **web:** Account puts the photo edit pencil on the avatar, shows colored private status markers in the picker and on the avatar, and returns to Account automatically after a successful direct connection. Re-authentication still appears when fresh proof is needed (CR-0035).
 - **web:** Simplified the Account status picker to No status, Online, and Offline. The helper copy was removed; previously saved custom statuses remain stored (CR-0035).
-- **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and show a privacy review without asking for consent again (CR-0032).
+- **web:** Integrate the six-step onboarding flow with verified signup, preserve unedited focus schedules, and have the privacy review record camera and screen monitoring consent (CR-0032).
 
 - **web:** Finish new Firebase Web signup with display name and Terms after identity verification, keep the selected theme through loading, and set a new password on the branded first-party page (CR-0031).
 
@@ -54,6 +58,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Fixed
 
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
+- **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
+- **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
+- **web:** Analytics and the dashboard now show localized distraction source/category labels and session categories instead of raw message keys.
+- **web:** The calendar legend and availability labels now resolve their localized keys instead of rendering the raw `calendar.legend.availability` key.
 - **web:** Keep signup confirmation on a localized loading screen through the onboarding handoff and hide its redundant Sign in link (CR-0030).
 - **web:** Show progress when an email link opens, and handle verification already completed in another tab without treating a normal handoff as an expired link (CR-0029).
 

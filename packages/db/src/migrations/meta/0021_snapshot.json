@@ -1,6 +1,6 @@
 {
-  "id": "476d3eb8-5c74-43f7-89a2-9b6577397657",
-  "prevId": "01242fee-fa5c-4ffd-b6ae-623281bb95da",
+  "id": "abd0b5a1-8f2d-427d-bcce-6aacbb1e7f1b",
+  "prevId": "d0d8f19c-0666-4c34-95d0-2c9f8e832fc5",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -271,24 +271,6 @@
         "firebase_authenticated_at": {
           "name": "firebase_authenticated_at",
           "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "verified_firebase_method": {
-          "name": "verified_firebase_method",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "legacy_password_verified_at": {
-          "name": "legacy_password_verified_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "legacy_password_proof_version": {
-          "name": "legacy_password_proof_version",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -1069,18 +1051,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "profile_status": {
-          "name": "profile_status",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "profile_avatar_id": {
-          "name": "profile_avatar_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "display_name_required": {
           "name": "display_name_required",
           "type": "boolean",
@@ -1228,21 +1198,7 @@
           "with": {}
         }
       },
-      "foreignKeys": {
-        "users_profile_avatar_id_stored_objects_id_fk": {
-          "name": "users_profile_avatar_id_stored_objects_id_fk",
-          "tableFrom": "users",
-          "tableTo": "stored_objects",
-          "columnsFrom": [
-            "profile_avatar_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -4073,6 +4029,13 @@
           "type": "varchar(60)",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "icon": {
           "name": "icon",

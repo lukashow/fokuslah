@@ -119,6 +119,56 @@ describe('UsersService.preferences', () => {
       expect((await service.preferences('user-1')).browserEnrichmentConsentAt).toEqual(expected);
     },
   );
+
+  it('backfills background scene and adjustments for older ambience rows', async () => {
+    const { service, repository } = build();
+    repository.findPreferences.mockResolvedValue({
+      ...preferences,
+      ambience: {
+        musicAssetId: null,
+        musicVolume: 50,
+        streamVolume: 50,
+        backgroundAssetId: null,
+        backgroundYoutubeUrl: null,
+      },
+    } as unknown as typeof preferences);
+    const result = await service.preferences('user-1');
+    expect(result.ambience.backgroundScene).toBe('NONE');
+    expect(result.ambience.backgroundSettings).toEqual(
+      DEFAULT_PREFERENCES.ambience.backgroundSettings,
+    );
+  });
+
+  it('infers the YouTube scene for legacy rows that stored a link without a scene', async () => {
+    const { service, repository } = build();
+    repository.findPreferences.mockResolvedValue({
+      ...preferences,
+      ambience: {
+        musicAssetId: null,
+        musicVolume: 50,
+        streamVolume: 50,
+        backgroundAssetId: null,
+        backgroundYoutubeUrl: 'dQw4w9WgXcQ',
+      },
+    } as unknown as typeof preferences);
+    expect((await service.preferences('user-1')).ambience.backgroundScene).toBe('YOUTUBE');
+  });
+
+  it('merges a partial background adjustment without dropping the scene', async () => {
+    const { service, repository } = build();
+    repository.findPreferences.mockResolvedValue({ ...preferences, monitoringConsentAt: null });
+    repository.updatePreferences.mockImplementation((_owner, columns) =>
+      Promise.resolve({ ...preferences, monitoringConsentAt: null, ...columns }),
+    );
+    const result = await service.updatePreferences('user-1', {
+      ambience: { backgroundSettings: { blur: 8 } },
+    });
+    expect(result.ambience.backgroundScene).toBe('NONE');
+    expect(result.ambience.backgroundSettings).toEqual({
+      ...DEFAULT_PREFERENCES.ambience.backgroundSettings,
+      blur: 8,
+    });
+  });
 });
 
 describe('UsersService.replaceGoals', () => {

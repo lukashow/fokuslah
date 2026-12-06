@@ -16,6 +16,7 @@
     "vapid:generate": "tsx scripts/generate-vapid.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^3.0.146",
     "@ai-sdk/openai": "3.0.0",
     "@fokuslah/contracts": "workspace:*",
     "@fokuslah/db": "workspace:*",

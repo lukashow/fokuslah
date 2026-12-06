@@ -331,6 +331,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/handoff/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange a one-time PKCE handoff code for an Android or Extension session */
+        post: operations["auth_exchangeHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/handoff/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in */
+        post: operations["auth_issueHandoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1007,6 +1041,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/focus-sessions/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate focus session copy from selected tasks */
+        post: operations["focusSessions_generateDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/pick-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pick a focused task set from candidate tasks */
+        post: operations["focusSessions_pickTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/focus-sessions/{id}": {
         parameters: {
             query?: never;
@@ -1035,6 +1103,23 @@ export interface paths {
         put?: never;
         /** Advance the phase */
         post: operations["focusSessions_advance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/focus-sessions/{id}/ai-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate an AI summary for an ended session */
+        post: operations["focusSessions_aiSummary"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1274,6 +1359,23 @@ export interface paths {
         put?: never;
         /** Create a habit */
         post: operations["habits_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan habits from a target */
+        post: operations["habits_plan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1686,6 +1788,23 @@ export interface paths {
         put?: never;
         /** Create a task */
         post: operations["tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/fill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill task priority and estimate from the title */
+        post: operations["tasks_fill"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2421,6 +2540,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         }[];
+        AuthHandoffExchangeDto: {
+            code: string;
+            codeVerifier: string;
+        };
+        AuthHandoffIssueDto: {
+            /**
+             * @default ANDROID
+             * @enum {string}
+             */
+            clientType: "ANDROID" | "EXTENSION";
+            codeChallenge: string;
+        };
+        AuthHandoffIssueResultDto_Output: {
+            code: string;
+            /** Format: int64 */
+            expiresInSeconds: number;
+        };
         AuthResultDto_Output: {
             accessToken: string;
             /** Format: date-time */
@@ -2810,6 +2946,7 @@ export interface components {
             activeTo?: string | null;
             /** @default 1 */
             dailyTarget: number;
+            description?: string;
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
@@ -3400,6 +3537,9 @@ export interface components {
             /** Format: uuid */
             presetId: string;
         };
+        GenerateSessionDraftDto: {
+            taskIds: string[];
+        };
         GoalsDto_Output: {
             daily: number | null;
             monthly: number | null;
@@ -3418,6 +3558,30 @@ export interface components {
             /** Format: int64 */
             sequence: number;
         };
+        HabitPlanDto_Output: {
+            habits: {
+                /** @default 1 */
+                dailyTarget: number;
+                /** @default  */
+                description: string;
+                /** @enum {string} */
+                frequency: "DAILY" | "WEEKLY" | "MONTHLY";
+                /** @default target */
+                icon: string;
+                name: string;
+                /** @default [] */
+                reminderTimes: string[];
+                /** @default true */
+                remindersEnabled: boolean;
+                /** @default null */
+                timesPerMonth: number | null;
+                /** @default null */
+                timesPerWeek: number | null;
+            }[];
+        };
+        HabitPlanRequestDto: {
+            target: string;
+        };
         HabitWithStatsDto_Output: {
             activeFrom: string | null;
             activeTo: string | null;
@@ -3429,6 +3593,7 @@ export interface components {
             currentStreak: number;
             /** Format: int64 */
             dailyTarget: number;
+            description: string;
             /** @enum {string} */
             frequency: "DAILY" | "WEEKLY" | "MONTHLY";
             /** Format: int64 */
@@ -3595,6 +3760,12 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             url: string;
+        };
+        PickSessionTasksRequestDto: {
+            taskIds: string[];
+        };
+        PickSessionTasksResultDto_Output: {
+            taskIds: string[];
         };
         PresetDto_Output: {
             /** @enum {string|null} */
@@ -4057,6 +4228,16 @@ export interface components {
             /** Format: int64 */
             usedToday: number;
         };
+        SessionAiSummaryDto_Output: {
+            recommendations: string[];
+            summary: string;
+        };
+        SessionDraftDto_Output: {
+            /** @enum {string} */
+            category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
+            description: string;
+            name: string;
+        };
         SessionSummaryDto_Output: {
             /** @enum {string} */
             category: "STUDY" | "WORK" | "PERSONAL_PROJECT";
@@ -4260,6 +4441,14 @@ export interface components {
             status: "DRAFT" | "TODO" | "IN_PROGRESS" | "DONE";
             title: string;
         };
+        TaskFillRequestDto: {
+            title: string;
+        };
+        TaskFillResultDto_Output: {
+            estimatedMinutes: number;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
+        };
         TaskListDto_Output: {
             items: {
                 /** Format: date-time */
@@ -4405,6 +4594,7 @@ export interface components {
             activeTo?: string | null;
             archived?: boolean;
             dailyTarget?: number;
+            description?: string;
             /** @enum {string} */
             frequency?: "DAILY" | "WEEKLY" | "MONTHLY";
             hydrationAmountMl?: number | null;
@@ -4440,6 +4630,15 @@ export interface components {
             ambience?: {
                 /** Format: uuid */
                 backgroundAssetId?: string | null;
+                /** @enum {string} */
+                backgroundScene?: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundSettings?: {
+                    blur?: number;
+                    brightness?: number;
+                    contrast?: number;
+                    saturation?: number;
+                    temperature?: number;
+                };
                 backgroundYoutubeUrl?: string | null;
                 /** Format: uuid */
                 musicAssetId?: string | null;
@@ -4566,6 +4765,15 @@ export interface components {
             ambience: {
                 /** Format: uuid */
                 backgroundAssetId: string | null;
+                /** @enum {string} */
+                backgroundScene: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundSettings: {
+                    blur: number;
+                    brightness: number;
+                    contrast: number;
+                    saturation: number;
+                    temperature: number;
+                };
                 backgroundYoutubeUrl: string | null;
                 /** Format: uuid */
                 musicAssetId: string | null;
@@ -5663,6 +5871,106 @@ export interface operations {
         responses: {
             /** @description RATE_LIMITED */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_exchangeHandoff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthHandoffExchangeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResultDto_Output"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AUTH_TOKEN_INVALID */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_issueHandoff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthHandoffIssueDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthHandoffIssueResultDto_Output"];
+                };
+            };
+            /** @description AUTH_INVALID_CREDENTIALS */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7485,6 +7793,124 @@ export interface operations {
             };
         };
     };
+    focusSessions_generateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateSessionDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDraftDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_pickTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickSessionTasksRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickSessionTasksResultDto_Output"];
+                };
+            };
+            /** @description SESSION_TASK_INVALID, VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description TASK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     focusSessions_detail: {
         parameters: {
             query?: {
@@ -7569,6 +7995,72 @@ export interface operations {
             };
             /** @description SESSION_INVALID_TRANSITION, SESSION_PHASE_NOT_DUE, SCREEN_EXTENSION_NOT_READY */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    focusSessions_aiSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionAiSummaryDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description SESSION_NOT_ENDED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8283,6 +8775,56 @@ export interface operations {
             };
             /** @description HABIT_LIMIT */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    habits_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitPlanRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitPlanDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9266,6 +9808,56 @@ export interface operations {
             };
             /** @description TASK_LIMIT */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tasks_fill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskFillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskFillResultDto_Output"];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -33,6 +33,7 @@ export const habits = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     name: varchar({ length: 60 }).notNull(),
+    description: text().notNull().default(''),
     icon: text().$type<HabitIconName>().notNull(),
     frequency: habitFrequencyEnum().notNull(),
     timesPerWeek: integer(),

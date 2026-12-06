@@ -2,11 +2,7 @@
 
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge } from '@/components/design';
-import {
-  segmentBadges,
-  type CalendarSegment,
-  type SegmentKind,
-} from './localizer';
+import { segmentBadges, type CalendarSegment, type SegmentKind } from './localizer';
 
 export interface RendererLabels {
   /** Accessible label for a block, e.g. "Task block: Read, Mon 14:00". */
@@ -36,6 +32,14 @@ export function SegmentEventContent({
   selected?: boolean;
   compact?: boolean;
 }) {
+  if (segment.kind === 'availability') {
+    // Availability is a background marker, not a calendar event.
+    return (
+      <span data-testid="calendar-availability-marker" className="sr-only">
+        {segment.title}
+      </span>
+    );
+  }
   const flags = segmentBadges(segment);
   return (
     <div

@@ -12,6 +12,7 @@ import {
   type GoalPeriod,
 } from '@fokuslah/shared';
 import {
+  DEFAULT_PREFERENCES,
   GoalsSchema,
   UpdateGoalsSchema,
   UpdateMeSchema,
@@ -20,6 +21,7 @@ import {
   type Goals,
   type Me,
   type OnboardingStepInput,
+  type UserPreferences,
   type UpdateMeInput,
   type UpdateUserPreferencesInput,
 } from '@fokuslah/schemas';
@@ -363,11 +365,8 @@ export class UsersService {
       focusDefaults: preferences.focusDefaults,
       monitoringDefaults: preferences.monitoringDefaults,
       hydration: preferences.hydration,
-      // Older jsonb rows predate the streaming radio volume; backfill it.
-      ambience:
-        preferences.ambience.streamVolume === undefined
-          ? { ...preferences.ambience, streamVolume: 50 }
-          : preferences.ambience,
+      // Older jsonb rows predate newer ambience fields; backfill the defaults.
+      ambience: completeAmbience(preferences.ambience),
       monitoringConsentAt: preferences.monitoringConsentAt,
       screenConsentAt:
         preferences.screenConsentVersion === CONSENT_VERSION ? preferences.screenConsentAt : null,
@@ -382,6 +381,25 @@ export class UsersService {
       planning: preferences.planning,
     };
   }
+}
+
+/** Stored ambience jsonb may predate fields added after the row was written. */
+function completeAmbience(ambience: PreferencesRow['ambience']): UserPreferences['ambience'] {
+  const defaults = DEFAULT_PREFERENCES.ambience;
+  // Rows written before backgroundScene existed inferred YouTube from the link.
+  const inferredScene =
+    ambience.backgroundYoutubeUrl && !ambience.backgroundAssetId
+      ? 'YOUTUBE'
+      : defaults.backgroundScene;
+  return {
+    ...defaults,
+    ...ambience,
+    backgroundScene: ambience.backgroundScene ?? inferredScene,
+    backgroundSettings: {
+      ...defaults.backgroundSettings,
+      ...ambience.backgroundSettings,
+    },
+  };
 }
 
 function goalKey(period: GoalPeriod): keyof Goals {

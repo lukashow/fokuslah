@@ -29,12 +29,20 @@
 - Ports 80 and 443 (TCP) and 443 (UDP, HTTP/3) open to the internet.
 - Docker and the compose plugin.
 - The images built on the server (or retagged from GHCR releases — see `Update`).
+- The self-hosted FaceLandmarker model staged on the build host (never committed
+  or downloaded): `pnpm --filter @fokuslah/web stage:face /path/to/face_landmarker.task`.
+  Run it in a checkout with dependencies installed, or copy the resulting
+  `apps/web/public/models/face-v1/` directory to the build host. The web image
+  build fails without it, and camera calibration cannot load the model without it.
 
 ## First deploy
 
-1. Build the images from the repository root (repo-root build context):
+1. Stage the FaceLandmarker model (once per checkout, and again when the model
+   version changes), then build the images from the repository root (repo-root
+   build context):
 
    ```bash
+   pnpm --filter @fokuslah/web stage:face /path/to/face_landmarker.task
    docker build -t fokuslah-api:latest -f apps/api/Dockerfile .
    docker build -t fokuslah-web:latest -f apps/web/Dockerfile \
      --build-arg PLAYWRIGHT_API_REWRITE=0 \
@@ -93,6 +101,11 @@ git pull && git checkout <release-tag>
 # rebuild with the same build args as above, then:
 docker compose up -d
 ```
+
+The gitignored FaceLandmarker model is not fetched by `git pull`; keep the
+staged `apps/web/public/models/face-v1/` directory on the build host, or run
+`pnpm --filter @fokuslah/web stage:face /path/to/face_landmarker.task` again
+after a clean checkout or a model-version bump.
 
 Migrations run automatically via the `migrate` service. Destructive migrations require a manual maintenance window (deployment.md §6).
 

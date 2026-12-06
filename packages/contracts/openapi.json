@@ -1924,6 +1924,66 @@
         },
         "type": "array"
       },
+      "AuthHandoffExchangeDto": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_-]{20,128}$",
+            "type": "string"
+          },
+          "codeVerifier": {
+            "pattern": "^[A-Za-z0-9_-]{43,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
+        ],
+        "type": "object"
+      },
+      "AuthHandoffIssueDto": {
+        "additionalProperties": false,
+        "properties": {
+          "clientType": {
+            "default": "ANDROID",
+            "enum": [
+              "ANDROID",
+              "EXTENSION"
+            ],
+            "type": "string"
+          },
+          "codeChallenge": {
+            "pattern": "^[A-Za-z0-9_-]{43,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codeChallenge"
+        ],
+        "type": "object"
+      },
+      "AuthHandoffIssueResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_-]{20,128}$",
+            "type": "string"
+          },
+          "expiresInSeconds": {
+            "exclusiveMinimum": true,
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "expiresInSeconds"
+        ],
+        "type": "object"
+      },
       "AuthResultDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -3509,6 +3569,10 @@
             "maximum": 30,
             "minimum": 1,
             "type": "integer"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
           },
           "frequency": {
             "enum": [
@@ -6294,6 +6358,25 @@
         ],
         "type": "object"
       },
+      "GenerateSessionDraftDto": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
+        ],
+        "type": "object"
+      },
       "GoalsDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -6369,6 +6452,107 @@
         ],
         "type": "object"
       },
+      "HabitPlanDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "habits": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "dailyTarget": {
+                  "default": 1,
+                  "maximum": 30,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "description": {
+                  "default": "",
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                "frequency": {
+                  "enum": [
+                    "DAILY",
+                    "WEEKLY",
+                    "MONTHLY"
+                  ],
+                  "type": "string"
+                },
+                "icon": {
+                  "default": "target",
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "reminderTimes": {
+                  "default": [],
+                  "items": {
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "type": "string"
+                  },
+                  "maxItems": 3,
+                  "type": "array"
+                },
+                "remindersEnabled": {
+                  "default": true,
+                  "type": "boolean"
+                },
+                "timesPerMonth": {
+                  "default": null,
+                  "maximum": 31,
+                  "minimum": 1,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "timesPerWeek": {
+                  "default": null,
+                  "maximum": 7,
+                  "minimum": 1,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "description",
+                "icon",
+                "frequency",
+                "dailyTarget",
+                "timesPerWeek",
+                "timesPerMonth",
+                "reminderTimes",
+                "remindersEnabled"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "habits"
+        ],
+        "type": "object"
+      },
+      "HabitPlanRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "maxLength": 300,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "type": "object"
+      },
       "HabitWithStatsDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -6404,6 +6588,10 @@
             "maximum": 9007199254740991,
             "minimum": -9007199254740991,
             "type": "integer"
+          },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
           },
           "frequency": {
             "enum": [
@@ -6551,6 +6739,7 @@
         "required": [
           "id",
           "name",
+          "description",
           "icon",
           "frequency",
           "timesPerWeek",
@@ -7157,6 +7346,44 @@
           "code",
           "url",
           "expiresAt"
+        ],
+        "type": "object"
+      },
+      "PickSessionTasksRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
+        ],
+        "type": "object"
+      },
+      "PickSessionTasksResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "taskIds": {
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "taskIds"
         ],
         "type": "object"
       },
@@ -9208,6 +9435,60 @@
         ],
         "type": "object"
       },
+      "SessionAiSummaryDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendations": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "recommendations"
+        ],
+        "type": "object"
+      },
+      "SessionDraftDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "STUDY",
+              "WORK",
+              "PERSONAL_PROJECT"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "description"
+        ],
+        "type": "object"
+      },
       "SessionSummaryDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -10127,6 +10408,43 @@
         ],
         "type": "object"
       },
+      "TaskFillRequestDto": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "TaskFillResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "estimatedMinutes": {
+            "maximum": 600,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "priority": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "priority",
+          "estimatedMinutes"
+        ],
+        "type": "object"
+      },
       "TaskListDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -10761,6 +11079,10 @@
             "minimum": 1,
             "type": "integer"
           },
+          "description": {
+            "maxLength": 500,
+            "type": "string"
+          },
           "frequency": {
             "enum": [
               "DAILY",
@@ -10929,6 +11251,45 @@
                 "nullable": true,
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
+              },
+              "backgroundScene": {
+                "enum": [
+                  "NONE",
+                  "CANYON",
+                  "YOUTUBE"
+                ],
+                "type": "string"
+              },
+              "backgroundSettings": {
+                "additionalProperties": false,
+                "properties": {
+                  "blur": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "brightness": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "contrast": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "saturation": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
               },
               "backgroundYoutubeUrl": {
                 "maxLength": 500,
@@ -11477,6 +11838,52 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
               },
+              "backgroundScene": {
+                "enum": [
+                  "NONE",
+                  "CANYON",
+                  "YOUTUBE"
+                ],
+                "type": "string"
+              },
+              "backgroundSettings": {
+                "additionalProperties": false,
+                "properties": {
+                  "blur": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "brightness": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "contrast": {
+                    "maximum": 150,
+                    "minimum": 50,
+                    "type": "integer"
+                  },
+                  "saturation": {
+                    "maximum": 200,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "maximum": 100,
+                    "minimum": -100,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "brightness",
+                  "contrast",
+                  "saturation",
+                  "temperature",
+                  "blur"
+                ],
+                "type": "object"
+              },
               "backgroundYoutubeUrl": {
                 "maxLength": 500,
                 "nullable": true,
@@ -11504,7 +11911,9 @@
               "musicVolume",
               "streamVolume",
               "backgroundAssetId",
-              "backgroundYoutubeUrl"
+              "backgroundYoutubeUrl",
+              "backgroundScene",
+              "backgroundSettings"
             ],
             "type": "object"
           },
@@ -13263,6 +13672,131 @@
         },
         "security": [],
         "summary": "Request a password reset",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/handoff/exchange": {
+      "post": {
+        "operationId": "auth_exchangeHandoff",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthHandoffExchangeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_TOKEN_INVALID"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [],
+        "summary": "Exchange a one-time PKCE handoff code for an Android or Extension session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/handoff/issue": {
+      "post": {
+        "operationId": "auth_issueHandoff",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthHandoffIssueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthHandoffIssueResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          }
+        },
+        "summary": "Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in",
         "tags": [
           "Auth"
         ]
@@ -15671,6 +16205,150 @@
         ]
       }
     },
+    "/api/v1/focus-sessions/generate": {
+      "post": {
+        "operationId": "focusSessions_generateDraft",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateSessionDraftDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDraftDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "TASK_NOT_FOUND"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Generate focus session copy from selected tasks",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/pick-tasks": {
+      "post": {
+        "operationId": "focusSessions_pickTasks",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickSessionTasksRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickSessionTasksResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_TASK_INVALID, VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "TASK_NOT_FOUND"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Pick a focused task set from candidate tasks",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
     "/api/v1/focus-sessions/{id}": {
       "get": {
         "operationId": "focusSessions_detail",
@@ -15802,6 +16480,89 @@
           }
         },
         "summary": "Advance the phase",
+        "tags": [
+          "Focus sessions"
+        ]
+      }
+    },
+    "/api/v1/focus-sessions/{id}/ai-summary": {
+      "post": {
+        "operationId": "focusSessions_aiSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionAiSummaryDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SESSION_NOT_ENDED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Generate an AI summary for an ended session",
         "tags": [
           "Focus sessions"
         ]
@@ -16825,6 +17586,68 @@
           }
         },
         "summary": "Create a habit",
+        "tags": [
+          "Habits"
+        ]
+      }
+    },
+    "/api/v1/habits/plan": {
+      "post": {
+        "operationId": "habits_plan",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitPlanRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitPlanDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Plan habits from a target",
         "tags": [
           "Habits"
         ]
@@ -18253,6 +19076,68 @@
           }
         },
         "summary": "Create a task",
+        "tags": [
+          "Tasks"
+        ]
+      }
+    },
+    "/api/v1/tasks/fill": {
+      "post": {
+        "operationId": "tasks_fill",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskFillRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskFillResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Fill task priority and estimate from the title",
         "tags": [
           "Tasks"
         ]

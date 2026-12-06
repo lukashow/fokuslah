@@ -36,6 +36,12 @@ vi.mock('./hooks', () => ({
       tasksCompleted: [],
     },
   }),
+  useSessionAiSummaryQuery: () => ({
+    data: { summary: 'Good focus.', recommendations: ['Keep going.'] },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
   useFocusSessionHistoryQuery: () => ({
     data: {
       items: [
@@ -92,7 +98,7 @@ it('regression: summary and history keep 99.7% and null stays unavailable (BR-PR
       <FocusHistoryView />
     </NextIntlClientProvider>,
   );
-  expect(screen.getByText('99.7%')).toBeTruthy();
-  expect(screen.getByText('99.7% productive')).toBeTruthy();
+  expect(screen.getAllByText('99.7%').length).toBeGreaterThan(0);
+  expect(screen.getAllByText('99.7% productive').length).toBeGreaterThan(0);
   expect(screen.getByText(en.focus.history.notAvailable)).toBeTruthy();
 });

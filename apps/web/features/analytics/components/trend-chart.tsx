@@ -7,8 +7,8 @@ import {
   Bar,
   CartesianGrid,
   ComposedChart,
-  Legend,
   Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -35,60 +35,97 @@ export function TrendChart({ trend }: { trend: AnalyticsTrend }) {
     goal: point.goalMinutes,
   }));
 
+  const hasProductivity = data.some((point) => point.productivity !== null);
+
   return (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold text-ink dark:text-white">{t('title')}</h2>
-      <div className="h-72 w-full" aria-hidden="true">
+    <div className="flex flex-col gap-3">
+      <div>
+        <h2 className="text-lg font-semibold text-ink dark:text-white">{t('title')}</h2>
+        <p className="text-xs text-muted-foreground">
+          {t('monitoredNote', { percent: Math.round(trend.monitoredShare * 100) })}
+        </p>
+      </div>
+      <div className="h-64 w-full sm:h-72" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#efeff4" />
-            <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-            <YAxis yAxisId="minutes" tick={{ fontSize: 12 }} width={40} />
+          <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#efeff4" vertical={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 11 }} tickMargin={8} minTickGap={12} />
             <YAxis
-              yAxisId="percent"
-              orientation="right"
-              domain={[0, 100]}
-              tick={{ fontSize: 12 }}
-              width={40}
+              tick={{ fontSize: 11 }}
+              width={36}
+              label={{
+                value: t('minutesAxis'),
+                angle: -90,
+                position: 'insideLeft',
+                style: { fontSize: 10, fill: '#8b8b93' },
+              }}
             />
-            <Tooltip />
-            <Legend />
+            <Tooltip
+              formatter={(value: number | string, name: string) => [value, name]}
+              labelFormatter={(label: string) => label}
+            />
             <Bar
-              yAxisId="minutes"
               dataKey="focus"
               name={t('focus')}
               fill="#d3d5fd"
-              radius={[3, 3, 0, 0]}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={48}
             />
             <Bar
-              yAxisId="minutes"
               dataKey="productive"
               name={t('productive')}
               fill="#141414"
-              radius={[3, 3, 0, 0]}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={48}
             />
             <Line
-              yAxisId="minutes"
               type="monotone"
               dataKey="goal"
               name={t('goal')}
-              stroke="#c6e4f8"
+              stroke="#8b5cf6"
               strokeDasharray="4 4"
               dot={false}
-            />
-            <Line
-              yAxisId="percent"
-              type="monotone"
-              dataKey="productivity"
-              name={t('productivity')}
-              stroke="#8b5cf6"
-              dot={false}
+              connectNulls
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>{t('tableCaption')}</caption>
+      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-lavender" /> {t('focus')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-ink dark:bg-white" /> {t('productive')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-0.5 w-3 border-t border-dashed border-violet-500" /> {t('goal')}
+        </span>
+      </div>
+      {hasProductivity ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium text-muted-foreground">{t('productivityAxis')}</p>
+          <div className="h-24 w-full" aria-hidden="true">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -16 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#efeff4" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 10 }} tickMargin={6} minTickGap={12} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} width={36} />
+                <Tooltip formatter={(value: number | string) => [`${value}%`, t('productivity')]} />
+                <Line
+                  type="monotone"
+                  dataKey="productivity"
+                  name={t('productivity')}
+                  stroke="#38bdf8"
+                  strokeWidth={2}
+                  dot={{ r: 2 }}
+                  connectNulls
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      ) : null}
+      <table className="sr-only" aria-label={t('tableCaption')}>
         <thead>
           <tr>
             <th scope="col">{t('date')}</th>
