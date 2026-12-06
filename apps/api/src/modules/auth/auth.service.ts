@@ -131,9 +131,38 @@ export class AuthService {
     client: ClientContext,
   ) {
     let user = await this.repository.findUserByFirebaseUid(identity.uid);
+    if (user?.status === 'PENDING_VERIFICATION') throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
+    if (!identity.method || !identity.subject) throw new AppException('AUTH_INVALID_CREDENTIALS');
+    if (user && !user.firebaseApprovedMethods) {
+      if (!user.emailVerifiedAt || user.email !== identity.email)
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      // A historical UID is not approval for every method attached upstream.
+      // Bootstrap only from the sole verified upstream provider, never a multi-provider record.
+      const baseline = await this.firebase
+        .originalMethodBaseline(identity)
+        .catch((error: unknown) => {
+          if (error instanceof AppException && error.code === 'AUTH_LINK_CONFLICT')
+            throw new AppException('AUTH_INVALID_CREDENTIALS');
+          throw error;
+        });
+      if (!approvedFirebaseIdentity(baseline, identity))
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      const enrolled = await this.repository.enrollFirebaseApprovedMethods(
+        user.id,
+        identity.uid,
+        identity.email,
+        baseline,
+        this.clock.now(),
+      );
+      const current = enrolled ?? (await this.repository.findUserByFirebaseUid(identity.uid));
+      if (current?.id !== user.id || !current.firebaseApprovedMethods)
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      user = current;
+    }
     if (
-      user?.firebaseApprovedMethods &&
-      !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity)
+      user &&
+      (!user.firebaseApprovedMethods ||
+        !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity))
     )
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     if (!user) {
@@ -152,10 +181,7 @@ export class AuthService {
       try {
         user = await this.repository.createUser({
           firebaseUid: identity.uid,
-          firebaseApprovedMethods:
-            identity.method && identity.subject
-              ? { [identity.method]: identity.subject }
-              : undefined,
+          firebaseApprovedMethods: { [identity.method]: identity.subject },
           email: identity.email,
           passwordHash: null,
           displayName: input.displayName ?? pendingDisplayName,
@@ -174,7 +200,7 @@ export class AuthService {
         user = await this.repository.findUserByFirebaseUid(identity.uid);
         if (!user) throw new AppException('AUTH_EMAIL_TAKEN');
         if (
-          user.firebaseApprovedMethods &&
+          !user.firebaseApprovedMethods ||
           !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity)
         )
           throw new AppException('AUTH_INVALID_CREDENTIALS');
@@ -640,7 +666,8 @@ export class AuthService {
         firebaseIdentity instanceof Date
           ? firebaseIdentity
           : firebaseIdentity && new Date(firebaseIdentity.authenticatedAt * 1000),
-      verifiedFirebaseMethod: firebaseIdentity instanceof Date ? undefined : firebaseIdentity?.method,
+      verifiedFirebaseMethod:
+        firebaseIdentity instanceof Date ? undefined : firebaseIdentity?.method,
       ...(passwordVerified && client.clientType === 'WEB' && user.passwordHash
         ? {
             legacyPasswordVerifiedAt: this.clock.now(),

@@ -576,8 +576,7 @@
       "connecting": "Connecting your sign-in method…",
       "connectedReturning": "Connected. Returning to your account…",
       "signInFirst": "Sign in to your existing account first.",
-      "allLinked": "All available methods are already connected.",
-      "legacy": "Use your original Fokuslah! password"
+      "allLinked": "All available methods are already connected."
     },
     "canyon": {
       "copyright": "© 2026 Stuck Queue Valley. Licensed under MIT.",
@@ -648,7 +647,7 @@
       "retryAction": "Try again",
       "verificationSent": "Check your inbox to verify your email, then return here and use the same sign-in method to continue.",
       "githubEmailRequired": "GitHub didn’t provide an email address that can receive verification mail. Use a reachable email address on GitHub or choose another sign-in method.",
-      "accountSignInConflict": "An account with this email already exists. Sign in using the method you originally used, such as Google.",
+      "accountSignInConflict": "An account with this email already exists. Sign in with a method already connected to that account, then connect the new method in Settings.",
       "passwordRules": {
         "localTitle": "Basic password requirements",
         "title": "Password requirements",

@@ -134,6 +134,30 @@ export class AuthRepository {
     });
   }
 
+  async enrollFirebaseApprovedMethods(
+    userId: string,
+    uid: string,
+    email: string,
+    methods: FirebaseApprovedMethods,
+    now: Date,
+  ): Promise<UserRow | undefined> {
+    const [user] = await this.db
+      .update(users)
+      .set({ firebaseApprovedMethods: methods, updatedAt: now })
+      .where(
+        and(
+          eq(users.id, userId),
+          eq(users.firebaseUid, uid),
+          eq(users.email, email),
+          isNotNull(users.emailVerifiedAt),
+          ne(users.status, 'PENDING_VERIFICATION'),
+          isNull(users.firebaseApprovedMethods),
+        ),
+      )
+      .returning();
+    return user;
+  }
+
   async findUserByEmail(email: string): Promise<UserRow | undefined> {
     const [user] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
     return user;

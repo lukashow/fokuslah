@@ -31,6 +31,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Retire the separate legacy sign-in option when Web broker sign-in is enabled. Flag-off Web fallback and existing client APIs are unchanged (CR-0037).
+
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
 - **web:** Account puts the photo edit pencil on the avatar, shows colored private status markers in the picker and on the avatar, and returns to Account automatically after a successful direct connection. Re-authentication still appears when fresh proof is needed (CR-0035).
 - **web:** Simplified the Account status picker to No status, Online, and Offline. The helper copy was removed; previously saved custom statuses remain stored (CR-0035).
@@ -62,6 +64,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **shared/api:** Decouple Android focus and daily enforcement lock computation in `computeEnforcementState` from browser `focusModeEnabled` / `dailyAccountabilityEnabled`, so Android app blocking activates whenever `androidFocusEnabled` or `androidDailyEnabled` is enabled even when browser blocking is off.
 - **web:** Decouple Mobile App Blocking from Hand Detection in `FocusProctoringPanel` so selecting mobile app blocking checks registered Android devices (`GET /devices`) and persists `androidFocusEnabled` / `focusModeEnabled` on session start instead of triggering a camera Hand-Detection Companion Offer (`POST /companion-offers`).
 - **android:** Default the Hand Detection Camera Companion (`CameraCompanionPipeline`) to the front camera (`DEFAULT_FRONT_CAMERA`) with rear-camera fallback.
+- **api:** Pin historical Web broker accounts to their verified, unambiguous original provider at sign-in, and require a provider subject on signup (CR-0033).
+- **web:** Clear proof and sign out of the provider session on a failed or cancelled link. If a Connect popup is blocked, continue in the current tab (CR-0033, CR-0035).
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
