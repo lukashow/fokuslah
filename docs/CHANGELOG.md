@@ -59,6 +59,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **shared/api:** Decouple Android focus and daily enforcement lock computation in `computeEnforcementState` from browser `focusModeEnabled` / `dailyAccountabilityEnabled`, so Android app blocking activates whenever `androidFocusEnabled` or `androidDailyEnabled` is enabled even when browser blocking is off.
 - **web:** Decouple Mobile App Blocking from Hand Detection in `FocusProctoringPanel` so selecting mobile app blocking checks registered Android devices (`GET /devices`) and persists `androidFocusEnabled` / `focusModeEnabled` on session start instead of triggering a camera Hand-Detection Companion Offer (`POST /companion-offers`).
 - **android:** Default the Hand Detection Camera Companion (`CameraCompanionPipeline`) to the front camera (`DEFAULT_FRONT_CAMERA`) with rear-camera fallback.
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
