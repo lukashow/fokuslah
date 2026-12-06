@@ -49,6 +49,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
 - **web:** Analytics and the dashboard now show localized distraction source/category labels and session categories instead of raw message keys.
 - **web:** Keep signup confirmation on a localized loading screen through the onboarding handoff and hide its redundant Sign in link (CR-0030).
 - **web:** Show progress when an email link opens, and handle verification already completed in another tab without treating a normal handoff as an expired link (CR-0029).
