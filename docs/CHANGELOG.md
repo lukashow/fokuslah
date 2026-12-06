@@ -33,6 +33,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Webcam calibration now waits 5 s before the first point, settles 0.5 s between points, takes one gaze pass instead of two, pauses 5 s between the head and gaze parts, and can be exited back to the previous state or the focus setup page.
+- **web:** Face and eye tracking can now be recalibrated from its proctoring card, and the extension/phone cards gain small in-card refresh/reconnect actions.
 - **web:** Viewing an active session from another device or tab now opens a full-screen “running elsewhere” dialog with switch-to-this-device and end-session actions instead of a small banner.
 - **web:** A focus setup now drops selected task IDs that are no longer in TODO (for example after completing them), keeping the selected count and the started session payload consistent.
 - **web:** Serve focus-session sounds from the static `/sounds` path and keep the YouTube ambience volume enabled unless a separate music track is actually playing.
@@ -66,6 +68,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Loss of face or gaze now needs 30 s to count as one violation; the reminder chimes every 10 s until acknowledged or recovered and can be snoozed for a minute.
+- **web:** The active focus HUD gains a **Face and eye tracking** widget with a local live preview, head/gaze readings and monitoring state.
 - **web:** Explain expired linking attempts and sign-in method conflicts when returning from Google or GitHub (CR-0035).
 - **web:** Starting a session blocked by missing monitoring consent now names Settings → Monitoring instead of showing the generic error.
 - **web:** Ship the self-hosted FaceLandmarker model and wasm runtime in the production image so camera calibration loads the model instead of failing with a 404; the release image build now rejects a missing or corrupt staged model.
