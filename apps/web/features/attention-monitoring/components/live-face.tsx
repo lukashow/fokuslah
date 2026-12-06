@@ -98,7 +98,9 @@ export function LiveFace({
                 muted
                 className="size-full scale-x-[-1] object-cover"
                 data-testid="face-live-video"
-                style={{ visibility: reading ? 'visible' : 'hidden' }}
+                style={{
+                  visibility: runtime.camera.state.kind === 'running' ? 'visible' : 'hidden',
+                }}
               />
               {!reading ? (
                 <p className="absolute inset-0 grid place-items-center p-4 text-center text-xs text-white/80">
