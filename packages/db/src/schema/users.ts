@@ -43,6 +43,7 @@ export const users = pgTable(
     firebaseUid: text(),
     firebaseApprovedMethods: jsonb().$type<FirebaseApprovedMethods>(),
     displayName: text().notNull(),
+    pronouns: text(),
     displayNameRequired: boolean().notNull().default(false),
     role: userRoleEnum().notNull().default('USER'),
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),
