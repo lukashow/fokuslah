@@ -219,6 +219,15 @@ export class AccountRepository {
   }
 
   /** BR-DATA-04: every owned entity, with credentials and token hashes removed. */
+  async exportAvatarId(userId: string) {
+    const [row] = await this.db
+      .select({ id: users.profileAvatarId })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return row?.id;
+  }
+
   async exportData(userId: string): Promise<Record<string, unknown>> {
     const [account] = await this.db
       .select({
@@ -226,6 +235,7 @@ export class AccountRepository {
         email: users.email,
         displayName: users.displayName,
         pronouns: users.pronouns,
+        profileStatus: users.profileStatus,
         userCategory: users.userCategory,
         focusAims: users.focusAims,
         role: users.role,
