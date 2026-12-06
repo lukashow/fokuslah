@@ -31,6 +31,7 @@ export const APP_ROUTES = {
 
   SETTINGS: '/settings',
   SETTINGS_PROFILE: '/settings/profile',
+  SETTINGS_ACCOUNT: '/settings/account',
   SETTINGS_PREFERENCES: '/settings/preferences',
   SETTINGS_GOALS: '/settings/goals',
   SETTINGS_NOTIFICATIONS: '/settings/notifications',
