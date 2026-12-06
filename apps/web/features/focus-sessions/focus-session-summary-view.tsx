@@ -5,7 +5,7 @@ import { APP_ROUTES } from '@fokuslah/shared';
 import type { GoalProgress } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { Badge, PillButton, PillLink, Surface } from '@/components/design';
-import { PageSkeleton, SkeletonRows } from '@/components/design/skeleton';
+import { PageSkeleton, Skeleton } from '@/components/design/skeleton';
 import { ScreenTimeline } from '@/features/screen-monitoring/components/screen-timeline';
 import { formatClock } from './timer';
 import { productivityFormat } from './productivity-format';
@@ -104,9 +104,16 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
               {t('ai.title')}
             </h2>
           </div>
-          {aiSummary.isLoading ? (
-            <div role="status" aria-label={t('ai.loading')}>
-              <SkeletonRows count={2} />
+          {!aiSummary.data && !aiSummary.isError ? (
+            <div role="status" aria-label={t('ai.loading')} className="flex flex-col gap-2 py-1">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-11/12" />
+              <Skeleton className="h-4 w-4/5" />
+              <div className="mt-2 flex flex-col gap-1.5">
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="h-3 w-10/12" />
+                <Skeleton className="h-3 w-9/12" />
+              </div>
               <span className="sr-only">{t('ai.loading')}</span>
             </div>
           ) : aiSummary.isError ? (
@@ -222,9 +229,13 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
                     className="rounded-tile border border-black/10 bg-white/60 p-3 dark:border-white/10 dark:bg-white/5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="min-w-0 truncate text-sm font-medium text-ink dark:text-white">
-                        {titleFor(task.taskId)}
-                      </span>
+                      {detail.isLoading ? (
+                        <Skeleton className="h-4 w-32" />
+                      ) : (
+                        <span className="min-w-0 truncate text-sm font-medium text-ink dark:text-white">
+                          {titleFor(task.taskId)}
+                        </span>
+                      )}
                       <span className="text-xs tabular-nums text-muted-foreground">
                         {formatClock(task.focusSeconds)} focus ·{' '}
                         {formatClock(task.productiveSeconds)} productive
@@ -309,7 +320,12 @@ export function FocusSessionSummaryView({ sessionId }: { sessionId: string }) {
               </button>
             </>
           ) : (
-            <p role="status">{tScreen('loading')}</p>
+            <div role="status" aria-label={tScreen('loading')} className="grid gap-2">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-10/12" />
+              <span className="sr-only">{tScreen('loading')}</span>
+            </div>
           )}
         </section>
       )}

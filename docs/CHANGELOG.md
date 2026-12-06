@@ -75,6 +75,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** The session summary now shows skeleton placeholders for the AI overview, per-task titles and screen timeline while their data loads.
 - **web:** A screen share granted during focus setup no longer stops when the active session opens; transient lease denials are retried instead of tearing down the share. Resume screen sharing after a refresh re-requests the lease and restarts the capture without asking for consent again. Host loss or a component remount now only suspends checks; the lease keeps the capture track until revoke, session end or navigation away.
 - **api:** Screen checks no longer fail with `AI_PROVIDER_UNAVAILABLE` when ILMU is configured with the legacy shorthand `AI_MODEL_SCREEN=ilmu`; it resolves to the reviewed `ilmu-vision-v1.3` model.
 - **web:** Losing the face or moving the head out of range now needs 30 s to count as one violation; the reminder chimes every 10 s until acknowledged or recovered and can be snoozed for a minute.
