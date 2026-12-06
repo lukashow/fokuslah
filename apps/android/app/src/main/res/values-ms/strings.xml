@@ -8,7 +8,8 @@
     <string name="login_button">Log masuk</string>
     <string name="login_browser_button">Log masuk dengan Fokuslah! Web</string>
     <string name="login_browser_subtitle">Menyokong akaun E-mel, Google dan GitHub</string>
-    <string name="login_legacy_divider">Atau kata laluan lama</string>
+    <string name="login_legacy_debug_toggle">Log masuk kata laluan lama (Debug)</string>
+    <string name="login_legacy_debug_hide">Sembunyikan kata laluan lama</string>
     <string name="login_register">Tiada akaun? Daftar</string>
     <string name="login_error_required">E-mel dan kata laluan diperlukan</string>
     <string name="login_error_credentials">E-mel atau kata laluan tidak sah</string>

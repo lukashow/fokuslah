@@ -8,7 +8,8 @@
     <string name="login_button">Log in</string>
     <string name="login_browser_button">Sign in with Fokuslah! Web</string>
     <string name="login_browser_subtitle">Supports Email, Google, and GitHub accounts</string>
-    <string name="login_legacy_divider">Or legacy password</string>
+    <string name="login_legacy_debug_toggle">Legacy password login (Debug)</string>
+    <string name="login_legacy_debug_hide">Hide legacy password login</string>
     <string name="login_register">Don\'t have an account? Register</string>
     <string name="login_error_required">Email and password are required</string>
     <string name="login_error_credentials">Invalid email or password</string>
