@@ -2,23 +2,39 @@ package com.stuckqueuevalley.fokuslah.ui.navigation
 
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import java.util.Locale
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.stuckqueuevalley.fokuslah.BuildConfig
+import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistScreen
 import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistViewModel
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
@@ -36,12 +52,19 @@ import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
+import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabScreen
+import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabViewModel
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusScreen
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusViewModel
+import com.stuckqueuevalley.fokuslah.ui.tasks.TasksTabScreen
+import com.stuckqueuevalley.fokuslah.ui.tasks.TasksTabViewModel
+import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
 object Routes {
     const val LOGIN = "login"
     const val HOME = "home"
+    const val TASKS = "tasks"
+    const val STATS = "stats"
     const val SETTINGS = "settings"
     const val DEVICES = "devices"
     const val COMPANION = "companion"
@@ -49,6 +72,21 @@ object Routes {
     const val ALLOWLIST = "allowlist"
     const val LOCKDOWN_SCAN = "lockdown_scan"
 }
+
+private data class BottomTab(
+    val route: String,
+    @StringRes val labelRes: Int,
+    @DrawableRes val iconRes: Int,
+)
+
+private val bottomTabs = listOf(
+    BottomTab(Routes.HOME, R.string.nav_home, R.drawable.ic_tabler_home),
+    BottomTab(Routes.TASKS, R.string.nav_tasks, R.drawable.ic_tabler_list_check),
+    BottomTab(Routes.STATS, R.string.nav_stats, R.drawable.ic_tabler_chart_bar),
+    BottomTab(Routes.SETTINGS, R.string.nav_settings, R.drawable.ic_tabler_settings),
+)
+
+private val topLevelRoutes = bottomTabs.map { it.route }.toSet()
 
 @Composable
 fun FokuslahNavHost(
@@ -72,6 +110,9 @@ fun FokuslahNavHost(
         if (authState == AuthSessionState.AUTHENTICATED) Routes.HOME else Routes.LOGIN
     }
     val companionState by companionOfferViewModel.state.collectAsStateWithLifecycle()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = authState == AuthSessionState.AUTHENTICATED && currentRoute in topLevelRoutes
 
     LaunchedEffect(authState) {
         if (authState == AuthSessionState.UNAUTHENTICATED &&
@@ -93,175 +134,257 @@ fun FokuslahNavHost(
     }
 
     LaunchedEffect(pendingLockdownCode, authState) {
-        if (!pendingLockdownCode.isNullOrBlank() && authState == AuthSessionState.AUTHENTICATED) {
+        if (BuildConfig.ENABLE_APP_BLOCKING &&
+            !pendingLockdownCode.isNullOrBlank() &&
+            authState == AuthSessionState.AUTHENTICATED
+        ) {
             navController.navigate(Routes.LOCKDOWN_SCAN) {
                 launchSingleTop = true
             }
         }
     }
 
-    NavHost(navController = navController, startDestination = startDestination) {
-        composable(Routes.LOGIN) {
-            val vm: LoginViewModel = hiltViewModel()
-            val endpointVm: EndpointSettingsViewModel = hiltViewModel()
-            val state by vm.state.collectAsStateWithLifecycle()
-            val endpointState by endpointVm.state.collectAsStateWithLifecycle()
-            LoginScreen(
-                state = state,
-                onEmailChange = vm::onEmailChange,
-                onPasswordChange = vm::onPasswordChange,
-                onLogin = vm::login,
-                onBrowserSignIn = {
-                    val handoffUrl = vm.prepareBrowserSignIn(Locale.getDefault().toLanguageTag())
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(handoffUrl))
-                    runCatching { context.startActivity(intent) }
-                },
-                onRegisterClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("${endpointVm.currentWebAppUrl}/register"),
-                    )
-                    runCatching { context.startActivity(intent) }
-                },
-                onLoginSuccess = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
+    val palette = MaterialTheme.fokuslahColors
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(
+                    containerColor = palette.navSurface,
+                    tonalElevation = 0.dp,
+                ) {
+                    for (tab in bottomTabs) {
+                        val selected = currentRoute == tab.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(tab.iconRes),
+                                    contentDescription = stringResource(tab.labelRes),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = stringResource(tab.labelRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            },
+                        )
                     }
-                },
-                endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
-                onOpenEndpointSettings = endpointVm::syncFromStorage,
-                onApiUrlChange = endpointVm::onApiUrlChange,
-                onWebAppUrlChange = endpointVm::onWebAppUrlChange,
-                onSaveEndpoints = { onSaved -> endpointVm.save { onSaved() } },
-                onResetEndpoints = { onReset -> endpointVm.resetToDefaults { onReset() } },
-            )
-        }
-        composable(Routes.HOME) {
-            val statusVm: HomeStatusViewModel = hiltViewModel()
-            val unlockVm: UnlockViewModel = hiltViewModel()
-            val statusState by statusVm.state.collectAsStateWithLifecycle()
-            val unlockState by unlockVm.state.collectAsStateWithLifecycle()
-            HomeStatusScreen(
-                state = statusState,
-                unlockState = unlockState,
-                onRefresh = statusVm::refresh,
-                onToggleFocusLock = statusVm::toggleFocusLock,
-                onToggleDailyLock = statusVm::toggleDailyLock,
-                onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
-                onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
-                onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
-                onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
-                onOpenDevices = { navController.navigate(Routes.DEVICES) },
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                onPhraseChange = unlockVm::onPhraseChange,
-                onTemporaryUnlock = unlockVm::requestTemporaryUnlock,
-                onEmergencyUnlock = unlockVm::requestEmergencyUnlock,
-                onDismissUnlock = unlockVm::reset,
-            )
-        }
-        composable(Routes.PERMISSIONS) {
-            PermissionsScreen(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.ALLOWLIST) {
-            val vm: AllowlistViewModel = hiltViewModel()
-            val state by vm.state.collectAsStateWithLifecycle()
-            AllowlistScreen(
-                state = state,
-                onSearchChange = vm::onSearchChange,
-                onToggleFocus = vm::toggleFocus,
-                onToggleDaily = vm::toggleDaily,
-                onSave = vm::save,
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.LOCKDOWN_SCAN) {
-            val vm: LockdownScanViewModel = hiltViewModel()
-            val state by vm.state.collectAsStateWithLifecycle()
-            LockdownScanScreen(
-                state = state,
-                initialCode = pendingLockdownCode,
-                onCodeInputChange = vm::onCodeInputChange,
-                onSubmitCode = vm::submitCode,
-                onClaimed = {
-                    onConsumeLockdownCode()
-                    navController.popBackStack()
-                },
-                onBack = {
-                    onConsumeLockdownCode()
-                    navController.popBackStack()
-                },
-            )
-        }
-        composable(Routes.SETTINGS) {
-            val vm: SettingsViewModel = hiltViewModel()
-            val endpointVm: EndpointSettingsViewModel = hiltViewModel()
-            val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
-            val endpointState by endpointVm.state.collectAsStateWithLifecycle()
-            SettingsScreen(
-                isLoggingOut = isLoggingOut,
-                onLogoutClick = {
-                    vm.logout {
-                        navController.navigate(Routes.LOGIN) {
-                            popUpTo(0) { inclusive = true }
+                }
+            }
+        },
+    ) { scaffoldPadding ->
+        NavHost(navController = navController, startDestination = startDestination) {
+            composable(Routes.LOGIN) {
+                val vm: LoginViewModel = hiltViewModel()
+                val endpointVm: EndpointSettingsViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                val endpointState by endpointVm.state.collectAsStateWithLifecycle()
+                LoginScreen(
+                    state = state,
+                    onEmailChange = vm::onEmailChange,
+                    onPasswordChange = vm::onPasswordChange,
+                    onLogin = vm::login,
+                    onBrowserSignIn = {
+                        val handoffUrl = vm.prepareBrowserSignIn(Locale.getDefault().toLanguageTag())
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(handoffUrl))
+                        runCatching { context.startActivity(intent) }
+                    },
+                    onRegisterClick = {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("${endpointVm.currentWebAppUrl}/register"),
+                        )
+                        runCatching { context.startActivity(intent) }
+                    },
+                    onLoginSuccess = {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.LOGIN) { inclusive = true }
                         }
-                    }
-                },
-                onDevicesClick = { navController.navigate(Routes.DEVICES) },
-                endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
-                onApiUrlChange = endpointVm::onApiUrlChange,
-                onWebAppUrlChange = endpointVm::onWebAppUrlChange,
-                onSaveEndpoints = {
-                    endpointVm.save { loggedOut ->
-                        if (loggedOut) {
+                    },
+                    endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
+                    onOpenEndpointSettings = endpointVm::syncFromStorage,
+                    onApiUrlChange = endpointVm::onApiUrlChange,
+                    onWebAppUrlChange = endpointVm::onWebAppUrlChange,
+                    onSaveEndpoints = { onSaved -> endpointVm.save { onSaved() } },
+                    onResetEndpoints = { onReset -> endpointVm.resetToDefaults { onReset() } },
+                )
+            }
+            composable(Routes.HOME) {
+                val statusVm: HomeStatusViewModel = hiltViewModel()
+                val unlockVm: UnlockViewModel = hiltViewModel()
+                val statusState by statusVm.state.collectAsStateWithLifecycle()
+                val unlockState by unlockVm.state.collectAsStateWithLifecycle()
+                HomeStatusScreen(
+                    state = statusState,
+                    unlockState = unlockState,
+                    onRefresh = { statusVm.refresh() },
+                    onAutoRefresh = statusVm::refreshIfStale,
+                    onQuickLogWater = { statusVm.logQuickWater() },
+                    onToggleFocusLock = statusVm::toggleFocusLock,
+                    onToggleDailyLock = statusVm::toggleDailyLock,
+                    onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
+                    onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
+                    onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
+                    onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
+                    onOpenDevices = { navController.navigate(Routes.DEVICES) },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onPhraseChange = unlockVm::onPhraseChange,
+                    onTemporaryUnlock = unlockVm::requestTemporaryUnlock,
+                    onEmergencyUnlock = unlockVm::requestEmergencyUnlock,
+                    onDismissUnlock = unlockVm::reset,
+                    contentPadding = scaffoldPadding,
+                )
+            }
+            composable(Routes.TASKS) {
+                val vm: TasksTabViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                TasksTabScreen(
+                    state = state,
+                    onRefresh = { vm.refresh() },
+                    onAutoRefresh = vm::refreshIfStale,
+                    onSelectFilter = vm::setFilter,
+                    onToggleTaskDone = vm::toggleTaskDone,
+                    onCreateTask = vm::createTask,
+                    onClearCreateError = vm::clearCreateError,
+                    onToggleHabitCheckIn = vm::toggleHabitCheckIn,
+                    onLogWater = vm::logWater,
+                    contentPadding = scaffoldPadding,
+                )
+            }
+            composable(Routes.STATS) {
+                val vm: StatsTabViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                StatsTabScreen(
+                    state = state,
+                    onSelectRange = vm::selectRange,
+                    onRefresh = { vm.refresh() },
+                    onAutoRefresh = vm::refreshIfStale,
+                    contentPadding = scaffoldPadding,
+                )
+            }
+            composable(Routes.PERMISSIONS) {
+                PermissionsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.ALLOWLIST) {
+                val vm: AllowlistViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                AllowlistScreen(
+                    state = state,
+                    onSearchChange = vm::onSearchChange,
+                    onToggleFocus = vm::toggleFocus,
+                    onToggleDaily = vm::toggleDaily,
+                    onSave = vm::save,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.LOCKDOWN_SCAN) {
+                val vm: LockdownScanViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                LockdownScanScreen(
+                    state = state,
+                    initialCode = pendingLockdownCode,
+                    onCodeInputChange = vm::onCodeInputChange,
+                    onSubmitCode = vm::submitCode,
+                    onClaimed = {
+                        onConsumeLockdownCode()
+                        navController.popBackStack()
+                    },
+                    onBack = {
+                        onConsumeLockdownCode()
+                        navController.popBackStack()
+                    },
+                )
+            }
+            composable(Routes.SETTINGS) {
+                val vm: SettingsViewModel = hiltViewModel()
+                val endpointVm: EndpointSettingsViewModel = hiltViewModel()
+                val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+                val profile by vm.profile.collectAsStateWithLifecycle()
+                val endpointState by endpointVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) { vm.loadProfile() }
+                SettingsScreen(
+                    isLoggingOut = isLoggingOut,
+                    profile = profile,
+                    onLogoutClick = {
+                        vm.logout {
                             navController.navigate(Routes.LOGIN) {
                                 popUpTo(0) { inclusive = true }
                             }
                         }
-                    }
-                },
-                onResetEndpoints = {
-                    endpointVm.resetToDefaults { loggedOut ->
-                        if (loggedOut) {
-                            navController.navigate(Routes.LOGIN) {
-                                popUpTo(0) { inclusive = true }
+                    },
+                    onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                    endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
+                    onApiUrlChange = endpointVm::onApiUrlChange,
+                    onWebAppUrlChange = endpointVm::onWebAppUrlChange,
+                    onSaveEndpoints = {
+                        endpointVm.save { loggedOut ->
+                            if (loggedOut) {
+                                navController.navigate(Routes.LOGIN) {
+                                    popUpTo(0) { inclusive = true }
+                                }
                             }
                         }
-                    }
-                },
-            )
-        }
-        composable(Routes.DEVICES) {
-            val vm: DevicesViewModel = hiltViewModel()
-            val state by vm.state.collectAsStateWithLifecycle()
-            DevicesScreen(
-                state = state,
-                onRefresh = vm::load,
-                onStartRename = vm::startRename,
-                onRenameTextChange = vm::onRenameTextChange,
-                onConfirmRename = vm::confirmRename,
-                onCancelRename = vm::cancelRename,
-                onRemove = vm::remove,
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.COMPANION) {
-            val companionVm: CameraCompanionViewModel = hiltViewModel()
-            val connState by companionVm.connectionState.collectAsStateWithLifecycle()
-            val monitoringState by companionVm.monitoringState.collectAsStateWithLifecycle()
-            CameraCompanionScreen(
-                connectionState = connState,
-                monitoringState = monitoringState,
-                onStartService = { companionVm.startService(context) },
-                onStartCalibration = companionVm::startCalibration,
-                onCancelCalibration = companionVm::cancelCalibration,
-                onTogglePreview = companionVm::togglePreview,
-                onAttachPreview = companionVm::attachPreview,
-                onDetachPreview = companionVm::detachPreview,
-                onStop = {
-                    companionVm.stopCompanion(context)
-                    navController.popBackStack()
-                },
-            )
+                    },
+                    onResetEndpoints = {
+                        endpointVm.resetToDefaults { loggedOut ->
+                            if (loggedOut) {
+                                navController.navigate(Routes.LOGIN) {
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            }
+                        }
+                    },
+                    contentPadding = scaffoldPadding,
+                )
+            }
+            composable(Routes.DEVICES) {
+                val vm: DevicesViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                DevicesScreen(
+                    state = state,
+                    onRefresh = vm::load,
+                    onStartRename = vm::startRename,
+                    onRenameTextChange = vm::onRenameTextChange,
+                    onConfirmRename = vm::confirmRename,
+                    onCancelRename = vm::cancelRename,
+                    onRemove = vm::remove,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.COMPANION) {
+                val companionVm: CameraCompanionViewModel = hiltViewModel()
+                val connState by companionVm.connectionState.collectAsStateWithLifecycle()
+                val monitoringState by companionVm.monitoringState.collectAsStateWithLifecycle()
+                CameraCompanionScreen(
+                    connectionState = connState,
+                    monitoringState = monitoringState,
+                    onStartService = { companionVm.startService(context) },
+                    onStartCalibration = companionVm::startCalibration,
+                    onCancelCalibration = companionVm::cancelCalibration,
+                    onTogglePreview = companionVm::togglePreview,
+                    onAttachPreview = companionVm::attachPreview,
+                    onDetachPreview = companionVm::detachPreview,
+                    onStop = {
+                        companionVm.stopCompanion(context)
+                        navController.popBackStack()
+                    },
+                )
+            }
         }
     }
 

@@ -18,16 +18,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +40,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,6 +55,11 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.domain.enforcement.AllowedApps
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahAuraBackground
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahOutlinedPillButton
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahRadii
 import java.util.concurrent.Executors
 
 /**
@@ -91,88 +100,101 @@ fun LockdownScanScreen(
         if (state.claimed) onClaimed()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lockdown_scan_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_tabler_arrow_left),
-                            contentDescription = stringResource(R.string.common_back),
+    FokuslahAuraBackground {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    title = {
+                        Text(
+                            text = stringResource(R.string.lockdown_scan_title),
+                            style = MaterialTheme.typography.headlineMedium,
                         )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.lockdown_scan_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            if (hasCameraPermission && !state.claimed) {
-                QrCameraPreview(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(260.dp),
-                    onCodeDetected = { raw ->
-                        if (!state.isSubmitting) onSubmitCode(raw)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_tabler_arrow_left),
+                                contentDescription = stringResource(R.string.common_back),
+                            )
+                        }
                     },
                 )
-            } else if (!hasCameraPermission) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    OutlinedButton(
-                        onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
-                    ) {
-                        Text(stringResource(R.string.lockdown_scan_grant_camera))
+            },
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                FokuslahCard {
+                    Text(
+                        text = stringResource(R.string.lockdown_scan_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    if (hasCameraPermission && !state.claimed) {
+                        QrCameraPreview(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(260.dp)
+                                .clip(RoundedCornerShape(FokuslahRadii.Tile)),
+                            onCodeDetected = { raw ->
+                                if (!state.isSubmitting) onSubmitCode(raw)
+                            },
+                        )
+                    } else if (!hasCameraPermission) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            FokuslahOutlinedPillButton(
+                                text = stringResource(R.string.lockdown_scan_grant_camera),
+                                onClick = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+                            )
+                        }
                     }
                 }
-            }
 
-            OutlinedTextField(
-                value = state.codeInput,
-                onValueChange = onCodeInputChange,
-                singleLine = true,
-                enabled = !state.isSubmitting,
-                label = { Text(stringResource(R.string.lockdown_code_label)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+                FokuslahCard {
+                    OutlinedTextField(
+                        value = state.codeInput,
+                        onValueChange = onCodeInputChange,
+                        singleLine = true,
+                        enabled = !state.isSubmitting,
+                        label = { Text(stringResource(R.string.lockdown_code_label)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
-            state.error?.let { err ->
-                val msg = when (err) {
-                    LockdownScanError.INVALID_CODE -> R.string.lockdown_error_invalid
-                    LockdownScanError.ACCOUNT_MISMATCH -> R.string.lockdown_error_mismatch
-                    LockdownScanError.RATE_LIMITED -> R.string.lockdown_error_rate_limited
-                    LockdownScanError.FEATURE_DISABLED -> R.string.enforcement_error_disabled
-                    LockdownScanError.NETWORK -> R.string.lockdown_error_network
+                    state.error?.let { err ->
+                        val msg = when (err) {
+                            LockdownScanError.INVALID_CODE -> R.string.lockdown_error_invalid
+                            LockdownScanError.ACCOUNT_MISMATCH -> R.string.lockdown_error_mismatch
+                            LockdownScanError.RATE_LIMITED -> R.string.lockdown_error_rate_limited
+                            LockdownScanError.FEATURE_DISABLED -> R.string.enforcement_error_disabled
+                            LockdownScanError.NETWORK -> R.string.lockdown_error_network
+                        }
+                        Text(
+                            text = stringResource(msg),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+
+                    FokuslahPillButton(
+                        text = stringResource(R.string.lockdown_submit_code),
+                        onClick = { onSubmitCode(state.codeInput) },
+                        enabled = !state.isSubmitting && state.codeInput.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-                Text(
-                    text = stringResource(msg),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-
-            Button(
-                onClick = { onSubmitCode(state.codeInput) },
-                enabled = !state.isSubmitting && state.codeInput.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.lockdown_submit_code))
             }
         }
     }

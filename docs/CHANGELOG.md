@@ -16,10 +16,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Bundle the self-hosted Plus Jakarta Sans variable font (`res/font/plus_jakarta_sans.ttf`, SIL OFL 1.1) and apply it across `FokuslahTypography` to match the Web app's typography without external font requests (M8-04).
+- **ci/android:** Update `.github/workflows/release.yml` to build, verify (`apksigner` + `aapt2` Standard permission hygiene), and publish signed `fokuslah-standard-vX.Y.Z.apk` and `fokuslah-full-vX.Y.Z.apk` assets (with `SHA256SUMS.txt`) directly to GitHub Releases on `v*` tags and as workflow artifacts on manual `workflow_dispatch`, fixing signing environment variable names to match `apps/android/app/build.gradle.kts` (M8-04).
+- **android:** Add automatic silent refresh on foreground resume and tab switches plus native pull-to-refresh (`PullToRefreshBox`) on Home, Tasks, and Stats, and apply the Fokuslah Bento design system across all remaining secondary screens (`Devices`, `CameraCompanion`, `CompanionOfferSheet`, `Permissions`, `Allowlist`, `LockdownScan`, and `EndpointSettings`) (M8-04).
+- **android:** Wire live Web productivity data into all four Android tabs — Bento Home dashboard (personalized greeting, live active focus session progress, daily goal ring, focus/productivity KPIs, 1-tap `+250 ml` hydration), interactive Tasks/Habits/Hydration tab (create/complete tasks, daily habit check-ins with streaks, water intake tracker), Stats tab (7d/30d KPI grid, custom Compose daily trend bar chart, recent session history), and Settings user profile card (M8-04).
 - **web:** Settings → Account consolidates private profile details, sign-in methods and Privacy & Data. Optional pronouns are editable, and old privacy settings links still work (CR-0034).
-
 - **web:** Settings → Preferences → Sign-in methods lets owners prove their original sign-in and connect another method to the same account. Legacy passwords are preserved, including for admins. Linking stays off by default (CR-0033, ADR 0034).
-
 - **auth/web/android:** Add one-time PKCE (`S256`) browser sign-in handoff (`POST /api/v1/auth/handoff/issue`, `POST /api/v1/auth/handoff/exchange`, `/[locale]/android-handoff`, and `fokuslah://auth-callback` deep link) so Android users can sign in with Firebase Email/Password, Google, GitHub, or legacy accounts via the web app while preserving Firebase refresh-token revocation checks on Android sessions.
 - **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.
 - **web:** New habits now start from a builder dialog — plan with AI from an intended target, or fill the form manually. AI plans appear as editable, removable drafts saved in one go, and habits gained a description field (FR-TLS-11).
@@ -89,8 +91,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Split Android builds into `standard` and `full` Gradle product flavors from a single codebase (`standard` strips Accessibility Service, Notification Listener, boot receiver, and battery optimization permissions for friction-free GitHub APK sideloading while retaining Hand Detection Companion; `full` keeps all M8-03 App Blocking features), and introduce the Fokuslah Android Design System (Web pastel Bento palette, rounded cards/pills, Aura canvas, goal ring) with a 4-tab bottom navigation shell (`Home`, `Tasks`, `Stats`, `Settings`) (M8-04).
 - **Developer tooling:** Run `pnpm dev:auth` to test local email signup, verification, and simulated Google/GitHub sign-in without staging accounts or Firebase credentials (CR-0028).
-
 - Default-off Firebase Web sign-up and sign-in using existing Fokuslah! sessions, with provider reauthentication for deletion (CR-0025).
 
 - **android:** Configurable API/realtime and web app endpoints in Settings and the Login screen for testing (English, Malay, Simplified Chinese), gated by `BuildConfig.ENABLE_CUSTOM_ENDPOINTS` (`FOKUSLAH_ENABLE_CUSTOM_ENDPOINTS` env/Gradle override), enforcing `https://` in Release builds and automatically signing out when switching API servers.

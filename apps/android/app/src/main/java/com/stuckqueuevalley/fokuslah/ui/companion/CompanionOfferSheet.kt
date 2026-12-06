@@ -1,12 +1,15 @@
 package com.stuckqueuevalley.fokuslah.ui.companion
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
 import com.stuckqueuevalley.fokuslah.domain.companion.ActiveCompanionOffer
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahBadge
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
+import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,6 +48,7 @@ fun CompanionOfferSheet(
     onAccept: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val palette = MaterialTheme.fokuslahColors
     var remainingSeconds by remember(offer.offerId) {
         mutableLongStateOf(remainingSecondsUntil(offer))
     }
@@ -63,12 +71,20 @@ fun CompanionOfferSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_tabler_camera),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(CircleShape)
+                    .background(palette.lavenderTile),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tabler_camera),
+                    contentDescription = null,
+                    tint = palette.onLavenderTile,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
 
             Text(
                 text = stringResource(R.string.companion_offer_title),
@@ -83,10 +99,11 @@ fun CompanionOfferSheet(
                 textAlign = TextAlign.Center,
             )
 
-            Text(
+            FokuslahBadge(
                 text = stringResource(R.string.companion_offer_expires_in, remainingSeconds),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor = palette.peachTile,
+                contentColor = palette.onPeachTile,
+                iconRes = R.drawable.ic_tabler_clock,
             )
 
             if (error != null) {
@@ -110,6 +127,7 @@ fun CompanionOfferSheet(
             Button(
                 onClick = onAccept,
                 enabled = !isAccepting,
+                shape = FokuslahPillShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(TAG_OFFER_ACCEPT),
@@ -127,6 +145,7 @@ fun CompanionOfferSheet(
             OutlinedButton(
                 onClick = onDismiss,
                 enabled = !isAccepting,
+                shape = FokuslahPillShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(TAG_OFFER_DISMISS),
