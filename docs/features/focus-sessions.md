@@ -16,14 +16,15 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 ## 3. User Flows
 
 1. **Setup** (`/focus`, optionally `?taskBlockId=` or `?taskId=`): **What are you working on?** — task picker (search to-do list, planning subtasks grouped by stage task when present (P3), "+ new task"); one task recommended; adding a second shows the hint "One task gives the most accurate proctoring"; pick the current task. Then name, category, intended activity (all pre-filled per BR-SES-19, editable), timer preset/custom, monitoring components (pre-filled from preferences), calibration profile selection → "Continue". A session without tasks is allowed ("Just focus").
-2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → select the permitted SCREEN mode and check its readiness before the screen-share picker (FR-SCR-10); if phone camera → companion QR; then confirmation screen listing configuration → "I'm ready" → 10 s countdown → `POST /focus-sessions`.
+2. **Pre-session** (`/focus/prepare`): if any camera component → calibration check/benchmark (attention-monitoring); if SCREEN → select the permitted SCREEN mode and check its readiness before the screen-share picker (FR-SCR-10); if phone camera → companion QR; then confirmation screen listing configuration → "I'm ready" → preparation countdown (10 s; "Give me another minute" adds 60 s up to three times and is enabled only in the final 30 s of the current window; Quit cancels and releases the screen share) → `POST /focus-sessions`.
 3. **Active** (`/focus/session/[id]`): large timer, phase label, cycle `n / planned`, controls (pause/resume, +5/+10/+15, skip break, stop), monitoring status chips, live productivity, ambience controls, and the **session task panel** (collapsible side panel; bottom sheet on mobile):
    - **Working on:** selected tasks, current one highlighted; click another to make it current (`set-current-task`); "Add/remove tasks" (`set-tasks`, max 5); per-task live focus time; checkbox to mark done (BR-SES-21 prompt for the next task).
    - **Up next** (P3): next subtasks of the same project grouped by ordered stage, with "Focus on this".
    - **To-do:** items due today/overdue and top undated items; check off; "Focus on this" adds to selection.
    - **Quick add:** input that creates a task (BR-SES-23), with a toggle "Add to <project>" when applicable. In P3 inheriting the current project also inherits its stage, if any; clearing the project clears both. Grouping never changes task IDs, session selection or productive-time attribution.
    - **Habits:** only habits due during the session (BR-TLS-11, FR-TLS-24), with progress `n / target`; checking one off updates it without leaving the session.
-4. **Phase end:** host plays chime, shows OS notification if tab hidden, calls `advance`.
+   - **Session sounds:** the host plays the start effect when a FOCUS phase begins, ticks once per second in the final five seconds of FOCUS, plays the finish effect when FOCUS hands over to rest, and plays the lose-focus reminder on a monitoring violation when SOUND alerts are enabled. Volume follows the notification-settings volume.
+4. **Phase end:** host plays the finish/rest effect, shows OS notification if tab hidden, calls `advance`.
 5. **Stop:** confirmation dialog; if completion ratio < 50% → ask optional reason → `end` → summary page.
 6. **Summary** (`/focus/session/[id]/summary`): metrics (journey 5.1), goal progress (5.3), insights (5.4), next actions (5.5).
 7. **Another device / tab:** shows a read-only "Session in progress" banner with remaining time; "Make this device the timer" calls `claim-host`.
@@ -113,6 +114,8 @@ An extension-bound SCREEN start or restart without a ready authenticated install
 - `/focus` setup form, `/focus/prepare`, `/focus/session/[id]`, `/focus/session/[id]/summary`, `/history` (list with filters, links to summaries).
 - Timer display derives remaining time from server state + clock offset every animation frame/1 s; no drifting local counters.
 - Keyboard shortcuts on active page: `Space` pause/resume, `E` extend +5, `S` skip break (when in break). Shown in a help tooltip.
+- Session sounds are first-party `/sounds/*.webm` effects: start, last-five-second tick, rest finish and lose-focus. They respect the SOUND alert preference and notification volume; no third-party audio is requested.
+- Starting a session shows a preparation dialog: a 10 s countdown, "Give me another minute" (max 3, enabled only in the final 30 s of the current window) and Quit (stops the flow and releases the screen share). The session is created only after the countdown reaches zero.
 - Required states: loading, no active session, active (focus/break/paused/auto-paused/host lost), ended, network offline banner (commands disabled, timer keeps displaying from last state).
 - Charts on summary use Recharts (focus vs violation timeline bar). The summary lists per-task focus and productive time, tasks completed during the session, and tasks quick-added.
 - Task panel data comes from `GET /tasks/panel?sessionId=` (productivity-tools FR-TLS-05a) and is invalidated on `session:updated` and task mutations.

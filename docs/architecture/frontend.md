@@ -33,7 +33,7 @@ apps/web/
 ├── lib/                               # api-client.ts (SDK instance), realtime.ts, query-client.ts, env.ts, utils.ts (cn)
 ├── stores/                            # cross-feature Zustand stores (auth, ui)
 ├── styles/globals.css                 # imports @fokuslah/ui theme + tailwind
-├── public/{models,media,icons}/       # MediaPipe models + wasm + vision_bundle.js (copied at build), built-in media, PWA icons
+├── public/{models,media,icons,sounds}/ # MediaPipe models + wasm, built-in media, PWA icons, first-party session sound effects
 ├── media-sources.json                 # licenses for built-in media; pnpm generate:media compiles the seeds
 └── tests/{e2e,manual}/                # Playwright specs, manual QA checklists
 ```
@@ -114,7 +114,7 @@ next-intl with `localePrefix: 'always'`, locales `en` (default), `ms`, `zh-CN`. 
 ## 11. PWA
 
 - `app/manifest.ts` (name, icons 192/512/maskable, `display: standalone`, theme colors).
-- Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, and `/models/*` (MediaPipe) with cache-first. **Never caches `/api/*` responses.**
+- Service worker (hand-written, bundled with esbuild via `pnpm --filter @fokuslah/web build:sw`): handles `push`, `notificationclick`, precaches the offline fallback page, static assets under `/_next/static`, `/models/*` (MediaPipe) and `/sounds/*` (session effects) with cache-first. **Never caches `/api/*` responses.**
 - Monitoring worker: `features/attention-monitoring/worker/*.ts` bundled by esbuild into one classic IIFE script under `public/` (`pnpm --filter @fokuslah/web build:workers`, run before `next build` and `next dev`); the same step copies `@mediapipe/tasks-vision/wasm/*` and `vision_bundle.js` into `public/models/` (architecture/monitoring.md §1; verified in M3-01).
 - Update flow: new SW waits; the app shows an "Update available — reload" banner that posts `SKIP_WAITING` only on user action and is hidden during an active session. Browser push permission and PWA install are offered from `/settings/preferences` (FR-NTF-03).
 
