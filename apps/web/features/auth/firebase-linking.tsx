@@ -19,6 +19,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { useAuthStore } from '@/providers/auth-provider';
 import { PillButton } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
+import { authActionClass } from './auth-action-styles';
 import { AuthErrorAlert } from './auth-error-alert';
 import { AuthPasswordInput, authInputClass } from './auth-password-input';
 import { AuthProgress } from './auth-progress';
@@ -129,7 +130,8 @@ async function startLegacyRedirect(
 export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string | null }) {
   const t = useTranslations('auth.linking');
   const router = useRouter();
-  const direct = methods.some((method) => method === requestedMethod);
+  const directMethod = methods.find((method) => method === requestedMethod);
+  const direct = directMethod !== undefined;
   const restored = useAuthStore(({ restored }) => restored);
   const owner = useAuthStore(({ session }) => session?.userId);
   const [state, setState] = useState<Methods>();
@@ -385,6 +387,17 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     : [];
   const methodLabel = (method: FirebaseLinkMethod) =>
     t(method === 'google.com' ? 'google' : method === 'github.com' ? 'github' : 'password');
+  const directAlreadyConnected = !!(directMethod && state && !available.includes(directMethod));
+  const needsOriginalProof =
+    direct && owner && state && !attempt && !done && !directAlreadyConnected;
+  const originalChoices = state?.methods.length
+    ? state.methods
+    : direct && state?.currentMethod
+      ? [state.currentMethod]
+      : methods;
+  const showOriginalPicker =
+    !direct || originalChoices.length !== 1 || originalChoices[0] !== original;
+  const directActionClass = direct ? authActionClass : undefined;
   if (direct && !problem && (!restored || (owner && (!state || busy || done)))) {
     return (
       <section className="mx-auto w-full max-w-[420px]">
@@ -393,10 +406,31 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     );
   }
   return (
-    <section className="mx-auto grid w-full max-w-[420px] gap-5">
+    <section
+      className={
+        direct
+          ? 'mx-auto grid w-full max-w-[420px] gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6'
+          : 'mx-auto grid w-full max-w-[420px] gap-5'
+      }
+    >
       <header className="grid gap-2 text-center">
-        <h1 className="text-3xl font-semibold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('description')}</p>
+        {directMethod ? (
+          <>
+            <h1 className="text-xl font-semibold">
+              {needsOriginalProof ? t('prove') : t('connect', { method: methodLabel(directMethod) })}
+            </h1>
+            {needsOriginalProof ? (
+              <p className="text-sm text-muted-foreground">
+                {t('connect', { method: methodLabel(directMethod) })}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <h1 className="text-3xl font-semibold">{t('title')}</h1>
+            <p className="text-muted-foreground">{t('description')}</p>
+          </>
+        )}
       </header>
       {problem ? <AuthErrorAlert>{t(problem)}</AuthErrorAlert> : null}
       {!restored || (owner && !state && !problem) ? <p role="status">{t('loading')}</p> : null}
@@ -409,7 +443,11 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
       ) : null}
       {done ? <p role="status">{t('success', { method: methodLabel(target) })}</p> : null}
       {state && owner && !done ? (
-        available.length === 0 ? (
+        directMethod && directAlreadyConnected ? (
+          <p role="status" className="text-center text-sm text-muted-foreground">
+            {t('success', { method: methodLabel(directMethod) })}
+          </p>
+        ) : available.length === 0 ? (
           <p>{t('allLinked')}</p>
         ) : (
           <form
@@ -431,15 +469,13 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
                     onChange={(event) => setPassword(event.target.value)}
                   />
                 ) : null}
-                <PillButton type="submit" disabled={busy}>
+                <PillButton type="submit" className={directActionClass} disabled={busy}>
                   {retryExisting ? t('verifyAgain') : t('connect', { method: methodLabel(target) })}
                 </PillButton>
               </>
             ) : (
               <>
-                {requestedMethod === target ? (
-                  <p className="font-medium">{t('connect', { method: methodLabel(target) })}</p>
-                ) : (
+                {!direct ? (
                   <label className="grid gap-2">
                     {t('newMethod')}
                     <select
@@ -458,8 +494,8 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
                       ))}
                     </select>
                   </label>
-                )}
-                {state.firebaseIdentity ? (
+                ) : null}
+                {state.firebaseIdentity && showOriginalPicker ? (
                   <label className="grid gap-2">
                     {t('originalMethod')}
                     <select
@@ -471,13 +507,18 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
                         if (value) setOriginal(value);
                       }}
                     >
-                      {(state.methods.length ? state.methods : methods).map((item) => (
+                      {originalChoices.map((item) => (
                         <option key={item} value={item}>
                           {methodLabel(item)}
                         </option>
                       ))}
                     </select>
                   </label>
+                ) : state.firebaseIdentity && direct && original !== 'password' ? (
+                  <p className="flex flex-wrap justify-center gap-2 text-sm text-muted-foreground">
+                    <span>{t('originalMethod')}</span>
+                    <span className="font-medium text-foreground">{methodLabel(original)}</span>
+                  </p>
                 ) : null}
                 {state.firebaseIdentity && original === 'password' ? (
                   <label className="grid gap-2">
@@ -501,7 +542,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
                     onChange={(event) => setPassword(event.target.value)}
                   />
                 ) : null}
-                <PillButton type="submit" disabled={busy}>
+                <PillButton type="submit" className={directActionClass} disabled={busy}>
                   {t('prove')}
                 </PillButton>
               </>
