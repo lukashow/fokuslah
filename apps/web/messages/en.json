@@ -1319,6 +1319,9 @@
         "button": "Fill it for me",
         "generating": "Filling…",
         "error": "Could not fill the task. Try again."
+      },
+      "plan": {
+        "button": "Plan task for me"
       }
     },
     "quickAdd": {
@@ -1368,6 +1371,35 @@
       "noSessions": "No linked sessions yet.",
       "blocks": "Planned blocks",
       "noBlocks": "No planned blocks."
+    },
+    "plan": {
+      "eyebrow": "AI task planner",
+      "title": "Plan this task for me",
+      "body": "Upload the assignment brief (up to 3 PDF or image files, 1 MB each) and add optional context. AI will split it into tasks with due dates, estimates and priorities.",
+      "close": "Close",
+      "selectFiles": "Assignment documents",
+      "hint": "Up to {max} files. PDF, JPG, JPEG or PNG, 1 MB each.",
+      "removeFile": "Remove {name}",
+      "context": "Additional context (optional)",
+      "contextPlaceholder": "e.g. I can only work evenings; the final demo is in week 12.",
+      "contextCount": "{count}/{max} characters",
+      "plan": "Plan tasks",
+      "planning": "Planning…",
+      "maxFiles": "Choose at most {max} files.",
+      "tooLarge": "Each file must be {megabytes} MB or smaller.",
+      "unsupported": "Only PDF, JPG, JPEG and PNG files are accepted.",
+      "error": "The assignment could not be planned. Try again.",
+      "found": "Found {count} tasks. Choose the ones to add.",
+      "selectAll": "Select all",
+      "empty": "No tasks were found.",
+      "back": "Choose files again",
+      "adding": "Adding…",
+      "addSelected": "Add selected ({count})",
+      "minutes": "{minutes} min",
+      "noEstimate": "No estimate",
+      "due": "Due {date}",
+      "noDueDate": "No due date",
+      "rationaleTitle": "Why this plan"
     }
   },
   "focus": {

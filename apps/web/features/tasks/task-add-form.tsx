@@ -7,6 +7,7 @@ import type { CreateTaskInput } from '@fokuslah/schemas';
 import { Icon, NumberInput } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { useCreateTaskMutation, useFillTaskMutation } from './hooks';
+import { TaskPlanDialog } from './task-plan-dialog';
 
 const ESTIMATE_MIN = 5;
 const ESTIMATE_MAX = 600;
@@ -28,6 +29,7 @@ export function TaskAddForm() {
   const [fillError, setFillError] = useState(false);
   const create = useCreateTaskMutation();
   const fill = useFillTaskMutation();
+  const [planOpen, setPlanOpen] = useState(false);
 
   const fillForMe = () => {
     const trimmed = title.trim();
@@ -73,7 +75,13 @@ export function TaskAddForm() {
 
   return (
     <Surface className="flex flex-col gap-4">
-      <h2 className="text-lg font-medium text-ink dark:text-white">{t('title')}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-medium text-ink dark:text-white">{t('title')}</h2>
+        <PillButton variant="outline" size="sm" onClick={() => setPlanOpen(true)}>
+          <Icon name="sparkles" className="size-4" />
+          {t('plan.button')}
+        </PillButton>
+      </div>
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <label className={fieldClasses} htmlFor="add-title">
           {t('titleField')}
@@ -176,6 +184,7 @@ export function TaskAddForm() {
           </p>
         ) : null}
       </form>
+      <TaskPlanDialog open={planOpen} onClose={() => setPlanOpen(false)} />
     </Surface>
   );
 }

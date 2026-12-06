@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiError } from '@fokuslah/sdk';
 import type {
   CreateTaskInput,
+  PlannedTaskSuggestion,
   Task,
   TaskDetail,
   TaskFillResult,
   TaskList,
   TaskListQuery,
+  TaskPlan,
   UpdateTaskInput,
 } from '@fokuslah/schemas';
 import { useAuthStore } from '@/providers/auth-provider';
@@ -89,6 +91,32 @@ export function useFillTaskMutation() {
     },
   });
 }
+
+export function usePlanTasksMutation() {
+  return useMutation({
+    mutationFn: async ({
+      files,
+      context,
+    }: {
+      files: File[];
+      context?: string;
+    }): Promise<TaskPlan> => {
+      const form = new FormData();
+      for (const file of files) form.append('files', file, file.name);
+      if (context?.trim()) form.append('context', context.trim());
+      const { data, error } = await api.POST('/tasks/plan', {
+        body: {
+          files,
+          ...(context?.trim() ? { context: context.trim() } : {}),
+        },
+        bodySerializer: () => form,
+      });
+      return unwrap(data, error) as unknown as TaskPlan;
+    },
+  });
+}
+
+export type PlannedTask = PlannedTaskSuggestion;
 
 export function useDeleteTaskMutation() {
   const queries = useQueryClient();

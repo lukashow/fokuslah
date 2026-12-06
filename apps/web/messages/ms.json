@@ -1319,6 +1319,9 @@
         "button": "Isikan untuk saya",
         "generating": "Mengisi…",
         "error": "Tugasan tidak dapat diisi. Cuba lagi."
+      },
+      "plan": {
+        "button": "Rancang tugasan untuk saya"
       }
     },
     "quickAdd": {
@@ -1368,6 +1371,35 @@
       "noSessions": "Belum ada sesi dipautkan.",
       "blocks": "Blok terancang",
       "noBlocks": "Tiada blok terancang."
+    },
+    "plan": {
+      "eyebrow": "Perancang tugasan AI",
+      "title": "Rancang tugasan ini untuk saya",
+      "body": "Muat naik taklimat tugasan (sehingga 3 fail PDF atau imej, 1 MB setiap satu) dan tambah konteks pilihan. AI akan memecahkannya kepada tugasan dengan tarikh akhir, anggaran masa dan keutamaan.",
+      "close": "Tutup",
+      "selectFiles": "Dokumen tugasan",
+      "hint": "Sehingga {max} fail. PDF, JPG, JPEG atau PNG, 1 MB setiap satu.",
+      "removeFile": "Buang {name}",
+      "context": "Konteks tambahan (pilihan)",
+      "contextPlaceholder": "cth. Saya hanya boleh bekerja pada waktu malam; demo akhir pada minggu 12.",
+      "contextCount": "{count}/{max} aksara",
+      "plan": "Rancang tugasan",
+      "planning": "Merancang…",
+      "maxFiles": "Pilih paling banyak {max} fail.",
+      "tooLarge": "Setiap fail mesti {megabytes} MB atau lebih kecil.",
+      "unsupported": "Hanya fail PDF, JPG, JPEG dan PNG diterima.",
+      "error": "Tugasan tidak dapat dirancang. Cuba lagi.",
+      "found": "Ditemui {count} tugasan. Pilih yang hendak ditambah.",
+      "selectAll": "Pilih semua",
+      "empty": "Tiada tugasan ditemui.",
+      "back": "Pilih fail semula",
+      "adding": "Menambah…",
+      "addSelected": "Tambah dipilih ({count})",
+      "minutes": "{minutes} min",
+      "noEstimate": "Tiada anggaran",
+      "due": "Tarikh akhir {date}",
+      "noDueDate": "Tiada tarikh akhir",
+      "rationaleTitle": "Mengapa rancangan ini"
     }
   },
   "focus": {

@@ -1319,6 +1319,9 @@
         "button": "为我填写",
         "generating": "填写中…",
         "error": "无法填写任务，请重试。"
+      },
+      "plan": {
+        "button": "帮我规划任务"
       }
     },
     "quickAdd": {
@@ -1368,6 +1371,35 @@
       "noSessions": "还没有关联的会话。",
       "blocks": "计划时段",
       "noBlocks": "没有计划时段。"
+    },
+    "plan": {
+      "eyebrow": "AI 任务规划",
+      "title": "帮我规划这个任务",
+      "body": "上传作业说明（最多 3 个 PDF 或图片文件，每个 1 MB），并可补充背景信息。AI 会拆分为带截止日期、预估时长和优先级的任务。",
+      "close": "关闭",
+      "selectFiles": "作业文档",
+      "hint": "最多 {max} 个文件。支持 PDF、JPG、JPEG 或 PNG，每个 1 MB。",
+      "removeFile": "移除 {name}",
+      "context": "补充背景（可选）",
+      "contextPlaceholder": "例如：我只能晚上工作；最终演示在第 12 周。",
+      "contextCount": "{count}/{max} 个字符",
+      "plan": "规划任务",
+      "planning": "正在规划…",
+      "maxFiles": "最多选择 {max} 个文件。",
+      "tooLarge": "每个文件必须不超过 {megabytes} MB。",
+      "unsupported": "仅支持 PDF、JPG、JPEG 和 PNG 文件。",
+      "error": "无法规划该作业，请重试。",
+      "found": "找到 {count} 个任务。请选择要添加的任务。",
+      "selectAll": "全选",
+      "empty": "未找到任务。",
+      "back": "重新选择文件",
+      "adding": "正在添加…",
+      "addSelected": "添加所选（{count}）",
+      "minutes": "{minutes} 分钟",
+      "noEstimate": "无预估",
+      "due": "截止 {date}",
+      "noDueDate": "无截止日期",
+      "rationaleTitle": "这样安排的原因"
     }
   },
   "focus": {
