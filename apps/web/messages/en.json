@@ -1503,8 +1503,6 @@
       "autoPaused": "Auto-paused",
       "hostLost": "Paused — timer device lost",
       "host": "This device is the timer.",
-      "observer": "This session is running on another device.",
-      "claimHost": "Make this device the timer",
       "pause": "Pause",
       "resume": "Resume",
       "extendGroup": "Extend the focus phase",
@@ -1570,7 +1568,13 @@
         "extendLimit": "You can extend the preparation three times.",
         "quit": "Quit",
         "starting": "Starting…"
-      }
+      },
+      "observerTitle": "This session is running elsewhere",
+      "observerBody": "The timer is controlled on another device or tab. Switch the timer to this device, or end the session here.",
+      "observerSwitch": "Switch to this device",
+      "observerEnd": "End session",
+      "observerSwitching": "Switching…",
+      "observerEnding": "Ending…"
     },
     "summary": {
       "title": "Session summary",

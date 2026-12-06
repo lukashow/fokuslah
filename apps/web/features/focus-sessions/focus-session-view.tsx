@@ -54,6 +54,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const preparingParam = searchParams.get('prepare') === '1';
   const [preparing, setPreparing] = useState(preparingParam);
+  const [observerPromptReady, setObserverPromptReady] = useState(false);
   const [abortReason, setAbortReason] = useState('');
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => Date.now());
@@ -66,6 +67,18 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   }, [preparingParam]);
 
   const session = detail.data?.session;
+  const rememberedHost = isRememberedHost(sessionId);
+  const sessionIsHost = session?.isHost;
+  const sessionKey = session?.id;
+  useEffect(() => {
+    setObserverPromptReady(false);
+    if (!sessionKey || sessionIsHost) return;
+    // A remembered host on reload may still be claiming the timer; give that
+    // socket round trip a moment before asking the user to switch/end.
+    const timer = window.setTimeout(() => setObserverPromptReady(true), rememberedHost ? 1_500 : 0);
+    return () => window.clearTimeout(timer);
+  }, [rememberedHost, sessionIsHost, sessionKey]);
+
   const preparingNow = preparing && session?.status === 'ACTIVE' && session.isHost === true;
   const screenRequired = session?.monitoringConfig.components.includes('SCREEN') === true;
   const screenGuard = useRef<(() => boolean) | null>(null);
@@ -365,6 +378,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
     skipBreak.error,
     claim.error,
   ].find(Boolean);
+  const observerBusy = claim.isPending || end.isPending || !online;
+  const observerError = claim.error ?? end.error;
 
   const onPauseResume = () => {
     if (running) pause.mutate({ id: sessionId, connectionId });
@@ -511,29 +526,6 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                 </button>
               </div>
             </div>
-
-            {!session.isHost ? (
-              <div
-                className="flex flex-wrap items-center justify-between gap-2 rounded-tile bg-amber-50 px-3 py-2.5 text-sm text-amber-900"
-                data-testid="session-host-banner"
-              >
-                <span>{t('observer')}</span>
-                <button
-                  type="button"
-                  className="rounded-control border border-black/10 bg-white/80 px-4 py-1.5 text-xs font-medium text-ink outline-none focus:border-ink disabled:opacity-50 dark:border-white/15 dark:bg-white/10 dark:text-white dark:focus:border-white"
-                  disabled={!connectionId || claim.isPending || !online}
-                  onClick={() => {
-                    if (!connectionId) return;
-                    claim.mutate(
-                      { id: sessionId, connectionId },
-                      { onSuccess: () => rememberHostSession(sessionId) },
-                    );
-                  }}
-                >
-                  {t('claimHost')}
-                </button>
-              </div>
-            ) : null}
           </div>
 
           {mutationError ? (
@@ -688,6 +680,67 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
             onReady={finishPreparation}
             onQuit={quitPreparation}
           />
+        ) : null}
+
+        {!session.isHost && observerPromptReady ? (
+          <ModalOverlay
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="observer-session-title"
+            aria-describedby="observer-session-body"
+            data-testid="observer-session-dialog"
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/60 bg-blur-sm p-4"
+          >
+            <ModalPanel className="flex w-full max-w-md flex-col gap-4 rounded-tile bg-white p-6 dark:bg-[#1d1e24]">
+              <div>
+                <h2
+                  id="observer-session-title"
+                  className="text-2xl font-semibold tracking-tight text-ink dark:text-white"
+                >
+                  {t('observerTitle')}
+                </h2>
+                <p id="observer-session-body" className="mt-1 text-sm text-muted-foreground">
+                  {t('observerBody')}
+                </p>
+              </div>
+              {observerError ? (
+                <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                  {tError.has(sessionErrorCode(observerError))
+                    ? tError(sessionErrorCode(observerError))
+                    : tError('GENERIC')}
+                </p>
+              ) : null}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  className="rounded-control border border-red-300 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50 dark:border-red-400/40 dark:text-red-400"
+                  disabled={observerBusy}
+                  onClick={() =>
+                    end.mutate({
+                      id: sessionId,
+                      ...(connectionId ? { connectionId } : {}),
+                    })
+                  }
+                >
+                  {end.isPending ? t('observerEnding') : t('observerEnd')}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-ink"
+                  disabled={observerBusy || !connectionId}
+                  onClick={() => {
+                    if (!connectionId) return;
+                    claim.mutate(
+                      { id: sessionId, connectionId },
+                      { onSuccess: () => rememberHostSession(sessionId) },
+                    );
+                  }}
+                >
+                  {claim.isPending ? t('observerSwitching') : t('observerSwitch')}
+                </button>
+              </div>
+            </ModalPanel>
+          </ModalOverlay>
         ) : null}
       </AnimatePresence>
     </div>

@@ -116,9 +116,11 @@ export const ModalOverlay = ({
 }: {
   children: ReactNode;
   className?: string;
-  'role'?: 'dialog' | 'alertdialog';
+  role?: 'dialog' | 'alertdialog';
   'aria-modal'?: 'true';
   'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'data-testid'?: string;
 }) => {
   return (
     <motion.div

@@ -1503,8 +1503,6 @@
       "autoPaused": "自动暂停",
       "hostLost": "已暂停 — 计时设备已断开",
       "host": "此设备是计时设备。",
-      "observer": "该会话正在另一台设备上运行。",
-      "claimHost": "将此设备设为计时设备",
       "pause": "暂停",
       "resume": "继续",
       "extendGroup": "延长专注阶段",
@@ -1570,7 +1568,13 @@
         "extendLimit": "最多可以延长三次。",
         "quit": "退出",
         "starting": "正在开始…"
-      }
+      },
+      "observerTitle": "此会话正在其他设备上运行",
+      "observerBody": "计时器由其他设备或标签页控制。你可以将计时器切换到此设备，或在此结束会话。",
+      "observerSwitch": "切换到此设备",
+      "observerEnd": "结束会话",
+      "observerSwitching": "正在切换…",
+      "observerEnding": "正在结束…"
     },
     "summary": {
       "title": "会话总结",

@@ -91,9 +91,9 @@ test('M2-04: start, reload, task completion prompt, pause/resume, stop and histo
   await expect(page.getByTestId('session-remaining')).toBeVisible();
   await expect(page.getByTestId('session-pause-resume')).toBeVisible();
   await expect(page.getByTestId('session-pause-resume')).toHaveAccessibleName('Pause');
-  // The host banner only appears for observing devices now; the host device
-  // shows no banner (its host status is proven by the pause button above).
-  await expect(page.getByTestId('session-host-banner')).toBeHidden();
+  // The observer dialog only appears on observing devices; the host device
+  // shows none (its host status is proven by the pause button above).
+  await expect(page.getByTestId('observer-session-dialog')).toBeHidden();
 
   // AC-SES-17: completing the current task keeps the session running and prompts
   // for the next selected task.
@@ -164,16 +164,16 @@ test('AC-SCR-10: timer-only starts and reloads without an extension or tab telem
     page.getByRole('button', { name: 'Start session' }).click(),
   ]);
   expect(start.status()).toBe(201);
-  // The host banner only appears for observing devices now; this tab is the
+  // The observer dialog only appears on observing devices; this tab is the
   // host (proven by the session:host socket frames counted below), so it
-  // shows no banner.
-  await expect(page.getByTestId('session-host-banner')).toBeHidden();
+  // shows no dialog.
+  await expect(page.getByTestId('observer-session-dialog')).toBeHidden();
   const sessionUrl = page.url();
   const previousHostMessages = hostMessages;
   await page.reload();
   await expect(page).toHaveURL(sessionUrl);
   await expect.poll(() => hostMessages).toBeGreaterThan(previousHostMessages);
-  await expect(page.getByTestId('session-host-banner')).toBeHidden();
+  await expect(page.getByTestId('observer-session-dialog')).toBeHidden();
   await expect(page.getByTestId('session-pause-resume')).toHaveAccessibleName('Pause');
   expect(hostMessages).toBeGreaterThan(0);
   expect(screenOrTabMessages).toBe(0);

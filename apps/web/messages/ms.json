@@ -1503,8 +1503,6 @@
       "autoPaused": "Dijeda automatik",
       "hostLost": "Dijeda — peranti pemasa hilang",
       "host": "Peranti ini ialah pemasa.",
-      "observer": "Sesi ini berjalan pada peranti lain.",
-      "claimHost": "Jadikan peranti ini pemasa",
       "pause": "Jeda",
       "resume": "Sambung",
       "extendGroup": "Panjangkan fasa fokus",
@@ -1570,7 +1568,13 @@
         "extendLimit": "Anda boleh melanjutkan persediaan tiga kali.",
         "quit": "Keluar",
         "starting": "Bermula…"
-      }
+      },
+      "observerTitle": "Sesi ini sedang berjalan di tempat lain",
+      "observerBody": "Pemasa dikawal pada peranti atau tab lain. Tukar pemasa ke peranti ini, atau tamatkan sesi di sini.",
+      "observerSwitch": "Tukar ke peranti ini",
+      "observerEnd": "Tamatkan sesi",
+      "observerSwitching": "Menukar…",
+      "observerEnding": "Menamatkan…"
     },
     "summary": {
       "title": "Ringkasan sesi",
