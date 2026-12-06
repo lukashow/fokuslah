@@ -1399,6 +1399,13 @@
         "downloadZip": "或下载 zip 以开发者模式安装",
         "close": "关闭"
       },
+      "androidDialog": {
+        "eyebrow": "Android 应用",
+        "title": "你还没有连接手机应用。",
+        "body": "在 Android 手机上安装 Fokuslah!（Full 完整版）并使用当前账号登录，即可在专注期间启用手机应用拦截。",
+        "downloadApk": "下载 Android APK",
+        "close": "关闭"
+      },
       "companionDialog": {
         "eyebrow": "手机设置",
         "title": "连接你的手机",
