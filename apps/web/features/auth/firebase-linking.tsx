@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { APP_ROUTES, hasUsableGitHubEmail } from '@fokuslah/shared';
+import { APP_ROUTES, AUTH_FIREBASE_REAUTH_SECONDS, hasUsableGitHubEmail } from '@fokuslah/shared';
 import {
   FirebaseLinkMethodsSchema,
+  FirebaseLinkAttemptSchema,
   RegisterSchema,
   type FirebaseLinkMethod,
 } from '@fokuslah/schemas';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { api } from '@/lib/api-client';
 import { firebaseAuthEmulatorUrl } from '@/lib/firebase-auth-boundary';
 import { Link } from '@/i18n/navigation';
 import { useAuthStore } from '@/providers/auth-provider';
 import { PillButton } from '@/components/design';
+import { pillButtonClasses } from '@/components/design/pill-button';
 import { AuthErrorAlert } from './auth-error-alert';
 import { AuthPasswordInput, authInputClass } from './auth-password-input';
 import type { FirebaseUser } from './firebase-client';
@@ -25,6 +27,7 @@ type Client = Awaited<ReturnType<typeof loadSdk>>;
 type Result = Awaited<ReturnType<Client['sdk']['signInWithPopup']>>;
 type Methods = z.infer<typeof FirebaseLinkMethodsSchema>;
 type Proof =
+  | { kind: 'SESSION' }
   | { kind: 'LEGACY'; password: string }
   | { kind: 'FIREBASE'; idToken: string; githubAccessToken?: string };
 
@@ -49,6 +52,56 @@ async function proof(client: Client, result: Result, priorGitHubToken?: string) 
   };
 }
 
+const redirectKey = 'fk_link_redirect';
+const redirectSchema = FirebaseLinkAttemptSchema.extend({
+  owner: z.uuid(),
+  target: z.enum(['google.com', 'github.com']),
+  startedAt: z.number().int(),
+});
+
+function takeLinkReturn(owner: string, requested: string | null | undefined) {
+  const raw = sessionStorage.getItem(redirectKey);
+  if (!raw) return;
+  sessionStorage.removeItem(redirectKey);
+  const value = redirectSchema.parse(JSON.parse(raw));
+  const age = Date.now() - value.startedAt;
+  if (
+    value.owner !== owner ||
+    value.target !== requested ||
+    age < 0 ||
+    age >= AUTH_FIREBASE_REAUTH_SECONDS * 1000
+  )
+    throw new Error('Stale link');
+  return value;
+}
+
+async function startLegacyRedirect(
+  owner: string,
+  target: 'google.com' | 'github.com',
+  original: Proof,
+  current: () => boolean,
+) {
+  const { data, error } = await api.POST('/auth/firebase/linking/start', {
+    body: { method: target, original },
+  });
+  if (!current()) return;
+  if (error || !data) throw error ?? new Error('Missing link attempt');
+  const client = await loadSdk();
+  const auth = await client.openFirebase();
+  if (!current()) return;
+  sessionStorage.setItem(
+    redirectKey,
+    JSON.stringify({ owner, target, attempt: data.attempt, startedAt: Date.now() }),
+  );
+  try {
+    // Admin linking always requests GitHub email proof in production.
+    await client.sdk.signInWithRedirect(auth, provider(client, target));
+  } catch (error) {
+    sessionStorage.removeItem(redirectKey);
+    throw error;
+  }
+}
+
 export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string | null }) {
   const t = useTranslations('auth.linking');
   const restored = useAuthStore(({ restored }) => restored);
@@ -63,6 +116,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<'failed' | 'conflict' | 'expired' | 'passwordPolicy'>();
   const [retryExisting, setRetryExisting] = useState(false);
+  const attemptedSessionProof = useRef(false);
   const originalUser = useRef<FirebaseUser | undefined>(undefined);
   const clientUsed = useRef<Client | undefined>(undefined);
   const active = useRef<object | undefined>(undefined);
@@ -90,7 +144,51 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           choices.find((method) => method === requestedMethod) ??
           (choices.includes('github.com') ? 'github.com' : choices[0]);
         if (choice) setTarget(choice);
-        if (data.methods[0]) setOriginal(data.methods[0]);
+        const knownOriginal = data.currentMethod ?? data.methods[0];
+        if (knownOriginal) setOriginal(knownOriginal);
+
+        const current = () => active.current === id;
+        const returned = takeLinkReturn(owner, requestedMethod);
+        if (returned) {
+          setBusy(true);
+          const client = await loadSdk();
+          const auth = await client.openFirebase();
+          try {
+            const result = await client.returnedUser();
+            if (!current()) return;
+            if (!result || result.providerId !== returned.target)
+              throw new Error('Missing provider result');
+            if (returned.target === 'github.com' && !hasUsableGitHubEmail(result.user.email))
+              throw new Error('Unreachable GitHub email');
+            const candidate = await proof(client, result);
+            if (!current()) return;
+            const { error: linkError } = await api.POST('/auth/firebase/linking/complete', {
+              body: { attempt: returned.attempt, ...candidate },
+            });
+            if (linkError) throw linkError;
+            if (current()) setDone(true);
+          } finally {
+            client.clearReturnedUser();
+            await client.sdk.signOut(auth).catch(() => undefined);
+            if (current()) setBusy(false);
+          }
+        } else if (
+          !attemptedSessionProof.current &&
+          data.canUseSessionProof &&
+          (requestedMethod === 'google.com' || requestedMethod === 'github.com') &&
+          choices.includes(requestedMethod)
+        ) {
+          attemptedSessionProof.current = true;
+          setBusy(true);
+          try {
+            await startLegacyRedirect(owner, requestedMethod, { kind: 'SESSION' }, current);
+          } catch {
+            if (current()) {
+              setState({ ...data, canUseSessionProof: undefined });
+              setBusy(false);
+            }
+          }
+        }
       })().catch(() => {
         if (active.current === id) setProblem('failed');
       });
@@ -151,6 +249,14 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     let verified: Proof;
     if (!state.firebaseIdentity) {
       verified = { kind: 'LEGACY', password };
+      if (
+        owner &&
+        requestedMethod === target &&
+        (target === 'google.com' || target === 'github.com')
+      ) {
+        await startLegacyRedirect(owner, target, verified, current);
+        return;
+      }
     } else {
       const client = await loadSdk();
       if (!current()) return;
@@ -291,24 +397,28 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
               </>
             ) : (
               <>
-                <label className="grid gap-2">
-                  {t('newMethod')}
-                  <select
-                    className={authInputClass}
-                    value={target}
-                    disabled={busy}
-                    onChange={(event) => {
-                      const value = available.find((item) => item === event.target.value);
-                      if (value) setTarget(value);
-                    }}
-                  >
-                    {available.map((item) => (
-                      <option key={item} value={item}>
-                        {methodLabel(item)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {requestedMethod === target ? (
+                  <p className="font-medium">{t('connect', { method: methodLabel(target) })}</p>
+                ) : (
+                  <label className="grid gap-2">
+                    {t('newMethod')}
+                    <select
+                      className={authInputClass}
+                      value={target}
+                      disabled={busy}
+                      onChange={(event) => {
+                        const value = available.find((item) => item === event.target.value);
+                        if (value) setTarget(value);
+                      }}
+                    >
+                      {available.map((item) => (
+                        <option key={item} value={item}>
+                          {methodLabel(item)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {state.firebaseIdentity ? (
                   <label className="grid gap-2">
                     {t('originalMethod')}
@@ -361,7 +471,11 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         )
       ) : null}
       <Link
-        className="text-center text-sm underline"
+        className={pillButtonClasses({
+          variant: 'outline',
+          size: 'sm',
+          className: 'mx-auto rounded-lg',
+        })}
         href={APP_ROUTES.SETTINGS_ACCOUNT + '#sign-in-methods'}
       >
         {t('back')}
