@@ -571,6 +571,8 @@
       "passwordPolicy": "使用至少 8 个字符，包含字母和数字。",
       "loading": "正在加载登录方式…",
       "working": "正在验证登录…",
+      "connecting": "正在关联登录方式…",
+      "connectedReturning": "关联成功，正在返回账号设置…",
       "signInFirst": "请先登录已有账号。",
       "allLinked": "所有可用的登录方式均已关联。",
       "legacy": "使用原 Fokuslah! 密码"

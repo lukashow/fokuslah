@@ -11,18 +11,23 @@ import {
 } from '@fokuslah/schemas';
 import { z } from 'zod';
 import { api } from '@/lib/api-client';
-import { firebaseAuthEmulatorUrl } from '@/lib/firebase-auth-boundary';
-import { Link } from '@/i18n/navigation';
+import {
+  AUTH_LINKING_REFRESH_CHANNEL,
+  firebaseAuthEmulatorUrl,
+} from '@/lib/firebase-auth-boundary';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useAuthStore } from '@/providers/auth-provider';
 import { PillButton } from '@/components/design';
 import { pillButtonClasses } from '@/components/design/pill-button';
 import { AuthErrorAlert } from './auth-error-alert';
 import { AuthPasswordInput, authInputClass } from './auth-password-input';
+import { AuthProgress } from './auth-progress';
 import type { FirebaseUser } from './firebase-client';
 import { authErrorCode } from './hooks';
 
 const loadSdk = () => import('./firebase-client');
 const methods = ['google.com', 'github.com', 'password'] as const;
+const accountMethodsUrl = APP_ROUTES.SETTINGS_ACCOUNT + '#sign-in-methods';
 type Client = Awaited<ReturnType<typeof loadSdk>>;
 type Result = Awaited<ReturnType<Client['sdk']['signInWithPopup']>>;
 type Methods = z.infer<typeof FirebaseLinkMethodsSchema>;
@@ -104,6 +109,8 @@ async function startLegacyRedirect(
 
 export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string | null }) {
   const t = useTranslations('auth.linking');
+  const router = useRouter();
+  const direct = methods.some((method) => method === requestedMethod);
   const restored = useAuthStore(({ restored }) => restored);
   const owner = useAuthStore(({ session }) => session?.userId);
   const [state, setState] = useState<Methods>();
@@ -190,7 +197,10 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           }
         }
       })().catch(() => {
-        if (active.current === id) setProblem('failed');
+        if (active.current === id) {
+          setBusy(false);
+          setProblem('failed');
+        }
       });
     }
     return () => {
@@ -205,6 +215,19 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           .catch(() => undefined);
     };
   }, [restored, owner, requestedMethod]);
+
+  useEffect(() => {
+    if (!direct || !done || busy) return;
+    if (typeof BroadcastChannel === 'function') {
+      const channel = new BroadcastChannel(AUTH_LINKING_REFRESH_CHANNEL);
+      channel.postMessage('refresh');
+      channel.close();
+    }
+    // Script-opened windows close; a manually opened link returns here instead.
+    window.close();
+    const fallback = window.setTimeout(() => router.replace(accountMethodsUrl), 150);
+    return () => window.clearTimeout(fallback);
+  }, [busy, direct, done, router]);
 
   async function run(action: (current: () => boolean) => Promise<void>) {
     const id = active.current;
@@ -352,6 +375,13 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     : [];
   const methodLabel = (method: FirebaseLinkMethod) =>
     t(method === 'google.com' ? 'google' : method === 'github.com' ? 'github' : 'password');
+  if (direct && !problem && (!restored || (owner && (!state || busy || done)))) {
+    return (
+      <section className="mx-auto w-full max-w-[420px]">
+        <AuthProgress label={done ? t('connectedReturning') : t('connecting')} />
+      </section>
+    );
+  }
   return (
     <section className="mx-auto grid w-full max-w-[420px] gap-5">
       <header className="grid gap-2 text-center">
@@ -476,7 +506,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
           size: 'sm',
           className: 'mx-auto rounded-lg',
         })}
-        href={APP_ROUTES.SETTINGS_ACCOUNT + '#sign-in-methods'}
+        href={accountMethodsUrl}
       >
         {t('back')}
       </Link>

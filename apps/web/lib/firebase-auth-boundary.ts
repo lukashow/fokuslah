@@ -108,6 +108,9 @@ export function firebaseBrowserEnabled(): boolean {
   );
 }
 
+// A hint to refetch, never proof of linkage. No account IDs or credentials cross tabs.
+export const AUTH_LINKING_REFRESH_CHANNEL = 'fk-web-sign-in-methods';
+
 export function firebaseAccountLinkingEnabled(): boolean {
   return (
     firebaseBrowserEnabled() && process.env.NEXT_PUBLIC_FEATURE_FIREBASE_ACCOUNT_LINKING === 'true'

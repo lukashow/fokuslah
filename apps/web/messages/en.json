@@ -571,6 +571,8 @@
       "passwordPolicy": "Use at least 8 characters, including a letter and a number.",
       "loading": "Loading sign-in methods…",
       "working": "Checking your sign-in…",
+      "connecting": "Connecting your sign-in method…",
+      "connectedReturning": "Connected. Returning to your account…",
       "signInFirst": "Sign in to your existing account first.",
       "allLinked": "All available methods are already connected.",
       "legacy": "Use your original Fokuslah! password"

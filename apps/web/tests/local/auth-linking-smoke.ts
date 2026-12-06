@@ -101,15 +101,11 @@ async function main() {
     const linkOpened = context.waitForEvent('page', { timeout: 30_000 });
     await settingsLink.click();
     const linkPage = await linkOpened;
+    const closed = linkPage.waitForEvent('close', { timeout: 90_000 });
     phase = 'fresh password proof goes directly to the provider';
     await emulatorAccount(linkPage);
-    phase = 'confirm app linked GitHub';
-    await expect(linkPage.getByRole('status')).toHaveText(
-      'GitHub is connected. You can use it to sign in to this account.',
-    );
     phase = 'return to Account and show connected method';
-    await linkPage.close();
-    await page.reload();
+    await closed;
     const linkedMethod = page
       .getByRole('region', { name: 'Sign-in methods' })
       .getByRole('listitem')

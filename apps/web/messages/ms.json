@@ -571,6 +571,8 @@
       "passwordPolicy": "Gunakan sekurang-kurangnya 8 aksara, termasuk huruf dan nombor.",
       "loading": "Memuatkan kaedah log masuk…",
       "working": "Menyemak log masuk…",
+      "connecting": "Menyambungkan kaedah log masuk anda…",
+      "connectedReturning": "Kaedah disambungkan. Kembali ke akaun anda…",
       "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
       "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
       "legacy": "Gunakan kata laluan asal Fokuslah!"
