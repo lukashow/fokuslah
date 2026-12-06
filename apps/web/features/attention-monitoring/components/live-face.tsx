@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
-import { APP_ROUTES } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
-import { useRouter } from '@/i18n/navigation';
 import {
   useWebcamRuntime,
   violationSeconds,
@@ -35,7 +33,6 @@ export function LiveFace({
   onAlert?: () => void;
 }) {
   const t = useTranslations('focus.face');
-  const router = useRouter();
   const runtime = useWebcamRuntime({
     session,
     connectionId,
@@ -142,20 +139,11 @@ export function LiveFace({
                 {t('syncError')}
               </p>
             ) : null}
-            <div className="flex flex-wrap gap-2">
-              <PillButton
-                size="sm"
-                variant="outline"
-                onClick={() => router.push(APP_ROUTES.FOCUS_CALIBRATE)}
-              >
-                {t('recalibrate')}
+            {runtime.camera.state.kind === 'error' ? (
+              <PillButton size="sm" variant="outline" onClick={runtime.retry}>
+                {t('retryCamera')}
               </PillButton>
-              {runtime.camera.state.kind === 'error' ? (
-                <PillButton size="sm" variant="outline" onClick={runtime.retry}>
-                  {t('retryCamera')}
-                </PillButton>
-              ) : null}
-            </div>
+            ) : null}
             <p className="text-xs text-muted-foreground">{t('privacy')}</p>
           </Surface>,
           details,
