@@ -102,6 +102,13 @@ export function LiveScreen({
     session.intendedActivity ??
     session.name;
   const disconnected = session.pauseReason === 'EXTENSION_DISCONNECTED';
+  // Consent is already recorded in the active session, so a fresh picker grant is
+  // enough; request the host lease after acquisition instead of refusing the click.
+  const resumeShare = () =>
+    void c.pick(async () => {
+      c.source.refresh(c.scope);
+      return Boolean(await c.source.requestFallback?.(c.scope));
+    });
   const stateText = disconnected
     ? t('live.disconnect')
     : paused
@@ -110,10 +117,10 @@ export function LiveScreen({
         ? t(prefs.isError ? 'error' : 'loading')
         : !consent || c.stoppedByConsent
           ? t('live.noConsent')
-          : !c.ready()
-            ? t('fallbackUnavailable')
-            : !c.share
-              ? t('live.stopped')
+          : !c.share
+            ? t('live.stopped')
+            : !c.ready()
+              ? t('fallbackUnavailable')
               : t('live.' + (status?.status ?? 'SUSPENDED'));
 
   return (
@@ -163,7 +170,7 @@ export function LiveScreen({
                   />
                 </>
               )}
-              {!c.ready() && (
+              {c.share && !c.ready() && (
                 <PillButton
                   variant="outline"
                   size="sm"
@@ -173,7 +180,7 @@ export function LiveScreen({
                 </PillButton>
               )}
               {!c.share && consent === true && !c.stoppedByConsent && (
-                <PillButton size="sm" disabled={c.picking} onClick={() => void c.pick()}>
+                <PillButton size="sm" disabled={c.picking} onClick={resumeShare}>
                   {t('resumeShare')}
                 </PillButton>
               )}

@@ -49,6 +49,49 @@ describe('AC-SCR-23/24: selecting the direct browser share', () => {
       hook.unmount();
     },
   );
+  it('re-acquires a share after refresh when consent is already recorded', async () => {
+    lease = new ScreenLease();
+    binding = { generation: 0 };
+    class Track extends EventTarget {
+      readyState = 'live';
+      stop = vi.fn(() => {
+        this.readyState = 'ended';
+      });
+      getSettings = () => ({ displaySurface: 'monitor' });
+    }
+    const track = new Track(),
+      stream = {
+        getTracks: () => [track],
+        getVideoTracks: () => [track],
+        getAudioTracks: () => [],
+      };
+    let choose: ((result: typeof stream) => void) | undefined;
+    const getDisplayMedia = vi.fn(
+      () =>
+        new Promise<typeof stream>((resolve) => {
+          choose = resolve;
+        }),
+    );
+    vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
+    vi.stubGlobal('BroadcastChannel', undefined);
+    const hook = renderHook(() => useShareControl('active', 'host', true));
+    let selecting: ReturnType<typeof hook.result.current.pick> | undefined;
+    act(() => {
+      selecting = hook.result.current.pick(async () => {
+        binding = { ...binding, fallbackLease: 'lease-after-refresh' };
+        return true;
+      });
+    });
+    await act(async () => {
+      choose?.(stream);
+      await selecting;
+    });
+    expect(getDisplayMedia).toHaveBeenCalledOnce();
+    expect(lease.for(owner, 'active')?.isLive() ?? false).toBe(true);
+    expect(track.stop).not.toHaveBeenCalled();
+    hook.unmount();
+  });
+
   it('attaches an authorized share and keeps it during active lease and consent refresh', async () => {
     lease = new ScreenLease();
     binding = { fallbackLease: 'lease-a', generation: 10 };
@@ -74,7 +117,10 @@ describe('AC-SCR-23/24: selecting the direct browser share', () => {
     );
     vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia } });
     vi.stubGlobal('BroadcastChannel', undefined);
-    const hook = renderHook<ReturnType<typeof useShareControl>, { session: string | null; consent: boolean | undefined }>(
+    const hook = renderHook<
+      ReturnType<typeof useShareControl>,
+      { session: string | null; consent: boolean | undefined }
+    >(
       ({ session, consent }: { session: string | null; consent: boolean | undefined }) =>
         useShareControl(session, 'host', consent),
       { initialProps: { session: null, consent: true } },
