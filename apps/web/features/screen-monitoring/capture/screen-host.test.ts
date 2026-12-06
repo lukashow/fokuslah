@@ -508,7 +508,8 @@ describe('fail-closed observation generations', () => {
     expect(h.capture).toHaveBeenCalledTimes(2);
     h.host.dispose();
     await h.update();
-    expect(h.stop).toHaveBeenCalledTimes(1);
+    // The share lease, not the host, owns the captured track.
+    expect(h.stop).not.toHaveBeenCalled();
   });
   it('does not dispatch if tracks stop while capturing or after consent revocation', async () => {
     const h = setup();
@@ -525,7 +526,7 @@ describe('fail-closed observation generations', () => {
     await flush();
     expect(h.upload).not.toHaveBeenCalled();
     await h.update({ consent: false });
-    expect(h.stop).toHaveBeenCalled();
+    expect(h.stop).not.toHaveBeenCalled();
     expect(h.host.state.status).toBe('SUSPENDED');
   });
 });

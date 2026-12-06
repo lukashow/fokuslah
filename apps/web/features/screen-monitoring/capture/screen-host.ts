@@ -103,7 +103,9 @@ export class ScreenHost {
       gate.quota === 'READY'
     )
       this.exhausted = false;
-    if (!gate.consent || !gate.host) this.ports.share.stop();
+    // Host loss, a remount or a stale consent cache only suspends sampling.
+    // The screen lease owns the OS share and stops it on explicit revoke,
+    // session end or navigation away.
     if (
       gate.contextKey !== previous?.contextKey ||
       gate.screenHeartbeatSeconds !== previous?.screenHeartbeatSeconds ||
@@ -290,6 +292,5 @@ export class ScreenHost {
     this.closed = true;
     this.reset();
     this.gate = undefined;
-    this.ports.share.stop();
   }
 }

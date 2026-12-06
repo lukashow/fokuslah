@@ -33,6 +33,26 @@ describe('SCREEN host handoff', () => {
     lease.toggleChecks('a', 's');
     expect(lease.checksPaused('a', 's')).toBe(false);
   });
+  it('keeps the track through a route remount and drops it only after the grace', () => {
+    vi.useFakeTimers();
+    try {
+      const lease = new ScreenLease(),
+        share = sample();
+      lease.attach('a', 's', share);
+      lease.scheduleDrop('a', 's');
+      vi.advanceTimersByTime(999);
+      expect(lease.for('a', 's')).toBe(share);
+      lease.cancelDrop('a', 's');
+      vi.runAllTimers();
+      expect(lease.for('a', 's')).toBe(share);
+      lease.scheduleDrop('a', 's');
+      vi.advanceTimersByTime(1000);
+      expect(share.stop).toHaveBeenCalledTimes(1);
+      expect(lease.for('a', 's')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('stopping a superseded stream cannot release its replacement', () => {
     const lease = new ScreenLease(),
       one = sample(),

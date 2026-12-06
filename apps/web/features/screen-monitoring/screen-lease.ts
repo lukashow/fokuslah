@@ -1,5 +1,8 @@
 import type { ScreenShare } from './capture';
 
+/** Give a route remount time to cancel the pending drop before releasing the track. */
+const DROP_GRACE_MS = 1000;
+
 /** One RAM-only share per focus layout. Navigation can transfer a setup share only to the session it started. */
 export class ScreenLease {
   private entry?: { owner: string; session: string | null; share: ScreenShare; token: string };
@@ -63,7 +66,7 @@ export class ScreenLease {
     const timer = setTimeout(() => {
       if (this.pendingDrop?.timer === timer) this.pendingDrop = undefined;
       this.drop(owner, session);
-    }, 0);
+    }, DROP_GRACE_MS);
     this.pendingDrop = { owner, session, timer };
   }
   drop(owner: string, session: string | null) {
