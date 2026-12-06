@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPROVED |
 | Requested by | Requester |
 | Date | 2026-12-06 |
 | Phase | P1 (M1-04) |
@@ -25,3 +25,5 @@
 - Update Auth feature rules FR-AUTH-15/16 and AC-AUTH-13, owner permissions, Web auth architecture, and the three localized conflict screens after approval. Keep the existing no-email-only-linking rule, provider isolation, and account ownership checks.
 - Test locally in Chromium and Firefox: Google → GitHub collision completes in sign-in after both proofs, recent owner proof is reused where available, existing user ID/data/role are unchanged, and cancelling, mismatch, replay, or another account’s identity leaves the original sign-ins intact.
 - Confirm the provider attachment and attempt handling with the approved architecture before implementation. No push or production changes are part of this proposal.
+
+The requester approved this sign-in flow on 2026-12-06. Implementation still depends on the shared provider-attachment design with CR-0036.
