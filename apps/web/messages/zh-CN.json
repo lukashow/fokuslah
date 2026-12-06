@@ -1409,7 +1409,12 @@
       "setup": {
         "cameraError": "摄像头访问被阻止。请在浏览器中允许摄像头，然后重试。"
       },
-      "selectedCount": "已选择 {selected}/{total}"
+      "selectedCount": "已选择 {selected}/{total}",
+      "actions": {
+        "recalibrate": "重新校准",
+        "refresh": "刷新状态",
+        "reconnect": "重新连接"
+      }
     },
     "setup": {
       "title": "开始专注会话",
@@ -1664,7 +1669,8 @@
         "stats": "专注统计",
         "tasks": "会话任务",
         "screen": "屏幕监测",
-        "habits": "到期习惯"
+        "habits": "到期习惯",
+        "face": "面部与视线追踪"
       },
       "stats": {
         "title": "专注统计",
@@ -1680,6 +1686,45 @@
         "pause": "暂停/继续",
         "extend": "延长 5 分钟",
         "skip": "跳过休息"
+      }
+    },
+    "face": {
+      "title": "面部与视线追踪",
+      "eyebrow": "面部与视线",
+      "live": "实时",
+      "recalibrate": "重新校准",
+      "retryCamera": "重试摄像头",
+      "privacy": "摄像头画面只保留在此设备上，仅保存派生出的注意力事件。",
+      "syncError": "摄像头事件无法保存。请检查网络连接。",
+      "status": {
+        "present": "面部在画面中",
+        "absent": "未检测到面部",
+        "paused": "监控已暂停",
+        "cameraError": "摄像头不可用",
+        "loading": "正在加载摄像头…"
+      },
+      "cameraError": {
+        "denied": "摄像头权限被拒绝。请在浏览器设置中允许后重试。",
+        "camera": "未找到摄像头。请连接摄像头后重试。",
+        "in-use": "摄像头正被其他应用占用。请关闭后重试。",
+        "model": "面部模型不可用。请刷新页面后重试。"
+      },
+      "data": {
+        "face": "面部",
+        "visible": "可见",
+        "missing": "缺失",
+        "head": "头部偏航 / 俯仰",
+        "gaze": "视线 x / y",
+        "monitoring": "监控",
+        "active": "进行中",
+        "paused": "已暂停"
+      },
+      "violationActive": "已失焦 {seconds} 秒",
+      "violation": {
+        "title": "让我们回到专注",
+        "body": "你的面部或视线离开范围已 {seconds} 秒。请回到任务，或稍后提醒。",
+        "snooze": "暂停提醒 1 分钟",
+        "back": "我回来了"
       }
     }
   },
@@ -1728,7 +1773,12 @@
         "BR": "保持头部不动，看向右下圆点"
       },
       "round": "第 {round} / {total} 轮",
-      "holdHint": "保持 {seconds} 秒 —— 请确保人脸可见。"
+      "holdHint": "保持 {seconds} 秒 —— 请确保人脸可见。",
+      "cancel": "退出",
+      "getReady": "准备好——请保持面部可见。",
+      "startsIn": "{seconds} 秒后开始校准…",
+      "phaseBreak": "头部部分完成。{seconds} 秒后开始视线部分…",
+      "nextPoint": "即将进入下一个点…"
     },
     "consent": {
       "eyebrow": "摄像头监测",
@@ -1739,7 +1789,9 @@
       "accept": "我同意",
       "cancel": "取消",
       "error": "无法记录同意状态。请检查网络后重试。"
-    }
+    },
+    "cancelCalibration": "取消校准",
+    "back": "返回专注设置"
   },
   "dashboard": {
     "title": "仪表板",

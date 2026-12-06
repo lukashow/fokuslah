@@ -1409,7 +1409,12 @@
       "setup": {
         "cameraError": "Akses kamera disekat. Benarkan kamera dalam pelayar anda, kemudian cuba lagi."
       },
-      "selectedCount": "{selected}/{total} dipilih"
+      "selectedCount": "{selected}/{total} dipilih",
+      "actions": {
+        "recalibrate": "Kalibrasi semula",
+        "refresh": "Muat semula status",
+        "reconnect": "Sambung semula"
+      }
     },
     "setup": {
       "title": "Mulakan sesi fokus",
@@ -1664,7 +1669,8 @@
         "stats": "Statistik fokus",
         "tasks": "Tugas sesi",
         "screen": "Pemantauan skrin",
-        "habits": "Tabiat tertunggak"
+        "habits": "Tabiat tertunggak",
+        "face": "Pemantauan wajah & mata"
       },
       "stats": {
         "title": "Statistik fokus",
@@ -1680,6 +1686,45 @@
         "pause": "jeda/sambung",
         "extend": "panjangkan 5 min",
         "skip": "langkau rehat"
+      }
+    },
+    "face": {
+      "title": "Pemantauan wajah dan mata",
+      "eyebrow": "Wajah & mata",
+      "live": "Langsung",
+      "recalibrate": "Kalibrasi semula",
+      "retryCamera": "Cuba kamera lagi",
+      "privacy": "Bingkai kamera kekal pada peranti ini. Hanya peristiwa tumpuan terbitan disimpan.",
+      "syncError": "Peristiwa kamera tidak dapat disimpan. Semak sambungan anda.",
+      "status": {
+        "present": "Wajah dalam bingkai",
+        "absent": "Wajah tidak kelihatan",
+        "paused": "Pemantauan dijeda",
+        "cameraError": "Kamera tidak tersedia",
+        "loading": "Memuatkan kamera…"
+      },
+      "cameraError": {
+        "denied": "Kebenaran kamera ditolak. Benarkan dalam tetapan pelayar, kemudian cuba lagi.",
+        "camera": "Tiada kamera ditemui. Sambungkan kamera, kemudian cuba lagi.",
+        "in-use": "Kamera sedang digunakan oleh aplikasi lain. Tutupnya, kemudian cuba lagi.",
+        "model": "Model wajah tidak tersedia. Muat semula halaman, kemudian cuba lagi."
+      },
+      "data": {
+        "face": "Wajah",
+        "visible": "Kelihatan",
+        "missing": "Tiada",
+        "head": "Yaw / pitch kepala",
+        "gaze": "Pandangan x / y",
+        "monitoring": "Pemantauan",
+        "active": "Aktif",
+        "paused": "Dijeda"
+      },
+      "violationActive": "Tidak fokus selama {seconds} s",
+      "violation": {
+        "title": "Mari kembali fokus",
+        "body": "Wajah atau mata anda berada di luar julat selama {seconds} saat. Kembali kepada tugasan, atau tunda peringatan ini.",
+        "snooze": "Tunda 1 min",
+        "back": "Saya kembali"
       }
     }
   },
@@ -1728,7 +1773,12 @@
         "BR": "Kekalkan kepala tidak bergerak dan pandang titik kanan-bawah"
       },
       "round": "Pusingan {round} daripada {total}",
-      "holdHint": "Kekal selama {seconds} saat — pastikan muka anda kelihatan."
+      "holdHint": "Kekal selama {seconds} saat — pastikan muka anda kelihatan.",
+      "cancel": "Keluar",
+      "getReady": "Bersedia — pastikan wajah kelihatan.",
+      "startsIn": "Kalibrasi bermula dalam {seconds} s…",
+      "phaseBreak": "Bahagian kepala selesai. Bahagian pandangan bermula dalam {seconds} s…",
+      "nextPoint": "Titik seterusnya sebentar lagi…"
     },
     "consent": {
       "eyebrow": "Pemantauan kamera",
@@ -1739,7 +1789,9 @@
       "accept": "Saya bersetuju",
       "cancel": "Batal",
       "error": "Persetujuan tidak dapat direkodkan. Semak sambungan anda dan cuba lagi."
-    }
+    },
+    "cancelCalibration": "Batal kalibrasi",
+    "back": "Kembali ke persediaan fokus"
   },
   "dashboard": {
     "title": "Papan Pemuka",

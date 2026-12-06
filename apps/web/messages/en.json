@@ -1409,7 +1409,12 @@
       "setup": {
         "cameraError": "Camera access was blocked. Allow the camera in your browser, then try again."
       },
-      "selectedCount": "{selected}/{total} selected"
+      "selectedCount": "{selected}/{total} selected",
+      "actions": {
+        "recalibrate": "Recalibrate",
+        "refresh": "Refresh status",
+        "reconnect": "Reconnect"
+      }
     },
     "setup": {
       "title": "Start a focus session",
@@ -1664,7 +1669,8 @@
         "stats": "Focus stats",
         "tasks": "Session tasks",
         "screen": "Screen monitoring",
-        "habits": "Due habits"
+        "habits": "Due habits",
+        "face": "Face & eye tracking"
       },
       "stats": {
         "title": "Focus stats",
@@ -1680,6 +1686,45 @@
         "pause": "pause/resume",
         "extend": "extend 5 min",
         "skip": "skip break"
+      }
+    },
+    "face": {
+      "title": "Face and eye tracking",
+      "eyebrow": "Face & eyes",
+      "live": "Live",
+      "recalibrate": "Recalibrate",
+      "retryCamera": "Retry camera",
+      "privacy": "Camera frames stay on this device. Only derived attention events are saved.",
+      "syncError": "Camera events could not be saved. Check your connection.",
+      "status": {
+        "present": "Face in frame",
+        "absent": "Face not visible",
+        "paused": "Monitoring paused",
+        "cameraError": "Camera unavailable",
+        "loading": "Loading camera…"
+      },
+      "cameraError": {
+        "denied": "Camera permission was denied. Allow it in your browser settings, then retry.",
+        "camera": "No camera found. Connect a webcam, then retry.",
+        "in-use": "The camera is in use by another app. Close it, then retry.",
+        "model": "The face model is unavailable. Reload the page, then retry."
+      },
+      "data": {
+        "face": "Face",
+        "visible": "Visible",
+        "missing": "Missing",
+        "head": "Head yaw / pitch",
+        "gaze": "Gaze x / y",
+        "monitoring": "Monitoring",
+        "active": "Active",
+        "paused": "Paused"
+      },
+      "violationActive": "Out of focus for {seconds} s",
+      "violation": {
+        "title": "Let's get back to focus",
+        "body": "Your face or eyes have been out of range for {seconds} seconds. Return to your task, or snooze this reminder.",
+        "snooze": "Snooze 1 min",
+        "back": "I'm back"
       }
     }
   },
@@ -1728,7 +1773,12 @@
         "BR": "Keep your head still and look at the bottom-right dot"
       },
       "round": "Round {round} of {total}",
-      "holdHint": "Hold for {seconds} s — keep your face visible."
+      "holdHint": "Hold for {seconds} s — keep your face visible.",
+      "cancel": "Exit",
+      "getReady": "Get ready — keep your face visible.",
+      "startsIn": "Calibration starts in {seconds} s…",
+      "phaseBreak": "Head part done. Gaze part starts in {seconds} s…",
+      "nextPoint": "Next point in a moment…"
     },
     "consent": {
       "eyebrow": "Camera monitoring",
@@ -1739,7 +1789,9 @@
       "accept": "I consent",
       "cancel": "Cancel",
       "error": "The consent could not be recorded. Check your connection and try again."
-    }
+    },
+    "cancelCalibration": "Cancel calibration",
+    "back": "Back to focus setup"
   },
   "dashboard": {
     "title": "Dashboard",

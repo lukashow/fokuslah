@@ -11,9 +11,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Icon } from '@fokuslah/ui';
+import { APP_ROUTES } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { api } from '@/lib/api-client';
 import { usePreferencesQuery, userKeys } from '@/features/users/hooks';
@@ -22,6 +24,7 @@ import {
   GAZE_ROUNDS,
   HOLD_MS,
   type CalibrationResult,
+  type WaitingKind,
 } from '../vision/calibration';
 import { useCalibrationCamera } from './use-calibration-camera';
 import { saveLocalCalibration, loadLocalCalibration } from './local-calibration';
@@ -54,7 +57,9 @@ export function CameraCalibrationView() {
 
   const consent = useMutation({
     mutationFn: async () => {
-      const { error } = await api.POST('/users/me/consents', { body: { type: 'CAMERA_MONITORING' } });
+      const { error } = await api.POST('/users/me/consents', {
+        body: { type: 'CAMERA_MONITORING' },
+      });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -110,6 +115,15 @@ export function CameraCalibrationView() {
     void stageBoxRef.current?.requestFullscreen?.();
   };
 
+  // A recalibration must be abandonable: Exit returns to the previous preview
+  // (or the tracking panel when an older calibration is still in use) without
+  // losing it.
+  const cancelWizard = () => {
+    wizardRef.current = null;
+    setStage(result ? 'tracking' : 'preview');
+    if (document.fullscreenElement) void document.exitFullscreen();
+  };
+
   const restart = () => {
     wizardRef.current = null;
     setResult(null);
@@ -120,10 +134,18 @@ export function CameraCalibrationView() {
 
   const running = camera.state.kind === 'running';
   const current = wizardRef.current?.current() ?? null;
+  const waiting = wizardRef.current?.waiting(performance.now()) ?? null;
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-5">
       <header>
+        <Link
+          href={APP_ROUTES.FOCUS}
+          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-ink hover:underline dark:hover:text-white"
+        >
+          <Icon name="arrow-left" className="size-4" />
+          {t('back')}
+        </Link>
         <h1 className="mt-1 text-3xl font-normal leading-tight tracking-tight text-ink dark:text-white sm:text-[34px]">
           {t('title')}
         </h1>
@@ -159,7 +181,9 @@ export function CameraCalibrationView() {
           ) : !running ? (
             <CameraPlaceholder
               icon="camera"
-              text={t(camera.state.kind === 'error' ? `cameraError.${camera.state.reason}` : 'cameraIdle')}
+              text={t(
+                camera.state.kind === 'error' ? `cameraError.${camera.state.reason}` : 'cameraIdle',
+              )}
               action={
                 camera.state.kind === 'idle' ? (
                   <PillButton size="sm" onClick={requestCamera}>
@@ -170,7 +194,15 @@ export function CameraCalibrationView() {
               }
             />
           ) : stage === 'wizard' && current ? (
-            <WizardOverlay step={current.step} phase={current.phase} round={current.round} progress={wizardRef.current?.progress(performance.now()) ?? 0} tick={wizardTick} />
+            <WizardOverlay
+              step={current.step}
+              phase={current.phase}
+              round={current.round}
+              progress={wizardRef.current?.progress(performance.now()) ?? 0}
+              waiting={waiting}
+              tick={wizardTick}
+              onCancel={cancelWizard}
+            />
           ) : (
             <StatusChip reading={camera.reading} result={result} />
           )}
@@ -207,6 +239,12 @@ export function CameraCalibrationView() {
                   {t('recalibrate')}
                 </PillButton>
               ) : null}
+              {stage === 'wizard' ? (
+                <PillButton variant="outline" onClick={cancelWizard}>
+                  <Icon name="x" className="size-4" />
+                  {t('cancelCalibration')}
+                </PillButton>
+              ) : null}
             </>
           )}
           {running ? <Badge variant="sky">{camera.deviceLabel ?? t('live')}</Badge> : null}
@@ -214,7 +252,14 @@ export function CameraCalibrationView() {
         {running && stage === 'preview' && result ? (
           <p className="text-xs text-muted-foreground">{t('existingFound')}</p>
         ) : null}
-        {stage === 'tracking' && result ? <TrackingPanel result={result} reading={camera.reading} saved={saved} setSaved={setSaved} /> : null}
+        {stage === 'tracking' && result ? (
+          <TrackingPanel
+            result={result}
+            reading={camera.reading}
+            saved={saved}
+            setSaved={setSaved}
+          />
+        ) : null}
       </Surface>
 
       <Surface className="flex flex-col gap-2" data-testid="calibrate-privacy">
@@ -260,13 +305,17 @@ function WizardOverlay({
   phase,
   round,
   progress,
+  waiting,
   tick,
+  onCancel,
 }: {
   step: string;
   phase: 'HEAD' | 'GAZE' | 'DONE';
   round: number;
   progress: number;
+  waiting: { kind: WaitingKind; remainingMs: number } | null;
   tick: number;
+  onCancel: () => void;
 }) {
   const t = useTranslations('calibrate.wizard');
   void tick; // re-render trigger only
@@ -285,8 +334,23 @@ function WizardOverlay({
     BR: { top: '94%', left: '94%', box: 'right-8 top-1/2 -translate-y-1/2' },
   };
   const pos = positions[step] ?? positions.FORWARD;
+  const waitingText = waiting
+    ? waiting.kind === 'START'
+      ? t('startsIn', { seconds: Math.ceil(waiting.remainingMs / 1000) })
+      : waiting.kind === 'PHASE'
+        ? t('phaseBreak', { seconds: Math.ceil(waiting.remainingMs / 1000) })
+        : t('nextPoint')
+    : null;
   return (
     <div className="absolute inset-0" data-testid="wizard-overlay">
+      <button
+        type="button"
+        onClick={onCancel}
+        className="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-control bg-white/90 px-3 py-1.5 text-xs font-medium text-ink shadow-md backdrop-blur-md hover:bg-white dark:bg-[#1d1e24]/90 dark:text-white dark:hover:bg-[#1d1e24]"
+      >
+        <Icon name="x" className="size-3.5" />
+        {t('cancel')}
+      </button>
       <div
         className="absolute -translate-x-1/2 -translate-y-1/2"
         style={{ top: pos.top, left: pos.left }}
@@ -299,8 +363,13 @@ function WizardOverlay({
           className={`absolute w-56 rounded-card border border-border bg-background p-3 text-foreground shadow-lg ${pos.box}`}
         >
           <p className="text-sm font-medium" role="status">
-            {phase === 'HEAD' ? t(`head.${step}`) : t(`gaze.${step}`)}
-            {phase === 'GAZE' ? ` · ${t('round', { round, total: GAZE_ROUNDS })}` : ''}
+            {waitingText
+              ? waitingText
+              : `${phase === 'HEAD' ? t(`head.${step}`) : t(`gaze.${step}`)}${
+                  phase === 'GAZE' && GAZE_ROUNDS > 1
+                    ? ` · ${t('round', { round, total: GAZE_ROUNDS })}`
+                    : ''
+                }`}
           </p>
           <div
             className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/15"
@@ -315,7 +384,7 @@ function WizardOverlay({
             />
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t('holdHint', { seconds: HOLD_MS / 1000 })}
+            {waitingText ? t('getReady') : t('holdHint', { seconds: HOLD_MS / 1000 })}
           </p>
         </div>
       </div>
@@ -341,11 +410,17 @@ function StatusChip({
   const { headBounds, gazeBounds } = result ?? {};
   const headOk =
     !headBounds ||
-    (reading.yawDeg >= headBounds.yawMin && reading.yawDeg <= headBounds.yawMax &&
-      reading.pitchDeg >= headBounds.pitchMin && reading.pitchDeg <= headBounds.pitchMax);
+    (reading.yawDeg >= headBounds.yawMin &&
+      reading.yawDeg <= headBounds.yawMax &&
+      reading.pitchDeg >= headBounds.pitchMin &&
+      reading.pitchDeg <= headBounds.pitchMax);
   const gazeOk =
-    !gazeBounds || reading.isBlinking ||
-    (reading.gaze.x >= 0.1 && reading.gaze.x <= 0.9 && reading.gaze.y >= 0.1 && reading.gaze.y <= 0.9);
+    !gazeBounds ||
+    reading.isBlinking ||
+    (reading.gaze.x >= 0.1 &&
+      reading.gaze.x <= 0.9 &&
+      reading.gaze.y >= 0.1 &&
+      reading.gaze.y <= 0.9);
   return (
     <div className="absolute left-3 top-3 flex gap-2" data-testid="face-status">
       <Badge variant={reading.isBlinking ? 'sky' : 'sage'}>{t('facePresent')}</Badge>
@@ -387,11 +462,18 @@ function TrackingPanel({
           <p className="text-xs font-semibold text-muted-foreground">{t('boundsTitle')}</p>
           <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 tabular-nums">
             <dt className="text-muted-foreground">yaw</dt>
-            <dd>{result.headBounds.yawMin.toFixed(1)}° … {result.headBounds.yawMax.toFixed(1)}°</dd>
+            <dd>
+              {result.headBounds.yawMin.toFixed(1)}° … {result.headBounds.yawMax.toFixed(1)}°
+            </dd>
             <dt className="text-muted-foreground">pitch</dt>
-            <dd>{result.headBounds.pitchMin.toFixed(1)}° … {result.headBounds.pitchMax.toFixed(1)}°</dd>
+            <dd>
+              {result.headBounds.pitchMin.toFixed(1)}° … {result.headBounds.pitchMax.toFixed(1)}°
+            </dd>
             <dt className="text-muted-foreground">baseline</dt>
-            <dd>{result.headBounds.baseline.yaw.toFixed(1)}° / {result.headBounds.baseline.pitch.toFixed(1)}°</dd>
+            <dd>
+              {result.headBounds.baseline.yaw.toFixed(1)}° /{' '}
+              {result.headBounds.baseline.pitch.toFixed(1)}°
+            </dd>
           </dl>
         </div>
       </div>
