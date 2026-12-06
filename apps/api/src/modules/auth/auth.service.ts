@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { compare, hash } from 'bcrypt';
 import { Inject, Injectable } from '@nestjs/common';
 import type Redis from 'ioredis';
@@ -10,6 +10,9 @@ import {
   AUTH_RESEND_DAILY_MAX,
   AUTH_RESET_TOKEN_MINUTES,
   AUTH_VERIFY_TOKEN_TTL_HOURS,
+  EXTENSION_LOGIN_TOKEN_ALPHABET,
+  EXTENSION_LOGIN_TOKEN_LENGTH,
+  EXTENSION_LOGIN_TOKEN_TTL_SECONDS,
   FOCUS_AIMS,
   TERMS_VERSION,
   type AuthClientType,
@@ -26,6 +29,7 @@ import {
   type AuthHandoffExchangeInput,
   type AuthHandoffIssueInput,
   type AuthHandoffIssueResult,
+  type ExtensionLoginTokenResponse,
   type FirebaseExchangeInput,
   type Me,
 } from '@fokuslah/schemas';
@@ -60,6 +64,17 @@ export interface SessionCookies {
 const dayMs = 24 * 60 * 60 * 1000;
 const AUTH_HANDOFF_TTL_SECONDS = 120;
 const pendingDisplayName = 'Fokuslah member';
+const CONSUME_EXTENSION_TOKEN_LUA = `
+local val = redis.call('GET', KEYS[1])
+if not val then return nil end
+local sep = string.find(val, '|', 1, true)
+local stored = sep and string.sub(val, 1, sep - 1) or val
+if stored == ARGV[1] then
+  redis.call('DEL', KEYS[1])
+  return val
+end
+return nil
+`;
 
 @Injectable()
 export class AuthService {
@@ -315,12 +330,101 @@ export class AuthService {
     return `fokuslah:auth-handoff:${hashToken(code)}`;
   }
 
-  // FR-AUTH-06: login (same error for unknown email and wrong password)
+  private extensionLoginTokenKey(userId: string): string {
+    return `fokuslah:ext-login-token:${userId}`;
+  }
+
+  /** CR-0036: issue a single-use 8-character login code stored hashed in Redis. */
+  async issueExtensionLoginToken(
+    userId: string,
+    authSessionId: string,
+    client: ClientContext,
+  ): Promise<ExtensionLoginTokenResponse> {
+    const user = await this.repository.findUserById(userId);
+    if (!user || user.status !== 'ACTIVE') throw new AppException('FORBIDDEN');
+    const session = await this.repository.findSessionByIdForUser(userId, authSessionId);
+    if (!session || session.revokedAt || session.expiresAt <= this.clock.now())
+      throw new AppException('FORBIDDEN');
+    if (user.firebaseUid && !session.firebaseAuthenticatedAt) throw new AppException('FORBIDDEN');
+
+    let token = '';
+    for (let i = 0; i < EXTENSION_LOGIN_TOKEN_LENGTH; i++) {
+      token += EXTENSION_LOGIN_TOKEN_ALPHABET[randomInt(0, EXTENSION_LOGIN_TOKEN_ALPHABET.length)];
+    }
+    const firebaseIso = session.firebaseAuthenticatedAt?.toISOString() ?? '';
+    await this.redis.set(
+      this.extensionLoginTokenKey(user.id),
+      `${hashToken(token)}|${firebaseIso}`,
+      'EX',
+      EXTENSION_LOGIN_TOKEN_TTL_SECONDS,
+    );
+    await this.repository.insertAudit({
+      userId: user.id,
+      actorRole: 'USER',
+      action: 'AUTH_EXTENSION_TOKEN_ISSUED',
+      entity: 'USER',
+      entityId: user.id,
+      ipHash: hashIp(client.ip),
+    });
+    const expiresAt = new Date(
+      this.clock.now().getTime() + EXTENSION_LOGIN_TOKEN_TTL_SECONDS * 1000,
+    ).toISOString();
+    return { token, expiresAt };
+  }
+
+  private async tryConsumeExtensionLoginToken(
+    user: UserRow,
+    candidate: string,
+  ): Promise<{ matched: true; firebaseAuthenticatedAt?: Date } | { matched: false }> {
+    if (user.status !== 'ACTIVE') return { matched: false };
+    const normalized = candidate.replace(/[\s-]+/g, '').toUpperCase();
+    if (normalized.length !== EXTENSION_LOGIN_TOKEN_LENGTH) return { matched: false };
+    let raw: unknown;
+    try {
+      raw = await this.redis.eval(
+        CONSUME_EXTENSION_TOKEN_LUA,
+        1,
+        this.extensionLoginTokenKey(user.id),
+        hashToken(normalized),
+      );
+    } catch {
+      return { matched: false };
+    }
+    if (typeof raw !== 'string') return { matched: false };
+    const sep = raw.indexOf('|');
+    const firebaseIso = sep >= 0 ? raw.slice(sep + 1) : '';
+    let firebaseAuthenticatedAt: Date | undefined;
+    if (user.firebaseUid) {
+      if (!firebaseIso) return { matched: false };
+      const parsed = new Date(firebaseIso);
+      if (Number.isNaN(parsed.getTime())) return { matched: false };
+      if (!(await this.firebase.identityStillCurrent(user.firebaseUid, parsed)))
+        return { matched: false };
+      firebaseAuthenticatedAt = parsed;
+    }
+    return { matched: true, firebaseAuthenticatedAt };
+  }
+
+  // FR-AUTH-06 & FR-AUTH-16: login (same error for unknown email, wrong password, or invalid token)
   async login(
     input: { email: string; password: string },
     client: ClientContext,
   ): Promise<AuthResultBody & SessionCookies> {
     const user = await this.repository.findUserByEmail(input.email);
+    if (user) {
+      const tokenMatch = await this.tryConsumeExtensionLoginToken(user, input.password);
+      if (tokenMatch.matched) {
+        await this.repository.insertAudit({
+          userId: user.id,
+          actorRole: 'USER',
+          action: 'AUTH_LOGIN_EXTENSION_TOKEN',
+          entity: 'USER',
+          entityId: user.id,
+          ipHash: hashIp(client.ip),
+        });
+        return this.startSession(user, client, tokenMatch.firebaseAuthenticatedAt);
+      }
+    }
     const valid =
       user?.passwordHash &&
       (await compare(input.password, user.passwordHash).catch(() => false as const));

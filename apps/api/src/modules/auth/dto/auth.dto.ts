@@ -4,6 +4,7 @@ import {
   AuthHandoffIssueSchema,
   AuthResultSchema,
   AuthSessionListSchema,
+  ExtensionLoginTokenResponseSchema,
   FirebaseDeletionProofSchema,
   FirebaseExchangeSchema,
   FirebaseReauthSchema,
@@ -28,6 +29,9 @@ export class FirebaseDeletionProofDto extends createZodDto(FirebaseDeletionProof
 export class AuthHandoffIssueDto extends createZodDto(AuthHandoffIssueSchema) {}
 export class AuthHandoffIssueResultDto extends createZodDto(AuthHandoffIssueResultSchema) {}
 export class AuthHandoffExchangeDto extends createZodDto(AuthHandoffExchangeSchema) {}
+export class ExtensionLoginTokenResponseDto extends createZodDto(
+  ExtensionLoginTokenResponseSchema,
+) {}
 
 export class RegisterDto extends createZodDto(RegisterSchema) {}
 export class LoginDto extends createZodDto(LoginSchema) {}
