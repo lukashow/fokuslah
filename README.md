@@ -4,29 +4,51 @@ Fokuslah! is a focus accountability app for individual students and professional
 
 ## Run locally
 
-You need **Node 22** (a current 22.x patch), **pnpm 11.22.0** (pinned in [package.json](package.json)), and Docker with Compose v2 or newer. Run the commands from the repository root.
+> If you are a newcomer, build the project with Docker is recommended. Please head to the [Deploy with Docker](#deploy-with-docker) section below. If you are a contributor, you can run the project locally without Docker.
 
-1. Install dependencies: `pnpm install --frozen-lockfile`.
-2. **On a fresh checkout**, copy [.env.example](.env.example) to `.env` (`cp .env.example .env` or PowerShell `Copy-Item .env.example .env`). If you already have a private `.env`, reconcile it with the example instead of replacing it.
-3. Set `POSTGRES_PASSWORD` to a new random URL-safe value and substitute that same value in **both** database URLs. Set a different private `ADMIN_PASSWORD` before seeding (8–72 characters, at least one letter and one digit, at most 72 UTF-8 bytes). Keep the AI provider set to `mock` and release flags off. Nothing in `NEXT_PUBLIC_*` or `WXT_*` is secret.
+This setup assume that you have **Node 22.x**, **pnpm 11.22.0**, and Docker with Compose v2 or newer. Run the commands from the repository root.
+
+1. Install dependencies: 
+
+```sh
+pnpm install --frozen-lockfile
+```
+
+2. Copy `.env.example` to `.env` and fill in the required values. 
+
+```sh
+cp .env.example .env
+```
+
+3. Fill in the required values in `.env`. The template documents each one.
+
 4. Start local services, build workspace packages, migrate and seed the development database:
 
-   ```sh
-   docker compose up -d --wait
-   pnpm exec turbo run build --filter=@fokuslah/api --filter=@fokuslah/web
-   node --env-file=.env --run db:migrate
-   node --env-file=.env --run db:seed
-   ```
+```sh
+docker compose up -d --wait
+pnpm exec turbo run build --filter=@fokuslah/api --filter=@fokuslah/web
+node --env-file=.env --run db:migrate
+node --env-file=.env --run db:seed
+```
 
-5. Start the two host apps. The API reads the private root configuration; Turbo passes only the web app's documented development origins to the web task:
+5. Start the two host apps:
 
-   ```sh
-   node --env-file=.env --run dev -- --filter=@fokuslah/api --filter=@fokuslah/web
-   ```
+```sh
+pnpm dev # Easier
 
-Open [the landing page](http://localhost:3000/en), [API readiness](http://localhost:4000/api/v1/health/ready) or [Mailpit](http://localhost:8025). PostgreSQL (5432), Redis (6379), the disposable test Redis (6380), Mailpit SMTP (1025) and the Mailpit UI (8025) are bound to loopback. If you change ports, also update the corresponding URLs. Stop the apps with Ctrl+C and use `docker compose stop` to keep your data.
+# Alternatively, for nerds:
 
-### Demo account
+node --env-file=.env --run dev -- --filter=@fokuslah/api --filter=@fokuslah/web
+```
+
+You can now access your web app at the following URLs:
+- [Landing page: http://localhost:3000/en](http://localhost:3000/en)
+- [API healthcheck: http://localhost:4000/api/v1/health/ready](http://localhost:4000/api/v1/health/ready)
+- [Mailpit UI: http://localhost:8025](http://localhost:8025) (development only)
+
+## Create a Demo account
+
+If you are just onboarding somewhere, this could be very helpful for you to explore the app with a realistic account.
 
 Create a realistic local account with about a month of activity (tasks, focus sessions, monitoring events, habits, calendar blocks, analytics, notifications and audit history):
 
@@ -34,17 +56,9 @@ Create a realistic local account with about a month of activity (tasks, focus se
 pnpm db:seed-demo you@example.com 'Password123' 'Your Name'
 ```
 
-The command validates the email, password and display name, then seeds transactionally. The history ends now and starts on the Sunday on or before 29 days ago. Onboarding is left at step `CATEGORY`; add `--complete-onboarding` to finish it. Reusing an email is refused unless you pass `--reset`, which deletes that user and regenerates the demo history. `--now=<ISO date-time with offset>` pins the clock; the generated schedule and metrics repeat for the same email and window, but identifiers and token hashes stay random. The demo seeder is separate from `pnpm db:seed` and is intended for local development only.
+## Local auth or HTTPS development
 
-**Existing PostgreSQL volume?** Keep its existing credentials; changing `.env` does not change an initialized role's password. A fresh volume creates `fokuslah_test` automatically. For an older volume, run the idempotent initializer once (substitute your configured `POSTGRES_USER` if different):
-
-```sh
-docker compose exec -T postgres psql -U fokuslah_user -d postgres -f /docker-entrypoint-initdb.d/01-create-test-db.sql
-```
-
-### Local auth or HTTPS development
-
-| Command | When to use it |
+| Command |Usage |
 | --- | --- |
 | `pnpm dev:auth` | Test Web signup, email verification/reset, and simulated Google/GitHub with the loopback Auth Emulator. Docker must be running. The launcher creates a disposable local database and Redis instance and uses no staging or production credentials. Open [local signup](http://localhost:3000/en/register) and the [emulator UI](http://127.0.0.1:4001/auth). Press Enter or Ctrl+C to stop. |
 | `node --env-file=.env --run dev:https` | Run the regular local stack with the Web app at [https://localhost:3000](https://localhost:3000/en). Follow the regular local setup above first. Put a locally trusted localhost certificate and key at `apps/web/certificates/localhost.pem` and `apps/web/certificates/localhost-key.pem`, and include `https://localhost:3000` in the API's local `CORS_ORIGINS` and set `WEB_APP_URL` to that origin. The API remains on its local HTTP listener. This command does not start the Auth Emulator; stop it with Ctrl+C. |
@@ -62,17 +76,23 @@ Run only one of these stacks at a time: they both use ports 3000 and 4000. Keep 
 | `51245`   | Web app (Next.js) — browser entry point                       |
 | `51246`   | API (NestJS) — REST, `/api/v1/health`, and Socket.IO realtime |
 
-The browser loads the app on `51245` and reaches the API through Next's same-origin `/api/*` rewrite; only Socket.IO connects directly to `51246`. Postgres, Redis and the migration job never publish a host port.
+**Prerequisites:**
+- Docker Engine with Compose v2.24+ (for `--env-file`);
+- a `master` checkout of this repository (where you are, when you clone this repository);
+- 50 GB of free disk space for the Docker images, Postgres and Redis volumes, and build caches;
+- 2 cores of CPU/vCPU for the two builds (4 cores recommended for faster builds);
+- roughly 4 GB of RAM for the two builds.
 
-**Prerequisites:** Docker Engine with Compose v2.24+ (for `--env-file`), a checkout of this repository, and roughly 4 GB of RAM for the two builds.
+> Our production server with 4 GB RAM and 2 cores takes 700 seconds to build the stack entirely, and can run the stack with a few dozen concurrent users without issues. For more, scale vertically or horizontally.
 
-1. **Create the environment file.** It is git-ignored and is the only place secrets live:
+
+1. **Create the environment file.** 
 
    ```sh
    cp .env.prod.example .env.prod
    ```
 
-2. **Fill every required value in `.env.prod`.** The template documents each one; the required set is:
+2. **Fill every required value in `.env.prod`.**:
 
    | Variable                                                 | What to put there                                                                                       |
    | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -86,7 +106,7 @@ The browser loads the app on `51245` and reaches the API through Next's same-ori
 
    Everything else (AI provider, LiveKit, FCM, feature flags, tuning) is optional and already commented or defaulted in the template. `COOKIE_SECURE` is forced to `true` in production by the compose file.
 
-3. **Build and start the stack** (the first build takes several minutes):
+3. **Build and start the stack**:
 
    ```sh
    docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
@@ -107,16 +127,37 @@ The browser loads the app on `51245` and reaches the API through Next's same-ori
    docker compose --env-file .env.prod -f docker-compose-prod.yaml --profile tools run --rm seed
    ```
 
-6. **Operate it:**
+### Running commands after the stack is up
 
-   ```sh
-   # Follow logs
-   docker compose --env-file .env.prod -f docker-compose-prod.yaml logs -f api web
-   # Apply new code / migrations
-   docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
-   # Stop containers (keeps data volumes)
-   docker compose --env-file .env.prod -f docker-compose-prod.yaml down
-   ```
+#### View running containers
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml ps
+```
+
+#### Seed the database (idempotent)
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml --profile tools run --rm seed
+```
+
+#### Seed a demo account (idempotent)
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml --profile tools run --rm seed-demo yourname@mail.com
+```
+
+#### Access logs
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml logs -f api web
+```
+
+#### Apply new code / migrations
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml up -d --build
+```
+
+#### Stop containers (keeps data volumes)
+```sh
+docker compose --env-file .env.prod -f docker-compose-prod.yaml down
+```
 
    `docker compose ... down -v` also deletes the database, Redis and encrypted-file volumes — only do that deliberately.
 
