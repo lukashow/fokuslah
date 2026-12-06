@@ -61,6 +61,10 @@
 
 | Commit | Summary |
 | ------ | ------- |
-| pending | Apply `CR-0036` docs and implement 8-character extension login token |
+| `e35c96d1` | Apply `CR-0036` docs and `FR-AUTH-16` / `AC-AUTH-13` |
+| `da14a194` | Add shared token constants and `ExtensionLoginTokenResponseSchema` |
+| `021f35f0` | Implement Redis-backed `POST /auth/extension-login-token`, atomic `/auth/login` consume, and API unit tests |
+| `6fac2cf6` | Regenerate OpenAPI, TypeScript SDK, and `limits.generated.json` |
+| `dd3b1945` | Add Settings → Devices login code card, Extension Install dialog link, `en`/`ms`/`zh-CN` translations, and Web unit tests |
 
-`pnpm docs:check`: pending
+`pnpm docs:check`: passed (197 files, 0 errors, 0 warnings)
