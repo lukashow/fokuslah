@@ -237,7 +237,7 @@ All recorded as ADRs 0007–0019 (2026-11-30); ADR 0019 = offline Tabler icons a
 
 ## 5. Status Log
 
-- 2026-12-06 — **CR-0035 Account presentation polish.** Added an avatar edit pencil, private status dots, and a progress view with automatic return after successful direct linking. Fresh proof remains required when needed. CR-0036 proposes a separate private Invisible status; the existing status contract and release flags are unchanged.
+- 2026-12-06 — **CR-0035 Account presentation polish.** Added an avatar edit pencil, private status dots, and a progress view with automatic return after successful direct linking. Fresh proof remains required when needed.
 
 - 2026-12-06 — **CR-0035 Account profile and sign-in linking implemented.** Verified private status and avatar controls, retention of saved pronouns, supported legacy password proof, and same-account simulated GitHub linking in Chromium and Firefox. Release flags remain off.
 
