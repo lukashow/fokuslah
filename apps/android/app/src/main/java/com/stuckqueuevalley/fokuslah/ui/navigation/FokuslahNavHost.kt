@@ -232,7 +232,8 @@ fun FokuslahNavHost(
                 HomeStatusScreen(
                     state = statusState,
                     unlockState = unlockState,
-                    onRefresh = statusVm::refresh,
+                    onRefresh = { statusVm.refresh() },
+                    onAutoRefresh = statusVm::refreshIfStale,
                     onQuickLogWater = { statusVm.logQuickWater() },
                     onToggleFocusLock = statusVm::toggleFocusLock,
                     onToggleDailyLock = statusVm::toggleDailyLock,
@@ -254,7 +255,8 @@ fun FokuslahNavHost(
                 val state by vm.state.collectAsStateWithLifecycle()
                 TasksTabScreen(
                     state = state,
-                    onRefresh = vm::refresh,
+                    onRefresh = { vm.refresh() },
+                    onAutoRefresh = vm::refreshIfStale,
                     onSelectFilter = vm::setFilter,
                     onToggleTaskDone = vm::toggleTaskDone,
                     onCreateTask = vm::createTask,
@@ -271,6 +273,7 @@ fun FokuslahNavHost(
                     state = state,
                     onSelectRange = vm::selectRange,
                     onRefresh = { vm.refresh() },
+                    onAutoRefresh = vm::refreshIfStale,
                     contentPadding = scaffoldPadding,
                 )
             }

@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahOutlinedPillButton
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPastelTile
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
+import com.stuckqueuevalley.fokuslah.ui.design.RefreshOnResumeEffect
 import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
@@ -61,6 +63,7 @@ import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 fun TasksTabScreen(
     state: TasksTabUiState,
     onRefresh: () -> Unit,
+    onAutoRefresh: () -> Unit = onRefresh,
     onSelectFilter: (TaskFilter) -> Unit,
     onToggleTaskDone: (TaskDetailDtoOutputTask) -> Unit,
     onCreateTask: (title: String, priority: CreateTaskDto.Priority, estimatedMinutes: Int?, onDone: () -> Unit) -> Unit,
@@ -82,6 +85,8 @@ fun TasksTabScreen(
             }
         }
     }
+
+    RefreshOnResumeEffect(onRefresh = onAutoRefresh)
 
     FokuslahAuraBackground {
         Column(
@@ -125,13 +130,18 @@ fun TasksTabScreen(
                 },
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize(),
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 if (state.error) {
                     FokuslahCard(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -236,6 +246,7 @@ fun TasksTabScreen(
                             onToggle = { onToggleTaskDone(task) },
                         )
                     }
+                }
                 }
             }
         }

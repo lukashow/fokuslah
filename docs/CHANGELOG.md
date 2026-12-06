@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Add automatic silent refresh on foreground resume and tab switches plus native pull-to-refresh (`PullToRefreshBox`) on Home, Tasks, and Stats, and apply the Fokuslah Bento design system across all remaining secondary screens (`Devices`, `CameraCompanion`, `CompanionOfferSheet`, `Permissions`, `Allowlist`, `LockdownScan`, and `EndpointSettings`) (M8-04).
 - **android:** Wire live Web productivity data into all four Android tabs — Bento Home dashboard (personalized greeting, live active focus session progress, daily goal ring, focus/productivity KPIs, 1-tap `+250 ml` hydration), interactive Tasks/Habits/Hydration tab (create/complete tasks, daily habit check-ins with streaks, water intake tracker), Stats tab (7d/30d KPI grid, custom Compose daily trend bar chart, recent session history), and Settings user profile card (M8-04).
 - **auth/web/android:** Add one-time PKCE (`S256`) browser sign-in handoff (`POST /api/v1/auth/handoff/issue`, `POST /api/v1/auth/handoff/exchange`, `/[locale]/android-handoff`, and `fokuslah://auth-callback` deep link) so Android users can sign in with Firebase Email/Password, Google, GitHub, or legacy accounts via the web app while preserving Firebase refresh-token revocation checks on Android sessions.
 - **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahBadge
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahOutlinedPillButton
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPastelTile
+import com.stuckqueuevalley.fokuslah.ui.design.RefreshOnResumeEffect
 import com.stuckqueuevalley.fokuslah.ui.status.formatMinutesCompact
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 import java.time.ZoneId
@@ -55,6 +57,7 @@ fun StatsTabScreen(
     state: StatsTabUiState,
     onSelectRange: (StatsRange) -> Unit,
     onRefresh: () -> Unit,
+    onAutoRefresh: () -> Unit = onRefresh,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val palette = MaterialTheme.fokuslahColors
@@ -63,6 +66,8 @@ fun StatsTabScreen(
     val productiveMinutes = overview?.let { (it.productiveSeconds / 60L).toInt().coerceAtLeast(0) } ?: 0
     val productivityPct = overview?.productivityPercent?.toDouble()?.roundToInt()
     val goalPct = overview?.completionPercentCapped?.toDouble()?.roundToInt()
+
+    RefreshOnResumeEffect(onRefresh = onAutoRefresh)
 
     FokuslahAuraBackground {
         Column(
@@ -95,13 +100,18 @@ fun StatsTabScreen(
                 },
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize(),
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FilterChip(
                         selected = state.range == StatsRange.DAYS_7,
@@ -225,6 +235,7 @@ fun StatsTabScreen(
                     for (session in state.recentSessions) {
                         SessionHistoryCard(session = session)
                     }
+                }
                 }
             }
         }

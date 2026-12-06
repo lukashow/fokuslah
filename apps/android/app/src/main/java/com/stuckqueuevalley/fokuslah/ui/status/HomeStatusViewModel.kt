@@ -71,6 +71,7 @@ class HomeStatusViewModel @Inject constructor(
     private val syncFlags = MutableStateFlow(SyncFlags())
     private val policy = MutableStateFlow(AndroidPolicyUiState())
     private val dashboard = MutableStateFlow(HomeDashboardUiState())
+    private var lastRefreshStartedAtMs = 0L
 
     val state: StateFlow<HomeStatusUiState> = combine(
         enforcementRepository.state,
@@ -96,9 +97,14 @@ class HomeStatusViewModel @Inject constructor(
         refresh()
     }
 
-    fun refresh() {
+    fun refresh(silent: Boolean = false) {
         if (syncFlags.value.isSyncing) return
-        syncFlags.update { it.copy(isSyncing = true, syncError = false) }
+        val now = System.currentTimeMillis()
+        if (silent && now - lastRefreshStartedAtMs < AUTO_REFRESH_MIN_INTERVAL_MS) return
+        lastRefreshStartedAtMs = now
+        if (!silent) {
+            syncFlags.update { it.copy(isSyncing = true, syncError = false) }
+        }
         viewModelScope.launch {
             coroutineScope {
                 val dashboardJob = async { loadDashboardInternal() }
@@ -110,8 +116,14 @@ class HomeStatusViewModel @Inject constructor(
                 dashboardJob.await()
                 enforcementJob?.await()
             }
-            syncFlags.update { it.copy(isSyncing = false) }
+            if (!silent) {
+                syncFlags.update { it.copy(isSyncing = false) }
+            }
         }
+    }
+
+    fun refreshIfStale() {
+        refresh(silent = true)
     }
 
     fun logQuickWater(amountMl: Int = 250) {
@@ -263,5 +275,9 @@ class HomeStatusViewModel @Inject constructor(
                     )
                 }
         }
+    }
+
+    private companion object {
+        const val AUTO_REFRESH_MIN_INTERVAL_MS = 1_500L
     }
 }

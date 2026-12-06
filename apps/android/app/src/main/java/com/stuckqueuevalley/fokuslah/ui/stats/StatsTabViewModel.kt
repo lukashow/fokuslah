@@ -39,6 +39,7 @@ class StatsTabViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(StatsTabUiState())
     val state: StateFlow<StatsTabUiState> = _state.asStateFlow()
+    private var lastRefreshStartedAtMs = 0L
 
     init {
         refresh()
@@ -50,10 +51,15 @@ class StatsTabViewModel @Inject constructor(
         refresh(force = true)
     }
 
-    fun refresh(force: Boolean = false) {
+    fun refresh(force: Boolean = false, silent: Boolean = false) {
         if (_state.value.isRefreshing && !force) return
+        val now = System.currentTimeMillis()
+        if (silent && !force && now - lastRefreshStartedAtMs < AUTO_REFRESH_MIN_INTERVAL_MS) return
+        lastRefreshStartedAtMs = now
         val range = _state.value.range
-        _state.update { it.copy(isRefreshing = true, error = false) }
+        if (!silent) {
+            _state.update { it.copy(isRefreshing = true, error = false) }
+        }
         viewModelScope.launch {
             coroutineScope {
                 val overviewDeferred = async { repository.getOverview(range.overviewPeriod) }
@@ -78,5 +84,13 @@ class StatsTabViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun refreshIfStale() {
+        refresh(silent = true)
+    }
+
+    private companion object {
+        const val AUTO_REFRESH_MIN_INTERVAL_MS = 1_500L
     }
 }

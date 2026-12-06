@@ -21,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahGoalRing
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahOutlinedPillButton
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPastelTile
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
+import com.stuckqueuevalley.fokuslah.ui.design.RefreshOnResumeEffect
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionStatusChecker
 import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
@@ -65,6 +67,7 @@ fun HomeStatusScreen(
     state: HomeStatusUiState,
     unlockState: UnlockUiState,
     onRefresh: () -> Unit,
+    onAutoRefresh: () -> Unit = onRefresh,
     onQuickLogWater: () -> Unit = {},
     onToggleFocusLock: (Boolean) -> Unit = {},
     onToggleDailyLock: (Boolean) -> Unit = {},
@@ -101,6 +104,8 @@ fun HomeStatusScreen(
     } else {
         enf?.dailyProgressMinutes?.toInt()?.coerceAtLeast(0) ?: 0
     }
+
+    RefreshOnResumeEffect(onRefresh = onAutoRefresh)
 
     FokuslahAuraBackground {
         Column(
@@ -152,13 +157,18 @@ fun HomeStatusScreen(
                 },
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            PullToRefreshBox(
+                isRefreshing = state.isSyncing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize(),
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 // Live Active Focus Session banner (from Web/Desktop)
                 dash.activeSession?.let { active ->
                     ActiveSessionCard(session = active)
@@ -449,6 +459,7 @@ fun HomeStatusScreen(
                     iconRes = R.drawable.ic_tabler_device_mobile,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                }
             }
         }
     }

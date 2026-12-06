@@ -47,19 +47,25 @@ class TasksTabViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(TasksTabUiState())
     val state: StateFlow<TasksTabUiState> = _state.asStateFlow()
+    private var lastRefreshStartedAtMs = 0L
 
     init {
         refresh()
     }
 
-    fun refresh() {
+    fun refresh(silent: Boolean = false) {
         val current = _state.value
         if (current.isRefreshing) return
-        _state.update {
-            it.copy(
-                isRefreshing = true,
-                error = false,
-            )
+        val now = System.currentTimeMillis()
+        if (silent && now - lastRefreshStartedAtMs < AUTO_REFRESH_MIN_INTERVAL_MS) return
+        lastRefreshStartedAtMs = now
+        if (!silent) {
+            _state.update {
+                it.copy(
+                    isRefreshing = true,
+                    error = false,
+                )
+            }
         }
         viewModelScope.launch {
             coroutineScope {
@@ -93,6 +99,10 @@ class TasksTabViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun refreshIfStale() {
+        refresh(silent = true)
     }
 
     fun setFilter(filter: TaskFilter) {
@@ -216,5 +226,9 @@ class TasksTabViewModel @Inject constructor(
                     _state.update { it.copy(isLoggingWater = false) }
                 }
         }
+    }
+
+    private companion object {
+        const val AUTO_REFRESH_MIN_INTERVAL_MS = 1_500L
     }
 }
