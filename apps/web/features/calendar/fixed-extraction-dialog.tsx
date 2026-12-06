@@ -249,15 +249,19 @@ export function FixedExtractionDialog({ open, onClose }: { open: boolean; onClos
                       id={`fixed-suggestion-${index}`}
                       checked={selected.has(index)}
                       onCheckedChange={(checked) => toggle(index, checked)}
-                      label={suggestion.title}
+                      ariaLabel={suggestion.title}
+                      label={
+                        <span className="flex flex-col gap-0.5">
+                          <span>{suggestion.title}</span>
+                          <span className="text-xs font-normal text-muted-foreground">
+                            {tSetup(`categories.${suggestion.category}`)} ·{' '}
+                            {suggestion.weekdays.map((day) => tSetup(`weekdays.${day}`)).join(', ')}{' '}
+                            · {suggestion.startTime}–{suggestion.endTime}
+                          </span>
+                        </span>
+                      }
                       className="items-start rounded-tile border border-black/10 px-3 dark:border-white/15"
-                    >
-                      <span className="text-xs text-muted-foreground">
-                        {tSetup(`categories.${suggestion.category}`)} ·{' '}
-                        {suggestion.weekdays.map((day) => t(`weekdays.${day}`)).join(', ')} ·{' '}
-                        {suggestion.startTime}–{suggestion.endTime}
-                      </span>
-                    </CheckboxItem>
+                    />
                   </li>
                 ))}
               </ul>
