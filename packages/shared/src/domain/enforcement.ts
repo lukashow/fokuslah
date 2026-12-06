@@ -111,20 +111,23 @@ export function computeEnforcementState(input: EnforcementInput, now: Date) {
         session.id === o.focusSessionId &&
         canTemporarilyUnlock(session),
     );
-  const focus = settings.focusModeEnabled && !!session && !unlock;
-  const dailyActive =
-    settings.dailyAccountabilityEnabled &&
-    daily.targetMinutes !== null &&
-    daily.progressMinutes < daily.targetMinutes &&
-    !emergency;
-  const mode: 'OFF' | Strategy = focus ? settings.webStrategy : dailyActive ? 'BLOCKLIST' : 'OFF';
+  const sessionActive = !!session && !unlock;
+  const dailyGoalUnmet =
+    daily.targetMinutes !== null && daily.progressMinutes < daily.targetMinutes && !emergency;
+  const webFocus = settings.focusModeEnabled && sessionActive;
+  const webDaily = settings.dailyAccountabilityEnabled && dailyGoalUnmet;
+  const androidFocus = !!input.android?.focusEnabled && sessionActive;
+  const androidDaily = !!input.android?.dailyEnabled && dailyGoalUnmet;
+  const focus = webFocus || androidFocus;
+  const dailyActive = webDaily || androidDaily;
+  const mode: 'OFF' | Strategy = webFocus ? settings.webStrategy : webDaily ? 'BLOCKLIST' : 'OFF';
   const blockedDomains = sorted(
     input.targets
       .filter(
         (t) =>
           t.type === 'DOMAIN' &&
-          ((focus && mode === 'BLOCKLIST' && t.blockInFocusMode) ||
-            (dailyActive && t.blockUntilDailyGoal)),
+          ((webFocus && mode === 'BLOCKLIST' && t.blockInFocusMode) ||
+            (webDaily && t.blockUntilDailyGoal)),
       )
       .map((t) => t.value),
   );
@@ -161,7 +164,7 @@ export function computeEnforcementState(input: EnforcementInput, now: Date) {
     },
     ...(unlock ? { unlock: { kind: unlock.kind, endsAt: unlock.endsAt.toISOString() } } : {}),
     web: { mode, blockedDomains, allowedDomains },
-    android: androidPolicy(input.android, focus, dailyActive),
+    android: androidPolicy(input.android, sessionActive, dailyGoalUnmet),
   };
 }
 type Policy = ReturnType<typeof computeEnforcementState>;
