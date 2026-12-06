@@ -2539,7 +2539,9 @@
       "canyon": "动画峡谷",
       "canyonBody": "跟随本地时间变化的实时风景",
       "youtube": "YouTube 视频",
-      "youtubeBody": "在专注会话背后播放你保存的 YouTube 链接"
+      "youtubeBody": "在专注会话背后播放你保存的 YouTube 链接",
+      "fireplace": "温馨壁炉",
+      "fireplaceBody": "跳动的火焰、飘雪和滴答时钟"
     }
   },
   "pwa": {

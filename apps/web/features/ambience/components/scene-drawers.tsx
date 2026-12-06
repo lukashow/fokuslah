@@ -10,6 +10,7 @@ import { useMediaAssetsQuery } from '@/features/ambience/api/catalog';
 import { useUpdatePreferencesMutation } from '@/features/users';
 import { AmbiencePlayer } from './ambience-player';
 import { CanyonAmbience } from './canyon-ambience';
+import { FireplaceAmbience } from './fireplace-ambience';
 
 /** Shared header of a stacked HUD drawer. */
 export function SceneDrawerHeader({ title }: { title: string }) {
@@ -145,6 +146,11 @@ export function SceneBackgroundDrawer() {
     update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'CANYON' } });
   };
 
+  const chooseFireplace = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'FIREPLACE' });
+    update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'FIREPLACE' } });
+  };
+
   const chooseYoutube = () => {
     store.setSelection({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
     setEditingYoutube(!store.youtubeVideoId);
@@ -242,6 +248,29 @@ export function SceneBackgroundDrawer() {
               className="relative size-8 shrink-0 overflow-hidden rounded-lg border border-black/10"
             >
               <CanyonAmbience />
+            </span>
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={chooseFireplace}
+            className={cn(
+              'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition',
+              store.backgroundScene === 'FIREPLACE'
+                ? 'bg-ink text-white dark:bg-white dark:text-ink'
+                : 'bg-black/[0.03] hover:bg-black/5 dark:bg-white/5 dark:hover:bg-white/10',
+            )}
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-semibold">{t('fireplace')}</span>
+              <span className="block text-[11px] text-muted-foreground">{t('fireplaceBody')}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="relative size-8 shrink-0 overflow-hidden rounded-lg border border-black/10"
+            >
+              <FireplaceAmbience />
             </span>
           </button>
         </li>

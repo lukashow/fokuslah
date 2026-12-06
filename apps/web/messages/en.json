@@ -2539,7 +2539,9 @@
       "canyon": "Animated canyon",
       "canyonBody": "A live landscape that follows your local time",
       "youtube": "YouTube video",
-      "youtubeBody": "Play your saved YouTube link behind the session"
+      "youtubeBody": "Play your saved YouTube link behind the session",
+      "fireplace": "Cozy fireplace",
+      "fireplaceBody": "A live fire, snowfall and a ticking clock"
     }
   },
   "pwa": {
