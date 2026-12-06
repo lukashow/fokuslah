@@ -49,6 +49,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Analytics and the dashboard now show localized distraction source/category labels and session categories instead of raw message keys.
 - **web:** Keep signup confirmation on a localized loading screen through the onboarding handoff and hide its redundant Sign in link (CR-0030).
 - **web:** Show progress when an email link opens, and handle verification already completed in another tab without treating a normal handoff as an expired link (CR-0029).
 
