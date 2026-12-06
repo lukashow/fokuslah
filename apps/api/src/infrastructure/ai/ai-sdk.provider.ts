@@ -3,6 +3,7 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { ScreenClassificationSchema } from '@fokuslah/schemas';
 import { Logger } from '@nestjs/common';
 import {
+  APICallError,
   generateObject,
   NoObjectGeneratedError,
   wrapLanguageModel,
@@ -132,6 +133,7 @@ export class AiSdkProvider implements AiProvider {
       : controller.signal;
     const usage = { inputTokens: 0, outputTokens: 0 };
     let code: 'OK' | 'AI_INVALID_OUTPUT' | 'AI_PROVIDER_UNAVAILABLE' | 'VALIDATION_FAILED' = 'OK';
+    let diagnostics: { upstreamStatus?: number; errorName?: string } | undefined;
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     let onAbort: (() => void) | undefined;
     try {
@@ -147,6 +149,7 @@ export class AiSdkProvider implements AiProvider {
         (error.code === 'AI_INVALID_OUTPUT' || error.code === 'VALIDATION_FAILED')
           ? error.code
           : 'AI_PROVIDER_UNAVAILABLE';
+      diagnostics = safeDiagnostics(error);
       // Even SDK validation errors can carry the raw response and request body. Never chain them.
       throw new AppException(code);
     } finally {
@@ -159,6 +162,7 @@ export class AiSdkProvider implements AiProvider {
         latencyMs: this.clock.now().getTime() - start,
         ...usage,
         code,
+        ...diagnostics,
       });
     }
   }
@@ -172,6 +176,7 @@ export class AiSdkProvider implements AiProvider {
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const usage = { inputTokens: 0, outputTokens: 0 };
     let code: 'OK' | 'AI_INVALID_OUTPUT' | 'AI_PROVIDER_UNAVAILABLE' = 'OK';
+    let diagnostics: { upstreamStatus?: number; errorName?: string } | undefined;
     let onAbort: (() => void) | undefined;
     try {
       if (signal.aborted) throw new AppException('AI_PROVIDER_UNAVAILABLE');
@@ -202,6 +207,7 @@ export class AiSdkProvider implements AiProvider {
       code = NoObjectGeneratedError.isInstance(error)
         ? 'AI_INVALID_OUTPUT'
         : 'AI_PROVIDER_UNAVAILABLE';
+      diagnostics = safeDiagnostics(error);
       throw new AppException(code);
     } finally {
       clearTimeout(timer);
@@ -213,6 +219,7 @@ export class AiSdkProvider implements AiProvider {
         latencyMs: this.clock.now().getTime() - start,
         ...usage,
         code,
+        ...diagnostics,
       });
     }
   }
@@ -247,4 +254,14 @@ export class AiSdkProvider implements AiProvider {
     }
     throw new AppException('AI_PROVIDER_UNAVAILABLE');
   }
+}
+
+/** Safe log fields only: an HTTP status and error class, never a body, prompt or key. */
+function safeDiagnostics(error: unknown): { upstreamStatus?: number; errorName?: string } {
+  const status = APICallError.isInstance(error) ? error.statusCode : undefined;
+  const name = error instanceof Error && error.name ? error.name : undefined;
+  return {
+    ...(status !== undefined ? { upstreamStatus: status } : {}),
+    ...(name ? { errorName: name } : {}),
+  };
 }

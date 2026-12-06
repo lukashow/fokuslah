@@ -266,6 +266,8 @@ describe('AiSdkProvider (offline)', () => {
       inputTokens: 0,
       outputTokens: 0,
       code: 'AI_PROVIDER_UNAVAILABLE',
+      upstreamStatus: 307,
+      errorName: 'AI_APICallError',
     });
   });
 
@@ -299,6 +301,9 @@ describe('AiSdkProvider (offline)', () => {
       details: undefined,
     });
     expect(transport).toHaveBeenCalledTimes(1);
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'AI_PROVIDER_UNAVAILABLE', upstreamStatus: status }),
+    );
     expect(JSON.stringify(vi.mocked(Logger.prototype.log).mock.calls)).not.toContain(secret);
   });
 
