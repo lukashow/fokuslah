@@ -1,7 +1,13 @@
 import type { UpsertDistractionEventInput } from '@fokuslah/schemas';
+import type { DistractionSource } from '@fokuslah/shared';
 import type { EngineOutput } from '@/features/attention-monitoring/engine/types';
 import { api } from '@/lib/api-client';
 import { ScreenEventBuffer } from './screen-event-buffer';
+
+const SCREEN_SOURCES: ReadonlySet<DistractionSource> = new Set([
+  'SCREEN_IRRELEVANT',
+  'DISTRACTING_SITE',
+]);
 
 /** Only event metadata crosses this boundary. A technical stop never becomes a recovery/resume. */
 export class ScreenEvents {
@@ -12,17 +18,18 @@ export class ScreenEvents {
   private pausedFor?: string;
   constructor(
     private readonly id: string,
-    private readonly connectionId: string,
+    private readonly connectionId: string | undefined,
     private readonly onFailure: () => void,
     private readonly changed: () => void,
     private readonly live: () => boolean,
     private readonly ownerMatches: () => boolean,
+    private readonly sources: ReadonlySet<DistractionSource> = SCREEN_SOURCES,
   ) {
     this.buffer = new ScreenEventBuffer(
       async (events) => {
         const r = await api.POST('/focus-sessions/{id}/distractions', {
           params: { path: { id: this.id } },
-          body: { events, connectionId: this.connectionId },
+          body: { events, ...(this.connectionId ? { connectionId: this.connectionId } : {}) },
         });
         if (r.error) throw r.error;
       },
@@ -52,7 +59,10 @@ export class ScreenEvents {
       this.pendingAction = undefined;
       const r = await api.POST('/focus-sessions/{id}/auto-pause', {
         params,
-        body: { distractionEventId: row.id, connectionId: this.connectionId },
+        body: {
+          distractionEventId: row.id,
+          ...(this.connectionId ? { connectionId: this.connectionId } : {}),
+        },
       });
       if (r.error) throw r.error;
       this.pausedFor = row.id;
@@ -66,7 +76,7 @@ export class ScreenEvents {
       this.pausedFor = undefined;
       const r = await api.POST('/focus-sessions/{id}/auto-resume', {
         params,
-        body: { connectionId: this.connectionId },
+        body: { ...(this.connectionId ? { connectionId: this.connectionId } : {}) },
       });
       if (r.error) throw r.error;
     }
@@ -82,10 +92,7 @@ export class ScreenEvents {
       recovered: string | undefined,
       resume = false;
     for (const o of outputs) {
-      if (
-        o.type === 'VIOLATION_STARTED' &&
-        (o.event.source === 'SCREEN_IRRELEVANT' || o.event.source === 'DISTRACTING_SITE')
-      ) {
+      if (o.type === 'VIOLATION_STARTED' && this.sources.has(o.event.source)) {
         const row: UpsertDistractionEventInput = {
           id: o.event.id,
           kind: o.event.kind,

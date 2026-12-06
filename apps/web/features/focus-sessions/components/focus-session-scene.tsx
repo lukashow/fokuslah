@@ -18,7 +18,8 @@ import { useSessionTaskPanelQuery } from '../hooks';
 import { SessionTaskPanel } from '../session-task-panel';
 import type { FocusSessionState } from '@fokuslah/schemas';
 
-export type SceneDrawerId = 'background' | 'music' | 'stats' | 'tasks' | 'screen' | 'habits';
+export type SceneDrawerId =
+  'background' | 'music' | 'stats' | 'tasks' | 'screen' | 'face' | 'habits';
 
 /**
  * The immersive focus scene (WEB_DEMO FocusPage step 5): the rounded scene
@@ -35,6 +36,7 @@ export function FocusSessionScene({
   header,
   children,
   renderScreenHud,
+  renderFaceHud,
   habitsDrawer,
 }: {
   session: FocusSessionState;
@@ -45,18 +47,20 @@ export function FocusSessionScene({
   children: React.ReactNode;
   /** The one screen runtime stays mounted in the HUD; only its details use the drawer. */
   renderScreenHud?: (details: HTMLDivElement | null) => React.ReactNode;
+  /** The webcam runtime stays mounted in the HUD; the drawer holds its live view. */
+  renderFaceHud?: (details: HTMLDivElement | null) => React.ReactNode;
   /** Due-habits content for the current phase (habits feature). */
   habitsDrawer?: React.ReactNode;
 }) {
   const t = useTranslations('focus.scene');
   const [drawer, setDrawer] = useState<SceneDrawerId | null>(null);
   const [screenDetails, setScreenDetails] = useState<HTMLDivElement | null>(null);
+  const [faceDetails, setFaceDetails] = useState<HTMLDivElement | null>(null);
   const overview = useAnalyticsOverviewQuery('DAILY');
   const taskPanel = useSessionTaskPanelQuery(session.id);
 
   const toggle = (id: SceneDrawerId) => setDrawer((open) => (open === id ? null : id));
-  const close = (id: SceneDrawerId) =>
-    setDrawer((open) => (open === id ? null : open));
+  const close = (id: SceneDrawerId) => setDrawer((open) => (open === id ? null : open));
 
   const goals = taskPanel.data?.selected ?? [];
   const doneGoals = goals.filter((task) => task.status === 'DONE').length;
@@ -69,6 +73,7 @@ export function FocusSessionScene({
     { id: 'stats', icon: 'chart-bar', label: t('drawer.stats') },
     { id: 'tasks', icon: 'list-check', label: t('drawer.tasks') },
     { id: 'screen', icon: 'device-desktop', label: t('drawer.screen') },
+    { id: 'face', icon: 'face-id', label: t('drawer.face') },
     { id: 'habits', icon: 'flame', label: t('drawer.habits') },
   ] as const;
 
@@ -119,11 +124,16 @@ export function FocusSessionScene({
           <div className="grid min-w-0 flex-1 gap-2">
             {header}
             {renderScreenHud?.(screenDetails)}
+            {renderFaceHud?.(faceDetails)}
           </div>
           <div className="relative flex shrink-0 flex-col items-end">
             <div className="flex items-center gap-2">
               {controls
-                .filter((button) => button.id !== 'screen' || renderScreenHud)
+                .filter(
+                  (button) =>
+                    (button.id !== 'screen' || renderScreenHud) &&
+                    (button.id !== 'face' || renderFaceHud),
+                )
                 .map((button) => {
                   const active = drawer === button.id;
                   return (
@@ -156,7 +166,12 @@ export function FocusSessionScene({
                     <div ref={setScreenDetails} />
                   </SceneDrawerCard>
                 ) : null}
-                {drawer && drawer !== 'screen' ? (
+                {renderFaceHud && drawer === 'face' ? (
+                  <SceneDrawerCard key="face" onClose={() => close('face')}>
+                    <div ref={setFaceDetails} />
+                  </SceneDrawerCard>
+                ) : null}
+                {drawer && drawer !== 'screen' && drawer !== 'face' ? (
                   <SceneDrawerCard key={drawer} onClose={() => close(drawer)}>
                     {drawer === 'background' ? <SceneBackgroundDrawer /> : null}
                     {drawer === 'music' ? <SceneMusicDrawer /> : null}

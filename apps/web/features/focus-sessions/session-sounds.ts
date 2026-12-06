@@ -163,8 +163,8 @@ export function useSessionSounds({
     player,
   ]);
 
-  // Screen violations play from the live screen runtime (including repeats).
-  // This watcher covers every other persisted source (camera, hand, pickup,
+  // Screen and camera violations play from their live runtimes (including
+  // repeats). This watcher covers every other persisted source (hand, pickup,
   // presence) as soon as the session detail receives the new event.
   useEffect(() => {
     if (!session) return;
@@ -180,7 +180,13 @@ export function useSessionSounds({
       if (seenViolations.current.has(violation.id)) continue;
       seenViolations.current.add(violation.id);
       if (!sound) continue;
-      if (violation.source === 'SCREEN_IRRELEVANT' || violation.source === 'DISTRACTING_SITE') {
+      if (
+        violation.source === 'SCREEN_IRRELEVANT' ||
+        violation.source === 'DISTRACTING_SITE' ||
+        violation.source === 'FACE_ABSENT' ||
+        violation.source === 'HEAD_OUT_OF_RANGE' ||
+        violation.source === 'GAZE_OUT_OF_RANGE'
+      ) {
         continue;
       }
       player.play('loseFocus');

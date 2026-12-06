@@ -120,7 +120,7 @@ describe('useSessionSounds', () => {
   it('plays the lose-focus reminder for a new non-screen violation only', () => {
     const initial = {
       session: session(),
-      distractions: [violation('old', 'FACE_ABSENT')],
+      distractions: [violation('old', 'HAND_IDLE')],
       remainingSeconds: 1000,
       nowMs: NOW,
       volume: 100,
@@ -134,7 +134,7 @@ describe('useSessionSounds', () => {
 
     rerender({
       ...initial,
-      distractions: [...initial.distractions, violation('face', 'FACE_ABSENT')],
+      distractions: [...initial.distractions, violation('hand', 'HAND_IDLE')],
     });
     expect(plays('lose-focus-reminder.webm')).toBe(1);
 
@@ -143,7 +143,7 @@ describe('useSessionSounds', () => {
       ...initial,
       distractions: [
         ...initial.distractions,
-        violation('face', 'FACE_ABSENT'),
+        violation('hand', 'HAND_IDLE'),
         violation('screen', 'SCREEN_IRRELEVANT'),
       ],
     });

@@ -16,6 +16,7 @@ import { SceneDrawerHeader } from '@/features/ambience/components/scene-drawers'
 import { SessionHabits } from '@/features/habits';
 import { PageSkeleton } from '@/components/design/skeleton';
 import { LiveScreen } from '@/features/screen-monitoring/components/live-screen';
+import { LiveFace } from '@/features/attention-monitoring/components/live-face';
 import { LockdownWarningBanner } from '@/features/enforcement/lockdown-warning-banner';
 import { getAuthStore } from '@/stores/auth';
 import { usePreferencesQuery } from '@/features/users';
@@ -81,6 +82,9 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
 
   const preparingNow = preparing && session?.status === 'ACTIVE' && session.isHost === true;
   const screenRequired = session?.monitoringConfig.components.includes('SCREEN') === true;
+  const faceRequired =
+    session?.monitoringConfig.components.includes('FACE') === true ||
+    session?.monitoringConfig.components.includes('GAZE') === true;
   const screenGuard = useRef<(() => boolean) | null>(null);
   const registerResume = useCallback((read: (() => boolean) | null) => {
     screenGuard.current = read;
@@ -417,6 +421,20 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
               </span>
             </p>
           </header>
+        }
+        renderFaceHud={
+          faceRequired && session.isHost
+            ? (details) => (
+                <LiveFace
+                  session={session}
+                  connectionId={connected && online ? connectionId : undefined}
+                  offset={offset}
+                  details={details}
+                  onAlert={sounds.playLoseFocus}
+                  preparationPaused={preparingNow}
+                />
+              )
+            : undefined
         }
         renderScreenHud={
           screenRequired && session.isHost
