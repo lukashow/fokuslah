@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPLIED |
 | Requested by | Requester |
 | Date | 2026-12-06 |
 | Phase | P1 (M1-04) |
@@ -24,8 +24,8 @@
 
 | Question | Proposed decision | Status |
 | --- | --- | --- |
-| Does removal apply when the broker is off? | No. Retain the flag-off Web fallback so the application remains usable with release flags off. | Awaiting approval |
-| What happens to an admin or user with only a legacy password? | They cannot use the retired Web form while the broker is on. Before live activation, verify a supported sign-in for every operator/admin who still needs Web access. Do not delete any account or password. | Awaiting approval |
+| Does removal apply when the broker is off? | No. Retain the flag-off Web fallback so the application remains usable with release flags off. | Requester approved |
+| What happens to an admin or user with only a legacy password? | They cannot use the retired Web form while the broker is on. Before live activation, verify a supported sign-in for every operator/admin who still needs Web access. Do not delete any account or password. | Requester approved |
 
 ## 4. Impact analysis
 
@@ -36,4 +36,6 @@
 | Architecture and security | Check localized route and recovery entry points, compatibility fallback, and administrative access; keep the broker, session format, and provider trust unchanged. |
 | Code and verification | Remove broker-on legacy Web links and bypass navigation; verify all three locales, flag-off Web login, broker sign-in and collision messaging, and unchanged companion API login. No migrations or endpoint removal. |
 
-Implementation and rollout are not approved by this draft. No production change is included.
+## 5. Application log
+
+Approved: retiring the broker-on Web form can remove Web access for legacy-only users and admins. Implemented the Web-only route and link change; this does not approve production rollout.
