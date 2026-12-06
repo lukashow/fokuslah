@@ -30,6 +30,7 @@ export const MeSchema = z.object({
   emailVerified: z.boolean(),
   /** True only for Web broker identities; no provider identifier is returned. */
   firebaseSignIn: z.literal(true).optional(),
+  legacyPasswordSignIn: z.literal(true).optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable(),
   /** Onboarding §1 outcomes; empty until the first step is submitted. */
   focusAims: z.array(z.enum(FOCUS_AIMS)),
