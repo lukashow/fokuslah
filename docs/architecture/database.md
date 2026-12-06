@@ -159,3 +159,5 @@ The seed command uses an API-owned CLI solely to supply the approved bcrypt adap
 | Production | Postgres container on the VPS with a persistent volume and nightly `pg_dump` backups (deployment.md)                    |
 
 **M4-04 compatibility:** The owned session's validated monitoring configuration records the server-accepted SCREEN mode and consent version. Read missing mode as bound for existing SCREEN records. Use an additive schema change if required; no row per veto or Privacy Pause, and no frame, score or embedding columns.
+
+CR-0035: Add nullable private profile status, an avatar StoredObject pointer and Web auth session proof/method metadata. No existing pronouns are removed or backfilled.

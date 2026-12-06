@@ -47,3 +47,5 @@ Timetable files are **not** planner documents. Neither preview nor commit archiv
 
 - Nightly backup archives the storage directory (already encrypted) together with the database dump (deployment.md). Encryption keys are backed up **separately** (password manager / secret store), never alongside data.
 - A weekly maintenance job verifies that every non-deleted `stored_objects` row has a file and logs orphans (no auto-delete).
+
+CR-0035 adds PROFILE_AVATAR to the existing encrypted owner-scoped store. The Web client passes only a bounded square pixel raster; the API generates the stored PNG without user-supplied metadata and removes replaced images.

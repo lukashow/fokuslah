@@ -17,6 +17,8 @@ The current identity constraint requires exactly one of the local password hash 
 - Avoid a blind backfill of prior accounts’ upstream methods. Define and test compatibility with methods that worked before rollout (including already-multiple-provider accounts) before enforcing enrollment for existing Firebase accounts. Existing UID sign-in rules are not a reason to grant a new method during a linking attempt. Any provider or migration ambiguity blocks live enablement.
 - Scope provider calls to isolated auth documents using the existing SDK and pinned project. Default new link mutations off; closing the flag leaves committed approved methods usable. Do not enable production as part of this change.
 
+CR-0035 retains these checks. A successful legacy password login can serve as recent original proof only in its own live owner-scoped Web session, while the recorded password version still matches. The target credential and current account/session still require independent verification.
+
 ## Consequences
 
 The app can keep old admin passwords working while admitting a verified additional method without a new local account. An app-authorized provider record adds a small schema and lifecycle surface, including concurrency, purge and rollout tests. It lets the app reject an upstream-only or partially completed link without disabling the original sign-in. Exact endpoint shapes and provider return handling belong in the auth spec after approval.

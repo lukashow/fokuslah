@@ -1,9 +1,10 @@
 # CR-0035: Refresh the Web Account profile and simplify sign-in linking
 
 | Field | Value |
-| --- | --- |
-| Status | PROPOSED |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| Status | APPLIED |
 | Requested by | Requester |
+| Approved by                   | Requester, 2026-12-06                                                               |
 | Date | 2026-12-06 |
 | Phase | P1 · Web Account follow-up to CR-0033 and CR-0034 |
 | Type | CHANGE_BEHAVIOR |
@@ -31,18 +32,18 @@
 ## 3. Decisions
 
 | # | Question | Proposed decision | Decided by |
-| --- | --- | --- | --- |
-| 1 | How visible is status? | Private, manual and clearable; no default Online claim. Custom text is trimmed single-line plain text, max 60 Unicode code points. Stored status appears only to the owner and in their data export. | Recommendation, pending approval |
-| 2 | What happens to pronouns already saved? | Remove the Account editor now. Do not silently delete existing values or rewrite migration 0020; retain owner export and ordinary final purge. Any deprecation/removal of the API fields or one-time data purge is a separate explicit decision. | Recommendation, pending approval |
-| 3 | How are profile photos uploaded? | One owner-uploaded JPEG, PNG, or WebP up to 2 MiB; bounded decode with input dimension/pixel limits, resize and re-encode to a single 256 px square raster, discard originals and metadata, no SVG/animation/external URLs. Owner-authenticated read, replace, remove, export, and purge. Confirm the approved decoder/storage approach before implementation; a new dependency or storage architecture change requires an ADR. | Recommendation, pending approval |
-| 4 | Is linking truly one click? | One click starts linking for a named method. Reuse only server-verified recent original proof from the same live Web session; expiry or missing proof prompts for re-authentication. The target provider still requires its own authorization. No trust based on the email address alone. Keep both release flags off. | Recommendation, pending approval |
+| --- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 1   | How visible is status?                  | Private, manual and clearable; no default Online claim. Custom text is trimmed single-line plain text, max 60 Unicode code points. Stored status appears only to the owner and in their data export.                                                                                                                                                                                                                            | Requester approved |
+| 2   | What happens to pronouns already saved? | Remove the Account editor now. Do not silently delete existing values or rewrite migration 0020; retain owner export and ordinary final purge. Any deprecation/removal of the API fields or one-time data purge is a separate explicit decision.                                                                                                                                                                                | Requester approved |
+| 3   | How are profile photos uploaded?        | One owner-uploaded JPEG, PNG, or WebP up to 2 MiB; bounded decode with input dimension/pixel limits, resize and re-encode to a single 256 px square raster, discard originals and metadata, no SVG/animation/external URLs. Owner-authenticated read, replace, remove, export, and purge. Confirm the approved decoder/storage approach before implementation; a new dependency or storage architecture change requires an ADR. | Requester approved |
+| 4   | Is linking truly one click?             | One click starts linking for a named method. Reuse only server-verified recent original proof from the same live Web session; expiry or missing proof prompts for re-authentication. The target provider still requires its own authorization. No trust based on the email address alone. Keep both release flags off.                                                                                                          | Requester approved |
 
 ## 4. Impact analysis
 
 ### 4.1 Documentation edits (in apply order)
 
 | # | File & section | Edit | IDs |
-| --- | --- | --- | --- |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | 1 | [Product scope](../product/scope.md), P1 Account | Add owner-only status and avatar; keep public/P4 profiles and presence out of scope. | — |
 | 2 | [Glossary](../business/glossary.md); [Domain model](../business/domain-model.md), User/AuthSession/StoredObject; [Permissions](../business/permissions.md); [User lifecycle](../business/user-lifecycle.md), export/purge; [Feature rules](../business/feature-rules.md), data and limits | Define manual status separately from device presence; document avatar ownership, read/write limits and cleanup, current sign-in evidence and safe retention of old pronouns. | Add avatar/status limits and update data-export rules as needed |
 | 3 | [Users feature](../features/users.md), scope, profile API, settings and acceptance; [Auth feature](../features/auth.md), methods and re-auth flows | Supersede the pronouns editor and initials-only/avatar prohibition, add file/status actions and no-remote-image behavior, and update trusted sign-in status and Connect entry. | Update FR-USR-01/02/14, AC-USR-12, FR-AUTH-16 and AC-AUTH-13; allocate new IDs if split |
@@ -60,5 +61,12 @@
 ## 5. Application log
 
 | Commit | Summary |
-| --- | --- |
-| — | Proposal only; no application code, stored data, or release flags changed. |
+| ------ | -------------------------------------------------------------------------- |
+| 570aa16f, 2267ad14, fa81761e | Add migrations 0021–0022, private status, encrypted avatars and Web-session linking proof. |
+
+### Local verification (2026-12-06)
+
+- Chromium 159.0.8154.6 and Firefox 159.0 passed the flags-off Account smoke: hidden pronouns, status save/clear, private photo upload/removal, localized Privacy & Data redirects, light/dark rendering and no third-party requests from the measured settings pages.
+- Separate disposable demo-emulator fixtures passed the chosen GitHub linking handoff in both engines. The original legacy password and a subsequent GitHub login returned the same ADMIN ID. The active-session proof e2e also rejected stale proof.
+- A fresh PostgreSQL migration and an upgrade from 0020→0022 passed. The upgrade preserved the old hash and pronouns and left status/avatar empty. Scoped API integration passed 30/30, API unit 391/391 and Web unit 413/413.
+- Flags remain off; real provider approval and production rollout were not part of this local verification.

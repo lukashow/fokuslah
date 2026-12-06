@@ -113,3 +113,5 @@ For the opt-in local broker (CR-0028, [ADR 0033](../adr/0033-local-firebase-auth
 | Device removed             | That device's auth session  |
 | Refresh reuse              | Entire family               |
 | Session end                | Bound companion sessions    |
+
+CR-0035: The Account link target is selected before entering the isolated auth document. Record verified method provenance server-side; only explicit, recently validated original password proof can be reused for a legacy session. Existing Firebase identities may need re-authentication to restore their original provider session.

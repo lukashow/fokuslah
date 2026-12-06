@@ -190,3 +190,5 @@ Implement the parity matrix in [features/android-app.md §3](./features/android-
 ## Phase 6
 
 Reserved. Do not implement anything for Phase 6 without a new scope document.
+
+CR-0035 follows M1-04/M6-05: verify manual status, private avatar ownership/lifecycle, target-specific linking and proof reuse in Chromium and Firefox before closing the local follow-up.

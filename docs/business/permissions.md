@@ -100,3 +100,5 @@ Clients MAY hide UI based on role or status for UX, but the API is the only enfo
 **SCREEN host authority.** Only the authenticated owning host may choose a mode at setup or suspend/resume its screen checks. Browser-only consent does not grant enrichment, extension access or access from another host. Revoke SCREEN consent to stop processing in either mode.
 
 CR-0034: Private profile pronouns are available only to the authenticated owner. They are excluded from public surfaces and external identity providers.
+
+CR-0035: Profile status and avatar are available only to the authenticated owner; they are not public or provider data.

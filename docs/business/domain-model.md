@@ -57,12 +57,12 @@ System: AuditLog, LeaderboardEntry (P4)
 
 ## 2. Identity & Account (Phase 1)
 
-CR-0034: User has nullable, owner-edited pronouns. The existing User.createdAt is the original account join instant; account age is computed, not persisted.
+CR-0034: User has nullable, owner-edited pronouns. The existing User.createdAt is the original account join instant; account age is computed, not persisted. CR-0035 adds a nullable owner-only profile status and an optional pointer to an encrypted profile avatar. The Web editor hides pronouns; existing saved data remains owned and exportable. Web auth sessions can record the broker-verified sign-in method and fresh password proof time.
 
 ### 2.1 User
 
 | Attribute             | Type              | Rules                                                                                                   |
-| --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| ----------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | email                 | string            | Unique, stored lower-cased, trimmed. Max 254.                                                           |
 | firebaseUid           | string or null    | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for password-only accounts before an explicit Firebase link.     |
 | firebaseApprovedMethods | map or null | CR-0033: approved Firebase sign-in method to stable provider subject; null for existing accounts not yet enrolled in linkage. No tokens or passwords. |
