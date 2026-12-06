@@ -21,3 +21,7 @@ This avoids retaining upstream Firebase credentials on ordinary app pages. It ad
 - **Retain the Firebase browser session:** simpler client linking, but changes existing sign-out and exposes longer-lived upstream credentials to the Web origin. Not selected.
 - **Mint a Firebase custom token for linking:** quick restoration, but introduces a browser-visible sign-in credential rather than proof limited to one link attempt. Not selected.
 - **Keep existing re-authentication for every Firebase account:** no architecture change, but does not satisfy direct linking for freshly signed-in owners.
+
+## Local feasibility check (2026-12-06)
+
+In the pinned Auth Emulator, the Admin SDK attached a fictional GitHub provider subject to a verified fictional owner and a separate user read returned that provider under the unchanged owner UID. This establishes attachment mechanics only. The provider evidence was synthetic; the check did not exercise OAuth callbacks, independent proof of the GitHub subject or primary email, collision handling, browser sign-in, or production compatibility. These still gate implementation and rollout.
