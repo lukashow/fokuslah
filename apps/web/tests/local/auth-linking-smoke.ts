@@ -5,7 +5,10 @@ import { web } from './auth-smoke-origin';
 
 const emulator = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL ?? 'http://127.0.0.1:9099';
 const project = process.env.FIREBASE_AUTH_PROJECT_ID ?? 'demo-fokuslah';
-if (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(emulator) || !/^demo-[a-z0-9-]+$/.test(project)) {
+if (
+  !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/.test(emulator) ||
+  !/^demo-[a-z0-9-]+$/.test(project)
+) {
   throw new Error('This smoke test requires a loopback demo Auth Emulator.');
 }
 const address = 'legacy-admin-linking@example.test';
@@ -35,31 +38,53 @@ async function legacyLogin(page: Page) {
     .parse(await result.json()).user;
 }
 
-async function emulatorAccount(page: Page) {
+async function emulatorAccount(page: Page, provider: string) {
   await page.waitForURL((url) => url.origin === emulator);
+  const existing = page.getByText(address, { exact: true });
+  if (await existing.isVisible()) {
+    await existing.click();
+    return;
+  }
   const add = page.getByRole('button', { name: /Add new account/i });
   await add.click();
   await page.locator('#email-input').fill(address);
   await page.locator('#display-name-input').fill('Local Linking Admin');
-  await page.getByRole('button', { name: /Sign in with GitHub.com/i }).click();
+  await page
+    .getByRole('button', { name: new RegExp(`Sign in with ${provider}\\.com`, 'i') })
+    .click();
 }
 
 async function main() {
   // Use a required argument so a launcher filtering environment variables cannot silently switch engines.
-  const [requested, ...extraArgs] = process.argv.slice(2);
-  if (extraArgs.length || (requested !== 'chromium' && requested !== 'firefox')) {
-    throw new Error('Specify exactly one browser argument: chromium or firefox.');
+  const [requested, method = 'github', ...extraArgs] = process.argv.slice(2);
+  if (
+    extraArgs.length ||
+    (requested !== 'chromium' && requested !== 'firefox' && requested !== 'chrome') ||
+    (method !== 'google' && method !== 'github')
+  ) {
+    throw new Error(
+      'Specify chromium, chrome, or firefox, optionally followed by google or github.',
+    );
   }
   const ready = await fetch(emulator + `/emulator/v1/projects/${project}/oobCodes`);
   if (!ready.ok) throw new Error('Local demo emulator is not ready.');
   const engine = requested === 'firefox' ? firefox : chromium;
-  const browser = await engine.launch();
+  const provider = method === 'google' ? 'Google' : 'GitHub';
+  const browser = await engine.launch(
+    requested === 'chrome'
+      ? { channel: 'chrome', args: ['--test-third-party-cookie-phaseout'] }
+      : {},
+  );
   let phase = 'browser identity';
   const diagnostics: string[] = [];
   try {
     const actual = browser.browserType().name();
     console.log(`CR-0033 browser: requested=${requested}, running=${actual} ${browser.version()}`);
-    assert.equal(actual, requested, 'Playwright browser must match the requested engine');
+    assert.equal(
+      actual,
+      requested === 'chrome' ? 'chromium' : requested,
+      'Playwright browser must match the requested engine',
+    );
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
     const userAgent = await page.evaluate(() => navigator.userAgent);
@@ -91,10 +116,10 @@ async function main() {
     phase = 'first-party sign-in methods handoff';
     await page.waitForURL(/\/en\/(dashboard|onboarding)$/, { timeout: 60_000 });
     await page.goto(web + '/en/settings/account', { timeout: 90_000 });
-    const settingsLink = page.getByRole('link', { name: 'Connect GitHub' });
+    const settingsLink = page.getByRole('link', { name: `Connect ${provider}` });
     await expect(settingsLink).toHaveAttribute(
       'href',
-      /\/en\/login\?link=1&method=github(?:%2E|\.)com$/,
+      new RegExp(`/en/login\\?link=1&method=${method}(?:%2E|\\.)com$`),
       { timeout: 60_000 },
     );
     phase = 'open linking page from settings';
@@ -103,13 +128,13 @@ async function main() {
     const linkPage = await linkOpened;
     const closed = linkPage.waitForEvent('close', { timeout: 90_000 });
     phase = 'fresh password proof goes directly to the provider';
-    await emulatorAccount(linkPage);
+    await emulatorAccount(linkPage, provider);
     phase = 'return to Account and show connected method';
     await closed;
     const linkedMethod = page
       .getByRole('region', { name: 'Sign-in methods' })
       .getByRole('listitem')
-      .filter({ hasText: 'GitHub' });
+      .filter({ hasText: provider });
     await expect(linkedMethod.getByText('Connected', { exact: true })).toBeVisible();
     phase = 'original legacy password still works after link';
     const legacy = await browser.newContext({ serviceWorkers: 'block' });
@@ -119,11 +144,11 @@ async function main() {
       'legacy login keeps its original ADMIN ID after linking',
     );
 
-    phase = 'returning GitHub sign-in';
+    phase = `returning ${provider} sign-in`;
     const fresh = await browser.newContext({ serviceWorkers: 'block' });
     const incoming = await fresh.newPage();
     await incoming.goto(web + '/en/login');
-    const login = incoming.getByRole('button', { name: 'Continue with GitHub', exact: true });
+    const login = incoming.getByRole('button', { name: `Continue with ${provider}`, exact: true });
     // Confirm React has hydrated before opening the provider redirect.
     await incoming.getByRole('button', { name: 'Toggle dark mode' }).click();
     await expect
@@ -147,7 +172,7 @@ async function main() {
     assert.deepEqual(signedIn.user, owner);
     await incoming.waitForURL(/\/en\/dashboard$/, { timeout: 30_000 });
     console.log(
-      actual + ': original admin password and linked GitHub both opened the same ADMIN account.',
+      `${actual}: original admin password and linked ${provider} both opened the same ADMIN account.`,
     );
   } catch (error) {
     if (error instanceof Error) diagnostics.push(error.name);
