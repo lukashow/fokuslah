@@ -1481,7 +1481,18 @@
       "ongoingBody": "\"{name}\" masih sedang berjalan di peranti atau tab lain.",
       "ongoingContinue": "Teruskan di peranti ini",
       "ongoingEnd": "Tamatkan sekarang",
-      "ongoingDismissing": "Menamatkan…"
+      "ongoingDismissing": "Menamatkan…",
+      "prepare": {
+        "eyebrow": "Persediaan",
+        "title": "Bersedia",
+        "body": "Sesi fokus anda akan bermula sebentar lagi. Selesaikan persediaan dan tutup perkara yang boleh mengganggu anda.",
+        "remaining": "Bermula dalam {time}",
+        "anotherMinute": "Beri saya satu minit lagi",
+        "extendHint": "Anda hanya boleh menambah satu minit pada 30 saat terakhir.",
+        "extendLimit": "Anda boleh melanjutkan persediaan tiga kali.",
+        "quit": "Keluar",
+        "starting": "Bermula…"
+      }
     },
     "session": {
       "title": "Sesi fokus",

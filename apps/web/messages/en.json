@@ -1481,7 +1481,18 @@
       "ongoingBody": "\"{name}\" is still in progress on another device or tab.",
       "ongoingContinue": "Continue on this device",
       "ongoingEnd": "End it now",
-      "ongoingDismissing": "Ending…"
+      "ongoingDismissing": "Ending…",
+      "prepare": {
+        "eyebrow": "Preparation",
+        "title": "Get ready",
+        "body": "Your focus session starts in a moment. Settle in and close anything that could distract you.",
+        "remaining": "Starting in {time}",
+        "anotherMinute": "Give me another minute",
+        "extendHint": "You can add a minute only in the last 30 seconds.",
+        "extendLimit": "You can extend the preparation three times.",
+        "quit": "Quit",
+        "starting": "Starting…"
+      }
     },
     "session": {
       "title": "Focus session",
