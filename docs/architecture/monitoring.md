@@ -100,12 +100,12 @@ Web models (`.task`; only the Face Landmarker) are staged into `apps/web/public/
 
 ## 4. Calibration Math
 
-- **Head bounds:** for each of the 4 extreme positions record median yaw/pitch over the 2 s hold; bounds = min/max; stored with the forward-facing baseline. A 5 s pre-start, a 0.5 s settle between points and a 5 s break between the head and gaze parts keep poses from bleeding together.
-- **Gaze bounds:** median gaze (x, y) for TL, TR, BL, BR over one pass; bounds polygon = quadrilateral; "in range" = point inside the quadrilateral expanded by 10% of span (BR-MON-09).
+- **Head bounds:** for each of the 4 extreme positions record median yaw/pitch over the 2 s hold; bounds = min/max; stored with the forward-facing baseline. A 5 s pre-start and a 0.5 s settle between points keep poses from bleeding together.
+- **Gaze bounds:** ~~median gaze (x, y) for TL, TR, BL, BR over one pass; bounds polygon = quadrilateral~~ — **currently disabled**: gaze position is not collected and the calibration result contains head bounds only.
 - **Hand samples:** two phases (still, working) per BR-MON-21; per channel (`translation`, `articulation`) store `noise` (p90 still), `noiseHigh` (p99 still) and `work` (p50 working), plus `quality` and `fps`. Thresholds are derived at runtime (BR-MON-20), so changing `HAND_THRESHOLD_FACTOR` needs no recalibration. Calibrate with typing or fast writing: slow handwriting overlaps the still phase and fails the gate.
 - **Hand session check:** no benchmark for `HAND`. The Android companion evaluates each check window as BR-MON-23 (a) anchors it: the `NO_HANDS` share, and per channel the `HAND_SESSION_CHECK_NOISE_PERCENTILE` of its readings against `HAND_SESSION_CHECK_MAX_NOISE_RATIO × noiseHigh`. It reports the result as `handCheck` in `companion:signal` (engine: `hands.check`); the engine suspends `HAND_IDLE` while the result is `NO_HANDS` or `NOISY`. Readings never leave the device. The companion starts a window only when it reconnects, loads a new calibration, or receives `companion:check-reset` from the host, which sends it at session start or binding, after each break or pause, and when a host-side HAND suspension ends.
 - **Companion calibration:** the companion loads `handSamples` from `companion:hand-profile` or an on-phone calibration and reports new results with `companion:calibration`; the host's `MonitoringController` tracks per companion whether a usable calibration is loaded (BR-MON-15, BR-MON-22).
-- **Benchmark (FACE/GAZE):** run the engine for `CALIBRATION_BENCHMARK_SECONDS` with `focusActive = true` but outputs suppressed; pass/fail per BR-MON-17.
+- **Benchmark (FACE):** run the engine for `CALIBRATION_BENCHMARK_SECONDS` with `focusActive = true` but outputs suppressed; pass/fail per BR-MON-17.
 
 ## 5. Running While the Tab Is Hidden (required)
 
@@ -124,7 +124,7 @@ Milestone M3 (WP M3-01) starts with a **technical spike** validating (1)–(3) o
 | Item                      | Budget                                                                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Processing rate (visible) | 10 fps target, adaptive down to 5 fps if frame processing > 80 ms                                                                                                    |
-| CPU                       | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE+GAZE                                                                                               |
+| CPU                       | ≤ 25% of one core on a 4-core 2020-era laptop at 10 fps with FACE                                                                                                    |
 | Model download            | ≤ 15 MB total, cached by the service worker                                                                                                                          |
 | Memory                    | ≤ 300 MB additional                                                                                                                                                  |
 | Phone detection           | Android companion only, at most every `PHONE_DETECT_INTERVAL_MS`; ≈ 258 ms per call was measured on a laptop CPU in the prototype; phone timing is measured in M8-06 |
