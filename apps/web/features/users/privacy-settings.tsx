@@ -1,5 +1,7 @@
 'use client';
 
+import { pillButtonClasses } from '@/components/design/pill-button';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -118,7 +120,11 @@ export function PrivacySettings() {
                 {item.status === 'READY' ? (
                   <button
                     type="button"
-                    className="text-xs font-medium underline underline-offset-2"
+                    className={pillButtonClasses({
+                      variant: 'outline',
+                      size: 'sm',
+                      className: 'rounded-lg',
+                    })}
                     onClick={() => download.mutate(item.id)}
                   >
                     {t('download')}
@@ -147,7 +153,14 @@ export function PrivacySettings() {
         ) : me.data?.firebaseSignIn && !me.data.legacyPasswordSignIn ? (
           <>
             <p className="text-sm text-muted-foreground">{t('confirmSignInBody')}</p>
-            <Link href={APP_ROUTES.LOGIN + '?reauth=delete'} className="w-fit underline">
+            <Link
+              href={APP_ROUTES.LOGIN + '?reauth=delete'}
+              className={pillButtonClasses({
+                variant: 'outline',
+                size: 'sm',
+                className: 'w-fit rounded-lg',
+              })}
+            >
               {t('confirmSignIn')}
             </Link>
           </>

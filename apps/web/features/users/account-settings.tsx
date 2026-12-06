@@ -1,12 +1,18 @@
 'use client';
 
-import { Fragment, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
-import { FirebaseLinkMethodsSchema, UpdateMeSchema, type Me } from '@fokuslah/schemas';
+import {
+  FirebaseLinkMethodsSchema,
+  ProfileStatusSchema,
+  UpdateMeSchema,
+  type Me,
+} from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
+import { pillButtonClasses } from '@/components/design/pill-button';
 import { Link } from '@/i18n/navigation';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
@@ -14,6 +20,7 @@ import { firebaseAccountLinkingEnabled } from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { useMeQuery, useUpdateMeMutation } from './hooks';
 import { PrivacySettings } from './privacy-settings';
+import { AccountAvatar } from './account-avatar';
 
 const inputClass =
   'min-w-0 w-full rounded-control border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -53,10 +60,16 @@ function AccountProfile({ user }: { user: Me }) {
   const now = useNow();
   const mutation = useUpdateMeMutation();
   const [nameDraft, setNameDraft] = useState<string>();
-  const [pronounsDraft, setPronounsDraft] = useState<string>();
-  const [validation, setValidation] = useState<'name' | 'pronouns'>();
+  const [statusDraft, setStatusDraft] = useState<'' | 'ONLINE' | 'OFFLINE' | 'CUSTOM'>();
+  const [customDraft, setCustomDraft] = useState<string>();
+  const [validation, setValidation] = useState<'name' | 'status'>();
   const name = nameDraft ?? user.displayName;
-  const pronouns = pronounsDraft ?? user.pronouns ?? '';
+  const savedStatus = user.profileStatus ?? null;
+  const status = statusDraft ?? savedStatus?.kind ?? '';
+  const savedCustom = savedStatus?.kind === 'CUSTOM' ? savedStatus.text : '';
+  const custom = customDraft ?? savedCustom;
+  const statusChanged =
+    status !== (savedStatus?.kind ?? '') || (status === 'CUSTOM' && custom.trim() !== savedCustom);
   const joined = user.createdAt ? new Date(user.createdAt) : undefined;
   const initials = user.displayName
     .trim()
@@ -64,20 +77,26 @@ function AccountProfile({ user }: { user: Me }) {
     .slice(0, 2)
     .map((part) => Array.from(part)[0] ?? '')
     .join('');
-  const dirty = name.trim() !== user.displayName || pronouns.trim() !== (user.pronouns ?? '');
+  const dirty = name.trim() !== user.displayName || statusChanged;
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mutation.isPending || !dirty) return;
     const nameChange = name.trim() !== user.displayName;
-    const pronounsChange = pronouns.trim() !== (user.pronouns ?? '');
+    const profileStatus = ProfileStatusSchema.safeParse(
+      status === 'CUSTOM' ? { kind: status, text: custom } : status ? { kind: status } : null,
+    );
+    if (statusChanged && !profileStatus.success) {
+      setValidation('status');
+      return;
+    }
     const patch = UpdateMeSchema.safeParse({
       ...(nameChange ? { displayName: name.trim() } : {}),
-      ...(pronounsChange ? { pronouns: pronouns.trim() || null } : {}),
+      ...(statusChanged ? { profileStatus: profileStatus.data } : {}),
     });
     if (!patch.success) {
       setValidation(
-        patch.error.issues.some((issue) => issue.path[0] === 'displayName') ? 'name' : 'pronouns',
+        patch.error.issues.some((issue) => issue.path[0] === 'displayName') ? 'name' : 'status',
       );
       return;
     }
@@ -85,7 +104,8 @@ function AccountProfile({ user }: { user: Me }) {
     mutation.mutate(patch.data, {
       onSuccess: () => {
         setNameDraft(undefined);
-        setPronounsDraft(undefined);
+        setStatusDraft(undefined);
+        setCustomDraft(undefined);
       },
     });
   }
@@ -93,13 +113,12 @@ function AccountProfile({ user }: { user: Me }) {
   return (
     <Surface>
       <section aria-labelledby="account-profile-title">
-        <div className="mb-4 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-muted font-semibold text-foreground"
-          >
-            {initials || <Icon name="user" className="size-5" />}
-          </span>
+        <div className="mb-4 flex flex-wrap items-center gap-4">
+          <AccountAvatar
+            owner={user.id}
+            present={user.hasProfileAvatar === true}
+            initials={initials}
+          />
           <div className="min-w-0">
             <h2 id="account-profile-title" className="text-lg font-medium">
               {t('profile')}
@@ -128,27 +147,53 @@ function AccountProfile({ user }: { user: Me }) {
           </div>
           <div className={rowClass}>
             <div>
-              <label htmlFor="account-pronouns" className="text-sm font-medium">
-                {t('pronouns')}
+              <label htmlFor="account-profile-status" className="text-sm font-medium">
+                {t('status')}
               </label>
-              <p id="account-pronouns-help" className="text-xs text-muted-foreground">
-                {t('pronounsHelp')}
+              <p id="account-status-help" className="text-xs text-muted-foreground">
+                {t('statusHelp')}
               </p>
             </div>
-            <input
-              id="account-pronouns"
-              aria-describedby="account-pronouns-help"
-              autoComplete="off"
-              className={inputClass}
-              value={pronouns}
-              disabled={mutation.isPending}
-              aria-invalid={validation === 'pronouns'}
-              onChange={(event) => {
-                setPronounsDraft(event.target.value);
-                setValidation(undefined);
-                mutation.reset();
-              }}
-            />
+            <div className="grid gap-2">
+              <select
+                id="account-profile-status"
+                aria-describedby="account-status-help"
+                className={inputClass}
+                value={status}
+                disabled={mutation.isPending}
+                onChange={(event) => {
+                  const choice = event.target.value;
+                  if (
+                    choice === '' ||
+                    choice === 'ONLINE' ||
+                    choice === 'OFFLINE' ||
+                    choice === 'CUSTOM'
+                  )
+                    setStatusDraft(choice);
+                  setValidation(undefined);
+                  mutation.reset();
+                }}
+              >
+                <option value="">{t('statusNone')}</option>
+                <option value="ONLINE">{t('statusOnline')}</option>
+                <option value="OFFLINE">{t('statusOffline')}</option>
+                <option value="CUSTOM">{t('statusCustom')}</option>
+              </select>
+              {status === 'CUSTOM' ? (
+                <input
+                  aria-label={t('statusCustom')}
+                  aria-invalid={validation === 'status'}
+                  value={custom}
+                  className={inputClass}
+                  disabled={mutation.isPending}
+                  onChange={(event) => {
+                    setCustomDraft(event.target.value);
+                    setValidation(undefined);
+                    mutation.reset();
+                  }}
+                />
+              ) : null}
+            </div>
           </div>
           <div className={rowClass}>
             <span className="text-sm font-medium">{t('memberSince')}</span>
@@ -169,8 +214,8 @@ function AccountProfile({ user }: { user: Me }) {
                 {t(
                   validation === 'name'
                     ? 'invalidName'
-                    : validation === 'pronouns'
-                      ? 'invalidPronouns'
+                    : validation === 'status'
+                      ? 'invalidStatus'
                       : 'saveError',
                 )}
               </p>
@@ -208,6 +253,13 @@ function AccountMethods({ user }: { user: Me }) {
       return FirebaseLinkMethodsSchema.parse(data);
     },
   });
+  const { refetch } = methodsQuery;
+  useEffect(() => {
+    if (!canLink) return;
+    const refresh = () => void refetch();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [canLink, refetch]);
   const state = methodsQuery.data;
   const legacyPassword =
     state?.legacyPassword ?? (!user.firebaseSignIn || user.legacyPasswordSignIn === true);
@@ -244,13 +296,16 @@ function AccountMethods({ user }: { user: Me }) {
           {methods.map(({ value, label, icon }) => {
             const connected =
               (value === 'password' && legacyPassword) || state?.methods.includes(value);
+            const signedInWith = state?.currentMethod === value;
             const status = connected
               ? 'connected'
-              : state
-                ? uncertain
-                  ? 'unconfirmed'
-                  : 'notConnected'
-                : 'unavailable';
+              : signedInWith
+                ? 'usedToSignIn'
+                : state
+                  ? uncertain
+                    ? 'unconfirmed'
+                    : 'notConnected'
+                  : 'unavailable';
             return (
               <li
                 key={value}
@@ -262,10 +317,26 @@ function AccountMethods({ user }: { user: Me }) {
                 </span>
                 <span className="flex flex-wrap items-center gap-3">
                   <span className="text-muted-foreground">{t(status)}</span>
-                  {canLink && state && !connected && !methodsQuery.isError ? (
+                  {canLink && state && !connected && !signedInWith && !methodsQuery.isError ? (
                     <Link
                       prefetch={false}
-                      className="font-medium underline underline-offset-4"
+                      className={pillButtonClasses({
+                        variant: 'outline',
+                        size: 'sm',
+                        className: 'rounded-lg',
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(event) => {
+                        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+                          return;
+                        event.preventDefault();
+                        window.open(
+                          event.currentTarget.href,
+                          '_blank',
+                          'popup,noopener,width=560,height=720',
+                        );
+                      }}
                       href={{ pathname: APP_ROUTES.LOGIN, query: { link: '1', method: value } }}
                     >
                       {t('connectMethod', { method: t(label) })}

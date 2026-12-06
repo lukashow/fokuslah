@@ -1099,6 +1099,18 @@
   },
   "settings": {
     "account": {
+      "status": "Status",
+      "statusHelp": "Peribadi dan ditetapkan oleh anda. Ia tidak menjejaki sama ada anda dalam talian.",
+      "statusNone": "Tiada status",
+      "statusOnline": "Dalam talian",
+      "statusOffline": "Luar talian",
+      "statusCustom": "Status tersuai",
+      "invalidStatus": "Masukkan status satu baris hingga 60 aksara.",
+      "changePhoto": "Tukar foto",
+      "removePhoto": "Alih keluar foto",
+      "avatarAlt": "Foto profil anda",
+      "photoError": "Foto tidak dapat ditukar. Gunakan JPEG, PNG atau WebP sehingga 2 MB.",
+      "usedToSignIn": "Digunakan untuk log masuk",
       "title": "Akaun",
       "body": "Urus profil, kaedah log masuk dan data peribadi anda.",
       "profile": "Profil",
@@ -2316,7 +2328,7 @@
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel, nama paparan dan kata ganti nama jika anda memilih untuk menambahnya. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
+            "0": "Data akaun: alamat e-mel, nama paparan kata ganti nama yang pernah disimpan, dan status serta foto profil pilihan. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."

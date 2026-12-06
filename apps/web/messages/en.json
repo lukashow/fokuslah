@@ -1099,6 +1099,18 @@
   },
   "settings": {
     "account": {
+      "status": "Status",
+      "statusHelp": "Private and set by you. It doesn’t track whether you’re online.",
+      "statusNone": "No status",
+      "statusOnline": "Online",
+      "statusOffline": "Offline",
+      "statusCustom": "Custom status",
+      "invalidStatus": "Enter a one-line status up to 60 characters.",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "avatarAlt": "Your profile photo",
+      "photoError": "The photo could not be changed. Use a JPEG, PNG, or WebP up to 2 MB.",
+      "usedToSignIn": "Used to sign in",
       "title": "Account",
       "body": "Manage your profile, sign-in methods, and personal data.",
       "profile": "Profile",
@@ -2316,7 +2328,7 @@
         "3": {
           "heading": "What we collect",
           "body": {
-            "0": "Account data: your email address, display name, and pronouns if you choose to add them. We store a password hash for legacy accounts or an authentication provider’s account identifier for accounts that use provider-managed sign-in.",
+            "0": "Account data: your email address, display name, any previously saved pronouns, and optional status and profile photo. We store a password hash for legacy accounts or an authentication provider’s account identifier for accounts that use provider-managed sign-in.",
             "1": "Productivity data you create: tasks, focus sessions and their summaries, habits, calendar availability and blocks, analytics derived from these, and your preferences.",
             "2": "Monitoring metadata: attention events, violations and alerts — counts and timestamps, not camera images. Tab signals from the browser extension are registrable domains only.",
             "3": "Technical data: audit logs without identifying content, and push notification tokens for devices you register."
