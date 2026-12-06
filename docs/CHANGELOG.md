@@ -33,6 +33,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **screen monitoring:** Eligible screen checks now run every 30 s by default and active sessions cap the interval at 30 s; a single IRRELEVANT result at confidence 0.8 or above confirms immediately instead of waiting for a second check.
+- **web:** Monitoring corner dots are static, without the ping animation.
 - **web:** Active-session monitoring HUD controls now use a green/red corner dot instead of status pills, and the screen drawer shows a tick/cross state, the last seven checks as colored dots with hover details, the daily quota as “x of y checks used today”, and a live “last checked … seconds ago (next … seconds)” countdown.
 - **web:** Webcam calibration now waits 5 s before the first point, settles 0.5 s between points, records head bounds only (the gaze part is skipped), and can be exited back to the previous state or the focus setup page.
 - **web:** Face tracking can now be recalibrated from its proctoring card, and the extension/phone cards gain small in-card refresh/reconnect actions.
