@@ -130,6 +130,12 @@ describe('M6-05 account data', () => {
   it('AC-USR-08: export contains owned data without hashes and is limited to one per day', async () => {
     const user = await activeUser();
     await http
+      .patch('/api/v1/users/me')
+      .set(web)
+      .set(auth(user.token))
+      .send({ pronouns: 'they/them' })
+      .expect(200);
+    await http
       .post('/api/v1/tasks')
       .set(web)
       .set(auth(user.token))
@@ -159,7 +165,7 @@ describe('M6-05 account data', () => {
       .expect('Cache-Control', 'no-store');
     expect(download.body).not.toHaveProperty('type', 'Buffer');
     const body = download.body as Record<string, unknown>;
-    expect(body).toHaveProperty('user');
+    expect(body).toHaveProperty('user.pronouns', 'they/them');
     expect(body).toHaveProperty('preferences');
     expect(body).toHaveProperty('tasks');
     expect(body).toHaveProperty('habits');
