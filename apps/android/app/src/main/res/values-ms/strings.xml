@@ -211,6 +211,25 @@
     <string name="endpoints_error_invalid">Masukkan URL yang sah (cth. https://api.example.com).</string>
     <string name="endpoints_error_https_required">Binaan keluaran memerlukan URL https://.</string>
 
+    <!-- Navigasi, Edisi & Laman Utama Bento -->
+    <string name="nav_home">Utama</string>
+    <string name="nav_tasks">Tugasan</string>
+    <string name="nav_stats">Statistik</string>
+    <string name="nav_settings">Tetapan</string>
+    <string name="edition_standard_short">Standard</string>
+    <string name="edition_full_short">Penuh</string>
+    <string name="edition_standard_label">Edisi Standard</string>
+    <string name="edition_full_label">Edisi Penuh</string>
+    <string name="home_companion_ready_title">Pengesan tangan sedia</string>
+    <string name="home_companion_ready_body">Mulakan sesi fokus di aplikasi web dan jemput telefon ini sebagai kamera pengesanan tangan pada peranti.</string>
+    <string name="home_companion_on_device_badge">Pada peranti · Peribadi</string>
+    <string name="home_daily_goal_ring_label">hari ini</string>
+    <string name="tab_tasks_headline">Tugasan, tabiat &amp; hidrasi</string>
+    <string name="tab_tasks_body">Senarai tugasan, tabiat harian dan penjejak air anda daripada aplikasi web akan tiba di sini seterusnya.</string>
+    <string name="tab_stats_headline">Analitik &amp; sejarah fokus</string>
+    <string name="tab_stats_body">Trend fokus, siri harian, skor produktiviti dan sesi terkini anda daripada aplikasi web akan tiba di sini seterusnya.</string>
+    <string name="tab_coming_soon_badge">Akan disegerak tidak lama lagi</string>
+
     <!-- General -->
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>

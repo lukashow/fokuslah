@@ -2,6 +2,7 @@ package com.stuckqueuevalley.fokuslah.ui.status
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementApiException
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
@@ -64,10 +65,13 @@ class HomeStatusViewModel @Inject constructor(
     )
 
     init {
-        loadSettings()
+        if (BuildConfig.ENABLE_APP_BLOCKING) {
+            loadSettings()
+        }
     }
 
     fun refresh() {
+        if (!BuildConfig.ENABLE_APP_BLOCKING) return
         if (syncing.value) return
         syncing.value = true
         failed.value = false

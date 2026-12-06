@@ -211,6 +211,25 @@
     <string name="endpoints_error_invalid">请输入有效的网址（例如 https://api.example.com）。</string>
     <string name="endpoints_error_https_required">正式版仅允许使用 https:// 地址。</string>
 
+    <!-- 导航、版本与 Bento 主页 -->
+    <string name="nav_home">主页</string>
+    <string name="nav_tasks">任务</string>
+    <string name="nav_stats">统计</string>
+    <string name="nav_settings">设置</string>
+    <string name="edition_standard_short">普通版</string>
+    <string name="edition_full_short">完整版</string>
+    <string name="edition_standard_label">普通版</string>
+    <string name="edition_full_label">完整版</string>
+    <string name="home_companion_ready_title">手部检测已就绪</string>
+    <string name="home_companion_ready_body">在网页端开启专注会话并邀请此手机，即可使用本机摄像头进行端侧手部检测。</string>
+    <string name="home_companion_on_device_badge">端侧处理 · 隐私安全</string>
+    <string name="home_daily_goal_ring_label">今日</string>
+    <string name="tab_tasks_headline">任务、习惯与饮水</string>
+    <string name="tab_tasks_body">网页端的待办任务、每日习惯和饮水打卡功能即将在此同步展示。</string>
+    <string name="tab_stats_headline">专注统计与历史</string>
+    <string name="tab_stats_body">网页端的专注趋势、连续打卡、效率评分和历史会话即将在此同步展示。</string>
+    <string name="tab_coming_soon_badge">即将同步</string>
+
     <!-- General -->
     <string name="ok">确定</string>
     <string name="cancel">取消</string>

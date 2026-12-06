@@ -56,9 +56,11 @@ class FokuslahApp : Application(), Configuration.Provider {
                 companionOfferCoordinator.onOfferClosed(closed)
             }
         }
-        appScope.launch {
-            deviceSocketClient.enforcementStates.collect { pushed ->
-                enforcementRepository.applyPushedState(pushed)
+        if (BuildConfig.ENABLE_APP_BLOCKING) {
+            appScope.launch {
+                deviceSocketClient.enforcementStates.collect { pushed ->
+                    enforcementRepository.applyPushedState(pushed)
+                }
             }
         }
         appScope.launch {
@@ -72,12 +74,16 @@ class FokuslahApp : Application(), Configuration.Provider {
                         val forceReconnect = deviceId != null && deviceId != lastConnectedDeviceId
                         lastConnectedDeviceId = deviceId
                         deviceSocketClient.connect(forceReconnect = forceReconnect)
-                        EnforcementSyncWorker.schedulePeriodic(this@FokuslahApp)
-                        enforcementRepository.syncState()
+                        if (BuildConfig.ENABLE_APP_BLOCKING) {
+                            EnforcementSyncWorker.schedulePeriodic(this@FokuslahApp)
+                            enforcementRepository.syncState()
+                        }
                     } else {
                         lastConnectedDeviceId = null
                         CameraCompanionService.stop(this@FokuslahApp)
-                        EnforcementSyncWorker.cancelAll(this@FokuslahApp)
+                        if (BuildConfig.ENABLE_APP_BLOCKING) {
+                            EnforcementSyncWorker.cancelAll(this@FokuslahApp)
+                        }
                         deviceSocketClient.disconnect()
                         companionSocket.disconnect()
                         companionMonitoringController.reset()

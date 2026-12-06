@@ -107,6 +107,21 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ENABLE_APP_BLOCKING", "false")
+            buildConfigField("String", "EDITION", "\"STANDARD\"")
+        }
+        create("full") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "ENABLE_APP_BLOCKING", "true")
+            buildConfigField("String", "EDITION", "\"FULL\"")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -153,6 +168,20 @@ tasks.matching {
     it.name.endsWith("UnitTestJavaRes") || it.name.endsWith("UnitTestJavaResource")
 }.configureEach {
     dependsOn(syncSharedTestResources)
+}
+
+// Keep aggregate/default aliases so CI (:app:testDebugUnitTest) and root pnpm scripts (:app:installDebug)
+// continue to work transparently alongside explicit flavor tasks (standard / full).
+tasks.register("testDebugUnitTest") {
+    group = "verification"
+    description = "Runs JVM unit tests for both standardDebug and fullDebug flavors."
+    dependsOn("testStandardDebugUnitTest", "testFullDebugUnitTest")
+}
+
+tasks.register("installDebug") {
+    group = "install"
+    description = "Installs the default fullDebug flavor."
+    dependsOn("installFullDebug")
 }
 
 dependencies {
