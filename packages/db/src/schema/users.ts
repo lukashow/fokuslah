@@ -1,4 +1,4 @@
-import type { FirebaseApprovedMethods, UserPreferences } from '@fokuslah/schemas';
+import type { FirebaseApprovedMethods, ProfileStatus, UserPreferences } from '@fokuslah/schemas';
 import { GOAL_TARGET_MINUTE_BOUNDS as bounds } from '@fokuslah/shared';
 import { relations, sql } from 'drizzle-orm';
 import {
@@ -25,6 +25,8 @@ import {
   weekdayEnum,
 } from '../enums';
 import { createdAt, id, updatedAt } from './_columns';
+// Circular table references are resolved by Drizzle during schema construction.
+import { storedObjects } from './storage';
 
 const validGoal = (period: AnyPgColumn, target: AnyPgColumn) =>
   sql`
@@ -44,6 +46,10 @@ export const users = pgTable(
     firebaseApprovedMethods: jsonb().$type<FirebaseApprovedMethods>(),
     displayName: text().notNull(),
     pronouns: text(),
+    profileStatus: jsonb().$type<ProfileStatus>(),
+    profileAvatarId: uuid().references((): AnyPgColumn => storedObjects.id, {
+      onDelete: 'set null',
+    }),
     displayNameRequired: boolean().notNull().default(false),
     role: userRoleEnum().notNull().default('USER'),
     status: userStatusEnum().notNull().default('PENDING_VERIFICATION'),

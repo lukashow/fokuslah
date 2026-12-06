@@ -1,3 +1,4 @@
+import type { FirebaseLinkMethod } from '@fokuslah/schemas';
 import { relations, sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -35,6 +36,9 @@ export const authSessions = pgTable(
     familyId: uuid().notNull(),
     refreshTokenHash: text().notNull(),
     firebaseAuthenticatedAt: timestamp({ withTimezone: true }),
+    verifiedFirebaseMethod: text().$type<FirebaseLinkMethod>(),
+    legacyPasswordVerifiedAt: timestamp({ withTimezone: true }),
+    legacyPasswordProofVersion: text(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     lastUsedAt: timestamp({ withTimezone: true }).notNull(),
     revokedAt: timestamp({ withTimezone: true }),

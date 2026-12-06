@@ -148,6 +148,20 @@
       "when": 1796526787552,
       "tag": "0020_user_pronouns",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796537412866,
+      "tag": "0021_account_profile_and_session_proof",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796537471116,
+      "tag": "0022_profile_avatar_storage_purpose",
+      "breakpoints": true
     }
   ]
 }
