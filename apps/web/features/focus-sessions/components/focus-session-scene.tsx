@@ -156,24 +156,15 @@ export function FocusSessionScene({
                     >
                       <Icon name={button.icon} className="size-4" />
                       {monitoring?.[button.id as 'face' | 'screen'] !== undefined ? (
-                        <span className="absolute right-1 top-1 flex size-2" aria-hidden="true">
-                          <span
-                            className={cn(
-                              'absolute inline-flex size-full rounded-full opacity-75',
-                              monitoring[button.id as 'face' | 'screen']
-                                ? 'animate-ping bg-emerald-400'
-                                : 'bg-red-500',
-                            )}
-                          />
-                          <span
-                            className={cn(
-                              'relative inline-flex size-2 rounded-full',
-                              monitoring[button.id as 'face' | 'screen']
-                                ? 'bg-emerald-500'
-                                : 'bg-red-500',
-                            )}
-                          />
-                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'absolute right-1 top-1 size-2 rounded-full',
+                            monitoring[button.id as 'face' | 'screen']
+                              ? 'bg-emerald-500'
+                              : 'bg-red-500',
+                          )}
+                        />
                       ) : null}
                     </button>
                   );
