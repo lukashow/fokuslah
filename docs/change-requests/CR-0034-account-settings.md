@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | APPROVED |
+| Status | APPLIED |
 | Requested by | Requester |
 | Approved by | Requester, 2026-12-06 |
 | Date | 2026-12-06 |
@@ -71,4 +71,6 @@ PRV-09 and the applicable data-ownership and retention rules require no relaxati
 
 | Commit | Summary |
 | --- | --- |
-| — | Proposal only; application and production configuration are unchanged. |
+| 9cc73fe3 | Applied the approved scope, private profile schema rules, and compatible routing requirements. |
+| 0687c9fd / 08289069 / 2ec0ae7d | Generated additive migration 0020 and wired owner-only profile reads/writes and export. |
+| c2aebb98 / 191eaaac | Implemented Account and the legacy privacy redirect. Chromium 159.0.8154.6 and Firefox 159.0 passed the flags-off Account smoke across en, ms and zh-CN, and the simulated GitHub link/return smoke in separate local fixtures. API e2e: 30/30; focused Web unit tests: 77/77. Live credentials and production flag settings were not touched. |
