@@ -1,6 +1,52 @@
-# Fokuslah!
+<h1 align="center">Fokuslah!</h1>
 
-Fokuslah! is a focus accountability app for individual students and professionals. The foundation currently includes a landing page in English, Malay and Simplified Chinese, a health-checked API, a database schema and generated SDKs. Sign-in, focus sessions and monitoring are planned features, not part of this setup. See [project state](docs/PROJECT_STATE.md) for what is implemented and the [roadmap](docs/ROADMAP.md) for delivery order.
+<div align="center">
+<img src="public/logo.png" alt="Fokuslah! logo" width="200" align="center" />
+</div>
+
+<img src="public/cover.jpg" alt="Fokuslah! cover" width="100%" />
+
+<div align="center">
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js%2016-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js 22](https://img.shields.io/badge/Node.js%2022-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![NestJS 11](https://img.shields.io/badge/NestJS%2011-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
+![Zod 4](https://img.shields.io/badge/Zod%204-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS%204-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL%2016-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis 7](https://img.shields.io/badge/Redis%207-FF4438?style=for-the-badge&logo=redis&logoColor=white)
+![Drizzle ORM](https://img.shields.io/badge/Drizzle%20ORM-C5F74F?style=for-the-badge&logo=drizzle&logoColor=black)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+![BullMQ](https://img.shields.io/badge/BullMQ-DC382D?style=for-the-badge)
+![Turborepo](https://img.shields.io/badge/Turborepo-EF4444?style=for-the-badge&logo=turborepo&logoColor=white)
+![pnpm 11](https://img.shields.io/badge/pnpm%2011-F69220?style=for-the-badge&logo=pnpm&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Kotlin 2](https://img.shields.io/badge/Kotlin%202-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![Chrome and Firefox MV3 extension](https://img.shields.io/badge/extension-Chrome%20%26%20Firefox%20MV3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
+
+<p align="center">
+Fokuslah! is a focus accountability app for individual students and professionals. The foundation currently includes a landing page in English, Malay and Simplified Chinese, a health-checked API, a database schema and generated SDKs.
+
+</p>
+
+> See [project state](docs/PROJECT_STATE.md) for what is implemented and the [roadmap](docs/ROADMAP.md) for delivery order.
+
+# Features
+
+- Focus sessions with Pomodoro timer, task panel, and real-time monitoring
+- Task management with AI-assisted planning and context-aware suggestions
+- Habit tracking and analytics
+- Calendar integration and notifications
+
+# Installation
 
 ## Run locally
 
