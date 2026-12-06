@@ -1701,7 +1701,10 @@
         "absent": "Face not visible",
         "paused": "Monitoring paused",
         "cameraError": "Camera unavailable",
-        "loading": "Loading camera…"
+        "loading": "Loading camera…",
+        "inFocus": "Looking in range",
+        "headOut": "Head out of range",
+        "gazeOut": "Eyes out of range"
       },
       "cameraError": {
         "denied": "Camera permission was denied. Allow it in your browser settings, then retry.",
@@ -1717,7 +1720,8 @@
         "gaze": "Gaze x / y",
         "monitoring": "Monitoring",
         "active": "Active",
-        "paused": "Paused"
+        "paused": "Paused",
+        "outOfRange": "out of range"
       },
       "violationActive": "Out of focus for {seconds} s",
       "violation": {

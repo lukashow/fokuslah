@@ -1701,7 +1701,10 @@
         "absent": "Wajah tidak kelihatan",
         "paused": "Pemantauan dijeda",
         "cameraError": "Kamera tidak tersedia",
-        "loading": "Memuatkan kamera…"
+        "loading": "Memuatkan kamera…",
+        "inFocus": "Pandangan dalam julat",
+        "headOut": "Kepala di luar julat",
+        "gazeOut": "Mata di luar julat"
       },
       "cameraError": {
         "denied": "Kebenaran kamera ditolak. Benarkan dalam tetapan pelayar, kemudian cuba lagi.",
@@ -1717,7 +1720,8 @@
         "gaze": "Pandangan x / y",
         "monitoring": "Pemantauan",
         "active": "Aktif",
-        "paused": "Dijeda"
+        "paused": "Dijeda",
+        "outOfRange": "di luar julat"
       },
       "violationActive": "Tidak fokus selama {seconds} s",
       "violation": {

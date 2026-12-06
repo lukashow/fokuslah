@@ -39,7 +39,7 @@ const cross = (a: Point, b: Point, p: Point) =>
   (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 
 /** Keep the calibrated edges, including for mirrored or skewed quadrilaterals (BR-MON-09). */
-function gazeTest(bounds: CameraCalibration['gazeBounds']) {
+export function gazeTest(bounds: CameraCalibration['gazeBounds']) {
   if (!bounds) return null;
   const { tl, tr, br, bl } = bounds;
   if (![tl, tr, br, bl].every(finitePoint)) return null;

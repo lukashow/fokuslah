@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
+import { HEAD_MARGIN_DEGREES } from '@fokuslah/shared';
 import { Badge, PillButton, Surface } from '@/components/design';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
+import { gazeTest } from '@/features/attention-monitoring/engine/camera';
 import {
   useWebcamRuntime,
   violationSeconds,
@@ -47,20 +49,38 @@ export function LiveFace({
   }, []);
 
   const reading = runtime.camera.reading;
+  const headBounds = runtime.calibration?.headBounds;
+  const headInRange =
+    reading && headBounds
+      ? reading.yawDeg >= headBounds.yawMin - HEAD_MARGIN_DEGREES &&
+        reading.yawDeg <= headBounds.yawMax + HEAD_MARGIN_DEGREES &&
+        reading.pitchDeg >= headBounds.pitchMin - HEAD_MARGIN_DEGREES &&
+        reading.pitchDeg <= headBounds.pitchMax + HEAD_MARGIN_DEGREES
+      : null;
+  const gazeCheck = runtime.calibration?.gazeBounds
+    ? gazeTest(runtime.calibration.gazeBounds)
+    : null;
+  const gazeInRange = reading && gazeCheck ? gazeCheck(reading.gaze) : null;
   const violation = runtime.violation;
   const showDialog =
     violation !== null &&
     session.monitoringConfig.alertTypes.includes('OVERLAY') &&
     !runtime.snoozed;
+  const inFocus =
+    reading !== null && headInRange !== false && (!runtime.gazeEnabled || gazeInRange !== false);
   const status = !runtime.monitoring
     ? t('status.paused')
     : runtime.camera.state.kind === 'error'
       ? t('status.cameraError')
       : runtime.camera.landmarker === 'loading'
         ? t('status.loading')
-        : reading
-          ? t('status.present')
-          : t('status.absent');
+        : !reading
+          ? t('status.absent')
+          : headInRange === false
+            ? t('status.headOut')
+            : runtime.gazeEnabled && gazeInRange === false
+              ? t('status.gazeOut')
+              : t('status.inFocus');
   const elapsed = violation ? violationSeconds(violation.since, offset, now) : 0;
 
   return (
@@ -71,7 +91,7 @@ export function LiveFace({
         className="w-fit max-w-full rounded-tile border bg-background/90 p-2 text-sm"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={reading && runtime.monitoring ? 'sage' : 'peach'}>{t('eyebrow')}</Badge>
+          <Badge variant={runtime.monitoring && inFocus ? 'sage' : 'peach'}>{t('eyebrow')}</Badge>
           <p role="status">{status}</p>
           {violation ? (
             <span className="text-xs font-medium text-red-600 dark:text-red-400">
@@ -122,10 +142,16 @@ export function LiveFace({
               <dt className="text-muted-foreground">{t('data.head')}</dt>
               <dd>
                 {reading ? `${reading.yawDeg.toFixed(1)}° / ${reading.pitchDeg.toFixed(1)}°` : '—'}
+                {headInRange === false ? (
+                  <span className="text-red-600 dark:text-red-400"> · {t('data.outOfRange')}</span>
+                ) : null}
               </dd>
               <dt className="text-muted-foreground">{t('data.gaze')}</dt>
               <dd>
                 {reading ? `${reading.gaze.x.toFixed(2)} / ${reading.gaze.y.toFixed(2)}` : '—'}
+                {gazeInRange === false ? (
+                  <span className="text-red-600 dark:text-red-400"> · {t('data.outOfRange')}</span>
+                ) : null}
               </dd>
               <dt className="text-muted-foreground">{t('data.monitoring')}</dt>
               <dd>{runtime.monitoring ? t('data.active') : t('data.paused')}</dd>

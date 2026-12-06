@@ -32,6 +32,10 @@ type Violation = {
 
 export type WebcamRuntime = {
   camera: ReturnType<typeof useCalibrationCamera>;
+  /** The locally saved webcam bounds used for the live in-range indicators. */
+  calibration: CameraCalibration | null;
+  faceEnabled: boolean;
+  gazeEnabled: boolean;
   /** Camera-based conditions are only evaluated during an eligible focus interval. */
   monitoring: boolean;
   violation: Violation | null;
@@ -264,6 +268,9 @@ export function useWebcamRuntime({
 
   return {
     camera,
+    calibration,
+    faceEnabled: session.monitoringConfig.components.includes('FACE'),
+    gazeEnabled: session.monitoringConfig.components.includes('GAZE'),
     monitoring: shouldMonitor,
     violation,
     acknowledge,

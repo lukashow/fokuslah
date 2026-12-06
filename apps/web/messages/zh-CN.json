@@ -1701,7 +1701,10 @@
         "absent": "未检测到面部",
         "paused": "监控已暂停",
         "cameraError": "摄像头不可用",
-        "loading": "正在加载摄像头…"
+        "loading": "正在加载摄像头…",
+        "inFocus": "视线在范围内",
+        "headOut": "头部超出范围",
+        "gazeOut": "视线超出范围"
       },
       "cameraError": {
         "denied": "摄像头权限被拒绝。请在浏览器设置中允许后重试。",
@@ -1717,7 +1720,8 @@
         "gaze": "视线 x / y",
         "monitoring": "监控",
         "active": "进行中",
-        "paused": "已暂停"
+        "paused": "已暂停",
+        "outOfRange": "超出范围"
       },
       "violationActive": "已失焦 {seconds} 秒",
       "violation": {
