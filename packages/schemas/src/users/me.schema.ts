@@ -20,11 +20,20 @@ export const OnboardingProgressSchema = z.object({
   displayNameRequired: z.literal(true).optional(),
 });
 
+/** Optional owner-only profile text, with a code-point limit rather than UTF-16 length. */
+const PronounsSchema = z
+  .string()
+  .trim()
+  .refine((value) => [...value].length <= 50 && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value))
+  .transform((value) => value || null)
+  .nullable();
 /** `GET /users/me` (FR-USR-01): never includes hashes or internal fields. */
 export const MeSchema = z.object({
   id: z.uuid(),
   email: z.email().max(254),
   displayName: z.string().min(2).max(50),
+  pronouns: z.string().nullable().optional(),
+  createdAt: z.iso.datetime().optional(),
   role: z.enum(USER_ROLES),
   status: z.enum(USER_STATUSES),
   emailVerified: z.boolean(),
@@ -44,6 +53,7 @@ export type Me = z.infer<typeof MeSchema>;
 /** `PATCH /users/me` (FR-USR-02). */
 export const UpdateMeSchema = z.strictObject({
   displayName: z.string().min(2).max(50).optional(),
+  pronouns: PronounsSchema.optional(),
   userCategory: z.enum(USER_CATEGORIES).nullable().optional(),
 });
 
