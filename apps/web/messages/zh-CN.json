@@ -1327,6 +1327,8 @@
         "chrome": "Chrome 应用商店",
         "firefox": "Firefox 附加组件",
         "downloadZip": "或下载 zip 以开发者模式安装",
+        "loginCodeNote": "在以下位置生成一次性登录码即可登录扩展：",
+        "loginCodeLink": "设置 → 设备",
         "close": "关闭"
       },
       "companionDialog": {
@@ -2366,7 +2368,20 @@
     "browserPermissions": "浏览器权限",
     "browserPermissionsBody": "授予应用所需的浏览器权限。每项检查只会打开一次浏览器权限提示。",
     "screenPermission": "屏幕共享",
-    "unsupportedShort": "不支持"
+    "unsupportedShort": "不支持",
+    "extensionLoginTitle": "浏览器扩展登录码",
+    "extensionLoginBody": "生成一次性 8 位登录码，无需单独密码即可登录浏览器扩展。",
+    "extensionLoginGenerate": "生成登录码",
+    "extensionLoginRegenerate": "重新生成",
+    "extensionLoginGenerating": "生成中…",
+    "extensionLoginEmailLabel": "账号邮箱",
+    "extensionLoginCodeLabel": "一次性登录码（粘贴到密码栏）",
+    "extensionLoginCopy": "复制",
+    "extensionLoginCopied": "已复制",
+    "extensionLoginExpiresIn": "{time} 后过期",
+    "extensionLoginExpired": "此登录码已过期，请重新生成后再登录扩展。",
+    "extensionLoginHint": "打开 Fokuslah! 扩展，输入你的邮箱，并将此登录码粘贴到“密码”输入框中。每个登录码仅可使用一次。",
+    "extensionLoginError": "无法生成扩展登录码，请重试。"
   },
   "legal": {
     "privacy": {
