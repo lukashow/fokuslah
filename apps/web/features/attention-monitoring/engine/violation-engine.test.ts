@@ -141,6 +141,22 @@ describe('ViolationEngine with synthetic host inputs', () => {
     );
   });
 
+  it('uses the 30 s default grace before opening a face violation', () => {
+    const engine = new ViolationEngine({
+      now: () => 0,
+      nextId: () => 'id-1',
+    });
+    engine.configure(
+      { ...DEFAULT_PREFERENCES.monitoringDefaults, components: ['FACE'] },
+      calibration,
+    );
+    engine.setFocusActive(true);
+    expect(starts(stream(engine, 0, 29_900, () => absent))).toEqual([]);
+    expect(starts(stream(engine, 29_900, 30_100, () => absent))).toEqual([
+      { id: 'id-1', kind: 'VIOLATION', source: 'FACE_ABSENT', startedAt: 0 },
+    ]);
+  });
+
   it('AC-ATT-02: the absence window suppresses intermittent outlier poses; head suppresses gaze', () => {
     const { engine } = setup(['FACE', 'GAZE']);
     const output = stream(engine, 0, 16_000, (t) => (t % 500 === 400 ? distracted : absent));
