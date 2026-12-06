@@ -4694,7 +4694,7 @@ export interface components {
                 /** Format: uuid */
                 backgroundAssetId?: string | null;
                 /** @enum {string} */
-                backgroundScene?: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundScene?: "NONE" | "CANYON" | "YOUTUBE" | "FIREPLACE";
                 backgroundSettings?: {
                     blur?: number;
                     brightness?: number;
@@ -4829,7 +4829,7 @@ export interface components {
                 /** Format: uuid */
                 backgroundAssetId: string | null;
                 /** @enum {string} */
-                backgroundScene: "NONE" | "CANYON" | "YOUTUBE";
+                backgroundScene: "NONE" | "CANYON" | "YOUTUBE" | "FIREPLACE";
                 backgroundSettings: {
                     blur: number;
                     brightness: number;

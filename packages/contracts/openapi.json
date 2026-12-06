@@ -11414,7 +11414,8 @@
                 "enum": [
                   "NONE",
                   "CANYON",
-                  "YOUTUBE"
+                  "YOUTUBE",
+                  "FIREPLACE"
                 ],
                 "type": "string"
               },
@@ -12000,7 +12001,8 @@
                 "enum": [
                   "NONE",
                   "CANYON",
-                  "YOUTUBE"
+                  "YOUTUBE",
+                  "FIREPLACE"
                 ],
                 "type": "string"
               },
