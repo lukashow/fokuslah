@@ -103,6 +103,17 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
     media = <img src={background.url} alt="" className="size-full object-cover" />;
   } else if (store.backgroundScene === 'CANYON') {
     media = <CanyonAmbience paused={!active} />;
+  } else if (store.backgroundScene === 'FIREPLACE') {
+    media = reducedMotion ? (
+      <div className={`size-full ${sceneClass}`} />
+    ) : (
+      <iframe
+        title=""
+        src="/animations/cozy-fireplace.html"
+        tabIndex={-1}
+        className="size-full border-0"
+      />
+    );
   }
 
   return (

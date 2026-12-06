@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Add a self-hosted animated cozy-fireplace scene with the procedural fire, embers, snowfall and live clock, selectable by every user. Existing installations receive the new stock backgrounds through a migration.
 - **web:** Add eight self-hosted stock scene backgrounds (rose leaf, George Peabody Library, Mühlviertel, sunrise pier, desk, blue ice cave, library shelves, hilltop castle), compressed to WebP.
 - **web, api:** The task page can now plan an assignment from 1–3 uploaded PDF/image files plus optional 250-character context. AI proposes tasks with due dates, estimates, priorities and a short rationale; the user selects which tasks to add.
 - **web, api:** Fixed commitments can now be extracted from up to 3 PDF/JPG/JPEG/PNG documents (1 MB each) with an AI review dialog; users tick the suggested commitments they want and add them as normal fixed blocks. Each user gets 3 extractions per local day.

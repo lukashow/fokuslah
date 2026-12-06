@@ -80,6 +80,12 @@ export function AmbienceSettings() {
     save({ backgroundAssetId: null, backgroundScene: 'CANYON' });
   };
 
+  const chooseFireplace = () => {
+    store.setSelection({ backgroundAssetId: null, backgroundScene: 'FIREPLACE' });
+    setInvalidYoutube(false);
+    save({ backgroundAssetId: null, backgroundScene: 'FIREPLACE' });
+  };
+
   const chooseYoutube = () => {
     store.setSelection({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
     setYoutube(store.youtubeVideoId ?? '');
@@ -227,6 +233,19 @@ export function AmbienceSettings() {
           >
             <Icon name="player-play" className="size-6" />
             <span className="font-medium">{t('background.youtube')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={chooseFireplace}
+            aria-pressed={store.backgroundScene === 'FIREPLACE'}
+            className={`flex aspect-video w-32 flex-col items-center justify-center gap-1.5 rounded-lg border-2 text-xs transition ${
+              store.backgroundScene === 'FIREPLACE'
+                ? 'border-ink bg-black text-white dark:border-white dark:bg-black'
+                : 'border-transparent bg-black/5 dark:bg-white/5'
+            }`}
+          >
+            <Icon name="flame" className="size-6 text-amber-500" />
+            <span className="font-medium">{t('background.fireplace')}</span>
           </button>
           <button
             type="button"

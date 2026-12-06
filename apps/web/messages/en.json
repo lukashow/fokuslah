@@ -2495,7 +2495,8 @@
       "saturation": "Saturation",
       "temperature": "Temperature",
       "blur": "Blur",
-      "resetAdjustments": "Reset"
+      "resetAdjustments": "Reset",
+      "fireplace": "Cozy animated fireplace"
     },
     "attributions": {
       "title": "Attributions",
