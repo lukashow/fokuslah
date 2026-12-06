@@ -21,6 +21,7 @@ const eligible: ScreenHostGate = {
   contextKey: 'revision-1',
   quota: 'READY',
   quotaPeriod: 'day1',
+  screenHeartbeatSeconds: 60,
 };
 const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
 function setup(
@@ -142,7 +143,7 @@ describe('host evidence and changes', () => {
         .mockResolvedValueOnce(verdict)
         .mockResolvedValue('CLEAR');
       const h = setup(false, undefined, { mode: 'BROWSER_ONLY', inspect });
-      h.upload.mockImplementation(async () => h.result('IRRELEVANT'));
+      h.upload.mockImplementation(async () => h.result('IRRELEVANT', 0.7));
       await h.update();
       expect(inspect.mock.calls[0]?.[0]).toBe(h.upload.mock.calls[0]?.[0]);
       await h.tick(61000);
@@ -158,7 +159,7 @@ describe('host evidence and changes', () => {
     'AC-SCR-14: drops confirmation across changed or missing server proof (%s)',
     async (revision) => {
       const h = setup();
-      h.upload.mockImplementation(async () => h.result('IRRELEVANT'));
+      h.upload.mockImplementation(async () => h.result('IRRELEVANT', 0.7));
       await h.update();
       expect(h.engine.pendingScreenConfirmationAt).toBe(1000);
       h.upload.mockImplementationOnce(async () => ({
@@ -219,7 +220,7 @@ describe('host evidence and changes', () => {
   it.each([
     [20, 20000],
     [1, 5000],
-    [undefined, 60000],
+    [undefined, 30000],
   ])(
     'uses a %s-second snapshot heartbeat, never below the dispatch gap',
     async (screenHeartbeatSeconds, expected) => {
@@ -254,7 +255,7 @@ describe('host evidence and changes', () => {
   });
   it('AC-SCR-01/13: fresh confirmation on an unchanged screen; real engine starts at first check and recovers on fresh RELEVANT', async () => {
     const h = setup();
-    h.upload.mockImplementation(async () => h.result('IRRELEVANT'));
+    h.upload.mockImplementation(async () => h.result('IRRELEVANT', 0.7));
     await h.update();
     expect(h.capture).toHaveBeenCalledTimes(1);
     await h.tick(5999);
@@ -360,7 +361,10 @@ describe('host evidence and changes', () => {
     async (kind) => {
       const h = setup();
       if (kind === 'last slot')
-        h.upload.mockResolvedValue({ ...h.result('IRRELEVANT'), quota: { used: 600, limit: 600 } });
+        h.upload.mockResolvedValue({
+          ...h.result('IRRELEVANT', 0.7),
+          quota: { used: 600, limit: 600 },
+        });
       else h.upload.mockRejectedValue(new ScreenQuotaError());
       await h.update();
       await h.tick(300000);
@@ -494,7 +498,7 @@ describe('fail-closed observation generations', () => {
   );
   it('pauses or disconnects without recovery or implicit reconnect, and disposes on logout/end', async () => {
     const h = setup(true);
-    h.upload.mockImplementation(async () => h.result('IRRELEVANT'));
+    h.upload.mockImplementation(async () => h.result('IRRELEVANT', 0.7));
     await h.update();
     await h.tick(6000);
     h.set(7000);

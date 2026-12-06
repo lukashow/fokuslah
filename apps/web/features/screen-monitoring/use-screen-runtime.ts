@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { FocusSessionState, UserPreferences } from '@fokuslah/schemas';
+import { SCREEN_HEARTBEAT_SECONDS } from '@fokuslah/shared';
 import { ViolationEngine } from '@/features/attention-monitoring/engine/violation-engine';
 import { focusSessionKeys } from '@/features/focus-sessions/keys';
 import { getAuthStore } from '@/stores/auth';
@@ -272,7 +273,7 @@ export function useScreenRuntime(
         boundReady: !!binding.fallbackLease,
         privacy: 'ELIGIBLE',
         contextKey: String(revision),
-        screenHeartbeatSeconds: settings.screenHeartbeatSeconds,
+        screenHeartbeatSeconds: Math.min(settings.screenHeartbeatSeconds, SCREEN_HEARTBEAT_SECONDS),
         quota: remaining.isError
           ? 'UNAVAILABLE'
           : !remaining.data

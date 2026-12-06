@@ -74,6 +74,22 @@ describe('pure host screen hook (not the M4 upload or scheduling pipeline)', () 
       endReason: 'RECOVERED',
     });
   });
+  it('confirms a single strongly irrelevant result immediately and alerts', () => {
+    const { send } = setup();
+    const output = send(10, 'IRRELEVANT', { confidence: 0.8 });
+    expect(output).toContainEqual(
+      expect.objectContaining({
+        type: 'VIOLATION_STARTED',
+        event: expect.objectContaining({
+          source: 'SCREEN_IRRELEVANT',
+          startedAt: 10,
+        }),
+      }),
+    );
+    expect(output).toContainEqual(
+      expect.objectContaining({ type: 'ALERT', source: 'SCREEN_IRRELEVANT' }),
+    );
+  });
   it('degrades after three failures, discards pending evidence, and requires fresh confirmation after recovery', () => {
     const { send } = setup();
     send(1, 'IRRELEVANT');

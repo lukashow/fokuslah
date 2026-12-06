@@ -87,7 +87,7 @@ describe('UpdateUserPreferencesSchema', () => {
 
 describe('DEFAULT_PREFERENCES', () => {
   it('uses the eligible-time heartbeat and never opts in to browser nudges by default', () => {
-    expect(DEFAULT_PREFERENCES.monitoringDefaults.screenHeartbeatSeconds).toBe(60);
+    expect(DEFAULT_PREFERENCES.monitoringDefaults.screenHeartbeatSeconds).toBe(30);
     expect(DEFAULT_PREFERENCES.monitoringDefaults).not.toHaveProperty('screenCheckIntervalSeconds');
     expect(DEFAULT_PREFERENCES.browserNudgesEnabled).toBe(false);
   });

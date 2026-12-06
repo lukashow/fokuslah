@@ -13,6 +13,7 @@ import {
   PLAN_MAX_DAILY_MINUTES_MIN,
   PLAN_PREFERRED_BLOCK_MINUTES_MAX,
   PLAN_PREFERRED_BLOCK_MINUTES_MIN,
+  SCREEN_HEARTBEAT_MAX_SECONDS,
   SCREEN_HEARTBEAT_SECONDS,
   VIOLATION_GRACE_DEFAULT,
   VIOLATION_GRACE_MAX,
@@ -44,7 +45,7 @@ export const MonitoringDefaultsSchema = z.object({
   violationGraceSeconds: z.number().int().min(VIOLATION_GRACE_MIN).max(VIOLATION_GRACE_MAX),
   autoPauseOnViolation: z.boolean(),
   handIdleThresholdSeconds: z.number().int().min(HAND_IDLE_MIN).max(HAND_IDLE_MAX),
-  screenHeartbeatSeconds: z.number().int().positive().max(SCREEN_HEARTBEAT_SECONDS),
+  screenHeartbeatSeconds: z.number().int().positive().max(SCREEN_HEARTBEAT_MAX_SECONDS),
   alertTypes: z.array(z.enum(ALERT_TYPES)),
 });
 

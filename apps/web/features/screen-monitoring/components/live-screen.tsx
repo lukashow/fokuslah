@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { Icon } from '@fokuslah/ui';
 import type { FocusSessionState, ScreenCheckHistoryItem } from '@fokuslah/schemas';
+import { SCREEN_HEARTBEAT_SECONDS } from '@fokuslah/shared';
 import { Surface, PillButton } from '@/components/design';
 import { useScreenHistory, useScreenPreferences } from '../api/screen-checks';
 import { useDistractionTargetList } from '../api/distractions';
@@ -102,7 +103,10 @@ export function LiveScreen({
     const timer = window.setInterval(() => setNowMs(Date.now() + offset), 1000);
     return () => window.clearInterval(timer);
   }, [offset]);
-  const heartbeat = Math.max(1, session.monitoringConfig.screenHeartbeatSeconds);
+  const heartbeat = Math.min(
+    Math.max(1, session.monitoringConfig.screenHeartbeatSeconds),
+    SCREEN_HEARTBEAT_SECONDS,
+  );
   const lastCheckedAt = status?.lastCheck ? Date.parse(status.lastCheck.checkedAt) : null;
   const elapsedSeconds =
     lastCheckedAt === null ? null : Math.max(0, Math.floor((nowMs - lastCheckedAt) / 1000));

@@ -1,5 +1,6 @@
 import {
   SCREEN_CONFIRM_DELAY_SECONDS,
+  SCREEN_HEARTBEAT_MAX_SECONDS,
   SCREEN_HEARTBEAT_SECONDS,
   SCREEN_MIN_DISPATCH_GAP_SECONDS,
 } from '@fokuslah/shared';
@@ -19,7 +20,7 @@ export class ScreenCadence {
       (seconds !== undefined &&
       Number.isInteger(seconds) &&
       seconds > 0 &&
-      seconds <= SCREEN_HEARTBEAT_SECONDS
+      seconds <= SCREEN_HEARTBEAT_MAX_SECONDS
         ? seconds
         : SCREEN_HEARTBEAT_SECONDS);
   }

@@ -2,6 +2,7 @@ import {
   SCREEN_DEGRADED_FAILURES,
   SCREEN_IRRELEVANT_CONSECUTIVE,
   SCREEN_IRRELEVANT_MIN_CONFIDENCE,
+  SCREEN_IRRELEVANT_STRONG_CONFIDENCE,
 } from '@fokuslah/shared';
 import type { ScreenResult } from './types';
 
@@ -56,7 +57,10 @@ export class ScreenMonitor {
     if (relevance === 'RELEVANT') this.resetStreak();
     if (relevance === 'IRRELEVANT') {
       this.first ??= t;
-      this.qualifying++;
+      this.qualifying =
+        confidence >= SCREEN_IRRELEVANT_STRONG_CONFIDENCE
+          ? Math.max(this.qualifying + 1, SCREEN_IRRELEVANT_CONSECUTIVE)
+          : this.qualifying + 1;
     }
     return true;
   }

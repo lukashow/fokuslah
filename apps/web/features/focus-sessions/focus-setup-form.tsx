@@ -16,6 +16,7 @@ import {
 } from '@/components/motion/dashboard-motion';
 import {
   APP_ROUTES,
+  SCREEN_HEARTBEAT_SECONDS,
   SESSION_CATEGORIES,
   SESSION_MAX_TASKS,
   SESSION_TIMER_BOUNDS,
@@ -92,7 +93,10 @@ export function FocusSetupForm() {
   const { connectionId } = useRealtimeSocket();
   const screen = useScreenSetup(connectionId);
   const preferences = useScreenPreferences();
-  const savedHeartbeat = preferences.data?.monitoringDefaults.screenHeartbeatSeconds;
+  const savedHeartbeat = Math.min(
+    preferences.data?.monitoringDefaults.screenHeartbeatSeconds ?? SCREEN_HEARTBEAT_SECONDS,
+    SCREEN_HEARTBEAT_SECONDS,
+  );
   const { register, handleSubmit, watch, setValue, formState } = useForm<
     SetupValues,
     unknown,
