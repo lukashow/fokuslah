@@ -1981,6 +1981,12 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
                 "type": "string"
               },
+              "legacyPasswordSignIn": {
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
               "onboarding": {
                 "additionalProperties": false,
                 "properties": {
@@ -4089,6 +4095,7 @@
                   "INTERNAL_ERROR",
                   "AI_PROVIDER_UNAVAILABLE",
                   "FEATURE_DISABLED",
+                  "AUTH_LINK_CONFLICT",
                   "AUTH_EMAIL_TAKEN",
                   "AUTH_TERMS_OUTDATED",
                   "AUTH_INVALID_CREDENTIALS",
@@ -4343,6 +4350,145 @@
             "type": "object"
           }
         ]
+      },
+      "FirebaseLinkAttemptDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkCompleteDto": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt": {
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "type": "string"
+          },
+          "githubAccessToken": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "writeOnly": true
+          },
+          "idToken": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "idToken"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkMethodsDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "firebaseIdentity": {
+            "type": "boolean"
+          },
+          "legacyPassword": {
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "password",
+                "google.com",
+                "github.com"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "legacyPassword",
+          "firebaseIdentity",
+          "methods"
+        ],
+        "type": "object"
+      },
+      "FirebaseLinkStartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "password",
+              "google.com",
+              "github.com"
+            ],
+            "type": "string"
+          },
+          "original": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "LEGACY"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "kind",
+                  "password"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "githubAccessToken": {
+                    "maxLength": 2048,
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "idToken": {
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "FIREBASE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "idToken"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "method",
+          "original"
+        ],
+        "type": "object"
       },
       "FirebaseReauthDto": {
         "additionalProperties": false,
@@ -6478,6 +6624,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "type": "string"
+          },
+          "legacyPasswordSignIn": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
           },
           "onboarding": {
             "additionalProperties": false,
@@ -12627,6 +12779,222 @@
           }
         },
         "summary": "Confirm a Firebase identity for account deletion",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/complete": {
+      "post": {
+        "operationId": "auth_firebaseLinkComplete",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseLinkCompleteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN, AUTH_EMAIL_NOT_VERIFIED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_LINK_CONFLICT"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_TOKEN_INVALID"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Complete an owner-approved sign-in method link",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/methods": {
+      "post": {
+        "operationId": "auth_firebaseLinkMethods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirebaseLinkMethodsDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          }
+        },
+        "summary": "List the owner’s sign-in methods",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/firebase/linking/start": {
+      "post": {
+        "operationId": "auth_firebaseLinkStart",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirebaseLinkStartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirebaseLinkAttemptDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN, AUTH_EMAIL_NOT_VERIFIED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FEATURE_DISABLED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_LINK_CONFLICT"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Prove the original sign-in and start linking",
         "tags": [
           "Auth"
         ]
