@@ -4284,6 +4284,7 @@
                   "AVAILABILITY_LIMIT",
                   "FIXED_BLOCK_NOT_FOUND",
                   "FIXED_BLOCK_LIMIT",
+                  "FIXED_EXTRACTION_LIMIT",
                   "FLEXIBLE_BLOCK_NOT_FOUND",
                   "FLEXIBLE_BLOCK_LIMIT",
                   "FLEXIBLE_PLACEMENT_NOT_FOUND",
@@ -4851,6 +4852,107 @@
           "type": "object"
         },
         "type": "array"
+      },
+      "FixedCommitmentExtractionResponseDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "commitments": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "enum": [
+                    "CLASS",
+                    "SLEEP",
+                    "WORK",
+                    "MEAL",
+                    "COMMUTE",
+                    "OTHER"
+                  ],
+                  "type": "string"
+                },
+                "effectiveFrom": {
+                  "format": "date",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "effectiveTo": {
+                  "format": "date",
+                  "nullable": true,
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "endTime": {
+                  "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$",
+                  "type": "string"
+                },
+                "startTime": {
+                  "pattern": "^([01]\\d|2[0-3]):(00|15|30|45)$",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "weekdays": {
+                  "items": {
+                    "enum": [
+                      "MONDAY",
+                      "TUESDAY",
+                      "WEDNESDAY",
+                      "THURSDAY",
+                      "FRIDAY",
+                      "SATURDAY",
+                      "SUNDAY"
+                    ],
+                    "type": "string"
+                  },
+                  "maxItems": 7,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "title",
+                "category",
+                "weekdays",
+                "startTime",
+                "endTime"
+              ],
+              "type": "object"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "quota": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "used": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "used",
+              "limit"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "commitments",
+          "quota"
+        ],
+        "type": "object"
       },
       "FlexibleBlockDto_Output": {
         "additionalProperties": false,
@@ -15620,6 +15722,101 @@
           }
         },
         "summary": "Create a fixed block",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/fixed-blocks/extract": {
+      "post": {
+        "operationId": "fixed_blocks_extract",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "files": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "maxItems": 3,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "files"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixedCommitmentExtractionResponseDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DOCUMENT_TOO_LARGE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DOCUMENT_TYPE_UNSUPPORTED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FIXED_EXTRACTION_LIMIT"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AI_PROVIDER_UNAVAILABLE, AI_INVALID_OUTPUT"
+          }
+        },
+        "summary": "Extract fixed commitments from documents",
         "tags": [
           "Calendar"
         ]
