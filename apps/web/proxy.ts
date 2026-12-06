@@ -68,6 +68,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api(?:/|$)|socket\\.io(?:/|$)|__(?:/|$)|_next(?:/|$)|icons(?:/|$)|models(?:/|$)|media(?:/|$)|downloads(?:/|$)|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)',
+    '/((?!api(?:/|$)|socket\\.io(?:/|$)|__(?:/|$)|_next(?:/|$)|icons(?:/|$)|models(?:/|$)|media(?:/|$)|sounds(?:/|$)|downloads(?:/|$)|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$).*)',
   ],
 };
