@@ -4,6 +4,12 @@ import { getAuth, type Auth } from 'firebase-admin/auth';
 import type Redis from 'ioredis';
 import { z } from 'zod';
 import { AUTH_FIREBASE_REAUTH_SECONDS, hasUsableGitHubEmail } from '@fokuslah/shared';
+import {
+  FirebaseApprovedMethodsSchema,
+  FirebaseLinkMethodSchema,
+  type FirebaseApprovedMethods,
+  type FirebaseLinkMethod,
+} from '@fokuslah/schemas';
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
@@ -18,7 +24,26 @@ const credentials = z.object({
 });
 const providerError = z.object({ code: z.string() });
 
-export type FirebaseIdentity = { uid: string; email: string; authenticatedAt: number };
+export type FirebaseIdentity = {
+  uid: string;
+  email: string;
+  authenticatedAt: number;
+  method?: FirebaseLinkMethod;
+  subject?: string;
+};
+
+export function approvedFirebaseIdentity(
+  methods: FirebaseApprovedMethods,
+  identity: FirebaseIdentity,
+) {
+  const approved = FirebaseApprovedMethodsSchema.safeParse(methods);
+  return (
+    approved.success &&
+    identity.method !== undefined &&
+    identity.subject !== undefined &&
+    approved.data[identity.method] === identity.subject
+  );
+}
 
 @Injectable()
 export class FirebaseBroker {
@@ -61,20 +86,25 @@ export class FirebaseBroker {
     }
   }
 
-  async verify(idToken: string, githubAccessToken?: string): Promise<FirebaseIdentity> {
+  async verify(
+    idToken: string,
+    githubAccessToken?: string,
+    linking = false,
+  ): Promise<FirebaseIdentity> {
     if (!this.env.FEATURE_FIREBASE_AUTH) throw new AppException('FEATURE_DISABLED');
     const admin = this.admin();
     const claims = await admin.verifyIdToken(idToken, true).catch(() => {
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     });
-    if (!['password', 'google.com', 'github.com'].includes(claims.firebase.sign_in_provider))
-      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const parsedMethod = FirebaseLinkMethodSchema.safeParse(claims.firebase.sign_in_provider);
+    if (!parsedMethod.success) throw new AppException('AUTH_INVALID_CREDENTIALS');
+    const method = parsedMethod.data;
     const email = z.email().max(254).safeParse(claims.email?.trim().toLowerCase());
     if (!email.success) throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
     if (claims.firebase.sign_in_provider === 'github.com' && !hasUsableGitHubEmail(email.data))
       throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
     const githubEmailConfirmed =
-      claims.email_verified !== true &&
+      (linking || claims.email_verified !== true) &&
       this.env.FIREBASE_AUTH_EMULATOR_HOST === undefined &&
       this.env.FEATURE_FIREBASE_GITHUB_EMAIL_PROOF &&
       claims.firebase.sign_in_provider === 'github.com' &&
@@ -83,9 +113,72 @@ export class FirebaseBroker {
         claims.firebase.identities?.['github.com'],
         email.data,
       ));
-    if (claims.email_verified !== true && !githubEmailConfirmed)
+    if (
+      (claims.email_verified !== true && !githubEmailConfirmed) ||
+      (linking &&
+        method === 'github.com' &&
+        !this.env.FIREBASE_AUTH_EMULATOR_HOST &&
+        !githubEmailConfirmed)
+    )
       throw new AppException('AUTH_EMAIL_NOT_VERIFIED');
-    return { uid: claims.uid, email: email.data, authenticatedAt: claims.auth_time };
+    const parsedSubject = z
+      .tuple([z.string().min(1).max(256)])
+      .safeParse(claims.firebase.identities?.[method]);
+    const subject =
+      method === 'password'
+        ? claims.uid
+        : parsedSubject.success
+          ? parsedSubject.data[0]
+          : undefined;
+    if (linking) {
+      if (!subject) throw new AppException('AUTH_INVALID_CREDENTIALS');
+      const record = await admin.getUser(claims.uid).catch(() => {
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      });
+      if (
+        record.disabled ||
+        record.email?.trim().toLowerCase() !== email.data ||
+        !record.providerData.some(
+          (provider) =>
+            provider.providerId === method &&
+            (method === 'password' ||
+              (provider.uid === subject &&
+                (provider.email?.trim().toLowerCase() === email.data ||
+                  (method === 'github.com' && githubEmailConfirmed)))),
+        )
+      )
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+    }
+    return {
+      uid: claims.uid,
+      email: email.data,
+      authenticatedAt: claims.auth_time,
+      ...(subject !== undefined ? { method, subject } : {}),
+    };
+  }
+
+  verifyLink(idToken: string, githubAccessToken?: string) {
+    return this.verify(idToken, githubAccessToken, true);
+  }
+
+  async originalMethodBaseline(identity: FirebaseIdentity): Promise<FirebaseApprovedMethods> {
+    const record = await this.admin()
+      .getUser(identity.uid)
+      .catch(() => {
+        throw new AppException('AUTH_INVALID_CREDENTIALS');
+      });
+    const method = identity.method;
+    if (
+      record.disabled ||
+      !method ||
+      !identity.subject ||
+      record.email?.trim().toLowerCase() !== identity.email ||
+      record.providerData.length !== 1 ||
+      record.providerData[0]?.providerId !== method ||
+      (method !== 'password' && record.providerData[0].uid !== identity.subject)
+    )
+      throw new AppException('AUTH_LINK_CONFLICT');
+    return { [method]: identity.subject };
   }
 
   async issueDeletionProof(

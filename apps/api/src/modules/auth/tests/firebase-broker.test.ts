@@ -94,11 +94,16 @@ describe('FirebaseBroker identity verification', () => {
   });
 
   it.each(['password', 'google.com', 'github.com'])('checks revocation for %s', async (method) => {
-    provider.verifyIdToken.mockResolvedValue(claims(true, method));
+    provider.verifyIdToken.mockResolvedValue({
+      ...claims(true, method),
+      firebase: { sign_in_provider: method, identities: { [method]: ['fixture-subject'] } },
+    });
     await expect(broker.verify('fixture-token')).resolves.toEqual({
       uid: 'fixture-uid',
       email: 'test@example.test',
       authenticatedAt: +authTime / 1000,
+      method,
+      subject: method === 'password' ? 'fixture-uid' : 'fixture-subject',
     });
     expect(provider.verifyIdToken).toHaveBeenCalledWith('fixture-token', true);
   });
@@ -166,6 +171,8 @@ describe('FirebaseBroker identity verification', () => {
       uid: 'fixture-uid',
       email: 'test@example.test',
       authenticatedAt: +authTime / 1000,
+      method: 'github.com',
+      subject: '42',
     });
     expect(provider.verifyIdToken).toHaveBeenCalledWith('fixture-id', true);
     expect(fetchGitHub.mock.calls.map(([url]) => url)).toEqual([
@@ -218,6 +225,53 @@ describe('FirebaseBroker identity verification', () => {
       code: 'AUTH_EMAIL_NOT_VERIFIED',
     });
     expect(fetchGitHub).not.toHaveBeenCalled();
+  });
+
+  it('requires verified GitHub primary proof for linking even when Firebase email is verified', async () => {
+    const github = new FirebaseBroker(
+      { ...env, FEATURE_FIREBASE_GITHUB_EMAIL_PROOF: true },
+      {} as Redis,
+      {} as Clock,
+    );
+    provider.verifyIdToken.mockResolvedValue({ ...githubClaims(), email_verified: true });
+    provider.getUser.mockResolvedValue({
+      email: primary.email,
+      providerData: [{ providerId: 'github.com', uid: '42', email: primary.email }],
+    });
+    const fetchGitHub = vi
+      .fn()
+      .mockResolvedValueOnce(response({ id: 42 }))
+      .mockResolvedValueOnce(response([primary]));
+    vi.stubGlobal('fetch', fetchGitHub);
+    await expect(github.verifyLink('fixture-id')).rejects.toMatchObject({
+      code: 'AUTH_EMAIL_NOT_VERIFIED',
+    });
+    expect(provider.getUser).not.toHaveBeenCalled();
+    await expect(github.verifyLink('fixture-id', 'fixture-github-token')).resolves.toMatchObject({
+      method: 'github.com',
+      subject: '42',
+      email: primary.email,
+    });
+    expect(fetchGitHub).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not enroll an existing UID whose original provider list is ambiguous', async () => {
+    provider.getUser.mockResolvedValue({
+      email: primary.email,
+      providerData: [
+        { providerId: 'google.com', uid: 'old-google', email: primary.email },
+        { providerId: 'github.com', uid: '42', email: primary.email },
+      ],
+    });
+    await expect(
+      broker.originalMethodBaseline({
+        uid: 'fixture-uid',
+        method: 'google.com',
+        subject: 'old-google',
+        email: primary.email,
+        authenticatedAt: +authTime / 1000,
+      }),
+    ).rejects.toMatchObject({ code: 'AUTH_LINK_CONFLICT' });
   });
 
   it('preserves the fallback when GitHub is unavailable', async () => {
