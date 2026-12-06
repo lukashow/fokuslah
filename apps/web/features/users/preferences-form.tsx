@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Theme } from '@fokuslah/shared';
-import { firebaseAccountLinkingEnabled } from '@/lib/firebase-auth-boundary';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { getThemeStore } from '@/stores/theme';
 import { Surface, PageSkeleton } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
@@ -78,7 +77,6 @@ const timezoneGroups = (() => {
 
 export function PreferencesForm() {
   const t = useTranslations('settings.preferences');
-  const tLink = useTranslations('auth.linking');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -105,14 +103,6 @@ export function PreferencesForm() {
 
   return (
     <SettingsSection title={t('title')} description={t('body')}>
-      {firebaseAccountLinkingEnabled() ? (
-        <Surface className="mb-5 flex flex-col gap-2">
-          <Link className="w-fit font-medium underline" href="/login?link=1">
-            {tLink('title')}
-          </Link>
-          <p className="text-sm text-muted-foreground">{tLink('description')}</p>
-        </Surface>
-      ) : null}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Surface className="flex flex-col gap-4">
           <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">

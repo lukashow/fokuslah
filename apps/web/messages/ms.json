@@ -563,7 +563,7 @@
       "finish": "Sahkan identiti anda dengan {method} untuk menyelesaikan sambungan.",
       "connect": "Sambungkan {method}",
       "verifyAgain": "Sahkan kaedah yang disambungkan",
-      "back": "Kembali ke keutamaan",
+      "back": "Kembali ke akaun",
       "success": "{method} disambungkan. Anda boleh menggunakannya untuk log masuk ke akaun ini.",
       "failed": "Kaedah log masuk ini tidak dapat disahkan. Semak butiran anda dan cuba lagi.",
       "conflict": "Kaedah log masuk ini sudah digunakan atau tidak boleh disambungkan. Log masuk sedia ada masih boleh digunakan.",
@@ -1098,6 +1098,36 @@
     "openSetup": "Buka persediaan mingguan"
   },
   "settings": {
+    "account": {
+      "title": "Akaun",
+      "body": "Urus profil, kaedah log masuk dan data peribadi anda.",
+      "profile": "Profil",
+      "displayName": "Nama paparan",
+      "pronouns": "Kata ganti nama",
+      "pronounsHelp": "Pilihan. Hanya anda boleh melihatnya dalam akaun anda.",
+      "memberSince": "Ahli sejak",
+      "signInMethods": "Kaedah log masuk",
+      "methodsHelp": "Sambungkan kaedah lain selepas mengesahkan cara anda log masuk sekarang.",
+      "methodsDisabled": "Penyambungan kaedah log masuk belum tersedia. Kaedah log masuk semasa anda masih berfungsi.",
+      "google": "Google",
+      "github": "GitHub",
+      "emailPassword": "E-mel dan kata laluan",
+      "connected": "Disambungkan",
+      "notConnected": "Belum disambungkan",
+      "unconfirmed": "Perlu disahkan",
+      "unavailable": "Tidak tersedia",
+      "connectMethod": "Sambungkan {method}",
+      "loading": "Memuatkan butiran akaun…",
+      "loadError": "Butiran akaun gagal dimuatkan.",
+      "methodsError": "Kaedah log masuk gagal dimuatkan.",
+      "retry": "Cuba lagi",
+      "save": "Simpan profil",
+      "saving": "Menyimpan…",
+      "saved": "Profil disimpan.",
+      "saveError": "Profil tidak dapat disimpan. Cuba lagi.",
+      "invalidName": "Masukkan nama paparan antara 2 hingga 50 aksara.",
+      "invalidPronouns": "Masukkan kata ganti nama dalam satu baris, maksimum 50 aksara."
+    },
     "preferences": {
       "title": "Keutamaan",
       "body": "Tetapan rupa, bahasa dan kalendar.",
@@ -1142,6 +1172,7 @@
       }
     },
     "nav": {
+      "account": "Akaun",
       "label": "Bahagian tetapan",
       "general": "Umum",
       "goals": "Matlamat",
@@ -2285,7 +2316,7 @@
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel dan nama paparan anda. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
+            "0": "Data akaun: alamat e-mel, nama paparan dan kata ganti nama jika anda memilih untuk menambahnya. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."

@@ -8,7 +8,6 @@ import { Link } from '@/i18n/navigation';
 import type { DataExport } from '@fokuslah/schemas';
 import { Icon } from '@fokuslah/ui';
 import { PillButton, Surface, SkeletonRows } from '@/components/design';
-import { SettingsSection } from '@/components/layout/settings-section';
 import { api } from '@/lib/api-client';
 import { useAuthStore } from '@/providers/auth-provider';
 import { useMeQuery, userKeys } from './hooks';
@@ -84,9 +83,20 @@ export function PrivacySettings() {
   const pending = me.data?.status === 'PENDING_DELETION';
 
   return (
-    <SettingsSection title={t('title')} description={t('body')}>
+    <section
+      id="privacy-and-data"
+      tabIndex={-1}
+      aria-labelledby="privacy-and-data-title"
+      className="grid scroll-mt-6 gap-4"
+    >
+      <header>
+        <h2 id="privacy-and-data-title" className="text-lg font-medium">
+          {t('title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('body')}</p>
+      </header>
       <Surface className="flex flex-col gap-3" data-testid="privacy-export">
-        <h2 className="text-lg font-medium tracking-tight">{t('exportTitle')}</h2>
+        <h3 className="text-base font-medium tracking-tight">{t('exportTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t('exportBody')}</p>
         <PillButton
           size="sm"
@@ -121,7 +131,7 @@ export function PrivacySettings() {
       </Surface>
 
       <Surface className="flex flex-col gap-3" data-testid="privacy-deletion">
-        <h2 className="text-lg font-medium tracking-tight">{t('deleteTitle')}</h2>
+        <h3 className="text-base font-medium tracking-tight">{t('deleteTitle')}</h3>
         {pending ? (
           <>
             <p className="text-sm text-muted-foreground">{t('deletePending')}</p>
@@ -171,6 +181,6 @@ export function PrivacySettings() {
           </p>
         ) : null}
       </Surface>
-    </SettingsSection>
+    </section>
   );
 }
