@@ -1,4 +1,4 @@
-import type { UserPreferences } from '@fokuslah/schemas';
+import type { FirebaseApprovedMethods, UserPreferences } from '@fokuslah/schemas';
 import { GOAL_TARGET_MINUTE_BOUNDS as bounds } from '@fokuslah/shared';
 import { relations, sql } from 'drizzle-orm';
 import {
@@ -41,6 +41,7 @@ export const users = pgTable(
     email: text().notNull(),
     passwordHash: text(),
     firebaseUid: text(),
+    firebaseApprovedMethods: jsonb().$type<FirebaseApprovedMethods>(),
     displayName: text().notNull(),
     displayNameRequired: boolean().notNull().default(false),
     role: userRoleEnum().notNull().default('USER'),
@@ -67,7 +68,11 @@ export const users = pgTable(
     uniqueIndex('users_firebase_uid_uq').on(table.firebaseUid),
     check(
       'users_auth_identity_chk',
-      sql`(${table.passwordHash} IS NULL) <> (${table.firebaseUid} IS NULL)`,
+      sql`${table.passwordHash} IS NOT NULL OR ${table.firebaseUid} IS NOT NULL`,
+    ),
+    check(
+      'users_firebase_approved_methods_chk',
+      sql`${table.firebaseApprovedMethods} IS NULL OR (${table.firebaseUid} IS NOT NULL AND jsonb_typeof(${table.firebaseApprovedMethods}) = 'object' AND ${table.firebaseApprovedMethods} <> '{}'::jsonb)`,
     ),
     index('users_status_deletion_requested_idx').on(table.status, table.deletionRequestedAt),
   ],

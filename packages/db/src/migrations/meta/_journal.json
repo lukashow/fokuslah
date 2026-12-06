@@ -134,6 +134,13 @@
       "when": 1796490924326,
       "tag": "0018_onboarding_step",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796495361606,
+      "tag": "0019_approved_sign_in_methods",
+      "breakpoints": true
     }
   ]
 }
