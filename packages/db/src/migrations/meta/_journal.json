@@ -169,6 +169,13 @@
       "when": 1796546364182,
       "tag": "0023_profile_avatar_storage_purpose",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796566027887,
+      "tag": "0024_android_blocklist_and_notification_mode",
+      "breakpoints": true
     }
   ]
 }

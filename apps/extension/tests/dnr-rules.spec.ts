@@ -17,7 +17,12 @@ const state = (web: EnforcementState['web']): EnforcementState => ({
   web,
   focusLock: { active: true },
   dailyLock: { active: false, progressMinutes: 0, targetMinutes: null },
-  android: { active: false, allowedPackages: [], suppressNotifications: false },
+  android: {
+    active: false,
+    blockedPackages: [],
+    suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
+  },
 });
 // Interpret only the generated subset; exercise top-frame, protocol, domain suffix and precedence.
 function redirect(

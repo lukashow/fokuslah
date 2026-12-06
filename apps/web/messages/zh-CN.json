@@ -64,9 +64,12 @@
       "error": "无法生成锁定码，请重试。"
     },
     "androidPolicy": "Android 手机屏蔽",
-    "androidFocus": "专注期间屏蔽 Android 干扰应用",
-    "androidDaily": "达成每日目标前屏蔽 Android 干扰应用",
-    "suppressNotifications": "专注期间暂缓非必要 Android 通知"
+    "androidFocus": "专注期间屏蔽已选的 Android 干扰应用",
+    "androidDaily": "达成每日目标前屏蔽已选的 Android 干扰应用",
+    "suppressNotifications": "专注期间暂缓 Android 通知",
+    "notificationSuppressionMode": "通知暂缓范围",
+    "notificationSuppressionBlockedOnly": "仅暂缓黑名单中的应用",
+    "notificationSuppressionAllNonExempt": "暂缓所有非必要应用（来电与闹钟除外）"
   },
   "blockingLists": {
     "blockTitle": "分心网站",

@@ -50,6 +50,7 @@ import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanScreen
 import com.stuckqueuevalley.fokuslah.ui.lockdown.LockdownScanViewModel
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsViewModel
+import com.stuckqueuevalley.fokuslah.ui.settings.NotificationSuppressionSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabScreen
@@ -238,6 +239,7 @@ fun FokuslahNavHost(
                     onToggleFocusLock = statusVm::toggleFocusLock,
                     onToggleDailyLock = statusVm::toggleDailyLock,
                     onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
+                    onSelectNotificationSnoozeScope = statusVm::selectNotificationSuppressionMode,
                     onOpenPermissions = { navController.navigate(Routes.PERMISSIONS) },
                     onOpenAllowlist = { navController.navigate(Routes.ALLOWLIST) },
                     onOpenLockdownScan = { navController.navigate(Routes.LOCKDOWN_SCAN) },
@@ -313,10 +315,15 @@ fun FokuslahNavHost(
             composable(Routes.SETTINGS) {
                 val vm: SettingsViewModel = hiltViewModel()
                 val endpointVm: EndpointSettingsViewModel = hiltViewModel()
+                val notifModeVm: NotificationSuppressionSettingsViewModel = hiltViewModel()
                 val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
                 val profile by vm.profile.collectAsStateWithLifecycle()
                 val endpointState by endpointVm.state.collectAsStateWithLifecycle()
-                LaunchedEffect(Unit) { vm.loadProfile() }
+                val notifModeState by notifModeVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) {
+                    vm.loadProfile()
+                    if (BuildConfig.ENABLE_APP_BLOCKING) notifModeVm.refresh()
+                }
                 SettingsScreen(
                     isLoggingOut = isLoggingOut,
                     profile = profile,
@@ -328,6 +335,8 @@ fun FokuslahNavHost(
                         }
                     },
                     onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                    notificationSuppressionState = if (BuildConfig.ENABLE_APP_BLOCKING) notifModeState else null,
+                    onSelectNotificationSnoozeScope = notifModeVm::selectMode,
                     endpointState = if (BuildConfig.ENABLE_CUSTOM_ENDPOINTS) endpointState else null,
                     onApiUrlChange = endpointVm::onApiUrlChange,
                     onWebAppUrlChange = endpointVm::onWebAppUrlChange,

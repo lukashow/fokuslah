@@ -8,6 +8,7 @@ import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
 import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.domain.enforcement.AllowedApps
 import com.stuckqueuevalley.fokuslah.domain.enforcement.EnforcementConstants
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
@@ -335,8 +336,11 @@ fun BrowserEnforcementStateDtoOutput.toPersisted(): PersistedEnforcementState =
         unlockKind = unlock?.kind?.value,
         unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
         androidActive = android.active,
-        allowedPackages = android.allowedPackages,
+        blockedPackages = android.blockedPackages,
         suppressNotifications = android.suppressNotifications,
+        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
+            android.notificationSuppressionMode.value,
+        ),
     )
 
 fun RealtimeEnforcementState.toPersisted(): PersistedEnforcementState =
@@ -353,6 +357,9 @@ fun RealtimeEnforcementState.toPersisted(): PersistedEnforcementState =
         unlockKind = unlock?.kind?.value,
         unlockEndsAtEpochMs = unlock?.endsAt?.toInstant()?.toEpochMilli(),
         androidActive = android.active,
-        allowedPackages = android.allowedPackages,
+        blockedPackages = android.blockedPackages,
         suppressNotifications = android.suppressNotifications,
+        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
+            android.notificationSuppressionMode.value,
+        ),
     )

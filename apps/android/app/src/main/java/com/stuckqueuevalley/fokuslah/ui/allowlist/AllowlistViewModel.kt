@@ -20,8 +20,8 @@ data class AllowlistAppRow(
     val packageName: String,
     val label: String,
     val isSystemCritical: Boolean,
-    val allowDuringFocus: Boolean,
-    val allowBeforeDailyGoal: Boolean,
+    val blockDuringFocus: Boolean,
+    val blockBeforeDailyGoal: Boolean,
 )
 
 enum class AllowlistError {
@@ -75,8 +75,8 @@ class AllowlistViewModel @Inject constructor(
                             packageName = app.packageName,
                             label = app.label,
                             isSystemCritical = app.isSystemCritical,
-                            allowDuringFocus = app.isSystemCritical || (rule?.allowDuringFocus == true),
-                            allowBeforeDailyGoal = app.isSystemCritical || (rule?.allowBeforeDailyGoal == true),
+                            blockDuringFocus = !app.isSystemCritical && (rule?.blockDuringFocus == true),
+                            blockBeforeDailyGoal = !app.isSystemCritical && (rule?.blockBeforeDailyGoal == true),
                         )
                     }.toMutableList()
                     // Preserve saved rules for packages not currently launchable on this device.
@@ -88,8 +88,8 @@ class AllowlistViewModel @Inject constructor(
                                     packageName = rule.packageName,
                                     label = rule.label,
                                     isSystemCritical = false,
-                                    allowDuringFocus = rule.allowDuringFocus,
-                                    allowBeforeDailyGoal = rule.allowBeforeDailyGoal,
+                                    blockDuringFocus = rule.blockDuringFocus,
+                                    blockBeforeDailyGoal = rule.blockBeforeDailyGoal,
                                 ),
                             )
                         }
@@ -99,7 +99,10 @@ class AllowlistViewModel @Inject constructor(
                             isLoading = false,
                             loadFailed = false,
                             apps = rows.sortedWith(
-                                compareByDescending<AllowlistAppRow> { r -> r.isSystemCritical }
+                                compareByDescending<AllowlistAppRow> { r ->
+                                    r.blockDuringFocus || r.blockBeforeDailyGoal
+                                }
+                                    .thenBy { r -> r.isSystemCritical }
                                     .thenBy { r -> r.label.lowercase() },
                             ),
                         )
@@ -115,8 +118,8 @@ class AllowlistViewModel @Inject constructor(
                                     packageName = app.packageName,
                                     label = app.label,
                                     isSystemCritical = app.isSystemCritical,
-                                    allowDuringFocus = app.isSystemCritical,
-                                    allowBeforeDailyGoal = app.isSystemCritical,
+                                    blockDuringFocus = false,
+                                    blockBeforeDailyGoal = false,
                                 )
                             },
                             error = mapError(err),
@@ -136,7 +139,7 @@ class AllowlistViewModel @Inject constructor(
                 savedBanner = false,
                 apps = current.apps.map { row ->
                     if (row.packageName == packageName && !row.isSystemCritical) {
-                        row.copy(allowDuringFocus = enabled)
+                        row.copy(blockDuringFocus = enabled)
                     } else row
                 },
             )
@@ -149,7 +152,7 @@ class AllowlistViewModel @Inject constructor(
                 savedBanner = false,
                 apps = current.apps.map { row ->
                     if (row.packageName == packageName && !row.isSystemCritical) {
-                        row.copy(allowBeforeDailyGoal = enabled)
+                        row.copy(blockBeforeDailyGoal = enabled)
                     } else row
                 },
             )
@@ -162,11 +165,11 @@ class AllowlistViewModel @Inject constructor(
         viewModelScope.launch {
             // Only send explicitly selected non-critical rules; never publish installed inventory (FR-AND-17).
             val payload = _state.value.apps
-                .filter { !it.isSystemCritical && (it.allowDuringFocus || it.allowBeforeDailyGoal) }
+                .filter { !it.isSystemCritical && (it.blockDuringFocus || it.blockBeforeDailyGoal) }
                 .map { row ->
                     ReplaceAndroidAppRulesDtoRulesInner(
-                        allowBeforeDailyGoal = row.allowBeforeDailyGoal,
-                        allowDuringFocus = row.allowDuringFocus,
+                        blockBeforeDailyGoal = row.blockBeforeDailyGoal,
+                        blockDuringFocus = row.blockDuringFocus,
                         label = row.label,
                         packageName = row.packageName,
                     )

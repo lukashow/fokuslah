@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { WEB_STRATEGIES } from '@fokuslah/shared';
+import { ANDROID_NOTIFICATION_SUPPRESSION_MODES, WEB_STRATEGIES } from '@fokuslah/shared';
 import { hasErrorCode } from '@fokuslah/sdk';
 import { Failure, Loading } from '@/components/catalog/presentation';
 import { CheckboxItem, RadioItem, Surface } from '@/components/design';
@@ -31,6 +31,7 @@ export function PolicySettings() {
     androidFocusEnabled,
     androidDailyEnabled,
     suppressNotifications,
+    notificationSuppressionMode,
   } = settings.data;
   const showAndroidPolicy = isAndroidEnforcementEnabled() && androidFocusEnabled !== undefined;
   const missing = goals.data.daily === null;
@@ -96,6 +97,32 @@ export function PolicySettings() {
               label={t('suppressNotifications')}
               onCheckedChange={(checked) => save.mutate({ suppressNotifications: checked })}
             />
+            {suppressNotifications ? (
+              <>
+                <h4 className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {t('notificationSuppressionMode')}
+                </h4>
+                {ANDROID_NOTIFICATION_SUPPRESSION_MODES.map((mode) => (
+                  <RadioItem
+                    key={mode}
+                    name="androidNotificationSuppressionMode"
+                    value={mode}
+                    checked={(notificationSuppressionMode ?? 'BLOCKED_APPS') === mode}
+                    onChange={(value) =>
+                      save.mutate({
+                        notificationSuppressionMode:
+                          value as (typeof ANDROID_NOTIFICATION_SUPPRESSION_MODES)[number],
+                      })
+                    }
+                    label={t(
+                      mode === 'BLOCKED_APPS'
+                        ? 'notificationSuppressionBlockedOnly'
+                        : 'notificationSuppressionAllNonExempt',
+                    )}
+                  />
+                ))}
+              </>
+            ) : null}
           </>
         ) : null}
       </fieldset>

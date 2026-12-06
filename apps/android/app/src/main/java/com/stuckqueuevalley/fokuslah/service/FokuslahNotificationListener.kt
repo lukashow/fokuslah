@@ -1,5 +1,6 @@
 package com.stuckqueuevalley.fokuslah.service
 
+import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.stuckqueuevalley.fokuslah.data.local.EnforcementStateStorage
@@ -60,7 +61,11 @@ class FokuslahNotificationListener : NotificationListenerService() {
     internal fun evaluateAndSnooze(sbn: StatusBarNotification) {
         val state = stateStore.getHydratedOrNull() ?: return
         val pkg = sbn.packageName ?: return
-        val category = sbn.notification?.category
+        val notification = sbn.notification
+        // Never snooze urgent full-screen / insistent alarm or call notifications even if an OEM
+        // clock or dialer omits Notification.CATEGORY_ALARM / CATEGORY_CALL.
+        if (notification != null && isStructuralAlarmOrCall(notification)) return
+        val category = notification?.category
         val snoozeMs = AllowedApps.computeNotificationSnoozeMs(
             packageName = pkg,
             category = category,
@@ -73,6 +78,10 @@ class FokuslahNotificationListener : NotificationListenerService() {
             snoozeNotification(sbn.key, snoozeMs)
         }
     }
+
+    private fun isStructuralAlarmOrCall(notification: Notification): Boolean =
+        notification.fullScreenIntent != null ||
+            (notification.flags and Notification.FLAG_INSISTENT) != 0
 
     override fun onDestroy() {
         super.onDestroy()

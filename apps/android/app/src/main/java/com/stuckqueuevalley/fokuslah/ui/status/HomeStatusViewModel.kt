@@ -6,6 +6,7 @@ import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementApiException
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.api.ProductivityRepository
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
 import com.stuckqueuevalley.fokuslah.sdk.api.AnalyticsApi
 import com.stuckqueuevalley.fokuslah.sdk.model.ActiveFocusSessionDtoOutputSession
@@ -29,6 +30,7 @@ data class AndroidPolicyUiState(
     val androidFocusEnabled: Boolean = false,
     val androidDailyEnabled: Boolean = false,
     val suppressNotifications: Boolean = true,
+    val notificationSuppressionMode: NotificationSnoozeScope = NotificationSnoozeScope.BLOCKED_APPS,
     val dailyGoalRequired: Boolean = false,
     val updateError: Boolean = false,
 )
@@ -173,6 +175,17 @@ class HomeStatusViewModel @Inject constructor(
         updatePolicy(UpdateEnforcementSettingsDto(suppressNotifications = enabled))
     }
 
+    fun selectNotificationSuppressionMode(mode: NotificationSnoozeScope) {
+        if (!BuildConfig.ENABLE_APP_BLOCKING) return
+        val wire = when (mode) {
+            NotificationSnoozeScope.BLOCKED_APPS ->
+                UpdateEnforcementSettingsDto.NotificationSuppressionMode.BLOCKED_APPS
+            NotificationSnoozeScope.ALL_NON_EXEMPT ->
+                UpdateEnforcementSettingsDto.NotificationSuppressionMode.ALL_NON_EXEMPT
+        }
+        updatePolicy(UpdateEnforcementSettingsDto(notificationSuppressionMode = wire))
+    }
+
     private suspend fun loadDashboardInternal() = coroutineScope {
         val meDeferred = async { productivityRepository.getMe() }
         val activeDeferred = async { productivityRepository.getActiveSession() }
@@ -241,6 +254,9 @@ class HomeStatusViewModel @Inject constructor(
                         androidFocusEnabled = focus ?: false,
                         androidDailyEnabled = daily ?: false,
                         suppressNotifications = suppress ?: true,
+                        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
+                            dto.notificationSuppressionMode?.value,
+                        ),
                     )
                 }
             }
@@ -263,6 +279,9 @@ class HomeStatusViewModel @Inject constructor(
                         androidFocusEnabled = dto.androidFocusEnabled ?: policy.value.androidFocusEnabled,
                         androidDailyEnabled = dto.androidDailyEnabled ?: policy.value.androidDailyEnabled,
                         suppressNotifications = dto.suppressNotifications ?: policy.value.suppressNotifications,
+                        notificationSuppressionMode = dto.notificationSuppressionMode?.value
+                            ?.let(NotificationSnoozeScope::fromWire)
+                            ?: policy.value.notificationSuppressionMode,
                     )
                     enforcementRepository.syncState()
                 }

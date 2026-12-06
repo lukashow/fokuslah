@@ -2,6 +2,20 @@ package com.stuckqueuevalley.fokuslah.domain.enforcement
 
 import kotlinx.serialization.Serializable
 
+@Serializable
+enum class NotificationSnoozeScope {
+    BLOCKED_APPS,
+    ALL_NON_EXEMPT,
+    ;
+
+    companion object {
+        fun fromWire(value: String?): NotificationSnoozeScope = when (value) {
+            "ALL_NON_EXEMPT" -> ALL_NON_EXEMPT
+            else -> BLOCKED_APPS
+        }
+    }
+}
+
 /**
  * Local persisted projection of the server-computed enforcement lease (FR-AND-04, BR-ENF-09).
  * Stored in DataStore so AccessibilityService and NotificationListenerService keep enforcing
@@ -23,6 +37,7 @@ data class PersistedEnforcementState(
     val unlockKind: String? = null,
     val unlockEndsAtEpochMs: Long? = null,
     val androidActive: Boolean,
-    val allowedPackages: List<String>,
+    val blockedPackages: List<String> = emptyList(),
     val suppressNotifications: Boolean,
+    val notificationSuppressionMode: NotificationSnoozeScope = NotificationSnoozeScope.BLOCKED_APPS,
 )

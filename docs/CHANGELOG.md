@@ -31,6 +31,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **BREAKING** **android, api, web, db:** Switch Android app blocking from allowlist (`allowedPackages`, `allowDuringFocus` / `allowBeforeDailyGoal`) to blocklist mode (`blockedPackages`, `blockDuringFocus` / `blockBeforeDailyGoal`, excluding system-critical packages), add Drizzle migration `0024` and user-selectable `notificationSuppressionMode` (`BLOCKED_APPS` vs `ALL_NON_EXEMPT`) across Android Home/Settings and Web Blocking Settings (EN/MS/ZH), and exempt system clock apps plus urgent full-screen/insistent alarm notifications (M8-03).
 - **web, api:** Account adds a private manual status and profile picture, preserves stored pronouns without displaying the editor, and opens sign-in linking directly for the selected method. Recent verified legacy proof can be reused for the same live Web session (CR-0035).
 - **web:** Account puts the photo edit pencil on the avatar, shows colored private status markers in the picker and on the avatar, and returns to Account automatically after a successful direct connection. Re-authentication still appears when fresh proof is needed (CR-0035).
 - **web:** Simplified the Account status picker to No status, Online, and Offline. The helper copy was removed; previously saved custom statuses remain stored (CR-0035).

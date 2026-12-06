@@ -17,7 +17,12 @@ const state: EnforcementState = {
   web: { mode: 'BLOCKLIST', blockedDomains: ['youtube.com'], allowedDomains: [] },
   focusLock: { active: true },
   dailyLock: { active: false, progressMinutes: 0, targetMinutes: null },
-  android: { active: false, allowedPackages: [], suppressNotifications: false },
+  android: {
+    active: false,
+    blockedPackages: [],
+    suppressNotifications: false,
+    notificationSuppressionMode: 'BLOCKED_APPS',
+  },
 };
 function setup() {
   let time = now;

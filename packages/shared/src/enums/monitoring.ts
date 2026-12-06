@@ -6,6 +6,9 @@ export const DEVICE_CAPABILITIES = [
   'NOTIFICATION_SUPPRESSION',
 ] as const;
 export const WEB_STRATEGIES = ['BLOCKLIST', 'ALLOWLIST'] as const;
+export const ANDROID_NOTIFICATION_SUPPRESSION_MODES = ['BLOCKED_APPS', 'ALL_NON_EXEMPT'] as const;
+export type AndroidNotificationSuppressionMode =
+  (typeof ANDROID_NOTIFICATION_SUPPRESSION_MODES)[number];
 export const ENFORCEMENT_OVERRIDE_KINDS = ['TEMPORARY_UNLOCK', 'EMERGENCY_UNLOCK'] as const;
 export const SCREEN_REASON_CODES = [
   'MATCHES_ACTIVITY',

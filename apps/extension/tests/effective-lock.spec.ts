@@ -12,7 +12,12 @@ it('BR-ENF-07: temporary focus relief does not hide a still-active daily web loc
     dailyLock: { active: true, progressMinutes: 3, targetMinutes: 60 },
     unlock: { kind: 'TEMPORARY_UNLOCK', endsAt: until },
     web: { mode: 'BLOCKLIST', blockedDomains: ['example.org'], allowedDomains: [] },
-    android: { active: false, allowedPackages: [], suppressNotifications: false },
+    android: {
+      active: false,
+      blockedPackages: [],
+      suppressNotifications: false,
+      notificationSuppressionMode: 'BLOCKED_APPS',
+    },
   };
   const blocked = (domain: string | null, verified: boolean, registered = true) =>
     blockedSnapshot(state, domain, verified, registered, 99);

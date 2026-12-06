@@ -18,6 +18,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahAuraBackground
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahBadge
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
@@ -45,6 +47,8 @@ fun SettingsScreen(
     onLogoutClick: () -> Unit,
     profile: SettingsProfile? = null,
     onDevicesClick: () -> Unit = {},
+    notificationSuppressionState: NotificationSuppressionUiState? = null,
+    onSelectNotificationSnoozeScope: (NotificationSnoozeScope) -> Unit = {},
     endpointState: EndpointSettingsState? = null,
     onApiUrlChange: (String) -> Unit = {},
     onWebAppUrlChange: (String) -> Unit = {},
@@ -155,6 +159,46 @@ fun SettingsScreen(
                     )
                 }
 
+                if (isFull && notificationSuppressionState != null &&
+                    notificationSuppressionState.loaded &&
+                    !notificationSuppressionState.featureDisabled
+                ) {
+                    FokuslahCard {
+                        Text(
+                            text = stringResource(R.string.notification_suppression_mode_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.notification_suppression_mode_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        NotificationModeRadioRow(
+                            label = stringResource(R.string.notification_suppression_mode_blocked_only),
+                            selected = notificationSuppressionState.mode == NotificationSnoozeScope.BLOCKED_APPS,
+                            enabled = !notificationSuppressionState.saving,
+                            onClick = {
+                                onSelectNotificationSnoozeScope(NotificationSnoozeScope.BLOCKED_APPS)
+                            },
+                        )
+                        NotificationModeRadioRow(
+                            label = stringResource(R.string.notification_suppression_mode_all_non_exempt),
+                            selected = notificationSuppressionState.mode == NotificationSnoozeScope.ALL_NON_EXEMPT,
+                            enabled = !notificationSuppressionState.saving,
+                            onClick = {
+                                onSelectNotificationSnoozeScope(NotificationSnoozeScope.ALL_NON_EXEMPT)
+                            },
+                        )
+                        if (notificationSuppressionState.error) {
+                            Text(
+                                text = stringResource(R.string.home_policy_update_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                }
+
                 if (endpointState != null) {
                     EndpointSettingsCard(
                         state = endpointState,
@@ -182,5 +226,30 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NotificationModeRadioRow(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            enabled = enabled,
+            onClick = onClick,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
     }
 }

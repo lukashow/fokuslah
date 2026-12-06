@@ -218,9 +218,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List your Android app allowlist rules */
+        /** List your Android app blocklist rules */
         get: operations["androidAppRules_list"];
-        /** Replace your Android app allowlist rules */
+        /** Replace your Android app blocklist rules */
         put: operations["androidAppRules_replace"];
         post?: never;
         delete?: never;
@@ -2527,8 +2527,8 @@ export interface components {
             to: string;
         };
         AndroidAppRuleListDto_Output: {
-            allowBeforeDailyGoal: boolean;
-            allowDuringFocus: boolean;
+            blockBeforeDailyGoal: boolean;
+            blockDuringFocus: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -2651,7 +2651,9 @@ export interface components {
         BrowserEnforcementStateDto_Output: {
             android: {
                 active: boolean;
-                allowedPackages: string[];
+                blockedPackages: string[];
+                /** @enum {string} */
+                notificationSuppressionMode: "BLOCKED_APPS" | "ALL_NON_EXEMPT";
                 suppressNotifications: boolean;
             };
             /** Format: date-time */
@@ -3102,6 +3104,8 @@ export interface components {
             androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled: boolean;
             focusModeEnabled: boolean;
+            /** @enum {string} */
+            notificationSuppressionMode?: "BLOCKED_APPS" | "ALL_NON_EXEMPT";
             suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy: "BLOCKLIST" | "ALLOWLIST";
@@ -3917,7 +3921,9 @@ export interface components {
         RealtimeEnforcementState: {
             android: {
                 active: boolean;
-                allowedPackages: string[];
+                blockedPackages: string[];
+                /** @enum {string} */
+                notificationSuppressionMode: "BLOCKED_APPS" | "ALL_NON_EXEMPT";
                 suppressNotifications: boolean;
             };
             /** Format: date-time */
@@ -4151,8 +4157,8 @@ export interface components {
         };
         ReplaceAndroidAppRulesDto: {
             rules: {
-                allowBeforeDailyGoal: boolean;
-                allowDuringFocus: boolean;
+                blockBeforeDailyGoal: boolean;
+                blockDuringFocus: boolean;
                 label: string;
                 packageName: string;
                 /** Format: uuid */
@@ -4551,6 +4557,8 @@ export interface components {
             androidFocusEnabled?: boolean;
             dailyAccountabilityEnabled?: boolean;
             focusModeEnabled?: boolean;
+            /** @enum {string} */
+            notificationSuppressionMode?: "BLOCKED_APPS" | "ALL_NON_EXEMPT";
             suppressNotifications?: boolean;
             /** @enum {string} */
             webStrategy?: "BLOCKLIST" | "ALLOWLIST";
