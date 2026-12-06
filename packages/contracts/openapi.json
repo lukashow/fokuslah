@@ -1924,6 +1924,66 @@
         },
         "type": "array"
       },
+      "AuthHandoffExchangeDto": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_-]{20,128}$",
+            "type": "string"
+          },
+          "codeVerifier": {
+            "pattern": "^[A-Za-z0-9_-]{43,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
+        ],
+        "type": "object"
+      },
+      "AuthHandoffIssueDto": {
+        "additionalProperties": false,
+        "properties": {
+          "clientType": {
+            "default": "ANDROID",
+            "enum": [
+              "ANDROID",
+              "EXTENSION"
+            ],
+            "type": "string"
+          },
+          "codeChallenge": {
+            "pattern": "^[A-Za-z0-9_-]{43,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codeChallenge"
+        ],
+        "type": "object"
+      },
+      "AuthHandoffIssueResultDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9_-]{20,128}$",
+            "type": "string"
+          },
+          "expiresInSeconds": {
+            "exclusiveMinimum": true,
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "expiresInSeconds"
+        ],
+        "type": "object"
+      },
       "AuthResultDto_Output": {
         "additionalProperties": false,
         "properties": {
@@ -13009,6 +13069,131 @@
         },
         "security": [],
         "summary": "Request a password reset",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/handoff/exchange": {
+      "post": {
+        "operationId": "auth_exchangeHandoff",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthHandoffExchangeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_TOKEN_INVALID"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RATE_LIMITED"
+          }
+        },
+        "security": [],
+        "summary": "Exchange a one-time PKCE handoff code for an Android or Extension session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/handoff/issue": {
+      "post": {
+        "operationId": "auth_issueHandoff",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthHandoffIssueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthHandoffIssueResultDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "AUTH_INVALID_CREDENTIALS"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          }
+        },
+        "summary": "Issue a one-time PKCE authorization code from a Web session for Android or Extension sign-in",
         "tags": [
           "Auth"
         ]

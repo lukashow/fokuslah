@@ -2,6 +2,8 @@ package com.stuckqueuevalley.fokuslah.di
 
 import android.content.Context
 import androidx.room.Room
+import com.stuckqueuevalley.fokuslah.data.api.AuthHandoffCoordinator
+import com.stuckqueuevalley.fokuslah.data.api.AuthHandoffManager
 import com.stuckqueuevalley.fokuslah.data.local.AndroidRuntimeExemptPackagesProvider
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.local.DeviceIdStore
@@ -68,4 +70,10 @@ object StorageModule {
     fun provideRuntimeExemptPackagesProvider(
         impl: AndroidRuntimeExemptPackagesProvider,
     ): RuntimeExemptPackagesProvider = impl
+
+    @Provides
+    @Singleton
+    fun provideAuthHandoffCoordinator(
+        impl: AuthHandoffManager,
+    ): AuthHandoffCoordinator = impl
 }

@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **auth/web/android:** Add one-time PKCE (`S256`) browser sign-in handoff (`POST /api/v1/auth/handoff/issue`, `POST /api/v1/auth/handoff/exchange`, `/[locale]/android-handoff`, and `fokuslah://auth-callback` deep link) so Android users can sign in with Firebase Email/Password, Google, GitHub, or legacy accounts via the web app while preserving Firebase refresh-token revocation checks on Android sessions.
 - **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.
 - **web:** New habits now start from a builder dialog — plan with AI from an intended target, or fill the form manually. AI plans appear as editable, removable drafts saved in one go, and habits gained a description field (FR-TLS-11).
 - **api:** `POST /habits/plan` turns a goal into a small validated habit plan for the habit builder.

@@ -648,6 +648,22 @@
       "continueEmail": "Teruskan dengan emel"
     },
     "footer": "Suite tumpuan setempat & kerja mendalam",
+    "androidHandoff": {
+      "eyebrow": "Fokuslah! Android",
+      "title": "Log masuk di Android",
+      "body": "Sahkan bahawa anda mahu menyambungkan akaun Fokuslah! anda ke aplikasi Android pada peranti ini.",
+      "continueButton": "Teruskan ke Fokuslah! Android",
+      "authorizing": "Menyambung…",
+      "switchAccount": "Gunakan akaun lain",
+      "returningTitle": "Kembali ke Fokuslah! Android…",
+      "returningBody": "Jika aplikasi tidak dibuka secara automatik, ketik butang di bawah.",
+      "openAppButton": "Buka Aplikasi Fokuslah!",
+      "loadingTitle": "Menyemak sesi anda…",
+      "loadingBody": "Tunggu sebentar sementara kami menyediakan log masuk Android.",
+      "invalidTitle": "Pautan log masuk tidak sah",
+      "invalidBody": "Mulakan log masuk daripada aplikasi Android Fokuslah! untuk menyambungkan akaun anda.",
+      "loadAccountError": "Tidak dapat memuatkan maklumat akaun anda. Muat semula dan cuba lagi."
+    },
     "login": {
       "title": "Selamat kembali",
       "eyebrow": "Log masuk",

@@ -7,6 +7,7 @@ import com.stuckqueuevalley.fokuslah.di.IoDispatcher
 import com.stuckqueuevalley.fokuslah.di.UnauthenticatedAuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.infrastructure.Serializer
+import com.stuckqueuevalley.fokuslah.sdk.model.AuthHandoffExchangeDto
 import com.stuckqueuevalley.fokuslah.sdk.model.ErrorResponse
 import com.stuckqueuevalley.fokuslah.sdk.model.ErrorResponseError
 import com.stuckqueuevalley.fokuslah.sdk.model.LoginDto
@@ -21,6 +22,7 @@ import javax.inject.Singleton
 
 enum class AuthFailureReason {
     INVALID_CREDENTIALS,
+    HANDOFF_INVALID,
     NETWORK,
     UNKNOWN,
 }
@@ -63,6 +65,34 @@ class AuthRepository @Inject constructor(
         }
     }
 
+    suspend fun exchangeBrowserHandoff(code: String, codeVerifier: String): Result<Unit> =
+        withContext(io) {
+            try {
+                val response = unauthenticatedAuthApi.authExchangeHandoff(
+                    AuthHandoffExchangeDto(code = code, codeVerifier = codeVerifier),
+                )
+                if (!response.isSuccessful) {
+                    val reason = classifyError(response.code(), response.errorBody()?.string())
+                    return@withContext Result.failure(AuthFailureException(reason))
+                }
+
+                val tokens = response.body()
+                    ?: return@withContext Result.failure(AuthFailureException(AuthFailureReason.UNKNOWN))
+                val refreshToken = tokens.refreshToken
+                    ?: return@withContext Result.failure(AuthFailureException(AuthFailureReason.UNKNOWN))
+
+                tokenStorage.save(tokens.accessToken, refreshToken)
+                registerDevice()
+                Result.success(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: IOException) {
+                Result.failure(AuthFailureException(AuthFailureReason.NETWORK))
+            } catch (_: Exception) {
+                Result.failure(AuthFailureException(AuthFailureReason.UNKNOWN))
+            }
+        }
+
     suspend fun logout() = withContext(io) {
         try {
             authApi.authLogout()
@@ -97,6 +127,8 @@ class AuthRepository @Inject constructor(
             }.getOrNull()
         }
         return when {
+            code == ErrorResponseError.Code.AUTH_TOKEN_INVALID ->
+                AuthFailureReason.HANDOFF_INVALID
             code == ErrorResponseError.Code.AUTH_INVALID_CREDENTIALS ->
                 AuthFailureReason.INVALID_CREDENTIALS
             httpCode == 401 -> AuthFailureReason.INVALID_CREDENTIALS
