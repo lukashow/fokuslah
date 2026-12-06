@@ -163,11 +163,12 @@ export function FocusSetupForm() {
   const taskSignature = taskIds.join(',');
   const generated = generatedFor !== null && generatedFor === taskSignature;
 
-  const openTasks = tasks.data?.items ?? [];
-  const openTaskIds = useMemo(
-    () => new Set((tasks.data?.items ?? []).map((task) => task.id)),
+  const openTasks = useMemo(
+    () =>
+      (tasks.data?.items ?? []).filter((task) => task.status !== 'DONE' && task.status !== 'DRAFT'),
     [tasks.data],
   );
+  const openTaskIds = useMemo(() => new Set(openTasks.map((task) => task.id)), [openTasks]);
 
   const applyDefaults = (currentId: string | null, ids: string[]) => {
     const ordered = currentId ? [currentId, ...ids.filter((id) => id !== currentId)] : ids;
