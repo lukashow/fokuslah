@@ -1763,6 +1763,25 @@ export interface paths {
         patch: operations["users_updateMe"];
         trace?: never;
     };
+    "/api/v1/users/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read my private profile picture */
+        get: operations["users_readAvatar"];
+        /** Replace my private profile picture */
+        put: operations["users_writeAvatar"];
+        post?: never;
+        /** Remove my private profile picture */
+        delete: operations["users_removeAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/consents": {
         parameters: {
             query?: never;
@@ -2417,6 +2436,7 @@ export interface components {
                 /** @enum {boolean} */
                 firebaseSignIn?: true;
                 focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
+                hasProfileAvatar?: boolean;
                 /** Format: uuid */
                 id: string;
                 /** @enum {boolean} */
@@ -2436,6 +2456,17 @@ export interface components {
                     theme: "LIGHT" | "DARK" | "SYSTEM";
                     timezone: string;
                 };
+                profileStatus?: ({
+                    /** @enum {string} */
+                    kind: "ONLINE";
+                } | {
+                    /** @enum {string} */
+                    kind: "OFFLINE";
+                } | {
+                    /** @enum {string} */
+                    kind: "CUSTOM";
+                    text: string;
+                }) | null;
                 pronouns?: string | null;
                 /** @enum {string} */
                 role: "USER" | "ADMIN";
@@ -2984,6 +3015,10 @@ export interface components {
             idToken: string;
         };
         FirebaseLinkMethodsDto_Output: {
+            /** @enum {boolean} */
+            canUseSessionProof?: true;
+            /** @enum {string} */
+            currentMethod?: "password" | "google.com" | "github.com";
             firebaseIdentity: boolean;
             legacyPassword: boolean;
             methods: ("password" | "google.com" | "github.com")[];
@@ -3000,6 +3035,9 @@ export interface components {
                 idToken: string;
                 /** @enum {string} */
                 kind: "FIREBASE";
+            } | {
+                /** @enum {string} */
+                kind: "SESSION";
             };
         };
         FirebaseReauthDto: {
@@ -3464,6 +3502,7 @@ export interface components {
             /** @enum {boolean} */
             firebaseSignIn?: true;
             focusAims: ("EXAM_PREP" | "DEEP_WORK" | "HABIT_BUILDING" | "PROJECT_DELIVERY" | "BEAT_PROCRASTINATION")[];
+            hasProfileAvatar?: boolean;
             /** Format: uuid */
             id: string;
             /** @enum {boolean} */
@@ -3483,6 +3522,17 @@ export interface components {
                 theme: "LIGHT" | "DARK" | "SYSTEM";
                 timezone: string;
             };
+            profileStatus?: ({
+                /** @enum {string} */
+                kind: "ONLINE";
+            } | {
+                /** @enum {string} */
+                kind: "OFFLINE";
+            } | {
+                /** @enum {string} */
+                kind: "CUSTOM";
+                text: string;
+            }) | null;
             pronouns?: string | null;
             /** @enum {string} */
             role: "USER" | "ADMIN";
@@ -3562,6 +3612,10 @@ export interface components {
             sortOrder: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        ProfileAvatarMultipartDto: {
+            /** Format: binary */
+            pixels: Blob;
         };
         PushSubscriptionCreatedDto_Output: {
             /** Format: uuid */
@@ -4367,6 +4421,17 @@ export interface components {
         };
         UpdateMeDto: {
             displayName?: string;
+            profileStatus?: ({
+                /** @enum {string} */
+                kind: "ONLINE";
+            } | {
+                /** @enum {string} */
+                kind: "OFFLINE";
+            } | {
+                /** @enum {string} */
+                kind: "CUSTOM";
+                text: string;
+            }) | null;
             pronouns?: string | null;
             /** @enum {string|null} */
             userCategory?: "STUDENT" | "PROFESSIONAL" | "WORKER" | "OTHER" | null;
@@ -9419,6 +9484,96 @@ export interface operations {
             };
             /** @description VALIDATION_FAILED */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_readAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": Blob;
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_writeAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProfileAvatarMultipartDto"];
+            };
+        };
+        responses: {
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_removeAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FORBIDDEN */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

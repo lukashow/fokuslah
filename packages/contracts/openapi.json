@@ -1981,6 +1981,9 @@
                 },
                 "type": "array"
               },
+              "hasProfileAvatar": {
+                "type": "boolean"
+              },
               "id": {
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -2057,6 +2060,61 @@
                   "timezone"
                 ],
                 "type": "object"
+              },
+              "profileStatus": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "ONLINE"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "OFFLINE"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "CUSTOM"
+                        ],
+                        "type": "string"
+                      },
+                      "text": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ],
+                    "type": "object"
+                  }
+                ]
               },
               "pronouns": {
                 "nullable": true,
@@ -4402,6 +4460,20 @@
       "FirebaseLinkMethodsDto_Output": {
         "additionalProperties": false,
         "properties": {
+          "canUseSessionProof": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "currentMethod": {
+            "enum": [
+              "password",
+              "google.com",
+              "github.com"
+            ],
+            "type": "string"
+          },
           "firebaseIdentity": {
             "type": "boolean"
           },
@@ -4487,6 +4559,21 @@
                 "required": [
                   "kind",
                   "idToken"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "SESSION"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
                 ],
                 "type": "object"
               }
@@ -6634,6 +6721,9 @@
             },
             "type": "array"
           },
+          "hasProfileAvatar": {
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -6710,6 +6800,61 @@
               "timezone"
             ],
             "type": "object"
+          },
+          "profileStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ONLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "OFFLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "CUSTOM"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              }
+            ]
           },
           "pronouns": {
             "nullable": true,
@@ -7093,6 +7238,19 @@
           "sortOrder",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ProfileAvatarMultipartDto": {
+        "additionalProperties": false,
+        "properties": {
+          "pixels": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixels"
         ],
         "type": "object"
       },
@@ -10686,6 +10844,61 @@
             "maxLength": 50,
             "minLength": 2,
             "type": "string"
+          },
+          "profileStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ONLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "OFFLINE"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "CUSTOM"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "type": "object"
+              }
+            ]
           },
           "pronouns": {
             "nullable": true,
@@ -18332,6 +18545,114 @@
           }
         },
         "summary": "Update my profile",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/me/avatar": {
+      "delete": {
+        "operationId": "users_removeAvatar",
+        "parameters": [],
+        "responses": {
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          }
+        },
+        "summary": "Remove my private profile picture",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "operationId": "users_readAvatar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND"
+          }
+        },
+        "summary": "Read my private profile picture",
+        "tags": [
+          "Users"
+        ]
+      },
+      "put": {
+        "operationId": "users_writeAvatar",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "pixels": {
+                  "contentType": "application/octet-stream"
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ProfileAvatarMultipartDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PAYLOAD_TOO_LARGE"
+          }
+        },
+        "summary": "Replace my private profile picture",
         "tags": [
           "Users"
         ]
