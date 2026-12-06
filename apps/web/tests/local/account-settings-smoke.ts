@@ -53,7 +53,7 @@ async function main() {
   }
   const browser = await (requested === 'firefox' ? firefox : chromium).launch();
   expect(browser.browserType().name()).toBe(requested);
-  console.log(`CR-0034 browser: ${browser.browserType().name()} ${browser.version()}`);
+  console.log(`CR-0035 browser: ${browser.browserType().name()} ${browser.version()}`);
   try {
     const context = await browser.newContext({
       serviceWorkers: 'block',
@@ -84,19 +84,44 @@ async function main() {
     const joined = page.locator('time');
     await expect(joined).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}T/);
     const createdAt = await joined.getAttribute('datetime');
-    const pronouns = page.getByLabel('Pronouns', { exact: true });
-    await expect(pronouns).toHaveValue('');
-    await pronouns.fill('they/them');
+    await expect(page.getByLabel('Pronouns', { exact: true })).toHaveCount(0);
+    const status = page.getByLabel('Status', { exact: true });
+    await expect(status).toHaveValue('');
+    await status.selectOption('CUSTOM');
+    await page.getByLabel('Custom status').fill('Writing notes');
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(pronouns).toHaveValue('they/them');
+    await expect(status).toHaveValue('CUSTOM');
+    await expect(page.getByLabel('Custom status')).toHaveValue('Writing notes');
     await expect(joined).toHaveAttribute('datetime', createdAt ?? 'missing-creation-date');
-    await pronouns.fill('');
+
+    const image = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 48;
+      canvas.height = 80;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Missing test canvas');
+      ctx.fillStyle = '#ff4400';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL().split(',')[1] ?? '';
+    });
+    await page.getByLabel('Change photo', { exact: true }).setInputFiles({
+      name: 'avatar.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(image, 'base64'),
+    });
+    await expect(page.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('img', { name: 'Your profile photo' })).toBeVisible();
+    await page.getByRole('button', { name: 'Remove photo' }).click();
+    await expect(page.getByRole('img', { name: 'Your profile photo' })).toHaveCount(0);
+
+    await status.selectOption('');
     await page.getByRole('button', { name: 'Save profile' }).click();
     await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible();
     await page.reload();
-    await expect(pronouns).toHaveValue('');
+    await expect(status).toHaveValue('');
     for (const [locale, title] of [
       ['ms', 'Akaun'],
       ['zh-CN', '账号'],
@@ -117,7 +142,7 @@ async function main() {
     await expect(light.getByTestId('privacy-export')).toBeVisible();
     assert.deepEqual([...external], []);
     console.log(
-      'CR-0034: flags-off profile edit/clear, localized privacy URLs, controls and request isolation passed.',
+      'CR-0035: flags-off status, photo upload/removal, localized privacy URLs and request isolation passed.',
     );
   } finally {
     await browser.close();

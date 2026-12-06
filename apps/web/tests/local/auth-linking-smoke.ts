@@ -3,7 +3,11 @@ import { chromium, firefox, expect as playwrightExpect, type Page } from '@playw
 import { z } from 'zod';
 import { web } from './auth-smoke-origin';
 
-const emulator = 'http://127.0.0.1:9099';
+const emulator = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL ?? 'http://127.0.0.1:9099';
+const project = process.env.FIREBASE_AUTH_PROJECT_ID ?? 'demo-fokuslah';
+if (!/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(emulator) || !/^demo-[a-z0-9-]+$/.test(project)) {
+  throw new Error('This smoke test requires a loopback demo Auth Emulator.');
+}
 const address = 'legacy-admin-linking@example.test';
 const password = 'LocalLegacyLink123!';
 const expect = playwrightExpect.configure({ timeout: 30_000 });
@@ -46,7 +50,7 @@ async function main() {
   if (extraArgs.length || (requested !== 'chromium' && requested !== 'firefox')) {
     throw new Error('Specify exactly one browser argument: chromium or firefox.');
   }
-  const ready = await fetch(emulator + '/emulator/v1/projects/demo-fokuslah/oobCodes');
+  const ready = await fetch(emulator + `/emulator/v1/projects/${project}/oobCodes`);
   if (!ready.ok) throw new Error('Local demo emulator is not ready.');
   const engine = requested === 'firefox' ? firefox : chromium;
   const browser = await engine.launch();
@@ -94,29 +98,18 @@ async function main() {
       { timeout: 60_000 },
     );
     phase = 'open linking page from settings';
+    const linkOpened = context.waitForEvent('page', { timeout: 30_000 });
     await settingsLink.click();
-    await expect(page.getByRole('heading', { name: 'Sign-in methods' })).toBeVisible();
-    phase = 'submit original password';
-    await page.getByLabel('Method to connect').selectOption('github.com', { timeout: 30_000 });
-    await page.getByLabel('Original password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Confirm original sign-in' }).click();
-
-    phase = 'show Connect GitHub after original password';
-    const connect = page.getByRole('button', { name: 'Connect GitHub', exact: true });
-    await expect(connect).toBeEnabled();
-    phase = 'open GitHub popup';
-    const popupPromise = page.waitForEvent('popup', { timeout: 30_000 });
-    await connect.click();
-    const popup = await popupPromise;
-    phase = 'select emulator GitHub account';
-    await emulatorAccount(popup);
+    const linkPage = await linkOpened;
+    phase = 'fresh password proof goes directly to the provider';
+    await emulatorAccount(linkPage);
     phase = 'confirm app linked GitHub';
-    await expect(page.getByRole('status')).toHaveText(
+    await expect(linkPage.getByRole('status')).toHaveText(
       'GitHub is connected. You can use it to sign in to this account.',
     );
     phase = 'return to Account and show connected method';
-    await page.getByRole('link', { name: 'Back to account' }).click();
-    await expect(page).toHaveURL(web + '/en/settings/account#sign-in-methods');
+    await linkPage.close();
+    await page.reload();
     const linkedMethod = page
       .getByRole('region', { name: 'Sign-in methods' })
       .getByRole('listitem')
