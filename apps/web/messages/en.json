@@ -146,7 +146,10 @@
       "DEGRADED": "Screen checks are temporarily degraded.",
       "QUOTA_LOADING": "Checking the daily screen-check limit…",
       "QUOTA_UNAVAILABLE": "The daily screen-check limit could not be verified. Retry to continue screen checks.",
-      "QUOTA_EXHAUSTED": "No screen checks remain today."
+      "QUOTA_EXHAUSTED": "No screen checks remain today.",
+      "lastSeven": "Last 7 checks",
+      "noCheck": "No check",
+      "checkTooltip": "{time} · {result} · {confidence}% confidence"
     },
     "settings": {
       "title": "Monitoring permissions",

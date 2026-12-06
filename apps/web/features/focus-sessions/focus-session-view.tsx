@@ -55,6 +55,8 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
   const [confirmingSkip, setConfirmingSkip] = useState(false);
   const preparingParam = searchParams.get('prepare') === '1';
   const [preparing, setPreparing] = useState(preparingParam);
+  const [screenMonitoring, setScreenMonitoring] = useState(false);
+  const [faceMonitoring, setFaceMonitoring] = useState(false);
   const [observerPromptReady, setObserverPromptReady] = useState(false);
   const [abortReason, setAbortReason] = useState('');
   const [online, setOnline] = useState(true);
@@ -431,6 +433,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                   offset={offset}
                   details={details}
                   onAlert={sounds.playLoseFocus}
+                  onMonitoringChange={setFaceMonitoring}
                   preparationPaused={preparingNow}
                 />
               )
@@ -446,11 +449,16 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
                   registerResume={registerResume}
                   details={details}
                   onAlert={sounds.playLoseFocus}
+                  onMonitoringChange={setScreenMonitoring}
                   preparationPaused={preparingNow}
                 />
               )
             : undefined
         }
+        monitoring={{
+          ...(screenRequired ? { screen: screenMonitoring } : {}),
+          ...(faceRequired ? { face: faceMonitoring } : {}),
+        }}
         habitsDrawer={
           <SceneHabitsDrawer>
             <SessionHabits session={session} nowMs={serverNowMs(offset, now)} />

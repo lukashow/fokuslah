@@ -37,6 +37,7 @@ export function FocusSessionScene({
   children,
   renderScreenHud,
   renderFaceHud,
+  monitoring,
   habitsDrawer,
 }: {
   session: FocusSessionState;
@@ -49,6 +50,8 @@ export function FocusSessionScene({
   renderScreenHud?: (details: HTMLDivElement | null) => React.ReactNode;
   /** The webcam runtime stays mounted in the HUD; the drawer holds its live view. */
   renderFaceHud?: (details: HTMLDivElement | null) => React.ReactNode;
+  /** Green: live monitoring, red: stopped. Shown as a corner dot on the matching HUD control. */
+  monitoring?: Partial<Record<'face' | 'screen', boolean>>;
   /** Due-habits content for the current phase (habits feature). */
   habitsDrawer?: React.ReactNode;
 }) {
@@ -145,13 +148,33 @@ export function FocusSessionScene({
                       aria-pressed={active}
                       onClick={() => toggle(button.id)}
                       className={cn(
-                        'grid size-11 place-items-center rounded-card border transition',
+                        'relative grid size-11 place-items-center rounded-card border transition',
                         active
                           ? 'border-ink bg-ink text-white shadow-md dark:border-white dark:bg-white dark:text-ink'
                           : 'border-white/80 bg-white/90 text-ink shadow-[0_8px_30px_rgb(0,0,0,0.03)] backdrop-blur-md hover:brightness-95 dark:border-white/10 dark:bg-[#1d1e24]/90 dark:text-white dark:shadow-xl',
                       )}
                     >
                       <Icon name={button.icon} className="size-4" />
+                      {monitoring?.[button.id as 'face' | 'screen'] !== undefined ? (
+                        <span className="absolute right-1 top-1 flex size-2" aria-hidden="true">
+                          <span
+                            className={cn(
+                              'absolute inline-flex size-full rounded-full opacity-75',
+                              monitoring[button.id as 'face' | 'screen']
+                                ? 'animate-ping bg-emerald-400'
+                                : 'bg-red-500',
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              'relative inline-flex size-2 rounded-full',
+                              monitoring[button.id as 'face' | 'screen']
+                                ? 'bg-emerald-500'
+                                : 'bg-red-500',
+                            )}
+                          />
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}

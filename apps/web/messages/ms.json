@@ -146,7 +146,10 @@
       "DEGRADED": "Semakan skrin terganggu buat sementara.",
       "QUOTA_LOADING": "Menyemak had semakan skrin harian…",
       "QUOTA_UNAVAILABLE": "Had semakan skrin harian tidak dapat disahkan. Cuba lagi untuk meneruskan semakan skrin.",
-      "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis."
+      "QUOTA_EXHAUSTED": "Kuota semakan skrin hari ini telah habis.",
+      "lastSeven": "7 semakan terakhir",
+      "noCheck": "Tiada semakan",
+      "checkTooltip": "{time} · {result} · {confidence}% keyakinan"
     },
     "settings": {
       "title": "Keizinan pemantauan",

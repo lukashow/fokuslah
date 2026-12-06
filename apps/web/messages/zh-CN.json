@@ -146,7 +146,10 @@
       "DEGRADED": "屏幕检查暂时受限。",
       "QUOTA_LOADING": "正在查询每日屏幕检查额度…",
       "QUOTA_UNAVAILABLE": "无法确认每日屏幕检查额度。请重试以继续屏幕检查。",
-      "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。"
+      "QUOTA_EXHAUSTED": "今日屏幕检查配额已用尽。",
+      "lastSeven": "最近 7 次检查",
+      "noCheck": "未检查",
+      "checkTooltip": "{time} · {result} · 置信度 {confidence}%"
     },
     "settings": {
       "title": "监测权限",

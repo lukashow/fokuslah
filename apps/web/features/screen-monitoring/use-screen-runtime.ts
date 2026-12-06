@@ -122,7 +122,10 @@ export function useScreenRuntime(
       accepted?: ScreenHostState['lastCheck'],
     ) => {
       if (alive) {
-        if (accepted) void q.invalidateQueries({ queryKey: ['screen-quota', owner] });
+        if (accepted) {
+          void q.invalidateQueries({ queryKey: ['screen-quota', owner] });
+          void q.invalidateQueries({ queryKey: ['screen-history', owner, s.id] });
+        }
         for (const event of events) {
           if (
             event.type === 'VIOLATION_STARTED' &&
@@ -160,7 +163,14 @@ export function useScreenRuntime(
     };
     const assertSample = (signal: AbortSignal) => {
       const { data, isError } = latest.current.quota;
-      if (checksPaused() || !live() || signal.aborted || isError || !data || data.usedToday >= data.limit)
+      if (
+        checksPaused() ||
+        !live() ||
+        signal.aborted ||
+        isError ||
+        !data ||
+        data.usedToday >= data.limit
+      )
         throw new DOMException('Screen scope ended', 'AbortError');
     };
     const createDetector = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)

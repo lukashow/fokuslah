@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { FocusSessionState } from '@fokuslah/schemas';
 import { HEAD_MARGIN_DEGREES } from '@fokuslah/shared';
-import { Badge, PillButton, Surface } from '@/components/design';
+import { PillButton, Surface } from '@/components/design';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
 import {
   useWebcamRuntime,
@@ -14,8 +14,8 @@ import {
 
 /**
  * The in-session face & eye tracking HUD widget. It keeps the webcam runtime
- * mounted (so violations are still detected with the drawer closed), shows a
- * compact status line in the scene header, and portals the live preview and
+ * mounted (so violations are still detected with the drawer closed), reports
+ * its running state for the HUD corner dot, and portals the live preview and
  * readings into the scene drawer.
  */
 export function LiveFace({
@@ -25,6 +25,7 @@ export function LiveFace({
   details,
   preparationPaused,
   onAlert,
+  onMonitoringChange,
 }: {
   session: FocusSessionState;
   connectionId: string | undefined;
@@ -32,6 +33,7 @@ export function LiveFace({
   details: HTMLDivElement | null;
   preparationPaused: boolean;
   onAlert?: () => void;
+  onMonitoringChange?: (active: boolean) => void;
 }) {
   const t = useTranslations('focus.face');
   const runtime = useWebcamRuntime({
@@ -46,6 +48,10 @@ export function LiveFace({
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+  const active = Boolean(runtime.monitoring && runtime.camera.state.kind === 'running');
+  useEffect(() => {
+    onMonitoringChange?.(active);
+  }, [active, onMonitoringChange]);
 
   const reading = runtime.camera.reading;
   const headBounds = runtime.calibration?.headBounds;
@@ -61,38 +67,10 @@ export function LiveFace({
     violation !== null &&
     session.monitoringConfig.alertTypes.includes('OVERLAY') &&
     !runtime.snoozed;
-  const inFocus = reading !== null && headInRange !== false;
-  const status = !runtime.monitoring
-    ? t('status.paused')
-    : runtime.camera.state.kind === 'error'
-      ? t('status.cameraError')
-      : runtime.camera.landmarker === 'loading'
-        ? t('status.loading')
-        : !reading
-          ? t('status.absent')
-          : headInRange === false
-            ? t('status.headOut')
-            : t('status.inFocus');
   const elapsed = violation ? violationSeconds(violation.since, offset, now) : 0;
 
   return (
     <>
-      <section
-        aria-label={t('title')}
-        data-testid="face-live-hud"
-        className="w-fit max-w-full rounded-tile border bg-background/90 p-2 text-sm"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={runtime.monitoring && inFocus ? 'sage' : 'peach'}>{t('eyebrow')}</Badge>
-          <p role="status">{status}</p>
-          {violation ? (
-            <span className="text-xs font-medium text-red-600 dark:text-red-400">
-              {t('violationActive', { seconds: elapsed })}
-            </span>
-          ) : null}
-        </div>
-      </section>
-
       {details &&
         createPortal(
           <Surface className="grid justify-items-start gap-3" aria-labelledby="face-live-title">
