@@ -1408,7 +1408,8 @@
       },
       "setup": {
         "cameraError": "Akses kamera disekat. Benarkan kamera dalam pelayar anda, kemudian cuba lagi."
-      }
+      },
+      "selectedCount": "{selected}/{total} dipilih"
     },
     "setup": {
       "title": "Mulakan sesi fokus",

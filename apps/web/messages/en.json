@@ -1408,7 +1408,8 @@
       },
       "setup": {
         "cameraError": "Camera access was blocked. Allow the camera in your browser, then try again."
-      }
+      },
+      "selectedCount": "{selected}/{total} selected"
     },
     "setup": {
       "title": "Start a focus session",

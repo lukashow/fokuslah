@@ -127,6 +127,7 @@ describe('Focus Proctoring cards', () => {
     for (const method of ['screen', 'faceGaze', 'browserBlocking', 'mobileAppBlocking', 'hand']) {
       expect(card(method)).toBeTruthy();
     }
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('0');
     expect(screen.getByText('status.screenNotShared')).toBeTruthy();
     expect(screen.getByText('status.notCalibrated')).toBeTruthy();
     expect(screen.getByText('status.extensionNotReady')).toBeTruthy();
@@ -134,7 +135,7 @@ describe('Focus Proctoring cards', () => {
     expect(screen.getByText('status.cameraNotReady')).toBeTruthy();
   });
 
-  it('marks ready methods with their live status and selected state', () => {
+  it('marks ready methods with a strong selected inversion and the n/5 count', () => {
     fixture.installations = { isSuccess: true, data: [{ id: 'ext-1' }] };
     fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
     fixture.companion.state = { kind: 'connected' };
@@ -147,6 +148,18 @@ describe('Focus Proctoring cards', () => {
     expect(card('browserBlocking').getAttribute('aria-pressed')).toBe('true');
     expect(card('mobileAppBlocking').getAttribute('aria-pressed')).toBe('true');
     expect(card('hand').getAttribute('aria-pressed')).toBe('true');
+    expect(card('browserBlocking').className).toContain('bg-ink');
+    expect(card('browserBlocking').className).toContain('text-white');
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('3');
+  });
+
+  it('counts screen and face/gaze as separate selected methods', () => {
+    fixture.screen.selected = true;
+    fixture.screen.control.share = { surface: 'monitor' };
+    renderPanel({ components: ['FACE', 'GAZE'] });
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('2');
+    expect(card('screen').getAttribute('aria-pressed')).toBe('true');
+    expect(card('faceGaze').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('toggles a ready method on and off', () => {

@@ -44,27 +44,37 @@ export function ProctoringCard({
         style={size ? { width: size, height: size } : undefined}
         className={cn(
           'flex aspect-square w-fit flex-col items-center justify-center gap-2 rounded-tile border p-2 text-center transition-colors',
-          'border-black/10 bg-black/[0.02] hover:border-black/25 hover:bg-black/[0.04]',
-          'dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
+          selected
+            ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-ink'
+            : 'border-black/10 bg-black/[0.02] hover:border-black/25 hover:bg-black/[0.04] dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/[0.06]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:focus-visible:ring-white/60',
-          selected &&
-            'border-lavender bg-lavender text-ink hover:border-lavender hover:bg-lavender dark:border-lavender/40 dark:bg-lavender/20 dark:text-white dark:hover:border-lavender/50 dark:hover:bg-lavender/25',
         )}
       >
-        <span className="whitespace-nowrap text-sm font-medium text-ink dark:text-white">
+        <span
+          className={cn(
+            'whitespace-nowrap text-sm font-medium',
+            selected ? 'text-white dark:text-ink' : 'text-ink dark:text-white',
+          )}
+        >
           {title}
         </span>
         <Icon
           name={icon}
           className={cn(
             'size-8',
-            selected ? 'text-ink dark:text-white' : 'text-ink/60 dark:text-white/60',
+            selected ? 'text-white dark:text-ink' : 'text-ink/60 dark:text-white/60',
           )}
         />
         <span
           className={cn(
             'inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs font-medium',
-            ready ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+            selected
+              ? ready
+                ? 'text-emerald-300 dark:text-emerald-700'
+                : 'text-red-300 dark:text-red-700'
+              : ready
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-red-600 dark:text-red-400',
           )}
         >
           <Icon name={ready ? 'circle-check' : 'circle-x'} className="size-4 shrink-0" />

@@ -1408,7 +1408,8 @@
       },
       "setup": {
         "cameraError": "摄像头访问被阻止。请在浏览器中允许摄像头，然后重试。"
-      }
+      },
+      "selectedCount": "已选择 {selected}/{total}"
     },
     "setup": {
       "title": "开始专注会话",

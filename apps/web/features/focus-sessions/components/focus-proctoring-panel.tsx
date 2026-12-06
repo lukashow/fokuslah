@@ -73,6 +73,13 @@ export function FocusProctoringPanel({
   const { calibrated: webcamCalibrated, calibratedAt } = useLocalWebcamCalibration();
 
   const screenReady = screen.selected && Boolean(screen.control.share);
+  const selectedCount = [
+    screen.selected,
+    faceOrGaze,
+    selection.browserBlocking,
+    selection.mobileAppBlocking,
+    hand,
+  ].filter(Boolean).length;
 
   const activateScreen = () => {
     if (screen.selected && !screen.control.share) {
@@ -169,11 +176,20 @@ export function FocusProctoringPanel({
 
   return (
     <Surface radius="tile" className="flex w-fit max-w-full flex-col gap-5">
-      <div>
-        <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
-          {t('title')}
-        </h2>
-        <p className="max-w-xs text-xs text-muted-foreground">{t('body')}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
+            {t('title')}
+          </h2>
+          <p className="max-w-xs text-xs text-muted-foreground">{t('body')}</p>
+        </div>
+        <span
+          data-testid="proctoring-selected-count"
+          data-selected={selectedCount}
+          className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-ink"
+        >
+          {t('selectedCount', { selected: selectedCount, total: 5 })}
+        </span>
       </div>
 
       <section className="flex flex-col gap-2">
