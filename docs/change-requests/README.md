@@ -61,3 +61,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0033](./CR-0033-link-web-sign-in-methods.md) | Link Web sign-in methods to one Fokuslah! account | APPLIED | P1 (M1-04) | 2026-12-06 |
 | [CR-0034](./CR-0034-account-settings.md) | Add an Account page to Web Settings | APPLIED | P1 (M1-04, M6-05) | 2026-12-06 |
 | [CR-0035](./CR-0035-account-profile-and-linking.md)              | Refresh the Web Account profile and simplify sign-in linking                                        | APPLIED  | P1 (M1-04, M6-05)          | 2026-12-06 |
+| [CR-0036](./CR-0036-reuse-recent-web-sign-in-proof.md) | Reuse recent Web sign-in proof for all linking methods | APPROVED | P1 (M1-04) | 2026-12-06 |
