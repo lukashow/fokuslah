@@ -574,8 +574,7 @@
       "connecting": "Menyambungkan kaedah log masuk anda…",
       "connectedReturning": "Kaedah disambungkan. Kembali ke akaun anda…",
       "signInFirst": "Log masuk ke akaun sedia ada dahulu.",
-      "allLinked": "Semua kaedah yang tersedia telah disambungkan.",
-      "legacy": "Gunakan kata laluan asal Fokuslah!"
+      "allLinked": "Semua kaedah yang tersedia telah disambungkan."
     },
     "firebase": {
       "credentialErrors": {
@@ -642,7 +641,7 @@
       "retryAction": "Cuba lagi",
       "verificationSent": "Semak peti masuk untuk mengesahkan emel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
       "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
-      "accountSignInConflict": "Akaun dengan alamat emel ini sudah wujud. Gunakan kaedah log masuk asal anda, contohnya Google.",
+      "accountSignInConflict": "Akaun dengan alamat e-mel ini sudah wujud. Log masuk dengan kaedah yang sudah disambungkan, kemudian sambungkan kaedah baharu dalam Tetapan.",
       "passwordRules": {
         "localTitle": "Syarat asas kata laluan",
         "title": "Syarat kata laluan",

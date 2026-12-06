@@ -16,22 +16,13 @@ const password = 'LocalLegacyLink123!';
 const expect = playwrightExpect.configure({ timeout: 30_000 });
 
 async function legacyLogin(page: Page) {
-  await page.goto(web + '/en/login?legacy=1', { timeout: 90_000 });
-  const submit = page.getByRole('button', { name: 'Sign in', exact: true });
-  // The theme cookie proves hydration before submitting the form.
-  await page.getByRole('button', { name: 'Toggle dark mode' }).click();
-  await expect
-    .poll(async () => (await page.context().cookies()).some((c) => c.name === 'fk_auth_theme'))
-    .toBe(true);
-  await page.getByLabel('Email', { exact: true }).fill(address);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  const response = page.waitForResponse(
-    (res) =>
-      new URL(res.url()).pathname === '/api/v1/auth/login' && res.request().method() === 'POST',
-    { timeout: 30_000 },
-  );
-  await submit.click();
-  const result = await response;
+  // CR-0037 retires the broker-on Web form, not the legacy API. Use the fixture
+  // endpoint through the browser context so the real refresh cookie is retained.
+  const result = await page.request.post(web + '/api/v1/auth/login', {
+    data: { email: address, password },
+    headers: { Origin: web, 'X-Client-Type': 'WEB' },
+    timeout: 30_000,
+  });
   assert.equal(result.status(), 200, 'legacy sign-in');
   return z
     .object({ user: z.object({ id: z.uuid(), role: z.literal('ADMIN') }) })
@@ -114,6 +105,7 @@ async function main() {
     const owner = await legacyLogin(page);
 
     phase = 'first-party sign-in methods handoff';
+    await page.goto(web + '/en/dashboard', { timeout: 90_000 });
     await page.waitForURL(/\/en\/(dashboard|onboarding)$/, { timeout: 60_000 });
     await page.goto(web + '/en/settings/account', { timeout: 90_000 });
     const settingsLink = page.getByRole('link', { name: `Connect ${provider}` });

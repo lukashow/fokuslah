@@ -322,17 +322,24 @@ it('shows the checklist on the app-owned password reset action, but not email ve
   expect(container.querySelector('[data-password-rule]')).toBeNull();
 });
 
-it.each(['login', 'forgot'] as const)('preserves explicit legacy %s URLs', async (route) => {
-  fixture.query = 'legacy=1';
-  await act(async () => root.render(<FirebaseAuthRoute route={route} />));
-  expect(container.querySelector(`[data-testid="legacy-${route}"]`)).not.toBeNull();
-  expect(fixture.returnedUser).not.toHaveBeenCalled();
-});
+it.each(['login', 'forgot'] as const)(
+  'retains the legacy %s form only while Web Firebase Auth is off (CR-0037)',
+  async (route) => {
+    fixture.query = 'legacy=1';
+    await act(async () => root.render(<FirebaseAuthRoute route={route} />));
+    expect(container.querySelector(`[data-testid="legacy-${route}"]`)).toBeNull();
+
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_AUTH', 'false');
+    await act(async () => root.render(<FirebaseAuthRoute route={route} />));
+    expect(container.querySelector(`[data-testid="legacy-${route}"]`)).not.toBeNull();
+  },
+);
 
 it.each([undefined, 'auth/user-not-found', 'auth/user-disabled'])(
   'shows the same reset request notice and a boxed sign-in link: %s',
   async (code) => {
-    if (code) fixture.sendPasswordResetEmail.mockRejectedValueOnce(Object.assign(new Error(), { code }));
+    if (code)
+      fixture.sendPasswordResetEmail.mockRejectedValueOnce(Object.assign(new Error(), { code }));
     await act(async () => root.render(<FirebaseAuthRoute route="forgot" />));
     const email = container.querySelector<HTMLInputElement>('input[type=email]');
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
@@ -351,11 +358,13 @@ it.each([undefined, 'auth/user-not-found', 'auth/user-disabled'])(
 it.each(['login', 'register'] as const)(
   'explains the sign-in method conflict when a provider returns to %s',
   async (route) => {
+    vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_ACCOUNT_LINKING', 'true');
     fixture.returnedUser.mockRejectedValueOnce(
       Object.assign(new Error(), { code: 'auth/account-exists-with-different-credential' }),
     );
     await mount(route);
     expect(container.querySelector('[role=alert]')?.textContent).toBe('accountSignInConflict');
+    expect(container.querySelector('a[href*="legacy=1"]')).toBeNull();
     expect(fixture.post).not.toHaveBeenCalled();
     expect(fixture.session).not.toHaveBeenCalled();
   },
