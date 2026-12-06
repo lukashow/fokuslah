@@ -329,6 +329,7 @@ export class UsersService {
       status: user.status,
       emailVerified: user.emailVerifiedAt !== null,
       ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
+      ...(user.firebaseUid && user.passwordHash ? { legacyPasswordSignIn: true as const } : {}),
       userCategory: user.userCategory,
       focusAims: user.focusAims.filter((aim): aim is Me['focusAims'][number] =>
         (FOCUS_AIMS as readonly string[]).includes(aim),

@@ -86,6 +86,17 @@ export const FirebaseExchangeRateLimit = (): MethodDecorator & ClassDecorator =>
     },
   } as Record<string, ThrottlerOptions>);
 
+/** Linking gets its own IP cap before any password recheck or provider query. */
+export const FirebaseLinkingRateLimit = (): MethodDecorator & ClassDecorator =>
+  Throttle({
+    'firebase-link-ip': {
+      limit: AUTH_LOGIN_IP_PER_MINUTE,
+      ttl: minute,
+      getTracker: (req: Record<string, unknown>) => ipOf(req as AnyRequest),
+      generateKey: keyGenerator,
+    },
+  } as Record<string, ThrottlerOptions>);
+
 /** Forgot password: 3/hour per email (enumeration-resistant keying). */
 export const ForgotPasswordRateLimit = (): MethodDecorator & ClassDecorator =>
   Throttle({
@@ -195,6 +206,12 @@ export const AUTH_ROUTE_THROTTLERS: ThrottlerOptions[] = [
     ttl: minute,
     limit: AUTH_LOGIN_IP_PER_MINUTE,
     skipIf: skipUndecorated('firebase-ip'),
+  },
+  {
+    name: 'firebase-link-ip',
+    ttl: minute,
+    limit: AUTH_LOGIN_IP_PER_MINUTE,
+    skipIf: skipUndecorated('firebase-link-ip'),
   },
   {
     name: 'firebase-signup-ip',

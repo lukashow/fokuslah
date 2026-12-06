@@ -19,7 +19,7 @@ import { isUniqueViolation } from '../../infrastructure/database/unique-violatio
 import { AppException } from '../../common/errors/app.exception';
 import { Clock } from '../../common/clock/clock';
 import { API_ENV, type ApiEnv } from '../../config/env';
-import { FirebaseBroker, type FirebaseIdentity } from './firebase-broker';
+import { FirebaseBroker, approvedFirebaseIdentity, type FirebaseIdentity } from './firebase-broker';
 import { AuthResultSchema, type FirebaseExchangeInput, type Me } from '@fokuslah/schemas';
 import type { z } from 'zod';
 
@@ -122,6 +122,11 @@ export class AuthService {
     client: ClientContext,
   ) {
     let user = await this.repository.findUserByFirebaseUid(identity.uid);
+    if (
+      user?.firebaseApprovedMethods &&
+      !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity)
+    )
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
     if (!user) {
       if (await this.repository.findUserByEmail(identity.email))
         throw new AppException('AUTH_EMAIL_TAKEN');
@@ -155,6 +160,11 @@ export class AuthService {
           throw error;
         user = await this.repository.findUserByFirebaseUid(identity.uid);
         if (!user) throw new AppException('AUTH_EMAIL_TAKEN');
+        if (
+          user.firebaseApprovedMethods &&
+          !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity)
+        )
+          throw new AppException('AUTH_INVALID_CREDENTIALS');
       }
       await this.repository.insertAudit({
         userId: user.id,
@@ -182,9 +192,14 @@ export class AuthService {
     );
   }
 
-  async firebaseDeletionUid(userId: string, authSessionId: string) {
+  async firebaseDeletionUid(userId: string, authSessionId: string, identity?: FirebaseIdentity) {
     const user = await this.repository.findUserById(userId);
     if (!user?.firebaseUid || user.passwordHash !== null || user.status !== 'ACTIVE')
+      throw new AppException('AUTH_INVALID_CREDENTIALS');
+    if (
+      user.firebaseApprovedMethods &&
+      (!identity || !approvedFirebaseIdentity(user.firebaseApprovedMethods, identity))
+    )
       throw new AppException('AUTH_INVALID_CREDENTIALS');
     const session = await this.repository.findSessionByIdForUser(userId, authSessionId);
     if (
@@ -581,6 +596,7 @@ export class AuthService {
       status: user.status,
       emailVerified: user.emailVerifiedAt !== null,
       ...(user.firebaseUid ? { firebaseSignIn: true as const } : {}),
+      ...(user.firebaseUid && user.passwordHash ? { legacyPasswordSignIn: true as const } : {}),
       userCategory: user.userCategory ?? null,
       focusAims: user.focusAims.filter((aim): aim is Me['focusAims'][number] =>
         (FOCUS_AIMS as readonly string[]).includes(aim),
@@ -601,6 +617,7 @@ export class AuthService {
     client: ClientContext,
   ) {
     if (!user.firebaseUid) return;
+    if (session.firebaseAuthenticatedAt === null && user.passwordHash !== null) return;
     if (
       client.clientType !== 'WEB' ||
       !client.firstPartyCookie ||

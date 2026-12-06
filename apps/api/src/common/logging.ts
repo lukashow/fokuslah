@@ -12,6 +12,7 @@ const privateFields = [
   'idToken',
   'githubAccessToken',
   'proof',
+  'attempt',
   'refreshToken',
   'accessToken',
   'code',
