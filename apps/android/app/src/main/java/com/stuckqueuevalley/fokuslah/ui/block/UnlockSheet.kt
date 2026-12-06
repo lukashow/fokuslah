@@ -6,19 +6,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.stuckqueuevalley.fokuslah.R
 
@@ -40,6 +48,7 @@ fun UnlockSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -51,11 +60,6 @@ fun UnlockSheet(
             Text(
                 text = stringResource(R.string.unlock_temp_section),
                 style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(R.string.unlock_temp_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -69,6 +73,39 @@ fun UnlockSheet(
                     ) {
                         Text(text = stringResource(R.string.unlock_temp_minutes, mins))
                     }
+                }
+            }
+
+            if (state.error != null && state.errorSource == UnlockErrorSource.TEMPORARY) {
+                Text(
+                    text = stringResource(unlockErrorMessageRes(state.error)),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_tabler_info_circle),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.unlock_temp_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                    )
                 }
             }
 
@@ -95,16 +132,9 @@ fun UnlockSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            state.error?.let { err ->
-                val messageRes = when (err) {
-                    UnlockError.NOT_ALLOWED -> R.string.unlock_error_not_allowed
-                    UnlockError.PHRASE_MISMATCH -> R.string.unlock_error_phrase_mismatch
-                    UnlockError.DAILY_LIMIT -> R.string.unlock_error_daily_limit
-                    UnlockError.FEATURE_DISABLED -> R.string.enforcement_error_disabled
-                    UnlockError.NETWORK -> R.string.unlock_error_network
-                }
+            if (state.error != null && state.errorSource != UnlockErrorSource.TEMPORARY) {
                 Text(
-                    text = stringResource(messageRes),
+                    text = stringResource(unlockErrorMessageRes(state.error)),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -120,4 +150,12 @@ fun UnlockSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+private fun unlockErrorMessageRes(err: UnlockError): Int = when (err) {
+    UnlockError.NOT_ALLOWED -> R.string.unlock_error_not_allowed
+    UnlockError.PHRASE_MISMATCH -> R.string.unlock_error_phrase_mismatch
+    UnlockError.DAILY_LIMIT -> R.string.unlock_error_daily_limit
+    UnlockError.FEATURE_DISABLED -> R.string.enforcement_error_disabled
+    UnlockError.NETWORK -> R.string.unlock_error_network
 }

@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementApiException
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
+import com.stuckqueuevalley.fokuslah.data.api.PolicyUpdateOutcome
 import com.stuckqueuevalley.fokuslah.data.api.ProductivityRepository
 import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
+import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedPhoneBlockingPolicy
 import com.stuckqueuevalley.fokuslah.sdk.api.AnalyticsApi
 import com.stuckqueuevalley.fokuslah.sdk.model.ActiveFocusSessionDtoOutputSession
 import com.stuckqueuevalley.fokuslah.sdk.model.UpdateEnforcementSettingsDto
@@ -25,12 +27,13 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 
 data class AndroidPolicyUiState(
-    val loaded: Boolean = false,
     val saving: Boolean = false,
     val androidFocusEnabled: Boolean = false,
     val androidDailyEnabled: Boolean = false,
     val suppressNotifications: Boolean = true,
     val notificationSuppressionMode: NotificationSnoozeScope = NotificationSnoozeScope.BLOCKED_APPS,
+    val offlineDisabledNotice: Boolean = false,
+    val offlineRequiresConnection: Boolean = false,
     val dailyGoalRequired: Boolean = false,
     val updateError: Boolean = false,
 )
@@ -64,6 +67,14 @@ private data class SyncFlags(
     val syncError: Boolean = false,
 )
 
+private data class PolicyMutationFlags(
+    val saving: Boolean = false,
+    val offlineDisabledNotice: Boolean = false,
+    val offlineRequiresConnection: Boolean = false,
+    val dailyGoalRequired: Boolean = false,
+    val updateError: Boolean = false,
+)
+
 @HiltViewModel
 class HomeStatusViewModel @Inject constructor(
     private val enforcementRepository: EnforcementRepository,
@@ -71,19 +82,20 @@ class HomeStatusViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val syncFlags = MutableStateFlow(SyncFlags())
-    private val policy = MutableStateFlow(AndroidPolicyUiState())
+    private val policyFlags = MutableStateFlow(PolicyMutationFlags())
     private val dashboard = MutableStateFlow(HomeDashboardUiState())
     private var lastRefreshStartedAtMs = 0L
 
     val state: StateFlow<HomeStatusUiState> = combine(
         enforcementRepository.state,
-        policy,
+        enforcementRepository.policy,
+        policyFlags,
         dashboard,
         syncFlags,
-    ) { enforcement, policyState, dashboardState, flags ->
+    ) { enforcement, persistedPolicy, pFlags, dashboardState, flags ->
         HomeStatusUiState(
             enforcement = enforcement,
-            policy = policyState,
+            policy = mapPolicyState(persistedPolicy, pFlags),
             dashboard = dashboardState,
             isSyncing = flags.isSyncing,
             featureDisabled = flags.featureDisabled,
@@ -92,7 +104,10 @@ class HomeStatusViewModel @Inject constructor(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = HomeStatusUiState(enforcement = enforcementRepository.state.value),
+        initialValue = HomeStatusUiState(
+            enforcement = enforcementRepository.state.value,
+            policy = mapPolicyState(enforcementRepository.policy.value, PolicyMutationFlags()),
+        ),
     )
 
     init {
@@ -165,27 +180,6 @@ class HomeStatusViewModel @Inject constructor(
         updatePolicy(UpdateEnforcementSettingsDto(androidFocusEnabled = enabled))
     }
 
-    fun toggleDailyLock(enabled: Boolean) {
-        if (!BuildConfig.ENABLE_APP_BLOCKING) return
-        updatePolicy(UpdateEnforcementSettingsDto(androidDailyEnabled = enabled))
-    }
-
-    fun toggleSuppressNotifications(enabled: Boolean) {
-        if (!BuildConfig.ENABLE_APP_BLOCKING) return
-        updatePolicy(UpdateEnforcementSettingsDto(suppressNotifications = enabled))
-    }
-
-    fun selectNotificationSuppressionMode(mode: NotificationSnoozeScope) {
-        if (!BuildConfig.ENABLE_APP_BLOCKING) return
-        val wire = when (mode) {
-            NotificationSnoozeScope.BLOCKED_APPS ->
-                UpdateEnforcementSettingsDto.NotificationSuppressionMode.BLOCKED_APPS
-            NotificationSnoozeScope.ALL_NON_EXEMPT ->
-                UpdateEnforcementSettingsDto.NotificationSuppressionMode.ALL_NON_EXEMPT
-        }
-        updatePolicy(UpdateEnforcementSettingsDto(notificationSuppressionMode = wire))
-    }
-
     private suspend fun loadDashboardInternal() = coroutineScope {
         val meDeferred = async { productivityRepository.getMe() }
         val activeDeferred = async { productivityRepository.getActiveSession() }
@@ -239,25 +233,19 @@ class HomeStatusViewModel @Inject constructor(
     }
 
     private suspend fun loadSettingsInternal() {
-        enforcementRepository.getSettings()
-            .onSuccess { dto ->
-                val focus = dto.androidFocusEnabled
-                val daily = dto.androidDailyEnabled
-                val suppress = dto.suppressNotifications
-                if (focus == null && daily == null && suppress == null) {
+        enforcementRepository.refreshPolicy()
+            .onSuccess { synced ->
+                if (synced == null) {
                     syncFlags.update { it.copy(featureDisabled = true) }
-                    policy.value = AndroidPolicyUiState(loaded = false)
                 } else {
                     syncFlags.update { it.copy(featureDisabled = false) }
-                    policy.value = AndroidPolicyUiState(
-                        loaded = true,
-                        androidFocusEnabled = focus ?: false,
-                        androidDailyEnabled = daily ?: false,
-                        suppressNotifications = suppress ?: true,
-                        notificationSuppressionMode = NotificationSnoozeScope.fromWire(
-                            dto.notificationSuppressionMode?.value,
-                        ),
-                    )
+                    policyFlags.update {
+                        it.copy(
+                            offlineDisabledNotice = synced.hasPendingOfflineDisable,
+                            offlineRequiresConnection = false,
+                            updateError = false,
+                        )
+                    }
                 }
             }
             .onFailure { err ->
@@ -268,33 +256,51 @@ class HomeStatusViewModel @Inject constructor(
     }
 
     private fun updatePolicy(input: UpdateEnforcementSettingsDto) {
-        if (policy.value.saving) return
-        policy.value = policy.value.copy(saving = true, dailyGoalRequired = false, updateError = false)
+        if (policyFlags.value.saving) return
+        policyFlags.value = PolicyMutationFlags(saving = true)
         viewModelScope.launch {
-            enforcementRepository.updateSettings(input)
-                .onSuccess { dto ->
-                    policy.value = AndroidPolicyUiState(
-                        loaded = true,
-                        saving = false,
-                        androidFocusEnabled = dto.androidFocusEnabled ?: policy.value.androidFocusEnabled,
-                        androidDailyEnabled = dto.androidDailyEnabled ?: policy.value.androidDailyEnabled,
-                        suppressNotifications = dto.suppressNotifications ?: policy.value.suppressNotifications,
-                        notificationSuppressionMode = dto.notificationSuppressionMode?.value
-                            ?.let(NotificationSnoozeScope::fromWire)
-                            ?: policy.value.notificationSuppressionMode,
-                    )
-                    enforcementRepository.syncState()
-                }
-                .onFailure { err ->
-                    val code = (err as? EnforcementApiException)?.errorCode
-                    policy.value = policy.value.copy(
-                        saving = false,
-                        dailyGoalRequired = code == "ENFORCEMENT_DAILY_GOAL_REQUIRED",
-                        updateError = code != "ENFORCEMENT_DAILY_GOAL_REQUIRED",
+            when (val outcome = enforcementRepository.updatePolicyWithOfflineFallback(input)) {
+                is PolicyUpdateOutcome.Synced -> {
+                    syncFlags.update { it.copy(featureDisabled = false) }
+                    policyFlags.value = PolicyMutationFlags(
+                        offlineDisabledNotice = outcome.policy.hasPendingOfflineDisable,
                     )
                 }
+                is PolicyUpdateOutcome.AppliedOffline -> {
+                    policyFlags.value = PolicyMutationFlags(offlineDisabledNotice = true)
+                }
+                is PolicyUpdateOutcome.ApiError -> {
+                    if (outcome.code == "FEATURE_DISABLED") {
+                        syncFlags.update { it.copy(featureDisabled = true) }
+                        policyFlags.value = PolicyMutationFlags()
+                    } else {
+                        policyFlags.value = PolicyMutationFlags(
+                            dailyGoalRequired = outcome.code == "ENFORCEMENT_DAILY_GOAL_REQUIRED",
+                            updateError = outcome.code != "ENFORCEMENT_DAILY_GOAL_REQUIRED",
+                        )
+                    }
+                }
+                PolicyUpdateOutcome.OfflineError -> {
+                    policyFlags.value = PolicyMutationFlags(offlineRequiresConnection = true)
+                }
+            }
         }
     }
+
+    private fun mapPolicyState(
+        persisted: PersistedPhoneBlockingPolicy,
+        flags: PolicyMutationFlags,
+    ): AndroidPolicyUiState = AndroidPolicyUiState(
+        saving = flags.saving,
+        androidFocusEnabled = persisted.androidFocusEnabled,
+        androidDailyEnabled = persisted.androidDailyEnabled,
+        suppressNotifications = persisted.suppressNotifications,
+        notificationSuppressionMode = persisted.notificationSuppressionMode,
+        offlineDisabledNotice = flags.offlineDisabledNotice || persisted.hasPendingOfflineDisable,
+        offlineRequiresConnection = flags.offlineRequiresConnection,
+        dailyGoalRequired = flags.dailyGoalRequired,
+        updateError = flags.updateError,
+    )
 
     private companion object {
         const val AUTO_REFRESH_MIN_INTERVAL_MS = 1_500L

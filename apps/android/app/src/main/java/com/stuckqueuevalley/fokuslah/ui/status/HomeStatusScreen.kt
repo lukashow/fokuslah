@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -61,7 +60,7 @@ import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
  * Fokuslah Bento Home screen:
  * - Standard flavor: Live dashboard (greeting, active session, daily goal ring, focus &
  *   productivity tiles, quick hydration log, Hand Detection Companion, devices).
- * - Full flavor: adds App Blocking lock status, policy switches, permissions, allowlist, and lockdown QR.
+ * - Full flavor: adds App Blocking lock status, quick focus-blocking switch, permissions, and blocklist.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,12 +71,8 @@ fun HomeStatusScreen(
     onAutoRefresh: () -> Unit = onRefresh,
     onQuickLogWater: () -> Unit = {},
     onToggleFocusLock: (Boolean) -> Unit = {},
-    onToggleDailyLock: (Boolean) -> Unit = {},
-    onToggleSuppressNotifications: (Boolean) -> Unit = {},
-    onSelectNotificationSnoozeScope: (NotificationSnoozeScope) -> Unit = {},
     onOpenPermissions: () -> Unit,
     onOpenAllowlist: () -> Unit,
-    onOpenLockdownScan: () -> Unit,
     onOpenDevices: () -> Unit,
     onOpenSettings: () -> Unit,
     onPhraseChange: (String) -> Unit,
@@ -405,7 +400,7 @@ fun HomeStatusScreen(
                         }
                     }
 
-                    if (state.policy.loaded && !state.featureDisabled) {
+                    if (!state.featureDisabled) {
                         FokuslahCard {
                             Text(
                                 text = stringResource(R.string.home_policy_title),
@@ -417,44 +412,15 @@ fun HomeStatusScreen(
                                 enabled = !state.policy.saving,
                                 onCheckedChange = onToggleFocusLock,
                             )
-                            PolicySwitchRow(
-                                label = stringResource(R.string.home_policy_daily_lock),
-                                checked = state.policy.androidDailyEnabled,
-                                enabled = !state.policy.saving,
-                                onCheckedChange = onToggleDailyLock,
-                            )
-                            PolicySwitchRow(
-                                label = stringResource(R.string.home_policy_suppress_notifications),
-                                checked = state.policy.suppressNotifications,
-                                enabled = !state.policy.saving,
-                                onCheckedChange = onToggleSuppressNotifications,
-                            )
-                            if (state.policy.suppressNotifications) {
+                            if (state.policy.offlineDisabledNotice) {
                                 Text(
-                                    text = stringResource(R.string.notification_suppression_mode_title),
-                                    style = MaterialTheme.typography.labelMedium,
+                                    text = stringResource(R.string.policy_offline_disabled_notice),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                PolicyRadioRow(
-                                    label = stringResource(R.string.notification_suppression_mode_blocked_only),
-                                    selected = state.policy.notificationSuppressionMode == NotificationSnoozeScope.BLOCKED_APPS,
-                                    enabled = !state.policy.saving,
-                                    onClick = {
-                                        onSelectNotificationSnoozeScope(NotificationSnoozeScope.BLOCKED_APPS)
-                                    },
-                                )
-                                PolicyRadioRow(
-                                    label = stringResource(R.string.notification_suppression_mode_all_non_exempt),
-                                    selected = state.policy.notificationSuppressionMode == NotificationSnoozeScope.ALL_NON_EXEMPT,
-                                    enabled = !state.policy.saving,
-                                    onClick = {
-                                        onSelectNotificationSnoozeScope(NotificationSnoozeScope.ALL_NON_EXEMPT)
-                                    },
-                                )
-                            }
-                            if (state.policy.dailyGoalRequired) {
+                            } else if (state.policy.offlineRequiresConnection) {
                                 Text(
-                                    text = stringResource(R.string.home_policy_daily_goal_required),
+                                    text = stringResource(R.string.policy_offline_requires_connection),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error,
                                 )
@@ -476,11 +442,6 @@ fun HomeStatusScreen(
                     FokuslahOutlinedPillButton(
                         text = stringResource(R.string.home_nav_allowlist),
                         onClick = onOpenAllowlist,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    FokuslahOutlinedPillButton(
-                        text = stringResource(R.string.home_nav_lockdown_scan),
-                        onClick = onOpenLockdownScan,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -612,31 +573,6 @@ private fun PolicySwitchRow(
             checked = checked,
             enabled = enabled,
             onCheckedChange = onCheckedChange,
-        )
-    }
-}
-
-@Composable
-private fun PolicyRadioRow(
-    label: String,
-    selected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        RadioButton(
-            selected = selected,
-            enabled = enabled,
-            onClick = onClick,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.weight(1f),
         )
     }
 }

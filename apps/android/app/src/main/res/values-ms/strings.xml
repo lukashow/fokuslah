@@ -134,6 +134,7 @@
     <string name="permissions_status_enabled">Diaktifkan</string>
     <string name="permissions_status_disabled">Belum diaktifkan</string>
     <string name="permissions_open_settings">Aktifkan</string>
+    <string name="permissions_manage_settings">Urus dalam tetapan sistem</string>
     <string name="disclosure_accessibility_title">Pendedahan kebenaran kebolehcapaian</string>
     <string name="disclosure_accessibility_body">Fokuslah! menggunakan API Perkhidmatan Kebolehcapaian hanya untuk mengesan nama pakej aplikasi latar hadapan semasa kunci fokus atau harian aktif. Fokuslah! tidak pernah membaca teks skrin, kata laluan, atau mesej peribadi.</string>
     <string name="disclosure_notification_title">Pendedahan akses pemberitahuan</string>
@@ -194,6 +195,8 @@
     <string name="notification_suppression_mode_all_non_exempt">Semua aplikasi (kecuali panggilan &amp; penggera)</string>
     <string name="home_policy_daily_goal_required">Tetapkan matlamat fokus harian di aplikasi web dahulu sebelum mengaktifkan sekatan harian.</string>
     <string name="home_policy_update_failed">Tidak dapat mengemas kini dasar sekatan. Cuba lagi.</string>
+    <string name="policy_offline_disabled_notice">Luar talian — dimatikan pada peranti ini. Akan disegerak apabila dalam talian semula.</string>
+    <string name="policy_offline_requires_connection">Anda di luar talian. Sambung semula untuk mengaktifkan atau menukar tetapan ini.</string>
     <string name="home_accessibility_inactive_title">Perkhidmatan sekatan apl tidak aktif</string>
     <string name="home_accessibility_inactive_body">Perkhidmatan Kebolehcapaian telah dihentikan oleh sistem. Aktifkan semula Fokuslah! dalam tetapan Kebolehcapaian supaya sekatan apl berfungsi.</string>
     <string name="home_accessibility_inactive_action">Aktifkan semula dalam kebenaran</string>

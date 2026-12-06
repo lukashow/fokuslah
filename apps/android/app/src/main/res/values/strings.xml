@@ -134,6 +134,7 @@
     <string name="permissions_status_enabled">Enabled</string>
     <string name="permissions_status_disabled">Not enabled</string>
     <string name="permissions_open_settings">Enable</string>
+    <string name="permissions_manage_settings">Manage in system settings</string>
     <string name="disclosure_accessibility_title">Accessibility permission disclosure</string>
     <string name="disclosure_accessibility_body">Fokuslah! uses the Accessibility Service API solely to detect which app package is in the foreground during an active focus or daily lock so blocked apps can be redirected to the focus block screen. Fokuslah! never reads screen text, passwords, messages, or personal content, and never sends app activity to third parties.</string>
     <string name="disclosure_notification_title">Notification access disclosure</string>
@@ -194,6 +195,8 @@
     <string name="notification_suppression_mode_all_non_exempt">All apps (except calls &amp; alarms)</string>
     <string name="home_policy_daily_goal_required">Set a daily focus goal on the web app before enabling daily lock.</string>
     <string name="home_policy_update_failed">Could not update blocking policy. Try again.</string>
+    <string name="policy_offline_disabled_notice">Offline — turned off on this device. Will sync when you\'re back online.</string>
+    <string name="policy_offline_requires_connection">You\'re offline. Reconnect to enable or change this setting.</string>
     <string name="home_accessibility_inactive_title">App blocking service is not running</string>
     <string name="home_accessibility_inactive_body">The Accessibility service was stopped or interrupted by the system. Re-enable Fokuslah! in Accessibility settings for app blocking to work.</string>
     <string name="home_accessibility_inactive_action">Re-enable in permissions</string>

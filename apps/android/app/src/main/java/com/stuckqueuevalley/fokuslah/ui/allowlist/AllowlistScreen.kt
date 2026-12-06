@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,16 +71,21 @@ fun AllowlistScreen(
                 )
             },
             bottomBar = {
-                FokuslahPillButton(
-                    text = stringResource(
-                        if (state.isSaving) R.string.allowlist_saving else R.string.allowlist_save,
-                    ),
-                    onClick = onSave,
-                    enabled = !state.isLoading && !state.isSaving && !state.loadFailed,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                )
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    FokuslahPillButton(
+                        text = stringResource(
+                            if (state.isSaving) R.string.allowlist_saving else R.string.allowlist_save,
+                        ),
+                        onClick = onSave,
+                        enabled = !state.isLoading && !state.isSaving && !state.loadFailed,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
         ) { padding ->
             Column(

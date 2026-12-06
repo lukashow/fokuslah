@@ -134,6 +134,7 @@
     <string name="permissions_status_enabled">已开启</string>
     <string name="permissions_status_disabled">未开启</string>
     <string name="permissions_open_settings">前往开启</string>
+    <string name="permissions_manage_settings">管理（系统设置）</string>
     <string name="disclosure_accessibility_title">无障碍权限说明</string>
     <string name="disclosure_accessibility_body">Fokuslah! 仅使用无障碍服务接口识别专注或每日目标锁定期间的前台应用包名，以拦截你在黑名单中勾选的应用。本应用绝不读取屏幕文本、密码或聊天内容，也不会向第三方发送任何数据。</string>
     <string name="disclosure_notification_title">通知使用权说明</string>
@@ -194,6 +195,8 @@
     <string name="notification_suppression_mode_all_non_exempt">暂缓所有非必要应用（来电与闹钟除外）</string>
     <string name="home_policy_daily_goal_required">启用每日锁定前，请先在网页端设置每日专注目标。</string>
     <string name="home_policy_update_failed">无法更新屏蔽策略，请重试。</string>
+    <string name="policy_offline_disabled_notice">当前离线，已仅在本机关闭；联网后将自动同步。</string>
+    <string name="policy_offline_requires_connection">当前处于离线状态，请联网后再开启或更改此设置。</string>
     <string name="home_accessibility_inactive_title">应用屏蔽服务未运行</string>
     <string name="home_accessibility_inactive_body">无障碍服务已被系统停止或中断。请前往系统无障碍设置重新开启 Fokuslah!，否则应用屏蔽不会生效。</string>
     <string name="home_accessibility_inactive_action">前往权限设置重新开启</string>

@@ -9,6 +9,7 @@ import com.stuckqueuevalley.fokuslah.data.realtime.DeviceSocketClient
 import com.stuckqueuevalley.fokuslah.data.realtime.RealtimeCodec
 import com.stuckqueuevalley.fokuslah.domain.enforcement.NotificationSnoozeScope
 import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedEnforcementState
+import com.stuckqueuevalley.fokuslah.domain.enforcement.PersistedPhoneBlockingPolicy
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
@@ -193,9 +194,81 @@ class EnforcementRepositoryTest {
         assertTrue(claimReq.body.readUtf8().contains("ABCD1234"))
     }
 
+    @Test
+    fun offlineDisableUnlocksLocallyAndFlushesOnReconnect() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val repo = createRepo(dispatcher)
+
+        // First sync active focus lock + policy while online.
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(ENFORCEMENT_STATE_JSON),
+        )
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertTrue(repo.syncState().isSuccess)
+        assertTrue(stateStore.state.value!!.androidActive)
+        assertTrue(stateStore.policy.value.androidFocusEnabled)
+
+        // Shut down MockWebServer to simulate offline mode and disable focus lock.
+        server.shutdown()
+        val offlineOutcome = repo.updatePolicyWithOfflineFallback(
+            UpdateEnforcementSettingsDto(androidFocusEnabled = false),
+        )
+        assertTrue(offlineOutcome is PolicyUpdateOutcome.AppliedOffline)
+        assertFalse(stateStore.policy.value.androidFocusEnabled)
+        assertTrue(stateStore.policy.value.pendingFocusDisable)
+        assertFalse(stateStore.state.value!!.focusLockActive)
+        assertFalse(stateStore.state.value!!.androidActive)
+
+        // Trying to turn it back ON while offline returns OfflineError.
+        val enableOutcome = repo.updatePolicyWithOfflineFallback(
+            UpdateEnforcementSettingsDto(androidFocusEnabled = true),
+        )
+        assertEquals(PolicyUpdateOutcome.OfflineError, enableOutcome)
+
+        // Reconnect: start a fresh MockWebServer and verify pending disable flushes first.
+        server = MockWebServer()
+        server.start()
+        val reconnectedRepo = createRepo(dispatcher)
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """{"focusModeEnabled":false,"dailyAccountabilityEnabled":false,"webStrategy":"BLOCKLIST","androidFocusEnabled":false,"androidDailyEnabled":false,"suppressNotifications":true,"notificationSuppressionMode":"BLOCKED_APPS"}""",
+                ),
+        )
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """{"focusModeEnabled":false,"dailyAccountabilityEnabled":false,"webStrategy":"BLOCKLIST","androidFocusEnabled":false,"androidDailyEnabled":false,"suppressNotifications":true,"notificationSuppressionMode":"BLOCKED_APPS"}""",
+                ),
+        )
+
+        val refreshed = reconnectedRepo.refreshPolicy()
+        assertTrue(refreshed.isSuccess)
+        assertFalse(stateStore.policy.value.pendingFocusDisable)
+        assertFalse(stateStore.policy.value.androidFocusEnabled)
+
+        val patchReq = server.takeRequest()
+        assertEquals("PATCH", patchReq.method)
+        assertEquals("/api/v1/enforcement/settings", patchReq.path)
+        assertTrue(patchReq.body.readUtf8().contains("\"androidFocusEnabled\":false"))
+
+        val getReq = server.takeRequest()
+        assertEquals("GET", getReq.method)
+        assertEquals("/api/v1/enforcement/settings", getReq.path)
+    }
+
     private class InMemoryEnforcementStateStorage : EnforcementStateStorage {
         private val _state = MutableStateFlow<PersistedEnforcementState?>(null)
         override val state: StateFlow<PersistedEnforcementState?> = _state.asStateFlow()
+        private val _policy = MutableStateFlow(PersistedPhoneBlockingPolicy())
+        override val policy: StateFlow<PersistedPhoneBlockingPolicy> = _policy.asStateFlow()
         override suspend fun getCurrent(): PersistedEnforcementState? = _state.value
         override suspend fun saveIfNewer(next: PersistedEnforcementState): Boolean {
             val current = _state.value
@@ -203,8 +276,19 @@ class EnforcementRepositoryTest {
             _state.value = next
             return true
         }
+        override suspend fun updateStateInPlace(
+            transform: (PersistedEnforcementState) -> PersistedEnforcementState,
+        ) {
+            val current = _state.value ?: return
+            _state.value = transform(current)
+        }
+        override suspend fun getPolicy(): PersistedPhoneBlockingPolicy = _policy.value
+        override suspend fun savePolicy(next: PersistedPhoneBlockingPolicy) {
+            _policy.value = next
+        }
         override suspend fun clear() {
             _state.value = null
+            _policy.value = PersistedPhoneBlockingPolicy()
         }
     }
 

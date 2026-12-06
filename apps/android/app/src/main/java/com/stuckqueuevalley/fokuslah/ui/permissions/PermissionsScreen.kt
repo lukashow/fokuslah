@@ -9,10 +9,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -128,37 +132,49 @@ fun PermissionsScreen(
                     title = stringResource(R.string.permissions_accessibility_title),
                     description = stringResource(R.string.permissions_accessibility_summary),
                     granted = statuses.accessibilityEnabled,
-                    onAction = { disclosure = DisclosureTarget.ACCESSIBILITY },
+                    onEnable = { disclosure = DisclosureTarget.ACCESSIBILITY },
+                    onManage = {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                    },
                 )
 
                 PermissionCard(
                     title = stringResource(R.string.permissions_notification_listener_title),
                     description = stringResource(R.string.permissions_notification_listener_summary),
                     granted = statuses.notificationListenerEnabled,
-                    onAction = { disclosure = DisclosureTarget.NOTIFICATION_LISTENER },
+                    onEnable = { disclosure = DisclosureTarget.NOTIFICATION_LISTENER },
+                    onManage = {
+                        runCatching {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        }
+                    },
                 )
 
                 PermissionCard(
                     title = stringResource(R.string.permissions_post_notifications_title),
                     description = stringResource(R.string.permissions_post_notifications_summary),
                     granted = statuses.postNotificationsGranted,
-                    onAction = {
+                    onEnable = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            openAppNotificationSettings(context)
                         }
                     },
+                    onManage = { openAppNotificationSettings(context) },
                 )
 
                 PermissionCard(
                     title = stringResource(R.string.permissions_battery_title),
                     description = stringResource(R.string.permissions_battery_summary),
                     granted = statuses.batteryOptimizationIgnored,
-                    onAction = {
+                    onEnable = {
                         val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                             data = Uri.parse("package:${context.packageName}")
                         }
                         runCatching { context.startActivity(intent) }
                     },
+                    onManage = { openBatteryOptimizationSettings(context) },
                 )
             }
         }
@@ -206,7 +222,8 @@ private fun PermissionCard(
     title: String,
     description: String,
     granted: Boolean,
-    onAction: () -> Unit,
+    onEnable: () -> Unit,
+    onManage: () -> Unit,
 ) {
     val palette = MaterialTheme.fokuslahColors
     FokuslahCard {
@@ -237,8 +254,47 @@ private fun PermissionCard(
         if (!granted) {
             FokuslahOutlinedPillButton(
                 text = stringResource(R.string.permissions_open_settings),
-                onClick = onAction,
+                onClick = onEnable,
             )
+        } else {
+            TextButton(
+                onClick = onManage,
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tabler_settings),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.permissions_manage_settings),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
+}
+
+private fun openAppNotificationSettings(context: android.content.Context) {
+    val notifIntent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+    if (runCatching { context.startActivity(notifIntent) }.isFailure) {
+        openAppDetailsSettings(context)
+    }
+}
+
+private fun openBatteryOptimizationSettings(context: android.content.Context) {
+    val batteryIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    if (runCatching { context.startActivity(batteryIntent) }.isFailure) {
+        openAppDetailsSettings(context)
+    }
+}
+
+private fun openAppDetailsSettings(context: android.content.Context) {
+    val detailsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.parse("package:${context.packageName}")
+    }
+    runCatching { context.startActivity(detailsIntent) }
 }
