@@ -97,6 +97,30 @@ fun FokuslahCard(
 }
 
 /**
+ * Compact pastel container tile (22dp radius) with custom composable content for Bento grids.
+ */
+@Composable
+fun FokuslahPastelTile(
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(FokuslahRadii.Tile),
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            content = content,
+        )
+    }
+}
+
+/**
  * Compact pastel metric / feature tile (22dp radius) for Bento dashboard grids.
  */
 @Composable

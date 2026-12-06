@@ -6,9 +6,15 @@ import com.stuckqueuevalley.fokuslah.data.api.EndpointRewriteInterceptor
 import com.stuckqueuevalley.fokuslah.data.api.TokenAuthenticator
 import com.stuckqueuevalley.fokuslah.data.local.EndpointConfigStorage
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
+import com.stuckqueuevalley.fokuslah.sdk.api.AnalyticsApi
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
 import com.stuckqueuevalley.fokuslah.sdk.api.EnforcementApi
+import com.stuckqueuevalley.fokuslah.sdk.api.FocusSessionsApi
+import com.stuckqueuevalley.fokuslah.sdk.api.HabitsApi
+import com.stuckqueuevalley.fokuslah.sdk.api.HydrationApi
+import com.stuckqueuevalley.fokuslah.sdk.api.TasksApi
+import com.stuckqueuevalley.fokuslah.sdk.api.UsersApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -84,4 +90,34 @@ object NetworkModule {
     @Singleton
     fun provideEnforcementApi(retrofit: Retrofit): EnforcementApi =
         retrofit.create(EnforcementApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideUsersApi(retrofit: Retrofit): UsersApi =
+        retrofit.create(UsersApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAnalyticsApi(retrofit: Retrofit): AnalyticsApi =
+        retrofit.create(AnalyticsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideFocusSessionsApi(retrofit: Retrofit): FocusSessionsApi =
+        retrofit.create(FocusSessionsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideTasksApi(retrofit: Retrofit): TasksApi =
+        retrofit.create(TasksApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideHabitsApi(retrofit: Retrofit): HabitsApi =
+        retrofit.create(HabitsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideHydrationApi(retrofit: Retrofit): HydrationApi =
+        retrofit.create(HydrationApi::class.java)
 }

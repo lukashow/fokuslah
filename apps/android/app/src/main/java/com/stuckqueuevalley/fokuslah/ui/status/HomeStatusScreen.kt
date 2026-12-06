@@ -6,13 +6,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,14 +28,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.sdk.model.ActiveFocusSessionDtoOutputSession
 import com.stuckqueuevalley.fokuslah.service.FokuslahAccessibilityService
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockSheet
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockUiState
@@ -41,13 +47,16 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahBadge
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahCard
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahGoalRing
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahOutlinedPillButton
+import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPastelTile
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionStatusChecker
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
 /**
  * Fokuslah Bento Home screen:
- * - Standard flavor: focused Hand Detection Companion status, daily goal ring, and device link.
+ * - Standard flavor: Live dashboard (greeting, active session, daily goal ring, focus &
+ *   productivity tiles, quick hydration log, Hand Detection Companion, devices).
  * - Full flavor: adds App Blocking lock status, policy switches, permissions, allowlist, and lockdown QR.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +65,7 @@ fun HomeStatusScreen(
     state: HomeStatusUiState,
     unlockState: UnlockUiState,
     onRefresh: () -> Unit,
+    onQuickLogWater: () -> Unit = {},
     onToggleFocusLock: (Boolean) -> Unit = {},
     onToggleDailyLock: (Boolean) -> Unit = {},
     onToggleSuppressNotifications: (Boolean) -> Unit = {},
@@ -78,11 +88,19 @@ fun HomeStatusScreen(
         serviceConnected &&
         PermissionStatusChecker.isAccessibilityEnabled(context)
     val enf = state.enforcement
+    val dash = state.dashboard
     val nowMs = System.currentTimeMillis()
     val isLocked = appBlockingEnabled && enf != null && enf.androidActive && nowMs < enf.validUntilEpochMs
     val blockingConfigured = appBlockingEnabled &&
         (isLocked || state.policy.androidFocusEnabled || state.policy.androidDailyEnabled)
     val palette = MaterialTheme.fokuslahColors
+
+    val goalTarget = dash.dailyTargetMinutes ?: enf?.dailyTargetMinutes
+    val goalProgress = if (dash.loaded) {
+        dash.dailyProductiveMinutes
+    } else {
+        enf?.dailyProgressMinutes?.toInt()?.coerceAtLeast(0) ?: 0
+    }
 
     FokuslahAuraBackground {
         Column(
@@ -98,8 +116,15 @@ fun HomeStatusScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = stringResource(R.string.app_name),
+                            text = if (!dash.displayName.isNullOrBlank()) {
+                                stringResource(R.string.home_greeting, dash.displayName)
+                            } else {
+                                stringResource(R.string.app_name)
+                            },
                             style = MaterialTheme.typography.headlineMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         FokuslahBadge(
                             text = stringResource(
@@ -111,8 +136,13 @@ fun HomeStatusScreen(
                     }
                 },
                 actions = {
-                    if (appBlockingEnabled) {
-                        IconButton(onClick = onRefresh, enabled = !state.isSyncing) {
+                    IconButton(onClick = onRefresh, enabled = !state.isSyncing) {
+                        if (state.isSyncing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
                             Icon(
                                 painter = painterResource(R.drawable.ic_tabler_refresh),
                                 contentDescription = stringResource(R.string.home_sync_now),
@@ -129,7 +159,136 @@ fun HomeStatusScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Hero card: Hand Detection Companion status (present in BOTH standard & full flavors)
+                // Live Active Focus Session banner (from Web/Desktop)
+                dash.activeSession?.let { active ->
+                    ActiveSessionCard(session = active)
+                }
+
+                // Today's focus goal ring (works in BOTH standard and full flavors)
+                if (goalTarget != null && goalTarget > 0) {
+                    val fraction = (goalProgress.toFloat() / goalTarget.toFloat()).coerceIn(0f, 1f)
+                    val percent = dash.dailyCompletionPercent ?: (fraction * 100).toInt()
+                    FokuslahCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        ) {
+                            FokuslahGoalRing(
+                                progress = fraction,
+                                centerLabel = "$percent%",
+                                centerSubtitle = stringResource(R.string.home_daily_goal_ring_label),
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.home_daily_goal_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.home_daily_goal_progress, goalProgress, goalTarget),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 2-column Bento KPI row: Today's Focus + Productivity
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FokuslahPastelTile(
+                        containerColor = palette.skyTile,
+                        contentColor = palette.onSkyTile,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_tabler_clock),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = formatMinutesCompact(dash.dailyFocusMinutes),
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_kpi_focus_today),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.onSkyTile.copy(alpha = 0.78f),
+                        )
+                    }
+                    FokuslahPastelTile(
+                        containerColor = palette.sageTile,
+                        contentColor = palette.onSageTile,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_tabler_sparkles),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = dash.dailyProductivityPercent?.let { "$it%" } ?: "—",
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_kpi_productivity),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.onSageTile.copy(alpha = 0.78f),
+                        )
+                    }
+                }
+
+                // Quick Hydration Bento tile with 1-tap +250ml button
+                FokuslahPastelTile(
+                    containerColor = palette.waterTile,
+                    contentColor = palette.onWaterTile,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_tabler_droplet),
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.home_hydration_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.home_hydration_summary,
+                                        dash.hydrationMl,
+                                        dash.hydrationCount,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.onWaterTile.copy(alpha = 0.82f),
+                                )
+                            }
+                        }
+                        FokuslahPillButton(
+                            text = stringResource(R.string.hydration_quick_add_250),
+                            onClick = onQuickLogWater,
+                            enabled = !dash.isLoggingWater,
+                        )
+                    }
+                }
+
+                // Hand Detection Companion card (BOTH standard & full flavors)
                 FokuslahCard(
                     containerColor = palette.lavenderTile,
                     contentColor = palette.onLavenderTile,
@@ -160,40 +319,6 @@ fun HomeStatusScreen(
                         contentColor = MaterialTheme.colorScheme.onSurface,
                         iconRes = R.drawable.ic_tabler_sparkles,
                     )
-                }
-
-                // Daily goal ring card (when server goal data is present)
-                val target = enf?.dailyTargetMinutes
-                if (target != null && target > 0) {
-                    val progress = enf.dailyProgressMinutes.toInt().coerceAtLeast(0)
-                    val fraction = (progress.toFloat() / target.toFloat()).coerceIn(0f, 1f)
-                    val percent = (fraction * 100).toInt()
-                    FokuslahCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        ) {
-                            FokuslahGoalRing(
-                                progress = fraction,
-                                centerLabel = "$percent%",
-                                centerSubtitle = stringResource(R.string.home_daily_goal_ring_label),
-                            )
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.home_daily_goal_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Text(
-                                    text = stringResource(R.string.home_daily_goal_progress, progress, target),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                )
-                            }
-                        }
-                    }
                 }
 
                 // Full flavor ONLY: App Blocking & Lockdown sections
@@ -347,6 +472,83 @@ fun HomeStatusScreen(
 }
 
 @Composable
+private fun ActiveSessionCard(session: ActiveFocusSessionDtoOutputSession) {
+    val palette = MaterialTheme.fokuslahColors
+    val phaseLabel = when (session.currentPhase) {
+        ActiveFocusSessionDtoOutputSession.CurrentPhase.FOCUS ->
+            stringResource(R.string.session_phase_focus)
+        ActiveFocusSessionDtoOutputSession.CurrentPhase.SHORT_BREAK ->
+            stringResource(R.string.session_phase_short_break)
+        ActiveFocusSessionDtoOutputSession.CurrentPhase.LONG_BREAK ->
+            stringResource(R.string.session_phase_long_break)
+        else -> stringResource(R.string.session_phase_focus)
+    }
+    val runStateLabel = when (session.runState) {
+        ActiveFocusSessionDtoOutputSession.RunState.RUNNING ->
+            stringResource(R.string.session_state_running)
+        ActiveFocusSessionDtoOutputSession.RunState.PAUSED ->
+            stringResource(R.string.session_state_paused)
+        ActiveFocusSessionDtoOutputSession.RunState.AUTO_PAUSED ->
+            stringResource(R.string.session_state_auto_paused)
+        else -> stringResource(R.string.session_state_running)
+    }
+    val progress = if (session.phasePlannedSeconds > 0) {
+        (session.phaseElapsedSeconds.toFloat() / session.phasePlannedSeconds.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val remainingMin = ((session.phasePlannedSeconds - session.phaseElapsedSeconds).coerceAtLeast(0) + 59) / 60
+
+    FokuslahCard(
+        containerColor = palette.peachTile,
+        contentColor = palette.onPeachTile,
+        borderColor = palette.cardBorder,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FokuslahBadge(
+                text = runStateLabel,
+                containerColor = palette.cardSurface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                iconRes = R.drawable.ic_tabler_flame,
+            )
+            Text(
+                text = stringResource(
+                    R.string.home_active_session_cycle,
+                    session.currentCycle,
+                    session.plannedCycles,
+                ),
+                style = MaterialTheme.typography.labelMedium,
+                color = palette.onPeachTile.copy(alpha = 0.8f),
+            )
+        }
+        Text(
+            text = session.name,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = stringResource(R.string.home_active_session_phase_remaining, phaseLabel, remainingMin),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.onPeachTile.copy(alpha = 0.84f),
+        )
+        LinearProgressIndicator(
+            progress = { progress },
+            color = palette.onPeachTile,
+            trackColor = palette.onPeachTile.copy(alpha = 0.18f),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(FokuslahPillShape),
+        )
+    }
+}
+
+@Composable
 private fun PolicySwitchRow(
     label: String,
     checked: Boolean,
@@ -368,5 +570,16 @@ private fun PolicySwitchRow(
             enabled = enabled,
             onCheckedChange = onCheckedChange,
         )
+    }
+}
+
+internal fun formatMinutesCompact(totalMinutes: Int): String {
+    val safe = totalMinutes.coerceAtLeast(0)
+    val hours = safe / 60
+    val mins = safe % 60
+    return when {
+        hours > 0 && mins > 0 -> "${hours}h ${mins}m"
+        hours > 0 -> "${hours}h"
+        else -> "${mins}m"
     }
 }

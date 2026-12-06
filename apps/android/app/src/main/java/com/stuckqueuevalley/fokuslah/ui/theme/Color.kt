@@ -43,6 +43,9 @@ data class FokuslahExtendedColors(
     val onSageTile: Color,
     val peachTile: Color,
     val onPeachTile: Color,
+    val mistTile: Color,
+    val onMistTile: Color,
+    val ringTrack: Color,
     val accentIndigo: Color,
 )
 
@@ -63,6 +66,9 @@ val LightFokuslahExtendedColors = FokuslahExtendedColors(
     onSageTile = FokuslahInk,
     peachTile = FokuslahPeach,
     onPeachTile = FokuslahInk,
+    mistTile = FokuslahMist,
+    onMistTile = FokuslahInkMuted,
+    ringTrack = Color(0xFFE6E6EC),
     accentIndigo = FokuslahLavenderStrong,
 )
 
@@ -83,6 +89,9 @@ val DarkFokuslahExtendedColors = FokuslahExtendedColors(
     onSageTile = Color(0xFFDDF6D4),
     peachTile = Color(0xFF422C22),
     onPeachTile = Color(0xFFFFEAE0),
+    mistTile = Color(0xFF24262E),
+    onMistTile = Color(0xFFC5C7D0),
+    ringTrack = Color(0xFF2B2D36),
     accentIndigo = Color(0xFFA7ABFF),
 )
 

@@ -6,9 +6,16 @@ import com.stuckqueuevalley.fokuslah.data.api.DeviceRepository
 import com.stuckqueuevalley.fokuslah.data.api.FakeDeviceIdStorage
 import com.stuckqueuevalley.fokuslah.data.api.FakeInstallationIdProvider
 import com.stuckqueuevalley.fokuslah.data.api.FakeTokenStorage
+import com.stuckqueuevalley.fokuslah.data.api.ProductivityRepository
 import com.stuckqueuevalley.fokuslah.sdk.FokuslahSdk
+import com.stuckqueuevalley.fokuslah.sdk.api.AnalyticsApi
 import com.stuckqueuevalley.fokuslah.sdk.api.AuthApi
 import com.stuckqueuevalley.fokuslah.sdk.api.DevicesApi
+import com.stuckqueuevalley.fokuslah.sdk.api.FocusSessionsApi
+import com.stuckqueuevalley.fokuslah.sdk.api.HabitsApi
+import com.stuckqueuevalley.fokuslah.sdk.api.HydrationApi
+import com.stuckqueuevalley.fokuslah.sdk.api.TasksApi
+import com.stuckqueuevalley.fokuslah.sdk.api.UsersApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -45,7 +52,16 @@ class SettingsViewModelTest {
         val devicesApi = retrofit.create(DevicesApi::class.java)
         val deviceRepo = DeviceRepository(devicesApi, FakeInstallationIdProvider(), OkHttpClient(), server.url("/").toString(), testDispatcher)
         val repo = AuthRepository(api, api, tokenStorage, FakeDeviceIdStorage(), deviceRepo, testDispatcher)
-        viewModel = SettingsViewModel(repo)
+        val productivityRepo = ProductivityRepository(
+            usersApi = retrofit.create(UsersApi::class.java),
+            analyticsApi = retrofit.create(AnalyticsApi::class.java),
+            focusSessionsApi = retrofit.create(FocusSessionsApi::class.java),
+            tasksApi = retrofit.create(TasksApi::class.java),
+            habitsApi = retrofit.create(HabitsApi::class.java),
+            hydrationApi = retrofit.create(HydrationApi::class.java),
+            io = testDispatcher,
+        )
+        viewModel = SettingsViewModel(repo, productivityRepo)
     }
 
     @After

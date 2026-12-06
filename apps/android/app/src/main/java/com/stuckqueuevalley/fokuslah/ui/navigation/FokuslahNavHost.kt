@@ -52,8 +52,12 @@ import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.EndpointSettingsViewModel
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsScreen
 import com.stuckqueuevalley.fokuslah.ui.settings.SettingsViewModel
+import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabScreen
+import com.stuckqueuevalley.fokuslah.ui.stats.StatsTabViewModel
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusScreen
 import com.stuckqueuevalley.fokuslah.ui.status.HomeStatusViewModel
+import com.stuckqueuevalley.fokuslah.ui.tasks.TasksTabScreen
+import com.stuckqueuevalley.fokuslah.ui.tasks.TasksTabViewModel
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
 object Routes {
@@ -229,6 +233,7 @@ fun FokuslahNavHost(
                     state = statusState,
                     unlockState = unlockState,
                     onRefresh = statusVm::refresh,
+                    onQuickLogWater = { statusVm.logQuickWater() },
                     onToggleFocusLock = statusVm::toggleFocusLock,
                     onToggleDailyLock = statusVm::toggleDailyLock,
                     onToggleSuppressNotifications = statusVm::toggleSuppressNotifications,
@@ -245,24 +250,27 @@ fun FokuslahNavHost(
                 )
             }
             composable(Routes.TASKS) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.nav_tasks,
-                    headlineRes = R.string.tab_tasks_headline,
-                    bodyRes = R.string.tab_tasks_body,
-                    iconRes = R.drawable.ic_tabler_list_check,
-                    accentContainer = palette.sageTile,
-                    accentContent = palette.onSageTile,
+                val vm: TasksTabViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                TasksTabScreen(
+                    state = state,
+                    onRefresh = vm::refresh,
+                    onSelectFilter = vm::setFilter,
+                    onToggleTaskDone = vm::toggleTaskDone,
+                    onCreateTask = vm::createTask,
+                    onClearCreateError = vm::clearCreateError,
+                    onToggleHabitCheckIn = vm::toggleHabitCheckIn,
+                    onLogWater = vm::logWater,
                     contentPadding = scaffoldPadding,
                 )
             }
             composable(Routes.STATS) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.nav_stats,
-                    headlineRes = R.string.tab_stats_headline,
-                    bodyRes = R.string.tab_stats_body,
-                    iconRes = R.drawable.ic_tabler_chart_bar,
-                    accentContainer = palette.peachTile,
-                    accentContent = palette.onPeachTile,
+                val vm: StatsTabViewModel = hiltViewModel()
+                val state by vm.state.collectAsStateWithLifecycle()
+                StatsTabScreen(
+                    state = state,
+                    onSelectRange = vm::selectRange,
+                    onRefresh = { vm.refresh() },
                     contentPadding = scaffoldPadding,
                 )
             }
@@ -303,9 +311,12 @@ fun FokuslahNavHost(
                 val vm: SettingsViewModel = hiltViewModel()
                 val endpointVm: EndpointSettingsViewModel = hiltViewModel()
                 val isLoggingOut by vm.isLoggingOut.collectAsStateWithLifecycle()
+                val profile by vm.profile.collectAsStateWithLifecycle()
                 val endpointState by endpointVm.state.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) { vm.loadProfile() }
                 SettingsScreen(
                     isLoggingOut = isLoggingOut,
+                    profile = profile,
                     onLogoutClick = {
                         vm.logout {
                             navController.navigate(Routes.LOGIN) {

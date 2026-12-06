@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Wire live Web productivity data into all four Android tabs — Bento Home dashboard (personalized greeting, live active focus session progress, daily goal ring, focus/productivity KPIs, 1-tap `+250 ml` hydration), interactive Tasks/Habits/Hydration tab (create/complete tasks, daily habit check-ins with streaks, water intake tracker), Stats tab (7d/30d KPI grid, custom Compose daily trend bar chart, recent session history), and Settings user profile card (M8-04).
 - **auth/web/android:** Add one-time PKCE (`S256`) browser sign-in handoff (`POST /api/v1/auth/handoff/issue`, `POST /api/v1/auth/handoff/exchange`, `/[locale]/android-handoff`, and `fokuslah://auth-callback` deep link) so Android users can sign in with Firebase Email/Password, Google, GitHub, or legacy accounts via the web app while preserving Firebase refresh-token revocation checks on Android sessions.
 - **db:** `pnpm db:seed-demo <email> <password> <display-name>` creates a local demo account with about a month of realistic activity, optional `--reset` and `--complete-onboarding`.
 - **web:** New habits now start from a builder dialog — plan with AI from an intended target, or fill the form manually. AI plans appear as editable, removable drafts saved in one go, and habits gained a description field (FR-TLS-11).

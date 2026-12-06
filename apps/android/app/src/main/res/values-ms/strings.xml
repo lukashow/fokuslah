@@ -224,11 +224,63 @@
     <string name="home_companion_ready_body">Mulakan sesi fokus di aplikasi web dan jemput telefon ini sebagai kamera pengesanan tangan pada peranti.</string>
     <string name="home_companion_on_device_badge">Pada peranti · Peribadi</string>
     <string name="home_daily_goal_ring_label">hari ini</string>
-    <string name="tab_tasks_headline">Tugasan, tabiat &amp; hidrasi</string>
-    <string name="tab_tasks_body">Senarai tugasan, tabiat harian dan penjejak air anda daripada aplikasi web akan tiba di sini seterusnya.</string>
-    <string name="tab_stats_headline">Analitik &amp; sejarah fokus</string>
-    <string name="tab_stats_body">Trend fokus, siri harian, skor produktiviti dan sesi terkini anda daripada aplikasi web akan tiba di sini seterusnya.</string>
-    <string name="tab_coming_soon_badge">Akan disegerak tidak lama lagi</string>
+
+    <!-- Papan Pemuka, Tugasan, Tabiat, Hidrasi & Statistik -->
+    <string name="home_greeting">Hai, %1$s</string>
+    <string name="home_kpi_focus_today">Fokus hari ini</string>
+    <string name="home_kpi_productivity">Produktiviti</string>
+    <string name="home_hydration_title">Hidrasi</string>
+    <string name="home_hydration_summary">%1$d ml · %2$d rekod hari ini</string>
+    <string name="hydration_quick_add_250">+250 ml</string>
+    <string name="hydration_quick_add_500">+500 ml</string>
+    <string name="hydration_progress_format">%1$d / %2$d ml</string>
+    <string name="hydration_glasses_count">%1$d rekod hari ini</string>
+    <string name="session_phase_focus">Fokus</string>
+    <string name="session_phase_short_break">Rehat pendek</string>
+    <string name="session_phase_long_break">Rehat panjang</string>
+    <string name="session_state_running">Sedang berlangsung</string>
+    <string name="session_state_paused">Dijeda</string>
+    <string name="session_state_auto_paused">Dijeda automatik</string>
+    <string name="home_active_session_cycle">Kitaran %1$d / %2$d</string>
+    <string name="home_active_session_phase_remaining">%1$s · baki ~%2$d min</string>
+
+    <string name="tasks_add_button">Tugasan baharu</string>
+    <string name="tasks_load_error">Tidak dapat memuatkan tugasan dan tabiat anda. Sila cuba lagi.</string>
+    <string name="habits_section_title">Tabiat harian</string>
+    <string name="habits_empty">Tiada tabiat aktif lagi. Cipta tabiat di aplikasi web dan tanda di sini.</string>
+    <string name="habit_today_progress">%1$d / %2$d hari ini</string>
+    <string name="habit_streak_days">Siri %1$dh</string>
+    <string name="habit_check_in_action">Tukar status tabiat</string>
+    <string name="tasks_section_title">Tugasan</string>
+    <string name="tasks_filter_active">Aktif</string>
+    <string name="tasks_filter_done">Selesai</string>
+    <string name="tasks_empty_active">Semua selesai! Tambah tugasan untuk merancang sesi seterusnya.</string>
+    <string name="tasks_empty_done">Belum ada tugasan selesai.</string>
+    <string name="task_priority_high">Tinggi</string>
+    <string name="task_priority_medium">Sederhana</string>
+    <string name="task_priority_low">Rendah</string>
+    <string name="task_estimate_minutes">%1$d min</string>
+    <string name="tasks_create_title">Tugasan baharu</string>
+    <string name="tasks_create_title_label">Tajuk tugasan</string>
+    <string name="tasks_create_estimate_label">Anggaran minit (pilihan)</string>
+    <string name="tasks_create_error">Tidak dapat mencipta tugasan. Sila cuba lagi.</string>
+    <string name="tasks_create_submit">Tambah</string>
+
+    <string name="stats_range_7d">7 hari</string>
+    <string name="stats_range_30d">30 hari</string>
+    <string name="stats_load_error">Tidak dapat memuatkan analitik buat masa ini. Sila cuba lagi.</string>
+    <string name="stats_kpi_focus_time">Masa fokus</string>
+    <string name="stats_kpi_productive_time">Produktif</string>
+    <string name="stats_kpi_goal_progress">Kemajuan matlamat</string>
+    <string name="stats_trend_title">Trend fokus harian</string>
+    <string name="stats_trend_empty">Selesaikan sesi fokus untuk melihat carta trend di sini.</string>
+    <string name="stats_recent_sessions_title">Sesi terkini</string>
+    <string name="stats_sessions_empty">Belum ada sesi fokus direkodkan.</string>
+    <string name="session_category_study">Belajar</string>
+    <string name="session_category_work">Kerja</string>
+    <string name="session_category_personal">Peribadi</string>
+    <string name="stats_session_duration">%1$d min fokus</string>
+    <string name="stats_session_productivity">%1$d%% produktif</string>
 
     <!-- General -->
     <string name="ok">OK</string>
