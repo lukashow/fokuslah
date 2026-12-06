@@ -40,10 +40,10 @@ export function FocusSceneBackdrop({ active = true }: { active?: boolean }) {
   const poster = (assets.data ?? []).find((asset) => asset.kind === 'BACKGROUND_IMAGE');
 
   // Drive the embedded player's volume (0–100; 0 mutes). The volume is only
-  // applied to the active layer; the fading layer stays silent. While the
-  // streaming radio plays, the video keeps running but stays muted.
-  const radioActive = store.isPlaying || store.currentId !== null;
-  const effectiveVolume = radioActive ? 0 : store.youtubeVolume;
+  // applied to the active layer; the fading layer stays silent. While a
+  // separate music track is playing, the video keeps running muted.
+  const separateMusicPlaying = store.isPlaying;
+  const effectiveVolume = separateMusicPlaying ? 0 : store.youtubeVolume;
   const muted = effectiveVolume <= 0;
   useEffect(() => {
     const element = iframe.current;

@@ -47,6 +47,8 @@ export function AmbienceProvider({ children }: { children: ReactNode }) {
       void element.play().catch(() => store.pause());
     } else {
       element.pause();
+      // A stale "playing" flag with no playable track must not keep ambience muted.
+      if (store.isPlaying) store.pause();
     }
   }, [store.isPlaying, track, store.pause]);
 

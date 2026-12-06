@@ -33,9 +33,9 @@ export function SceneMusicDrawer() {
     (asset) => asset.kind === 'MUSIC' && asset.source === 'STREAM',
   );
 
-  // While the streaming radio is selected, the YouTube video keeps playing
-  // but is muted: its slider is forced to 0 and disabled.
-  const radioActive = store.currentId !== null || store.isPlaying;
+  // Only actual playback mutes the video; a merely selected/paused track must
+  // leave the YouTube volume available.
+  const separateMusicPlaying = store.isPlaying;
 
   return (
     <div className="flex flex-col gap-2 p-4">
@@ -56,15 +56,15 @@ export function SceneMusicDrawer() {
                 type="range"
                 min={0}
                 max={100}
-                value={radioActive && hasStream ? 0 : store.youtubeVolume}
+                value={separateMusicPlaying ? 0 : store.youtubeVolume}
                 aria-label={t('youtubeVolume')}
-                disabled={radioActive && hasStream}
+                disabled={separateMusicPlaying}
                 onChange={(event) => store.setYoutubeVolume(Number(event.target.value))}
                 className="w-full accent-current disabled:opacity-50"
               />
             </label>
             <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-              {radioActive && hasStream ? 0 : store.youtubeVolume}
+              {separateMusicPlaying ? 0 : store.youtubeVolume}
             </span>
           </div>
           <p className="text-[11px] text-muted-foreground">{t('youtubeVolumeHint')}</p>
