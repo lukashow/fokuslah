@@ -759,7 +759,9 @@
     "SESSION_NOT_HOST": "只有计时设备可以执行该操作。",
     "TASK_NOT_FOUND": "该任务已不存在。",
     "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
-    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。"
+    "COMPANION_OFFER_CLOSED": "该手机请求已关闭。",
+    "MONITORING_CONSENT_REQUIRED": "开始前请先授权监控：在摄像头校准页面授权摄像头，或在“设置 → 监控”中授权屏幕监控。",
+    "CALIBRATION_REQUIRED": "开始监控会话前，请先校准摄像头。"
   },
   "onboarding": {
     "name": {
@@ -1022,7 +1024,7 @@
           "body": "可在“隐私与数据”中一次性导出 Fokuslah! 保存的全部数据。"
         }
       },
-      "reviewNote": "继续不会更改你注册时接受的条款，也不会授予任何新权限。"
+      "consentNote": "继续即表示你同意摄像头和屏幕监控。你可以稍后在“设置 → 监控”中撤回任一授权。"
     },
     "launch": {
       "eyebrow": "就绪",

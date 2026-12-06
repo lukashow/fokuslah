@@ -17,7 +17,13 @@ import { useAvailabilityQuery, useReplaceAvailabilityMutation } from '@/features
 import { useDevicesQuery } from '@/features/devices';
 import { findAvailabilityOverlaps } from '@/features/calendar/availability';
 import { TOUR_PENDING_KEY, resetSeenTours } from '@/features/dashboard-tour/guided-tour';
-import { useGoalsQuery, useMeQuery, useOnboardingStepMutation, useUpdateMeMutation } from './hooks';
+import {
+  useGoalsQuery,
+  useMeQuery,
+  useOnboardingStepMutation,
+  useSetConsentMutation,
+  useUpdateMeMutation,
+} from './hooks';
 import { OnboardingHeader } from './onboarding/onboarding-header';
 import { WelcomeStep } from './onboarding/welcome-step';
 import { GoalsStep } from './onboarding/goals-step';
@@ -172,12 +178,14 @@ function OnboardingFlow({
   const reduced = useReducedMotion();
   const step = useOnboardingStepMutation();
   const availability = useReplaceAvailabilityMutation();
+  const consent = useSetConsentMutation();
   const devices = useDevicesQuery();
 
   const [index, setIndex] = useState(Math.min(Math.max(initialScreen, 0), 5));
   const [direction, setDirection] = useState(1);
   const [savedWindows, setSavedWindows] = useState(windows);
   const [editingSchedule, setEditingSchedule] = useState(windows.length === 0);
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [draft, setDraft] = useState<OnboardingDraft>(() => ({
     category,
     aims,
@@ -185,8 +193,8 @@ function OnboardingFlow({
     ...initialSchedule(windows),
   }));
 
-  const busy = step.isPending || availability.isPending;
-  const failed = step.isError || availability.isError;
+  const busy = step.isPending || availability.isPending || consent.isPending;
+  const failed = step.isError || availability.isError || consent.isError;
 
   const patch = (next: Partial<OnboardingDraft>) =>
     setDraft((current) => ({ ...current, ...next }));
@@ -256,8 +264,13 @@ function OnboardingFlow({
   };
 
   const completePrivacyReview = () => {
-    // This checkpoint does not grant permission or record any new consent.
-    step.mutate({ step: 'PAIRING', data: {} }, { onSuccess: advance });
+    if (!privacyAgreed) return;
+    // The privacy review is the onboarding consent gesture: accepting it grants
+    // camera and screen monitoring for the current disclosure version. Browser
+    // enrichment stays a separate opt-in.
+    consent.mutate(['CAMERA_MONITORING', 'SCREEN_MONITORING'], {
+      onSuccess: () => step.mutate({ step: 'PAIRING', data: {} }, { onSuccess: advance }),
+    });
   };
 
   const finish = (startTour: boolean) => {
@@ -303,7 +316,8 @@ function OnboardingFlow({
     (index === 0 && !draft.category) ||
     (index === 1 && goalsInvalid) ||
     (index === 2 && replacesSchedule && scheduleInvalid) ||
-    (index === 3 && !(devices.data ?? []).some((device) => device.revokedAt === null));
+    (index === 3 && !(devices.data ?? []).some((device) => device.revokedAt === null)) ||
+    (index === 4 && !privacyAgreed);
 
   const variants = {
     enter: (move: number) => ({ opacity: 0, x: reduced ? 0 : move * 16 }),
@@ -417,7 +431,9 @@ function OnboardingFlow({
                 )
               ) : null}
               {index === 3 ? <EcosystemStep devices={devices.data ?? []} /> : null}
-              {index === 4 ? <PrivacyReviewStep /> : null}
+              {index === 4 ? (
+                <PrivacyReviewStep agreed={privacyAgreed} onAgreedChange={setPrivacyAgreed} />
+              ) : null}
               {index === 5 ? (
                 <LaunchStep name={name} dailyMinutes={draft.dailyMinutes} schedule={savedWindows} />
               ) : null}

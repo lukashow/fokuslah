@@ -759,7 +759,9 @@
     "SESSION_NOT_HOST": "Hanya peranti pemasa boleh melakukan itu.",
     "TASK_NOT_FOUND": "Tugasan ini tidak lagi wujud.",
     "COMPANION_OFFER_NOT_FOUND": "Permintaan telefon itu tidak lagi wujud.",
-    "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup."
+    "COMPANION_OFFER_CLOSED": "Permintaan telefon itu telah ditutup.",
+    "MONITORING_CONSENT_REQUIRED": "Benarkan pemantauan sebelum bermula: berikan persetujuan kamera dari skrin kalibrasi kamera, atau persetujuan skrin dalam Tetapan → Pemantauan.",
+    "CALIBRATION_REQUIRED": "Kalibrasi kamera anda sebelum memulakan sesi yang dipantau."
   },
   "onboarding": {
     "name": {
@@ -1022,7 +1024,7 @@
           "body": "Eksport semua yang Fokuslah! simpan, dalam satu fail, dari Privasi & data."
         }
       },
-      "reviewNote": "Meneruskan tidak mengubah penerimaan Terma semasa pendaftaran atau memberi sebarang kebenaran baharu."
+      "consentNote": "Meneruskan merekodkan persetujuan anda untuk pemantauan kamera dan skrin. Anda boleh menarik balik mana-mana satu kemudian dalam Tetapan → Pemantauan."
     },
     "launch": {
       "eyebrow": "Sedia",

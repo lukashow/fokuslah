@@ -9,7 +9,13 @@ const POINTS: ReadonlyArray<{ key: 'onDevice' | 'control' | 'export'; icon: Icon
   { key: 'export', icon: 'database' },
 ];
 
-export function PrivacyReviewStep() {
+export function PrivacyReviewStep({
+  agreed,
+  onAgreedChange,
+}: {
+  agreed: boolean;
+  onAgreedChange: (next: boolean) => void;
+}) {
   const t = useTranslations('onboarding.terms');
   const locale = useLocale();
 
@@ -64,7 +70,25 @@ export function PrivacyReviewStep() {
         </a>
       </div>
 
-      <p className="text-sm text-muted-foreground">{t('reviewNote')}</p>
+      <div className="flex flex-col gap-2 rounded-tile border border-black/10 p-4 dark:border-white/15">
+        <label className="flex items-start gap-3 text-sm text-ink dark:text-white">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-ink"
+            checked={agreed}
+            aria-describedby="privacy-consent-note privacy-monitoring-note"
+            onChange={(event) => onAgreedChange(event.target.checked)}
+          />
+          <span>{t('checkbox')}</span>
+        </label>
+        <p id="privacy-consent-note" className="text-xs text-muted-foreground">
+          {t('checkboxNote')}
+        </p>
+      </div>
+
+      <p id="privacy-monitoring-note" className="text-sm text-muted-foreground">
+        {t('consentNote')}
+      </p>
     </div>
   );
 }

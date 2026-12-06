@@ -12,6 +12,7 @@ const fixture = vi.hoisted(() => ({
   replaceSchedule: vi.fn(),
   save: vi.fn(),
   advance: vi.fn(),
+  consent: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({
@@ -53,6 +54,7 @@ vi.mock('./hooks', () => ({
   useGoalsQuery: fixture.goals,
   useUpdateMeMutation: () => ({ mutate: fixture.save }),
   useOnboardingStepMutation: () => ({ mutate: fixture.advance }),
+  useSetConsentMutation: () => ({ mutate: fixture.consent }),
 }));
 
 let container: HTMLDivElement;
@@ -67,6 +69,7 @@ beforeEach(() => {
   fixture.replaceSchedule.mockReset();
   fixture.save.mockReset();
   fixture.advance.mockReset();
+  fixture.consent.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -187,12 +190,30 @@ it('replaces saved windows only after an explicit change and Continue', async ()
   expect(fixture.advance).not.toHaveBeenCalled();
 });
 
-it('resumes at privacy review without recording second Terms consent', async () => {
+it('requires the privacy agreement and grants monitoring consent before advancing', async () => {
   await startAt('PAIRING');
   expect(container.querySelector('h1')?.textContent).toBe('title');
-  expect(container.textContent).toContain('reviewNote');
-  expect(container.querySelector('input[type=checkbox]')).toBeNull();
+  expect(container.textContent).toContain('checkboxNote');
+  expect(container.textContent).toContain('consentNote');
+
+  const checkbox = container.querySelector<HTMLInputElement>('input[type=checkbox]');
+  expect(checkbox).not.toBeNull();
+  const complete = Array.from(container.querySelectorAll('button')).find(
+    (candidate) => candidate.textContent?.trim() === 'completeSetup',
+  );
+  expect(complete?.disabled).toBe(true);
+
+  await act(async () => checkbox?.click());
+  expect(complete?.disabled).toBe(false);
   await clickButton('completeSetup');
+  expect(fixture.consent).toHaveBeenCalledExactlyOnceWith(
+    ['CAMERA_MONITORING', 'SCREEN_MONITORING'],
+    { onSuccess: expect.any(Function) },
+  );
+  expect(fixture.advance).not.toHaveBeenCalled();
+
+  const options = fixture.consent.mock.calls[0]?.[1] as { onSuccess: () => void };
+  await act(async () => options.onSuccess());
   expect(fixture.advance).toHaveBeenCalledExactlyOnceWith(
     { step: 'PAIRING', data: {} },
     { onSuccess: expect.any(Function) },

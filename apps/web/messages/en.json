@@ -759,7 +759,9 @@
     "SESSION_NOT_HOST": "Only the timer device can do that.",
     "TASK_NOT_FOUND": "This task no longer exists.",
     "COMPANION_OFFER_NOT_FOUND": "That phone request no longer exists.",
-    "COMPANION_OFFER_CLOSED": "That phone request has already closed."
+    "COMPANION_OFFER_CLOSED": "That phone request has already closed.",
+    "MONITORING_CONSENT_REQUIRED": "Allow monitoring before starting: grant camera consent from the camera calibration screen, or screen consent in Settings → Monitoring.",
+    "CALIBRATION_REQUIRED": "Calibrate your camera before starting a monitored session."
   },
   "onboarding": {
     "name": {
@@ -1022,7 +1024,7 @@
           "body": "Export everything Fokuslah! holds, in one file, from Privacy & data."
         }
       },
-      "reviewNote": "Continuing does not change your signup Terms acceptance or grant any new permissions."
+      "consentNote": "Continuing records your consent for camera and screen monitoring. You can withdraw either one later in Settings → Monitoring."
     },
     "launch": {
       "eyebrow": "Ready",
