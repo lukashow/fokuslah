@@ -1749,6 +1749,11 @@
       "loading": "Memuatkan hidrasi…",
       "error": "Jumlah hidrasi tidak dapat dimuatkan.",
       "addError": "Gelas itu tidak dapat disimpan."
+    },
+    "category": {
+      "STUDY": "Belajar",
+      "WORK": "Kerja",
+      "PERSONAL_PROJECT": "Projek peribadi"
     }
   },
   "analytics": {
@@ -1837,77 +1842,27 @@
       "notAvailable": "—",
       "seconds": "{seconds} s",
       "sources": {
-        "en": {
-          "FACE_ABSENT": "Face not visible",
-          "HEAD_OUT_OF_RANGE": "Head out of frame",
-          "GAZE_OUT_OF_RANGE": "Gaze away",
-          "HAND_IDLE": "Hands idle",
-          "PHONE_IN_HAND": "Phone in hand",
-          "SCREEN_IRRELEVANT": "Irrelevant screen",
-          "DISTRACTING_SITE": "Distracting site",
-          "MOBILE_DISCONNECTED": "Phone disconnected",
-          "BLOCKED_SITE": "Blocked site",
-          "BLOCKED_APP": "Blocked app"
-        },
-        "ms": {
-          "FACE_ABSENT": "Wajah tidak kelihatan",
-          "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
-          "GAZE_OUT_OF_RANGE": "Pandangan beralih",
-          "HAND_IDLE": "Tangan tidak aktif",
-          "PHONE_IN_HAND": "Telefon di tangan",
-          "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
-          "DISTRACTING_SITE": "Laman mengganggu",
-          "MOBILE_DISCONNECTED": "Telefon terputus",
-          "BLOCKED_SITE": "Laman disekat",
-          "BLOCKED_APP": "Apl disekat"
-        },
-        "zh-CN": {
-          "FACE_ABSENT": "未检测到人脸",
-          "HEAD_OUT_OF_RANGE": "头部离开画面",
-          "GAZE_OUT_OF_RANGE": "视线偏离",
-          "HAND_IDLE": "双手空闲",
-          "PHONE_IN_HAND": "手持手机",
-          "SCREEN_IRRELEVANT": "无关屏幕",
-          "DISTRACTING_SITE": "干扰网站",
-          "MOBILE_DISCONNECTED": "手机已断开",
-          "BLOCKED_SITE": "已拦截网站",
-          "BLOCKED_APP": "已拦截应用"
-        }
+        "FACE_ABSENT": "Wajah tidak kelihatan",
+        "HEAD_OUT_OF_RANGE": "Kepala di luar bingkai",
+        "GAZE_OUT_OF_RANGE": "Pandangan beralih",
+        "HAND_IDLE": "Tangan tidak aktif",
+        "PHONE_IN_HAND": "Telefon di tangan",
+        "SCREEN_IRRELEVANT": "Skrin tidak berkaitan",
+        "DISTRACTING_SITE": "Laman mengganggu",
+        "MOBILE_DISCONNECTED": "Telefon terputus",
+        "BLOCKED_SITE": "Laman disekat",
+        "BLOCKED_APP": "Apl disekat"
       },
       "categories": {
-        "en": {
-          "SOCIAL_MEDIA": "Social media",
-          "VIDEO_STREAMING": "Video streaming",
-          "GAMING": "Gaming",
-          "MESSAGING": "Messaging",
-          "NEWS": "News",
-          "SHOPPING": "Shopping",
-          "ENTERTAINMENT": "Entertainment",
-          "ADULT": "Adult content",
-          "OTHER": "Other"
-        },
-        "ms": {
-          "SOCIAL_MEDIA": "Media sosial",
-          "VIDEO_STREAMING": "Penstriman video",
-          "GAMING": "Permainan",
-          "MESSAGING": "Pemesejan",
-          "NEWS": "Berita",
-          "SHOPPING": "Beli-belah",
-          "ENTERTAINMENT": "Hiburan",
-          "ADULT": "Kandungan dewasa",
-          "OTHER": "Lain-lain"
-        },
-        "zh-CN": {
-          "SOCIAL_MEDIA": "社交媒体",
-          "VIDEO_STREAMING": "视频流媒体",
-          "GAMING": "游戏",
-          "MESSAGING": "即时通讯",
-          "NEWS": "新闻",
-          "SHOPPING": "购物",
-          "ENTERTAINMENT": "娱乐",
-          "ADULT": "成人内容",
-          "OTHER": "其他"
-        }
+        "SOCIAL_MEDIA": "Media sosial",
+        "VIDEO_STREAMING": "Penstriman video",
+        "GAMING": "Permainan",
+        "MESSAGING": "Pemesejan",
+        "NEWS": "Berita",
+        "SHOPPING": "Beli-belah",
+        "ENTERTAINMENT": "Hiburan",
+        "ADULT": "Kandungan dewasa",
+        "OTHER": "Lain-lain"
       }
     },
     "comparison": {
