@@ -326,6 +326,8 @@ export class UsersService {
       email: user.email,
       displayName: user.displayName,
       pronouns: user.pronouns,
+      profileStatus: user.profileStatus,
+      hasProfileAvatar: user.profileAvatarId !== null,
       createdAt: user.createdAt.toISOString(),
       role: user.role,
       status: user.status,
