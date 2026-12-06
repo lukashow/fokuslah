@@ -116,6 +116,7 @@ An extension-bound SCREEN start or restart without a ready authenticated install
 - Keyboard shortcuts on active page: `Space` pause/resume, `E` extend +5, `S` skip break (when in break). Shown in a help tooltip.
 - Session sounds are first-party `/sounds/*.webm` effects: start, last-five-second tick, rest finish and lose-focus. They respect the SOUND alert preference and notification volume; no third-party audio is requested.
 - Starting a session opens the active screen with a full-screen, centered preparation dialog. The session is paused for the countdown; "Give me another minute" adds 60 s (max 3, enabled only in the final 30 s of the current window) and Quit ends the session. The timer resumes only after the countdown reaches zero, and screen sampling stays paused throughout the preparation.
+- Focus Proctoring selected methods invert to the ink/white accent, and the panel header shows the selected count as n/5.
 - Required states: loading, no active session, active (focus/break/paused/auto-paused/host lost), ended, network offline banner (commands disabled, timer keeps displaying from last state).
 - Charts on summary use Recharts (focus vs violation timeline bar). The summary lists per-task focus and productive time, tasks completed during the session, and tasks quick-added.
 - Task panel data comes from `GET /tasks/panel?sessionId=` (productivity-tools FR-TLS-05a) and is invalidated on `session:updated` and task mutations.
