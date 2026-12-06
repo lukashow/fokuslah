@@ -62,8 +62,9 @@ System: AuditLog, LeaderboardEntry (P4)
 | Attribute             | Type              | Rules                                                                                                   |
 | --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
 | email                 | string            | Unique, stored lower-cased, trimmed. Max 254.                                                           |
-| firebaseUid           | string or null    | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for legacy accounts.     |
-| passwordHash          | string or null    | bcrypt cost 12 for legacy accounts; null for Firebase accounts. Never returned by any API.              |
+| firebaseUid           | string or null    | CR-0025: unique stable UID in the pinned Firebase Authentication project; null for password-only accounts before an explicit Firebase link.     |
+| firebaseApprovedMethods | map or null | CR-0033: approved Firebase sign-in method to stable provider subject; null for existing accounts not yet enrolled in linkage. No tokens or passwords. |
+| passwordHash          | string or null    | bcrypt cost 12 for legacy accounts; null for Firebase-only accounts; legacy accounts retain it after linking. Never returned by any API.              |
 | displayName           | string            | 2–50 chars.                                                                                             |
 | displayNameRequired | boolean | Compatibility marker for a nameless Firebase Web account created under CR-0030; an owner-scoped profile save clears it. A new CR-0031 signup supplies the display name before account creation. |
 | role                  | `UserRole`        | `USER` (default) or `ADMIN`. `ADMIN` only via seed.                                                     |

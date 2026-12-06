@@ -70,6 +70,9 @@ FR-AUTH-12 applies a separate Firebase exchange quota of 20/min per IP and a fur
 | `DELETE /auth/sessions/:id`          | Auth                      | —                                            | `204`                                   | `AUTH_SESSION_NOT_FOUND`                                                                                                                              |
 | `POST /auth/firebase`                | Public, Web Origin only   | `FirebaseExchangeSchema`                     | `200 AuthResultSchema`, Web cookie only | `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_NOT_VERIFIED`, `AUTH_EMAIL_TAKEN`, `AUTH_FIREBASE_SIGNUP_REQUIRED`, `AUTH_TERMS_OUTDATED`, `FEATURE_DISABLED` |
 | `POST /auth/firebase/deletion-proof` | Current Web session       | `FirebaseReauthSchema`                       | `201 FirebaseDeletionProofSchema`       | `AUTH_INVALID_CREDENTIALS`, `AUTH_EMAIL_NOT_VERIFIED`, `FEATURE_DISABLED`                                                                             |
+| `POST /auth/firebase/linking/methods` | Active Web owner | — | `200 FirebaseLinkMethods` | `FEATURE_DISABLED`, `FORBIDDEN` |
+| `POST /auth/firebase/linking/start` | Active Web owner; fresh original proof | `FirebaseLinkStartSchema` | `201 FirebaseLinkAttempt` | `AUTH_INVALID_CREDENTIALS`, `AUTH_LINK_CONFLICT`, `FEATURE_DISABLED`, `RATE_LIMITED` |
+| `POST /auth/firebase/linking/complete` | Same active Web session | `FirebaseLinkCompleteSchema` | `204` | `AUTH_TOKEN_INVALID`, `AUTH_INVALID_CREDENTIALS`, `AUTH_LINK_CONFLICT`, `FEATURE_DISABLED`, `RATE_LIMITED` |
 
 `AuthResultSchema` = `{ accessToken, accessTokenExpiresAt, refreshToken?: string (non-web only), user: MeSchema }`. `MeSchema` is defined in `users` (id, email, displayName, role, status, emailVerified, userCategory, focusAims, onboardingCompleted, onboarding { completed, nextStep }, preferences summary: locale, theme, timezone).
 

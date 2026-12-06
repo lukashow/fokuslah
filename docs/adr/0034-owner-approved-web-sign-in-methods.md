@@ -1,14 +1,14 @@
 # ADR 0034: Enforce Web sign-in method links at the Fokuslah! broker
 
-**Status:** Proposed · 2026-12-06
+**Status:** Accepted · 2026-12-06
 
 ## Context
 
-[CR-0033](../change-requests/CR-0033-link-web-sign-in-methods.md) approves one Fokuslah! account with explicitly linked Google, GitHub or email/password sign-in, including legacy admins. Approval of the feature does not select the storage and enforcement design below. This proposal would amend [ADR 0032](./0032-firebase-web-auth-broker.md) only for explicit owner-authorized linkage.
+[CR-0033](../change-requests/CR-0033-link-web-sign-in-methods.md) approves one Fokuslah! account with explicitly linked Google, GitHub or email/password sign-in, including legacy admins. This decision amends [ADR 0032](./0032-firebase-web-auth-broker.md) only for explicit owner-authorized linkage.
 
 The current identity constraint requires exactly one of the local password hash and Firebase UID. A legacy account cannot retain its password and gain a UID under that rule. In addition, Firebase may attach providers in some sign-in scenarios independently of the app’s linking attempt. The fact that a provider appears on the upstream record must not alone increase the methods that can sign into Fokuslah!, especially for an administrator.
 
-## Proposed decision
+## Decision
 
 - Use a generated, non-destructive migration. Permit either credential or both, never neither. Preserve the current user row, role, original password, email uniqueness and unique Firebase UID.
 - Persist app-approved Web methods, including their stable provider identity where applicable, independently of an upstream provider update. Do not store provider access tokens or passwords in the binding. Require the stable UID and approved method in the broker for linked accounts, including when the mutation feature flag is off. Check the expected identity before Firebase-origin refresh as applicable; legacy password-origin sessions remain legacy sessions.
@@ -20,6 +20,11 @@ The current identity constraint requires exactly one of the local password hash 
 ## Consequences
 
 The app can keep old admin passwords working while admitting a verified additional method without a new local account. An app-authorized provider record adds a small schema and lifecycle surface, including concurrency, purge and rollout tests. It lets the app reject an upstream-only or partially completed link without disabling the original sign-in. Exact endpoint shapes and provider return handling belong in the auth spec after approval.
+
+## Release gates
+
+- A previously unmanaged account with a single proven existing Firebase method can enroll that method as its baseline. If the upstream record already lists multiple methods, preserve existing sign-in and withhold new linking until a trusted baseline is established.
+- A successful emulator run does not qualify real providers. Verify real GitHub primary-email and provider-subject proof, Google and password linking, Chrome and Firefox, compatibility for existing multi-method records, and the targeted database upgrade before enabling the production flags.
 
 ## Alternatives considered
 
