@@ -30,6 +30,7 @@ type Phase = 'select' | 'review';
 /** Upload up to three PDF/image briefs and review AI-extracted fixed commitments. */
 export function FixedExtractionDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations('calendarSetup.extract');
+  const tSetup = useTranslations('calendarSetup');
   const tError = useTranslations('errors');
   const extract = useExtractFixedCommitmentsMutation();
   const create = useCreateFixedBlockMutation();
@@ -252,7 +253,7 @@ export function FixedExtractionDialog({ open, onClose }: { open: boolean; onClos
                       className="items-start rounded-tile border border-black/10 px-3 dark:border-white/15"
                     >
                       <span className="text-xs text-muted-foreground">
-                        {t(`categories.${suggestion.category}`)} ·{' '}
+                        {tSetup(`categories.${suggestion.category}`)} ·{' '}
                         {suggestion.weekdays.map((day) => t(`weekdays.${day}`)).join(', ')} ·{' '}
                         {suggestion.startTime}–{suggestion.endTime}
                       </span>
