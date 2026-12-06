@@ -37,7 +37,7 @@ Fokuslah! is a focus accountability app for individual students and professional
 
 </p>
 
-> [!NOTE]
+> [!TIP]
 >
 > ### Looking For Demo Link?
 >
@@ -45,7 +45,12 @@ Fokuslah! is a focus accountability app for individual students and professional
 > 
 > Alternatively, if you want to run the app locally, please follow the instructions below.
 
+> [!NOTE]
+> ### Contribute to this project?
+> 
 > See [project state](docs/PROJECT_STATE.md) for what is implemented and the [roadmap](docs/ROADMAP.md) for delivery order.
+>
+> Due to limited time, this is the standard implementation of the project. More extended features will be shipped in near future.
 
 # Features
 
