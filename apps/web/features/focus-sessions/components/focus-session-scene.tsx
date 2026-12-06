@@ -24,9 +24,9 @@ export type SceneDrawerId = 'background' | 'music' | 'stats' | 'tasks' | 'screen
  * The immersive focus scene (WEB_DEMO FocusPage step 5): the rounded scene
  * container with its background, and the HUD — the six HUD controls on the
  * right (background, soundscapes, stats, tasks, screen monitoring, due
- * habits) with their stacked drawers (the goals count lives inside the tasks
- * drawer), and the session controls in the middle. Widgets without a real
- * backend (live camera, vision drawer, telemetry) are intentionally not shown.
+ * habits) with one open drawer at a time (the goals count lives inside the
+ * tasks drawer), and the session controls in the middle. Widgets without a
+ * real backend (live camera, vision drawer, telemetry) are intentionally not shown.
  */
 export function FocusSessionScene({
   session,
@@ -49,14 +49,14 @@ export function FocusSessionScene({
   habitsDrawer?: React.ReactNode;
 }) {
   const t = useTranslations('focus.scene');
-  const [drawers, setDrawers] = useState<SceneDrawerId[]>([]);
+  const [drawer, setDrawer] = useState<SceneDrawerId | null>(null);
   const [screenDetails, setScreenDetails] = useState<HTMLDivElement | null>(null);
   const overview = useAnalyticsOverviewQuery('DAILY');
   const taskPanel = useSessionTaskPanelQuery(session.id);
 
-  const toggle = (id: SceneDrawerId) =>
-    setDrawers((open) => (open.includes(id) ? open.filter((x) => x !== id) : [...open, id]));
-  const close = (id: SceneDrawerId) => setDrawers((open) => open.filter((x) => x !== id));
+  const toggle = (id: SceneDrawerId) => setDrawer((open) => (open === id ? null : id));
+  const close = (id: SceneDrawerId) =>
+    setDrawer((open) => (open === id ? null : open));
 
   const goals = taskPanel.data?.selected ?? [];
   const doneGoals = goals.filter((task) => task.status === 'DONE').length;
@@ -113,8 +113,8 @@ export function FocusSessionScene({
         {/* Top row: the page header on the left, the HUD controls pinned to the
           right. The controls stay on one row (no wrap) so the header keeps a
           fixed height; on narrow screens the header sits above them. The
-          stacked drawer rail anchors to the controls container, so open
-          drawers always hang below the buttons. */}
+          drawer anchors to the controls container, so it always hangs below
+          the buttons. */}
         <div className="relative z-20 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="grid min-w-0 flex-1 gap-2">
             {header}
@@ -125,7 +125,7 @@ export function FocusSessionScene({
               {controls
                 .filter((button) => button.id !== 'screen' || renderScreenHud)
                 .map((button) => {
-                  const active = drawers.includes(button.id);
+                  const active = drawer === button.id;
                   return (
                     <button
                       key={button.id}
@@ -147,43 +147,39 @@ export function FocusSessionScene({
                 })}
             </div>
 
-            {/* The stacked drawer rail: open drawers pile up below the HUD
-              control buttons, overlaying (not displacing) the session
-              content. Each newly opened drawer stacks below the previously
-              opened one. */}
+            {/* A single open drawer below the HUD controls; opening another
+              replaces it so the active scene keeps enough room. */}
             <div className="design-scrollbar pointer-events-none absolute right-0 top-[calc(100%+0.75rem)] z-20 flex max-h-[60dvh] w-[calc(100vw-2rem)] flex-col items-end gap-3 overflow-y-auto pb-1 sm:w-80">
               <AnimatePresence initial={false}>
-                {renderScreenHud && drawers.includes('screen') ? (
+                {renderScreenHud && drawer === 'screen' ? (
                   <SceneDrawerCard key="screen" onClose={() => close('screen')}>
                     <div ref={setScreenDetails} />
                   </SceneDrawerCard>
                 ) : null}
-                {drawers
-                  .filter((id) => id !== 'screen')
-                  .map((id) => (
-                    <SceneDrawerCard key={id} onClose={() => close(id)}>
-                      {id === 'background' ? <SceneBackgroundDrawer /> : null}
-                      {id === 'music' ? <SceneMusicDrawer /> : null}
-                      {id === 'stats' ? (
-                        <SceneStatsDrawer
-                          focusHours={focusHours}
-                          goalPct={goalPct}
-                          doneGoals={doneGoals}
-                          openGoals={goals.length - doneGoals}
-                        />
-                      ) : null}
-                      {id === 'tasks' ? (
-                        <SceneTasksDrawer
-                          sessionId={session.id}
-                          connectionId={connectionId}
-                          currentTaskId={session.currentTaskId}
-                          doneGoals={doneGoals}
-                          totalGoals={goals.length}
-                        />
-                      ) : null}
-                      {id === 'habits' ? habitsDrawer : null}
-                    </SceneDrawerCard>
-                  ))}
+                {drawer && drawer !== 'screen' ? (
+                  <SceneDrawerCard key={drawer} onClose={() => close(drawer)}>
+                    {drawer === 'background' ? <SceneBackgroundDrawer /> : null}
+                    {drawer === 'music' ? <SceneMusicDrawer /> : null}
+                    {drawer === 'stats' ? (
+                      <SceneStatsDrawer
+                        focusHours={focusHours}
+                        goalPct={goalPct}
+                        doneGoals={doneGoals}
+                        openGoals={goals.length - doneGoals}
+                      />
+                    ) : null}
+                    {drawer === 'tasks' ? (
+                      <SceneTasksDrawer
+                        sessionId={session.id}
+                        connectionId={connectionId}
+                        currentTaskId={session.currentTaskId}
+                        doneGoals={doneGoals}
+                        totalGoals={goals.length}
+                      />
+                    ) : null}
+                    {drawer === 'habits' ? habitsDrawer : null}
+                  </SceneDrawerCard>
+                ) : null}
               </AnimatePresence>
             </div>
           </div>
