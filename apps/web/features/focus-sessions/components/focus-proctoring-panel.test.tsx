@@ -262,8 +262,16 @@ describe('Focus Proctoring cards', () => {
     const extensionDialog = document.getElementById('extension-install-heading')?.closest('dialog');
     expect(extensionDialog).toBeTruthy();
     expect(within(extensionDialog as HTMLElement).getByText('body')).toBeTruthy();
-    expect(within(extensionDialog as HTMLElement).getByText('chrome')).toBeTruthy();
-    expect(within(extensionDialog as HTMLElement).getByText('firefox')).toBeTruthy();
+    expect(
+      within(extensionDialog as HTMLElement)
+        .getByRole('link', { name: /chrome/ })
+        .getAttribute('href'),
+    ).toBe('https://chromewebstore.google.com/detail/fokuslah/icplnblgggnhmgelhidpmgpogaabbhdj');
+    expect(
+      within(extensionDialog as HTMLElement)
+        .getByRole('link', { name: /firefox/ })
+        .getAttribute('href'),
+    ).toBe('https://addons.mozilla.org/en-US/firefox/addon/fokuslah/');
   });
 
   it('opens the Android install dialog without triggering a companion offer when no Android device is registered', () => {

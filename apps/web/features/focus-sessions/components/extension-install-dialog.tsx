@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge, PillButton } from '@/components/design';
+import { EXTENSION_STORE_URLS } from '@/lib/extension-store-urls';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -21,12 +22,12 @@ const STORE_LINKS: ReadonlyArray<{
   {
     key: 'chrome',
     icon: 'brand-chrome',
-    href: 'https://chromewebstore.google.com/search/fokuslah',
+    href: EXTENSION_STORE_URLS.chrome,
   },
   {
     key: 'firefox',
     icon: 'brand-firefox',
-    href: 'https://addons.mozilla.org/en-US/firefox/search/?q=fokuslah',
+    href: EXTENSION_STORE_URLS.firefox,
   },
 ];
 

@@ -7,6 +7,7 @@ import { useMeQuery } from '../hooks';
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge, PillButton } from '@/components/design';
+import { EXTENSION_STORE_URLS } from '@/lib/extension-store-urls';
 
 /**
  * Browser-extension setup during onboarding: install from a store, then sign
@@ -16,12 +17,12 @@ const STORE_LINKS: ReadonlyArray<{ key: 'chrome' | 'firefox'; icon: IconName; hr
   {
     key: 'chrome',
     icon: 'brand-chrome',
-    href: 'https://chromewebstore.google.com/detail/fokuslah/icplnblgggnhmgelhidpmgpogaabbhdj',
+    href: EXTENSION_STORE_URLS.chrome,
   },
   {
     key: 'firefox',
     icon: 'brand-firefox',
-    href: 'https://addons.mozilla.org/en-US/firefox/addon/fokuslah/',
+    href: EXTENSION_STORE_URLS.firefox,
   },
 ];
 
