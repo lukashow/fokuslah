@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPLIED |
 | Requested by | Project requester |
 | Date | 2026-12-08 |
 | Phase | P1 (Web onboarding, M2, M7; M8 if Android behavior changes) |
@@ -24,13 +24,13 @@
 - In **Scene background**, **Help me to pick one** uses the shuffle icon and picks a different available first-party background using the usual selection path. Disable the button if there is no alternative. Do not pick a saved YouTube URL or open a new permission prompt or external request. Preserve reduced-motion behavior.
 - Immediately after app and extension setup, before privacy review, add a **Blocking preferences** step. **I want to block…** shows five example domains per category, based on the existing Games, Social Media, Video & Streaming, News, and Shopping presets. Provide select-all and individual choices; start with none selected on first visit. Keep draft selection on Back and let users continue with none. Show a tip: “You can change these anytime in Settings → App & Website Blocking.”
 - On Continue, copy only selected domains into the signed-in user's website distraction list, using existing domain normalization and limits. Do not duplicate entries, remove anything on Back/revisit, reset custom rules, change an existing allowlist strategy, or change when the browser locks apply. Existing extension and permission gates still apply.
-- On that step, **I want to block my phone…** offers **During my focus session** as the initial display choice if there is no saved preference. The second option is pending. Do not grant permissions, start capture, override saved choices from a mount, or enable Android enforcement when the flag or device capability is unavailable. Continue only saves the user's confirmed preference; normal configured Android apps, permissions, and unlocks still apply.
+- On that step, **I want to block my phone…** offers **During my focus session** as the initial display choice if there is no saved preference. The second option is **Until I reach my daily focus goal**. This is the existing productive-minutes policy, not task completion. Do not grant permissions, start capture, override saved choices from a mount, or enable Android enforcement when the flag or device capability is unavailable. Continue only saves the user's confirmed preference; normal configured Android apps, permissions, and unlocks still apply.
 
 ## 3. Decisions
 
 | Question | Decision | Decided by |
 | --- | --- | --- |
-| When should the second phone option block? | Pending. The literal request starts blocking **after** the last task is done. The opposite wording, **until** all tasks are done, also needs new task-based rules. Recommended for smaller scope: **Until I reach my daily focus goal**, which reuses the existing productive-minutes rule, not task completion. | Requester |
+| When should the second phone option block? | Approved: **Until I reach my daily focus goal**, using existing productive minutes and local-day behavior. | Requester |
 | How to handle existing users? | Preserve stored choices and completed onboarding. Opening this step alone writes nothing. If a saved browser strategy is Allowlist, display that the new entries do not replace it; preserve the strategy. | Proposed |
 | Which catalog supplies domains? | Reuse the first-party admin-managed distraction-site presets. Expand existing defaults to five examples per category; do not overwrite custom admin presets or create a second catalog. | Proposed |
 
@@ -64,4 +64,4 @@
 
 ## 5. Application Log
 
-Proposal only. No code, live settings, or deployment changed.
+Approved on 2026-12-08. Applied locally. Web and API unit checks, the users API e2e suite, the production-mode Web build and both Android flavor compiles passed. No rollout. Existing website preset rows are expanded by a controlled seed rerun only when the original items are unchanged. For Android, build capability is declared on device registration; older apps do not report the capability, and enabling a preference does not grant permissions.

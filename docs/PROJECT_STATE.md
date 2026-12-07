@@ -172,6 +172,8 @@ Delivery order, specs and completion criteria are authoritative in [ROADMAP.md](
 
 ## 2a. Active Work
 
+CR-0052: Focus shortcuts and blocking onboarding are implemented on the local feature branch. The Web and API checks, API users e2e, Web build and both Android flavor compiles passed; final focused Chromium verification is tracked separately. No deployment.
+
 One row per work item currently in progress or paused (written by agents via the `fokuslah-handoff` skill; cleared when the item is done).
 
 | Item            | Status                                           | Branch / next step                                                                                                                                                                                                                                                                                                                                                                                          |

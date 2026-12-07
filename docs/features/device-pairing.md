@@ -101,3 +101,7 @@ Unit: code generation alphabet/length, hashing. API e2e: AC-DEV-01…10 (concurr
 For browser registration, verify that competing live logins leave the original binding intact; after sign-out or expiry, the new login receives the original device ID. Retrying from either login never reverses explicit device removal.
 
 **SCREEN setup:** Registration alone never proves readiness (CR-0024: SCREEN is browser-only; the extension has no screen role). See BR-SCR-15.
+
+### Android app-blocking build capability (CR-0052)
+
+Android registration may include the X-Fokuslah-App-Blocking header (1 for a supporting build, 0 for an unsupported build). A missing header leaves existing capability metadata untouched. Web onboarding uses this build signal with the Android enforcement flag; it is not a grant of AccessibilityService or notification permissions.

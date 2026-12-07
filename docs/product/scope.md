@@ -16,6 +16,8 @@ The product will be developed incrementally across six phases.
 
 ### 1. User Management & Preferences
 
+Web onboarding includes an optional step for copying suggested website blocks and confirming Android blocking timing (CR-0052).
+
 - CR-0046 retires email/password registration. Google and GitHub remain registration options through the Web broker; an existing account can use email and its reusable sign-in token on Web and Extension. Existing password sign-in remains during the transition. CR-0025 introduced the default-off Firebase Web broker; CR-0046 retains Google/GitHub and sign-in for existing password credentials. Verified returning Web users sign in from either auth entry point. Under CR-0031, new Firebase Web users verify their provider identity first, then enter their display name and accept current Terms before Fokuslah! creates an account. Existing CR-0030 users with a pending name keep their resumable onboarding step.
 - Web users may prove their original sign-in and explicitly link Google or GitHub to the same account (CR-0033 as amended by CR-0046). Legacy accounts and admins qualify on the same terms. Same-email matching alone never authorizes a link. Linked legacy credentials remain usable in the extension and Android; those clients do not gain Firebase-native sign-in.
 - Web Settings includes a private Account page for profile details, sign-in methods, and Privacy & Data (CR-0034). Private profile photos and manually chosen profile status belong to Account only (CR-0035).
@@ -54,6 +56,8 @@ The calendar is where users describe their week and plan focus time.
 - Completed focus sessions are shown on the calendar for review.
 
 ### 3. Pomodoro Focus Sessions
+
+The active-session preparation wait may be skipped after setup, and the scene picker can shuffle to another first-party background (CR-0052).
 
 Allow users to create and manage structured productivity sessions.
 

@@ -16,6 +16,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **web:** Skip the preparation countdown when ready, shuffle first-party Focus backgrounds, and pick website presets and phone-blocking timing during onboarding (CR-0052).
+
 - **android:** Add on-device blocklist **Presets** (Games, Social Media, Video & Entertainment, Messaging, Shopping) using a hybrid curated package map plus Android native `ApplicationInfo.category` / `FLAG_IS_GAME` classification, with one-tap immediate Enable/Disable per category, per-category app detail pages, a Presets button under the Blocked Apps search bar, and a Blocked Apps shortcut above Phone Blocking Policy in Settings (M8-03).
 - **web:** Add a self-hosted animated cozy-fireplace scene with the procedural fire, embers, snowfall and live clock, selectable by every user from both settings and the active-session background drawer. Existing installations receive the new stock backgrounds through a migration.
 - **web:** Add eight self-hosted stock scene backgrounds (rose leaf, George Peabody Library, Mühlviertel, sunrise pier, desk, blue ice cave, library shelves, hilltop castle), compressed to WebP.

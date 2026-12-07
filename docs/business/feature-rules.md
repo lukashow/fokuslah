@@ -314,6 +314,8 @@ The planner operates on the **unified task hierarchy** (CR-0020): a planning pro
 
 CR-0048: If no enforcement policy row exists, browser Focus Mode uses the on default and the blocklist strategy. Saving it off overrides the default. Existing settings, Daily Accountability, Android enforcement, and the lock conditions above do not change.
 
+CR-0052: Onboarding preset selection copies only new owner-scoped domains with the focus flag enabled. It preserves existing enforcement settings and target flags.
+
 **Notification release:** Daily lock alone does not snooze. Break/manual pause alone does not end focus lock. Stop issuing or renewing snoozes when authority is lost (including effective unlock, session end or state expiry). Android redelivers originals on its schedule; do not recreate withdrawn notifications or override channel, ringer or DND settings. Shipping requires a tested, disclosed maximum lag from loss of lock, including early end. This does not change NR-03 for Fokuslah!'s own notifications.
 
 **Local usage (P2, privacy-gated):** Only after separate documented PRV-05 clearance and an optional OS Usage Access grant may setup rank launchable apps by foreground time over the local calendar window in §13 (including today) and show daily totals on-device. Query OS aggregates on demand; no cache/history, backup, export, network, analytics or logs. Discard app-held results after use or on revocation. Manual selection and baseline companion behavior remain available; missing/partial data is not evidence of distraction.
