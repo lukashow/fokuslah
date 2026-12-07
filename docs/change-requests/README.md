@@ -74,3 +74,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0047](./CR-0047-retire-legacy-password-auth.md) | Retire legacy password sign-in | APPROVED | P1 (M1-04, Extension, Android) | 2026-12-07 |
 | [CR-0048](./CR-0048-default-browser-focus-mode.md) | Enable browser Focus Mode by default | APPLIED | P1 (M7) | 2026-12-07 |
 | [CR-0049](./CR-0049-task-details-ai-suggestions.md) | Use task details in Web AI suggestions | APPLIED | P1 (M2-02, M2-03, M2-04) | 2026-12-07 |
+| [CR-0052](./CR-0052-focus-shortcuts-and-onboarding-blocking.md) | Focus shortcuts and onboarding blocking presets | PROPOSED | P1 (Web onboarding, M2, M7) | 2026-12-08 |
