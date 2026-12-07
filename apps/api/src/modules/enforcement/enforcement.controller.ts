@@ -72,7 +72,7 @@ export class EnforcementController {
   @ZodResponse({ status: 200, type: BrowserEnforcementStateDto })
   @ApiErrors('FEATURE_DISABLED')
   getState(@CurrentUser() u: User) {
-    return this.state.get(u.id);
+    return this.state.get(u.id, u.clientType === 'ANDROID');
   }
 
   @Post('temporary-unlock')
@@ -85,7 +85,7 @@ export class EnforcementController {
   @ApiErrors('FEATURE_DISABLED', 'ENFORCEMENT_UNLOCK_NOT_ALLOWED', 'VALIDATION_FAILED')
   async temporary(@CurrentUser() u: User, @Body() input: TemporaryUnlockDto) {
     await this.overrides.temporary(u.id, input.minutes);
-    return this.state.refresh(u.id);
+    return this.state.refresh(u.id, u.clientType === 'ANDROID');
   }
 
   @Post('emergency-unlock')
@@ -103,7 +103,7 @@ export class EnforcementController {
   )
   async emergency(@CurrentUser() u: User, @Body() input: EmergencyUnlockDto) {
     await this.overrides.emergency(u.id, input.phrase, u.role);
-    return this.state.refresh(u.id);
+    return this.state.refresh(u.id, u.clientType === 'ANDROID');
   }
 
   @Post('intercepts')

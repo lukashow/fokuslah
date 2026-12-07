@@ -34,11 +34,11 @@ export class EnforcementStateService {
   currentVersion(owner: string) {
     return this.leases.current(owner);
   }
-  get(owner: string) {
-    return this.compute(owner, false);
+  get(owner: string, androidOnly = false) {
+    return this.compute(owner, false, androidOnly);
   }
-  refresh(owner: string) {
-    return this.compute(owner, true);
+  refresh(owner: string, androidOnly = false) {
+    return this.compute(owner, true, androidOnly);
   }
   /** Hook for existing modules: never fail a committed focus/goal change because a push failed. */
   async changed(owner: string) {
@@ -49,14 +49,29 @@ export class EnforcementStateService {
       this.logger.warn('Enforcement refresh deferred; existing lease will expire');
     }
   }
-  private async compute(owner: string, force: boolean): Promise<EnforcementState> {
+  private async compute(
+    owner: string,
+    force: boolean,
+    androidOnly: boolean,
+  ): Promise<EnforcementState> {
     if (!this.anyEnabled) throw new AppException('FEATURE_DISABLED');
     for (;;) {
       const prior = await this.leases.read(owner);
       const now = this.clock.now();
       const input = await this.reader.read(owner, now, Boolean(this.env.FEATURE_ENFORCEMENT));
       const version = Math.max((prior?.version ?? 0) + 1, +now);
-      const state = computeEnforcementState({ ...input, version }, now);
+      // A browser-only lock must not enter Android's offline policy as a phone Focus Mode opt-in.
+      const androidState = this.env.FEATURE_ENFORCEMENT
+        ? computeEnforcementState(
+            { ...input, settings: { ...input.settings, focusModeEnabled: false }, version },
+            now,
+          )
+        : undefined;
+      const state =
+        this.env.FEATURE_BROWSER_ENFORCEMENT || !androidState
+          ? computeEnforcementState({ ...input, version }, now)
+          : androidState;
+      const result = androidOnly && androidState ? androidState : state;
       // Only the digest and lease metadata enter Redis, never the list of domains or packages.
       const signature = createHash('sha256')
         .update(
@@ -65,6 +80,7 @@ export class EnforcementStateService {
             state.dailyLock,
             state.web,
             state.android,
+            androidState?.focusLock,
             state.unlock,
             input.daily.nextMidnight,
           ]),
@@ -77,10 +93,15 @@ export class EnforcementStateService {
         Date.parse(prior.validUntil) > +now
       )
         return {
-          ...state,
+          ...result,
           version: prior.version,
           computedAt: prior.computedAt,
-          validUntil: prior.validUntil,
+          // Only Android focus has a rolling boundary; don't shorten a phone-only
+          // daily or idle lease to the browser Focus Mode's rolling deadline.
+          validUntil:
+            result === androidState && result !== state && !result.focusLock.active
+              ? result.validUntil
+              : prior.validUntil,
         };
       const boundaries: number[] = [];
       if (state.focusLock.active) boundaries.push(+now + ENFORCEMENT_REFRESH_MINUTES * 60_000);
@@ -101,21 +122,25 @@ export class EnforcementStateService {
       if (this.env.FEATURE_BROWSER_ENFORCEMENT) {
         this.realtime.toEnforcementBrowser(owner, state);
       }
-      if (this.env.FEATURE_ENFORCEMENT) {
-        this.realtime.toEnforcementAndroid(owner, state);
+      if (androidState) {
+        this.realtime.toEnforcementAndroid(owner, androidState);
         // FR-ENF-03: FCM data message ENFORCEMENT_SYNC carries only version.
         void this.pushFcmSync(owner, state.version);
-        if (state.android.active && state.focusLock.active && state.focusLock.sessionId) {
+        if (
+          androidState.android.active &&
+          androidState.focusLock.active &&
+          androidState.focusLock.sessionId
+        ) {
           await this.queue.scheduleAckTimeout?.(
             owner,
-            state.focusLock.sessionId,
+            androidState.focusLock.sessionId,
             state.version,
             ENFORCEMENT_ACK_TIMEOUT_SECONDS * 1000,
           );
         }
       }
       if (due) await this.queue.schedule(owner, due);
-      return state;
+      return result;
     }
   }
   private async pushFcmSync(owner: string, version: number): Promise<void> {

@@ -86,7 +86,7 @@ export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnAppli
     if (!lease) await this.versions.removeMissing(owner);
     else if (lease.due > 0 && lease.due <= +this.clock.now()) await this.recover(owner);
   }
-  /** Also reconcile opted-in owners after an interrupted post-commit hook/Redis restart.
+  /** Also reconcile owners with active or configured enforcement after an interrupted post-commit hook/Redis restart.
    * The maintenance inventory contains only IDs; calculations always read by owner. */
   async reconcile() {
     const page = 100;
@@ -101,7 +101,11 @@ export class EnforcementRefreshWorker implements OnApplicationBootstrap, OnAppli
     }
     let after: string | undefined;
     for (;;) {
-      const owners = await this.reader.configuredOwners(after, page);
+      const owners = await this.reader.configuredOwners(
+        after,
+        page,
+        this.env.FEATURE_BROWSER_ENFORCEMENT,
+      );
       for (const owner of owners) await this.recover(owner);
       if (owners.length < page) break;
       after = owners.at(-1);

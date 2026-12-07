@@ -6,6 +6,7 @@ import {
   dailyStats,
   devices,
   distractionTargets,
+  enforcementSettings,
   productivityGoals,
   users,
   type Database,
@@ -23,6 +24,7 @@ import { DB } from '../src/infrastructure/database/database.module';
 import { RealtimeEmitter } from '../src/infrastructure/realtime/realtime-emitter';
 import { REDIS } from '../src/infrastructure/redis/redis.module';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
+import { EnforcementStateReader } from '../src/modules/enforcement/enforcement-state.reader';
 import { screenFixture } from './fixtures/screen-check';
 
 describe('M7-01 browser-only enforcement HTTP boundary', () => {
@@ -119,6 +121,117 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
       })
       .expect(404);
   });
+  it('CR-0048: defaults only unsaved policies to browser Focus Mode and preserves a saved off choice', async () => {
+    env.FEATURE_BROWSER_ENFORCEMENT = true;
+    const other = await fixture();
+    const reader = app.get(EnforcementStateReader);
+    const settingsRows = () =>
+      db.select().from(enforcementSettings).where(eq(enforcementSettings.userId, owner.id));
+
+    expect(await settingsRows()).toEqual([]);
+    expect(
+      (
+        await http
+          .get(base + '/settings')
+          .set(headers())
+          .expect(200)
+      ).body,
+    ).toEqual({
+      focusModeEnabled: true,
+      webStrategy: 'BLOCKLIST',
+      dailyAccountabilityEnabled: false,
+    });
+    expect(await settingsRows()).toEqual([]);
+    expect(
+      (
+        await http
+          .get(base + '/state')
+          .set(headers())
+          .expect(200)
+      ).body,
+    ).toMatchObject({
+      focusLock: { active: true },
+      dailyLock: { active: false },
+      web: { mode: 'BLOCKLIST' },
+      android: { active: false },
+    });
+    expect(await reader.configuredOwners(undefined, 100, false)).not.toContain(owner.id);
+    const ordered = [owner.id, other.id].sort();
+    expect(await reader.configuredOwners(undefined, 1, true)).toEqual(ordered.slice(0, 1));
+    expect(await reader.configuredOwners(ordered[0], 1, true)).toEqual(ordered.slice(1));
+
+    await http
+      .patch(base + '/settings')
+      .set(headers())
+      .send({ focusModeEnabled: false })
+      .expect(200);
+    expect(
+      (
+        await http
+          .get(base + '/settings')
+          .set(headers())
+          .expect(200)
+      ).body.focusModeEnabled,
+    ).toBe(false);
+    expect(
+      (
+        await http
+          .get(base + '/state')
+          .set(headers())
+          .expect(200)
+      ).body.focusLock.active,
+    ).toBe(false);
+    expect(await reader.configuredOwners(undefined, 100, true)).not.toContain(owner.id);
+    expect(await settingsRows()).toEqual([
+      expect.objectContaining({
+        focusModeEnabled: false,
+        dailyAccountabilityEnabled: false,
+        androidFocusEnabled: false,
+        androidDailyEnabled: false,
+      }),
+    ]);
+    const initialized = await http
+      .patch(base + '/settings')
+      .set(headers('WEB', other))
+      .send({ webStrategy: 'BLOCKLIST' })
+      .expect(200);
+    expect(initialized.body.focusModeEnabled).toBe(true);
+  });
+
+  it.each([false, true])(
+    'CR-0048: does not expose the browser default as Android focus opt-in (browser flag %s)',
+    async (browserFlag) => {
+      env.FEATURE_BROWSER_ENFORCEMENT = browserFlag;
+      env.FEATURE_ENFORCEMENT = true;
+      const push = vi.spyOn(app.get(RealtimeEmitter), 'toEnforcementAndroid');
+      const state = await http
+        .get(base + '/state')
+        .set(headers('ANDROID'))
+        .expect(200);
+      expect(state.body).toMatchObject({
+        focusLock: { active: false },
+        dailyLock: { active: false },
+        web: { mode: 'OFF' },
+        android: { active: false },
+      });
+      expect(push).toHaveBeenCalledWith(
+        owner.id,
+        expect.objectContaining({
+          focusLock: { active: false },
+          android: expect.objectContaining({ active: false }),
+        }),
+      );
+      if (browserFlag) {
+        const web = await http
+          .get(base + '/state')
+          .set(headers('EXTENSION'))
+          .expect(200);
+        expect(web.body.focusLock.active).toBe(true);
+        expect(web.body.version).toBe(state.body.version);
+      }
+    },
+  );
+
   it('validates goal and unlock gates, commits owner rules, increments version, and masks Android', async () => {
     env.FEATURE_BROWSER_ENFORCEMENT = true;
     const auth = headers(),
@@ -198,7 +311,7 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     await http
       .patch(base + '/settings')
       .set(auth)
-      .send({ dailyAccountabilityEnabled: true })
+      .send({ dailyAccountabilityEnabled: true, focusModeEnabled: false })
       .expect(200);
     const state = async () =>
       (

@@ -26,9 +26,9 @@ import { AppException } from '../../common/errors/app.exception';
 export class EnforcementStateReader {
   constructor(@Inject(DB) private readonly db: Database) {}
 
-  async configuredOwners(after: string | undefined, limit: number) {
-    const rows = await this.db
-      .select({ id: settings.userId })
+  async configuredOwners(after: string | undefined, limit: number, browserEnabled: boolean) {
+    const saved = this.db
+      .select({ id: sql<string>`${settings.userId}`.as('owner_id') })
       .from(settings)
       .where(
         and(
@@ -40,9 +40,28 @@ export class EnforcementStateReader {
           ),
           after ? gt(settings.userId, after) : undefined,
         ),
-      )
-      .orderBy(settings.userId)
-      .limit(limit);
+      );
+
+    // Missing policies only need scheduled refresh while a browser focus lock can be active.
+    const hasPolicy = this.db
+      .select({ userId: settings.userId })
+      .from(settings)
+      .where(eq(settings.userId, focusSessions.userId));
+    const unsaved = this.db
+      .select({ id: sql<string>`${focusSessions.userId}`.as('owner_id') })
+      .from(focusSessions)
+      .where(
+        and(
+          eq(focusSessions.status, 'ACTIVE'),
+          notExists(hasPolicy),
+          after ? gt(focusSessions.userId, after) : undefined,
+        ),
+      );
+    const eligible =
+      browserEnabled && DEFAULT_WEB_ENFORCEMENT_SETTINGS.focusModeEnabled
+        ? saved.unionAll(unsaved)
+        : saved;
+    const rows = await eligible.orderBy(({ id }) => id).limit(limit);
     return rows.map((row) => row.id);
   }
 
