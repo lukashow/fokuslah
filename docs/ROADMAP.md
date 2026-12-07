@@ -55,6 +55,8 @@ CR-0048 is a Web enforcement follow-up for M7-01/M7-03/M7-05: verify the default
 | M2-04 Focus sessions web (setup with task picker, active page with task panel, summary, history) | same                                                                                                                             | AC-SES-12, 17 + Playwright session flow pass                             |
 | M2-05 Analytics & dashboard                                                                      | [features/analytics.md](./features/analytics.md) (schedule adherence and "Today's plan" land in M5)                              | AC-ANL-01…08 pass (AC-ANL-08 per-task clause; large-task total in M9-02) |
 
+**CR-0049 (M2-02–04):** Reuse task notes for Web task fill and session drafts. Verify optional details, owner isolation, and unchanged screening.
+
 ### M3 — Attention Monitoring
 
 | WP                                                                               | Spec                                                                                                   | Done when                                                                                                                                                                                                                                                   |

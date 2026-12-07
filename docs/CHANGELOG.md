@@ -40,6 +40,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Changed
 
 - **web, api:** Turn browser Focus Mode on by default for accounts without saved blocking settings. Preserve existing choices and leave Daily Accountability and Android settings unchanged (CR-0048).
+- **web, api:** Add optional task details and use them in task and focus-session AI suggestions, with a Generating… state and high reasoning on supported text models (CR-0049).
 - **web:** Add install actions, QR-only Standard and Extended Android downloads in Devices and onboarding (with an Extended-only code in focus-session blocking setup), and icon-only installed or registered states in Device integration.
 - **auth:** Web and Extension can use one shared permanent sign-in token. Only explicit regeneration from Account Settings replaces it. Web signup uses Google and GitHub. The legacy password-registration endpoint no longer creates accounts; existing password access is retained during transition. (CR-0046)
 - **web:** Show only Google and GitHub in Account sign-in methods and add a Web sign-in token guide alongside the extension guide (CR-0046).

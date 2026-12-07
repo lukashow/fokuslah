@@ -60,6 +60,8 @@ Use a versioned planning prompt and schema; missing stages in older fixtures mea
 
 The screen worker schedules checks; it has no provider credentials, quota authority or verdict output. For `screen-relevance.v2`, validate BR-SCR-13 consent, freshness, owner/binding, surface match and strict field bounds before constructing the prompt. Treat title/route/category as untrusted delimited data inside the existing budget; discard on completion or error. No context in the returned schema, logs, traces or queue. Withhold enrichment unless the configured provider's retention terms/settings support transient processing, including error paths; no-training alone is insufficient.
 
+The task-fill and session-draft JSON calls may include bounded task notes as delimited task data. Request high effort only on supported configured text models; use the existing default otherwise. The screen-classification request is unchanged: it does not receive the task notes field. Its existing intended-activity input can contain the editable, user-reviewed session description.
+
 ## 4. Prompt Rules
 
 - Prompts are versioned files (`*.v<N>.ts`) exporting a builder function; changing behavior = new version file; the version is logged with each call.

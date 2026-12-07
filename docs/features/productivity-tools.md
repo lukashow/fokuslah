@@ -24,6 +24,7 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 | FR-TLS-26 | The `/tasks` list renders the hierarchy nested: indented children, expand/collapse per parent, collapse state persisted client-side. Each task at every level has a due-date picker; a task with `deadlineAfterAncestor = true` shows a warning with the ancestor's date. Quick-add inside a subtree sets that parent's `parentId`. |
 | FR-TLS-27 | `DELETE /tasks/:id` deletes the whole subtree (BR-TLS-13); the client shows a confirm dialog naming the descendant count and the future blocks to be cancelled. |
 | FR-TLS-28 | The Add-task panel offers **Plan task for me**. The dialog accepts 1–3 PDF/JPG/JPEG/PNG files at most 1 MB each plus an optional 250-character context note. `POST /tasks/plan` sends memory-only files to the configured AI model and returns suggested tasks (`title`, `dueDate`, `estimatedMinutes`, `priority`) and a 1–2 paragraph overall rationale. The user ticks individual suggestions or **Select all**, then creates them as normal tasks. Completed tasks remain authored as `TODO`; no planner project or stage is created. |
+| FR-TLS-29 | Web Add task shows optional **Task details** below Title (existing notes field). **Fill it for me** uses title and optional current details to propose priority and estimate; it does not save the task. Show **Generating…** while pending, prevent repeat clicks, and retain input on error. |
 
 ### API
 
@@ -37,6 +38,9 @@ The Pomodoro timer utility from the scope **is** the focus session feature (an u
 | `POST /tasks/reorder` | `{ parentId?: uuid, ids: uuid[] }` | `204` | `TASK_NOT_FOUND`, `TASK_PARENT_INVALID` |
 | `POST /tasks/plan`    | multipart `files[]` (1–3 PDF/JPEG/PNG, ≤ 1 MB each) + optional `context` (≤ 250 chars) | `{ tasks, rationale }` | `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_UNSUPPORTED`, `AI_PROVIDER_UNAVAILABLE`, `AI_INVALID_OUTPUT` |
 | `GET /tasks/panel`    | `sessionId`           | `SessionTaskPanelSchema`                                                  | `SESSION_NOT_FOUND`                     |
+
+
+**CR-0049:** `POST /tasks/fill` accepts `TaskFillRequestSchema` (title and optional notes) and returns `200 TaskFillResultSchema`. Existing title-only requests remain valid.
 
 ### UI
 
