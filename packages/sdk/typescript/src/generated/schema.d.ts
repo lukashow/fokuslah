@@ -905,6 +905,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/distraction-targets/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add several distraction targets in one request */
+        post: operations["distractionTargets_createMany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/distraction-targets/from-preset": {
         parameters: {
             query?: never;
@@ -3075,6 +3092,17 @@ export interface components {
             /** @enum {string} */
             type: "DOMAIN" | "APP_NAME";
             value: string;
+        };
+        CreateDistractionTargetsDto: {
+            targets: {
+                blockInFocusMode?: boolean;
+                blockUntilDailyGoal?: boolean;
+                /** @enum {string} */
+                category: "SOCIAL_MEDIA" | "VIDEO_STREAMING" | "GAMING" | "MESSAGING" | "NEWS" | "SHOPPING" | "ENTERTAINMENT" | "ADULT" | "OTHER";
+                /** @enum {string} */
+                type: "DOMAIN" | "APP_NAME";
+                value: string;
+            }[];
         };
         CreateFixedBlockDto: {
             /** @enum {string} */
@@ -7615,6 +7643,47 @@ export interface operations {
                 };
             };
             /** @description DISTRACTION_TARGET_LIMIT, DISTRACTION_TARGET_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    distractionTargets_createMany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDistractionTargetsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistractionTargetDto_Output"][];
+                };
+            };
+            /** @description VALIDATION_FAILED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description DISTRACTION_TARGET_LIMIT */
             409: {
                 headers: {
                     [name: string]: unknown;

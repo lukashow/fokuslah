@@ -3389,6 +3389,62 @@
         ],
         "type": "object"
       },
+      "CreateDistractionTargetsDto": {
+        "additionalProperties": false,
+        "properties": {
+          "targets": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "blockInFocusMode": {
+                  "type": "boolean"
+                },
+                "blockUntilDailyGoal": {
+                  "type": "boolean"
+                },
+                "category": {
+                  "enum": [
+                    "SOCIAL_MEDIA",
+                    "VIDEO_STREAMING",
+                    "GAMING",
+                    "MESSAGING",
+                    "NEWS",
+                    "SHOPPING",
+                    "ENTERTAINMENT",
+                    "ADULT",
+                    "OTHER"
+                  ],
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "DOMAIN",
+                    "APP_NAME"
+                  ],
+                  "type": "string"
+                },
+                "value": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "category"
+              ],
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "type": "object"
+      },
       "CreateFixedBlockDto": {
         "additionalProperties": false,
         "properties": {
@@ -15952,6 +16008,61 @@
           }
         },
         "summary": "Add a distraction target",
+        "tags": [
+          "Distraction targets"
+        ]
+      }
+    },
+    "/api/v1/distraction-targets/bulk": {
+      "post": {
+        "operationId": "distractionTargets_createMany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDistractionTargetsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DistractionTargetDto_Output"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "VALIDATION_FAILED"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "DISTRACTION_TARGET_LIMIT"
+          }
+        },
+        "summary": "Add several distraction targets in one request",
         "tags": [
           "Distraction targets"
         ]
