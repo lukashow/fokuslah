@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES } from '@fokuslah/shared';
@@ -15,6 +16,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const login = useLoginMutation();
+  const [legacyPassword, setLegacyPassword] = useState(params.get('reset') === 'success');
 
   // Only same-origin relative `next` targets are honoured (user flows §2).
   const target = legacyLoginTarget(params.get('next')) ?? APP_ROUTES.DASHBOARD;
@@ -36,7 +38,11 @@ export function LoginForm() {
       {params.get('reset') === 'success' ? <p role="status">{t('reset.success')}</p> : null}
 
       <AuthForm
-        labels={{ email: t('login.email'), password: t('login.password') }}
+        key={legacyPassword ? 'password' : 'token'}
+        labels={{
+          email: t('login.email'),
+          password: t(legacyPassword ? 'login.password' : 'firebase.signInToken'),
+        }}
         submit={t('login.submit')}
         submitting={t('login.submitting')}
         busy={login.isPending}
@@ -44,7 +50,7 @@ export function LoginForm() {
           try {
             const result = await login.mutateAsync({
               email: values.email ?? '',
-              password: values.password ?? '',
+              password: legacyPassword ? (values.password ?? '') : (values.password?.trim() ?? ''),
             });
             if (result.user.status === 'PENDING_VERIFICATION') {
               router.push(APP_ROUTES.VERIFY_EMAIL_PENDING);
@@ -61,13 +67,26 @@ export function LoginForm() {
           }
         }}
       >
-        <div className="flex justify-end">
-          <Link
-            className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
-            href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
+        <div className="flex flex-wrap justify-between gap-2">
+          <button
+            type="button"
+            className="text-sm text-muted-foreground"
+            disabled={login.isPending}
+            onClick={() => {
+              setLegacyPassword(!legacyPassword);
+              login.reset();
+            }}
           >
-            {t('login.forgotPassword')}
-          </Link>
+            {t(legacyPassword ? 'firebase.useSignInToken' : 'firebase.existingPassword')}
+          </button>
+          {legacyPassword && (
+            <Link
+              className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
+              href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
+            >
+              {t('login.forgotPassword')}
+            </Link>
+          )}
         </div>
       </AuthForm>
 

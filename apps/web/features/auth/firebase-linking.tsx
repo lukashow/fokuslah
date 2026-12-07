@@ -6,7 +6,6 @@ import { APP_ROUTES, AUTH_FIREBASE_REAUTH_SECONDS, hasUsableGitHubEmail } from '
 import {
   FirebaseLinkMethodsSchema,
   FirebaseLinkAttemptSchema,
-  RegisterSchema,
   type FirebaseLinkMethod,
 } from '@fokuslah/schemas';
 import { z } from 'zod';
@@ -27,7 +26,9 @@ import type { FirebaseUser } from './firebase-client';
 import { authErrorCode } from './hooks';
 
 const loadSdk = () => import('./firebase-client');
-const methods = ['google.com', 'github.com', 'password'] as const;
+const targets = ['google.com', 'github.com'] as const;
+type Target = (typeof targets)[number];
+const methods = [...targets, 'password'] as const;
 const accountMethodsUrl = APP_ROUTES.SETTINGS_ACCOUNT + '#sign-in-methods';
 type Client = Awaited<ReturnType<typeof loadSdk>>;
 type Result = Awaited<ReturnType<Client['sdk']['signInWithPopup']>>;
@@ -77,7 +78,8 @@ async function proof(
   // Emulator credentials are synthetic; the broker still verifies the ID token.
   const githubAccessToken =
     method === 'github.com' && !firebaseAuthEmulatorUrl()
-      ? (client.sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken ?? priorGitHubToken)
+      ? (client.sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken ??
+        priorGitHubToken)
       : undefined;
   return {
     idToken: await result.user.getIdToken(true),
@@ -147,19 +149,19 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
   const locale = useLocale();
   const accountHref = `/${locale}${accountMethodsUrl}`;
   const backToAccount = useRef<HTMLAnchorElement>(null);
-  const directMethod = methods.find((method) => method === requestedMethod);
+  const directMethod = targets.find((method) => method === requestedMethod);
   const direct = directMethod !== undefined;
   const restored = useAuthStore(({ restored }) => restored);
   const owner = useAuthStore(({ session }) => session?.userId);
   const [state, setState] = useState<Methods>();
-  const [target, setTarget] = useState<FirebaseLinkMethod>('github.com');
+  const [target, setTarget] = useState<Target>('github.com');
   const [original, setOriginal] = useState<FirebaseLinkMethod>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [attempt, setAttempt] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [problem, setProblem] = useState<'failed' | 'conflict' | 'expired' | 'passwordPolicy'>();
+  const [problem, setProblem] = useState<'failed' | 'conflict' | 'expired'>();
   // Retrying an already-attached upstream method still starts a new local attempt.
   const [retryMethod, setRetryMethod] = useState<FirebaseLinkMethod>();
   const retryExisting = retryMethod === target;
@@ -178,7 +180,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         .then(clearProviderSession)
         .catch(() => undefined);
     }
-    if (restored && owner) {
+    if (restored && owner && requestedMethod !== 'password') {
       let pendingReturn = sessionStorage.getItem(redirectKey) !== null;
       void (async () => {
         const { data: body, error } = await api.POST('/auth/firebase/linking/methods', {});
@@ -189,10 +191,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         }
         const data = parsed.data;
         setState(data);
-        const choices = methods.filter(
-          (method) =>
-            !data.methods.includes(method) && !(method === 'password' && data.legacyPassword),
-        );
+        const choices = targets.filter((method) => !data.methods.includes(method));
         const choice =
           choices.find((method) => method === requestedMethod) ??
           (choices.includes('github.com') ? 'github.com' : choices[0]);
@@ -368,27 +367,11 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     const user = originalUser.current;
     let result: Result;
     let githubAccessToken: string | undefined;
-    if (target === 'password') {
-      const address = user?.email;
-      if (!user || !address) throw new Error('Original sign-in required');
-      if (!RegisterSchema.shape.password.safeParse(password).success) {
-        setProblem('passwordPolicy');
-        return;
-      }
-      if (!retryExisting)
-        await client.sdk.linkWithCredential(
-          user,
-          client.sdk.EmailAuthProvider.credential(address, password),
-        );
-      if (!current()) {
-        await client.sdk.signOut(auth);
-        return;
-      }
-      result = await client.sdk.signInWithEmailAndPassword(auth, address, password);
-    } else if (
+    if (
       !user ||
       retryExisting ||
-      (firebaseAuthEmulatorUrl() && user.providerData?.some(({ providerId }) => providerId === target))
+      (firebaseAuthEmulatorUrl() &&
+        user.providerData?.some(({ providerId }) => providerId === target))
     ) {
       // An interrupted local attempt may already have attached the provider upstream.
       // The API still verifies the target proof against the original attempt's UID.
@@ -427,12 +410,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     if (current()) setDone(true);
   }
 
-  const available = state
-    ? methods.filter(
-        (method) =>
-          !state.methods.includes(method) && !(method === 'password' && state.legacyPassword),
-      )
-    : [];
+  const available = state ? targets.filter((method) => !state.methods.includes(method)) : [];
   const methodLabel = (method: FirebaseLinkMethod) =>
     t(method === 'google.com' ? 'google' : method === 'github.com' ? 'github' : 'password');
   const directAlreadyConnected = !!(directMethod && state && !available.includes(directMethod));
@@ -446,6 +424,14 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
   const showOriginalPicker =
     !direct || originalChoices.length !== 1 || originalChoices[0] !== original;
   const directActionClass = direct ? authActionClass : undefined;
+  if (requestedMethod === 'password') {
+    return (
+      <section className="mx-auto w-full max-w-[420px] space-y-4">
+        <AuthErrorAlert>{t('failed')}</AuthErrorAlert>
+        <Link href={accountMethodsUrl}>{t('back')}</Link>
+      </section>
+    );
+  }
   if (direct && !problem && (!restored || (owner && (!state || busy || done)))) {
     return (
       <section className="mx-auto w-full max-w-[420px]">
@@ -515,15 +501,6 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
             {attempt ? (
               <>
                 <p>{t('finish', { method: methodLabel(target) })}</p>
-                {target === 'password' ? (
-                  <AuthPasswordInput
-                    label={t('newPassword')}
-                    autoComplete="new-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                ) : null}
                 <PillButton type="submit" className={directActionClass} disabled={busy}>
                   {retryExisting ? t('verifyAgain') : t('connect', { method: methodLabel(target) })}
                 </PillButton>

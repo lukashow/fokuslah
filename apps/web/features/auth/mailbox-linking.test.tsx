@@ -171,7 +171,7 @@ it('never follows an unexpected authorization origin', async () => {
   });
 });
 
-it('only sends a password from the explicitly submitted mailbox action', async () => {
+it('CR-0046: an old password setup link is unavailable and submits no data', async () => {
   emulator.url.mockReturnValue('http://127.0.0.1:9099');
   const confirmation = 'b'.repeat(43);
   history.replaceState(
@@ -179,26 +179,11 @@ it('only sends a password from the explicitly submitted mailbox action', async (
     '',
     `/en/auth/action?mode=mailboxLink#method=password&confirmation=${confirmation}`,
   );
-  api.POST.mockResolvedValue({});
-  vi.stubGlobal('BroadcastChannel', undefined);
   const view = await render(<MailboxLinkAction mode="mailboxLink" />);
   try {
+    expect(view.host.querySelector('form')).toBeNull();
+    expect(view.host.querySelector('[role=alert]')?.textContent).toContain('invalid');
     expect(api.POST).not.toHaveBeenCalled();
-    await act(async () =>
-      view.host
-        .querySelector('form button[type=button]')
-        ?.dispatchEvent(new MouseEvent('click', { bubbles: true })),
-    );
-    expect(api.POST).not.toHaveBeenCalled();
-    await act(async () =>
-      view.host
-        .querySelector('form')
-        ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
-    );
-    expect(api.POST).toHaveBeenCalledExactlyOnceWith('/auth/firebase/mailbox/complete-password', {
-      body: { method: 'password', confirmation, password: 'TestOnly-234!' },
-    });
-    expect(view.host.textContent).toContain('connected');
   } finally {
     await view.cleanup();
   }

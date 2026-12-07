@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fixture = vi.hoisted(() => ({ post: vi.fn() }));
+const fixture = vi.hoisted(() => ({ post: vi.fn(), get: vi.fn() }));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -26,7 +26,7 @@ vi.mock('@/components/design', () => ({
   ),
   pillButtonClasses: () => '',
 }));
-vi.mock('@/lib/api-client', () => ({ api: { POST: fixture.post } }));
+vi.mock('@/lib/api-client', () => ({ api: { POST: fixture.post, GET: fixture.get } }));
 
 const { AccountAccessToken } = await import('./account-access-token');
 
@@ -42,9 +42,9 @@ function renderToken() {
 }
 
 beforeEach(() => {
-  window.localStorage.clear();
+  fixture.get.mockReset().mockResolvedValue({ data: { configured: false } });
   fixture.post.mockReset().mockResolvedValue({
-    data: { token: 'ABCD1234', expiresAt: new Date(Date.now() + 300_000).toISOString() },
+    data: { token: 'ABCD1234', generatedAt: new Date().toISOString() },
   });
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute('open', '');
@@ -60,7 +60,7 @@ describe('AccountAccessToken', () => {
   it('reports an unconfigured token and asks before generating', async () => {
     renderToken();
 
-    expect(screen.getByText('notConfigured')).toBeTruthy();
+    expect(await screen.findByText('notConfigured')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'generate' }));
 
     expect(screen.getByText('confirmFirstTitle')).toBeTruthy();
@@ -68,25 +68,27 @@ describe('AccountAccessToken', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
     expect(await screen.findByText('ABCD1234')).toBeTruthy();
-    expect(fixture.post).toHaveBeenCalledWith('/auth/extension-login-token');
+    expect(fixture.post).toHaveBeenCalledWith('/auth/extension-login-token', {
+      body: { intent: 'GENERATE' },
+    });
     expect(screen.getByText('generatedOn')).toBeTruthy();
     expect(screen.getByText('once')).toBeTruthy();
-    expect(
-      window.localStorage.getItem('fokuslah:extension-token-generated-at:user-1'),
-    ).toBeTruthy();
   });
 
-  it('warns that regenerating invalidates the old token', () => {
-    window.localStorage.setItem(
-      'fokuslah:extension-token-generated-at:user-1',
-      new Date().toISOString(),
-    );
+  it('warns that regenerating remotely configured tokens invalidates the old token', async () => {
+    fixture.get.mockResolvedValue({ data: { configured: true } });
     renderToken();
 
-    expect(screen.getByText('generatedOn')).toBeTruthy();
+    expect(await screen.findByText('configured')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'regenerate' }));
     expect(screen.getByText('confirmTitle')).toBeTruthy();
     expect(screen.getByText('confirmBody')).toBeTruthy();
+    expect(fixture.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+    expect(await screen.findByText('ABCD1234')).toBeTruthy();
+    expect(fixture.post).toHaveBeenCalledWith('/auth/extension-login-token', {
+      body: { intent: 'REGENERATE' },
+    });
   });
 
   it('shows the extension preview inside the how-to dropdown', () => {

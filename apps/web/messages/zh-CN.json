@@ -611,6 +611,9 @@
       "back": "返回登录"
     },
     "firebase": {
+      "signInToken": "登录令牌",
+      "useSignInToken": "使用登录令牌",
+      "existingPassword": "使用现有密码",
       "credentialErrors": {
         "configuration": "此网站尚未配置登录服务。请联系网站管理员。",
         "methodUnavailable": "此登录方式暂不可用。请选择其他方式登录。",
@@ -1166,6 +1169,7 @@
           "firefox": "Firefox 附加组件"
         },
         "login": {
+        "manage": "在账号设置中管理登录令牌",
           "title": "2. 使用此访问令牌登录",
           "body": "打开扩展程序，输入你的账号邮箱，并将此一次性令牌作为密码。",
           "once": "你只能查看一次。",
@@ -1302,8 +1306,13 @@
       "invalidName": "请输入 2 至 50 个字符的显示名称。",
       "invalidPronouns": "请输入一行人称代词，最多 50 个字符。",
       "accessToken": {
+        "configured": "已配置令牌",
+        "statusLoading": "正在检查登录令牌…",
+        "statusError": "无法检查登录令牌。",
+        "statusRetry": "重试",
+        "manage": "在账号设置中管理登录令牌",
         "title": "访问令牌",
-        "description": "用于从扩展程序登录。",
+        "description": "网页版和浏览器扩展使用同一个登录令牌，重新生成前一直有效。",
         "notConfigured": "尚未配置",
         "generatedOn": "生成于 {date}",
         "generate": "生成令牌",
@@ -1312,7 +1321,7 @@
         "tokenLabel": "新的访问令牌",
         "copy": "复制",
         "copied": "已复制",
-        "once": "你只能查看一次。",
+        "once": "请立即复制并妥善保管此令牌。它不会再次显示。",
         "error": "无法生成访问令牌，请重试。",
         "confirmTitle": "重新生成访问令牌？",
         "confirmBody": "生成新令牌会立即使旧令牌失效，扩展程序需要使用新令牌重新登录。",

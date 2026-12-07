@@ -1,17 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { PillButton, Surface } from '@/components/design';
 import { ExtensionLoginPreview } from './extension-login-preview';
 import { api } from '@/lib/api-client';
-
-function generatedAtKey(ownerId: string) {
-  return `fokuslah:extension-token-generated-at:${ownerId}`;
-}
 
 /** Confirmation before replacing the previous extension access token. */
 function ConfirmTokenDialog({
@@ -62,11 +58,7 @@ function ConfirmTokenDialog({
   );
 }
 
-/**
- * Account > Access token: the one-time token used to sign in to the browser
- * extension. The generation timestamp is kept locally per account so the
- * section can report when a token was last issued.
- */
+/** Account Settings manages the reusable credential shared by Web and Extension. */
 export function AccountAccessToken({
   ownerId,
   email,
@@ -81,12 +73,18 @@ export function AccountAccessToken({
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [issued, setIssued] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    setGeneratedAt(window.localStorage.getItem(generatedAtKey(ownerId)));
-    setIssued(null);
-  }, [ownerId]);
+  const [confirming, setConfirming] = useState<'GENERATE' | 'REGENERATE' | null>(null);
+  const query = useQueryClient();
+  const statusKey = ['users', 'shared-sign-in-token', ownerId] as const;
+  const status = useQuery({
+    queryKey: statusKey,
+    queryFn: async () => {
+      const { data, error } = await api.GET('/auth/extension-login-token');
+      if (!data) throw error ?? new Error('Missing sign-in token status');
+      return data;
+    },
+  });
+  const configured = status.data?.configured === true;
 
   useEffect(() => {
     if (!copied) return;
@@ -95,18 +93,21 @@ export function AccountAccessToken({
   }, [copied]);
 
   const issue = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await api.POST('/auth/extension-login-token');
+    mutationFn: async (intent: 'GENERATE' | 'REGENERATE') => {
+      const { data, error } = await api.POST('/auth/extension-login-token', { body: { intent } });
       if (!data) throw error ?? new Error('Failed to issue extension login token');
       return data;
     },
     onSuccess: (data) => {
-      const now = new Date();
-      window.localStorage.setItem(generatedAtKey(ownerId), now.toISOString());
-      setGeneratedAt(now.toISOString());
+      query.setQueryData(statusKey, { configured: true });
+      setGeneratedAt(data.generatedAt);
       setIssued(data.token);
-      setConfirming(false);
+      setConfirming(null);
       setCopied(false);
+    },
+    onError: () => {
+      setConfirming(null);
+      void status.refetch();
     },
   });
 
@@ -133,24 +134,39 @@ export function AccountAccessToken({
           <PillButton
             size="sm"
             variant="outline"
-            disabled={issue.isPending}
-            onClick={() => setConfirming(true)}
+            disabled={!status.data || status.isError || issue.isPending}
+            onClick={() => setConfirming(configured ? 'REGENERATE' : 'GENERATE')}
           >
-            {t(generatedAt ? 'regenerate' : 'generate')}
+            {t(configured ? 'regenerate' : 'generate')}
           </PillButton>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile border border-black/10 p-4 dark:border-white/15">
-          {generatedAt ? (
+          {status.isPending ? (
+            <span role="status" className="text-sm text-muted-foreground">
+              {t('statusLoading')}
+            </span>
+          ) : status.isError ? (
+            <>
+              <span role="alert" className="text-sm text-destructive">
+                {t('statusError')}
+              </span>
+              <PillButton size="sm" onClick={() => void status.refetch()}>
+                {t('statusRetry')}
+              </PillButton>
+            </>
+          ) : configured ? (
             <span className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
               <Icon name="circle-check" className="size-4 shrink-0" />
-              {t('generatedOn', {
-                date: format.dateTime(new Date(generatedAt), {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                  ...(timezone ? { timeZone: timezone } : {}),
-                }),
-              })}
+              {generatedAt
+                ? t('generatedOn', {
+                    date: format.dateTime(new Date(generatedAt), {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                      ...(timezone ? { timeZone: timezone } : {}),
+                    }),
+                  })
+                : t('configured')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400">
@@ -165,7 +181,7 @@ export function AccountAccessToken({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-col">
                 <span className="text-xs text-muted-foreground">{t('tokenLabel')}</span>
-                <span className="font-mono text-2xl font-semibold tracking-widest text-ink dark:text-white">
+                <span className="break-all font-mono text-base font-semibold text-ink dark:text-white">
                   {issued}
                 </span>
               </div>
@@ -215,10 +231,10 @@ export function AccountAccessToken({
 
       {confirming ? (
         <ConfirmTokenDialog
-          first={generatedAt === null}
+          first={confirming === 'GENERATE'}
           pending={issue.isPending}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => issue.mutate()}
+          onCancel={() => setConfirming(null)}
+          onConfirm={() => issue.mutate(confirming)}
         />
       ) : null}
     </Surface>
