@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MockProvider } from './mock.provider';
+import { SessionAiSummarySchema } from '@fokuslah/schemas';
 import type { ScreenCallInput } from './ai-provider';
 
 const input = (intendedActivity: string): ScreenCallInput => ({
@@ -30,5 +31,17 @@ describe('deterministic screen provider', () => {
         code: 'AI_PROVIDER_UNAVAILABLE',
       });
     }
+  });
+});
+
+describe('deterministic JSON provider', () => {
+  it('returns a valid session summary fixture instead of failing the strict contract', async () => {
+    const provider = new MockProvider();
+    const result = await provider.generateJson({
+      schema: SessionAiSummarySchema,
+      prompt: 'Summarize this session',
+      data: { name: 'Study', focusSeconds: 1500 },
+    });
+    expect(SessionAiSummarySchema.safeParse(result.object).success).toBe(true);
   });
 });

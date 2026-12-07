@@ -59,6 +59,14 @@ export class MockProvider implements AiProvider {
           ],
         }
       : {};
+    const sessionSummaryFixture = {
+      summary:
+        'You kept a steady focus block and finished the main task. A short distraction appeared mid-session; the next session can protect the first 25 minutes.',
+      recommendations: [
+        'Start with the same 25-minute focus block.',
+        'Close the distracting tab before starting the timer.',
+      ],
+    };
     const planFixture = files?.length
       ? {
           tasks: [
@@ -79,7 +87,7 @@ export class MockProvider implements AiProvider {
             'Start by reading the brief so the scope is clear. Then split the work into a focused drafting block before review.',
         }
       : {};
-    for (const candidate of [data, commitmentFixture, planFixture]) {
+    for (const candidate of [sessionSummaryFixture, data, commitmentFixture, planFixture]) {
       const parsed = schema.safeParse(candidate);
       if (parsed.success) return { object: parsed.data, inputTokens: 0, outputTokens: 0 };
     }
