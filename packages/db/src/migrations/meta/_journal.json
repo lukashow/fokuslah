@@ -190,6 +190,13 @@
       "when": 1796586422637,
       "tag": "0026_auth_mailbox_link_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796641385874,
+      "tag": "0027_shared_sign_in_token",
+      "breakpoints": true
     }
   ]
 }

@@ -42,6 +42,8 @@ export const users = pgTable(
     id: id(),
     email: text().notNull(),
     passwordHash: text(),
+    signInTokenHash: text(),
+    signInTokenFirebaseAuthenticatedAt: timestamp({ withTimezone: true }),
     firebaseUid: text(),
     firebaseApprovedMethods: jsonb().$type<FirebaseApprovedMethods>(),
     displayName: text().notNull(),
