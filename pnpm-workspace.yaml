@@ -20,3 +20,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@iconify-json/tabler@1.2.48'
   - '@hookform/resolvers@7.0.10'
+patchedDependencies:
+  dom-helpers@5.2.1: patches/dom-helpers@5.2.1.patch
+  dom-helpers@6.0.1: patches/dom-helpers@6.0.1.patch

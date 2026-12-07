@@ -4,6 +4,10 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  dom-helpers@5.2.1: 449ed53868daeb7580ec260c750de22e5af9f5e688cab03fe2793e2fd13f0784
+  dom-helpers@6.0.1: b5d7a6ff3e45784d8522cc003f70812c1e3600c5858ed64b9458864c477e8464
+
 importers:
 
   .:
@@ -11515,12 +11519,12 @@ snapshots:
 
   dom-accessibility-api@0.5.16: {}
 
-  dom-helpers@5.2.1:
+  dom-helpers@5.2.1(patch_hash=449ed53868daeb7580ec260c750de22e5af9f5e688cab03fe2793e2fd13f0784):
     dependencies:
       '@babel/runtime': 7.29.16
       csstype: 3.2.4
 
-  dom-helpers@6.0.1:
+  dom-helpers@6.0.1(patch_hash=b5d7a6ff3e45784d8522cc003f70812c1e3600c5858ed64b9458864c477e8464):
     dependencies:
       '@babel/runtime': 7.29.16
       csstype: 3.2.4
@@ -13509,7 +13513,7 @@ snapshots:
       clsx: 2.1.1
       date-arithmetic: 4.1.0
       dayjs: 1.11.23
-      dom-helpers: 6.0.1
+      dom-helpers: 6.0.1(patch_hash=b5d7a6ff3e45784d8522cc003f70812c1e3600c5858ed64b9458864c477e8464)
       globalize: 1.7.1
       invariant: 2.2.4
       lodash: 4.18.1
@@ -13549,7 +13553,7 @@ snapshots:
       '@popperjs/core': 2.11.8
       '@restart/hooks': 0.4.16(react@19.3.1)
       '@types/warning': 3.0.4
-      dom-helpers: 5.2.1
+      dom-helpers: 5.2.1(patch_hash=449ed53868daeb7580ec260c750de22e5af9f5e688cab03fe2793e2fd13f0784)
       prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -13594,7 +13598,7 @@ snapshots:
   react-transition-group@4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.16
-      dom-helpers: 5.2.1
+      dom-helpers: 5.2.1(patch_hash=449ed53868daeb7580ec260c750de22e5af9f5e688cab03fe2793e2fd13f0784)
       loose-envify: 1.4.0
       prop-types: 15.8.1
       react: 19.3.1
