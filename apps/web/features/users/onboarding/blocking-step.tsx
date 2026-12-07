@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Checkbox, Icon } from '@fokuslah/ui';
 import { onboardingWebsiteLabel } from './website-labels';
 import {
+  DISTRACTION_SITE_SUGGESTIONS,
   DISTRACTION_TARGET_MAX,
   normalizeRegistrableDomain,
   type DistractionCategory,
@@ -13,10 +14,9 @@ import { PillButton } from '@/components/design';
 import { useBlockingSettings, useSaveBlockingSettings } from '@/features/enforcement/blocking-api';
 import { useSitePresets } from '@/features/enforcement/list-api';
 import {
-  useCreateDistractionTarget,
+  useCreateDistractionTargets,
   useDistractionTargetList,
 } from '@/features/screen-monitoring/api/distractions';
-import { isApiError } from '@fokuslah/sdk';
 import { useCatalogOwner } from '@/lib/catalog-query';
 import { getAuthStore } from '@/stores/auth';
 import { isBrowserEnforcementEnabled } from '@/lib/env';
@@ -48,7 +48,7 @@ export function BlockingStep({
   const presets = useSitePresets('DISTRACTION_SITES');
   const targets = useDistractionTargetList();
   const settings = useBlockingSettings(androidAvailable || isBrowserEnforcementEnabled());
-  const add = useCreateDistractionTarget();
+  const add = useCreateDistractionTargets();
   const save = useSaveBlockingSettings();
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -63,6 +63,17 @@ export function BlockingStep({
       if (domain && !domains.includes(domain) && domains.length < 5) domains.push(domain);
     }
     if (domains.length) groups.set(category, domains);
+  }
+  // A fresh database may not have the catalog presets seeded yet; fall back to
+  // the built-in suggestions so onboarding still works without a seed step.
+  if (groups.size === 0) {
+    for (const preset of DISTRACTION_SITE_SUGGESTIONS) {
+      const domains = preset.domains
+        .map((domain) => normalizeRegistrableDomain(domain))
+        .filter((domain): domain is string => domain !== null)
+        .slice(0, 5);
+      if (domains.length) groups.set(preset.category, domains);
+    }
   }
   const visible = [...new Set([...groups.values()].flat())];
   const allSelected = visible.length > 0 && visible.every((domain) => selected.includes(domain));
@@ -96,20 +107,17 @@ export function BlockingStep({
     setFailed(false);
     try {
       requireOwner();
-      for (const domain of additions) {
-        requireOwner();
-        const category = [...groups.entries()].find(([, domains]) => domains.includes(domain))?.[0];
-        try {
-          await add.mutateAsync({
-            type: 'DOMAIN',
+      if (additions.length > 0) {
+        await add.mutateAsync(
+          additions.map((domain) => ({
+            type: 'DOMAIN' as const,
             value: domain,
-            category: category ?? 'OTHER',
+            category:
+              [...groups.entries()].find(([, domains]) => domains.includes(domain))?.[0] ?? 'OTHER',
             blockInFocusMode: true,
             blockUntilDailyGoal: false,
-          });
-        } catch (error) {
-          if (!isApiError(error) || error.error.code !== 'DISTRACTION_TARGET_EXISTS') throw error;
-        }
+          })),
+        );
       }
       const previous = settings.data;
       requireOwner();

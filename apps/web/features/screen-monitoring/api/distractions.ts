@@ -2,6 +2,7 @@
 import {
   DistractionTargetSchema,
   type CreateDistractionTargetInput,
+  type CreateDistractionTargetsInput,
   type UpdateDistractionTargetInput,
   PresetSchema,
 } from '@fokuslah/schemas';
@@ -25,6 +26,13 @@ export function useCreateDistractionTarget() {
   return useCatalogWrite(
     (body: CreateDistractionTargetInput) =>
       targetWrite(result(api.POST('/distraction-targets', { body }))),
+    'distractions',
+  );
+}
+export function useCreateDistractionTargets() {
+  return useCatalogWrite(
+    (targets: CreateDistractionTargetsInput['targets']) =>
+      targetWrite(result(api.POST('/distraction-targets/bulk', { body: { targets } }))),
     'distractions',
   );
 }

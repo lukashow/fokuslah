@@ -32,7 +32,7 @@ vi.mock('@/features/enforcement/list-api', () => ({
 }));
 vi.mock('@/features/screen-monitoring/api/distractions', () => ({
   useDistractionTargetList: () => ({ data: [{ type: 'DOMAIN', value: 'steamcommunity.com' }] }),
-  useCreateDistractionTarget: () => ({ mutateAsync: setup.add }),
+  useCreateDistractionTargets: () => ({ mutateAsync: setup.add }),
 }));
 vi.mock('@/features/enforcement/blocking-api', () => ({
   useBlockingSettings: () => ({ data: setup.previous }),
@@ -80,13 +80,15 @@ it('starts with zero domains and focus selected, then saves only newly selected 
   expect(choice('blocking.selectAll').getAttribute('aria-checked')).toBe('mixed');
   fireEvent.click(screen.getByRole('button', { name: 'continue' }));
   await waitFor(() => expect(setup.continue).toHaveBeenCalledTimes(1));
-  expect(setup.add).toHaveBeenCalledExactlyOnceWith({
-    type: 'DOMAIN',
-    value: 'roblox.com',
-    category: 'GAMING',
-    blockInFocusMode: true,
-    blockUntilDailyGoal: false,
-  });
+  expect(setup.add).toHaveBeenCalledExactlyOnceWith([
+    {
+      type: 'DOMAIN',
+      value: 'roblox.com',
+      category: 'GAMING',
+      blockInFocusMode: true,
+      blockUntilDailyGoal: false,
+    },
+  ]);
   expect(setup.save).toHaveBeenCalledExactlyOnceWith({
     androidFocusEnabled: true,
     androidDailyEnabled: false,
