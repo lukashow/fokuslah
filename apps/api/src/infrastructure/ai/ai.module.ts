@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { Clock } from '../../common/clock/clock';
 import { AppException } from '../../common/errors/app.exception';
 import { API_ENV, type ApiEnv } from '../../config/env';
@@ -13,7 +13,13 @@ import { QuotaService } from './quota.service';
 import { ScreenAiService } from './screen-ai.service';
 
 export function createScreenProvider(env: ApiEnv, clock: Clock): AiProvider {
-  if (env.AI_PROVIDER === 'mock' && env.NODE_ENV !== 'production') return new MockProvider();
+  if (env.AI_PROVIDER === 'mock' && env.NODE_ENV !== 'production') {
+    if (env.NODE_ENV !== 'test')
+      new Logger('AiModule').warn(
+        'AI_PROVIDER=mock is active. Check for an exported AI_PROVIDER before .env or the AI features will use fixtures.',
+      );
+    return new MockProvider();
+  }
   if (
     env.AI_PROVIDER === 'ilmu' &&
     env.ILMU_API_KEY &&
