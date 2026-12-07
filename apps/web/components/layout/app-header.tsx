@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import Image from 'next/image';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES, type Theme } from '@fokuslah/shared';
@@ -10,7 +11,7 @@ import { cn } from '@fokuslah/ui/lib/utils';
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { getThemeStore, useIsDark } from '@/stores/theme';
 import { useLogoutMutation } from '@/features/auth';
-import { useMeQuery, useUpdatePreferencesMutation } from '@/features/users';
+import { useMeQuery, useProfileAvatar, useUpdatePreferencesMutation } from '@/features/users';
 import { APP_NAV, isNavActive } from './nav';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -42,6 +43,7 @@ export function AppHeader() {
   const displayName = me.data?.onboarding.displayNameRequired
     ? t('brand')
     : (me.data?.displayName ?? t('brand'));
+  const avatar = useProfileAvatar(me.data?.id, me.data?.hasProfileAvatar === true);
 
   const toggleTheme = () => {
     const next: Theme = isDark ? 'LIGHT' : 'DARK';
@@ -143,9 +145,20 @@ export function AppHeader() {
             aria-expanded={accountOpen}
             aria-label={t('actions.accountSettings')}
             title={`${displayName} · ${t('actions.accountSettings')}`}
-            className="grid size-10 place-items-center rounded-full bg-lavender text-xs font-semibold text-ink shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="grid size-10 place-items-center overflow-hidden rounded-full bg-lavender text-xs font-semibold text-ink shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            {initialsOf(displayName)}
+            {avatar.url ? (
+              <Image
+                src={avatar.url}
+                alt=""
+                width={40}
+                height={40}
+                unoptimized
+                className="size-10 object-cover"
+              />
+            ) : (
+              initialsOf(displayName)
+            )}
           </button>
 
           <AnimatePresence>

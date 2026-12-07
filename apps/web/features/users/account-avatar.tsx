@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useId, useRef } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import {
@@ -13,6 +13,7 @@ import { Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
 import { userKeys } from './hooks';
+import { profileAvatarKey, useProfileAvatar } from './use-profile-avatar';
 import { AccountStatusDot, type AccountStatus } from './account-status-dot';
 
 function dimensions(buffer: ArrayBuffer): [number, number] | undefined {
@@ -119,30 +120,14 @@ export function AccountAvatar({
   const queries = useQueryClient();
   const field = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [url, setUrl] = useState<string>();
-  const key = ['users', 'private-avatar', owner] as const;
-  const picture = useQuery({
-    queryKey: key,
-    enabled: present,
-    gcTime: 0,
-    queryFn: async () => {
-      const { data, error } = await api.GET('/users/me/avatar', { parseAs: 'blob' });
-      if (error || !(data instanceof Blob)) throw error ?? new Error('Missing avatar');
-      return data;
-    },
-  });
-  useEffect(() => {
-    if (!picture.data || !present) return;
-    const object = URL.createObjectURL(picture.data);
-    setUrl(object);
-    return () => URL.revokeObjectURL(object);
-  }, [picture.data, present]);
+  const avatar = useProfileAvatar(owner, present);
+  const url = avatar.url;
+  const key = profileAvatarKey(owner);
   const edit = useMutation({
     mutationFn: async (file: File | null) => {
       if (!file) {
         const { error } = await api.DELETE('/users/me/avatar', {});
         if (error) throw error;
-        setUrl(undefined);
         return;
       }
       const bytes = await raster(file);
@@ -217,7 +202,7 @@ export function AccountAvatar({
           {t('removePhoto')}
         </PillButton>
       ) : null}
-      {edit.isError || picture.isError ? (
+      {edit.isError || avatar.isError ? (
         <p role="alert" className="text-sm text-destructive">
           {t('photoError')}
         </p>
