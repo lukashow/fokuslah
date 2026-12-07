@@ -10713,6 +10713,10 @@
       "TaskFillRequestDto": {
         "additionalProperties": false,
         "properties": {
+          "notes": {
+            "maxLength": 5000,
+            "type": "string"
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,

@@ -4684,6 +4684,7 @@ export interface components {
             title: string;
         };
         TaskFillRequestDto: {
+            notes?: string;
             title: string;
         };
         TaskFillResultDto_Output: {
