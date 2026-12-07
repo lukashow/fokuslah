@@ -1461,6 +1461,8 @@
     "addForm": {
       "title": "Add task",
       "titleField": "Title",
+      "notesField": "Task details (optional)",
+      "notesHint": "AI uses these details when you request a task or session suggestion.",
       "titlePlaceholder": "What needs doing?",
       "priority": "Priority",
       "priorityValues": {
@@ -1478,7 +1480,7 @@
       "estimateIncrease": "Increase estimate minutes",
       "fill": {
         "button": "Fill it for me",
-        "generating": "Filling…",
+        "generating": "Generating…",
         "error": "Could not fill the task. Try again."
       },
       "plan": {
@@ -1638,6 +1640,7 @@
       "generate": {
         "button": "Generate for me",
         "generating": "Generating…",
+        "detailsHint": "AI uses the selected tasks’ titles and details. Review the suggested description before starting, especially if screen screening is on.",
         "noTasks": "You must select at least 1 task to generate",
         "error": "Could not generate the session. Try again.",
         "success": "Session title and description generated successfully."

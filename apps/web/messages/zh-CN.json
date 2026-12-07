@@ -1461,6 +1461,8 @@
     "addForm": {
       "title": "添加任务",
       "titleField": "标题",
+      "notesField": "任务详情（可选）",
+      "notesHint": "当你请求任务或专注会话建议时，AI 会使用这些详情。",
       "titlePlaceholder": "要做什么？",
       "priority": "优先级",
       "priorityValues": {
@@ -1478,7 +1480,7 @@
       "estimateIncrease": "增加预计分钟数",
       "fill": {
         "button": "帮我填写",
-        "generating": "填写中…",
+        "generating": "正在生成…",
         "error": "无法填写任务，请重试。"
       },
       "plan": {
@@ -1638,6 +1640,7 @@
       "generate": {
         "button": "帮我生成",
         "generating": "生成中…",
+        "detailsHint": "AI 会使用所选任务的标题和详情。开始前请检查建议的会话描述，尤其是开启屏幕检测时。",
         "noTasks": "请至少选择一个任务才能生成",
         "error": "无法生成会话，请重试。",
         "success": "会话标题和描述已成功生成。"

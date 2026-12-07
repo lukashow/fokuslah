@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -100,7 +100,7 @@ export function FocusSetupForm() {
     preferences.data?.monitoringDefaults.screenHeartbeatSeconds ?? SCREEN_HEARTBEAT_SECONDS,
     SCREEN_HEARTBEAT_SECONDS,
   );
-  const { register, handleSubmit, watch, setValue, formState } = useForm<
+  const { register, handleSubmit, watch, getValues, setValue, formState } = useForm<
     SetupValues,
     unknown,
     StartFocusSessionInput
@@ -191,8 +191,7 @@ export function FocusSetupForm() {
   const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
   const [pickError, setPickError] = useState(false);
   const [generatedFor, setGeneratedFor] = useState<string | null>(null);
-  const taskSignature = taskIds.join(',');
-  const generated = generatedFor !== null && generatedFor === taskSignature;
+  const generationRevision = useRef(0);
 
   const openTasks = useMemo(
     () =>
@@ -200,6 +199,18 @@ export function FocusSetupForm() {
     [tasks.data],
   );
   const openTaskIds = useMemo(() => new Set(openTasks.map((task) => task.id)), [openTasks]);
+
+  // Compare just the selected rows: unrelated background refetches do not invalidate a draft.
+  const taskSignature = JSON.stringify(
+    taskIds.map((id) => {
+      const task = openTasks.find((candidate) => candidate.id === id);
+      return [id, task?.title, task?.notes, task?.priority, task?.dueDate];
+    }),
+  );
+  useLayoutEffect(() => {
+    generationRevision.current++;
+  }, [taskSignature]);
+  const generated = generatedFor === taskSignature;
 
   const applyDefaults = (currentId: string | null, ids: string[]) => {
     const ordered = currentId ? [currentId, ...ids.filter((id) => id !== currentId)] : ids;
@@ -262,6 +273,7 @@ export function FocusSetupForm() {
   }, [currentTaskId, openTaskIds, setValue, taskIds, tasks.isSuccess]);
 
   const toggleTask = (taskId: string, checked: boolean) => {
+    generationRevision.current++;
     const next = checked
       ? [...taskIds, taskId].slice(0, SESSION_MAX_TASKS)
       : taskIds.filter((id) => id !== taskId);
@@ -274,20 +286,38 @@ export function FocusSetupForm() {
   };
 
   const generateForMe = () => {
+    if (generateDraft.isPending) return;
     if (taskIds.length === 0) {
       setGenerateError('empty');
       return;
     }
-    const signature = taskIds.join(',');
+    const requestedIds = taskIds.join(',');
+    const revision = generationRevision.current;
+    const startValues = getValues(['name', 'category', 'intendedActivity']);
+    setGeneratedFor(null);
     setGenerateError(null);
     generateDraft.mutate(taskIds, {
       onSuccess: (draft) => {
+        if (
+          generationRevision.current !== revision ||
+          (getValues('taskIds') ?? []).join(',') !== requestedIds ||
+          getValues(['name', 'category', 'intendedActivity']).some(
+            (value, i) => value !== startValues[i],
+          )
+        )
+          return;
         setValue('name', draft.name, { shouldDirty: true, shouldValidate: true });
         setValue('category', draft.category, { shouldDirty: true });
         setValue('intendedActivity', draft.description, { shouldDirty: true });
-        setGeneratedFor(signature);
+        setGeneratedFor(taskSignature);
       },
-      onError: () => setGenerateError('failed'),
+      onError: () => {
+        if (
+          generationRevision.current === revision &&
+          (getValues('taskIds') ?? []).join(',') === requestedIds
+        )
+          setGenerateError('failed');
+      },
     });
   };
 
@@ -297,6 +327,7 @@ export function FocusSetupForm() {
     setPickError(false);
     pickTasks.mutate(candidates, {
       onSuccess: ({ taskIds: picked }) => {
+        generationRevision.current++;
         setGenerateError(null);
         setGeneratedFor(null);
         setValue('taskIds', picked, { shouldValidate: true });
@@ -309,6 +340,7 @@ export function FocusSetupForm() {
 
   // The drag order of the selected list is the order of working through them.
   const reorderSelected = (next: string[]) => {
+    generationRevision.current++;
     setPickError(false);
     setGeneratedFor(null);
     setValue('taskIds', next, { shouldValidate: true });
@@ -428,15 +460,19 @@ export function FocusSetupForm() {
 
             <div className="flex flex-wrap items-center justify-start gap-3">
               <PillButton
+                aria-describedby="session-ai-details-hint"
                 type="button"
                 size="sm"
                 onClick={generateForMe}
-                disabled={generateDraft.isPending || generated}
+                disabled={generateDraft.isPending}
                 className="gap-2"
               >
                 <Icon name="sparkles" className="size-4" />
                 {generateDraft.isPending ? t('generate.generating') : t('generate.button')}
               </PillButton>
+              <span role="status" className="sr-only">
+                {generateDraft.isPending ? t('generate.generating') : ''}
+              </span>
               {generated ? (
                 <span
                   role="status"
@@ -446,6 +482,9 @@ export function FocusSetupForm() {
                   {t('generate.success')}
                 </span>
               ) : null}
+              <p id="session-ai-details-hint" className="basis-full text-xs text-muted-foreground">
+                {t('generate.detailsHint')}
+              </p>
             </div>
 
             <label className="flex flex-col gap-1 text-sm font-medium text-ink/80 dark:text-white/80">

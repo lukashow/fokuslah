@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, expect, it, vi } from 'vitest';
+import en from '../../messages/en.json';
+import { FocusSetupForm } from './focus-setup-form';
+
+const port = vi.hoisted(() => ({
+  item: {
+    id: '00000000-0000-4000-8000-000000000001',
+    title: 'Implement traversal',
+    notes: 'Handle empty trees',
+    priority: 'MEDIUM',
+    dueDate: null,
+    status: 'TODO',
+  },
+  draft: { isPending: false, isError: false, mutate: vi.fn() },
+}));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => ({ get: (key: string) => (key === 'task' ? port.item.id : null) }),
+}));
+vi.mock('@/i18n/navigation', () => ({ Link: 'a', useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/features/tasks', () => ({
+  useTasksQuery: () => ({ isSuccess: true, data: { items: [port.item] } }),
+}));
+vi.mock('@/features/enforcement/blocking-api', () => ({
+  useBlockingSettings: () => ({}),
+  useSaveBlockingSettings: () => ({}),
+}));
+vi.mock('@/providers/realtime-provider', () => ({
+  useRealtimeSocket: () => ({ connectionId: null }),
+}));
+vi.mock('@/features/screen-monitoring/api/screen-checks', () => ({
+  useScreenPreferences: () => ({}),
+}));
+vi.mock('@/features/screen-monitoring/components/screen-setup', () => ({
+  useScreenSetup: () => ({ selected: false }),
+}));
+vi.mock('./components/focus-proctoring-panel', () => ({ FocusProctoringPanel: () => null }));
+vi.mock('./hooks', () => ({
+  useStartFocusSessionMutation: () => ({}),
+  useGenerateSessionDraftMutation: () => port.draft,
+  usePickSessionTasksMutation: () => ({}),
+  useActiveFocusSessionQuery: () => ({}),
+  useEndFocusSessionMutation: () => ({}),
+}));
+
+const form = () => (
+  <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
+    <FocusSetupForm />
+  </NextIntlClientProvider>
+);
+
+afterEach(cleanup);
+
+it('shows session generation progress and drops a draft when the selected task details changed', async () => {
+  const view = render(form());
+  const start = () => fireEvent.click(screen.getByRole('button', { name: 'Generate for me' }));
+  await waitFor(() =>
+    expect(screen.getByLabelText<HTMLInputElement>('Session name').value).toBe(
+      'Implement traversal',
+    ),
+  );
+  start();
+  expect(port.draft.mutate).toHaveBeenCalledWith([port.item.id], expect.any(Object));
+  port.draft.isPending = true;
+  view.rerender(form());
+  const progress = screen.getByRole<HTMLButtonElement>('button', { name: 'Generating…' });
+  expect(progress.disabled).toBe(true);
+  fireEvent.click(progress);
+  expect(port.draft.mutate).toHaveBeenCalledTimes(1);
+
+  port.item = { ...port.item, notes: 'Also handle duplicate keys' };
+  port.draft.isPending = false;
+  view.rerender(form());
+  const draft = {
+    name: 'Tree practice',
+    category: 'STUDY',
+    description: 'Implement and test traversal.',
+  };
+  act(() => port.draft.mutate.mock.calls[0]?.[1].onSuccess(draft));
+  expect(screen.queryByDisplayValue(draft.name)).toBeNull();
+
+  start();
+  act(() => port.draft.mutate.mock.calls[1]?.[1].onSuccess(draft));
+  expect(screen.getByDisplayValue(draft.name)).toBeTruthy();
+  expect(screen.getByDisplayValue(draft.description)).toBeTruthy();
+});

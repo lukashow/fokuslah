@@ -6,6 +6,7 @@ import type {
   Task,
   TaskDetail,
   TaskFillResult,
+  TaskFillRequest,
   TaskList,
   TaskListQuery,
   TaskPlan,
@@ -85,8 +86,8 @@ export function useCreateTaskMutation() {
 
 export function useFillTaskMutation() {
   return useMutation({
-    mutationFn: async (title: string) => {
-      const { data, error } = await api.POST('/tasks/fill', { body: { title } });
+    mutationFn: async (input: TaskFillRequest) => {
+      const { data, error } = await api.POST('/tasks/fill', { body: input });
       return unwrap(data, error) as unknown as TaskFillResult;
     },
   });

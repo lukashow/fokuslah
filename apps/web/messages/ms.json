@@ -1461,6 +1461,8 @@
     "addForm": {
       "title": "Tambah tugasan",
       "titleField": "Tajuk",
+      "notesField": "Butiran tugas (pilihan)",
+      "notesHint": "AI menggunakan butiran ini apabila anda meminta cadangan tugas atau sesi.",
       "titlePlaceholder": "Apa yang perlu dilakukan?",
       "priority": "Keutamaan",
       "priorityValues": {
@@ -1478,7 +1480,7 @@
       "estimateIncrease": "Tambah anggaran minit",
       "fill": {
         "button": "Isikan untuk saya",
-        "generating": "Mengisi…",
+        "generating": "Menjana…",
         "error": "Tugasan tidak dapat diisi. Cuba lagi."
       },
       "plan": {
@@ -1638,6 +1640,7 @@
       "generate": {
         "button": "Jana untuk saya",
         "generating": "Menjana…",
+        "detailsHint": "AI menggunakan tajuk dan butiran tugas yang dipilih. Semak huraian yang dicadangkan sebelum bermula, terutamanya jika saringan skrin dihidupkan.",
         "noTasks": "Anda mesti memilih sekurang-kurangnya 1 tugasan untuk dijana",
         "error": "Sesi tidak dapat dijana. Cuba lagi.",
         "success": "Tajuk dan penerangan sesi berjaya dijana."

@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TASK_PRIORITIES, type TaskPriority } from '@fokuslah/shared';
-import type { CreateTaskInput } from '@fokuslah/schemas';
+import { TASK_NOTES_MAX_LENGTH, type CreateTaskInput } from '@fokuslah/schemas';
 import { Icon, NumberInput } from '@fokuslah/ui';
 import { PillButton, Surface } from '@/components/design';
 import { useCreateTaskMutation, useFillTaskMutation } from './hooks';
@@ -23,6 +23,8 @@ const fieldClasses = 'flex flex-col gap-1.5 text-xs font-medium text-muted-foreg
 export function TaskAddForm() {
   const t = useTranslations('tasks.addForm');
   const [title, setTitle] = useState('');
+  const [notes, setNotes] = useState('');
+  const draftRevision = useRef(0);
   const [priority, setPriority] = useState<TaskPriority>('MEDIUM');
   const [dueDate, setDueDate] = useState('');
   const [estimate, setEstimate] = useState('');
@@ -33,24 +35,35 @@ export function TaskAddForm() {
 
   const fillForMe = () => {
     const trimmed = title.trim();
-    if (!trimmed) return;
+    if (!trimmed || fill.isPending || create.isPending) return;
+    const revision = draftRevision.current;
+    const details = notes.trim();
     setFillError(false);
-    fill.mutate(trimmed, {
-      onSuccess: (result) => {
-        setPriority(result.priority);
-        setEstimate(String(result.estimatedMinutes));
+    fill.mutate(
+      { title: trimmed, ...(details ? { notes: details } : {}) },
+      {
+        onSuccess: (result) => {
+          if (revision !== draftRevision.current) return;
+          setPriority(result.priority);
+          setEstimate(String(result.estimatedMinutes));
+        },
+        onError: () => {
+          if (revision === draftRevision.current) setFillError(true);
+        },
       },
-      onError: () => setFillError(true),
-    });
+    );
   };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) return;
+    draftRevision.current++;
+    const details = notes.trim();
     const parsed = Number.parseInt(estimate, 10);
     const input: CreateTaskInput = {
       title: trimmed,
+      ...(details ? { notes: details } : {}),
       priority,
       ...(dueDate ? { dueDate } : {}),
       ...(Number.isFinite(parsed) ? { estimatedMinutes: parsed } : {}),
@@ -58,6 +71,7 @@ export function TaskAddForm() {
     create.mutate(input, {
       onSuccess: () => {
         setTitle('');
+        setNotes('');
         setPriority('MEDIUM');
         setDueDate('');
         setEstimate('');
@@ -92,6 +106,7 @@ export function TaskAddForm() {
             placeholder={t('titlePlaceholder')}
             value={title}
             onChange={(event) => {
+              draftRevision.current++;
               setTitle(event.target.value);
               setFillError(false);
             }}
@@ -100,6 +115,25 @@ export function TaskAddForm() {
             maxLength={200}
           />
         </label>
+
+        <div className={fieldClasses}>
+          <label htmlFor="add-notes">{t('notesField')}</label>
+          <textarea
+            id="add-notes"
+            className={inputClasses}
+            rows={3}
+            value={notes}
+            onChange={(event) => {
+              draftRevision.current++;
+              setNotes(event.target.value);
+              setFillError(false);
+            }}
+            disabled={create.isPending}
+            maxLength={TASK_NOTES_MAX_LENGTH}
+            aria-describedby="add-notes-hint"
+          />
+          <span id="add-notes-hint">{t('notesHint')}</span>
+        </div>
 
         <label className={fieldClasses} htmlFor="add-due-date">
           {t('dueDate')}
@@ -122,7 +156,10 @@ export function TaskAddForm() {
                   key={value}
                   type="button"
                   aria-pressed={priority === value}
-                  onClick={() => setPriority(value)}
+                  onClick={() => {
+                    draftRevision.current++;
+                    setPriority(value);
+                  }}
                   className={
                     priority === value
                       ? 'rounded-control bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors'
@@ -147,6 +184,9 @@ export function TaskAddForm() {
               </PillButton>
             ) : null}
           </div>
+          <span role="status" className="sr-only">
+            {fill.isPending ? t('fill.generating') : ''}
+          </span>
           {fillError ? (
             <p role="alert" className="text-xs text-red-600 dark:text-red-400">
               {t('fill.error')}
@@ -164,7 +204,10 @@ export function TaskAddForm() {
             max={ESTIMATE_MAX}
             decrementLabel={t('estimateDecrease')}
             incrementLabel={t('estimateIncrease')}
-            onChange={(event) => setEstimate(event.target.value)}
+            onChange={(event) => {
+              draftRevision.current++;
+              setEstimate(event.target.value);
+            }}
             disabled={create.isPending}
             aria-invalid={!estimateValid}
           />
