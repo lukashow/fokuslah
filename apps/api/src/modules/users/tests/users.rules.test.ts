@@ -64,8 +64,9 @@ describe('nextStepOf', () => {
     expect(nextStepOf(user('STUDENT'), ['DAILY'])).toBe('FIRST_SESSION');
   });
 
-  it('prefers the stored resume pointer for the six-step flow', () => {
+  it('prefers the stored resume pointer for the seven-step flow', () => {
     expect(nextStepOf(user('STUDENT', false, 'WEEK'), ['DAILY'])).toBe('WEEK');
+    expect(nextStepOf(user('STUDENT', false, 'BLOCKING'), ['DAILY'])).toBe('BLOCKING');
     expect(nextStepOf(user('STUDENT', false, 'PAIRING'), ['DAILY'])).toBe('PAIRING');
     expect(nextStepOf(user('STUDENT', false, 'NOT_A_STEP'), ['DAILY'])).toBe('FIRST_SESSION');
   });

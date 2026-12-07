@@ -144,7 +144,8 @@ export class UsersService {
       CATEGORY: 'GOALS',
       GOALS: 'WEEK',
       WEEK: 'PERMISSIONS',
-      PERMISSIONS: 'PAIRING',
+      PERMISSIONS: 'BLOCKING',
+      BLOCKING: 'PAIRING',
       PAIRING: 'FIRST_SESSION',
     };
     switch (input.step) {
@@ -166,6 +167,7 @@ export class UsersService {
       }
       case 'WEEK':
       case 'PERMISSIONS':
+      case 'BLOCKING':
       case 'PAIRING':
         // Optional or persisted through their own endpoints (calendar, consents, devices).
         break;

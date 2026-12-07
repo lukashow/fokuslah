@@ -201,7 +201,7 @@ describe('M1-03 users', () => {
       .send({ step: 'PERMISSIONS', data: {} })
       .expect(200);
     await expect(me()).resolves.toMatchObject({
-      body: { onboarding: { nextStep: 'PAIRING' } },
+      body: { onboarding: { nextStep: 'BLOCKING' } },
     });
 
     // Re-login: the stored step survives because it is persisted, not derived.
@@ -212,14 +212,21 @@ describe('M1-03 users', () => {
       .expect(200);
     expect(login.body.user.onboarding).toEqual({
       completed: false,
-      nextStep: 'PAIRING',
+      nextStep: 'BLOCKING',
     });
     const resumed = await http
       .get('/api/v1/users/me')
       .set(web)
       .set(auth(login.body.accessToken as string))
       .expect(200);
-    expect(resumed.body.onboarding).toEqual({ completed: false, nextStep: 'PAIRING' });
+    expect(resumed.body.onboarding).toEqual({ completed: false, nextStep: 'BLOCKING' });
+    const blocking = await http
+      .patch('/api/v1/users/me/onboarding')
+      .set(web)
+      .set(auth(login.body.accessToken as string))
+      .send({ step: 'BLOCKING', data: {} })
+      .expect(200);
+    expect(blocking.body.onboarding).toEqual({ completed: false, nextStep: 'PAIRING' });
 
     await http
       .patch('/api/v1/users/me/onboarding')
