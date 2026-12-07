@@ -197,6 +197,13 @@
       "when": 1796641385874,
       "tag": "0027_shared_sign_in_token",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796654533956,
+      "tag": "0028_default_browser_focus_mode",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_WEB_ENFORCEMENT_SETTINGS } from '@fokuslah/shared';
 import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
@@ -24,7 +25,7 @@ export const enforcementSettings = pgTable('enforcement_settings', {
   userId: uuid()
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
-  focusModeEnabled: boolean().notNull().default(false),
+  focusModeEnabled: boolean().notNull().default(DEFAULT_WEB_ENFORCEMENT_SETTINGS.focusModeEnabled),
   webStrategy: webStrategyEnum().notNull().default('BLOCKLIST'),
   androidFocusEnabled: boolean().notNull().default(false),
   dailyAccountabilityEnabled: boolean().notNull().default(false),

@@ -1,0 +1,1 @@
+ALTER TABLE "enforcement_settings" ALTER COLUMN "focus_mode_enabled" SET DEFAULT true;
