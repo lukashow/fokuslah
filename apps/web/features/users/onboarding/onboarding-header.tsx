@@ -46,7 +46,7 @@ export function OnboardingHeader({ index, onBack }: { index: number; onBack: () 
         ))}
       </div>
       <p aria-live="polite" className="sr-only">
-        {t('stepAnnounce', { step: index + 1 })}
+        {t('stepAnnounce', { step: index + 1, total: ONBOARDING_SCREEN_COUNT })}
       </p>
     </header>
   );

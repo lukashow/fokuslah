@@ -14,6 +14,7 @@ import {
 import { useRouter } from '@/i18n/navigation';
 import { PageSkeleton, PillButton, Surface } from '@/components/design';
 import { useAvailabilityQuery, useReplaceAvailabilityMutation } from '@/features/calendar/hooks';
+import { isAndroidEnforcementEnabled } from '@/lib/env';
 import { useDevicesQuery } from '@/features/devices';
 import { findAvailabilityOverlaps } from '@/features/calendar/availability';
 import { TOUR_PENDING_KEY, resetSeenTours } from '@/features/dashboard-tour/guided-tour';
@@ -29,6 +30,7 @@ import { WelcomeStep } from './onboarding/welcome-step';
 import { GoalsStep } from './onboarding/goals-step';
 import { ScheduleStep } from './onboarding/schedule-step';
 import { EcosystemStep } from './onboarding/ecosystem-step';
+import { BlockingStep, type PhoneTiming } from './onboarding/blocking-step';
 import { PrivacyReviewStep } from './onboarding/privacy-review-step';
 import { SavedSchedule, type SavedWindow } from './onboarding/saved-schedule';
 import { LaunchStep } from './onboarding/launch-step';
@@ -45,8 +47,9 @@ const NEXT_SCREEN: Record<OnboardingStep, number> = {
   GOALS: 1,
   WEEK: 2,
   PERMISSIONS: 3,
-  PAIRING: 4,
-  FIRST_SESSION: 5,
+  BLOCKING: 4,
+  PAIRING: 5,
+  FIRST_SESSION: 6,
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -181,10 +184,14 @@ function OnboardingFlow({
   const consent = useSetConsentMutation();
   const devices = useDevicesQuery();
 
-  const [index, setIndex] = useState(Math.min(Math.max(initialScreen, 0), 5));
+  const [index, setIndex] = useState(Math.min(Math.max(initialScreen, 0), 6));
   const [direction, setDirection] = useState(1);
   const [savedWindows, setSavedWindows] = useState(windows);
   const [editingSchedule, setEditingSchedule] = useState(windows.length === 0);
+  const [dailyGoalSaved, setDailyGoalSaved] = useState(goals.daily !== null);
+  const [blockingBusy, setBlockingBusy] = useState(false);
+  const [selectedDomains, setSelectedDomains] = useState<string[]>([]);
+  const [phoneTiming, setPhoneTiming] = useState<PhoneTiming | null>(null);
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [draft, setDraft] = useState<OnboardingDraft>(() => ({
     category,
@@ -193,14 +200,14 @@ function OnboardingFlow({
     ...initialSchedule(windows),
   }));
 
-  const busy = step.isPending || availability.isPending || consent.isPending;
+  const busy = blockingBusy || step.isPending || availability.isPending || consent.isPending;
   const failed = step.isError || availability.isError || consent.isError;
 
   const patch = (next: Partial<OnboardingDraft>) =>
     setDraft((current) => ({ ...current, ...next }));
 
   const goTo = (next: number) => {
-    const bounded = Math.min(Math.max(next, 0), 5);
+    const bounded = Math.min(Math.max(next, 0), 6);
     if (bounded === index) return;
     setDirection(bounded > index ? 1 : -1);
     setIndex(bounded);
@@ -228,7 +235,12 @@ function OnboardingFlow({
           },
         },
       },
-      { onSuccess: advance },
+      {
+        onSuccess: () => {
+          setDailyGoalSaved(true);
+          advance();
+        },
+      },
     );
   };
 
@@ -296,7 +308,7 @@ function OnboardingFlow({
     if (index === 1) return saveGoals();
     if (index === 2) return saveSchedule();
     if (index === 3) return saveEcosystem();
-    if (index === 4) return completePrivacyReview();
+    if (index === 5) return completePrivacyReview();
   };
 
   const scheduleWindowsDraft = scheduleWindows(draft);
@@ -317,7 +329,7 @@ function OnboardingFlow({
     (index === 1 && goalsInvalid) ||
     (index === 2 && replacesSchedule && scheduleInvalid) ||
     (index === 3 && !(devices.data ?? []).some((device) => device.revokedAt === null)) ||
-    (index === 4 && !privacyAgreed);
+    (index === 5 && !privacyAgreed);
 
   const variants = {
     enter: (move: number) => ({ opacity: 0, x: reduced ? 0 : move * 16 }),
@@ -327,7 +339,12 @@ function OnboardingFlow({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <OnboardingHeader index={index} onBack={() => goTo(index - 1)} />
+      <OnboardingHeader
+        index={index}
+        onBack={() => {
+          if (!busy) goTo(index - 1);
+        }}
+      />
 
       <Surface
         variant="glass"
@@ -432,9 +449,32 @@ function OnboardingFlow({
               ) : null}
               {index === 3 ? <EcosystemStep /> : null}
               {index === 4 ? (
-                <PrivacyReviewStep agreed={privacyAgreed} onAgreedChange={setPrivacyAgreed} />
+                <BlockingStep
+                  selected={selectedDomains}
+                  onSelected={setSelectedDomains}
+                  phone={phoneTiming}
+                  onPhone={setPhoneTiming}
+                  androidAvailable={
+                    isAndroidEnforcementEnabled() &&
+                    (devices.data ?? []).some(
+                      (device) =>
+                        device.type === 'ANDROID' &&
+                        device.revokedAt === null &&
+                        device.capabilities?.includes('APP_BLOCKING'),
+                    )
+                  }
+                  dailyGoal={dailyGoalSaved}
+                  onBusy={setBlockingBusy}
+                  onContinue={async () => {
+                    await step.mutateAsync({ step: 'BLOCKING', data: {} });
+                    advance();
+                  }}
+                />
               ) : null}
               {index === 5 ? (
+                <PrivacyReviewStep agreed={privacyAgreed} onAgreedChange={setPrivacyAgreed} />
+              ) : null}
+              {index === 6 ? (
                 <LaunchStep name={name} dailyMinutes={draft.dailyMinutes} schedule={savedWindows} />
               ) : null}
             </motion.div>
@@ -472,14 +512,14 @@ function OnboardingFlow({
               </PillButton>
             ) : null}
 
-            {index < 5 ? (
+            {index === 4 ? null : index < 6 ? (
               <PillButton
                 disabled={nextDisabled}
                 aria-busy={busy}
                 onClick={onNext}
                 className="min-w-32"
               >
-                {busy ? t('saving') : index === 4 ? t('completeSetup') : t('continue')}
+                {busy ? t('saving') : index === 5 ? t('completeSetup') : t('continue')}
               </PillButton>
             ) : (
               <div className="flex flex-wrap items-center justify-end gap-2">

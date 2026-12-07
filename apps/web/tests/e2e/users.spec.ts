@@ -23,9 +23,7 @@ async function login(page: Page, email: string, locale = 'en'): Promise<void> {
   await page.getByRole('button', { name: /^sign in$/i }).click();
 }
 
-test('M1-03: the onboarding wizard completes category, goals and first session', async ({
-  page,
-}) => {
+test('CR-0052: onboarding resumes at blocking and saves only chosen websites', async ({ page }) => {
   await seedAndSignIn(page);
 
   await expect(page.getByRole('heading', { name: /Welcome to Fokuslah!/ })).toBeVisible();
@@ -47,8 +45,28 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
   await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
+  await expect(page.getByText('I want to block…', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('I want to block…', { exact: true })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'During my focus session' })).toBeChecked();
+  const steam = page.getByRole('checkbox', { name: 'steampowered.com', exact: true });
+  await expect(steam).toBeVisible();
+  await expect(steam).not.toBeChecked();
+  await steam.check();
+  const [saved] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/v1/distraction-targets') &&
+        response.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: 'Continue' }).click(),
+  ]);
+  expect(saved.status()).toBe(201);
+  expect(await saved.json()).toMatchObject({ value: 'steampowered.com', blockInFocusMode: true });
   await expect(page.getByRole('heading', { name: 'Privacy review' })).toBeVisible();
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Privacy review' })).toBeVisible();
+  await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Complete setup' }).click();
 
   await page.getByRole('button', { name: 'Jump straight to home' }).click();

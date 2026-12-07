@@ -1,7 +1,7 @@
 import type { FocusAim, UserCategory, Weekday } from '@fokuslah/shared';
 
 /** The six screens of the redesigned first-run flow. */
-export const ONBOARDING_SCREEN_COUNT = 6;
+export const ONBOARDING_SCREEN_COUNT = 7;
 
 export const TIME_WINDOWS = {
   EARLY: { startTime: '06:00', endTime: '09:00' },
