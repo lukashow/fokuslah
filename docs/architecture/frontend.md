@@ -144,3 +144,5 @@ The SCREEN picker treats cancellation as a retryable status and real capture fai
 CR-0034: `/settings/account` is the first-party Web profile, sign-in method overview and Privacy & Data page. `/settings/privacy` remains a localized compatibility redirect. Provider code stays on isolated auth documents.
 
 CR-0035: Account uses bordered controls; link initiation opens its specific target in the isolated auth document. Avatar preview uses a same-origin authorized file and a temporary browser object URL; no provider photo imports.
+
+**CR-0051:** Focus setup reads webcam permission and video-device presence without acquiring a stream. The draft selection remains separate from consent, capture and persisted blocking rules.

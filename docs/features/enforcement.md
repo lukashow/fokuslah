@@ -19,7 +19,7 @@ Android profile editing (including web), profile APIs and Android policy deliver
 
 ## 3. User Flows
 
-CR-0048: Settings and browser enforcement use the same default-on Focus Mode policy for owners without stored settings. An explicit off value persists. With no active session, Focus Mode does not block; saved strategies, Daily Accountability, Android rules, feature flags and local extension permissions remain independent.
+CR-0051: Browser Focus Mode and Daily Accountability no longer have on/off controls. With browser enforcement enabled, the effective browser policy uses both modes automatically (BR-ENF-01/02), with the unchanged goal, session, strategy, list and unlock gates. Settings DTOs retain the historical switches for compatibility. A registration or socket alone does not verify local site access. Android policy, flags and permissions are unchanged.
 
 1. **Setup (web `/settings/blocking`):** toggles Focus Mode, Daily Accountability (disabled with explanation if no DAILY goal); web strategy radio (Block my distraction list / Allow only my allowlist); distraction list with per-item switches "Block during focus" and "Block until daily goal"; allowlist with presets (Google, ChatGPT, Notion, …); extension install status per browser; Android section linking to pairing and showing paired device status.
 2. **Android setup (phone, after pairing):** disclose each service before requesting access. Select or create a profile; use the manual launchable-app picker to configure “During focus”, “Before daily goal” and the separate “Allow notifications & sound”. System-critical apps are always allowed. After usage privacy clearance, an optional local ranking helps find apps but never changes the saved rules.

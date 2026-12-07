@@ -4,7 +4,7 @@
 
 ## 1. Stack
 
-CR-0048: The API resolves an unsaved browser Focus Mode preference as on. The extension still follows the server lease and local permissions; it does not install blocking rules merely because the default changed.
+CR-0051: The server resolves automatic browser Focus Mode and Daily Accountability independently of legacy saved switches. Extension installation and socket presence alone are not evidence of permissions; the existing extension runtime uses the signed-in registration, local site access and server lease before applying rules.
 
 WXT (Vite-based) with React 19, Tailwind 4 + `@fokuslah/ui` (icons via the same registry and `@iconify/tailwind4`, ADR 0019 — MV3 forbids remote code anyway), TypeScript strict, `@fokuslah/sdk` (API client), `socket.io-client`, `@fokuslah/schemas` / `@fokuslah/contracts` (types/validation), `webextension-polyfill` via WXT's `browser` global. Targets: Chrome (MV3) and Firefox (MV3), built separately: `pnpm --filter @fokuslah/extension build` (chrome) and `build:firefox`; zips via `wxt zip`.
 

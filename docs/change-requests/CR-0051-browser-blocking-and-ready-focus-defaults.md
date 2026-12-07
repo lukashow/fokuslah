@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPLIED |
 | Requested by | Project requester |
 | Date | 2026-12-08 |
 | Phase | P1 (M2, M3, M4, M7, M8) |
@@ -45,4 +45,4 @@ The server must enforce browser defaults consistently; deleting the checkboxes a
 
 ## 5. Application Log
 
-Proposed only. Awaiting approval; enforcement and monitoring behavior are unchanged.
+Approved and applied locally on 2026-12-08. Verified browser/Android HTTP policy, no-capture Focus defaults, and manual deselection with local tests. No production or flag change.

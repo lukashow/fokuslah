@@ -93,6 +93,8 @@ P2 pickup authority does not grant the Android installation permission to create
 
 Room membership is checked on every room request and every room socket subscription. Non-participants receive `404 ROOM_NOT_FOUND` for private rooms.
 
+**Focus setup (CR-0051):** Passive webcam readiness uses existing user consent, granted browser permission, an available camera and valid calibration. It does not create consent, ask for access, start a camera or send frames. Screen sharing and phone pairing remain explicit.
+
 ## 6. Client-Side Authorization
 
 Clients MAY hide UI based on role or status for UX, but the API is the only enforcement point. Never rely on route guards, hidden buttons, or extension/Android checks for security.

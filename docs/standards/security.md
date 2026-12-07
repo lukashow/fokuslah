@@ -80,3 +80,5 @@ CR-0046 adds one randomly generated reusable sign-in credential per account, not
 Under PRV-02/03/04/09 an inter-sample grayscale block grid is a thumbnail, even if kept only in worker RAM. Keep exact grid comparisons on synthetic fixtures. Do not release any retained non-image signature until its privacy review passes. Only sample after bound eligibility proof; purge on invalidation, and expose no detector derivatives in logs, network, storage or the Focus Timeline.
 
 CR-0035: Account avatars are explicitly supplied profile files, not monitoring images. The API accepts only a bounded fixed-size raster, emits its own metadata-free PNG, enforces ownership and stores it encrypted. The ordinary Account document makes no provider requests.
+
+**CR-0051:** Ready defaults never grant camera/screen consent, request browser permission or capture media on entry to Focus. PRV-01 and the existing per-session SCREEN consent requirements are unchanged.

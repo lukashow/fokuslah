@@ -22,6 +22,8 @@ Link the user's Android phone to a focus session as the camera companion through
 
 For a SCREEN host, associate its authenticated browser installation with that session. Publish last-socket loss to the session state machine (BR-SCR-11); other installations of the owner cannot satisfy readiness. Android registration, presence and Companion Offers are core P1; Android enforcement and lockdown codes stay behind `FEATURE_ENFORCEMENT`.
 
+**CR-0051:** Focus setup does not initiate Android pairing or change Android blocking preferences on entry. An offline Android blocking card offers setup without toggling the saved setting.
+
 ## 4. Functional Requirements
 
 | ID        | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
