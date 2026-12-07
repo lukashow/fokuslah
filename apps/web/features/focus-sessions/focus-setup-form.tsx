@@ -663,9 +663,10 @@ export function FocusSetupForm() {
             ) : null}
 
             <div className="flex flex-wrap gap-3">
-              <button
+              <PillButton
                 type="submit"
-                className="rounded-control bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                size="sm"
+                variant="primary"
                 disabled={
                   start.isPending ||
                   screen.dialog ||
@@ -674,7 +675,7 @@ export function FocusSetupForm() {
                 }
               >
                 {start.isPending ? t('starting') : t('start')}
-              </button>
+              </PillButton>
               <button
                 type="button"
                 className="rounded-control border border-black/10 dark:border-white/15 px-4 py-2 text-sm font-medium"
