@@ -60,7 +60,7 @@ CR-0041 adds default-off, same-browser sign-in continuation after an explicit, s
 
 CR-0042 / [ADR 0037](../adr/0037-email-only-web-sign-in.md) uses a separate one-time credential for email-only Web sign-in. It does not link a provider or prove a password. Existing eligible Google, GitHub, and email accounts use the same flow. No email action uses the sign-in proof except its explicit same-browser completion POST.
 
-[ADR 0038](../adr/0038-hosted-first-password-only.md) separates the Web **Use a password** action from first-password setup. The existing-password option reuses the Web sign-in broker; it does not issue setup email, create an account, or attach a method. Login stays email-only by default. Hosted first-password attachment remains disabled pending an atomic no-overwrite operation at the credential authority.
+[ADR 0039](../adr/0039-register-only-web-password.md) keeps email-first Web Login to email links and social providers with no password mode. Register retains password entry for new signup. Hosted first-password attachment remains disabled pending an atomic no-overwrite operation at the credential authority ([ADR 0038](../adr/0038-hosted-first-password-only.md)).
 
 For enabled CR-0026 sign-in, the broker checks `/user` and `/user/emails` at GitHub using the short-lived provider credential. These are server-side calls only, with a shared timeout and redirects denied. The password and account-linking rules in FR-AUTH-15 remain unchanged.
 

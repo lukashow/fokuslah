@@ -29,3 +29,5 @@ The local emulator can exercise first-password setup, but it does not establish 
 - **Read password state, take a Postgres lock, then unconditionally set the Firebase password.** Rejected: the lock cannot serialize independent upstream writers or repair an uncertain external result.
 - **Use a password reset, or require the original provider.** Reset is for an existing credential; neither is the approved first-password mailbox flow.
 - **Store a new app-owned password via a database insert-if-absent.** Deferred: atomic local insertion is possible, but changing credential authority creates new compatibility and lifecycle obligations. It does not by itself prove that no upstream password exists.
+
+> [ADR 0039](./0039-register-only-web-password.md) supersedes the optional Login password controls and their standalone Web rollout input in decisions 1 and 5. The first-password safety and rollout gates remain in force.
