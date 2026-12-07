@@ -84,7 +84,7 @@ test('M1-03: the onboarding wizard completes category, goals and first session',
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(
-    page.getByRole('heading', { name: /Stay in flow across your devices/i }),
+    page.getByRole('heading', { name: /Get ready with all your devices/i }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await page.getByRole('button', { name: 'Skip for now' }).click();

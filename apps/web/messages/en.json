@@ -861,6 +861,7 @@
     "continue": "Continue",
     "saving": "Saving…",
     "skipForNow": "Skip for now",
+    "imDone": "I'm done",
     "completeSetup": "Complete setup",
     "startTour": "Start interactive guide",
     "jumpToHome": "Jump straight to home",
@@ -1053,31 +1054,97 @@
       "noSaved": "No focus windows saved yet."
     },
     "ecosystem": {
-      "eyebrow": "Ecosystem",
-      "title": "Stay in flow across your devices",
-      "subtitle": "Both companions are optional; you can add them later in settings.",
-      "android": {
-        "badge": "Android",
-        "title": "Fokuslah! for Android",
-        "benefit": "Sync sessions and block mobile distractions.",
-        "action": "Download APK",
-        "qrHint": "Scan with your phone to download the APK, or open the link on this device.",
-        "qrAlt": "QR code to the Fokuslah! Android app"
+      "eyebrow": "Proctoring setup",
+      "title": "Get ready with all your devices",
+      "subtitle": "Check every proctoring method. Browser checks stay on this device; companions are optional.",
+      "groups": {
+        "website": "Website",
+        "phone": "Mobile phone",
+        "extension": "Extension"
       },
-      "browser": {
-        "badge": "Extension",
-        "title": "Browser extension",
-        "benefit": "Auto-block distracting tabs during focus blocks.",
-        "chrome": "Chrome Web Store",
-        "firefox": "Firefox Add-ons",
-        "detected": "Your browser",
-        "hint": "Install in the browser you use for focused work. Both builds share the same account.",
-        "pending": "Pending review"
+      "status": {
+        "checking": "Checking...",
+        "cameraReady": "Camera ready",
+        "cameraUnavailable": "Camera unavailable",
+        "screenReady": "Screen sharing ready",
+        "screenUnavailable": "Screen sharing unavailable",
+        "loggedIn": "{count, plural, =1 {# device has logged in!} other {# devices have logged in!}}",
+        "notConfigured": "Not configured",
+        "phoneCameraReady": "Phone camera ready",
+        "phoneOffline": "Phone offline",
+        "extensionReady": "Extension connected",
+        "extensionUnavailable": "Not connected"
       },
-      "devices": {
-        "connected": "{count, plural, =0 {No devices connected yet} one {# device connected} other {# devices connected}}",
-        "hint": "Continue unlocks once at least one companion is installed; otherwise use “Skip for now”.",
-        "online": "{count, plural, one {# online now} other {# online now}}"
+      "methods": {
+        "headTracking": {
+          "title": "Head tracking",
+          "description": "Uses this device's camera to check your face and gaze during focus."
+        },
+        "screenMonitoring": {
+          "title": "Screen monitoring",
+          "description": "Shares this screen so unrelated windows are caught during focus."
+        },
+        "appBlocking": {
+          "title": "Mobile app blocking",
+          "description": "Blocks distracting apps on your phone during focus."
+        },
+        "handDetection": {
+          "title": "Hand detection",
+          "description": "Uses your phone camera to check your hands stay on the task."
+        },
+        "websiteBlocking": {
+          "title": "Website blocking",
+          "description": "Blocks distracting sites in your browser during focus."
+        }
+      },
+      "actions": {
+        "configure": "Configure / reconfigure"
+      },
+      "androidDialog": {
+        "eyebrow": "Android app",
+        "title": "Are you a...",
+        "subtitle": "Choose how you will install the Fokuslah! Android app.",
+        "close": "Close",
+        "back": "Back",
+        "audiences": {
+          "invited": {
+            "title": "Research Participant / Tester / Hackathon Judges",
+            "hint": "I have an invite link"
+          },
+          "public": {
+            "title": "Public",
+            "hint": "I don't have invite link"
+          }
+        },
+        "invited": {
+          "title": "Join the invited build",
+          "body": "Follow these steps with the Google account that received the invitation.",
+          "steps": {
+            "link": "Click this link below",
+            "signIn": "Sign in with your invited Google Play account",
+            "accept": "Accept invitation",
+            "install": "Install it from Google Play"
+          },
+          "inviteLink": "Open invite link",
+          "playLink": "Open Google Play"
+        },
+        "public": {
+          "title": "Download APK now",
+          "body": "Choose the build you need for your phone.",
+          "standard": "Standard version",
+          "standardHint": "Install directly on this device",
+          "extended": "Extended version",
+          "extendedHint": "with app blocking",
+          "adbNote": "The extended version can only be installed via ADB."
+        },
+        "nextSteps": {
+          "title": "I've installed. What to do next?",
+          "steps": {
+            "signIn": "Click “Sign in with Fokuslah! Web”.",
+            "follow": "Follow the on-screen instructions.",
+            "done": "Done!"
+          }
+        }
       }
     },
     "terms": {

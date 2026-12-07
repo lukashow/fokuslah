@@ -861,6 +861,7 @@
     "continue": "Teruskan",
     "saving": "Menyimpan…",
     "skipForNow": "Langkau buat masa ini",
+    "imDone": "Saya sudah selesai",
     "completeSetup": "Selesaikan persediaan",
     "startTour": "Mulakan panduan interaktif",
     "jumpToHome": "Terus ke laman utama",
@@ -1053,31 +1054,97 @@
       "noSaved": "Tiada waktu fokus disimpan lagi."
     },
     "ecosystem": {
-      "eyebrow": "Ekosistem",
-      "title": "Kekal dalam aliran merentas peranti",
-      "subtitle": "Kedua-dua rakan pendamping ini pilihan; anda boleh menambahnya kemudian dalam tetapan.",
-      "android": {
-        "badge": "Android",
-        "title": "Fokuslah! untuk Android",
-        "benefit": "Segerakkan sesi dan sekat gangguan mudah alih.",
-        "action": "Muat turun APK",
-        "qrHint": "Imbas dengan telefon untuk memuat turun APK, atau buka pautan pada peranti ini.",
-        "qrAlt": "Kod QR ke aplikasi Android Fokuslah!"
+      "eyebrow": "Persediaan pengawasan",
+      "title": "Sedia dengan semua peranti anda",
+      "subtitle": "Semak setiap kaedah pengawasan. Semakan pelayar kekal pada peranti ini; rakan pendamping adalah pilihan.",
+      "groups": {
+        "website": "Laman web",
+        "phone": "Telefon mudah alih",
+        "extension": "Sambungan"
       },
-      "browser": {
-        "badge": "Sambungan",
-        "title": "Sambungan pelayar",
-        "benefit": "Sekat tab yang mengganggu secara automatik semasa blok fokus.",
-        "chrome": "Chrome Web Store",
-        "firefox": "Firefox Add-ons",
-        "detected": "Pelayar anda",
-        "hint": "Pasang dalam pelayar yang anda gunakan untuk kerja fokus. Kedua-dua binaan berkongsi akaun yang sama.",
-        "pending": "Menunggu semakan"
+      "status": {
+        "checking": "Menyemak...",
+        "cameraReady": "Kamera sedia",
+        "cameraUnavailable": "Kamera tidak tersedia",
+        "screenReady": "Perkongsian skrin sedia",
+        "screenUnavailable": "Perkongsian skrin tidak tersedia",
+        "loggedIn": "{count, plural, =1 {# peranti telah log masuk!} other {# peranti telah log masuk!}}",
+        "notConfigured": "Belum dikonfigurasikan",
+        "phoneCameraReady": "Kamera telefon sedia",
+        "phoneOffline": "Telefon luar talian",
+        "extensionReady": "Sambungan disambungkan",
+        "extensionUnavailable": "Tidak disambungkan"
       },
-      "devices": {
-        "connected": "{count, plural, =0 {Belum ada peranti disambungkan} one {# peranti disambungkan} other {# peranti disambungkan}}",
-        "hint": "Teruskan diaktifkan apabila sekurang-kurangnya satu rakan pendamping dipasang; jika tidak, guna “Langkau buat masa ini”.",
-        "online": "{count, plural, one {# dalam talian} other {# dalam talian}}"
+      "methods": {
+        "headTracking": {
+          "title": "Pengesanan kepala",
+          "description": "Menggunakan kamera peranti ini untuk menyemak wajah dan pandangan anda semasa fokus."
+        },
+        "screenMonitoring": {
+          "title": "Pemantauan skrin",
+          "description": "Berkongsi skrin ini supaya tetingkap yang tidak berkaitan dapat dikesan semasa fokus."
+        },
+        "appBlocking": {
+          "title": "Sekatan aplikasi mudah alih",
+          "description": "Menyekat aplikasi yang mengganggu pada telefon anda semasa fokus."
+        },
+        "handDetection": {
+          "title": "Pengesanan tangan",
+          "description": "Menggunakan kamera telefon anda untuk memastikan tangan anda kekal pada tugasan."
+        },
+        "websiteBlocking": {
+          "title": "Sekatan laman web",
+          "description": "Menyekat laman yang mengganggu dalam pelayar anda semasa fokus."
+        }
+      },
+      "actions": {
+        "configure": "Konfigur / konfigur semula"
+      },
+      "androidDialog": {
+        "eyebrow": "Aplikasi Android",
+        "title": "Anda seorang...",
+        "subtitle": "Pilih cara anda akan memasang aplikasi Android Fokuslah!.",
+        "close": "Tutup",
+        "back": "Kembali",
+        "audiences": {
+          "invited": {
+            "title": "Peserta Penyelidikan / Penguji / Juri Hackathon",
+            "hint": "Saya ada pautan jemputan"
+          },
+          "public": {
+            "title": "Awam",
+            "hint": "Saya tiada pautan jemputan"
+          }
+        },
+        "invited": {
+          "title": "Sertai binaan jemputan",
+          "body": "Ikuti langkah ini dengan akaun Google yang menerima jemputan.",
+          "steps": {
+            "link": "Klik pautan di bawah ini",
+            "signIn": "Log masuk dengan akaun Google Play yang dijemput",
+            "accept": "Terima jemputan",
+            "install": "Pasang daripada Google Play"
+          },
+          "inviteLink": "Buka pautan jemputan",
+          "playLink": "Buka Google Play"
+        },
+        "public": {
+          "title": "Muat turun APK sekarang",
+          "body": "Pilih binaan yang anda perlukan untuk telefon anda.",
+          "standard": "Versi standard",
+          "standardHint": "Pasang terus pada peranti ini",
+          "extended": "Versi lanjutan",
+          "extendedHint": "dengan sekatan aplikasi",
+          "adbNote": "Versi lanjutan hanya boleh dipasang melalui ADB."
+        },
+        "nextSteps": {
+          "title": "Saya sudah memasang. Apa seterusnya?",
+          "steps": {
+            "signIn": "Klik “Log masuk dengan Fokuslah! Web”.",
+            "follow": "Ikuti arahan pada skrin.",
+            "done": "Selesai!"
+          }
+        }
       }
     },
     "terms": {

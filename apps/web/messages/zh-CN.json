@@ -861,6 +861,7 @@
     "continue": "继续",
     "saving": "保存中…",
     "skipForNow": "暂时跳过",
+    "imDone": "我已完成",
     "completeSetup": "完成设置",
     "startTour": "开始互动指南",
     "jumpToHome": "直接进入首页",
@@ -1053,31 +1054,97 @@
       "noSaved": "尚未保存专注时段。"
     },
     "ecosystem": {
-      "eyebrow": "生态",
-      "title": "跨设备保持在心流中",
-      "subtitle": "两个配套应用都是可选的，之后也可以在设置中添加。",
-      "android": {
-        "badge": "Android",
-        "title": "Fokuslah! Android 版",
-        "benefit": "同步专注时段并拦截手机干扰。",
-        "action": "下载 APK",
-        "qrHint": "用手机扫码下载 APK，或在此设备上打开链接。",
-        "qrAlt": "Fokuslah! Android 应用二维码"
+      "eyebrow": "监考设置",
+      "title": "准备好所有设备",
+      "subtitle": "检查每种监考方式。浏览器检查仅在此设备上进行；配套应用均为可选。",
+      "groups": {
+        "website": "网站",
+        "phone": "手机",
+        "extension": "扩展程序"
       },
-      "browser": {
-        "badge": "扩展",
-        "title": "浏览器扩展",
-        "benefit": "在专注时段自动拦截干扰标签页。",
-        "chrome": "Chrome 网上应用店",
-        "firefox": "Firefox 附加组件",
-        "detected": "你的浏览器",
-        "hint": "请安装在你用于专注工作的浏览器中。两个版本使用同一账户。",
-        "pending": "审核中"
+      "status": {
+        "checking": "检查中...",
+        "cameraReady": "摄像头就绪",
+        "cameraUnavailable": "摄像头不可用",
+        "screenReady": "屏幕共享就绪",
+        "screenUnavailable": "屏幕共享不可用",
+        "loggedIn": "{count, plural, =1 {已有 # 台设备登录！} other {已有 # 台设备登录！}}",
+        "notConfigured": "未配置",
+        "phoneCameraReady": "手机摄像头就绪",
+        "phoneOffline": "手机离线",
+        "extensionReady": "扩展已连接",
+        "extensionUnavailable": "未连接"
       },
-      "devices": {
-        "connected": "{count, plural, =0 {尚未连接设备} one {已连接 # 台设备} other {已连接 # 台设备}}",
-        "hint": "至少安装一个配套应用后才能继续；否则请点击“暂时跳过”。",
-        "online": "{count, plural, one {# 台在线} other {# 台在线}}"
+      "methods": {
+        "headTracking": {
+          "title": "头部追踪",
+          "description": "使用此设备的摄像头，在专注时检查你的面部和视线。"
+        },
+        "screenMonitoring": {
+          "title": "屏幕监控",
+          "description": "共享此屏幕，以便在专注时发现无关窗口。"
+        },
+        "appBlocking": {
+          "title": "手机应用拦截",
+          "description": "在专注时拦截手机上的干扰应用。"
+        },
+        "handDetection": {
+          "title": "手部检测",
+          "description": "使用手机摄像头检查你的双手是否保持在任务上。"
+        },
+        "websiteBlocking": {
+          "title": "网站拦截",
+          "description": "在专注时拦截浏览器中的干扰网站。"
+        }
+      },
+      "actions": {
+        "configure": "配置 / 重新配置"
+      },
+      "androidDialog": {
+        "eyebrow": "Android 应用",
+        "title": "你是……",
+        "subtitle": "选择你将如何安装 Fokuslah! Android 应用。",
+        "close": "关闭",
+        "back": "返回",
+        "audiences": {
+          "invited": {
+            "title": "研究参与者 / 测试人员 / 黑客松评委",
+            "hint": "我有邀请链接"
+          },
+          "public": {
+            "title": "公众",
+            "hint": "我没有邀请链接"
+          }
+        },
+        "invited": {
+          "title": "加入受邀版本",
+          "body": "请使用收到邀请的 Google 账号按以下步骤操作。",
+          "steps": {
+            "link": "点击下方链接",
+            "signIn": "使用受邀的 Google Play 账号登录",
+            "accept": "接受邀请",
+            "install": "从 Google Play 安装"
+          },
+          "inviteLink": "打开邀请链接",
+          "playLink": "打开 Google Play"
+        },
+        "public": {
+          "title": "立即下载 APK",
+          "body": "选择适合你手机的版本。",
+          "standard": "标准版",
+          "standardHint": "直接在此设备上安装",
+          "extended": "扩展版",
+          "extendedHint": "含应用拦截",
+          "adbNote": "扩展版只能通过 ADB 安装。"
+        },
+        "nextSteps": {
+          "title": "我已经安装好了，接下来怎么做？",
+          "steps": {
+            "signIn": "点击“使用 Fokuslah! 网页版登录”。",
+            "follow": "按照屏幕上的说明操作。",
+            "done": "完成！"
+          }
+        }
       }
     },
     "terms": {

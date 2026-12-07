@@ -430,7 +430,7 @@ function OnboardingFlow({
                   </div>
                 )
               ) : null}
-              {index === 3 ? <EcosystemStep devices={devices.data ?? []} /> : null}
+              {index === 3 ? <EcosystemStep /> : null}
               {index === 4 ? (
                 <PrivacyReviewStep agreed={privacyAgreed} onAgreedChange={setPrivacyAgreed} />
               ) : null}
@@ -466,7 +466,11 @@ function OnboardingFlow({
             ) : null}
             {index === 3 ? (
               <PillButton variant="ghost" size="sm" disabled={busy} onClick={saveEcosystem}>
-                {t('skipForNow')}
+                {(devices.data ?? []).some(
+                  (device) => device.type === 'ANDROID' && device.revokedAt === null,
+                )
+                  ? t('imDone')
+                  : t('skipForNow')}
               </PillButton>
             ) : null}
 
