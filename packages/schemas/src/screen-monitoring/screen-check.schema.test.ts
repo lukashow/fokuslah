@@ -20,6 +20,12 @@ describe('screen check transport boundary', () => {
     expect(ScreenCheckUploadSchema.safeParse({ ...fields, capturedAt: 'yesterday' }).success).toBe(
       false,
     );
+    expect(
+      ScreenCheckUploadSchema.safeParse({
+        ...fields,
+        capturedAt: '2026-12-02T16:00:00+08:00',
+      }).success,
+    ).toBe(true);
   });
   it('describes only a bounded JPEG part; it cannot be passed as text or PNG', () => {
     const image = new File([new Uint8Array([255, 216, 255, 217])], 'frame', { type: 'image/jpeg' });

@@ -5,8 +5,9 @@ import { isoDateTime } from '../common/iso-datetime';
 
 /** Text parts only. No browsing data is accepted before M7's trusted context binding. */
 export const ScreenCheckUploadSchema = z.strictObject({
-  sessionId: z.uuid(),
-  capturedAt: z.iso.datetime(),
+  sessionId: z.string().trim().pipe(z.uuid()),
+  // Accept both UTC `Z` and explicit offsets; the server normalizes via `new Date`.
+  capturedAt: z.iso.datetime({ offset: true }),
 });
 
 /** OpenAPI multipart contract. The API streams the file through a bounded, memory-only parser. */
