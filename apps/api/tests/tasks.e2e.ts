@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
@@ -6,6 +6,7 @@ import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { createDb, focusSessionTasks, focusSessions, taskBlocks } from '@fokuslah/db';
 import { eq } from 'drizzle-orm';
+import { AI_PROVIDER, type AiProvider } from '../src/infrastructure/ai/ai-provider';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
@@ -77,6 +78,33 @@ describe('M2-02 tasks', () => {
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('CR-0049: accepts optional details and rejects oversized notes before AI dispatch', async () => {
+    const user = await activeUser();
+    const ai = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'generateJson').mockResolvedValue({
+      object: { priority: 'HIGH', estimatedMinutes: 45 },
+      inputTokens: 0,
+      outputTokens: 0,
+    });
+    const run = (body: object, status: number) =>
+      http.post('/api/v1/tasks/fill').set(web).set(auth(user.token)).send(body).expect(status);
+    try {
+      const result = await run({ title: 'Write', notes: 'Outline two examples.' }, 200);
+      expect(result.body).toEqual({ priority: 'HIGH', estimatedMinutes: 45 });
+      expect(ai).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          data: { title: 'Write', notes: 'Outline two examples.' },
+          reasoningEffort: 'high',
+        }),
+      );
+      await run({ title: 'Write' }, 200);
+      expect(ai).toHaveBeenLastCalledWith(expect.objectContaining({ data: { title: 'Write' } }));
+      await run({ title: 'Write', notes: 'a'.repeat(5001) }, 400);
+      expect(ai).toHaveBeenCalledTimes(2);
+    } finally {
+      ai.mockRestore();
+    }
   });
 
   it('AC-TLS-01: reordering persists the new order', async () => {

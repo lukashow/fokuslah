@@ -109,7 +109,7 @@ export class TasksController {
   @ZodResponse({ status: 200, type: TaskFillResultDto })
   @ApiErrors('AI_PROVIDER_UNAVAILABLE', 'AI_INVALID_OUTPUT', 'VALIDATION_FAILED', 'RATE_LIMITED')
   async fill(@Body() body: TaskFillRequestDto) {
-    return (await this.fillService.fill(body.title)) as unknown as TaskFillBody;
+    return (await this.fillService.fill(body)) as unknown as TaskFillBody;
   }
 
   @Post('plan')
