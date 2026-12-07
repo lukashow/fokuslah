@@ -13,7 +13,7 @@ const ESTIMATE_MIN = 5;
 const ESTIMATE_MAX = 600;
 
 const inputClasses =
-  'rounded-control border border-black/10 bg-white/80 px-4 py-2 text-sm text-ink outline-none transition ' +
+  'border border-black/10 bg-white/80 px-4 py-2 text-sm text-ink outline-none transition ' +
   'placeholder:text-muted-foreground focus:border-ink dark:border-white/15 dark:bg-white/10 dark:text-white ' +
   'dark:focus:border-white';
 
@@ -102,7 +102,7 @@ export function TaskAddForm() {
           {t('titleField')}
           <input
             id="add-title"
-            className={inputClasses}
+            className={`rounded-control ${inputClasses}`}
             placeholder={t('titlePlaceholder')}
             value={title}
             onChange={(event) => {
@@ -120,7 +120,7 @@ export function TaskAddForm() {
           <label htmlFor="add-notes">{t('notesField')}</label>
           <textarea
             id="add-notes"
-            className={inputClasses}
+            className={`resize-y rounded-md ${inputClasses}`}
             rows={3}
             value={notes}
             onChange={(event) => {
@@ -140,7 +140,7 @@ export function TaskAddForm() {
           <input
             id="add-due-date"
             type="date"
-            className={inputClasses}
+            className={`rounded-control ${inputClasses}`}
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
             disabled={create.isPending}

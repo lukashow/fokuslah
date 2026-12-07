@@ -33,6 +33,8 @@ it('passes optional details to AI, shows progress, and saves them as task notes'
   const view = render(form());
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Write' } });
   const notes = screen.getByLabelText(/Task details/);
+  expect(notes.classList.contains('rounded-md')).toBe(true);
+  expect(notes.classList.contains('rounded-control')).toBe(false);
   fireEvent.change(notes, { target: { value: '  Outline two examples.  ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Fill it for me' }));
   expect(port.fill.mutate).toHaveBeenCalledWith(
