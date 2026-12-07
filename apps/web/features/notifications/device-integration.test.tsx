@@ -34,7 +34,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-it('opens both locally generated Android edition QR codes with direct download fallbacks', async () => {
+it('opens both locally generated Android edition QR codes without download buttons', async () => {
   render(<DeviceIntegrationSettings />);
   fireEvent.click(screen.getByRole('button', { name: /androidApp/ }));
   const dialog = screen.getByRole('dialog');
@@ -48,10 +48,14 @@ it('opens both locally generated Android edition QR codes with direct download f
     await within(dialog).findByRole('img', { name: 'androidQr androidEditions.extended' }),
   ).toBeTruthy();
   expect(
-    within(dialog)
-      .getByRole('link', { name: 'downloadEdition androidEditions.standard' })
-      .getAttribute('href'),
-  ).toBe('/downloads/android-latest?edition=standard');
+    within(dialog).getByRole('img', { name: 'androidQr androidEditions.standard' }),
+  ).toBeTruthy();
+  expect(
+    within(dialog).getByRole('heading', {
+      name: /androidEditions.extended.*androidBlockingFeature/,
+    }),
+  ).toBeTruthy();
+  expect(within(dialog).queryByRole('link')).toBeNull();
 });
 
 it('links to both stores and only marks non-revoked device registrations', () => {

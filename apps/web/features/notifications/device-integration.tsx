@@ -93,6 +93,7 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
   const t = useTranslations('pwa');
   const ref = useRef<HTMLDialogElement>(null);
   const [codes, setCodes] = useState<string[]>([]);
+  const [qrFailed, setQrFailed] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -115,7 +116,7 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
         if (active) setCodes(result);
       })
       .catch(() => {
-        // The direct links remain usable even when the QR renderer is unavailable.
+        if (active) setQrFailed(true);
       });
     return () => {
       active = false;
@@ -138,14 +139,26 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
       <p className="mt-2 text-sm text-muted-foreground">
         {t(kind === 'android' ? 'androidScan' : 'installHint')}
       </p>
+      {kind === 'android' && qrFailed ? (
+        <p role="alert" className="mt-3 text-sm text-muted-foreground">
+          {t('androidQrUnavailable')}
+        </p>
+      ) : null}
       {kind === 'android' ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {editions.map(({ key, path }, index) => (
+          {editions.map(({ key }, index) => (
             <div
               key={key}
               className="grid justify-items-center gap-2 rounded-lg border border-border p-3"
             >
-              <h3 className="text-sm font-medium">{t(`androidEditions.${key}`)}</h3>
+              <h3 className="flex flex-wrap items-baseline justify-center gap-x-1 text-sm font-medium">
+                {t('androidEditions.' + key)}
+                {key === 'extended' ? (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {t('androidBlockingFeature')}
+                  </span>
+                ) : null}
+              </h3>
               {codes[index] ? (
                 <Image
                   src={codes[index]}
@@ -156,9 +169,6 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
                   className="h-auto max-w-full rounded bg-white"
                 />
               ) : null}
-              <a href={path} className={pillButtonClasses({ variant: 'outline', size: 'sm' })}>
-                {t('downloadEdition', { edition: t(`androidEditions.${key}`) })}
-              </a>
             </div>
           ))}
         </div>

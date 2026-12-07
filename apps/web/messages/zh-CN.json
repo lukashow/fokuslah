@@ -2714,13 +2714,14 @@
       "checking": "正在检测",
       "unavailable": "无法检测"
     },
-    "androidScan": "用 Android 手机扫描二维码，或使用下载链接。",
+    "androidScan": "用 Android 手机扫描二维码。",
+    "androidBlockingFeature": "（含应用拦截功能）",
+    "androidQrUnavailable": "无法加载二维码。请关闭并重新打开此对话框后重试。",
     "androidEditions": {
       "standard": "标准版",
       "extended": "扩展版"
     },
     "androidQr": "扫码下载{edition}",
-    "downloadEdition": "下载{edition}",
     "closeInstallDialog": "关闭",
     "installTitle": "安装 Fokuslah",
     "installBody": "安装应用以获得全屏、可离线的体验。",

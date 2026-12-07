@@ -2714,13 +2714,14 @@
       "checking": "Sedang menyemak",
       "unavailable": "Pengesanan tidak tersedia"
     },
-    "androidScan": "Imbas kod QR dengan telefon Android anda atau gunakan pautan muat turun.",
+    "androidScan": "Imbas kod QR dengan telefon Android anda.",
+    "androidBlockingFeature": "(Ciri sekatan)",
+    "androidQrUnavailable": "Kod QR tidak dapat dimuatkan. Tutup dan buka semula dialog ini untuk mencuba lagi.",
     "androidEditions": {
       "standard": "Standard",
       "extended": "Lanjutan"
     },
     "androidQr": "Imbas untuk memuat turun edisi {edition}",
-    "downloadEdition": "Muat turun {edition}",
     "closeInstallDialog": "Tutup",
     "installTitle": "Pasang Fokuslah",
     "installBody": "Pasang aplikasi untuk pengalaman skrin penuh yang sedia luar talian.",
