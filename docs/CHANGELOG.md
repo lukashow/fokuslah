@@ -16,6 +16,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Added
 
+- **android:** Add on-device blocklist **Presets** (Games, Social Media, Video & Entertainment, Messaging, Shopping) using a hybrid curated package map plus Android native `ApplicationInfo.category` / `FLAG_IS_GAME` classification, with one-tap immediate Enable/Disable per category, per-category app detail pages, a Presets button under the Blocked Apps search bar, and a Blocked Apps shortcut above Phone Blocking Policy in Settings (M8-03).
 - **web:** Add a self-hosted animated cozy-fireplace scene with the procedural fire, embers, snowfall and live clock, selectable by every user from both settings and the active-session background drawer. Existing installations receive the new stock backgrounds through a migration.
 - **web:** Add eight self-hosted stock scene backgrounds (rose leaf, George Peabody Library, Mühlviertel, sunrise pier, desk, blue ice cave, library shelves, hilltop castle), compressed to WebP.
 - **web, api:** The task page can now plan an assignment from 1–3 uploaded PDF/image files plus optional 250-character context. AI proposes tasks with due dates, estimates, priorities and a short rationale; the user selects which tasks to add.
@@ -38,6 +39,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **android:** Simplify each Blocked Apps row to app icon + name + single checkbox (persisting both `blockDuringFocus` and `blockBeforeDailyGoal` so blocking timing is controlled solely by Settings → Phone Blocking Policy), and move the inactive Accessibility permission reminder to the top of Home directly below the username in high-contrast red (`#EF4444`) (M8-03, M8-04).
+- **android:** Raise `compileSdk` and `targetSdk` from API 35 to API 36 (Android 16) to meet Google Play target API level requirements (M8-04).
 - Web mailbox confirmation can resume sign-in in the initiating browser when the default-off continuation flag is enabled. (CR-0041)
 
 - With email-only Web sign-in enabled, login asks for an email instead of a password; registration still asks for both and uses a shared inbox screen for new and existing addresses. (CR-0042)
@@ -86,6 +89,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **android:** Guard `FokuslahNavHost` `LaunchedEffect` navigation calls until the `NavHost` graph is attached (`currentRoute != null`), eliminating the `IllegalArgumentException` cold-start crash after Force Stop + Clear Data, and harden `FokuslahApp` coroutine cleanup and `TokenStore` Tink keyset recovery (M8-04).
 - **web:** Change the Mobile App Blocking card's top-right action in `FocusProctoringPanel` to refresh registered devices (`GET /devices`) instead of unconditionally opening the "install Android app" dialog when an Android device is already connected.
 - The waiting Web sign-in tab now picks up a successful mailbox sign-in from another tab without a manual refresh. The confirmation tab closes after the handoff when the browser permits it, and opens the signed-in page otherwise. (CR-0041)
 

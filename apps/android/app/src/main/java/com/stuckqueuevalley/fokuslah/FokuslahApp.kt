@@ -1,6 +1,7 @@
 package com.stuckqueuevalley.fokuslah
 
 import android.app.Application
+import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
@@ -14,6 +15,7 @@ import com.stuckqueuevalley.fokuslah.service.AppForegroundTracker
 import com.stuckqueuevalley.fokuslah.service.CameraCompanionService
 import com.stuckqueuevalley.fokuslah.service.EnforcementSyncWorker
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,7 +37,10 @@ class FokuslahApp : Application(), Configuration.Provider {
     @Inject lateinit var companionMonitoringController: CompanionMonitoringController
     @Inject lateinit var enforcementRepository: EnforcementRepository
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine exception in FokuslahApp", throwable)
+    }
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -65,32 +70,45 @@ class FokuslahApp : Application(), Configuration.Provider {
         }
         appScope.launch {
             var lastConnectedDeviceId: String? = null
+            var hasAuthenticated = false
             combine(tokenStorage.accessToken, deviceIdStorage.deviceId) { token, deviceId ->
                 token to deviceId
             }
                 .distinctUntilChanged()
                 .collect { (token, deviceId) ->
                     if (token != null) {
+                        hasAuthenticated = true
                         val forceReconnect = deviceId != null && deviceId != lastConnectedDeviceId
                         lastConnectedDeviceId = deviceId
-                        deviceSocketClient.connect(forceReconnect = forceReconnect)
+                        runCatching { deviceSocketClient.connect(forceReconnect = forceReconnect) }
+                            .onFailure { Log.w(TAG, "Failed to connect device socket", it) }
                         if (BuildConfig.ENABLE_APP_BLOCKING) {
-                            EnforcementSyncWorker.schedulePeriodic(this@FokuslahApp)
-                            enforcementRepository.syncState()
+                            runCatching { EnforcementSyncWorker.schedulePeriodic(this@FokuslahApp) }
+                                .onFailure { Log.w(TAG, "Failed to schedule enforcement sync", it) }
+                            runCatching { enforcementRepository.syncState() }
+                                .onFailure { Log.w(TAG, "Failed to sync enforcement state", it) }
                         }
-                    } else {
+                    } else if (hasAuthenticated) {
+                        hasAuthenticated = false
                         lastConnectedDeviceId = null
-                        CameraCompanionService.stop(this@FokuslahApp)
+                        runCatching { CameraCompanionService.stop(this@FokuslahApp) }
+                            .onFailure { Log.w(TAG, "Failed to stop camera companion service", it) }
                         if (BuildConfig.ENABLE_APP_BLOCKING) {
-                            EnforcementSyncWorker.cancelAll(this@FokuslahApp)
+                            runCatching { EnforcementSyncWorker.cancelAll(this@FokuslahApp) }
+                                .onFailure { Log.w(TAG, "Failed to cancel enforcement sync", it) }
                         }
-                        deviceSocketClient.disconnect()
-                        companionSocket.disconnect()
-                        companionMonitoringController.reset()
-                        companionOfferCoordinator.clearAll()
-                        enforcementRepository.clearLocalData()
+                        runCatching { deviceSocketClient.disconnect() }
+                        runCatching { companionSocket.disconnect() }
+                        runCatching { companionMonitoringController.reset() }
+                        runCatching { companionOfferCoordinator.clearAll() }
+                        runCatching { enforcementRepository.clearLocalData() }
+                            .onFailure { Log.w(TAG, "Failed to clear enforcement local data", it) }
                     }
                 }
         }
+    }
+
+    companion object {
+        private const val TAG = "FokuslahApp"
     }
 }

@@ -144,14 +144,34 @@
 
     <string name="allowlist_title">Aplikasi disekat</string>
     <string name="allowlist_search">Cari aplikasi</string>
+    <string name="allowlist_presets_button">Praset</string>
     <string name="allowlist_save">Simpan peraturan</string>
     <string name="allowlist_saving">Menyimpan…</string>
     <string name="allowlist_saved">Senarai sekatan disimpan.</string>
     <string name="allowlist_system_critical">Aplikasi sistem dilindungi</string>
+    <string name="allowlist_blocked_label">Disekat</string>
+    <string name="allowlist_blocked_when">Sekat ketika:</string>
     <string name="allowlist_during_focus">Sekat semasa fokus</string>
+    <string name="allowlist_during_focus_short">Semasa fokus</string>
     <string name="allowlist_before_daily_goal">Sekat sebelum matlamat harian</string>
+    <string name="allowlist_before_daily_goal_short">Sebelum sasaran</string>
     <string name="allowlist_error_limit">Had maksimum 300 peraturan aplikasi dicapai.</string>
     <string name="allowlist_error_network">Tidak dapat menyegerak peraturan aplikasi. Cuba lagi.</string>
+
+    <!-- Blocklist Presets -->
+    <string name="presets_title">Praset</string>
+    <string name="presets_intro">Aktifkan kategori untuk menyekat semua aplikasi di dalamnya sekali gus. Ketik kategori untuk laras satu per satu.</string>
+    <string name="presets_empty">Tiada aplikasi berkategori dikesan pada peranti ini.</string>
+    <string name="presets_category_games">Permainan</string>
+    <string name="presets_category_social_media">Media sosial</string>
+    <string name="presets_category_video_entertainment">Video &amp; hiburan</string>
+    <string name="presets_category_messaging">Pemesejan</string>
+    <string name="presets_category_shopping">Beli-belah</string>
+    <string name="presets_apps_count">%1$d aplikasi</string>
+    <string name="presets_blocked_count">%1$d disekat</string>
+    <string name="presets_blocked_ratio">%1$d / %2$d disekat</string>
+    <string name="presets_action_enable">Aktifkan</string>
+    <string name="presets_action_disable">Nyahaktifkan</string>
 
     <string name="block_screen_title">%1$s disekat</string>
     <string name="block_screen_app_fallback">Aplikasi ini</string>

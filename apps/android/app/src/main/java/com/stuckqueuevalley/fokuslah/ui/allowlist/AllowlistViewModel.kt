@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementApiException
 import com.stuckqueuevalley.fokuslah.data.api.EnforcementRepository
 import com.stuckqueuevalley.fokuslah.data.local.RuntimeExemptPackagesProvider
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AppCategoryClassifier
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AppPresetCategory
 import com.stuckqueuevalley.fokuslah.sdk.model.ReplaceAndroidAppRulesDtoRulesInner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -20,9 +22,17 @@ data class AllowlistAppRow(
     val packageName: String,
     val label: String,
     val isSystemCritical: Boolean,
-    val blockDuringFocus: Boolean,
-    val blockBeforeDailyGoal: Boolean,
+    val isBlocked: Boolean,
+    val category: AppPresetCategory? = null,
 )
+
+data class PresetCategorySummary(
+    val category: AppPresetCategory,
+    val totalCount: Int,
+    val blockedCount: Int,
+) {
+    val isFullyEnabled: Boolean get() = totalCount > 0 && blockedCount == totalCount
+}
 
 enum class AllowlistError {
     FEATURE_DISABLED,
@@ -33,6 +43,7 @@ enum class AllowlistError {
 data class AllowlistUiState(
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
+    val savingCategory: AppPresetCategory? = null,
     val loadFailed: Boolean = false,
     val savedBanner: Boolean = false,
     val searchQuery: String = "",
@@ -47,6 +58,23 @@ data class AllowlistUiState(
                 it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
             }
         }
+
+    val presetCategories: List<PresetCategorySummary>
+        get() = AppPresetCategory.entries.mapNotNull { cat ->
+            val inCategory = apps.filter { !it.isSystemCritical && it.category == cat }
+            if (inCategory.isEmpty()) {
+                null
+            } else {
+                PresetCategorySummary(
+                    category = cat,
+                    totalCount = inCategory.size,
+                    blockedCount = inCategory.count { it.isBlocked },
+                )
+            }
+        }
+
+    fun appsForCategory(category: AppPresetCategory): List<AllowlistAppRow> =
+        apps.filter { !it.isSystemCritical && it.category == category }
 }
 
 @HiltViewModel
@@ -63,7 +91,15 @@ class AllowlistViewModel @Inject constructor(
     }
 
     fun load() {
-        _state.update { it.copy(isLoading = true, loadFailed = false, error = null, savedBanner = false) }
+        _state.update {
+            it.copy(
+                isLoading = true,
+                loadFailed = false,
+                error = null,
+                savedBanner = false,
+                savingCategory = null,
+            )
+        }
         viewModelScope.launch {
             val launchable = withContext(Dispatchers.IO) { appProvider.getLaunchableApps() }
             enforcementRepository.listAndroidRules()
@@ -75,8 +111,9 @@ class AllowlistViewModel @Inject constructor(
                             packageName = app.packageName,
                             label = app.label,
                             isSystemCritical = app.isSystemCritical,
-                            blockDuringFocus = !app.isSystemCritical && (rule?.blockDuringFocus == true),
-                            blockBeforeDailyGoal = !app.isSystemCritical && (rule?.blockBeforeDailyGoal == true),
+                            isBlocked = !app.isSystemCritical &&
+                                (rule?.blockDuringFocus == true || rule?.blockBeforeDailyGoal == true),
+                            category = app.category,
                         )
                     }.toMutableList()
                     // Preserve saved rules for packages not currently launchable on this device.
@@ -88,8 +125,8 @@ class AllowlistViewModel @Inject constructor(
                                     packageName = rule.packageName,
                                     label = rule.label,
                                     isSystemCritical = false,
-                                    blockDuringFocus = rule.blockDuringFocus,
-                                    blockBeforeDailyGoal = rule.blockBeforeDailyGoal,
+                                    isBlocked = rule.blockDuringFocus || rule.blockBeforeDailyGoal,
+                                    category = AppCategoryClassifier.classify(rule.packageName),
                                 ),
                             )
                         }
@@ -98,13 +135,7 @@ class AllowlistViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             loadFailed = false,
-                            apps = rows.sortedWith(
-                                compareByDescending<AllowlistAppRow> { r ->
-                                    r.blockDuringFocus || r.blockBeforeDailyGoal
-                                }
-                                    .thenBy { r -> r.isSystemCritical }
-                                    .thenBy { r -> r.label.lowercase() },
-                            ),
+                            apps = sortRows(rows),
                         )
                     }
                 }
@@ -118,8 +149,8 @@ class AllowlistViewModel @Inject constructor(
                                     packageName = app.packageName,
                                     label = app.label,
                                     isSystemCritical = app.isSystemCritical,
-                                    blockDuringFocus = false,
-                                    blockBeforeDailyGoal = false,
+                                    isBlocked = false,
+                                    category = app.category,
                                 )
                             },
                             error = mapError(err),
@@ -133,56 +164,108 @@ class AllowlistViewModel @Inject constructor(
         _state.update { it.copy(searchQuery = query) }
     }
 
-    fun toggleFocus(packageName: String, enabled: Boolean) {
+    fun toggleBlocked(packageName: String, enabled: Boolean) {
         _state.update { current ->
             current.copy(
                 savedBanner = false,
+                error = null,
                 apps = current.apps.map { row ->
                     if (row.packageName == packageName && !row.isSystemCritical) {
-                        row.copy(blockDuringFocus = enabled)
-                    } else row
+                        row.copy(isBlocked = enabled)
+                    } else {
+                        row
+                    }
                 },
             )
         }
     }
 
-    fun toggleDaily(packageName: String, enabled: Boolean) {
-        _state.update { current ->
-            current.copy(
+    /**
+     * Enables or disables blocking for every non-critical app in [category] and saves immediately
+     * so preset actions take effect without requiring a second manual Save tap.
+     */
+    fun setCategoryEnabled(category: AppPresetCategory, enabled: Boolean) {
+        val current = _state.value
+        if (current.isLoading || current.isSaving || current.savingCategory != null || current.loadFailed) {
+            return
+        }
+        val previousApps = current.apps
+        val updatedApps = sortRows(
+            previousApps.map { row ->
+                if (!row.isSystemCritical && row.category == category) {
+                    row.copy(isBlocked = enabled)
+                } else {
+                    row
+                }
+            },
+        )
+        _state.update {
+            it.copy(
+                savingCategory = category,
+                error = null,
                 savedBanner = false,
-                apps = current.apps.map { row ->
-                    if (row.packageName == packageName && !row.isSystemCritical) {
-                        row.copy(blockBeforeDailyGoal = enabled)
-                    } else row
-                },
+                apps = updatedApps,
             )
+        }
+        viewModelScope.launch {
+            enforcementRepository.replaceAndroidRules(buildPayload(updatedApps))
+                .onSuccess {
+                    _state.update { it.copy(savingCategory = null, savedBanner = true) }
+                }
+                .onFailure { err ->
+                    _state.update {
+                        it.copy(
+                            savingCategory = null,
+                            apps = previousApps,
+                            error = mapError(err),
+                        )
+                    }
+                }
         }
     }
 
     fun save() {
-        if (_state.value.isSaving || _state.value.loadFailed) return
+        val current = _state.value
+        if (current.isSaving || current.savingCategory != null || current.loadFailed) return
         _state.update { it.copy(isSaving = true, error = null, savedBanner = false) }
         viewModelScope.launch {
-            // Only send explicitly selected non-critical rules; never publish installed inventory (FR-AND-17).
-            val payload = _state.value.apps
-                .filter { !it.isSystemCritical && (it.blockDuringFocus || it.blockBeforeDailyGoal) }
-                .map { row ->
-                    ReplaceAndroidAppRulesDtoRulesInner(
-                        blockBeforeDailyGoal = row.blockBeforeDailyGoal,
-                        blockDuringFocus = row.blockDuringFocus,
-                        label = row.label,
-                        packageName = row.packageName,
-                    )
-                }
+            val payload = buildPayload(_state.value.apps)
             enforcementRepository.replaceAndroidRules(payload)
                 .onSuccess {
-                    _state.update { it.copy(isSaving = false, savedBanner = true) }
+                    _state.update {
+                        it.copy(
+                            isSaving = false,
+                            savedBanner = true,
+                            apps = sortRows(it.apps),
+                        )
+                    }
                 }
                 .onFailure { err ->
                     _state.update { it.copy(isSaving = false, error = mapError(err)) }
                 }
         }
     }
+
+    private fun buildPayload(rows: List<AllowlistAppRow>): List<ReplaceAndroidAppRulesDtoRulesInner> =
+        // Only send explicitly selected non-critical rules; never publish installed inventory (FR-AND-17).
+        // Blocking timing (during focus vs before daily goal) is controlled centrally by Phone Blocking Policy.
+        rows
+            .filter { !it.isSystemCritical && it.isBlocked }
+            .map { row ->
+                ReplaceAndroidAppRulesDtoRulesInner(
+                    blockBeforeDailyGoal = true,
+                    blockDuringFocus = true,
+                    label = row.label,
+                    packageName = row.packageName,
+                )
+            }
+
+    private fun sortRows(rows: List<AllowlistAppRow>): List<AllowlistAppRow> =
+        rows.sortedWith(
+            compareByDescending<AllowlistAppRow> { it.isBlocked }
+                .thenBy { it.isSystemCritical }
+                .thenBy { it.label.lowercase() },
+        )
 
     private fun mapError(error: Throwable): AllowlistError {
         if (error is EnforcementApiException) {

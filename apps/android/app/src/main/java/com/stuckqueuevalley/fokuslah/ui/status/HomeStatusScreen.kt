@@ -53,6 +53,9 @@ import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPastelTile
 import com.stuckqueuevalley.fokuslah.ui.design.FokuslahPillButton
 import com.stuckqueuevalley.fokuslah.ui.design.RefreshOnResumeEffect
 import com.stuckqueuevalley.fokuslah.ui.permissions.PermissionStatusChecker
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahAlertRed
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahAlertRedActionText
+import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahAlertRedBorder
 import com.stuckqueuevalley.fokuslah.ui.theme.FokuslahPillShape
 import com.stuckqueuevalley.fokuslah.ui.theme.fokuslahColors
 
@@ -165,6 +168,44 @@ fun HomeStatusScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                // Full flavor ONLY: Prominent Accessibility permission alert right below username
+                if (appBlockingEnabled && blockingConfigured && !state.featureDisabled && !accessibilityActive) {
+                    FokuslahCard(
+                        containerColor = FokuslahAlertRed,
+                        contentColor = Color.White,
+                        borderColor = FokuslahAlertRedBorder,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_tabler_alert_triangle),
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.home_accessibility_inactive_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.home_accessibility_inactive_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.94f),
+                        )
+                        FokuslahPillButton(
+                            text = stringResource(R.string.home_accessibility_inactive_action),
+                            onClick = onOpenPermissions,
+                            containerColor = Color.White,
+                            contentColor = FokuslahAlertRedActionText,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
                 // Live Active Focus Session banner (from Web/Desktop)
                 dash.activeSession?.let { active ->
                     ActiveSessionCard(session = active)
@@ -329,28 +370,6 @@ fun HomeStatusScreen(
 
                 // Full flavor ONLY: App Blocking & Lockdown sections
                 if (appBlockingEnabled) {
-                    if (blockingConfigured && !state.featureDisabled && !accessibilityActive) {
-                        FokuslahCard(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.home_accessibility_inactive_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(
-                                text = stringResource(R.string.home_accessibility_inactive_body),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            FokuslahPillButton(
-                                text = stringResource(R.string.home_accessibility_inactive_action),
-                                onClick = onOpenPermissions,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-
                     FokuslahCard {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
