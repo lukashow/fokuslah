@@ -71,11 +71,13 @@ function choice(name: string, role: 'checkbox' | 'radio' = 'checkbox') {
 it('starts with zero domains and focus selected, then saves only newly selected domains and the default', async () => {
   render(<Harness />);
   expect(choice('blocking.focus', 'radio').checked).toBe(true);
-  expect(choice('blocking.selectAll').checked).toBe(false);
+  expect(choice('blocking.selectAll').getAttribute('aria-checked')).toBe('false');
   expect(screen.getByText('blocking.allowlist')).toBeTruthy();
   expect(setup.save).not.toHaveBeenCalled();
   fireEvent.click(choice('blocking.selectAll'));
-  fireEvent.click(choice('reddit.com'));
+  expect(screen.queryByText('reddit.com')).toBeNull();
+  fireEvent.click(choice('Reddit'));
+  expect(choice('blocking.selectAll').getAttribute('aria-checked')).toBe('mixed');
   fireEvent.click(screen.getByRole('button', { name: 'continue' }));
   await waitFor(() => expect(setup.continue).toHaveBeenCalledTimes(1));
   expect(setup.add).toHaveBeenCalledExactlyOnceWith({

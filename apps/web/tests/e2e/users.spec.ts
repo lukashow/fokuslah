@@ -49,7 +49,7 @@ test('CR-0052: onboarding resumes at blocking and saves only chosen websites', a
   await page.reload();
   await expect(page.getByText('I want to block…', { exact: true })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'During my focus session' })).toBeChecked();
-  const steam = page.getByRole('checkbox', { name: 'steampowered.com', exact: true });
+  const steam = page.getByRole('checkbox', { name: 'Steam', exact: true });
   await expect(steam).toBeVisible();
   await expect(steam).not.toBeChecked();
   await steam.check();

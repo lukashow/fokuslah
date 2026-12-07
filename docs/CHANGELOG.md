@@ -41,6 +41,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web:** Match onboarding blocking controls to the app theme and show website names with bundled icons while keeping the domain-based rules (CR-0052).
+
 - **web, api:** Apply browser blocking automatically with an eligible extension; preselect ready face tracking in Focus without starting capture (CR-0051).
 
 - **web:** Use direct extension listings and the existing access-token controls in onboarding, simplify the marketing footer, update the displayed Terms date, and highlight the Focus Start session action.

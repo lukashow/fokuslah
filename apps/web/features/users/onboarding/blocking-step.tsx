@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Checkbox, Icon } from '@fokuslah/ui';
+import { onboardingWebsiteLabel } from './website-labels';
 import {
   DISTRACTION_TARGET_MAX,
   normalizeRegistrableDomain,
@@ -158,10 +160,16 @@ export function BlockingStep({
         ) : null}
         {visible.length > 0 ? (
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input
-              type="checkbox"
-              checked={allSelected}
-              onChange={() => onSelected(allSelected ? [] : visible)}
+            <Checkbox
+              checked={
+                allSelected
+                  ? true
+                  : visible.some((domain) => selected.includes(domain))
+                    ? 'indeterminate'
+                    : false
+              }
+              disabled={saving}
+              onCheckedChange={(checked) => onSelected(checked === true ? visible : [])}
             />
             {t('blocking.selectAll')}
           </label>
@@ -170,22 +178,30 @@ export function BlockingStep({
           {[...groups.entries()].map(([category, domains]) => (
             <fieldset key={category} className="flex flex-col gap-2 rounded-card border p-3">
               <legend className="px-1 text-sm font-medium">{categories(category)}</legend>
-              {domains.map((domain) => (
-                <label key={domain} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(domain)}
-                    onChange={(event) =>
-                      onSelected(
-                        event.target.checked
-                          ? [...selected, domain]
-                          : selected.filter((value) => value !== domain),
-                      )
-                    }
-                  />
-                  {domain}
-                </label>
-              ))}
+              {domains.map((domain) => {
+                const { name, icon } = onboardingWebsiteLabel(domain);
+                return (
+                  <label
+                    key={domain}
+                    title={domain}
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    <Checkbox
+                      checked={selected.includes(domain)}
+                      disabled={saving}
+                      onCheckedChange={(checked) =>
+                        onSelected(
+                          checked === true
+                            ? [...selected, domain]
+                            : selected.filter((value) => value !== domain),
+                        )
+                      }
+                    />
+                    <Icon name={icon} className="size-4 shrink-0" />
+                    <span>{name}</span>
+                  </label>
+                );
+              })}
             </fieldset>
           ))}
         </div>
@@ -194,7 +210,10 @@ export function BlockingStep({
       <fieldset disabled={saving || !canSavePhone} className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-semibold">{t('blocking.phone')}</legend>
         {(['focus', 'daily'] as const).map((option) => (
-          <label key={option} className="flex items-center gap-2 text-sm">
+          <label
+            key={option}
+            className="flex min-h-9 items-center gap-2.5 rounded-lg px-2 text-sm has-[:enabled]:cursor-pointer has-[:enabled]:hover:bg-black/5 dark:has-[:enabled]:hover:bg-white/5"
+          >
             <input
               type="radio"
               name="onboarding-phone-timing"
@@ -202,7 +221,16 @@ export function BlockingStep({
               disabled={option === 'daily' && !dailyGoal}
               onClick={() => onPhone(option)}
               onChange={() => onPhone(option)}
+              className="peer sr-only"
             />
+            <span
+              aria-hidden="true"
+              className="grid size-5 shrink-0 place-items-center rounded-full border border-ink/35 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:opacity-50 dark:border-white/40"
+            >
+              {timing === option ? (
+                <span className="size-2.5 rounded-full bg-ink dark:bg-white" />
+              ) : null}
+            </span>
             {t(`blocking.${option}`)}
           </label>
         ))}
