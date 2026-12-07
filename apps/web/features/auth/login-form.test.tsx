@@ -68,7 +68,7 @@ it('renders the API server-error code when the 500 carries an envelope', async (
   ).toBe('errors.INTERNAL_ERROR');
 });
 
-it('keeps the credential message when the API explicitly rejects the credentials', async () => {
+it('shows a token-specific message when the API explicitly rejects the credentials', async () => {
   expect(
     await renderWithError({
       error: {
@@ -77,5 +77,5 @@ it('keeps the credential message when the API explicitly rejects the credentials
         requestId: 'fixture-request',
       },
     }),
-  ).toBe('errors.AUTH_INVALID_CREDENTIALS');
+  ).toBe('auth.firebase.credentialErrors.invalidSignInToken');
 });

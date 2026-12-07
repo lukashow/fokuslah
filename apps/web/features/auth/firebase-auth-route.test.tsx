@@ -34,7 +34,6 @@ const fixture = vi.hoisted(() => ({
     authStateReady: async () => undefined,
   },
   query: '',
-  useFirebasePasswordFallback: false,
 }));
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(fixture.query) }));
@@ -60,18 +59,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/lib/api-client', () => ({
   api: {
-    POST: (path: string, ...args: unknown[]) =>
-      fixture.useFirebasePasswordFallback && path === '/auth/login'
-        ? Promise.resolve({
-            error: {
-              error: {
-                code: 'AUTH_INVALID_CREDENTIALS',
-                message: 'Invalid credentials',
-                requestId: 'fixture-request',
-              },
-            },
-          })
-        : fixture.post(path, ...args),
+    POST: fixture.post,
   },
 }));
 vi.mock('./mailbox-linking', () => ({ beginMailboxSocial: fixture.beginMailboxSocial }));
@@ -171,7 +159,6 @@ beforeEach(() => {
   vi.resetAllMocks();
   fixture.query = '';
   fixture.auth.currentUser = null;
-  fixture.useFirebasePasswordFallback = false;
   document.cookie = 'fk_auth=; Max-Age=0; path=/';
   sessionStorage.clear();
   getAuthStore().setState({ session: null, restored: true });
@@ -202,7 +189,7 @@ it.each(['login', 'register'] as const)(
       .map((button) => button.textContent)
       .filter(Boolean);
     expect(choices).toEqual(
-      route === 'login' ? ['google', 'github', 'existingPassword', 'signIn'] : ['google', 'github'],
+      route === 'login' ? ['google', 'github', 'signIn'] : ['google', 'github'],
     );
     expect(container.querySelector('[class~="icon-[tabler--brand-google]"]')).not.toBeNull();
     expect(container.querySelector('[class~="icon-[tabler--brand-github]"]')).not.toBeNull();
@@ -465,17 +452,10 @@ async function acceptSetupTerms() {
   await act(async () => toggle?.click());
 }
 
-async function submitExistingFirebasePassword({
-  password = 'testPassword12',
-  waitForResult = true,
+async function submitToken({
+  password = 'a'.repeat(43),
 } = {}) {
   await mount('login');
-  fixture.useFirebasePasswordFallback = true;
-  const choice = [...container.querySelectorAll('button')].find(
-    (button) => button.textContent === 'existingPassword',
-  );
-  expect(choice).toBeDefined();
-  await act(async () => choice?.click());
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   if (!set) throw new Error('Native input setter missing');
   for (const [type, value] of [
@@ -483,7 +463,7 @@ async function submitExistingFirebasePassword({
     ['password', password],
   ]) {
     const field = container.querySelector<HTMLInputElement>(`input[type="${type}"]`);
-    if (!field) throw new Error('Legacy sign-in field missing');
+    if (!field) throw new Error('Sign-in field missing');
     await act(async () => {
       set.call(field, value);
       field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -493,8 +473,15 @@ async function submitExistingFirebasePassword({
     container
       .querySelector('form')
       ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    if (waitForResult) await vi.dynamicImportSettled();
   });
+}
+
+async function mountProviderVerification() {
+  fixture.returnedUser.mockImplementationOnce(async () => ({
+    ...(await fixture.signIn()),
+    providerId: 'google.com',
+  }));
+  await mount('login');
 }
 
 it('ignores the retired emailed sign-in switch on the token form', async () => {
@@ -505,18 +492,13 @@ it('ignores the retired emailed sign-in switch on the token form', async () => {
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
-it('keeps both providers and an explicit existing-password fallback on Login', async () => {
+it('keeps both providers and shows only token sign-in', async () => {
   await mount('login');
   const buttons = [...container.querySelectorAll('button')].map((button) => button.textContent);
-  expect(buttons).toEqual(expect.arrayContaining(['google', 'github', 'existingPassword']));
+  expect(buttons).toEqual(expect.arrayContaining(['google', 'github', 'signIn']));
+  expect(buttons).not.toContain('existingPassword');
   expect(container.querySelector('a[href="/forgot-password"]')).toBeNull();
-  await act(async () =>
-    [...container.querySelectorAll('button')]
-      .find((button) => button.textContent === 'existingPassword')
-      ?.click(),
-  );
-  expect(container.querySelector('a[href="/forgot-password"]')).not.toBeNull();
-  expect(container.querySelector('input[minlength="43"]')).toBeNull();
+  expect(container.querySelector('input[minlength="43"]')).not.toBeNull();
 });
 
 it('never exposes password registration even when the Firebase broker is off', async () => {
@@ -537,32 +519,23 @@ it('does not create or email an account from a bare registration visit', async (
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
-it('does not start mailbox password setup after a rejected legacy password', async () => {
+it('does not send email or fall back to password auth when a token is rejected', async () => {
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_MAILBOX_LINKING', 'true');
-  fixture.signIn.mockRejectedValueOnce(
-    Object.assign(new Error(), { code: 'auth/invalid-credential' }),
-  );
-  await submitExistingFirebasePassword();
-  expect(fixture.signIn).toHaveBeenCalledOnce();
-  expect(fixture.post).not.toHaveBeenCalled();
+  brokerError('AUTH_INVALID_CREDENTIALS');
+  await submitToken();
+  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/login', {
+    body: { email: 'student@example.test', password: 'a'.repeat(43) },
+  });
+  expect(fixture.signIn).not.toHaveBeenCalled();
+  expect(fixture.beginMailboxSocial).not.toHaveBeenCalled();
+  expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
   expect(fixture.session).not.toHaveBeenCalled();
-  expect(container.querySelector('[role=alert]')?.textContent).toBe(
-    'credentialErrors.invalidCredential',
-  );
 });
 
-it('verified legacy password without an app account never opens signup setup', async () => {
-  fixture.signIn.mockResolvedValueOnce({
-    user: { emailVerified: true, getIdToken: async () => 'fixture-id' },
-  });
-  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
-  await submitExistingFirebasePassword();
-  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
-    body: { intent: 'LOGIN', idToken: 'fixture-id' },
-  });
-  expect(container.querySelector('[role="checkbox"]')).toBeNull();
-  expect(fixture.session).not.toHaveBeenCalled();
-  expect(fixture.signOut).toHaveBeenCalledTimes(1);
+it('does not submit a legacy password through the public token form', async () => {
+  await submitToken({ password: 'oldPassword12' });
+  expect(fixture.post).not.toHaveBeenCalled();
+  expect(fixture.signIn).not.toHaveBeenCalled();
 });
 
 it('still requires Terms after a new social identity returns', async () => {
@@ -591,7 +564,7 @@ it('does not try a password or email path after a provider network failure', asy
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
-it('legacy unverified identity receives verification without exchanging it', async () => {
+it('unverified social identity receives verification without exchanging it', async () => {
   const user = {
     uid: 'pending',
     emailVerified: false,
@@ -599,24 +572,24 @@ it('legacy unverified identity receives verification without exchanging it', asy
     getIdToken: async () => 'fixture-id',
   };
   fixture.signIn.mockResolvedValueOnce({ user });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
   expect(container.querySelector('[role=status]')?.textContent).toBe('waitingForVerification');
   expect(fixture.createUser).not.toHaveBeenCalled();
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
-it('existing unverified password user receives an account verification link without signup terms', async () => {
+it('existing unverified social identity receives an account verification link without signup terms', async () => {
   fixture.signIn.mockResolvedValueOnce({
     user: { uid: 'pending', emailVerified: false, getIdToken: async () => 'fixture-id' },
   });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
   expect(fixture.post).not.toHaveBeenCalled();
   expect(container.querySelector('[role="checkbox"]')).toBeNull();
 });
 
-it('continues to sign in an existing Firebase password account without signup terms', async () => {
+it('continues to sign in an existing social account without signup terms', async () => {
   fixture.signIn.mockResolvedValueOnce({
     user: { emailVerified: true, getIdToken: async () => 'fixture-id' },
   });
@@ -627,7 +600,7 @@ it('continues to sign in an existing Firebase password account without signup te
       user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: true } },
     },
   });
-  await submitExistingFirebasePassword({ password: 'existing' });
+  await mountProviderVerification();
   expect(fixture.createUser).not.toHaveBeenCalled();
   expect(fixture.signIn).toHaveBeenCalledOnce();
   expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
@@ -636,9 +609,9 @@ it('continues to sign in an existing Firebase password account without signup te
   expect(fixture.replace).toHaveBeenCalledWith('/dashboard');
 });
 
-it('rejects a wrong existing password without disclosing a signup collision', async () => {
+it('handles an invalid social credential without disclosing a signup collision', async () => {
   fixture.signIn.mockRejectedValueOnce(Object.assign(new Error(), { code: 'auth/wrong-password' }));
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   expect(container.querySelector('[role=alert]')?.textContent).toBe(
     'credentialErrors.invalidCredential',
   );
@@ -946,7 +919,7 @@ it('holds the dedicated OAuth status and clears the marker on cancellation', asy
   expect(container.querySelector('form')).not.toBeNull();
 });
 
-it('existing password verification on focus signs in without creating an account', async () => {
+it('social email verification on focus signs in without creating an account', async () => {
   const user = {
     uid: 'pending',
     emailVerified: false,
@@ -954,7 +927,7 @@ it('existing password verification on focus signs in without creating an account
     getIdToken: vi.fn().mockResolvedValue('fixture-id'),
   };
   fixture.signIn.mockResolvedValueOnce({ user });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   expect(readPendingVerification()).toMatchObject({ uid: 'pending' });
   expect(readPendingVerification()).not.toHaveProperty('signup');
   user.reload.mockImplementation(async () => {
@@ -982,7 +955,7 @@ it('ignores a stale auth cookie after server confirmation without reusing anothe
   };
   fixture.auth.currentUser = user;
   fixture.signIn.mockResolvedValueOnce({ user });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   user.reload.mockImplementation(async () => {
     user.emailVerified = true;
   });
@@ -1010,7 +983,7 @@ it('does not exchange while a duplicate tab holds the email verification lock', 
   };
   fixture.auth.currentUser = user;
   fixture.signIn.mockResolvedValueOnce({ user });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   user.emailVerified = true;
   await act(async () => window.dispatchEvent(new Event('focus')));
   expect(request).toHaveBeenCalledWith(
@@ -1021,7 +994,7 @@ it('does not exchange while a duplicate tab holds the email verification lock', 
   expect(fixture.post).not.toHaveBeenCalled();
 });
 
-it('regression: leaving login during legacy verification disarms sign-in (CR-0029)', async () => {
+it('regression: leaving login during provider restoration disarms sign-in (CR-0029)', async () => {
   const user = {
     uid: 'abandoned-signup',
     emailVerified: false,
@@ -1031,7 +1004,7 @@ it('regression: leaving login during legacy verification disarms sign-in (CR-002
   const create = Promise.withResolvers<{ user: typeof user }>();
   fixture.signIn.mockReturnValueOnce(create.promise);
   window.history.replaceState(null, '', '/zh-CN/login');
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
 
   expect(fixture.signIn).toHaveBeenCalledOnce();
   expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
@@ -1054,7 +1027,7 @@ it('regression: leaving login during legacy verification disarms sign-in (CR-002
 });
 
 it.each(['navigation starts', 'route changes'] as const)(
-  'regression: leaving legacy login before the verification email resolves disarms auto-login (CR-0029, %s)',
+  'regression: leaving login before the verification email resolves disarms auto-login (CR-0029, %s)',
   async (navigation) => {
     const send = Promise.withResolvers<undefined>();
     const user = {
@@ -1067,7 +1040,7 @@ it.each(['navigation starts', 'route changes'] as const)(
     fixture.signIn.mockResolvedValueOnce({ user });
     fixture.sendEmailVerification.mockReturnValueOnce(send.promise);
     window.history.replaceState(null, '', '/zh-CN/login');
-    await submitExistingFirebasePassword();
+    await mountProviderVerification();
     expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
     expect(readPendingVerification()).toBeUndefined();
     expect(container.querySelector('a[href="/register"]')).not.toBeNull();
@@ -1088,7 +1061,7 @@ it.each(['navigation starts', 'route changes'] as const)(
   },
 );
 
-it('clears a waiting legacy verification when the browser navigates back to an unrelated route', async () => {
+it('clears a waiting social verification when the browser navigates back to an unrelated route', async () => {
   const user = {
     uid: 'pending',
     emailVerified: false,
@@ -1097,7 +1070,7 @@ it('clears a waiting legacy verification when the browser navigates back to an u
   };
   fixture.auth.currentUser = user;
   fixture.signIn.mockResolvedValueOnce({ user });
-  await submitExistingFirebasePassword();
+  await mountProviderVerification();
   await act(async () => {
     history.pushState(null, '', '/en/');
     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -1283,4 +1256,16 @@ it('CR-0046 offers social signup without rendering email or password inputs', as
   expect(container.querySelector('input[type="password"]')).toBeNull();
   expect(container.textContent).toContain('google');
   expect(container.textContent).toContain('github');
+});
+
+
+it('CR-0047: old login query parameters do not expose a password or recovery entry point', async () => {
+  fixture.query = 'legacy=1&reset=success';
+  await mount('login');
+  const actions = [...container.querySelectorAll('button')].map((button) => button.textContent);
+  expect(actions).toEqual(expect.arrayContaining(['google', 'github', 'signIn']));
+  expect(actions).not.toContain('existingPassword');
+  expect(container.querySelector('a[href="/forgot-password"]')).toBeNull();
+  expect(container.querySelector('input[minlength="43"]')).not.toBeNull();
+  expect(fixture.signIn).not.toHaveBeenCalled();
 });

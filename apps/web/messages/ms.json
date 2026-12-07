@@ -612,9 +612,8 @@
     },
     "firebase": {
       "signInToken": "Token log masuk",
-      "useSignInToken": "Gunakan token log masuk",
-      "existingPassword": "Gunakan kata laluan sedia ada",
       "credentialErrors": {
+        "invalidSignInToken": "E-mel atau token log masuk tidak betul.",
         "configuration": "Log masuk belum dikonfigurasi untuk laman ini. Hubungi pentadbir laman.",
         "methodUnavailable": "Pilihan log masuk ini tidak tersedia buat masa ini. Pilih cara lain untuk log masuk.",
         "serviceUnavailable": "Perkhidmatan log masuk tergendala buat sementara. Sila cuba sebentar lagi.",

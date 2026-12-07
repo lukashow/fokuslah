@@ -1,17 +1,7 @@
-import { Suspense } from 'react';
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { FirebaseAuthRoute } from '@/features/auth/firebase-auth-route';
+import { getLocale } from 'next-intl/server';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { redirect } from '@/i18n/navigation';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('auth.forgot');
-  return { title: t('title') };
-}
-
-export default function ForgotPasswordPage() {
-  return (
-    <Suspense>
-      <FirebaseAuthRoute route="forgot" />
-    </Suspense>
-  );
+export default async function RetiredPasswordPage() {
+  return redirect({ href: APP_ROUTES.LOGIN, locale: await getLocale() });
 }

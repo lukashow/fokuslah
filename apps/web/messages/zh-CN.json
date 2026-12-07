@@ -612,9 +612,8 @@
     },
     "firebase": {
       "signInToken": "登录令牌",
-      "useSignInToken": "使用登录令牌",
-      "existingPassword": "使用现有密码",
       "credentialErrors": {
+        "invalidSignInToken": "邮箱或登录令牌不正确。",
         "configuration": "此网站尚未配置登录服务。请联系网站管理员。",
         "methodUnavailable": "此登录方式暂不可用。请选择其他方式登录。",
         "serviceUnavailable": "登录服务暂不可用，请稍后重试。",

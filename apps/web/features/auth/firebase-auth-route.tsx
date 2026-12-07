@@ -107,6 +107,7 @@ const credentialErrors: Readonly<Record<string, string>> = {
   'auth/operation-not-allowed': 'methodUnavailable',
   'auth/internal-error': 'serviceUnavailable',
   AUTH_FIREBASE_SIGNUP_REQUIRED: 'signupRequired',
+  SIGN_IN_TOKEN_INVALID: 'invalidSignInToken',
 };
 
 function credentialErrorCode(error: unknown): string {
@@ -183,7 +184,6 @@ function FirebaseCredentials({
   const appSession = useAuthStore((state) => state.session);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [legacyPassword, setLegacyPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [setup, setSetup] = useState<VerifiedSignup>();
@@ -520,10 +520,19 @@ function FirebaseCredentials({
   useEffect(() => {
     if (isAuthUiPreview() || !firebaseBrowserEnabled() || forgot || (reauth && !appSession)) return;
     let mounted = true;
+    // Navigation can begin before the provider SDK resolves a return.
+    const attempt = reauth ? undefined : beginVerification();
     void loadFirebase()
       .then(async (firebase) => {
         const result = await firebase.returnedUser();
         if (!mounted || handledReturn.current) return;
+        if (attempt && !attempt.isActive()) {
+          if (result) {
+            firebase.clearReturnedUser();
+            await signOutAbandonedUser(result.user);
+          }
+          return;
+        }
         if (!result) {
           takeSocialSignup();
           return;
@@ -537,19 +546,14 @@ function FirebaseCredentials({
               ? 'google'
               : undefined;
         takeSocialSignup();
-        const attempt = reauth ? undefined : beginVerification();
-        try {
-          await finish(result.user, {
-            githubAccessToken: firebase.githubEmailToken(result),
-            socialProvider,
-            verificationAttempt: attempt,
-          });
-        } finally {
-          attempt?.release();
-        }
+        await finish(result.user, {
+          githubAccessToken: firebase.githubEmailToken(result),
+          socialProvider,
+          verificationAttempt: attempt,
+        });
       })
       .catch(async (reason: unknown) => {
-        if (mounted) {
+        if (mounted && (!attempt || attempt.isActive())) {
           takeSocialSignup();
           const provider = oauthReturnProvider();
           if (
@@ -571,6 +575,7 @@ function FirebaseCredentials({
         }
       })
       .finally(() => {
+        attempt?.release();
         if (mounted) {
           clearRedirectAttempt();
           clearOAuthReturn();
@@ -580,6 +585,7 @@ function FirebaseCredentials({
       });
     return () => {
       mounted = false;
+      attempt?.cancel();
     };
   }, [appSession, beginVerification, finish, forgot, reauth, signup]);
 
@@ -615,10 +621,19 @@ function FirebaseCredentials({
   function submit(event: FormEvent) {
     event.preventDefault();
     void perform(async (attempt) => {
-      if (route === 'login' && !reauth && !legacyPassword) {
+      if (route === 'login' && !reauth) {
+        const token = password.trim();
+        if (token.length !== EXTENSION_LOGIN_TOKEN_LENGTH || !/^[A-Za-z0-9_-]+$/.test(token)) {
+          setError('SIGN_IN_TOKEN_INVALID');
+          return;
+        }
         const { data, error } = await api.POST('/auth/login', {
-          body: { email: email.trim(), password: password.trim() },
+          body: { email: email.trim(), password: token },
         });
+        if (authErrorCode(error, 'GENERIC') === 'AUTH_INVALID_CREDENTIALS') {
+          setError('SIGN_IN_TOKEN_INVALID');
+          return;
+        }
         if (error || !data) throw error ?? new Error('Sign-in failed');
         setPassword('');
         setSession({
@@ -628,23 +643,6 @@ function FirebaseCredentials({
         });
         router.replace(firebaseLoginTarget(next, locale) ?? authDestination(data.user));
         return;
-      }
-      if (!reauth && legacyPassword && !forgot) {
-        const { data, error } = await api.POST('/auth/login', {
-          body: { email: email.trim(), password },
-        });
-        if (data) {
-          setPassword('');
-          setSession({
-            accessToken: data.accessToken,
-            accessTokenExpiresAt: data.accessTokenExpiresAt,
-            userId: data.user.id,
-          });
-          router.replace(firebaseLoginTarget(next, locale) ?? authDestination(data.user));
-          return;
-        }
-        if (authErrorCode(error, 'GENERIC') !== 'AUTH_INVALID_CREDENTIALS')
-          throw error ?? new Error('Sign-in failed');
       }
       const { sdk, openFirebase } = await loadFirebase();
       const auth = await openFirebase();
@@ -902,36 +900,14 @@ function FirebaseCredentials({
                 </label>
                 {!forgot && (
                   <AuthPasswordInput
-                    label={t(reauth || legacyPassword ? 'password' : 'signInToken')}
-                    minLength={reauth || legacyPassword ? undefined : EXTENSION_LOGIN_TOKEN_LENGTH}
+                    label={t(reauth ? 'password' : 'signInToken')}
+                    minLength={reauth ? undefined : EXTENSION_LOGIN_TOKEN_LENGTH}
                     required
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                   />
                 )}
-                {!forgot && !reauth && (
-                  <button
-                    type="button"
-                    className="justify-self-start text-sm text-muted-foreground"
-                    onClick={() => {
-                      setLegacyPassword(!legacyPassword);
-                      setPassword('');
-                      setError('');
-                    }}
-                  >
-                    {t(legacyPassword ? 'useSignInToken' : 'existingPassword')}
-                  </button>
-                )}
-                {!forgot && !reauth && legacyPassword ? (
-                  <Link
-                    href={APP_ROUTES.FORGOT_PASSWORD}
-                    onNavigate={cancelVerification}
-                    className="justify-self-end text-sm font-medium text-foreground underline underline-offset-2"
-                  >
-                    {t('forgotLink')}
-                  </Link>
-                ) : null}
                 <PillButton
                   type="submit"
                   className="mt-2 h-12 w-full rounded-xl"

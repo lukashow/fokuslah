@@ -31,12 +31,11 @@ async function LocalizedEmailAction({ lang, continueUrl, mode }: Awaited<Props['
     return <MailboxLinkAction key={mode} mode={mode} />;
   }
   const locale = emailActionLocale(lang, continueUrl, getPublicWebEnv().appOrigin);
-  const initialReset = mode === 'resetPassword';
-  if (!locale) return <EmailAction initialReset={initialReset} />;
+  if (!locale) return <EmailAction />;
   const { auth } = await getMessages({ locale });
   return (
     <NextIntlClientProvider locale={locale} messages={{ auth }}>
-      <EmailAction initialReset={initialReset} />
+      <EmailAction />
     </NextIntlClientProvider>
   );
 }
@@ -44,7 +43,7 @@ async function LocalizedEmailAction({ lang, continueUrl, mode }: Awaited<Props['
 export default async function EmailActionPage({ searchParams }: Props) {
   // Reject the old sign-in action before rendering the Suspense fallback.
   const { lang, continueUrl, mode } = await searchParams;
-  if (!firebaseBrowserEnabled() || mode === 'emailSignIn') notFound();
+  if (!firebaseBrowserEnabled() || (mode === 'emailSignIn' || mode === 'resetPassword')) notFound();
   return (
     <Suspense fallback={<EmailActionLoading />}>
       <LocalizedEmailAction lang={lang} continueUrl={continueUrl} mode={mode} />

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { APP_ROUTES } from '@fokuslah/shared';
+import { APP_ROUTES, EXTENSION_LOGIN_TOKEN_LENGTH } from '@fokuslah/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { legacyLoginTarget } from '@/lib/firebase-auth-boundary';
 import { AuthForm } from './auth-form';
@@ -16,7 +16,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const login = useLoginMutation();
-  const [legacyPassword, setLegacyPassword] = useState(params.get('reset') === 'success');
+  const [invalidToken, setInvalidToken] = useState(false);
 
   // Only same-origin relative `next` targets are honoured (user flows §2).
   const target = legacyLoginTarget(params.get('next')) ?? APP_ROUTES.DASHBOARD;
@@ -35,22 +35,26 @@ export function LoginForm() {
         </p>
       </header>
 
-      {params.get('reset') === 'success' ? <p role="status">{t('reset.success')}</p> : null}
-
       <AuthForm
-        key={legacyPassword ? 'password' : 'token'}
+        credentialMinLength={EXTENSION_LOGIN_TOKEN_LENGTH}
         labels={{
           email: t('login.email'),
-          password: t(legacyPassword ? 'login.password' : 'firebase.signInToken'),
+          password: t('firebase.signInToken'),
         }}
         submit={t('login.submit')}
         submitting={t('login.submitting')}
         busy={login.isPending}
         onSubmit={async (values) => {
+          setInvalidToken(false);
+          const token = values.password?.trim() ?? '';
+          if (token.length !== EXTENSION_LOGIN_TOKEN_LENGTH || !/^[A-Za-z0-9_-]+$/.test(token)) {
+            setInvalidToken(true);
+            return;
+          }
           try {
             const result = await login.mutateAsync({
               email: values.email ?? '',
-              password: legacyPassword ? (values.password ?? '') : (values.password?.trim() ?? ''),
+              password: token,
             });
             if (result.user.status === 'PENDING_VERIFICATION') {
               router.push(APP_ROUTES.VERIFY_EMAIL_PENDING);
@@ -66,34 +70,14 @@ export function LoginForm() {
             // The banner below maps the error code; non-API failures render GENERIC.
           }
         }}
-      >
-        <div className="flex flex-wrap justify-between gap-2">
-          <button
-            type="button"
-            className="text-sm text-muted-foreground"
-            disabled={login.isPending}
-            onClick={() => {
-              setLegacyPassword(!legacyPassword);
-              login.reset();
-            }}
-          >
-            {t(legacyPassword ? 'firebase.useSignInToken' : 'firebase.existingPassword')}
-          </button>
-          {legacyPassword && (
-            <Link
-              className="text-sm font-medium text-foreground underline-offset-2 hover:underline"
-              href={APP_ROUTES.FORGOT_PASSWORD + '?legacy=1'}
-            >
-              {t('login.forgotPassword')}
-            </Link>
-          )}
-        </div>
-      </AuthForm>
+      />
 
-      {login.error ? (
+      {invalidToken || login.error ? (
         <AuthErrorAlert>
           {/* Only an explicit AUTH_INVALID_CREDENTIALS response may blame the credentials. */}
-          {tError(authErrorCode(login.error, 'GENERIC'))}
+          {invalidToken || authErrorCode(login.error, 'GENERIC') === 'AUTH_INVALID_CREDENTIALS'
+            ? t('firebase.credentialErrors.invalidSignInToken')
+            : tError(authErrorCode(login.error, 'GENERIC'))}
         </AuthErrorAlert>
       ) : null}
       <p className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">

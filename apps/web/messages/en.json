@@ -612,9 +612,8 @@
     },
     "firebase": {
       "signInToken": "Sign-in token",
-      "useSignInToken": "Use sign-in token",
-      "existingPassword": "Use an existing password",
       "credentialErrors": {
+        "invalidSignInToken": "Incorrect email or sign-in token.",
         "configuration": "Sign-in isn’t configured for this site. Contact the site administrator.",
         "methodUnavailable": "This sign-in option is currently unavailable. Choose another way to sign in.",
         "serviceUnavailable": "The sign-in service is temporarily unavailable. Please try again in a moment.",

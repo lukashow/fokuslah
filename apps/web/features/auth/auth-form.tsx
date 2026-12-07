@@ -26,6 +26,7 @@ interface AuthFormProps {
   submitting: string;
   onSubmit: (values: Record<string, string>) => void | Promise<void>;
   busy: boolean;
+  credentialMinLength?: number;
   children?: React.ReactNode;
 }
 
@@ -42,6 +43,7 @@ export function AuthForm({
   submitting,
   onSubmit,
   busy,
+  credentialMinLength,
   children,
 }: AuthFormProps) {
   const ids = {
@@ -94,6 +96,7 @@ export function AuthForm({
             label={labels.password ?? ''}
             id={ids.password}
             name="password"
+            minLength={credentialMinLength}
             autoComplete={confirmPassword ? 'new-password' : 'current-password'}
             required
           />

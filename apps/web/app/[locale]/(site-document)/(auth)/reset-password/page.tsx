@@ -1,17 +1,7 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
-import { ResetPasswordForm } from '@/features/auth';
+import { getLocale } from 'next-intl/server';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { redirect } from '@/i18n/navigation';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('auth.reset');
-  return { title: t('title') };
-}
-
-export default function ResetPasswordPage() {
-  return (
-    <Suspense>
-      <ResetPasswordForm />
-    </Suspense>
-  );
+export default async function RetiredPasswordPage() {
+  return redirect({ href: APP_ROUTES.LOGIN, locale: await getLocale() });
 }
