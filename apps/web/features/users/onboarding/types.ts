@@ -8,7 +8,7 @@ export const TIME_WINDOWS = {
   MORNING: { startTime: '09:00', endTime: '12:00' },
   AFTERNOON: { startTime: '12:00', endTime: '17:00' },
   EVENING: { startTime: '17:00', endTime: '21:00' },
-  LATE: { startTime: '21:00', endTime: '23:59' },
+  LATE: { startTime: '21:00', endTime: '23:45' },
 } as const;
 
 export type TimeWindowKey = keyof typeof TIME_WINDOWS | 'CUSTOM';
