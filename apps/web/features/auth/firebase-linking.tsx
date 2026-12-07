@@ -67,10 +67,18 @@ function provider(client: Client, method: 'google.com' | 'github.com') {
   return google;
 }
 
-async function proof(client: Client, result: Result, priorGitHubToken?: string) {
-  const githubAccessToken = firebaseAuthEmulatorUrl()
-    ? undefined // Emulator IdP credentials are synthetic; the broker still verifies the ID token.
-    : (client.sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken ?? priorGitHubToken);
+async function proof(
+  client: Client,
+  result: Result,
+  method: FirebaseLinkMethod,
+  priorGitHubToken?: string,
+) {
+  // Non-GitHub OAuth results can also carry an access token. It is not GitHub proof.
+  // Emulator credentials are synthetic; the broker still verifies the ID token.
+  const githubAccessToken =
+    method === 'github.com' && !firebaseAuthEmulatorUrl()
+      ? (client.sdk.GithubAuthProvider.credentialFromResult(result)?.accessToken ?? priorGitHubToken)
+      : undefined;
   return {
     idToken: await result.user.getIdToken(true),
     ...(githubAccessToken ? { githubAccessToken } : {}),
@@ -210,7 +218,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
               throw new Error('Unexpected provider result');
             if (returned.target === 'github.com' && !hasUsableGitHubEmail(result.user.email))
               throw new Error('Unreachable GitHub email');
-            const candidate = await proof(client, result);
+            const candidate = await proof(client, result, returned.target);
             if (!current()) return;
             const { error: linkError } = await api.POST('/auth/firebase/linking/complete', {
               body: { attempt: returned.attempt, ...candidate },
@@ -339,7 +347,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
         return;
       }
       originalUser.current = result.user;
-      verified = { kind: 'FIREBASE', ...(await proof(client, result)) };
+      verified = { kind: 'FIREBASE', ...(await proof(client, result, original)) };
     }
     if (!current()) return;
     const { data, error } = await api.POST('/auth/firebase/linking/start', {
@@ -410,7 +418,7 @@ export function FirebaseLinking({ requestedMethod }: { requestedMethod?: string 
     }
     if (target === 'github.com' && !hasUsableGitHubEmail(result.user.email))
       throw new Error('No reachable verified email');
-    const body = { attempt, ...(await proof(client, result, githubAccessToken)) };
+    const body = { attempt, ...(await proof(client, result, target, githubAccessToken)) };
     if (!current()) return;
     const { error } = await api.POST('/auth/firebase/linking/complete', { body });
     if (!current()) return;

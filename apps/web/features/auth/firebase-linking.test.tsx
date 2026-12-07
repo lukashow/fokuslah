@@ -10,6 +10,8 @@ const fixture = vi.hoisted(() => ({
   signOut: vi.fn(),
   signInWithPopup: vi.fn(),
   linkWithPopup: vi.fn(),
+  signInWithEmailAndPassword: vi.fn(),
+  linkWithCredential: vi.fn(),
   signInWithCredential: vi.fn(),
 }));
 
@@ -34,6 +36,9 @@ vi.mock('./firebase-client', () => ({
     signOut: fixture.signOut,
     signInWithPopup: fixture.signInWithPopup,
     linkWithPopup: fixture.linkWithPopup,
+    signInWithEmailAndPassword: fixture.signInWithEmailAndPassword,
+    linkWithCredential: fixture.linkWithCredential,
+    EmailAuthProvider: { credential: vi.fn() },
     signInWithCredential: fixture.signInWithCredential,
     GoogleAuthProvider: class {
       setCustomParameters = vi.fn();
@@ -66,6 +71,7 @@ afterEach(async () => {
   element.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 it('shows only progress during a direct connection and still asks for proof when needed', async () => {
@@ -105,13 +111,14 @@ it('returns to Account automatically only after a matching provider return and s
   fixture.post.mockResolvedValueOnce({ data: existingMethods }).mockResolvedValueOnce({});
   fixture.returnedUser.mockResolvedValue({
     providerId: 'github.com',
+    accessToken: 'github-test-proof',
     user: { email: 'owner@example.test', getIdToken: async () => 'local-id-token' },
   });
 
   await act(async () => root.render(<FirebaseLinking requestedMethod="github.com" />));
   await act(async () => vi.dynamicImportSettled());
   expect(fixture.post).toHaveBeenCalledWith('/auth/firebase/linking/complete', {
-    body: { attempt, idToken: 'local-id-token' },
+    body: { attempt, idToken: 'local-id-token', githubAccessToken: 'github-test-proof' },
   });
   expect(close).toHaveBeenCalledOnce();
   expect(element.querySelector('[role="status"]')?.textContent).toBe('connectedReturning');
@@ -223,3 +230,79 @@ it('completes an emulator link without replaying the synthetic OAuth credential'
     vi.unstubAllEnvs();
   }
 });
+
+it.each(['google.com', 'password', 'github.com'] as const)(
+  'uses provider-scoped original proof for %s (AC-AUTH-13)',
+  async (original) => {
+    vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', '');
+    const target = original === 'github.com' ? 'google.com' : 'github.com';
+    const result = {
+      providerId: original,
+      accessToken: original === 'github.com' ? 'github-test-proof' : 'not.a.github.token',
+      user: { email: 'owner@example.test', getIdToken: async () => 'original-id' },
+    };
+    fixture.post
+      .mockResolvedValueOnce({
+        data: { legacyPassword: false, firebaseIdentity: true, methods: [original] },
+      })
+      .mockResolvedValueOnce({ data: { attempt: 'a'.repeat(43) } });
+    fixture.signInWithPopup.mockResolvedValue(result);
+    fixture.signInWithEmailAndPassword.mockResolvedValue(result);
+
+    await act(async () => root.render(<FirebaseLinking requestedMethod={target} />));
+    await submitProof();
+    expect(fixture.post).toHaveBeenLastCalledWith('/auth/firebase/linking/start', {
+      body: {
+        method: target,
+        original: {
+          kind: 'FIREBASE',
+          idToken: 'original-id',
+          ...(original === 'github.com' ? { githubAccessToken: 'github-test-proof' } : {}),
+        },
+      },
+    });
+  },
+);
+
+it('completes Google to password without attaching a GitHub token (AC-AUTH-13)', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', '');
+  vi.spyOn(window, 'close').mockImplementation(() => undefined);
+  const attempt = 'a'.repeat(43);
+  const email = 'owner@example.test';
+  fixture.post
+    .mockResolvedValueOnce({
+      data: { legacyPassword: false, firebaseIdentity: true, methods: ['google.com'] },
+    })
+    .mockResolvedValueOnce({ data: { attempt } })
+    .mockResolvedValueOnce({});
+  fixture.signInWithPopup.mockResolvedValue({
+    providerId: 'google.com',
+    user: { email, getIdToken: async () => 'original-id' },
+  });
+  fixture.signInWithEmailAndPassword.mockResolvedValue({
+    providerId: null,
+    accessToken: 'not.a.github.token',
+    user: { email, getIdToken: async () => 'password-id' },
+  });
+
+  await act(async () => root.render(<FirebaseLinking requestedMethod="password" />));
+  await submitProof();
+  const input = element.querySelector('input[autocomplete="new-password"]');
+  expect(input).not.toBeNull();
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Fixture123!');
+    input?.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await submitProof();
+  expect(fixture.post).toHaveBeenLastCalledWith('/auth/firebase/linking/complete', {
+    body: { attempt, idToken: 'password-id' },
+  });
+});
+
+async function submitProof() {
+  const form = element.querySelector('form');
+  expect(form).not.toBeNull();
+  await act(async () => {
+    form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+}
