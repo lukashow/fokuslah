@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { MailpitClient } from '../../../api/tests/fixtures/mailpit';
+import { seedBrowserPasswordAccount } from '../../../api/tests/fixtures/browser-password-account';
 import { startSites } from './local-sites';
 import { apiUrl, withTestApi } from './test-server';
 import { verifyPrivateSites } from './verify-private-sites';
@@ -57,6 +57,7 @@ for (const [browserEnabled, locale] of [
                   headers: {
                     'Content-Type': 'application/json',
                     'X-Client-Type': 'WEB',
+                    Origin: 'http://127.0.0.1:3373',
                     ...(token ? { Authorization: 'Bearer ' + token } : {}),
                   },
                   body: JSON.stringify(data),
@@ -64,25 +65,16 @@ for (const [browserEnabled, locale] of [
                 if (!res.ok) throw new Error(method + ' ' + route + ' returned ' + res.status);
                 return res.json();
               }
-              await request('/auth/register', {
+              await seedBrowserPasswordAccount(process.env.DATABASE_URL_TEST, {
                 email,
                 password,
                 displayName: 'Browser QA',
                 locale,
-                termsVersion: '2026-11-01',
-                acceptTerms: true,
               });
-              const mail = new MailpitClient(process.env.MAILPIT_URL_TEST);
-              await expect
-                .poll(async () => (await mail.messageIds(email)).length, { timeout: 10000 })
-                .toBeGreaterThan(0);
-              const [id] = await mail.messageIds(email);
-              const raw = await mail.readRaw(id!);
-              const match = /verify-email\?token=([A-Za-z0-9_-]+)/.exec(
-                raw.replace(/=\r?\n/g, '').replace(/=3D/g, '='),
-              );
-              if (!match) throw new Error('Verification message missing link');
-              token = (await request('/auth/verify-email', { token: match[1] })).accessToken;
+              token = (await request('/auth/login', { email, password })).accessToken;
+              const { token: extensionToken } = await request('/auth/extension-login-token', {
+                intent: 'GENERATE',
+              });
               if (browserEnabled) {
                 await request('/distraction-targets', {
                   type: 'DOMAIN',
@@ -100,7 +92,7 @@ for (const [browserEnabled, locale] of [
               const popup = await ctx.newPage();
               await popup.goto(extension + '/popup.html');
               await popup.getByLabel('Email', { exact: true }).fill(email);
-              await popup.getByLabel('Password', { exact: true }).fill(password);
+              await popup.getByLabel('Password', { exact: true }).fill(extensionToken);
               await popup.getByRole('button', { name: 'Sign in', exact: true }).click();
               if (!browserEnabled) {
                 await expect(popup.getByRole('button', { name: 'Open Fokuslah!' })).toBeVisible();
