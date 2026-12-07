@@ -15,12 +15,12 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "com.stuckqueuevalley.fokuslah"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.stuckqueuevalley.fokuslah"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE")
             ?: project.findProperty("VERSION_CODE") as String?)
             ?.toIntOrNull() ?: 1

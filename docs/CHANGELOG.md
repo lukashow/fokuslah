@@ -38,6 +38,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **android:** Raise `compileSdk` and `targetSdk` from API 35 to API 36 (Android 16) to meet Google Play target API level requirements (M8-04).
 - Web mailbox confirmation can resume sign-in in the initiating browser when the default-off continuation flag is enabled. (CR-0041)
 
 - With email-only Web sign-in enabled, login asks for an email instead of a password; registration still asks for both and uses a shared inbox screen for new and existing addresses. (CR-0042)
