@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPLIED |
 | Requested by | Stuck Queue Valley |
 | Date | 2026-12-07 |
 | Phase | P1 (M1-04) |
@@ -47,4 +47,7 @@
 
 ## 5. Application log
 
-Proposal only. No implementation, push, or deployment.
+- Approved and applied locally on 2026-12-07; ADR 0039 records the narrowed scope.
+- Chromium and Firefox on the local test setup confirmed email and both provider buttons on Login with no password field or switch, and password entry on Register. Web unit tests cover email-link submission and flag-off Login.
+- Social-provider credentials, linking and mail delivery were not requalified by this UI check. No hosted setup, push or deployment.
+- Web implementation: 2ab9fd01. Docs check: 215 files, zero errors and warnings.
