@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["node_modules", "WEB_TEMP", "WEB_DEMO", "tests/e2e"]
+}

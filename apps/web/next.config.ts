@@ -9,6 +9,8 @@ const isProductionBuild = process.env.NODE_ENV === 'production';
 const internalApiOrigin = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 const nextConfig: NextConfig = {
+  // The pruned Web image does not contain API-owned Playwright fixtures.
+  typescript: { tsconfigPath: isProductionBuild ? 'tsconfig.build.json' : 'tsconfig.json' },
   allowedDevOrigins: [
     'http://localhost:3000',
     'http://localhost:3001',
