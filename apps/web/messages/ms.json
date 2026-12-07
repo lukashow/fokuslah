@@ -2708,6 +2708,20 @@
     }
   },
   "pwa": {
+    "installStatus": {
+      "detected": "Dikesan",
+      "notDetected": "Tidak dikesan",
+      "checking": "Sedang menyemak",
+      "unavailable": "Pengesanan tidak tersedia"
+    },
+    "androidScan": "Imbas kod QR dengan telefon Android anda atau gunakan pautan muat turun.",
+    "androidEditions": {
+      "standard": "Standard",
+      "extended": "Lanjutan"
+    },
+    "androidQr": "Imbas untuk memuat turun edisi {edition}",
+    "downloadEdition": "Muat turun {edition}",
+    "closeInstallDialog": "Tutup",
     "installTitle": "Pasang Fokuslah",
     "installBody": "Pasang aplikasi untuk pengalaman skrin penuh yang sedia luar talian.",
     "installAction": "Pasang aplikasi",

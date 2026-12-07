@@ -2708,6 +2708,20 @@
     }
   },
   "pwa": {
+    "installStatus": {
+      "detected": "Detected",
+      "notDetected": "Not detected",
+      "checking": "Checking",
+      "unavailable": "Detection unavailable"
+    },
+    "androidScan": "Scan the QR code with your Android phone or use a download link.",
+    "androidEditions": {
+      "standard": "Standard",
+      "extended": "Extended"
+    },
+    "androidQr": "Scan to download the {edition} edition",
+    "downloadEdition": "Download {edition}",
+    "closeInstallDialog": "Close",
     "installTitle": "Install Fokuslah",
     "installBody": "Install the app for a full-screen, offline-ready experience.",
     "installAction": "Install app",
