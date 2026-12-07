@@ -89,6 +89,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web/auth:** Only include GitHub access proof for GitHub when verifying or adding a sign-in method in Account Settings (CR-0033).
+
 - **android:** Guard `FokuslahNavHost` `LaunchedEffect` navigation calls until the `NavHost` graph is attached (`currentRoute != null`), eliminating the `IllegalArgumentException` cold-start crash after Force Stop + Clear Data, and harden `FokuslahApp` coroutine cleanup and `TokenStore` Tink keyset recovery (M8-04).
 - **web:** Change the Mobile App Blocking card's top-right action in `FocusProctoringPanel` to refresh registered devices (`GET /devices`) instead of unconditionally opening the "install Android app" dialog when an Android device is already connected.
 - The waiting Web sign-in tab now picks up a successful mailbox sign-in from another tab without a manual refresh. The confirmation tab closes after the handoff when the browser permits it, and opens the signed-in page otherwise. (CR-0041)
