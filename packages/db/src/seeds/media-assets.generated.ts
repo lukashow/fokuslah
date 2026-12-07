@@ -141,5 +141,155 @@ export const mediaAssetSeeds: (typeof mediaAssets.$inferInsert)[] = [
     "license": "Public stream",
     "attribution": null,
     "sortOrder": 13
+  },
+  {
+    "id": "f8895510-67ff-4101-8e9b-c9480f9b154e",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Quiet Keys",
+    "url": "/media/music/study/quiet-keys.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 30
+  },
+  {
+    "id": "12f71dd4-ecd0-4836-8f14-8261d12eb34a",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Rain on Paper",
+    "url": "/media/music/study/rain-on-paper.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 31
+  },
+  {
+    "id": "a7b38661-1536-4684-844f-8b9efd110cc3",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "First Light",
+    "url": "/media/music/study/first-light.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 32
+  },
+  {
+    "id": "ff2b8b16-94dd-4112-8924-f45036e9aae9",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Library Window",
+    "url": "/media/music/study/library-window.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 33
+  },
+  {
+    "id": "31892147-ba11-4492-8784-ff0f1aae0170",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Soft Margins",
+    "url": "/media/music/study/soft-margins.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 34
+  },
+  {
+    "id": "59e04fa1-d2e7-4d9d-8d34-ede98d30d5a8",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Coffee After Rain",
+    "url": "/media/music/study/coffee-after-rain.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 35
+  },
+  {
+    "id": "480f41d6-24ab-4475-8c2a-24a4c234a346",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Midnight Notes",
+    "url": "/media/music/study/midnight-notes.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 36
+  },
+  {
+    "id": "640069ee-089e-4639-83e9-37f2668933f7",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Slow Metro",
+    "url": "/media/music/study/slow-metro.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 37
+  },
+  {
+    "id": "994733aa-de66-4082-8cee-35a6ffc6b3e4",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Lavender Desk",
+    "url": "/media/music/study/lavender-desk.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 38
+  },
+  {
+    "id": "badd76e7-6826-4755-8693-67e804479724",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Late Checkout",
+    "url": "/media/music/study/late-checkout.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 39
+  },
+  {
+    "id": "8a5bcd02-0ab2-4848-8a0f-44715d50cc82",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Blue Hour",
+    "url": "/media/music/study/blue-hour.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 40
+  },
+  {
+    "id": "1ed6c3f4-65ad-4ee4-81a1-3a1914dc584d",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Cloud Pages",
+    "url": "/media/music/study/cloud-pages.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 41
+  },
+  {
+    "id": "8b5954fc-17c6-4dde-8f00-45bab27862a5",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Still Water",
+    "url": "/media/music/study/still-water.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 42
+  },
+  {
+    "id": "8eab9f9a-cc1e-4099-8bf8-e3133005c4b5",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Warm Windows",
+    "url": "/media/music/study/warm-windows.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 43
+  },
+  {
+    "id": "f2b1fbb2-fced-44ad-8393-aab9cca13ac0",
+    "kind": "MUSIC",
+    "source": "STATIC",
+    "title": "Distant Lamps",
+    "url": "/media/music/study/distant-lamps.mp3",
+    "license": "Royalty-free original audio",
+    "attribution": "Fokuslah · original synthesized arrangement",
+    "sortOrder": 44
   }
 ];
