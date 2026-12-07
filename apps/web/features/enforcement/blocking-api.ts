@@ -3,10 +3,7 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import type { EnforcementState, UpdateEnforcementSettingsInput } from '@fokuslah/schemas';
-import {
-  EnforcementSettingsSchema,
-  EnforcementStateSchema,
-} from '@fokuslah/schemas';
+import { EnforcementSettingsSchema, EnforcementStateSchema } from '@fokuslah/schemas';
 import { api } from '@/lib/api-client';
 import { useCatalogOwner } from '@/lib/catalog-query';
 import { useRealtimeSocket } from '@/providers/realtime-provider';
@@ -36,11 +33,11 @@ const BrowserInstallationsWireSchema = z.array(
   }),
 );
 const keys = (owner?: string) => ['blocking', owner] as const;
-function useRead<T>(part: string, read: () => Promise<T>) {
+function useRead<T>(part: string, read: () => Promise<T>, enabled = true) {
   const owner = useCatalogOwner();
   return useQuery({
     queryKey: [...keys(owner), part],
-    enabled: !!owner,
+    enabled: !!owner && enabled,
     queryFn: read,
     ...(part === 'state' && { structuralSharing: retainNewerPolicy }),
   });
@@ -61,9 +58,17 @@ export function retainNewerPolicy(previous: unknown, incoming: unknown): unknown
     return previous;
   return incoming;
 }
-export const useBlockingSettings = () =>
-  useRead('settings', async () =>
-    EnforcementSettingsSchema.parse(await body(api.GET('/enforcement/settings', {}))),
+export const useBlockingSettings = (enabled = true) =>
+  useRead(
+    'settings',
+    async () => {
+      const request = await api.GET('/enforcement/settings', {});
+      return {
+        ...EnforcementSettingsSchema.parse(await body(Promise.resolve(request))),
+        hasSavedSettings: request.response.headers.get('X-Fokuslah-Settings-Saved') !== '0',
+      };
+    },
+    enabled,
   );
 export const useBlockingState = () =>
   useRead('state', async () =>
@@ -71,9 +76,7 @@ export const useBlockingState = () =>
   );
 export const useBrowserInstallations = () =>
   useRead('installations', async () =>
-    BrowserInstallationsWireSchema.parse(
-      await body(api.GET('/devices/browser-installations', {})),
-    ),
+    BrowserInstallationsWireSchema.parse(await body(api.GET('/devices/browser-installations', {}))),
   );
 function useWrite<Input, Output>(
   part: 'settings' | 'state',
@@ -102,7 +105,11 @@ function useWrite<Input, Output>(
     onSuccess: (value) => {
       if (!owner || getAuthStore().getState().session?.userId !== owner) return;
       const key = [...keys(owner), part];
-      if (part === 'settings') cache.setQueryData(key, EnforcementSettingsSchema.parse(value));
+      if (part === 'settings')
+        cache.setQueryData(key, {
+          ...EnforcementSettingsSchema.parse(value),
+          hasSavedSettings: true,
+        });
       else {
         const next = EnforcementStateSchema.parse(value);
         cache.setQueryData<EnforcementState>(key, (prev) =>

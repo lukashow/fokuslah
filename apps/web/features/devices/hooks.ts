@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { isApiError, type ApiError } from '@fokuslah/sdk';
 import type {
+  DeviceWithPresence,
   CompanionOffer,
   CompanionOfferClosedEvent,
   CompanionStatusEvent,
@@ -118,6 +119,7 @@ export interface DeviceRow {
   type: 'BROWSER_EXTENSION' | 'ANDROID';
   platform: 'CHROME' | 'FIREFOX' | 'ANDROID';
   name: string;
+  capabilities: DeviceWithPresence['capabilities'];
   revokedAt: string | null;
   online: boolean;
 }
