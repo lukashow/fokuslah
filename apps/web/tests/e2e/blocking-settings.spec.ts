@@ -44,30 +44,33 @@ if (enabled) {
         temp = main.getByRole('button', { name: t.temporary, exact: true });
       await expect(main.getByRole('heading', { name: t.title, level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
-      await expect(daily).toBeDisabled();
-      await expect(daily).toHaveAccessibleDescription(t.prerequisite);
+      await expect(focus).toHaveCount(0);
+      await expect(daily).toHaveCount(0);
+      await expect(main.getByText(t.automaticBrowserPolicy, { exact: true })).toBeVisible();
+      await expect(main.getByText(t.prerequisite, { exact: true })).toBeVisible();
+      await expect
+        .poll(() => owner.get('/enforcement/state'))
+        .toMatchObject({
+          dailyLock: { active: false, targetMinutes: null },
+        });
       await expect(main.getByText(t.noInstallations, { exact: true })).toBeVisible();
       const name = await owner.registerBrowser();
       await main.getByRole('button', { name: t.refresh }).click();
       await expect(main.getByRole('listitem').filter({ hasText: name })).toContainText(
         t.registered,
       );
-      // Initial settings have no focus lock and no goal. Space must work without a pointer.
-      await focus.focus();
-      await focus.press('Space');
-      await expect(focus).toBeChecked();
       await owner.setDaily(60);
-      // As if the owner edited their goal in another tab: this page must update live.
-      await expect(daily).toBeEnabled();
-      await expect(focus).toBeChecked();
-      await daily.click();
-      await expect(daily).toBeChecked();
-      await main.getByRole('radio', { name: t.allowlist }).click();
+      await expect
+        .poll(() => owner.get('/enforcement/state'))
+        .toMatchObject({
+          dailyLock: { active: true, targetMinutes: 60 },
+        });
+      const strategy = main.getByRole('radio', { name: t.allowlist });
+      await strategy.focus();
+      await strategy.press('Space');
       await expect
         .poll(() => owner.get('/enforcement/settings'))
         .toMatchObject({
-          focusModeEnabled: true,
-          dailyAccountabilityEnabled: true,
           webStrategy: 'ALLOWLIST',
         });
       await main.getByRole('radio', { name: t.blocklist }).click();

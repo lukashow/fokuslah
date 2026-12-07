@@ -160,33 +160,51 @@ export function FocusSetupForm() {
   ];
 
   const [proctoring, setProctoring] = useState<ProctoringSelection>({
-    browserBlocking: false,
     mobileAppBlocking: false,
     components: [],
   });
-  const blockingDirtyRef = useRef({ browser: false, mobile: false });
+  const blockingDirtyRef = useRef(false);
+  const [faceReady, setFaceReady] = useState(false);
+  const [faceChoice, setFaceChoice] = useState<boolean | null>(null);
+  const cameraConsented = Boolean(preferences.data?.monitoringConsentAt);
+  const effectiveProctoring = {
+    ...proctoring,
+    components:
+      faceChoice === null && faceReady && cameraConsented
+        ? [
+            ...proctoring.components.filter((item) => item !== 'FACE' && item !== 'GAZE'),
+            'FACE' as const,
+          ]
+        : proctoring.components,
+  };
   useEffect(() => {
     const settings = blockingSettings.data;
     if (!settings) return;
     setProctoring((prev) => ({
       ...prev,
-      browserBlocking: blockingDirtyRef.current.browser
-        ? prev.browserBlocking
-        : settings.focusModeEnabled,
-      mobileAppBlocking: blockingDirtyRef.current.mobile
+      mobileAppBlocking: blockingDirtyRef.current
         ? prev.mobileAppBlocking
         : Boolean(settings.androidFocusEnabled),
     }));
   }, [blockingSettings.data]);
 
   const handleProctoringChange = (next: ProctoringSelection) => {
-    if (next.browserBlocking !== proctoring.browserBlocking) {
-      blockingDirtyRef.current.browser = true;
-    }
     if (next.mobileAppBlocking !== proctoring.mobileAppBlocking) {
-      blockingDirtyRef.current.mobile = true;
+      blockingDirtyRef.current = true;
     }
-    setProctoring(next);
+    const hasFace = (value: ProctoringSelection) =>
+      value.components.some((item) => item === 'FACE' || item === 'GAZE');
+    const changedFace = hasFace(next) !== hasFace(effectiveProctoring);
+    if (changedFace) setFaceChoice(hasFace(next));
+    // Do not turn an automatic selection into a stored manual choice when
+    // another card changes; permission loss must still remove that default.
+    setProctoring({
+      ...next,
+      components:
+        faceChoice === null && !changedFace
+          ? next.components.filter((item) => item !== 'FACE' && item !== 'GAZE')
+          : next.components,
+    });
   };
   const [generateError, setGenerateError] = useState<'empty' | 'failed' | null>(null);
   const [pickError, setPickError] = useState(false);
@@ -369,24 +387,14 @@ export function FocusSetupForm() {
     )
       return;
     const settings = blockingSettings.data;
-    if (settings) {
-      const blockingPatch: { focusModeEnabled?: boolean; androidFocusEnabled?: boolean } = {};
-      if (
-        blockingDirtyRef.current.browser &&
-        proctoring.browserBlocking !== settings.focusModeEnabled
-      ) {
-        blockingPatch.focusModeEnabled = proctoring.browserBlocking;
-      }
-      if (
-        blockingDirtyRef.current.mobile &&
-        settings.androidFocusEnabled !== undefined &&
-        proctoring.mobileAppBlocking !== settings.androidFocusEnabled
-      ) {
-        blockingPatch.androidFocusEnabled = proctoring.mobileAppBlocking;
-      }
-      if (Object.keys(blockingPatch).length > 0) {
-        await saveBlockingSettings.mutateAsync(blockingPatch).catch(() => undefined);
-      }
+    if (
+      blockingDirtyRef.current &&
+      settings?.androidFocusEnabled !== undefined &&
+      proctoring.mobileAppBlocking !== settings.androidFocusEnabled
+    ) {
+      await saveBlockingSettings
+        .mutateAsync({ androidFocusEnabled: proctoring.mobileAppBlocking })
+        .catch(() => undefined);
     }
     const intended = values.intendedActivity?.trim();
     // Never send a task that disappeared from the open list. The API rejects
@@ -404,7 +412,7 @@ export function FocusSetupForm() {
           : {}),
         ...(screen.browserOnly ? { browserOnlyConsentVersion: BROWSER_ONLY_CONSENT_VERSION } : {}),
         components: [
-          ...proctoring.components.filter((component) => component !== 'SCREEN'),
+          ...effectiveProctoring.components.filter((component) => component !== 'SCREEN'),
           ...(screen.selected ? ['SCREEN' as const] : []),
         ],
       },
@@ -731,7 +739,9 @@ export function FocusSetupForm() {
 
         <Zone>
           <FocusProctoringPanel
-            selection={proctoring}
+            selection={effectiveProctoring}
+            cameraConsented={cameraConsented}
+            onFaceReadyChange={setFaceReady}
             onSelectionChange={handleProctoringChange}
             screen={screen}
           />

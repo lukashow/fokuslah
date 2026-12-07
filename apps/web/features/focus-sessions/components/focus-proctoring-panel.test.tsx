@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_ROUTES } from '@fokuslah/shared';
 import { FocusProctoringPanel, type ProctoringSelection } from './focus-proctoring-panel';
@@ -23,7 +23,7 @@ const fixture = vi.hoisted(() => ({
     }>,
     refetch: vi.fn(),
   },
-  installations: { isSuccess: true, data: [] as Array<{ id: string }> },
+  installations: { isSuccess: true, data: [] as Array<{ id: string; online: boolean }> },
   calibrated: { calibrated: false, calibratedAt: null as number | null, clear: vi.fn() },
   screen: {
     selected: false,
@@ -43,6 +43,7 @@ const fixture = vi.hoisted(() => ({
   },
   push: vi.fn(),
   getUserMedia: vi.fn(),
+  enumerateDevices: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({
@@ -50,9 +51,18 @@ vi.mock('next-intl', () => ({
   useTranslations: () => Object.assign((key: string) => key, { has: () => true }),
   useFormatter: () => ({ dateTime: () => '5 Dec 2026' }),
 }));
+vi.mock('@/lib/env', () => ({ isBrowserEnforcementEnabled: () => true }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: fixture.push }),
-  Link: ({ children, href, onClick }: { children?: ReactNode; href: string; onClick?: () => void }) => (
+  Link: ({
+    children,
+    href,
+    onClick,
+  }: {
+    children?: ReactNode;
+    href: string;
+    onClick?: () => void;
+  }) => (
     <a href={href} onClick={onClick}>
       {children}
     </a>
@@ -95,15 +105,21 @@ vi.mock('@/features/screen-monitoring/components/consent-dialog', () => ({
 }));
 
 const emptySelection: ProctoringSelection = {
-  browserBlocking: false,
   mobileAppBlocking: false,
   components: [],
 };
 
-function renderPanel(overrides: Partial<ProctoringSelection> = {}, onChange = vi.fn()) {
+function renderPanel(
+  overrides: Partial<ProctoringSelection> = {},
+  onChange = vi.fn(),
+  cameraConsented = false,
+  onFaceReadyChange = vi.fn(),
+) {
   render(
     <FocusProctoringPanel
       selection={{ ...emptySelection, ...overrides }}
+      cameraConsented={cameraConsented}
+      onFaceReadyChange={onFaceReadyChange}
       onSelectionChange={onChange}
       // The panel only reads the fields declared by useScreenSetup.
       screen={fixture.screen as unknown as Parameters<typeof FocusProctoringPanel>[0]['screen']}
@@ -136,9 +152,17 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
+  fixture.enumerateDevices.mockReset().mockResolvedValue([{ kind: 'videoinput' }]);
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
-    value: { getUserMedia: fixture.getUserMedia },
+    value: Object.assign(new EventTarget(), {
+      getUserMedia: fixture.getUserMedia,
+      enumerateDevices: fixture.enumerateDevices,
+    }),
+  });
+  Object.defineProperty(navigator, 'permissions', {
+    configurable: true,
+    value: undefined,
   });
 });
 
@@ -156,8 +180,8 @@ describe('Focus Proctoring cards', () => {
     expect(screen.getByText('status.cameraNotReady')).toBeTruthy();
   });
 
-  it('marks ready methods with a strong selected inversion and the n/5 count', () => {
-    fixture.installations = { isSuccess: true, data: [{ id: 'ext-1' }] };
+  it('marks ready methods with a strong selected inversion and the n/4 count', () => {
+    fixture.installations = { isSuccess: true, data: [{ id: 'ext-1', online: true }] };
     fixture.devices = {
       isSuccess: true,
       data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: true }],
@@ -165,18 +189,18 @@ describe('Focus Proctoring cards', () => {
     };
     fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
     fixture.companion.state = { kind: 'connected' };
-    renderPanel({ browserBlocking: true, mobileAppBlocking: true, components: ['HAND'] });
+    renderPanel({ mobileAppBlocking: true, components: ['HAND'] });
 
-    expect(screen.getByText('status.extensionConnected')).toBeTruthy();
-    expect(screen.getByText(/status\.calibratedAt/)).toBeTruthy();
+    expect(screen.getByText('status.extensionAutomatic')).toBeTruthy();
+    expect(screen.getByText('status.faceSetupNeeded')).toBeTruthy();
     expect(screen.getByText('status.appConnected')).toBeTruthy();
     expect(screen.getByText('status.cameraReady')).toBeTruthy();
-    expect(card('browserBlocking').getAttribute('aria-pressed')).toBe('true');
+    expect(card('browserBlocking').getAttribute('aria-pressed')).toBeNull();
     expect(card('mobileAppBlocking').getAttribute('aria-pressed')).toBe('true');
     expect(card('hand').getAttribute('aria-pressed')).toBe('true');
-    expect(card('browserBlocking').className).toContain('bg-ink');
-    expect(card('browserBlocking').className).toContain('text-white');
-    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('3');
+    expect(card('mobileAppBlocking').className).toContain('bg-ink');
+    expect(card('mobileAppBlocking').className).toContain('text-white');
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('2');
   });
 
   it('counts screen and face/gaze as separate selected methods', () => {
@@ -188,17 +212,18 @@ describe('Focus Proctoring cards', () => {
     expect(card('faceGaze').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('toggles a ready method on and off', () => {
-    fixture.installations = { isSuccess: true, data: [{ id: 'ext-1' }] };
+  it('treats online browser blocking as automatic, not a toggle', () => {
+    fixture.installations = { isSuccess: true, data: [{ id: 'ext-1', online: true }] };
     const onChange = renderPanel();
     fireEvent.click(card('browserBlocking'));
-    expect(onChange).toHaveBeenCalledWith({ ...emptySelection, browserBlocking: true });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(card('browserBlocking').getAttribute('aria-pressed')).toBeNull();
   });
 
   it('toggles mobile app blocking independently without starting hand detection', () => {
     fixture.devices = {
       isSuccess: true,
-      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: false }],
+      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: true }],
       refetch: vi.fn(),
     };
     fixture.companion.state = { kind: 'idle' };
@@ -214,6 +239,19 @@ describe('Focus Proctoring cards', () => {
     });
     expect(fixture.companion.offer).not.toHaveBeenCalled();
     expect(document.getElementById('companion-offer-heading')).toBeNull();
+  });
+
+  it('opens setup without toggling a saved Android preference when the device is offline', () => {
+    fixture.devices = {
+      isSuccess: true,
+      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: false }],
+      refetch: vi.fn(),
+    };
+    const onChange = renderPanel({ mobileAppBlocking: true });
+    expect(card('mobileAppBlocking').getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(card('mobileAppBlocking'));
+    expect(document.getElementById('android-install-heading')).not.toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('opens the install dialog for a missing extension instead of selecting it', () => {
@@ -286,6 +324,44 @@ describe('Focus Proctoring cards', () => {
       mobileAppBlocking: false,
       components: ['HAND'],
     });
+  });
+
+  it.each([
+    ['granted', true, true],
+    ['prompt', true, false],
+    ['denied', true, false],
+    ['granted', false, false],
+  ] as const)(
+    'checks readiness without starting capture (%s, consent %s)',
+    async (state, consent, ready) => {
+      fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
+      const permission = Object.assign(new EventTarget(), { state });
+      const query = vi.fn().mockResolvedValue(permission);
+      Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } });
+      const onFaceReadyChange = vi.fn();
+      renderPanel({}, vi.fn(), consent, onFaceReadyChange);
+      await waitFor(() => expect(query).toHaveBeenCalledWith({ name: 'camera' }));
+      await waitFor(() => expect(onFaceReadyChange).toHaveBeenLastCalledWith(ready));
+      expect(fixture.getUserMedia).not.toHaveBeenCalled();
+      expect(fixture.screen.select).not.toHaveBeenCalled();
+      expect(fixture.companion.offer).not.toHaveBeenCalled();
+    },
+  );
+
+  it('clears readiness when the granted camera is unplugged without starting capture', async () => {
+    fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
+    const permission = Object.assign(new EventTarget(), { state: 'granted' });
+    const query = vi.fn().mockResolvedValue(permission);
+    Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } });
+    const onFaceReadyChange = vi.fn();
+    renderPanel({}, vi.fn(), true, onFaceReadyChange);
+    await waitFor(() => expect(onFaceReadyChange).toHaveBeenLastCalledWith(true));
+    fixture.enumerateDevices.mockResolvedValue([]);
+    act(() => {
+      navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
+    });
+    await waitFor(() => expect(onFaceReadyChange).toHaveBeenLastCalledWith(false));
+    expect(fixture.getUserMedia).not.toHaveBeenCalled();
   });
 
   it('asks for camera access then opens calibration when face tracking is not calibrated', async () => {
