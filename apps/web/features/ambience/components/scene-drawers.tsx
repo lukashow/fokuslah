@@ -137,8 +137,7 @@ export function SceneBackgroundDrawer() {
   const choose = (id: string | null) => {
     // Keep the saved YouTube link so the YouTube scene can restore it.
     store.setSelection({ backgroundAssetId: id, backgroundScene: 'NONE' });
-    if (id === null)
-      update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'NONE' } });
+    update.mutate({ ambience: { backgroundAssetId: id, backgroundScene: 'NONE' } });
   };
 
   const chooseCanyon = () => {
@@ -150,6 +149,15 @@ export function SceneBackgroundDrawer() {
     store.setSelection({ backgroundAssetId: null, backgroundScene: 'FIREPLACE' });
     update.mutate({ ambience: { backgroundAssetId: null, backgroundScene: 'FIREPLACE' } });
   };
+
+  const alternatives = [
+    ...(!store.backgroundAssetId && store.backgroundScene === 'NONE' ? [] : [() => choose(null)]),
+    ...(store.backgroundScene === 'CANYON' ? [] : [chooseCanyon]),
+    ...(store.backgroundScene === 'FIREPLACE' ? [] : [chooseFireplace]),
+    ...backgrounds
+      .filter((asset) => asset.source === 'STATIC' && asset.id !== store.backgroundAssetId)
+      .map((asset) => () => choose(asset.id)),
+  ];
 
   const chooseYoutube = () => {
     store.setSelection({ backgroundAssetId: null, backgroundScene: 'YOUTUBE' });
@@ -188,6 +196,15 @@ export function SceneBackgroundDrawer() {
   return (
     <div className="flex flex-col gap-2 p-4">
       <SceneDrawerHeader title={t('drawerTitle')} />
+      <button
+        type="button"
+        disabled={alternatives.length === 0}
+        onClick={() => alternatives[Math.floor(Math.random() * alternatives.length)]?.()}
+        className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 px-3 py-2 text-xs font-semibold hover:bg-black/5 disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/10"
+      >
+        <Icon name="arrows-shuffle" className="size-4" />
+        {t('pickBackground')}
+      </button>
       <ul className="flex flex-col gap-1.5">
         <li>
           <button
@@ -281,18 +298,7 @@ export function SceneBackgroundDrawer() {
             <li key={asset.id}>
               <button
                 type="button"
-                onClick={() => {
-                  store.setSelection({
-                    backgroundAssetId: asset.id,
-                    backgroundScene: 'NONE',
-                  });
-                  update.mutate({
-                    ambience: {
-                      backgroundAssetId: asset.id,
-                      backgroundScene: 'NONE',
-                    },
-                  });
-                }}
+                onClick={() => choose(asset.id)}
                 className={cn(
                   'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition',
                   selected

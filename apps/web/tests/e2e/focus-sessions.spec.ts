@@ -40,6 +40,7 @@ test('M2-04: start, reload, task completion prompt, pause/resume, stop and histo
     page.getByRole('button', { name: 'Start session' }).click(),
   ]);
   expect(startResponse.status()).toBe(201);
+
   await expect(page).toHaveURL(/\/en\/focus\/session\/[0-9a-f-]+$/);
   const sessionUrl = page.url();
   const sessionId = sessionUrl.split('/').at(-1) ?? '';
@@ -163,10 +164,43 @@ test('M2-04: the host advances a one-minute focus phase without user input', asy
     page.getByRole('button', { name: 'Start session' }).click(),
   ]);
   expect(startResponse.status()).toBe(201);
+
   await expect(page.getByTestId('session-remaining')).toHaveText(/[01]:\d{2}/);
   // §4.4/BR-SES-08: the host calls advance at zero; the server ends the final cycle.
   await expect(page).toHaveURL(/\/en\/focus\/session\/[0-9a-f-]+\/summary$/, {
     timeout: 90_000,
   });
   await expect(page.getByRole('heading', { name: 'Metrics' })).toBeVisible();
+});
+
+test('CR-0052: ready resumes the paused timer and shuffle saves a first-party scene', async ({
+  page,
+}) => {
+  await seedAndSignIn(page);
+  await page.goto('/en/focus');
+  await page.getByLabel('Session name').fill('CR-0052 local focus');
+  await page.getByLabel('Session description').fill('Verify active focus controls');
+  await page.getByRole('button', { name: 'Start session' }).click();
+
+  const ready = page.getByRole('button', { name: "I'm ready. Start directly." });
+  await expect(ready).toBeEnabled();
+  const [resume] = await Promise.all([
+    page.waitForResponse(
+      (response) => response.url().includes('/resume') && response.request().method() === 'POST',
+    ),
+    ready.click(),
+  ]);
+  expect(resume.ok()).toBe(true);
+  await expect(page.getByTestId('session-pause-resume')).toHaveAccessibleName('Pause');
+  await page.getByRole('button', { name: 'Scene background', exact: true }).click();
+  const [shuffle] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/v1/users/me/preferences') &&
+        response.request().method() === 'PATCH',
+    ),
+    page.getByRole('button', { name: 'Help me to pick one' }).click(),
+  ]);
+  expect(shuffle.ok()).toBe(true);
+  expect(shuffle.request().postDataJSON().ambience.backgroundScene).not.toBe('YOUTUBE');
 });
