@@ -58,15 +58,17 @@ export async function uploadScreen(
   capturedAt: string,
   signal: AbortSignal,
 ) {
+  // Normalize at the wire boundary so callers can pass any Date-parseable value.
+  const capturedIso = new Date(capturedAt).toISOString();
   const { data, error, response } = await api.POST('/screen-checks', {
     params: { query: { connectionId } },
     signal,
     cache: 'no-store',
-    body: { sessionId: id, capturedAt, image },
+    body: { sessionId: id, capturedAt: capturedIso, image },
     bodySerializer: () => {
       const form = new FormData();
       form.append('sessionId', id);
-      form.append('capturedAt', capturedAt);
+      form.append('capturedAt', capturedIso);
       form.append('image', image, 'screen.jpg');
       return form;
     },
