@@ -1,5 +1,16 @@
-import { Body, Controller, Delete, Get, Header, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Header,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { RegisterDeviceInput } from '@fokuslah/schemas';
 import { ZodResponse } from 'nestjs-zod';
 import { BrowserEnforcementGuard } from '../../common/auth/browser-enforcement.guard';
@@ -70,8 +81,18 @@ export class DevicesController {
     'DEVICE_NOT_FOUND',
     'CONFLICT',
   )
-  register(@CurrentUser() user: User, @Body() input: RegisterDeviceDto) {
-    return this.devices.register(user, input as unknown as RegisterDeviceInput);
+  @ApiHeader({
+    name: 'X-Fokuslah-App-Blocking',
+    required: false,
+    description: 'Android build app-blocking support: 1 or 0. Not a permission grant.',
+  })
+  register(
+    @CurrentUser() user: User,
+    @Body() input: RegisterDeviceDto,
+    @Headers('x-fokuslah-app-blocking') appBlocking: string | undefined,
+  ) {
+    const androidBlocking = appBlocking === '1' ? true : appBlocking === '0' ? false : undefined;
+    return this.devices.register(user, input as unknown as RegisterDeviceInput, androidBlocking);
   }
 
   @Patch(':id')

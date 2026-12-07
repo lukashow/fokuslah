@@ -202,6 +202,26 @@ export class DevicesRepository {
     return row;
   }
 
+  async setAndroidBlockingCapability(
+    userId: string,
+    device: Pick<typeof devices.$inferSelect, 'id' | 'capabilities'>,
+    supported: boolean,
+    now: Date,
+    tx: DeviceTx,
+  ) {
+    const capabilities = device.capabilities.filter((capability) => capability !== 'APP_BLOCKING');
+    const [updated] = await tx
+      .update(devices)
+      .set({
+        capabilities: supported ? [...capabilities, 'APP_BLOCKING'] : capabilities,
+        updatedAt: now,
+      })
+      .where(and(eq(devices.userId, userId), eq(devices.id, device.id), isNull(devices.revokedAt)))
+      .returning(publicDevice);
+    if (!updated) throw new AppException('DEVICE_NOT_FOUND');
+    return updated;
+  }
+
   async bind(
     userId: string,
     identity: Pick<typeof devices.$inferSelect, 'id' | 'type'>,

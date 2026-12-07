@@ -38,6 +38,7 @@ function fixture(on = true) {
     activeCount: vi.fn().mockResolvedValue(0),
     insert: vi.fn().mockResolvedValue(device),
     bind: vi.fn().mockResolvedValue(device),
+    setAndroidBlockingCapability: vi.fn().mockResolvedValue(device),
   };
   const realtime = {
     disconnectSession: vi.fn(),
@@ -139,4 +140,34 @@ describe('M7-02 authenticated registration', () => {
       expect(repo.activeCount).not.toHaveBeenCalled();
     },
   );
+});
+
+it('records Android build support without treating missing metadata as a change', async () => {
+  const { repo, svc, tx } = fixture();
+  const principal = { ...actor, clientType: 'ANDROID' } as const;
+  const android = {
+    ...input,
+    type: 'ANDROID',
+    platform: 'ANDROID',
+    osVersion: 'Android 15',
+  } as const;
+  await svc.register(principal, android, true);
+  expect(repo.insert).toHaveBeenCalledWith(
+    owner,
+    sid,
+    { ...android, capabilities: ['APP_BLOCKING'] },
+    now,
+    tx,
+  );
+  const capable = {
+    ...device,
+    type: 'ANDROID',
+    platform: 'ANDROID',
+    capabilities: ['APP_BLOCKING'],
+  };
+  repo.installation.mockResolvedValue({ device: capable, authSessionId: sid });
+  await svc.register(principal, android);
+  expect(repo.setAndroidBlockingCapability).not.toHaveBeenCalled();
+  await svc.register(principal, android, false);
+  expect(repo.setAndroidBlockingCapability).toHaveBeenCalledWith(owner, capable, false, now, tx);
 });

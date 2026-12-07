@@ -30,7 +30,7 @@ export class DevicesService {
     return rows.map((row) => ({ ...row, online: onlineIds.has(row.id) }));
   }
 
-  register(user: Principal, input: RegisterDeviceInput) {
+  register(user: Principal, input: RegisterDeviceInput, androidBlocking?: boolean) {
     const isAndroid = input.type === 'ANDROID';
     if (!isAndroid && !this.env.FEATURE_BROWSER_ENFORCEMENT)
       throw new AppException('FEATURE_DISABLED');
@@ -46,7 +46,16 @@ export class DevicesService {
         if (row.device.revokedAt !== null) throw new AppException('DEVICE_NOT_FOUND');
         if (row.device.type !== input.type || row.device.platform !== input.platform)
           throw new AppException('CONFLICT');
-        if (row.authSessionId === authSessionId) return row.device;
+        const updateCapability = async (device: typeof row.device) => {
+          if (
+            !isAndroid ||
+            androidBlocking === undefined ||
+            device.capabilities.includes('APP_BLOCKING') === androidBlocking
+          )
+            return device;
+          return this.repo.setAndroidBlockingCapability(userId, device, androidBlocking, now, tx);
+        };
+        if (row.authSessionId === authSessionId) return updateCapability(row.device);
         if (row.authSessionId !== null) {
           const old = await this.repo.authSession(userId, row.authSessionId, clientType, tx);
           if (!isAndroid) {
@@ -56,11 +65,23 @@ export class DevicesService {
             this.realtime.disconnectSession(row.authSessionId);
           }
         }
-        return this.repo.bind(userId, row.device, row.authSessionId, authSessionId, now, tx);
+        const device = await this.repo.bind(
+          userId,
+          row.device,
+          row.authSessionId,
+          authSessionId,
+          now,
+          tx,
+        );
+        return updateCapability(device);
       }
       if ((await this.repo.activeCount(userId, tx)) >= DEVICE_ACTIVE_MAX)
         throw new AppException('DEVICE_LIMIT');
-      const capabilities = isAndroid ? [] : (['WEB_BLOCKING'] as const);
+      const capabilities = isAndroid
+        ? androidBlocking
+          ? (['APP_BLOCKING'] as const)
+          : []
+        : (['WEB_BLOCKING'] as const);
       const metadata = { ...input, capabilities: [...capabilities] };
       return this.repo.insert(userId, authSessionId, metadata, now, tx);
     });
