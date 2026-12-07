@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPROVED |
 | Requested by | Project requester |
 | Date | 2026-12-07 |
 | Phase | P1 (Web auth, Extension and Android handoff) |
@@ -24,9 +24,9 @@
 
 | # | Question | Proposed decision | Decided by |
 | --- | --- | --- | --- |
-| 1 | What remains on Web Login? | Google, GitHub, and email plus sign-in token only. | Requester approval pending |
-| 2 | How do operators and Android users sign in? | Validate a verified non-password operator bootstrap with no implicit role grants, plus the existing Android browser handoff, before retiring old auth. | Requester approval pending |
-| 3 | How does the published Extension remain compatible? | Keep the existing login wire shape and accept a shared token in its credential field. A popup label change is separate from the server cutover. | Requester approval pending |
+| 1 | What remains on Web Login? | Google, GitHub, and email plus sign-in token only. | Requester approved on 2026-12-07 |
+| 2 | How do operators and Android users sign in? | Validate a verified non-password operator bootstrap with no implicit role grants, plus the existing Android browser handoff, before retiring old auth. | Requester approved on 2026-12-07 |
+| 3 | How does the published Extension remain compatible? | Keep the existing login wire shape and accept a shared token in its credential field. A popup label change is separate from the server cutover. | Requester approved on 2026-12-07 |
 
 ## 4. Impact Analysis
 
@@ -56,4 +56,4 @@
 
 ## 5. Application Log
 
-Not applied.
+Approved on 2026-12-07. Implementation is pending approval of [ADR 0042](../adr/0042-operator-bootstrap-without-passwords.md) and non-production cutover verification.
