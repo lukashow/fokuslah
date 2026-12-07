@@ -4465,7 +4465,6 @@ export interface components {
             capturedAt: string;
             /** Format: binary */
             image: Blob;
-            /** Format: uuid */
             sessionId: string;
         };
         ScreenResultDto_Output: {
