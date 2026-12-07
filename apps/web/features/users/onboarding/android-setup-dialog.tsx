@@ -13,9 +13,10 @@ import { AndroidDownloadQrs } from '@/features/devices/android-download-qr';
  * hackathon judges; the public path offers the standard APK or the extended
  * ADB-only build that also enables app blocking.
  */
-// Placeholders until the Play invitation and listing URLs are published.
-const INVITE_LINK_PLACEHOLDER = '#';
-const PLAY_STORE_LINK_PLACEHOLDER = '#';
+const PLAY_INTERNAL_TEST_INVITE_URL =
+  'https://play.google.com/apps/internaltest/4701490792329072223';
+const PLAY_STORE_LISTING_URL =
+  'https://play.google.com/store/apps/details?id=com.stuckqueuevalley.fokuslah';
 
 type Audience = 'invited' | 'public';
 type View = 'choice' | Audience;
@@ -144,7 +145,7 @@ export function AndroidSetupDialog({ onDismiss }: { onDismiss: () => void }) {
                   </p>
                   {step === 'link' ? (
                     <a
-                      href={INVITE_LINK_PLACEHOLDER}
+                      href={PLAY_INTERNAL_TEST_INVITE_URL}
                       target="_blank"
                       rel="noreferrer"
                       className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-ink underline underline-offset-4 dark:text-white"
@@ -155,7 +156,7 @@ export function AndroidSetupDialog({ onDismiss }: { onDismiss: () => void }) {
                   ) : null}
                   {step === 'install' ? (
                     <a
-                      href={PLAY_STORE_LINK_PLACEHOLDER}
+                      href={PLAY_STORE_LISTING_URL}
                       target="_blank"
                       rel="noreferrer"
                       className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-ink underline underline-offset-4 dark:text-white"

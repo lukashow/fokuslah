@@ -58,3 +58,17 @@ it('shows only the blocking-capable Extended QR in focus-session setup', async (
     'https://fokuslah.lukas.how/downloads/android-latest',
   ]);
 });
+
+it('links to the Google Play internal testing invite and listing in invited onboarding', () => {
+  render(<AndroidSetupDialog onDismiss={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: /audiences.invited.title/ }));
+  const dialog = screen.getByRole('dialog');
+  const inviteLink = within(dialog).getByRole('link', { name: 'invited.inviteLink' });
+  const playLink = within(dialog).getByRole('link', { name: 'invited.playLink' });
+  expect(inviteLink.getAttribute('href')).toBe(
+    'https://play.google.com/apps/internaltest/4701490792329072223',
+  );
+  expect(playLink.getAttribute('href')).toBe(
+    'https://play.google.com/store/apps/details?id=com.stuckqueuevalley.fokuslah',
+  );
+});
