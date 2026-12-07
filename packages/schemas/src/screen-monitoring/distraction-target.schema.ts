@@ -1,6 +1,7 @@
 import {
   DISTRACTION_APP_NAME_MAX,
   DISTRACTION_CATEGORIES,
+  DISTRACTION_TARGET_MAX,
   DISTRACTION_TARGET_TYPES,
   normalizeRegistrableDomain,
 } from '@fokuslah/shared';
@@ -34,11 +35,16 @@ export const CreateDistractionTargetSchema = z
         : normalizeRegistrableDomain(v.value) !== null,
     { path: ['value'], message: 'Invalid distraction target' },
   );
+/** Bulk add used by onboarding "select all"; duplicates are skipped, not rejected. */
+export const CreateDistractionTargetsSchema = z.strictObject({
+  targets: z.array(CreateDistractionTargetSchema).min(1).max(DISTRACTION_TARGET_MAX),
+});
 export const UpdateDistractionTargetSchema = z
   .strictObject({ category: category.optional(), ...flags })
   .refine((v) => Object.keys(v).length > 0);
 export const FromPresetSchema = z.strictObject({ presetId: z.uuid() });
 export type DistractionTarget = z.output<typeof DistractionTargetSchema>;
 export type CreateDistractionTargetInput = z.output<typeof CreateDistractionTargetSchema>;
+export type CreateDistractionTargetsInput = z.output<typeof CreateDistractionTargetsSchema>;
 export type UpdateDistractionTargetInput = z.output<typeof UpdateDistractionTargetSchema>;
 export type FromPresetInput = z.output<typeof FromPresetSchema>;
