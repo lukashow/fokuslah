@@ -1145,6 +1145,35 @@
             "done": "完成！"
           }
         }
+      },
+      "extensionDialog": {
+        "eyebrow": "浏览器扩展",
+        "title": "设置扩展程序",
+        "subtitle": "在浏览器中安装 Fokuslah!，然后使用下面的访问令牌登录。",
+        "close": "关闭",
+        "install": {
+          "title": "1. 安装扩展程序",
+          "getFrom": "获取自",
+          "chrome": "Chrome 网上应用店",
+          "firefox": "Firefox 附加组件"
+        },
+        "login": {
+          "title": "2. 使用此访问令牌登录",
+          "body": "打开扩展程序，输入你的账号邮箱，并将此一次性令牌作为密码。",
+          "previewTitle": "专注伙伴",
+          "emailLabel": "邮箱",
+          "passwordLabel": "密码",
+          "signIn": "登录",
+          "copy": "复制",
+          "copied": "已复制",
+          "generate": "生成令牌",
+          "regenerate": "新令牌",
+          "generating": "生成中...",
+          "tokenPlaceholder": "8 位令牌",
+          "expiresIn": "{time} 后过期",
+          "expired": "此令牌已过期，请生成新的令牌。",
+          "error": "无法生成访问令牌，请重试。"
+        }
       }
     },
     "terms": {

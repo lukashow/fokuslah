@@ -1145,6 +1145,35 @@
             "done": "Done!"
           }
         }
+      },
+      "extensionDialog": {
+        "eyebrow": "Browser extension",
+        "title": "Set up the extension",
+        "subtitle": "Install Fokuslah! in your browser, then sign in with the access token below.",
+        "close": "Close",
+        "install": {
+          "title": "1. Install the extension",
+          "getFrom": "Get it from",
+          "chrome": "Chrome Web Store",
+          "firefox": "Firefox Add-ons"
+        },
+        "login": {
+          "title": "2. Log in with this access token",
+          "body": "Open the extension and enter your account email with this one-time token as the password.",
+          "previewTitle": "Focus companion",
+          "emailLabel": "Email",
+          "passwordLabel": "Password",
+          "signIn": "Sign in",
+          "copy": "Copy",
+          "copied": "Copied",
+          "generate": "Generate token",
+          "regenerate": "New token",
+          "generating": "Generating...",
+          "tokenPlaceholder": "8-character token",
+          "expiresIn": "Expires in {time}",
+          "expired": "This token has expired. Generate a new one.",
+          "error": "Could not generate an access token. Try again."
+        }
       }
     },
     "terms": {

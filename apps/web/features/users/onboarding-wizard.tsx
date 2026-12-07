@@ -466,9 +466,7 @@ function OnboardingFlow({
             ) : null}
             {index === 3 ? (
               <PillButton variant="ghost" size="sm" disabled={busy} onClick={saveEcosystem}>
-                {(devices.data ?? []).some(
-                  (device) => device.type === 'ANDROID' && device.revokedAt === null,
-                )
+                {(devices.data ?? []).some((device) => device.revokedAt === null)
                   ? t('imDone')
                   : t('skipForNow')}
               </PillButton>

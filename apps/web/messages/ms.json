@@ -1145,6 +1145,35 @@
             "done": "Selesai!"
           }
         }
+      },
+      "extensionDialog": {
+        "eyebrow": "Sambungan pelayar",
+        "title": "Sediakan sambungan",
+        "subtitle": "Pasang Fokuslah! dalam pelayar anda, kemudian log masuk dengan token akses di bawah.",
+        "close": "Tutup",
+        "install": {
+          "title": "1. Pasang sambungan",
+          "getFrom": "Dapatkan daripada",
+          "chrome": "Chrome Web Store",
+          "firefox": "Firefox Add-ons"
+        },
+        "login": {
+          "title": "2. Log masuk dengan token akses ini",
+          "body": "Buka sambungan dan masukkan e-mel akaun anda dengan token sekali guna ini sebagai kata laluan.",
+          "previewTitle": "Rakan fokus",
+          "emailLabel": "E-mel",
+          "passwordLabel": "Kata laluan",
+          "signIn": "Log masuk",
+          "copy": "Salin",
+          "copied": "Disalin",
+          "generate": "Jana token",
+          "regenerate": "Token baharu",
+          "generating": "Menjana...",
+          "tokenPlaceholder": "Token 8 aksara",
+          "expiresIn": "Tamat tempoh dalam {time}",
+          "expired": "Token ini telah tamat tempoh. Jana yang baharu.",
+          "error": "Tidak dapat menjana token akses. Cuba lagi."
+        }
       }
     },
     "terms": {

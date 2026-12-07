@@ -8,6 +8,7 @@ import { PillButton } from '@/components/design';
 import { useDevicesQuery } from '@/features/devices';
 import { useBrowserInstallations } from '@/features/enforcement/blocking-api';
 import { AndroidSetupDialog } from './android-setup-dialog';
+import { ExtensionSetupDialog } from './extension-setup-dialog';
 
 /** Outcome of a browser capability probe; `checking` renders the spinner. */
 type CheckState = 'checking' | 'ready' | 'unavailable';
@@ -134,6 +135,14 @@ export function EcosystemStep() {
     screen: 'checking',
   });
   const [androidDialog, setAndroidDialog] = useState(false);
+  const [extensionDialog, setExtensionDialog] = useState(false);
+
+  const closeDeviceDialog = () => {
+    setAndroidDialog(false);
+    setExtensionDialog(false);
+    void devices.refetch();
+    void installations.refetch();
+  };
 
   useEffect(() => {
     let active = true;
@@ -244,12 +253,16 @@ export function EcosystemStep() {
                   method={method}
                   status={statusFor(method)}
                   action={
-                    method.key === 'appBlocking' ? (
+                    method.key === 'appBlocking' || method.key === 'websiteBlocking' ? (
                       <PillButton
                         variant="outline"
                         size="sm"
                         className="whitespace-nowrap"
-                        onClick={() => setAndroidDialog(true)}
+                        onClick={() =>
+                          method.key === 'appBlocking'
+                            ? setAndroidDialog(true)
+                            : setExtensionDialog(true)
+                        }
                       >
                         {t('actions.configure')}
                       </PillButton>
@@ -262,7 +275,8 @@ export function EcosystemStep() {
         ))}
       </div>
 
-      {androidDialog ? <AndroidSetupDialog onDismiss={() => setAndroidDialog(false)} /> : null}
+      {androidDialog ? <AndroidSetupDialog onDismiss={closeDeviceDialog} /> : null}
+      {extensionDialog ? <ExtensionSetupDialog onDismiss={closeDeviceDialog} /> : null}
     </div>
   );
 }

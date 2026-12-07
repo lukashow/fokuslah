@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ const fixture = vi.hoisted(() => ({
       }
     | undefined,
   installations: undefined as { data: Array<{ id: string }>; isPending: boolean } | undefined,
+  post: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({
@@ -38,12 +40,32 @@ vi.mock('@/features/devices', () => ({
 vi.mock('@/features/enforcement/blocking-api', () => ({
   useBrowserInstallations: () => fixture.installations,
 }));
+vi.mock('@/features/users/hooks', () => ({
+  useMeQuery: () => ({ data: { email: 'member@example.com' } }),
+}));
+vi.mock('@/lib/api-client', () => ({
+  api: { POST: fixture.post },
+}));
 
 const { EcosystemStep } = await import('./ecosystem-step');
+
+function renderStep() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <EcosystemStep />
+    </QueryClientProvider>,
+  );
+}
 
 beforeEach(() => {
   fixture.devices = { data: [], isPending: false };
   fixture.installations = { data: [], isPending: false };
+  fixture.post.mockReset().mockResolvedValue({
+    data: { token: 'ABCD1234', expiresAt: new Date(Date.now() + 300_000).toISOString() },
+  });
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
     value: {
@@ -68,7 +90,7 @@ afterEach(() => {
 
 describe('EcosystemStep', () => {
   it('lists all five proctoring methods with live browser and companion status', async () => {
-    render(<EcosystemStep />);
+    renderStep();
 
     for (const title of [
       'headTracking.title',
@@ -91,11 +113,11 @@ describe('EcosystemStep', () => {
       data: [{ type: 'ANDROID', revokedAt: null, online: true }],
       isPending: false,
     };
-    render(<EcosystemStep />);
+    renderStep();
 
     expect(screen.getByText('status.loggedIn')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'actions.configure' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'actions.configure' })[0]);
     expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: /audiences.invited.title/ }));
@@ -108,5 +130,21 @@ describe('EcosystemStep', () => {
     expect(screen.getByText('public.title')).toBeTruthy();
     expect(screen.getByText('public.adbNote')).toBeTruthy();
     expect(screen.getAllByText('title').length).toBeGreaterThan(0);
+  });
+
+  it('shows extension store links and the email plus access token preview', async () => {
+    renderStep();
+
+    // Website row has no button; the extension configure button is second.
+    fireEvent.click(screen.getAllByRole('button', { name: 'actions.configure' })[1]);
+    expect(document.querySelector('dialog')?.hasAttribute('open')).toBe(true);
+
+    const chrome = screen.getByRole('link', { name: /install\.chrome/ });
+    const firefox = screen.getByRole('link', { name: /install\.firefox/ });
+    expect(chrome.getAttribute('href')).toContain('chromewebstore.google.com');
+    expect(firefox.getAttribute('href')).toContain('addons.mozilla.org');
+    expect(screen.getByText('login.title')).toBeTruthy();
+    expect(await screen.findByDisplayValue('member@example.com')).toBeTruthy();
+    expect(await screen.findByDisplayValue('ABCD1234')).toBeTruthy();
   });
 });
