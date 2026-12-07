@@ -2073,6 +2073,7 @@
                       "GOALS",
                       "WEEK",
                       "PERMISSIONS",
+                      "BLOCKING",
                       "PAIRING",
                       "FIRST_SESSION",
                       null
@@ -7211,6 +7212,7 @@
                   "GOALS",
                   "WEEK",
                   "PERMISSIONS",
+                  "BLOCKING",
                   "PAIRING",
                   "FIRST_SESSION",
                   null
@@ -7582,6 +7584,7 @@
               "GOALS",
               "WEEK",
               "PERMISSIONS",
+              "BLOCKING",
               "PAIRING",
               "FIRST_SESSION"
             ],
@@ -15648,7 +15651,17 @@
       },
       "post": {
         "operationId": "devices_register",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Android build app-blocking support: 1 or 0. Not a permission grant.",
+            "in": "header",
+            "name": "X-Fokuslah-App-Blocking",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {

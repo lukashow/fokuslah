@@ -2759,7 +2759,7 @@ export interface components {
                     /** @enum {boolean} */
                     displayNameRequired?: true;
                     /** @enum {string|null} */
-                    nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION" | null;
+                    nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "BLOCKING" | "PAIRING" | "FIRST_SESSION" | null;
                 };
                 onboardingCompleted: boolean;
                 preferences: {
@@ -3910,7 +3910,7 @@ export interface components {
                 /** @enum {boolean} */
                 displayNameRequired?: true;
                 /** @enum {string|null} */
-                nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION" | null;
+                nextStep: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "BLOCKING" | "PAIRING" | "FIRST_SESSION" | null;
             };
             onboardingCompleted: boolean;
             preferences: {
@@ -3986,7 +3986,7 @@ export interface components {
                 [key: string]: unknown;
             };
             /** @enum {string} */
-            step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "PAIRING" | "FIRST_SESSION";
+            step: "CATEGORY" | "GOALS" | "WEEK" | "PERMISSIONS" | "BLOCKING" | "PAIRING" | "FIRST_SESSION";
         };
         PairingCodeResultDto_Output: {
             code: string;
@@ -7386,7 +7386,10 @@ export interface operations {
     devices_register: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Android build app-blocking support: 1 or 0. Not a permission grant. */
+                "X-Fokuslah-App-Blocking"?: string;
+            };
             path?: never;
             cookie?: never;
         };
