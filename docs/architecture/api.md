@@ -17,6 +17,8 @@
 | Request id         | `X-Request-Id` accepted or generated; echoed in responses and logs                                                                          |
 | Versioning         | URI major version (`v1`). Breaking changes require a new major path or explicit approval (AGENTS.md). Additive changes are allowed in `v1`. |
 
+CR-0046 keeps the Web and Extension token sign-in transport on POST /auth/login. The authenticated GET /auth/extension-login-token only returns configured status. POST issues or explicitly replaces the credential after recent Web proof. POST /auth/register and the email-link sign-in endpoints are deprecated, returning 404 FEATURE_DISABLED.
+
 ## 2. Application Layout (`apps/api/src`)
 
 ```text

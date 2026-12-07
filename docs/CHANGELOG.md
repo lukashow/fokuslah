@@ -39,6 +39,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **auth:** Web and Extension can use one shared permanent sign-in token. Only explicit regeneration from Account Settings replaces it. Web signup uses Google and GitHub. The legacy password-registration endpoint no longer creates accounts; existing password access is retained during transition. (CR-0046)
 - **android:** Simplify each Blocked Apps row to app icon + name + single checkbox (persisting both `blockDuringFocus` and `blockBeforeDailyGoal` so blocking timing is controlled solely by Settings → Phone Blocking Policy), and move the inactive Accessibility permission reminder to the top of Home directly below the username in high-contrast red (`#EF4444`) (M8-03, M8-04).
 - **android:** Raise `compileSdk` and `targetSdk` from API 35 to API 36 (Android 16) to meet Google Play target API level requirements (M8-04).
 - Web mailbox confirmation can resume sign-in in the initiating browser when the default-off continuation flag is enabled. (CR-0041)

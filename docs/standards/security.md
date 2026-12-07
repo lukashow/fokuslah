@@ -9,6 +9,8 @@
 - Tokens (refresh, action, pairing, invite codes) are stored **hashed** (SHA-256) and compared in constant time where compared in code.
 - Generic error responses for credential and token failures (no account enumeration).
 
+CR-0046 adds one randomly generated reusable sign-in credential per account, not a session format. Store only its hash and proof provenance. Do not log it, include it in URLs, persist it in browser storage, or show it in the status response. Require recent approved proof for issuance and replacement and retain existing login rate limiting and failure responses.
+
 ## 2. Authorization
 
 - Default deny: global `JwtAuthGuard` + `AccountStatusGuard`; `@Public()` only for endpoints listed as Public in specs.

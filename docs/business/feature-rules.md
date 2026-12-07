@@ -21,6 +21,8 @@
 
 ---
 
+An ACTIVE account may own one reusable sign-in token for Web and Extension (CR-0046). Only a recent eligible owner Web session may issue or explicitly replace it. Reuse has no timeout, does not create accounts, and does not change the token. Replacement invalidates the previous credential for new sign-ins, not existing sessions.
+
 ## 2. Productivity Calculation (BR-PRD)
 
 | ID        | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                    |
