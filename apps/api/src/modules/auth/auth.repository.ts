@@ -277,6 +277,68 @@ export class AuthRepository {
     return user;
   }
 
+  async rotateSignInToken(input: {
+    userId: string;
+    sessionId: string;
+    firebaseUid: string | null;
+    expectedHash: string | null;
+    legacyPasswordHash: string | null;
+    hash: string;
+    firebaseAuthenticatedAt: Date | null;
+    proofExpiresAt: Date;
+    now: () => Date;
+  }): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      // Lock in the same order as owner-approved linking: owner first, then session.
+      const [owner] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, input.userId),
+            eq(users.status, 'ACTIVE'),
+            input.expectedHash
+              ? eq(users.signInTokenHash, input.expectedHash)
+              : isNull(users.signInTokenHash),
+            input.firebaseUid
+              ? eq(users.firebaseUid, input.firebaseUid)
+              : isNull(users.firebaseUid),
+            input.legacyPasswordHash !== null
+              ? eq(users.passwordHash, input.legacyPasswordHash)
+              : undefined,
+          ),
+        )
+        .for('update')
+        .limit(1);
+      if (!owner) return false;
+
+      const [session] = await tx
+        .select({ expiresAt: authSessions.expiresAt })
+        .from(authSessions)
+        .where(
+          and(
+            eq(authSessions.id, input.sessionId),
+            eq(authSessions.userId, owner.id),
+            eq(authSessions.clientType, 'WEB'),
+            isNull(authSessions.revokedAt),
+            gt(authSessions.expiresAt, input.now()),
+          ),
+        )
+        .for('update')
+        .limit(1);
+      const now = input.now();
+      if (!session || session.expiresAt <= now || input.proofExpiresAt < now) return false;
+      await tx
+        .update(users)
+        .set({
+          signInTokenHash: input.hash,
+          signInTokenFirebaseAuthenticatedAt: input.firebaseAuthenticatedAt,
+        })
+        .where(eq(users.id, owner.id));
+      return true;
+    });
+  }
+
   async findUserByFirebaseUid(uid: string): Promise<UserRow | undefined> {
     const [user] = await this.db.select().from(users).where(eq(users.firebaseUid, uid)).limit(1);
     return user;

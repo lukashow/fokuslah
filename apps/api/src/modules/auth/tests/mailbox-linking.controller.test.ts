@@ -19,12 +19,11 @@ const env = parseEnv({
 function fixture(origin = env.WEB_APP_URL) {
   const confirmSocial = vi.fn().mockResolvedValue(undefined);
   const issue = vi.fn().mockResolvedValue(undefined);
-  const requirePasswordSetup = vi.fn();
   const set = vi.fn().mockResolvedValue('OK');
   const controller = new MailboxLinkingController(
     env,
     { set } as unknown as Redis,
-    { confirmSocial, issue, requirePasswordSetup } as unknown as MailboxChallengeService,
+    { confirmSocial, issue } as unknown as MailboxChallengeService,
     new FakeClock(),
   );
   const cookie = vi.fn();
@@ -35,7 +34,6 @@ function fixture(origin = env.WEB_APP_URL) {
     controller,
     confirmSocial,
     issue,
-    requirePasswordSetup,
     set,
     request,
     response,
@@ -45,20 +43,16 @@ function fixture(origin = env.WEB_APP_URL) {
 }
 
 describe('mailbox linking routes', () => {
-  it('returns a neutral start response without awaiting SMTP', async () => {
+  it('CR-0046 rejects password setup before creating a browser binding or sending email', async () => {
     const f = fixture();
-    f.issue.mockReturnValue(new Promise<void>(() => {}));
     await expect(
       f.controller.start(f.request, f.response, {
         method: 'password',
         email: 'owner@example.test',
       }),
-    ).resolves.toEqual({});
-    expect(f.requirePasswordSetup).toHaveBeenCalledOnce();
-    expect(f.issue).toHaveBeenCalledExactlyOnceWith(
-      { method: 'password', email: 'owner@example.test' },
-      expect.any(String),
-    );
+    ).rejects.toMatchObject({ code: 'FEATURE_DISABLED' });
+    expect(f.cookie).not.toHaveBeenCalled();
+    expect(f.issue).not.toHaveBeenCalled();
   });
   it('starts Google with a first-party callback and a scoped, HTTP-only browser binding', async () => {
     const f = fixture();

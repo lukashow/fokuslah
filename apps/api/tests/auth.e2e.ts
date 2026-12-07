@@ -1,3 +1,4 @@
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -7,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { createDb, users } from '@fokuslah/db';
 import { eq } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
+import { API_ENV, type ApiEnv } from '../src/config/env';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { AUTH_REFRESH_REUSE_GRACE_SECONDS, AUTH_REGISTER_IP_PER_HOUR } from '@fokuslah/shared';
@@ -56,19 +58,23 @@ describe('M1-01 auth', () => {
     await app?.close();
   });
 
-  const register = (email = uniqueEmail(), password = 'focus1234') => {
-    // The register route allows AUTH_REGISTER_IP_PER_HOUR per IP; every helper
-    // call claims a fresh client IP so routine tests never hit the limit.
-    clientIp = `192.0.2.${(registerIpCounter = (registerIpCounter % 250) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+  let seedIpCounter = 0;
+  const seedPending = (email = uniqueEmail(), password = 'focus1234') => {
+    clientIp = `192.0.2.${(seedIpCounter = (seedIpCounter % 250) + 1)}`;
+    return seedPendingPasswordAccount(app, { email, displayName: 'E2E User', password });
+  };
+  const seedAndSignIn = async (email = uniqueEmail(), password = 'focus1234') => {
+    await seedPending(email, password);
+    return http.post('/api/v1/auth/login').set(web).send({ email, password }).expect(200);
+  };
+  const retiredRegister = (email: string, termsVersion = '2026-11-01') =>
+    http.post('/api/v1/auth/register').set(web).send({
       email,
       displayName: 'E2E User',
-      password,
+      password: 'focus1234',
       acceptTerms: true,
-      termsVersion: '2026-11-01',
+      termsVersion,
     });
-  };
-  let registerIpCounter = 0;
 
   const extractToken = (raw: string, path: string): string => {
     // Mailpit serves quoted-printable: strip soft line breaks (=, =\r\n or =\n)
@@ -105,56 +111,89 @@ describe('M1-01 auth', () => {
     return extractToken(raw, '/en/verify-email');
   };
 
-  it('AC-AUTH-01: register returns tokens, sets the web cookie and sends verification mail', async () => {
+  it('existing pending account password login sets Web cookies and preserves verification mail', async () => {
     const email = uniqueEmail();
-
-    const response = await register(email).expect(201);
+    const response = await seedAndSignIn(email);
     expect(response.body).toMatchObject({
       accessToken: expect.any(String),
       user: { email, status: 'PENDING_VERIFICATION', emailVerified: false },
     });
-    expect(response.body).not.toHaveProperty('refreshToken'); // web: cookie only (FR-AUTH-08)
+    expect(response.body).not.toHaveProperty('refreshToken');
     const cookies = response.headers['set-cookie'] as unknown as string[];
     expect(cookies.some((cookie) => cookie.startsWith('fk_rt='))).toBe(true);
     expect(cookies.some((cookie) => cookie.startsWith('fk_auth=1; Path=/'))).toBe(true);
     expect(await verificationTokenFromMail(email)).toBeTruthy();
   });
 
-  it('AC-AUTH-02: duplicate email is rejected without leaking account state', async () => {
-    const email = uniqueEmail();
-    await register(email).expect(201);
-    // Different case must match the normalized (lowercased) address (FR-AUTH-02).
-    const response = await register(email.toUpperCase()).expect(409);
-    expect(response.body.error.code).toBe('AUTH_EMAIL_TAKEN');
+  it('CR-0046: the retired registration route does not disclose whether the email exists', async () => {
+    const existing = uniqueEmail();
+    await seedPending(existing);
+    for (const address of [uniqueEmail(), existing.toUpperCase()]) {
+      const response = await retiredRegister(address).expect(404);
+      expect(response.body.error.code).toBe('FEATURE_DISABLED');
+      expect(response.headers['set-cookie']).toBeUndefined();
+    }
   });
 
-  it('FR-AUTH-02: concurrent registrations of one email yield one 201 and one 409', async () => {
+  it('CR-0046: concurrent retired registration calls create no account or verification mail', async () => {
     const email = uniqueEmail();
-    const [first, second] = await Promise.all([register(email), register(email)]);
-    expect([first.status, second.status].sort()).toEqual([201, 409]);
-    const conflict = first.status === 409 ? first : second;
-    expect(conflict.body.error.code).toBe('AUTH_EMAIL_TAKEN');
+    const [a, b] = await Promise.all([retiredRegister(email), retiredRegister(email)]);
+    expect([a.status, b.status]).toEqual([404, 404]);
+    await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(401);
+    expect(await mailpit.messageIds(email)).toEqual([]);
   });
 
   it('FR-AUTH-08: unknown x-client-type headers are rejected with 400 VALIDATION_FAILED', async () => {
     clientIp = '192.0.2.251';
     const response = await http
-      .post('/api/v1/auth/register')
+      .post('/api/v1/auth/login')
       .set({ 'x-client-type': 'IOS' })
-      .send({
-        email: uniqueEmail(),
-        displayName: 'E2E User',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-      })
+      .send({ email: uniqueEmail(), password: 'focus1234' })
       .expect(400);
     expect(response.body.error.code).toBe('VALIDATION_FAILED');
   });
 
+  it('CR-0046: simultaneous first-generation requests create one shared token', async () => {
+    const email = uniqueEmail();
+    await seedPending(email);
+    await http
+      .post('/api/v1/auth/verify-email')
+      .set(web)
+      .send({ token: await verificationTokenFromMail(email) })
+      .expect(200);
+    const signed = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    const headers = {
+      ...web,
+      Origin: app.get<ApiEnv>(API_ENV).WEB_APP_URL,
+      Authorization: 'Bearer ' + signed.body.accessToken,
+    };
+    const issue = () =>
+      http.post('/api/v1/auth/extension-login-token').set(headers).send({ intent: 'GENERATE' });
+    const [first, second] = await Promise.all([issue(), issue()]);
+    expect([first.status, second.status].sort()).toEqual([201, 403]);
+    const status = await http.get('/api/v1/auth/extension-login-token').set(headers).expect(200);
+    expect(status.body).toEqual({ configured: true });
+    await issue().expect(403);
+    const issued = first.status === 201 ? first : second;
+    const result = await http
+      .post('/api/v1/auth/login')
+      .set('X-Client-Type', 'EXTENSION')
+      .send({ email, password: issued.body.token })
+      .expect(200);
+    expect(result.body.user.id).toBe(signed.body.user.id);
+  });
+
   it('AC-AUTH-05: login returns a fresh session; wrong password is a uniform 401', async () => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const ok = await http
       .post('/api/v1/auth/login')
       .set(web)
@@ -180,7 +219,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-09: a 6th login from the same IP+email within a minute is rate limited', async () => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     clientIp = '198.51.100.1'; // dedicated budget for this test
     const attempt = () =>
       http.post('/api/v1/auth/login').set(web).send({ email, password: 'focus1234' });
@@ -194,19 +233,7 @@ describe('M1-01 auth', () => {
 
     // A different email from the same IP is still allowed (IP+email keying).
     const other = uniqueEmail();
-    const preRegisterIp = '198.51.100.3';
-    clientIp = preRegisterIp;
-    await http
-      .post('/api/v1/auth/register')
-      .set(web)
-      .send({
-        email: other,
-        displayName: 'E2E User',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-      })
-      .expect(201);
+    await seedPending(other);
     clientIp = '198.51.100.1';
     await http
       .post('/api/v1/auth/login')
@@ -217,7 +244,7 @@ describe('M1-01 auth', () => {
 
   it('CR-0021: a live refresh session gets the doubled refresh budget, an unknown token does not', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const fkrt = cookieOf(registerResponse);
 
     // A valid (unrotated, live) session token: the refresh-token throttler
@@ -251,38 +278,21 @@ describe('M1-01 auth', () => {
   it('AC-AUTH-09: the register route allows 5 per hour per IP then rate limits', async () => {
     const ip = '198.51.100.2';
     clientIp = ip;
-    const registerAt = (email = uniqueEmail()) =>
-      http.post('/api/v1/auth/register').set(web).send({
-        email,
-        displayName: 'E2E User',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-      });
-    for (let i = 0; i < AUTH_REGISTER_IP_PER_HOUR; i++) await registerAt().expect(201);
+    const registerAt = () => retiredRegister(uniqueEmail());
+    for (let i = 0; i < AUTH_REGISTER_IP_PER_HOUR; i++) await registerAt().expect(404);
     const limited = await registerAt().expect(429);
     expect(limited.body.error.code).toBe('RATE_LIMITED');
   });
 
-  it('FR-AUTH-01: an outdated terms version returns AUTH_TERMS_OUTDATED, not a validation error', async () => {
+  it('CR-0046: stale terms cannot revive password registration', async () => {
     clientIp = '198.51.100.4';
-    const response = await http
-      .post('/api/v1/auth/register')
-      .set(web)
-      .send({
-        email: uniqueEmail(),
-        displayName: 'E2E User',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: '2020-01-01',
-      })
-      .expect(400);
-    expect(response.body.error.code).toBe('AUTH_TERMS_OUTDATED');
+    const response = await retiredRegister(uniqueEmail(), '2020-01-01').expect(404);
+    expect(response.body.error.code).toBe('FEATURE_DISABLED');
   });
 
   it('AC-AUTH-06: refresh rotates the token and reusing the old one revokes the family', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const fkrt = cookieOf(registerResponse);
     expect(fkrt).toBeDefined();
 
@@ -315,7 +325,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-06: concurrent refresh within the 10 s grace returns the same pair', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const fkrt = cookieOf(registerResponse);
     if (!fkrt) throw new Error('fk_rt cookie missing');
 
@@ -335,7 +345,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-06: a rotation race outside the grace window never returns 5xx', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const fkrt = cookieOf(registerResponse);
     if (!fkrt) throw new Error('fk_rt cookie missing');
 
@@ -374,7 +384,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-04: verify-email activates the account via the mailed link', async () => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const token = await verificationTokenFromMail(email);
     const response = await http
       .post('/api/v1/auth/verify-email')
@@ -389,7 +399,7 @@ describe('M1-01 auth', () => {
 
   it('FR-AUTH-05: resend-verification enforces the cooldown and invalidates the old token', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const { accessToken } = registerResponse.body as { accessToken: string };
     const firstToken = await firstVerificationTokenFromMail(email);
 
@@ -426,7 +436,7 @@ describe('M1-01 auth', () => {
 
   it('permissions.md §2: a pending-deletion user can sign out but not manage sessions', async () => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const token = await verificationTokenFromMail(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
@@ -463,7 +473,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-03: the verification gate rejects unverified accounts (proxy: POST /focus-sessions lands in M2)', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const { accessToken } = registerResponse.body as { accessToken: string };
 
     const response = await http
@@ -475,7 +485,7 @@ describe('M1-01 auth', () => {
   });
 
   it('permissions.md §2 / FR-AUTH-10: an unverified user can still sign out', async () => {
-    const registered = await register().expect(201);
+    const registered = await seedAndSignIn();
     const { accessToken } = registered.body as { accessToken: string };
     await http
       .post('/api/v1/auth/logout')
@@ -495,7 +505,7 @@ describe('M1-01 auth', () => {
 
   it('AC-AUTH-07/08: forgot-password returns 202 silently; reset-password works and revokes sessions', async () => {
     const email = uniqueEmail();
-    const registerResponse = await register(email).expect(201);
+    const registerResponse = await seedAndSignIn(email);
     const fkrt = cookieOf(registerResponse);
     if (!fkrt) throw new Error('fk_rt cookie missing');
 
@@ -544,7 +554,7 @@ describe('M1-01 auth', () => {
     };
 
     const email = uniqueEmail();
-    const registered = await register(email).expect(201);
+    const registered = await seedAndSignIn(email);
     leakFree(registered.body);
 
     const failed = await http
@@ -596,8 +606,8 @@ describe('M1-01 auth', () => {
   it('FR-AUTH-10/11: list sessions and revoke one; logout-all kills every session', async () => {
     const email = uniqueEmail();
     // Sessions management requires a verified account (permissions §2).
-    // register (1 session), verify-email link (1), two logins (2) = 4 total.
-    await register(email).expect(201);
+    // Initial pending-account login (1), verification (1), then two logins (2).
+    await seedAndSignIn(email);
     const token = await verificationTokenFromMail(email);
     await http.post('/api/v1/auth/verify-email').set(web).send({ token }).expect(200);
 
@@ -645,7 +655,7 @@ describe('M1-01 auth', () => {
     // Revoking another user's session is a 404, never a success (permissions §3).
     // The stranger must be ACTIVE to pass the status gate and hit ownership.
     const strangerEmail = uniqueEmail();
-    await register(strangerEmail).expect(201);
+    await seedPending(strangerEmail);
     const strangerToken = await verificationTokenFromMail(strangerEmail);
     await http
       .post('/api/v1/auth/verify-email')
@@ -679,7 +689,7 @@ describe('M1-01 auth', () => {
 
   it('FR-AUTH-07/10: a verified user reaches a protected route and logout ends the session', async () => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const token = await verificationTokenFromMail(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')

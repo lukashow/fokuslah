@@ -10,7 +10,7 @@ import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-
 import type { AuthRepository, AuthSessionRow, UserRow } from '../auth.repository';
 import type { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
-import type { FirebaseBroker } from '../firebase-broker';
+import type { FirebaseBroker, FirebaseIdentity } from '../firebase-broker';
 
 const env = parseEnv({
   DATABASE_URL: 'postgresql://localhost/db',
@@ -28,21 +28,33 @@ function serviceWith(repository: Partial<AuthRepository>): AuthService {
     { now: () => new Date('2026-01-01T00:00:00Z') } as Clock,
     env,
     {} as Redis,
-    {} as FirebaseBroker,
+    { identityStillCurrent: vi.fn().mockResolvedValue(true) } as unknown as FirebaseBroker,
   );
 }
 
-const registration = {
-  email: 'student@example.test',
+const signup = {
+  intent: 'SIGNUP',
+  idToken: 'test-id-token',
   displayName: 'A Student',
-  password: 'focus1234',
-  termsVersion: '2026-11-01',
-  timezone: 'Asia/Kuala_Lumpur',
+  acceptTerms: true,
+  termsVersion: TERMS_VERSION,
+} as const;
+
+const googleIdentity: FirebaseIdentity = {
+  uid: 'firebase-user-1',
+  email: 'student@example.test',
+  method: 'google.com',
+  subject: 'google-student-1',
+  authenticatedAt: 1_767_225_600,
 };
 
-describe('AuthService.register', () => {
-  it('maps a concurrent duplicate insert to AUTH_EMAIL_TAKEN (FR-AUTH-02)', async () => {
+describe('AuthService.exchangeFirebase social signup', () => {
+  const client = { clientType: 'WEB' } as const;
+  const emptyIdentity = { findUserByFirebaseUid: vi.fn().mockResolvedValue(undefined) };
+
+  it('maps a concurrent duplicate email insert to AUTH_EMAIL_TAKEN (FR-AUTH-02)', async () => {
     const repository = {
+      ...emptyIdentity,
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
       createUser: vi
         .fn()
@@ -52,10 +64,10 @@ describe('AuthService.register', () => {
     };
     const service = serviceWith(repository);
 
-    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toMatchObject({
+    await expect(service.exchangeFirebase(googleIdentity, signup, client)).rejects.toMatchObject({
       code: 'AUTH_EMAIL_TAKEN',
     });
-    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toBeInstanceOf(
+    await expect(service.exchangeFirebase(googleIdentity, signup, client)).rejects.toBeInstanceOf(
       AppException,
     );
   });
@@ -66,31 +78,32 @@ describe('AuthService.register', () => {
       constraint: 'user_preferences_pkey',
     });
     const service = serviceWith({
+      ...emptyIdentity,
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
       createUser: vi.fn().mockRejectedValue(failure),
     });
-
-    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toBe(failure);
+    await expect(service.exchangeFirebase(googleIdentity, signup, client)).rejects.toBe(failure);
   });
 
   it('rethrows an unrelated insert failure instead of masking it', async () => {
     const failure = new Error('connection lost');
     const service = serviceWith({
+      ...emptyIdentity,
       findUserByEmail: vi.fn().mockResolvedValue(undefined),
       createUser: vi.fn().mockRejectedValue(failure),
     });
-
-    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toBe(failure);
+    await expect(service.exchangeFirebase(googleIdentity, signup, client)).rejects.toBe(failure);
   });
 
-  it('keeps the pre-check fast path for an existing email', async () => {
+  it('checks existing email ownership before attempting to create a new social user', async () => {
     const repository = {
+      ...emptyIdentity,
       findUserByEmail: vi.fn().mockResolvedValue({ id: 'existing' } as UserRow),
       createUser: vi.fn(),
     };
     const service = serviceWith(repository);
 
-    await expect(service.register(registration, { clientType: 'WEB' })).rejects.toMatchObject({
+    await expect(service.exchangeFirebase(googleIdentity, signup, client)).rejects.toMatchObject({
       code: 'AUTH_EMAIL_TAKEN',
     });
     expect(repository.createUser).not.toHaveBeenCalled();

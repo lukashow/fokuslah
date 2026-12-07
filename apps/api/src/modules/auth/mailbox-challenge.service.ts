@@ -32,24 +32,14 @@ export class MailboxChallengeService {
     return this.confirm({ method, confirmation }, browser);
   }
 
-  requirePasswordSetup(): void {
-    this.requireEnabled();
-    if (
-      this.env.NODE_ENV === 'production' ||
-      !this.env.FIREBASE_AUTH_EMULATOR_HOST ||
-      !this.env.FIREBASE_AUTH_PROJECT_ID?.startsWith('demo-')
-    )
-      throw new AppException('FEATURE_DISABLED');
-  }
-
   async confirm(input: MailboxLinkCompleteInput, browser?: string): Promise<void> {
     this.requireEnabled();
     const { method, confirmation } = input;
-    if (method === 'password') this.requirePasswordSetup();
+    if (method === 'password') throw new AppException('FEATURE_DISABLED');
     const now = () => this.clock.now();
     const hash = hashToken(confirmation);
     const claim = await this.repository.claimMailboxLink(hash, method, now);
-    const subject = method === 'password' ? claim?.firebaseUid : claim?.providerSubject;
+    const subject = claim?.providerSubject;
     if (!claim || !subject) throw new AppException('AUTH_TOKEN_INVALID');
     const target = { uid: claim.firebaseUid, method, subject };
     const proof = { uid: claim.firebaseUid, email: claim.email, issuedAt: claim.createdAt };
@@ -58,10 +48,7 @@ export class MailboxChallengeService {
       claim.userId,
       target,
       now,
-      () =>
-        input.method === 'password'
-          ? this.broker.attachMailboxPassword({ ...proof, password: input.password })
-          : this.broker.attachMailboxSocial({ ...proof, method: input.method, subject }),
+      () => this.broker.attachMailboxSocial({ ...proof, method, subject }),
     );
     if (!committed) throw new AppException('AUTH_LINK_CONFLICT');
     if (browser && this.env.FEATURE_FIREBASE_MAILBOX_RESUME) {
@@ -69,7 +56,7 @@ export class MailboxChallengeService {
         ...target,
         userId: claim.userId,
         email: claim.email,
-        authenticatedAt: Math.floor(+(method === 'password' ? now() : claim.createdAt) / 1000),
+        authenticatedAt: Math.floor(+claim.createdAt / 1000),
       }).catch(() => undefined);
     }
     // Delivery failure after commit cannot turn a successful attachment into a retry.
@@ -87,9 +74,7 @@ export class MailboxChallengeService {
 
   /** Call only after target proof has been verified server-side for social methods. */
   async issue(
-    target:
-      | { method: 'password'; email: string }
-      | { method: 'google.com' | 'github.com'; email: string; subject: string },
+    target: { method: 'google.com' | 'github.com'; email: string; subject: string },
     browser?: string,
   ): Promise<void> {
     this.requireEnabled();
@@ -101,7 +86,7 @@ export class MailboxChallengeService {
       firebaseUid: owner.firebaseUid,
       email: owner.email,
       method: target.method,
-      providerSubject: target.method === 'password' ? null : target.subject,
+      providerSubject: target.subject,
       confirmationHash: hashToken(confirmation),
       expiresAt: new Date(this.clock.now().getTime() + AUTH_FIREBASE_REAUTH_SECONDS * 1000),
     });

@@ -84,7 +84,7 @@ export class MailboxLinkingController {
     @Body(new RequestValidationPipe(MailboxLinkStartSchema)) body: MailboxLinkStartInput,
   ) {
     this.requireWeb(request);
-    if (body.method === 'password') this.challenges.requirePasswordSetup();
+    if (body.method === 'password') throw new AppException('FEATURE_DISABLED');
     const parsed = opaque.safeParse(request.cookies?.[browserCookie]);
     const browser = parsed.success ? parsed.data : generateToken();
     response.cookie(browserCookie, browser, {
@@ -94,11 +94,6 @@ export class MailboxLinkingController {
       path: mailboxBrowserScope,
       maxAge: AUTH_FIREBASE_REAUTH_SECONDS * 1000,
     });
-    if (body.method === 'password') {
-      // Public response timing does not depend on account eligibility or SMTP.
-      void this.issue(body, browser).catch(() => undefined);
-      return {};
-    }
     const client = this.client(body.method);
     return {
       authorizeUrl: await beginMailboxOAuth(
@@ -191,7 +186,8 @@ export class MailboxLinkingController {
   @FirebaseLinkingRateLimit()
   @ApiOperation({
     operationId: 'auth_mailboxLinkCompletePassword',
-    summary: 'Set a first password after mailbox confirmation (local Auth Emulator)',
+    summary: 'Mailbox password setup is retired',
+    deprecated: true,
   })
   @ApiErrors(
     'FEATURE_DISABLED',
@@ -203,10 +199,10 @@ export class MailboxLinkingController {
   )
   async completePassword(
     @Req() request: Request,
-    @Body() body: MailboxPasswordConfirmDto,
+    @Body() _body: MailboxPasswordConfirmDto,
   ): Promise<void> {
     this.requireWeb(request);
-    await this.challenges.confirm(body, this.resumeBrowser(request));
+    throw new AppException('FEATURE_DISABLED');
   }
 
   private resumeBrowser(request: Request): string | undefined {
