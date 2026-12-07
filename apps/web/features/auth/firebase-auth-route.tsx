@@ -11,7 +11,7 @@ import {
 } from '@fokuslah/shared';
 import { type Locale } from '@fokuslah/shared';
 import { FirebaseExchangeSchema, RegisterSchema, type AuthResult } from '@fokuslah/schemas';
-import { Icon } from '@fokuslah/ui';
+import { Checkbox, Icon } from '@fokuslah/ui';
 import { PillButton } from '@/components/design';
 import { api } from '@/lib/api-client';
 import {
@@ -831,11 +831,10 @@ function FirebaseCredentials({
             />
           </label>
           <label className="flex gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               required
               checked={acceptTerms}
-              onChange={(event) => setAcceptTerms(event.target.checked)}
+              onCheckedChange={(value) => setAcceptTerms(value === true)}
             />
             {t('terms')}
             <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline">

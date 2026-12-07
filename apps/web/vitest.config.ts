@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['**/*.test.{ts,tsx}'],
+    setupFiles: ['./vitest.setup.ts'],
     exclude: ['node_modules/**', '.next/**', 'tests/e2e/**'],
     restoreMocks: true,
   },

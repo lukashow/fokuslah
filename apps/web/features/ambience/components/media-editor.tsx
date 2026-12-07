@@ -8,7 +8,7 @@ import {
   type MediaAsset,
 } from '@fokuslah/schemas';
 import { PillButton, Surface } from '@/components/design';
-import { NumberInput } from '@fokuslah/ui';
+import { Checkbox, NumberInput } from '@fokuslah/ui';
 import { Field, Failure, fieldClass } from '@/components/catalog/presentation';
 import { Invalid } from '@/components/catalog/form-fields';
 import { invalidFields } from '@/lib/catalog-validation';
@@ -20,6 +20,8 @@ export function MediaEditor({ asset, close }: { asset?: MediaAsset; close: () =>
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     setError,
     formState: { errors },
   } = useForm<CreateMediaAssetInput>({
@@ -99,7 +101,10 @@ export function MediaEditor({ asset, close }: { asset?: MediaAsset; close: () =>
           </Field>
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register('isActive')} />
+          <Checkbox
+            checked={watch('isActive')}
+            onCheckedChange={(value) => setValue('isActive', value === true, { shouldDirty: true })}
+          />
           {t('active')}
         </label>
         <Invalid show={Object.keys(errors).length > 0} />

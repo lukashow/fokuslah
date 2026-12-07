@@ -6,6 +6,7 @@ import { CreatePresetSchema, type CreatePresetInput, type Preset } from '@fokusl
 import { DISTRACTION_CATEGORIES, type PresetKind } from '@fokuslah/shared';
 import { PillButton, Surface } from '@/components/design';
 import {
+  Checkbox,
   NumberInput,
   Select,
   SelectContent,
@@ -32,6 +33,7 @@ export function PresetEditor({
   const {
     register,
     setValue,
+    watch,
     handleSubmit,
     setError,
     formState: { errors },
@@ -142,7 +144,10 @@ export function PresetEditor({
           </p>
         )}
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register('isActive')} />
+          <Checkbox
+            checked={watch('isActive')}
+            onCheckedChange={(value) => setValue('isActive', value === true, { shouldDirty: true })}
+          />
           {t('active')}
         </label>
         <Invalid show={Object.keys(errors).length > 0} />

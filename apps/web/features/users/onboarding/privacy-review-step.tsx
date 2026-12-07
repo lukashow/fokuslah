@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Icon, type IconName } from '@fokuslah/ui';
+import { Checkbox, Icon, type IconName } from '@fokuslah/ui';
 
 const POINTS: ReadonlyArray<{ key: 'onDevice' | 'control' | 'export'; icon: IconName }> = [
   { key: 'onDevice', icon: 'eye-off' },
@@ -72,12 +72,11 @@ export function PrivacyReviewStep({
 
       <div className="flex flex-col gap-2 rounded-tile border border-black/10 p-4 dark:border-white/15">
         <label className="flex items-start gap-3 text-sm text-ink dark:text-white">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-ink"
+          <Checkbox
+            className="mt-0.5"
             checked={agreed}
             aria-describedby="privacy-consent-note privacy-monitoring-note"
-            onChange={(event) => onAgreedChange(event.target.checked)}
+            onCheckedChange={(value) => onAgreedChange(value === true)}
           />
           <span>{t('checkbox')}</span>
         </label>

@@ -1,0 +1,24 @@
+diff --git a/cjs/contains.js b/cjs/contains.js
+index 93412039a131a6f0fc6817a06c5a9bf76e68c147..780623dc3ae4aaf52e068f5e825baaf957635dc4 100644
+--- a/cjs/contains.js
++++ b/cjs/contains.js
+@@ -13,6 +13,7 @@ exports.default = contains;
+ function contains(context, node) {
+   // HTML DOM and SVG DOM may have different support levels,
+   // so we need to check on context instead of a document root element.
++  if (!context) return false;
+   if (context.contains) return context.contains(node);
+   if (context.compareDocumentPosition) return context === node || !!(context.compareDocumentPosition(node) & 16);
+ }
+diff --git a/esm/contains.js b/esm/contains.js
+index fb438e6ac6da6c1127b1f2fc8b594ebeaa233bb7..623c5d03aef14edaee7031bd9ada4c72d898a5c4 100644
+--- a/esm/contains.js
++++ b/esm/contains.js
+@@ -9,6 +9,7 @@
+ export default function contains(context, node) {
+   // HTML DOM and SVG DOM may have different support levels,
+   // so we need to check on context instead of a document root element.
++  if (!context) return false;
+   if (context.contains) return context.contains(node);
+   if (context.compareDocumentPosition) return context === node || !!(context.compareDocumentPosition(node) & 16);
+ }
