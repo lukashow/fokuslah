@@ -36,6 +36,22 @@ const webHit = (s: ReturnType<typeof state>, url: string, frame = true) =>
   isWebNavigationBlocked(s, now, new URL(url), frame, ['focus.test', 'api.focus.test']);
 
 describe('AC-ENF-01/05/08: policy composition and leases', () => {
+  it('CR-0048: defaults browser Focus Mode on without arming daily or Android', () => {
+    expect(DEFAULT_WEB_ENFORCEMENT_SETTINGS).toEqual({
+      focusModeEnabled: true,
+      webStrategy: 'BLOCKLIST',
+      dailyAccountabilityEnabled: false,
+    });
+    const active = state({ settings: DEFAULT_WEB_ENFORCEMENT_SETTINGS });
+    expect(active.focusLock.active).toBe(true);
+    expect(active.dailyLock.active).toBe(false);
+    expect(active.android.active).toBe(false);
+    expect(active.web.blockedDomains).toEqual(['games.test']);
+    expect(state({ settings: DEFAULT_WEB_ENFORCEMENT_SETTINGS, session: null }).web.mode).toBe(
+      'OFF',
+    );
+  });
+
   it('locks all active session phases and run states; no session or disabled focus releases only focus', () => {
     for (const phase of ['FOCUS', 'SHORT_BREAK', 'LONG_BREAK'] as const) {
       for (const runState of ['RUNNING', 'PAUSED', 'AUTO_PAUSED'] as const) {
@@ -43,7 +59,10 @@ describe('AC-ENF-01/05/08: policy composition and leases', () => {
       }
     }
     expect(state({ session: null }).web.blockedDomains).toEqual(['video.test']);
-    expect(state({ settings: DEFAULT_WEB_ENFORCEMENT_SETTINGS }).web.mode).toBe('OFF');
+    expect(
+      state({ settings: { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS, focusModeEnabled: false } }).web
+        .mode,
+    ).toBe('OFF');
   });
   it('uses persisted progress and never arms daily without the owner goal', () => {
     for (const targetMinutes of [30, 15, null]) {

@@ -13,7 +13,7 @@ import type {
 type Strategy = (typeof WEB_STRATEGIES)[number];
 type Kind = (typeof ENFORCEMENT_OVERRIDE_KINDS)[number];
 export const DEFAULT_WEB_ENFORCEMENT_SETTINGS = {
-  focusModeEnabled: false,
+  focusModeEnabled: true,
   webStrategy: 'BLOCKLIST',
   dailyAccountabilityEnabled: false,
 } as const;
