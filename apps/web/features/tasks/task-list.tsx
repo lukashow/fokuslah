@@ -59,6 +59,7 @@ export function TaskList() {
   const [page, setPage] = useState(1);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const tasks = useTasksQuery({
     status: STATUS_FILTERS.find((item) => item.key === filter)?.status,
     due,
@@ -70,14 +71,22 @@ export function TaskList() {
   const update = useUpdateTaskMutation();
   const reorder = useReorderTasksMutation();
 
+  useEffect(() => {
+    if (!hasLoadedOnce && (tasks.isSuccess || tasks.isError || Boolean(tasks.data))) {
+      setHasLoadedOnce(true);
+    }
+  }, [hasLoadedOnce, tasks.isSuccess, tasks.isError, tasks.data]);
+
   // Search is debounced so typing does not fire a request per keystroke.
   useEffect(() => {
+    const next = searchInput.trim();
+    if (next === search) return;
     const timer = window.setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(next);
       setPage(1);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   const items = tasks.data?.items ?? [];
   const meta = tasks.data?.page;
@@ -116,7 +125,7 @@ export function TaskList() {
 
   return (
     <SkeletonHandoff
-      loading={tasks.isLoading}
+      loading={tasks.isLoading && !hasLoadedOnce}
       skeleton={
         <div className="flex w-full max-w-6xl flex-col gap-5">
           <header className="flex flex-col gap-2">
@@ -206,7 +215,12 @@ export function TaskList() {
                 <Surface className="text-sm text-muted-foreground">{t('empty')}</Surface>
               ) : null}
 
-              <ul className="flex flex-col divide-y divide-black/5 overflow-hidden rounded-card border border-black/10 bg-white/90 dark:divide-white/10 dark:border-white/10 dark:bg-[#1d1e24]/90">
+              <ul
+                className={cn(
+                  'flex flex-col divide-y divide-black/5 overflow-hidden rounded-card border border-black/10 bg-white/90 transition-opacity dark:divide-white/10 dark:border-white/10 dark:bg-[#1d1e24]/90',
+                  tasks.isPlaceholderData && 'opacity-60',
+                )}
+              >
                 {items.map((task, index) => (
                   <li
                     key={task.id}

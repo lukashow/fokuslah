@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiError } from '@fokuslah/sdk';
 import type {
   CreateTaskInput,
@@ -41,6 +41,7 @@ export function useTasksQuery(options: TaskQueryOptions | TaskListQuery['status'
   return useQuery({
     enabled: Boolean(token),
     queryKey: taskKeys.list(query),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await api.GET('/tasks', {
         params: {
