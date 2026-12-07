@@ -3,13 +3,9 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { ANDROID_APK_URLS, type AndroidEdition } from '@/lib/android-download-urls';
 
-const apkUrls = {
-  standard: 'https://fokuslah.lukas.how/downloads/android-latest?edition=standard',
-  extended: 'https://fokuslah.lukas.how/downloads/android-latest',
-} as const;
-
-type Edition = keyof typeof apkUrls;
+type Edition = AndroidEdition;
 const allEditions = ['standard', 'extended'] as const;
 
 let qrModule: Promise<typeof import('qrcode')> | undefined;
@@ -24,7 +20,7 @@ function loadQrModule() {
 function EditionQr({ edition, detail }: { edition: Edition; detail?: string }) {
   const t = useTranslations('pwa');
   const [state, setState] = useState<{ code: string } | { failed: true }>();
-  const url = apkUrls[edition];
+  const url = ANDROID_APK_URLS[edition];
   const label = t('androidEditions.' + edition);
 
   useEffect(() => {

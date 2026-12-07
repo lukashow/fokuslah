@@ -2700,8 +2700,8 @@
     "cameraPermission": "摄像头权限",
     "grantPermission": "授予权限",
     "permissionGranted": "已授权",
-    "browserApp": "浏览器应用（PWA）",
-    "browserAppBody": "直接通过浏览器安装，无需大型安装包。",
+    "browserApp": "添加到桌面",
+    "browserAppBody": "在独立窗口中打开 Fokuslah!，无需大型安装。",
     "androidApp": "Android 应用",
     "androidAppBody": "随时的手部检测与应用屏蔽。",
     "extensionApp": "浏览器扩展",
@@ -2743,7 +2743,9 @@
     "extensionLoginExpiresIn": "{time} 后过期",
     "extensionLoginExpired": "此登录码已过期，请重新生成后再登录扩展。",
     "extensionLoginHint": "打开 Fokuslah! 扩展，输入你的邮箱，并将此登录码粘贴到“密码”输入框中。每个登录码仅可使用一次。",
-    "extensionLoginError": "无法生成扩展登录码，请重试。"
+    "extensionLoginError": "无法生成扩展登录码，请重试。",
+    "setupGuide": "设置指南",
+    "getFrom": "获取自"
   },
   "legal": {
     "privacy": {

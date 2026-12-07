@@ -6,7 +6,10 @@ import { Icon, type IconName } from '@fokuslah/ui';
 import { PillButton, Surface, pillButtonClasses } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { useDevicesQuery } from '@/features/devices';
-import { AndroidDownloadQrs } from '@/features/devices/android-download-qr';
+import { ANDROID_APK_URLS } from '@/lib/android-download-urls';
+import { EXTENSION_STORE_URLS } from '@/lib/extension-store-urls';
+import { AndroidSetupDialog } from '@/features/users/onboarding/android-setup-dialog';
+import { ExtensionSetupDialog } from '@/features/users/onboarding/extension-setup-dialog';
 import { ExtensionLoginTokenCard } from './extension-login-token-card';
 import { LoggedInDevices } from './logged-in-devices';
 
@@ -16,25 +19,10 @@ interface InstallPromptEvent extends Event {
 }
 
 type InstallState = 'detected' | 'notDetected' | 'checking' | 'unavailable';
-type Dialog = 'pwa' | 'android';
+type Dialog = 'pwa' | 'android' | 'extension';
 
 const displayMode = '(display-mode: standalone)';
 const tileClass = 'flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3 text-left';
-const interactiveTileClass =
-  tileClass +
-  ' cursor-pointer transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const stores = [
-  {
-    key: 'chrome',
-    platform: 'CHROME',
-    href: 'https://chromewebstore.google.com/detail/icplnblgggnhmgelhidpmgpogaabbhdj',
-  },
-  {
-    key: 'firefox',
-    platform: 'FIREFOX',
-    href: 'https://addons.mozilla.org/en-US/firefox/search/?q=fokuslah',
-  },
-] as const;
 
 function subscribeStandalone(notify: () => void) {
   const query = window.matchMedia?.(displayMode);
@@ -85,7 +73,7 @@ function TileHeading({
   );
 }
 
-function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void }) {
+function InstallDialog({ dismiss }: { dismiss: () => void }) {
   const t = useTranslations('pwa');
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -105,15 +93,9 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
       className="m-auto w-[min(92vw,33rem)] rounded-card border border-border bg-background p-5 text-foreground shadow-xl backdrop:bg-black/45"
     >
       <h2 id="device-install-dialog-heading" className="text-xl font-semibold">
-        {t(kind === 'android' ? 'androidApp' : 'browserApp')}
+        {t('browserApp')}
       </h2>
-      <div className="mt-2">
-        {kind === 'android' ? (
-          <AndroidDownloadQrs />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t('installHint')}</p>
-        )}
-      </div>
+      <p className="mt-2 text-sm text-muted-foreground">{t('installHint')}</p>
       <PillButton variant="outline" onClick={dismiss} className="mt-4">
         {t('closeInstallDialog')}
       </PillButton>
@@ -175,23 +157,20 @@ export function DeviceIntegrationSettings() {
         <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
           {t('installHeading')}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <button
-            type="button"
-            className={interactiveTileClass}
-            onClick={() => void installPwa()}
-            aria-disabled={pwaDetected}
-          >
-            <TileHeading icon="download" state={pwaDetected ? 'detected' : 'notDetected'}>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className={tileClass}>
+            <TileHeading icon="device-desktop" state={pwaDetected ? 'detected' : 'notDetected'}>
               {t('browserApp')}
             </TileHeading>
             <span className="text-xs text-muted-foreground">{t('browserAppBody')}</span>
-          </button>
-          <button
-            type="button"
-            className={interactiveTileClass}
-            onClick={() => setDialog('android')}
-          >
+            <div className="mt-auto flex flex-wrap gap-2 pt-1">
+              <PillButton size="sm" disabled={pwaDetected} onClick={() => void installPwa()}>
+                {t('installAction')}
+              </PillButton>
+            </div>
+          </div>
+
+          <div className={tileClass}>
             <TileHeading
               icon="device-mobile"
               state={status(registered.some((device) => device.type === 'ANDROID'))}
@@ -199,41 +178,77 @@ export function DeviceIntegrationSettings() {
               {t('androidApp')}
             </TileHeading>
             <span className="text-xs text-muted-foreground">{t('androidAppBody')}</span>
-          </button>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href={ANDROID_APK_URLS.standard}
+                className={pillButtonClasses({ variant: 'outline', size: 'sm' })}
+              >
+                <Icon name="download" className="size-3.5" />
+                {t('androidEditions.standard')}
+              </a>
+              <a
+                href={ANDROID_APK_URLS.extended}
+                className={pillButtonClasses({ variant: 'outline', size: 'sm' })}
+              >
+                <Icon name="download" className="size-3.5" />
+                {t('androidEditions.extended')}
+              </a>
+              <PillButton variant="ghost" size="sm" onClick={() => setDialog('android')}>
+                {t('setupGuide')}
+              </PillButton>
+            </div>
+          </div>
+
           <div className={tileClass}>
-            <TileHeading icon="puzzle">{t('extensionApp')}</TileHeading>
-            <p className="text-xs text-muted-foreground">{t('extensionBody')}</p>
-            <div className="flex flex-wrap gap-2">
-              {stores.map(({ key, platform, href }) => (
+            <TileHeading
+              icon="puzzle"
+              state={status(registered.some((device) => device.type === 'BROWSER_EXTENSION'))}
+            >
+              {t('extensionApp')}
+            </TileHeading>
+            <span className="text-xs text-muted-foreground">{t('extensionBody')}</span>
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+              {(['chrome', 'firefox'] as const).map((store) => (
                 <a
-                  key={key}
-                  href={href}
+                  key={store}
+                  href={EXTENSION_STORE_URLS[store]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={pillButtonClasses({
-                    variant: 'outline',
-                    size: 'sm',
-                    className: 'gap-1.5',
-                  })}
+                  className="inline-flex items-center gap-2 rounded-control border border-black/10 bg-white px-2.5 py-1.5 text-ink transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 dark:focus-visible:ring-white/60"
                 >
-                  {t(key)}
+                  <Icon
+                    name={store === 'chrome' ? 'brand-chrome' : 'brand-firefox'}
+                    className="size-5"
+                  />
+                  <span className="flex flex-col leading-tight">
+                    <span className="text-[9px] font-medium uppercase tracking-wide opacity-60">
+                      {t('getFrom')}
+                    </span>
+                    <span className="text-xs font-semibold">{t(store)}</span>
+                  </span>
                   <InstallIndicator
                     state={status(
                       registered.some(
                         (device) =>
-                          device.type === 'BROWSER_EXTENSION' && device.platform === platform,
+                          device.type === 'BROWSER_EXTENSION' &&
+                          device.platform === store.toUpperCase(),
                       ),
                     )}
                   />
                 </a>
               ))}
+              <PillButton variant="ghost" size="sm" onClick={() => setDialog('extension')}>
+                {t('setupGuide')}
+              </PillButton>
             </div>
           </div>
         </div>
       </Surface>
       <ExtensionLoginTokenCard />
       <LoggedInDevices />
-      {dialog ? <InstallDialog kind={dialog} dismiss={() => setDialog(null)} /> : null}
+      {dialog === 'pwa' ? <InstallDialog dismiss={() => setDialog(null)} /> : null}
+      {dialog === 'android' ? <AndroidSetupDialog onDismiss={() => setDialog(null)} /> : null}
+      {dialog === 'extension' ? <ExtensionSetupDialog onDismiss={() => setDialog(null)} /> : null}
     </SettingsSection>
   );
 }

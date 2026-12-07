@@ -1,29 +1,61 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { EXTENSION_STORE_URLS } from '@/lib/extension-store-urls';
+import { ANDROID_APK_URLS } from '@/lib/android-download-urls';
 
 type Device = { type: string; platform: string; revokedAt: string | null };
 const fixture = vi.hoisted(() => ({
   devices: [] as Device[],
-  toDataURL: vi.fn(async (_url: string) => 'data:image/png;base64,AA=='),
 }));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, values?: { edition: string }) =>
     values ? key + ' ' + values.edition : key,
+  useFormatter: () => ({ dateTime: () => 'date' }),
 }));
 vi.mock('@/i18n/navigation', () => ({ Link: 'a' }));
 vi.mock('@/features/devices', () => ({
   useDevicesQuery: () => ({ data: fixture.devices, isPending: false, isError: false }),
 }));
+vi.mock('@/providers/auth-provider', () => ({
+  useAuthStore: (selector: (state: unknown) => unknown) =>
+    selector({ session: { userId: 'owner' } }),
+}));
+vi.mock('@/features/users/hooks', () => ({
+  useMeQuery: () => ({
+    data: {
+      id: 'owner',
+      email: 'member@example.com',
+      preferences: { timezone: 'UTC' },
+      onboarding: {},
+    },
+  }),
+}));
+vi.mock('@/lib/api-client', () => ({
+  api: {
+    GET: vi.fn(async () => ({ data: { configured: false } })),
+    POST: vi.fn(),
+  },
+}));
 vi.mock('./logged-in-devices', () => ({ LoggedInDevices: () => null }));
 vi.mock('./extension-login-token-card', () => ({ ExtensionLoginTokenCard: () => null }));
-vi.mock('qrcode', () => ({ toDataURL: fixture.toDataURL }));
 
 import { DeviceIntegrationSettings } from './device-integration';
 
+function renderSettings() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <DeviceIntegrationSettings />
+    </QueryClientProvider>,
+  );
+}
+
 beforeEach(() => {
   fixture.devices = [];
-  fixture.toDataURL.mockClear();
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute('open', '');
   };
@@ -34,57 +66,60 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-it('opens both public Android edition QR codes without download buttons', async () => {
-  render(<DeviceIntegrationSettings />);
-  fireEvent.click(screen.getByRole('button', { name: /androidApp/ }));
+it('opens the Android setup flow with the invite and public install paths', () => {
+  renderSettings();
+  fireEvent.click(screen.getAllByRole('button', { name: 'setupGuide' })[0]);
   const dialog = screen.getByRole('dialog');
-  await waitFor(() => expect(fixture.toDataURL).toHaveBeenCalledTimes(2));
-  const targets = fixture.toDataURL.mock.calls.map(([url]) => url);
-  expect(targets).toEqual([
-    'https://fokuslah.lukas.how/downloads/android-latest?edition=standard',
-    'https://fokuslah.lukas.how/downloads/android-latest',
-  ]);
-  expect(
-    await within(dialog).findByRole('img', { name: 'androidQr androidEditions.extended' }),
-  ).toBeTruthy();
-  expect(
-    within(dialog).getByRole('img', { name: 'androidQr androidEditions.standard' }),
-  ).toBeTruthy();
-  expect(
-    within(dialog).getByRole('heading', {
-      name: /androidEditions.extended.*androidBlockingFeature/,
-    }),
-  ).toBeTruthy();
-  expect(within(dialog).queryByRole('link')).toBeNull();
+  expect(within(dialog).getByText('title')).toBeTruthy();
+  fireEvent.click(within(dialog).getByRole('button', { name: /audiences.public.title/ }));
+  expect(within(dialog).getByText('public.title')).toBeTruthy();
+  expect(within(dialog).getByText('public.adbNote')).toBeTruthy();
 });
 
-it('links to both stores and only marks non-revoked device registrations', () => {
+it('opens the standard extension setup with the direct store listings', () => {
+  renderSettings();
+  fireEvent.click(screen.getAllByRole('button', { name: 'setupGuide' })[1]);
+  const dialog = screen.getByRole('dialog');
+  const chrome = within(dialog).getByRole('link', { name: /install.chrome/ });
+  const firefox = within(dialog).getByRole('link', { name: /install.firefox/ });
+  expect(chrome.getAttribute('href')).toBe(EXTENSION_STORE_URLS.chrome);
+  expect(firefox.getAttribute('href')).toBe(EXTENSION_STORE_URLS.firefox);
+  expect(within(dialog).getByText('login.title')).toBeTruthy();
+});
+
+it('marks non-revoked Android and browser-extension registrations', () => {
   fixture.devices = [
     { type: 'ANDROID', platform: 'ANDROID', revokedAt: null },
     { type: 'BROWSER_EXTENSION', platform: 'CHROME', revokedAt: null },
     { type: 'BROWSER_EXTENSION', platform: 'FIREFOX', revokedAt: '2026-12-07' },
   ];
-  render(<DeviceIntegrationSettings />);
-  const android = screen.getByRole('button', { name: /androidApp/ });
-  const chrome = screen.getByRole('link', { name: /chrome/ });
-  const firefox = screen.getByRole('link', { name: /firefox/ });
-  expect(within(android).getByRole('img', { name: 'detected' })).toBeTruthy();
-  expect(within(chrome).getByRole('img', { name: 'detected' })).toBeTruthy();
-  expect(within(firefox).getByRole('img', { name: 'notDetected' })).toBeTruthy();
-  expect(chrome.getAttribute('href')).toContain('chromewebstore.google.com/detail/');
-  expect(firefox.getAttribute('href')).toContain('addons.mozilla.org');
+  renderSettings();
+  const android = screen.getByText('androidApp').closest('div')!;
+  const extension = screen.getByText('extensionApp').closest('div')!;
+  expect(within(android).getAllByRole('img', { name: 'detected' }).length).toBeGreaterThan(0);
+  expect(within(extension).getAllByRole('img', { name: 'detected' }).length).toBeGreaterThan(0);
+  expect(screen.getByRole('link', { name: /androidEditions.standard/ }).getAttribute('href')).toBe(
+    ANDROID_APK_URLS.standard,
+  );
+  expect(screen.getByRole('link', { name: /androidEditions.extended/ }).getAttribute('href')).toBe(
+    ANDROID_APK_URLS.extended,
+  );
+  expect(screen.getByRole('link', { name: /chrome/ }).getAttribute('href')).toBe(
+    EXTENSION_STORE_URLS.chrome,
+  );
 });
 
 it('uses the native install prompt and waits for the browser installation event', async () => {
-  render(<DeviceIntegrationSettings />);
-  const pwa = screen.getByRole('button', { name: /browserApp/ });
+  renderSettings();
+  const pwa = screen.getByText('browserApp').closest('div')!;
+  const install = within(pwa).getByRole('button', { name: 'installAction' });
   const prompt = vi.fn().mockResolvedValue(undefined);
   const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
     prompt,
     userChoice: Promise.resolve({ outcome: 'accepted' }),
   });
   await act(async () => window.dispatchEvent(event));
-  fireEvent.click(pwa);
+  fireEvent.click(install);
   await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
   expect(within(pwa).getByRole('img', { name: 'notDetected' })).toBeTruthy();
   await act(async () => window.dispatchEvent(new Event('appinstalled')));
@@ -92,7 +127,7 @@ it('uses the native install prompt and waits for the browser installation event'
 });
 
 it('shows install instructions when the browser does not offer an install prompt', () => {
-  render(<DeviceIntegrationSettings />);
-  fireEvent.click(screen.getByRole('button', { name: /browserApp/ }));
+  renderSettings();
+  fireEvent.click(screen.getByRole('button', { name: 'installAction' }));
   expect(within(screen.getByRole('dialog')).getByText('installHint')).toBeTruthy();
 });

@@ -2700,8 +2700,8 @@
     "cameraPermission": "Akses kamera",
     "grantPermission": "Benarkan kebenaran",
     "permissionGranted": "Kebenaran diberikan",
-    "browserApp": "Aplikasi Pelayar (PWA)",
-    "browserAppBody": "Pasang terus melalui pelayar anda, tanpa pemasangan besar.",
+    "browserApp": "Tambah ke Desktop",
+    "browserAppBody": "Buka Fokuslah! dalam tetingkap sendiri tanpa pemasangan besar.",
     "androidApp": "Aplikasi Android",
     "androidAppBody": "Pengesanan tangan dan sekatan aplikasi di mana-mana.",
     "extensionApp": "Sambungan",
@@ -2743,7 +2743,9 @@
     "extensionLoginExpiresIn": "Tamat dalam {time}",
     "extensionLoginExpired": "Kod log masuk ini telah tamat tempoh. Jana kod baharu untuk log masuk ke sambungan.",
     "extensionLoginHint": "Buka sambungan Fokuslah!, masukkan e-mel anda, dan tampal kod ini ke dalam kotak Kata Laluan. Setiap kod hanya boleh digunakan sekali.",
-    "extensionLoginError": "Tidak dapat menjana kod log masuk sambungan. Sila cuba lagi."
+    "extensionLoginError": "Tidak dapat menjana kod log masuk sambungan. Sila cuba lagi.",
+    "setupGuide": "Panduan persediaan",
+    "getFrom": "Dapatkan daripada"
   },
   "legal": {
     "privacy": {

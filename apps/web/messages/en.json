@@ -2700,8 +2700,8 @@
     "cameraPermission": "Camera access",
     "grantPermission": "Grant permission",
     "permissionGranted": "Permission granted",
-    "browserApp": "Browser App (PWA)",
-    "browserAppBody": "Install directly through your browser, no large installation needed.",
+    "browserApp": "Add to Desktop",
+    "browserAppBody": "Open Fokuslah! in its own window with no large installation.",
     "androidApp": "Android App",
     "androidAppBody": "Hand detection and app blocking on the go.",
     "extensionApp": "Extensions",
@@ -2743,7 +2743,9 @@
     "extensionLoginExpiresIn": "Expires in {time}",
     "extensionLoginExpired": "This login code has expired. Generate a new code to sign in to the extension.",
     "extensionLoginHint": "Open the Fokuslah! extension, enter your email, and paste this code into the Password box. Each code works once.",
-    "extensionLoginError": "Could not generate an extension login code. Please try again."
+    "extensionLoginError": "Could not generate an extension login code. Please try again.",
+    "setupGuide": "Setup guide",
+    "getFrom": "Get it from"
   },
   "legal": {
     "privacy": {
