@@ -3,7 +3,7 @@
     "unavailable": "Sekatan laman web tidak tersedia. Tiada tetapan dimuatkan.",
     "expired": "Kemas kini dasar terakhir telah luput. Status sekatan semasa tidak diketahui.",
     "refreshPolicy": "Muat semula status sekatan",
-    "title": "Sekatan Apl & Laman Web",
+    "title": "Sekatan Aplikasi & Laman Web",
     "eyebrow": "Tetapan fokus",
     "intro": "Pilih laman yang boleh dibuka semasa fokus dan sebelum anda mencapai matlamat harian.",
     "policy": "Peraturan sekatan",
@@ -46,8 +46,8 @@
     "cancel": "Batal",
     "emergencyDone": "Sekatan kecemasan telah dibuka.",
     "privacy": {
-      "nudgeTitle": "Peringatan pada halaman",
-      "nudgeDisclosure": "Benarkan peringatan yang boleh ditutup pada tab mengganggu yang telah disahkan semasa sesi SCREEN. Matikannya di sini untuk semua pelayar anda. Untuk memaparkan peringatan, setiap pelayar juga memerlukan kebenaran anda dalam Pilihan sambungan. Peringatan tidak membaca teks halaman atau menghidupkan sekatan laman web atau konteks pelayar.",
+      "nudgeTitle": "Peringatan dalam halaman",
+      "nudgeDisclosure": "Benarkan peringatan yang boleh ditutup pada tab gangguan yang telah disahkan semasa sesi SCREEN. Matikannya di sini untuk semua pelayar anda. Untuk memaparkan peringatan, setiap pelayar juga memerlukan kebenaran anda dalam Pilihan sambungan. Peringatan tidak membaca teks halaman atau mengaktifkan sekatan laman web mahupun konteks pelayar.",
       "on": "Hidup",
       "off": "Mati",
       "nudgeError": "Pilihan peringatan anda tidak dapat disimpan. Cuba lagi."
@@ -64,8 +64,8 @@
       "error": "Tidak dapat menjana kod kunci. Cuba lagi."
     },
     "androidPolicy": "Sekatan telefon Android",
-    "androidFocus": "Sekat aplikasi Android yang dipilih semasa fokus",
-    "androidDaily": "Sekat aplikasi Android yang dipilih sehingga sasaran harian tercapai",
+    "androidFocus": "Sekat aplikasi Android pilihan yang mengganggu semasa fokus",
+    "androidDaily": "Sekat aplikasi Android pilihan yang mengganggu sehingga sasaran harian tercapai",
     "suppressNotifications": "Tunda pemberitahuan Android semasa fokus",
     "notificationSuppressionMode": "Pemberitahuan yang hendak ditunda",
     "notificationSuppressionBlockedOnly": "Aplikasi yang disekat sahaja",
@@ -91,7 +91,7 @@
     "miniTitle": "Kawalan privasi skrin",
     "miniUnavailable": "Tetingkap mini tidak tersedia. Gunakan kawalan pada halaman ini.",
     "fallbackProbing": "Menyemak sama ada sambungan sudah dipadankan sebelum menawarkan mod pelayar sahaja…",
-    "fallbackRetry": "Pemantauan skrin tidak dapat dimulakan. Cuba semula, atau tanda semula Skrin untuk bersetuju semula.",
+    "fallbackRetry": "Pemantauan skrin tidak dapat dimulakan. Cuba semula, atau tandakan semula Skrin untuk memberikan persetujuan sekali lagi.",
     "fallbackDisclosure": "Tiada penapis kandungan sensitif setempat yang aktif. URL, tab peribadi dan laman sensitif tidak dikesan secara automatik. Gunakan Jeda Privasi (Alt+Shift+P) sebelum membuka kandungan sensitif.",
     "fallbackAccept": "Saya bersetuju untuk sesi ini sahaja",
     "fallbackUnavailable": "Semakan skrin tidak tersedia: kebenaran skrin tidak dapat disahkan. Cuba semula untuk sambung semula, atau tandakan Skrin sekali lagi untuk bersetuju.",
@@ -109,7 +109,7 @@
       "title": "Benarkan semakan skrin?",
       "explain": "Semasa tempoh fokus yang layak, Fokuslah! menghantar JPEG skrin bersaiz kecil kepada pelayannya dan penyedia AI yang dikonfigurasi untuk menyemak kaitan dengan tugas anda. Imej tidak disimpan atau direkodkan dalam log.",
       "quota": "Sehingga {limit} semakan berjaya bagi setiap hari mengikut waktu tempatan. Semakan yang gagal tidak menggunakan kuota.",
-      "optional": "Pilihan ini tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan di tetapan pemantauan.",
+      "optional": "Ini adalah pilihan. Ia tidak membenarkan pengumpulan tajuk pelayar atau kandungan halaman. Anda boleh menarik balik persetujuan skrin dalam tetapan pemantauan.",
       "accept": "Benarkan semakan skrin",
       "acceptShare": "Benarkan dan kongsi skrin saya sekarang",
       "cancel": "Bukan sekarang"
@@ -210,7 +210,7 @@
     "editItem": "Sunting {name}",
     "deleteItem": "Buang {name}",
     "targets": {
-      "title": "Sekatan Apl & Laman Web",
+      "title": "Sekatan Aplikasi & Laman Web",
       "description": "Pilih laman web dan aplikasi yang mengganggu anda semasa fokus.",
       "add": "Tambah sasaran",
       "type": "Jenis sasaran",
@@ -358,7 +358,7 @@
       "space": "Ketepikan apa yang tidak diperlukan.",
       "start": "Tentukan bila anda akan berhenti."
     },
-    "actionSignedIn": "Bawa saya!"
+    "actionSignedIn": "Bawa saya ke sana!"
   },
   "landingFeatures": {
     "eyebrow": "Mengapa Fokuslah!",
@@ -404,7 +404,7 @@
     "heading": "Semua yang amalan fokus anda perlukan",
     "dashboard": {
       "title": "Papan pemuka bersepadu",
-      "body": "Sesi, rentak, sasaran dan metrik tabiat dalam satu tempat — ulasan mingguan anda selesai dalam beberapa minit, tanpa hamparan helaian.",
+      "body": "Sesi, rentetan, sasaran dan metrik tabiat di satu tempat — ulasan mingguan anda siap dalam beberapa minit, tanpa hamparan.",
       "preview": {
         "trends": "Trend fokus",
         "trendCallout": "+31j",
@@ -414,7 +414,7 @@
     },
     "collaborative": {
       "title": "Bilik belajar",
-      "body": "Sertai bilik kongsi dan fokus bersama orang lain yang sedang menyiapkan tugas masing-masing. Melihat orang lain fokus ialah akauntabiliti paling murah yang ada.",
+      "body": "Sertai bilik belajar berkongsi dan fokus bersama rakan lain yang sedang menyiapkan tugasan masing-masing. Melihat orang lain fokus ialah cara paling mudah untuk kekal berdisiplin.",
       "people": {
         "robert": {
           "name": "Robert Wilson",
@@ -431,11 +431,11 @@
       }
     },
     "investment": {
-      "title": "Daripada satu tugas kepada rentak fokus",
-      "body": "Mulakan dengan satu tugas kecil. Sesi, rentak dan Pomodoro yang selesai bertimbun minggu demi minggu menjadi amalan yang kekal — walaupun pada hari motivasi tidak datang.",
+      "title": "Daripada satu tugasan kepada rentetan fokus",
+      "body": "Mulakan dengan satu tugasan kecil. Sesi, rentetan dan Pomodoro yang selesai bertimbun minggu demi minggu menjadi amalan yang kekal — walaupun pada hari motivasi tiada.",
       "cta": "Mula fokus",
       "agents": {
-        "title": "Pemimpin rentak minggu ini",
+        "title": "Pendahulu rentetan minggu ini",
         "emily": {
           "name": "Emily Gray",
           "badge": "2.5x",
@@ -453,8 +453,8 @@
     },
     "ecoHomes": {
       "eyebrow": "Tabiat",
-      "title": "Tabiat kecil. Rentak yang kekal.",
-      "body": "Jejaki tabiat sekitar fokus anda — air, tidur, ulang kaji — dan biar analitik rentak menunjukkan rutin mana yang benar-benar bertahan. Tiada tekanan: langkau sehari, kekalkan coraknya."
+      "title": "Tabiat kecil. Rentetan yang kekal.",
+      "body": "Jejaki tabiat di sekitar fokus anda — minum air, tidur, ulang kaji — dan biarkan analitik rentetan menunjukkan rutin yang benar-benar bertahan. Tiada tekanan jika terlepas sehari: teruskan sahaja coraknya."
     }
   },
   "landingFooter": {
@@ -507,13 +507,13 @@
   },
   "landingTestimonials": {
     "sectionLabel": "Testimoni",
-    "counterOf": "DARI",
+    "counterOf": "/",
     "previous": "Sebelum",
     "next": "Seterusnya",
     "items": {
       "0": {
         "initials": "DF",
-        "quote": "Dulu saya guna pemasa, penyekat laman dan hamparan helaian untuk meneka berapa lama saya benar-benar bekerja. Fokuslah! mengukurnya, bukan meneka — laporan mingguan saya yang pertama yang saya percayai.",
+        "quote": "Dulu saya guna pemasa, penyekat laman dan hamparan untuk menganggarkan berapa lama saya benar-benar bekerja. Fokuslah! mengukurnya secara tepat — inilah laporan mingguan pertama yang saya percayai.",
         "name": "Dan Farrelly",
         "role": "CTO di {company}",
         "company": "Framer"
@@ -541,15 +541,15 @@
       },
       "4": {
         "initials": "TS",
-        "quote": "Amaran deteksi tangan terasa seperti jurulatih yang hanya bersuara ketika penting. Lebih kurang gangguan, pemasaan lebih baik — blok kerja mendalam pagi saya kini suci.",
+        "quote": "Amaran pengesanan tangan terasa seperti jurulatih yang hanya bersuara ketika perlu. Kurang gangguan, masa lebih teratur — sesi kerja mendalam pagi saya kini amat terjaga.",
         "name": "Tomás Silva",
-        "role": "Pembangun Bebas di {company}",
-        "company": "Bebas"
+        "role": "Pembangun Bebas ({company})",
+        "company": "Bekerja sendiri"
       }
     }
   },
   "landingCta": {
-    "heading": "Jam fokus pertama anda hanya satu tugas lagi.",
+    "heading": "Jam fokus pertama anda hanya selangkah lagi.",
     "body": "Pilih satu tugas, mulakan sesi, dan biar pemasa, kalendar dan laporan jujur yang melakukan yang lain. Percuma untuk bermula — kamera anda tidak pernah meninggalkan peranti anda.",
     "primary": "Buat akaun",
     "secondary": "Log masuk",
@@ -628,7 +628,7 @@
         "accountDisabled": "Akaun ini dinyahaktifkan. Hubungi pihak sokongan untuk bantuan.",
         "signupRequired": "Selesai mencipta akaun anda sebelum log masuk."
       },
-      "loginSubtitle": "Log masuk untuk kembali ke sesi fokus anda.",
+      "loginSubtitle": "Log masuk untuk menyambung sesi fokus anda.",
       "registerSubtitle": "Cipta akaun untuk mula fokus.",
       "showPassword": "Tunjukkan kata laluan",
       "hidePassword": "Sembunyikan kata laluan",
@@ -642,7 +642,7 @@
       "or": "atau",
       "google": "Teruskan dengan Google",
       "github": "Teruskan dengan GitHub",
-      "email": "Emel",
+      "email": "E-mel",
       "password": "Kata laluan",
       "displayName": "Nama paparan",
       "terms": "Saya menerima Terma semasa.",
@@ -650,13 +650,13 @@
       "createAccount": "Cipta akaun",
       "signIn": "Log masuk",
       "resetSent": "Jika ada akaun yang menggunakan e-mel ini, kami akan menghantar pautan tetapan semula. Semak alamat e-mel dan folder spam anda, atau cuba kaedah log masuk yang asal.",
-      "signingIn": "Sedang melog masuk…",
+      "signingIn": "Sedang log masuk…",
       "creatingAccount": "Sedang mencipta akaun anda…",
       "waitingTitle": "Semak peti masuk anda",
       "waitingForVerification": "Buka pautan pengesahan dalam e-mel anda. Biarkan tab ini terbuka dan anda akan dilog masuk selepas alamat e-mel disahkan.",
       "checkVerification": "Semak pengesahan",
       "cancelVerification": "Batal",
-      "verificationExpired": "Tempoh log masuk automatik telah tamat. Anda masih boleh mengesahkan e-mel dan log masuk seperti biasa.",
+      "verificationExpired": "Log masuk automatik telah tamat tempoh. Anda masih boleh mengesahkan e-mel dan log masuk seperti biasa.",
       "verificationRetry": "Pengesahan belum dapat disemak. Cuba semak semula atau log masuk selepas mengesahkan e-mel anda.",
       "finishAccountSetup": "Lengkapkan persediaan akaun",
       "invalidDisplayName": "Masukkan nama paparan yang sah.",
@@ -673,8 +673,8 @@
       "actionInvalid": "Pautan e-mel ini tidak sah atau sudah digunakan.",
       "actionRetry": "Pautan e-mel anda tidak dapat disemak. Semak sambungan anda dan cuba lagi.",
       "retryAction": "Cuba lagi",
-      "verificationSent": "Semak peti masuk untuk mengesahkan emel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
-      "githubEmailRequired": "GitHub tidak memberikan alamat emel yang boleh menerima emel pengesahan. Gunakan alamat emel yang boleh menerima emel di GitHub atau pilih kaedah log masuk lain.",
+      "verificationSent": "Semak peti masuk untuk mengesahkan e-mel anda. Kemudian kembali ke sini dan teruskan dengan kaedah log masuk yang sama.",
+      "githubEmailRequired": "GitHub tidak memberikan alamat e-mel yang boleh menerima e-mel pengesahan. Gunakan alamat e-mel yang boleh menerima e-mel di GitHub atau pilih kaedah log masuk lain.",
       "accountSignInConflict": "Akaun dengan alamat e-mel ini sudah wujud. Log masuk dengan kaedah yang sudah disambungkan, kemudian sambungkan kaedah baharu dalam Tetapan.",
       "passwordRules": {
         "localTitle": "Syarat asas kata laluan",
@@ -693,15 +693,15 @@
         "policyUnavailable": "Syarat tambahan kata laluan tidak dapat dimuatkan. Anda masih boleh meneruskan; pelayan akan menyemak kata laluan anda."
       },
       "resetSend": "Hantar pautan tetapan semula",
-      "verifyTitle": "Sahkan emel",
+      "verifyTitle": "Sahkan e-mel",
       "resetTitle": "Tetapkan kata laluan baharu",
-      "verifyDone": "Emel disahkan. Log masuk semula untuk selesai.",
+      "verifyDone": "E-mel disahkan. Log masuk semula untuk selesai.",
       "resetDone": "Kata laluan dikemas kini. Log masuk dengan kata laluan baharu.",
       "actionError": "Pautan tindakan atau kata laluan ini tidak boleh digunakan. Semak pautan atau minta yang baharu.",
       "deleteTitle": "Sahkan log masuk anda",
       "deleteConfirm": "Jadualkan pemadaman akaun",
       "sessionRequired": "Log masuk ke sesi Fokuslah! sebelum mengesahkan pemadaman.",
-      "continueEmail": "Teruskan dengan emel"
+      "continueEmail": "Teruskan dengan e-mel"
     },
     "footer": "Suite tumpuan setempat & kerja mendalam",
     "androidHandoff": {
@@ -724,7 +724,7 @@
       "title": "Selamat kembali",
       "eyebrow": "Log masuk",
       "body": "Log masuk untuk kembali ke studio fokus, matlamat dan analitik anda.",
-      "email": "Emel",
+      "email": "E-mel",
       "password": "Kata laluan",
       "submit": "Log masuk",
       "submitting": "Sedang log masuk…",
@@ -736,7 +736,7 @@
       "title": "Mula sekarang",
       "eyebrow": "Cipta akaun",
       "body": "Cipta akaun Fokuslah! untuk menyegerakkan matlamat, sesi dan pilihan.",
-      "email": "Emel",
+      "email": "E-mel",
       "displayName": "Nama paparan",
       "password": "Kata laluan (8+ aksara, satu huruf dan satu nombor)",
       "acceptTerms": "Saya terima Terma Perkhidmatan",
@@ -747,33 +747,33 @@
       "confirmPassword": "Sahkan kata laluan"
     },
     "verifyEmail": {
-      "title": "Sahkan emel anda",
-      "eyebrow": "Pengesahan emel",
+      "title": "Sahkan e-mel anda",
+      "eyebrow": "Pengesahan e-mel",
       "body": "Kami sedang mengaktifkan akaun anda melalui pautan yang anda ikuti.",
       "missingToken": "Pautan ini tiada token.",
-      "backToLogin": "Kembali log masuk",
-      "success": "Emel anda disahkan.",
-      "working": "Sedang mengesahkan emel anda…",
+      "backToLogin": "Kembali ke log masuk",
+      "success": "E-mel anda disahkan.",
+      "working": "Sedang mengesahkan e-mel anda…",
       "continue": "Teruskan"
     },
     "pending": {
       "title": "Semak kotak masuk anda",
-      "eyebrow": "Pengesahan emel",
-      "instructions": "Kami menghantar pautan pengesahan ke alamat emel anda.",
-      "resend": "Hantar semula emel pengesahan",
+      "eyebrow": "Pengesahan e-mel",
+      "instructions": "Kami menghantar pautan pengesahan ke alamat e-mel anda.",
+      "resend": "Hantar semula e-mel pengesahan",
       "resending": "Sedang menghantar…",
       "cooldown": "Boleh hantar semula dalam {seconds}s",
-      "backToLogin": "Kembali log masuk"
+      "backToLogin": "Kembali ke log masuk"
     },
     "forgot": {
       "title": "Set semula kata laluan",
       "eyebrow": "Pemulihan akaun",
-      "body": "Masukkan emel akaun anda dan kami akan menghantar pautan pemulihan.",
-      "email": "Emel",
+      "body": "Masukkan e-mel akaun anda dan kami akan menghantar pautan pemulihan.",
+      "email": "E-mel",
       "submit": "Hantar pautan set semula",
       "submitting": "Sedang menghantar…",
       "sent": "Jika akaun wujud, kami menghantar pautan set semula.",
-      "backToLogin": "Kembali log masuk"
+      "backToLogin": "Kembali ke log masuk"
     },
     "reset": {
       "title": "Pilih kata laluan baharu",
@@ -810,13 +810,13 @@
     "UNPROCESSABLE": "Permintaan tidak dapat diproses.",
     "RATE_LIMITED": "Terlalu banyak permintaan. Sila tunggu dan cuba lagi.",
     "INTERNAL_ERROR": "Sesuatu tidak kena. Sila cuba lagi.",
-    "AUTH_EMAIL_TAKEN": "Akaun dengan emel ini sudah wujud.",
+    "AUTH_EMAIL_TAKEN": "Akaun dengan e-mel ini sudah wujud.",
     "AUTH_TERMS_OUTDATED": "Terma telah dikemas kini. Sila semak dan cuba semula.",
-    "AUTH_INVALID_CREDENTIALS": "Emel atau kata laluan salah.",
-    "AUTH_EMAIL_NOT_VERIFIED": "Sahkan emel anda untuk meneruskan.",
+    "AUTH_INVALID_CREDENTIALS": "E-mel atau kata laluan salah.",
+    "AUTH_EMAIL_NOT_VERIFIED": "Sahkan e-mel anda untuk meneruskan.",
     "AUTH_TOKEN_INVALID": "Pautan ini tidak sah atau telah tamat tempoh.",
     "AUTH_FIREBASE_SIGNUP_REQUIRED": "Cipta akaun Fokuslah! anda dahulu.",
-    "AUTH_ALREADY_VERIFIED": "Emel anda sudah disahkan.",
+    "AUTH_ALREADY_VERIFIED": "E-mel anda sudah disahkan.",
     "AUTH_REFRESH_INVALID": "Sesi anda telah tamat. Sila log masuk semula.",
     "AUTH_REFRESH_REUSED": "Sesi anda dibatalkan atas sebab keselamatan. Sila log masuk semula.",
     "AUTH_SESSION_NOT_FOUND": "Sesi ini tidak lagi wujud.",
@@ -957,14 +957,14 @@
       "title": "Bilakah fokus datang secara semula jadi?",
       "subtitle": "Ini menjadi ketersediaan lalai anda untuk merancang sesi.",
       "sentence": {
-        "start": "Saya biasanya bekerja atau belajar pada",
-        "middle": "dan saya rasa",
+        "start": "Saya biasanya bekerja atau belajar pada hari",
+        "middle": "dan saya rasa waktu",
         "end": "sentiasa produktif untuk saya."
       },
       "pickDays": "Pilih hari",
       "customWindow": "{start}–{end}",
       "daysLabel": "Hari",
-      "windowLabel": "Tetingkap masa",
+      "windowLabel": "Slot masa",
       "from": "Dari",
       "to": "Hingga",
       "presets": {
@@ -1026,9 +1026,9 @@
         "span": "Berapa lama anda boleh fokus sebelum berehat?",
         "note": "Apa-apa lagi tentang rutin anda?",
         "notePlaceholder": "Pilihan — cth. bola sepak pada hujung minggu",
-        "generate": "Jana tetingkap fokus saya",
+        "generate": "Jana slot fokus saya",
         "recommended": "Disyorkan: {start}–{end}",
-        "use": "Guna tetingkap ini",
+        "use": "Guna slot masa ini",
         "alertnessOptions": {
           "EARLY": "Awal pagi",
           "MIDDAY": "Tengah hari",
@@ -1047,13 +1047,13 @@
           "LONG": "60 min atau lebih"
         },
         "rationale": {
-          "ALERT": "Tenaga anda paling tinggi sekitar {start}–{end}, jadi itulah tetingkap yang perlu dilindungi.",
+          "ALERT": "Tenaga anda paling tinggi sekitar {start}–{end}, jadi itulah slot masa yang perlu dilindungi.",
           "CLEAR_OF_COMMITMENTS": "Komitmen tetap anda selesai sebelum {start}, meninggalkan {start}–{end} lapang.",
           "SHORT_BURST": "Sprint {start}–{end} sepadan dengan jangka fokus yang anda nyatakan; ulangi bila anda bersedia.",
           "DEEP_BLOCK": "Blok mendalam {start}–{end} sepadan dengan jangka fokus lebih panjang yang anda nyatakan."
         }
       },
-      "pickWindow": "Pilih tetingkap masa",
+      "pickWindow": "Pilih slot masa",
       "savedLabel": "Waktu fokus tersimpan",
       "savedNotice": "Jadual tersimpan kekal sama melainkan anda menyuntingnya di sini.",
       "editSaved": "Sunting jadual",
@@ -1076,7 +1076,7 @@
         "cameraUnavailable": "Kamera tidak tersedia",
         "screenReady": "Perkongsian skrin sedia",
         "screenUnavailable": "Perkongsian skrin tidak tersedia",
-        "loggedIn": "{count, plural, =1 {# peranti telah log masuk!} other {# peranti telah log masuk!}}",
+        "loggedIn": "{count} peranti telah log masuk!",
         "notConfigured": "Belum dikonfigurasikan",
         "phoneCameraReady": "Kamera telefon sedia",
         "phoneOffline": "Telefon luar talian",
@@ -1106,7 +1106,7 @@
         }
       },
       "actions": {
-        "configure": "Konfigur / konfigur semula"
+        "configure": "Konfigurasi / konfigurasi semula"
       },
       "androidDialog": {
         "eyebrow": "Aplikasi Android",
@@ -1222,7 +1222,7 @@
         "GRANDMASTER": "Mahaguru Fokus"
       },
       "checklist": {
-        "saved": "Profil, matlamat dan tetingkap fokus disimpan.",
+        "saved": "Profil, matlamat dan slot fokus telah disimpan.",
         "tour": "Panduan interaktif menunjukkan empat skrin yang anda perlukan dahulu.",
         "home": "Anda boleh terus masuk — tiada lagi yang diperlukan."
       }
@@ -1373,7 +1373,7 @@
       "label": "Bahagian tetapan",
       "general": "Umum",
       "goals": "Matlamat",
-      "distractions": "Sekatan App & Laman",
+      "distractions": "Sekatan Aplikasi & Laman",
       "devices": "Integrasi peranti",
       "ambience": "Suasana",
       "privacy": "Privasi & data"
@@ -1415,7 +1415,7 @@
       "title": "Privasi & data",
       "body": "Muat turun data anda atau jadualkan pemadaman akaun.",
       "exportTitle": "Eksport data",
-      "exportBody": "Eksport disulitkan semasa rehat, terhad kepada satu sehari dan luput selepas 7 hari.",
+      "exportBody": "Eksport disulitkan semasa disimpan, terhad kepada satu kali sehari dan luput selepas 7 hari.",
       "exportAction": "Minta eksport",
       "exporting": "Menyediakan…",
       "loading": "Memuatkan eksport…",
@@ -1434,7 +1434,7 @@
         "EXPORT_LIMIT_REACHED": "Anda sudah meminta eksport hari ini.",
         "EXPORT_NOT_FOUND": "Eksport itu tidak ditemui.",
         "EXPORT_EXPIRED": "Eksport itu telah luput.",
-        "ACCOUNT_NOT_PENDING_DELETION": "Pemadaman tidak menunggu.",
+        "ACCOUNT_NOT_PENDING_DELETION": "Pemadaman tidak berada dalam status menunggu.",
         "DOWNLOAD_FAILED": "Eksport tidak dapat dimuat turun.",
         "DELETION_FAILED": "Pemadaman tidak dapat dijadualkan.",
         "CANCEL_FAILED": "Pemadaman tidak dapat dibatalkan.",
@@ -1459,7 +1459,7 @@
         "HIGH": "Tinggi"
       },
       "dueDate": "Tarikh akhir",
-      "estimate": "Anggaran (minit)",
+      "estimate": "Anggaran masa (minit)",
       "estimatePlaceholder": "5–600, pilihan",
       "estimateError": "Masukkan bilangan minit antara 5 dan 600.",
       "submit": "Tambah tugasan",
@@ -1526,7 +1526,7 @@
     "plan": {
       "eyebrow": "Perancang tugasan AI",
       "title": "Rancang tugasan ini untuk saya",
-      "body": "Muat naik taklimat tugasan (sehingga 3 fail PDF atau imej, 1 MB setiap satu) dan tambah konteks pilihan. AI akan memecahkannya kepada tugasan dengan tarikh akhir, anggaran masa dan keutamaan.",
+      "body": "Muat naik ringkasan tugasan (sehingga 3 fail PDF atau imej, 1 MB setiap satu) dan tambah konteks pilihan. AI akan memecahkannya kepada tugasan dengan tarikh akhir, anggaran masa dan keutamaan.",
       "close": "Tutup",
       "selectFiles": "Dokumen tugasan",
       "hint": "Sehingga {max} fail. PDF, JPG, JPEG atau PNG, 1 MB setiap satu.",
@@ -1564,7 +1564,7 @@
       },
       "methods": {
         "browserBlocking": "Sekatan pelayar",
-        "mobileAppBlocking": "Sekatan apl mudah alih",
+        "mobileAppBlocking": "Sekatan aplikasi mudah alih",
         "faceGaze": "Pemantauan wajah",
         "hand": "Penjejakan tangan",
         "screen": "Pemantauan skrin"
@@ -1577,7 +1577,7 @@
         "calibrated": "Terakhir dikalibrasi",
         "extensionConnected": "Sambungan disambungkan",
         "extensionNotReady": "Sambungan belum sedia",
-        "appConnected": "Apl disambungkan",
+        "appConnected": "Aplikasi disambungkan",
         "appNotConnected": "Tidak disambungkan",
         "cameraReady": "Kamera sedia",
         "cameraNotReady": "Belum sedia"
@@ -1597,7 +1597,7 @@
       "androidDialog": {
         "eyebrow": "Aplikasi Android",
         "title": "Anda belum menyambungkan telefon anda.",
-        "body": "Pasang Fokuslah! (Edisi Penuh) pada telefon Android anda dan log masuk dengan akaun ini untuk mengaktifkan sekatan apl mudah alih semasa sesi fokus.",
+        "body": "Pasang Fokuslah! (Edisi Penuh) pada telefon Android anda dan log masuk dengan akaun ini untuk mengaktifkan sekatan aplikasi mudah alih semasa sesi fokus.",
         "downloadApk": "Muat turun APK Android",
         "close": "Tutup"
       },
@@ -1681,7 +1681,7 @@
         "decrease": "Kurangkan {field}",
         "increase": "Tambahkan {field}"
       },
-      "monitoringNote": "Pemantauan tumpuan dan penkalibrasian akan datang dalam pencapaian seterusnya.",
+      "monitoringNote": "Pemantauan tumpuan dan penentukuran akan hadir pada fasa seterusnya.",
       "start": "Mulakan sesi",
       "starting": "Memulakan…",
       "cancel": "Batal",
@@ -1752,12 +1752,12 @@
         "placeholder": "Mengapa anda berhenti awal?"
       },
       "habits": {
-        "title": "Tabiat yang perlu",
+        "title": "Tabiat hari ini",
         "check": "Daftar masuk {name}",
-        "empty": "Tiada tabiat yang perlu dilakukan sekarang."
+        "empty": "Tiada tabiat yang perlu dibuat buat masa ini."
       },
-      "etaRest": "{time} untuk rehat",
-      "etaFocus": "{time} untuk fokus",
+      "etaRest": "{time} lagi sebelum rehat",
+      "etaFocus": "{time} lagi sebelum fokus",
       "skip": "Langkau",
       "skipTitle": "Langkau fasa ini?",
       "skipBodyFocus": "Anda {time} lagi sebelum rehat. Pasti untuk langkau sekarang?",
@@ -1864,14 +1864,14 @@
       },
       "goals": "Matlamat sesi",
       "host": "Peranti ini pemasa",
-      "observer": "Memerhati sesi",
+      "observer": "Mod pemerhati",
       "drawer": {
         "background": "Latar belakang suasana",
         "music": "Landskap bunyi fokus",
         "stats": "Statistik fokus",
         "tasks": "Tugas sesi",
         "screen": "Pemantauan skrin",
-        "habits": "Tabiat tertunggak",
+        "habits": "Tabiat hari ini",
         "face": "Pemantauan wajah & mata"
       },
       "stats": {
@@ -2021,7 +2021,7 @@
       "extendedTitle": "Lanjutan",
       "classicRatio": "25/5",
       "extendedRatio": "50/10",
-      "tasksRatio": "To-do",
+      "tasksRatio": "Tugasan",
       "open": "Buka persediaan fokus",
       "customTitle": "Tersuai",
       "start": "Mula"
@@ -2197,7 +2197,7 @@
       "bySource": "Mengikut sumber",
       "byCategory": "Mengikut kategori",
       "topTargets": "Sasaran teratas",
-      "count": "{count, plural, other {# kali}}",
+      "count": "{count} kali",
       "minutesSuffix": " min",
       "intercepts": "{count} disekat",
       "avgTimeToFirst": "Purata masa ke gangguan pertama",
@@ -2214,7 +2214,7 @@
         "DISTRACTING_SITE": "Laman mengganggu",
         "MOBILE_DISCONNECTED": "Telefon terputus",
         "BLOCKED_SITE": "Laman disekat",
-        "BLOCKED_APP": "Apl disekat"
+        "BLOCKED_APP": "Aplikasi disekat"
       },
       "categories": {
         "SOCIAL_MEDIA": "Media sosial",
@@ -2250,8 +2250,8 @@
       "monitored": "{percent}% masa fokus anda dipantau."
     },
     "insights": {
-      "title": "Pandangan",
-      "empty": "Belum ada pandangan. Selesaikan beberapa sesi yang dipantau.",
+      "title": "Dapatan",
+      "empty": "Belum ada dapatan. Selesaikan beberapa sesi yang dipantau.",
       "TOP_DISTRACTION_SOURCE": "{source} ialah sumber gangguan utama anda ({count} kali, {seconds} s).",
       "AVG_TIME_TO_FIRST_DISTRACTION": "Gangguan pertama anda biasanya tiba selepas {seconds} s.",
       "BEST_HOUR": "Waktu paling produktif anda ialah {hour}:00.",
@@ -2335,7 +2335,7 @@
       "estimate": "Anggaran",
       "noDueDate": "Tiada tarikh akhir",
       "noEstimate": "Tiada anggaran",
-      "edit": "Edit",
+      "edit": "Sunting",
       "editTitle": "Tajuk",
       "editDueDate": "Tarikh akhir",
       "editPriority": "Keutamaan",
@@ -2371,7 +2371,7 @@
     "color": "Warna",
     "save": "Simpan ketersediaan",
     "saved": "Disimpan",
-    "edit": "Edit",
+    "edit": "Sunting",
     "discard": "Batal",
     "delete": "Padam",
     "saveError": "Perubahan itu tidak dapat disimpan.",
@@ -2380,12 +2380,12 @@
     "availability": {
       "title": "Masa fokus tersedia",
       "default": "Lalai 08:00–22:00",
-      "hint": "Tambah satu atau lebih tetingkap setiap hari apabila anda boleh fokus.",
-      "add": "Tambah tetingkap",
-      "duplicate": "Duplikasi tetingkap",
+      "hint": "Tambah satu atau lebih slot masa setiap hari apabila anda boleh fokus.",
+      "add": "Tambah slot masa",
+      "duplicate": "Duplikasi slot masa",
       "quickSetup": "Persediaan pantas",
       "quickSetupApply": "Gunakan jadual ini",
-      "overlap": "Tetingkap ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
+      "overlap": "Slot masa ini bertindih. Betulkan masa yang ditanda sebelum menyimpan."
     },
     "preview": {
       "title": "Pratonton minggu"
@@ -2434,13 +2434,13 @@
     },
     "colors": {
       "lavender": "Lavender",
-      "sky": "Langit",
-      "sage": "Sage",
+      "sky": "Biru Langit",
+      "sage": "Hijau Sage",
       "peach": "Pic",
-      "rose": "Rose",
-      "amber": "Amber",
-      "violet": "Violet",
-      "slate": "Slate"
+      "rose": "Mawar",
+      "amber": "Ambar",
+      "violet": "Ungu Violet",
+      "slate": "Kelabu Batu"
     },
     "extract": {
       "button": "Muat naik dokumen",
@@ -2485,8 +2485,8 @@
     "day": "{date}: {count} daftar masuk",
     "checkIn": "Daftar masuk",
     "checked": "Sudah daftar",
-    "showHeatmap": "Tunjukkan dinding rentetan",
-    "hideHeatmap": "Sembunyikan dinding rentetan",
+    "showHeatmap": "Tunjukkan carta rentetan",
+    "hideHeatmap": "Sembunyikan carta rentetan",
     "waterProgress": "{total} / {target} ml",
     "revertTitle": "Batalkan daftar masuk?",
     "revertBody": "Adakah anda mahu membatalkan daftar masuk untuk {name}?",
@@ -2590,8 +2590,8 @@
       "intervalMinutesIncrease": "Tambah selang minit"
     },
     "heatmap": {
-      "loading": "Memuatkan dinding rentetan…",
-      "error": "Dinding rentetan tidak dapat dimuatkan.",
+      "loading": "Memuatkan carta rentetan…",
+      "error": "Carta rentetan tidak dapat dimuatkan.",
       "label": "Peta haba daftar masuk tabiat",
       "day": "{date}: {count} daftar masuk",
       "less": "Kurang",
@@ -2676,7 +2676,7 @@
       "builtIn": "Trek terbina dalam",
       "youtubeVolume": "Kelantangan video",
       "youtubeVolumeHint": "Video suasana dimainkan senyap secara lalai.",
-      "streamVolume": "Volume radio",
+      "streamVolume": "Kelantangan radio",
       "streamVolumeHint": "Semasa radio dimainkan, video suasana kekal senyap."
     },
     "scene": {
@@ -2704,14 +2704,14 @@
     "installHint": "Gunakan menu pelayar anda untuk memasang aplikasi ini.",
     "installed": "Fokuslah telah dipasang.",
     "browserSettings": "Tetapan pelayar",
-    "appIntegration": "Integrasi apl",
+    "appIntegration": "Integrasi aplikasi",
     "cameraPermission": "Akses kamera",
     "grantPermission": "Benarkan kebenaran",
     "permissionGranted": "Kebenaran diberikan",
-    "browserApp": "Apl Pelayar (PWA)",
+    "browserApp": "Aplikasi Pelayar (PWA)",
     "browserAppBody": "Pasang terus melalui pelayar anda, tanpa pemasangan besar.",
-    "androidApp": "Apl Android",
-    "androidAppBody": "Pengesanan tangan dan sekatan apl di mana-mana.",
+    "androidApp": "Aplikasi Android",
+    "androidAppBody": "Pengesanan tangan dan sekatan aplikasi di mana-mana.",
     "extensionApp": "Sambungan",
     "extensionBody": "Sekatan laman web di Chrome dan Firefox.",
     "chrome": "Chrome",
@@ -2777,13 +2777,13 @@
           "heading": "Yang kekal di peranti anda",
           "body": {
             "0": "Kamera web anda digunakan pada peranti untuk pemantauan muka dan pandangan. Bingkai kamera, penanda muka dan pembenaman tidak pernah meninggalkan peranti anda dan tidak dimuat naik, disimpan atau dihantar.",
-            "1": "Apabila pemantauan skrin diaktifkan, bingkai skrin dihantar hanya ke titik semakan skrin kami untuk keputusan kaitan. Bingkai disimpan dalam memori, dihantar hanya kepada pembekal AI yang ditetapkan, dan tidak pernah disimpan, dilog, dicache atau dimasukkan dalam laporan ralat. Hanya terbitan terikat yang tidak boleh dibina semula disimpan."
+            "1": "Apabila pemantauan skrin diaktifkan, bingkai skrin dihantar hanya ke titik semakan skrin kami untuk keputusan kaitan. Bingkai disimpan dalam memori, dihantar hanya kepada pembekal AI yang ditetapkan, dan tidak pernah disimpan kekal, dilog, disimpan dalam cache atau dimasukkan dalam laporan ralat. Hanya terbitan terhad yang tidak boleh dibina semula dikekalkan."
           }
         },
         "3": {
           "heading": "Yang kami kumpulkan",
           "body": {
-            "0": "Data akaun: alamat e-mel, nama paparan kata ganti nama yang pernah disimpan, dan status serta foto profil pilihan. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
+            "0": "Data akaun: alamat e-mel, nama paparan, kata ganti nama yang pernah disimpan, serta status dan foto profil pilihan. Kami menyimpan cincangan kata laluan untuk akaun lama atau pengecam akaun daripada penyedia pengesahan untuk akaun yang log masuk melalui penyedia tersebut.",
             "1": "Data produktiviti yang anda cipta: tugas, sesi fokus dan ringkasannya, tabiat, ketersediaan kalendar dan blok, analitik terbitannya, serta keutamaan anda.",
             "2": "Metadata pemantauan: peristiwa perhatian, pelanggaran dan amaran — kiraan dan cap masa, bukan imej kamera. Isyarat tab dari sambungan pelayar terhad kepada domain boleh daftar sahaja.",
             "3": "Data teknikal: log audit tanpa kandungan pengenalan, dan token pemberitahuan tolak untuk peranti yang anda daftarkan."
@@ -2800,27 +2800,27 @@
           "heading": "Pendedahan kepada pihak ketiga dan pemindahan merentas sempadan",
           "body": {
             "0": "Kami tidak menjual atau menyewakan data peribadi anda dan tidak mendedahkannya kepada pihak ketiga untuk tujuan mereka sendiri. Data anda tidak digunakan untuk melatih mana-mana model pihak ketiga.",
-            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui perkhidmatan Cloud Messaging Google, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk web melalui penyedia diaktifkan, Firebase Authentication (Google LLC) memproses alamat emel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Akaun pengesahan yang dipautkan dipadamkan apabila akaun Fokuslah! dipadamkan secara kekal. Perisian penyedia pengesahan tidak berjalan pada halaman aplikasi biasa.",
+            "1": "Semakan kaitan skrin dilakukan oleh pembekal AI kami, ILMU AI (YTL AI Labs), di bawah arahan untuk meminimumkan data dalam setiap gesaan, dengan latihan atas data API dilumpuhkan. Pemberitahuan tolak di Android dihantar melalui perkhidmatan Cloud Messaging Google, yang memproses token penghantaran di luar Malaysia di bawah perlindungan kontraktual Google. Apabila log masuk web melalui penyedia diaktifkan, Firebase Authentication (Google LLC) memproses alamat e-mel akaun, pengecam penyedia dan data pengesahan anda. Google atau GitHub memproses log masuk masing-masing. Akaun pengesahan yang dipautkan dipadamkan apabila akaun Fokuslah! dipadamkan secara kekal. Perisian penyedia pengesahan tidak berjalan pada halaman aplikasi biasa.",
             "2": "Jika data peribadi mungkin dipindahkan ke tempat di luar Malaysia, pemindahan dibuat dengan persetujuan anda, kepada pembekal yang terikat melindungi data pada tahap yang hampir sama dengan PDPA, dan terhad kepada apa yang diperlukan oleh ciri yang anda aktifkan. Klien web dan sambungan tidak membuat permintaan pihak ketiga lain: tiada skrip analitik, pengiklanan atau penjejakan."
           }
         },
         "6": {
           "heading": "Data peribadi sensitif",
           "body": {
-            "0": "Kami tidak mengumpul atau memproses data peribadi sensitif seperti yang ditakrifkan oleh PDPA (seperti kesihatan, agama, pendapat politik atau rekod jenayah anda). Pemantauan kamera berjalan sepenuhnya pada peranti anda, jadi imej yang dianalisisnya tidak pernah dihantar atau disimpan oleh kami. Jika anda memasukkan maklumat sensitif secara sukarela dalam nota atau dokumen yang anda cipta, ia disimpan hanya untuk anda, dienkripsi semasa disimpan, dan tidak didedahkan."
+            "0": "Kami tidak mengumpul atau memproses data peribadi sensitif seperti yang ditakrifkan oleh PDPA (seperti kesihatan, agama, pendapat politik atau rekod jenayah anda). Pemantauan kamera berjalan sepenuhnya pada peranti anda, jadi imej yang dianalisisnya tidak pernah dihantar atau disimpan oleh kami. Jika anda memasukkan maklumat sensitif secara sukarela dalam nota atau dokumen yang anda cipta, ia disimpan hanya untuk anda, disulitkan semasa disimpan, dan tidak didedahkan."
           }
         },
         "7": {
           "heading": "Pengekalan dan pemadaman",
           "body": {
             "0": "Kami menyimpan data anda hanya selagi akaun anda aktif atau selagi diperlukan untuk tujuan di atas, mengikut jadual pengekalan kami yang didokumenkan. Anda boleh meminta pemadaman akaun anda dalam Tetapan: selepas tempoh 30 hari yang boleh anda batalkan, akaun dan semua data milik anda dipadam sepenuhnya.",
-            "1": "Anda juga boleh mengeksport data anda sebagai muat turun terenkripsi, sekali sehari dan disimpan selama 7 hari. Pembersihan setiap malam memadamkan akaun Fokuslah! yang tidak disahkan selepas 7 hari. Jika anda memulakan pendaftaran tetapi tidak selesai mencipta akaun Fokuslah!, rekod log masuk yang dicipta oleh penyedia pengesahan tidak termasuk dalam pembersihan ini dan tertakluk pada tetapan penyimpanan projek penyedia tersebut."
+            "1": "Anda juga boleh mengeksport data anda sebagai muat turun disulitkan, sekali sehari dan disimpan selama 7 hari. Pembersihan setiap malam memadamkan akaun Fokuslah! yang tidak disahkan selepas 7 hari. Jika anda memulakan pendaftaran tetapi tidak selesai mencipta akaun Fokuslah!, rekod log masuk yang dicipta oleh penyedia pengesahan tidak termasuk dalam pembersihan ini dan tertakluk pada tetapan penyimpanan projek penyedia tersebut."
           }
         },
         "8": {
           "heading": "Keselamatan",
           "body": {
-            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan akaun lama dicincang dengan bcrypt; pelayan kami tidak menerima atau menyimpan kata laluan yang diurus oleh penyedia pengesahan; token penyegaran kami disimpan dalam bentuk cincang; fail dan eksport dienkripsi semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
+            "0": "Kami melindungi data peribadi anda mengikut Prinsip Keselamatan PDPA: kata laluan akaun lama dicincang dengan bcrypt; pelayan kami tidak menerima atau menyimpan kata laluan yang diurus oleh penyedia pengesahan; token penyegaran kami disimpan dalam bentuk cincang; fail dan eksport disulitkan semasa disimpan; pengangkutan HTTPS sahaja dalam produksi; dan akses kepada data anda terhad kepada akaun anda supaya pengguna lain tidak dapat melihat atau mengaksesnya. Kami mengekalkan ketepatan data anda dan, sejauh praktikal, membolehkan anda membetulkannya sendiri."
           }
         },
         "9": {

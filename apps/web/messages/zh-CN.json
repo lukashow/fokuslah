@@ -38,7 +38,7 @@
     "temporary": "临时解除屏蔽",
     "temporaryDone": "已临时解除屏蔽。",
     "emergency": "紧急解除屏蔽",
-    "emergencyHint": "解除所有屏蔽 5 分钟。按本地时间计算，每天最多 3 次。请输入下方以账户语言显示的确认短语。",
+    "emergencyHint": "解除所有屏蔽 5 分钟。按本地时间计算，每天最多 3 次。请输入下方以账号语言显示的确认短语。",
     "phrase": "确认短语",
     "mismatch": "短语不匹配，请输入上方显示的短语。",
     "limit": "今天的三次紧急解除机会已用完。",
@@ -47,7 +47,7 @@
     "emergencyDone": "已紧急解除屏蔽。",
     "privacy": {
       "nudgeTitle": "页内提醒",
-      "nudgeDisclosure": "在屏幕监测会话中，允许扩展在已确认的分心标签页上显示可关闭的提醒。在这里关闭提醒会对你的所有浏览器生效。要显示提醒，你还需要在每个浏览器的扩展选项中单独授权。提醒不会读取网页文本，也不会开启网站屏蔽或浏览器上下文。",
+      "nudgeDisclosure": "在屏幕监测时段内，允许扩展在已确认的分心标签页上显示可关闭的提醒。在此关闭后，将在你的所有浏览器中生效。要显示提醒，还需在各浏览器的扩展选项中开启权限。提醒功能不会读取网页正文，也不会开启网站屏蔽或浏览器上下文收集。",
       "on": "已开启",
       "off": "已关闭",
       "nudgeError": "未能保存提醒设置，请重试。"
@@ -68,14 +68,14 @@
     "androidDaily": "达成每日目标前屏蔽已选的 Android 干扰应用",
     "suppressNotifications": "专注期间暂缓 Android 通知",
     "notificationSuppressionMode": "通知暂缓范围",
-    "notificationSuppressionBlockedOnly": "仅暂缓黑名单中的应用",
+    "notificationSuppressionBlockedOnly": "仅暂缓已屏蔽的应用",
     "notificationSuppressionAllNonExempt": "暂缓所有非必要应用（来电与闹钟除外）"
   },
   "blockingLists": {
-    "blockTitle": "分心网站",
+    "blockTitle": "干扰网站",
     "blockHint": "选择在专注期间或达成每日目标前要屏蔽的网站。两项设置互不影响。",
     "allowTitle": "允许访问的网站",
-    "allowHint": "在允许列表模式下，专注期间仍可访问这些网站。列入每日屏蔽列表的网站在达成目标前仍会被屏蔽。",
+    "allowHint": "在白名单模式下，专注期间仍可访问这些网站。已开启每日屏蔽的网站在达成每日目标前仍会被屏蔽。",
     "domain": "网站域名",
     "add": "添加网站",
     "invalidDomain": "请输入有效的网站域名，例如 example.com。",
@@ -90,11 +90,11 @@
   "screen": {
     "miniTitle": "屏幕隐私控制",
     "miniUnavailable": "迷你窗口不可用，请使用此页面上的控件。",
-    "fallbackProbing": "正在检查是否已有绑定的扩展，完成后才可选择仅浏览器模式…",
-    "fallbackRetry": "屏幕监控未能启动。请重试，或重新勾选“屏幕”以重新授权。",
+    "fallbackProbing": "正在检查是否已绑定扩展，完成后即可选择仅浏览器模式…",
+    "fallbackRetry": "屏幕监测未能启动。请重试，或重新勾选“屏幕监测”以再次授权。",
     "fallbackDisclosure": "当前未启用本地敏感内容过滤。系统不会自动识别网址、隐私标签页或敏感网站。打开敏感内容前，请使用隐私暂停（Alt+Shift+P）。",
     "fallbackAccept": "我仅同意本次会话",
-    "fallbackUnavailable": "屏幕检查不可用：无法确认屏幕授权。请重试以重新连接，或重新勾选“屏幕”以再次授权。",
+    "fallbackUnavailable": "屏幕检查不可用：无法确认屏幕授权。请重试以重新连接，或重新勾选“屏幕监测”以再次授权。",
     "eyebrow": "屏幕监测",
     "loading": "正在加载…",
     "error": "未能完成请求。",
@@ -109,7 +109,7 @@
       "title": "允许屏幕检查吗？",
       "explain": "在符合条件的专注时段，Fokuslah! 会将缩小的 JPEG 屏幕画面发送到其服务器及配置的 AI 提供商，以判断屏幕内容是否与任务相关。画面不会被保存或写入日志。",
       "quota": "每天按当地时间最多可完成 {limit} 次检查。失败的检查不占用配额。",
-      "optional": "这是一项可选功能，不代表您同意收集浏览器标题或页面内容。您可随时在监测设置中撤回屏幕监测授权。",
+      "optional": "此功能为可选项，不会收集浏览器标题或网页内容。你可以随时在监测设置中撤回屏幕授权。",
       "accept": "允许屏幕检查",
       "acceptShare": "立即允许并共享我的屏幕",
       "cancel": "暂不允许"
@@ -134,7 +134,7 @@
       "duration": "{seconds} 秒",
       "imBack": "我回来了",
       "title": "屏幕状态",
-      "disconnect": "扩展连接已断开。计时已暂停，不会计为分心。重新连接并共享后，选择继续，或结束本次专注。",
+      "disconnect": "扩展连接已断开。计时已暂停，不会计为分心。重新连接并共享后，点击继续，或结束本次专注。",
       "noConsent": "屏幕监测未获授权。不会采集画面。",
       "stopped": "屏幕共享已停止。这不会计为分心。",
       "fallback": "本地变化检测不可用，仅执行定期检查。",
@@ -143,7 +143,7 @@
       "violation": "屏幕内容似乎与“{task}”无关。",
       "category": "类别：{category}",
       "SUSPENDED": "屏幕检查已暂停。",
-      "siteViolation": "当前标签页命中了你的干扰目标。准备好后，请回到“{task}”。",
+      "siteViolation": "当前标签页命中了你的干扰列表。准备好后，请回到“{task}”。",
       "SUPPRESSED": "浏览器当前页面是隐私页面或尚未完成分类，不会采集屏幕画面。",
       "ACTIVE": "屏幕检查已启用",
       "DEGRADED": "屏幕检查暂时受限。",
@@ -158,7 +158,7 @@
     "settings": {
       "title": "监测权限",
       "enrichmentTitle": "可选的浏览器上下文",
-      "enrichmentDisclosure": "每次实时屏幕检查时，扩展可向 ILMU AI (YTL AI Labs) 发送网站域名、预设路由和页面类型；在支持的网站上，还可发送经过脱敏的标题。隐私页面和未经验证的页面将被跳过。不会发送正文、表单内容或完整网址，也不会保存这些上下文。",
+      "enrichmentDisclosure": "在单次实时屏幕检查中，扩展可向 ILMU AI (YTL AI Labs) 发送网站域名、预设路由和页面类型；对于受支持的网站，还可发送脱敏后的标题。隐私页面及未验证页面将被跳过。系统绝不会发送网页正文、表单内容或完整网址，也不会保存这些上下文信息。",
       "enrichmentGrant": "允许使用浏览器上下文",
       "enrichmentRevoke": "关闭浏览器上下文",
       "enrichmentError": "服务器尚未确认你的选择，请重试。",
@@ -169,12 +169,12 @@
     "timeline": {
       "reason": {
         "MATCHES_ACTIVITY": "与所选活动相符",
-        "DISTRACTION_TARGET_VISIBLE": "画面中出现了设定的干扰目标",
+        "DISTRACTION_TARGET_VISIBLE": "画面中出现了已设定的干扰目标",
         "ENTERTAINMENT_CONTENT": "画面中出现了娱乐内容",
         "SOCIAL_FEED": "画面中出现了社交动态",
         "UNRELATED_DOCUMENT": "文档似乎与任务无关",
         "BLANK_OR_LOCKED": "屏幕空白或已锁定",
-        "AMBIGUOUS": "无法明确判断内容"
+        "AMBIGUOUS": "画面内容不够清晰"
       },
       "title": "专注时间线",
       "empty": "尚无屏幕检查记录。"
@@ -202,7 +202,7 @@
     "remove": "移除",
     "edit": "编辑",
     "none": "无类别",
-    "order": "显示顺序",
+    "order": "显示排序",
     "active": "已启用",
     "inactive": "已停用",
     "save": "保存更改",
@@ -237,7 +237,7 @@
       "invalidItems": "请检查条目是否符合预设类型。",
       "kinds": "预设类型",
       "empty": "暂无此类型预设。创建一个以开始使用。",
-      "summary": "{items} 项 · 顺序 {order}"
+      "summary": "{items} 项 · 排序 {order}"
     },
     "media": {
       "title": "媒体库",
@@ -251,7 +251,7 @@
       "license": "许可",
       "attribution": "署名（可选）",
       "empty": "暂无媒体，可向目录添加背景。",
-      "meta": "{kind} · {source} · 顺序 {order}"
+      "meta": "{kind} · {source} · 排序 {order}"
     },
     "category": {
       "SOCIAL_MEDIA": "社交媒体",
@@ -272,7 +272,7 @@
       "ANDROID_ALLOWED_APPS": "允许的 Android 应用",
       "ANDROID_SYSTEM_CRITICAL": "Android 系统关键应用",
       "DISTRACTION_SITES": "干扰网站",
-      "ALLOWLIST_SITES": "允许的网站",
+      "ALLOWLIST_SITES": "白名单网站",
       "DISTRACTING_APPS": "干扰应用"
     },
     "mediaKinds": {
@@ -285,7 +285,7 @@
       "YOUTUBE": "YouTube"
     },
     "errors": {
-      "UNKNOWN": "操作未完成，请重试。",
+      "UNKNOWN": "出了点问题，请重试。",
       "UNAUTHENTICATED": "登录已过期，请重新登录。",
       "FORBIDDEN": "需要管理员权限。",
       "DISTRACTION_TARGET_EXISTS": "该目标已在列表中。",
@@ -297,8 +297,8 @@
     },
     "ambience": "氛围",
     "privacy": "隐私与数据",
-    "orderDecrease": "减少显示顺序",
-    "orderIncrease": "增加显示顺序"
+    "orderDecrease": "降低显示排序",
+    "orderIncrease": "提高显示排序"
   },
   "presets": {
     "android-allowed-apps": "推荐的 Android 应用",
@@ -318,7 +318,7 @@
     "brand": "Fokuslah!",
     "languages": "语言",
     "skip": "跳至正文",
-    "restoring": "正在恢复您的会话…",
+    "restoring": "正在恢复你的登录状态…",
     "names": {
       "en": "English",
       "ms": "Bahasa Melayu",
@@ -332,14 +332,14 @@
       "analytics": "分析",
       "history": "历史",
       "settings": "设置",
-      "calendar": "规划器",
+      "calendar": "日程规划",
       "habits": "习惯"
     },
     "actions": {
       "toggleTheme": "切换深色模式",
       "notifications": "通知",
       "noNotifications": "暂无通知。",
-      "accountSettings": "账户设置",
+      "accountSettings": "账号设置",
       "signOut": "退出登录",
       "openMenu": "打开导航",
       "closeMenu": "关闭导航"
@@ -361,20 +361,20 @@
     "actionSignedIn": "带我去！"
   },
   "landingFeatures": {
-    "eyebrow": "为何选择 Fokuslah！",
+    "eyebrow": "为什么选择 Fokuslah!",
     "heading": "专注重要之事",
     "features": {
       "real-analytics": {
         "title": "真实的专注分析",
-        "body": "番茄钟时长是一个数字，你真正在工作的时长是另一个。Fokuslah! 度量这之间的差距，让报告呈现真实的高效时长——而不是只在桌前坐了多久。"
+        "body": "番茄钟计时是一个数字，你真正投入工作的时间是另一个。Fokuslah! 会度量两者之间的差距，让报告呈现真实的有效专注时长——而不仅是坐在书桌前的时间。"
       },
       "attention-signals": {
         "title": "始终诚实的注意力",
-        "body": "设备端注意力监测始终关注你的面部、视线和双手——而摄像头数据永远留在你的设备上。当注意力涣散时，计时器比你更早察觉。"
+        "body": "设备端注意力监测会持续关注你的面部、视线和双手，而摄像头画面始终保留在本地设备上。当注意力开始游离时，计时器比你更早察觉。"
       },
       "distraction-blocking": {
         "title": "干扰，已被屏蔽",
-        "body": "专注期间以及达成每日目标之前，干扰网站一律屏蔽——浏览器和手机执行同一套规则。"
+        "body": "专注期间以及达成每日目标前，干扰网站一律屏蔽——浏览器和手机执行同一套规则。"
       }
     },
     "preview": {
@@ -404,7 +404,7 @@
     "heading": "专注练习所需的一切",
     "dashboard": {
       "title": "统一仪表盘",
-      "body": "专注时段、连续记录、目标和习惯指标尽在一处——每周回顾几分钟就能完成，无需电子表格。",
+      "body": "专注时段、连续打卡、目标与习惯指标汇聚一处——每周复盘只需几分钟，告别繁琐的电子表格。",
       "preview": {
         "trends": "专注趋势",
         "trendCallout": "+31小时",
@@ -414,7 +414,7 @@
     },
     "collaborative": {
       "title": "自习室",
-      "body": "加入共享自习室，和正在各自任务上专注的人一起学习。看到别人在专注，就是成本最低的自律监督。",
+      "body": "加入共享自习室，与正在各自任务上专注的伙伴同行。看到别人也在专注，是成本最低的自律监督。",
       "people": {
         "robert": {
           "name": "Robert Wilson",
@@ -431,11 +431,11 @@
       }
     },
     "investment": {
-      "title": "从一个任务到专注连续记录",
-      "body": "从一个小任务开始。专注时段、连续记录和完成的番茄钟周复一周地累积，形成即使在动力缺席的日子也依然稳固的习惯。",
+      "title": "从单个任务，到稳定的专注习惯",
+      "body": "从一个小任务开始。每一次专注时段、连续打卡和完成的番茄钟都会周复一周地累积，即使在动力不足的日子里，也能帮你守住节奏。",
       "cta": "开始专注",
       "agents": {
-        "title": "本周连续记录榜",
+        "title": "本周连续打卡榜",
         "emily": {
           "name": "Emily Gray",
           "badge": "2.5x",
@@ -453,17 +453,17 @@
     },
     "ecoHomes": {
       "eyebrow": "习惯",
-      "title": "小习惯。能坚持的连续记录。",
-      "body": "追踪专注周边的习惯——喝水、睡眠、复习——让连续记录分析告诉你哪些例行安排真的站得住脚。没有记录羞辱：跳过一天，保留规律。"
+      "title": "微小习惯，持久坚持。",
+      "body": "记录专注之外的日常习惯——喝水、睡眠、复习——让连续记录分析告诉你哪些习惯真正能坚持下来。没有打卡焦虑：偶尔跳过一天，依然保留节奏。"
     }
   },
   "landingFooter": {
     "brand": {
       "name": "Fokuslah!",
-      "tagline1": "从第一次专注时段",
+      "tagline1": "从第一次专注",
       "tagline2": "到长久的专注习惯。"
     },
-    "taglineAriaLabel": "Fokuslah! 标语：从第一次专注时段到长久的专注习惯。",
+    "taglineAriaLabel": "Fokuslah! 标语：从第一次专注到长久的专注习惯。",
     "columns": {
       "products": {
         "title": "功能",
@@ -507,27 +507,27 @@
   },
   "landingTestimonials": {
     "sectionLabel": "用户评价",
-    "counterOf": "OF",
+    "counterOf": "/",
     "previous": "上一条",
     "next": "下一条",
     "items": {
       "0": {
         "initials": "DF",
-        "quote": "过去我要同时开着计时器、屏蔽器和一张电子表格，来猜自己到底工作了多久。Fokuslah! 直接测量而不是猜测——这是我第一份真正信得过的周报。",
+        "quote": "过去我得同时开着计时器、屏蔽工具和一张电子表格，来估算自己到底工作了多久。Fokuslah! 直接给出真实测量结果——这是我第一份真正信得过的周报。",
         "name": "Dan Farrelly",
         "role": "{company} 的 CTO",
         "company": "Framer"
       },
       "1": {
         "initials": "AM",
-        "quote": "让我下定决心的是设备端监测。摄像头的数据从不离开我的笔记本，但会话总结依然精确告诉我注意力何时下滑——以及因为什么。",
+        "quote": "打动我的是本地设备端监测。摄像头数据从不离开我的笔记本，但专注总结依然能准确告诉我注意力何时下滑、是被什么打断的。",
         "name": "Alicia Moreno",
         "role": "{company} 的高级工程师",
         "company": "Linear"
       },
       "2": {
         "initials": "JK",
-        "quote": "我整个论文都在日历上规划：每天两个专注区块，连续五个月。直接从任务区块开始会话，让我再也没有借口跳过一次。",
+        "quote": "我的整篇论文都是在日历上规划的：每天两个专注时段，坚持了整整五个月。直接从任务块一键开启专注，让我再也没有偷懒的借口。",
         "name": "Jonas Keller",
         "role": "{company} 的博士生",
         "company": "慕尼黑工业大学"
@@ -541,17 +541,17 @@
       },
       "4": {
         "initials": "TS",
-        "quote": "手部检测的提醒，就像一位只在关键时刻开口的教练。干扰更少、时机更准——我早上的深度工作时段如今神圣不可侵犯。",
+        "quote": "手部检测的提醒就像一位只在关键时刻开口的教练。干扰更少、时机更准——我早上的深度工作时段如今雷打不动。",
         "name": "Tomás Silva",
-        "role": "{company} 的独立开发者",
-        "company": "独立工作"
+        "role": "独立开发者（{company}）",
+        "company": "自由职业"
       }
     }
   },
   "landingCta": {
     "heading": "你的第一个专注小时，只差一步。",
     "body": "选一个任务，开始一次专注，剩下的交给计时器、日历和一份诚实的报告。免费开始——你的摄像头数据永不离开设备。",
-    "primary": "创建账户",
+    "primary": "创建账号",
     "secondary": "登录",
     "primarySignedIn": "带我去！",
     "secondarySignedIn": "带我去！"
@@ -635,7 +635,7 @@
       "hasAccount": "已有账号？",
       "noAccount": "还没有账号？",
       "signupLink": "注册",
-      "loginTitle": "登录",
+      "loginTitle": "欢迎回来",
       "registerTitle": "创建账号",
       "forgotTitle": "重置密码",
       "forgotLink": "忘记密码？",
@@ -689,7 +689,7 @@
         "pending": "尚未检查：",
         "met": "已满足：",
         "missing": "未满足：",
-        "policyRejected": "请选择符合要求的密码。",
+        "policyRejected": "请选择符合安全要求的密码。",
         "policyUnavailable": "暂时无法加载额外的密码要求。你仍可继续，服务器会检查密码。"
       },
       "resetSend": "发送密码重置链接",
@@ -717,7 +717,7 @@
       "loadingTitle": "正在检查登录状态…",
       "loadingBody": "请稍候，正在准备 Android 授权登录。",
       "invalidTitle": "无效的登录链接",
-      "invalidBody": "请从 Fokuslah! Android 应用中发起登录以绑定您的账号。",
+      "invalidBody": "请从 Fokuslah! Android 应用内发起登录以关联你的账号。",
       "loadAccountError": "无法加载账号信息，请刷新页面后重试。"
     },
     "login": {
@@ -788,7 +788,7 @@
       "confirmPassword": "确认密码"
     },
     "onboardingPlaceholder": {
-      "title": "欢迎来到 Fokuslah！",
+      "title": "欢迎来到 Fokuslah!",
       "body": "新手引导从这里开始，完整的设置向导将在下一个里程碑推出。",
       "continue": "前往仪表盘"
     },
@@ -802,7 +802,7 @@
   "errors": {
     "VALIDATION_FAILED": "提交的值无效。",
     "UNAUTHENTICATED": "请重新登录。",
-    "FORBIDDEN": "你不被允许执行此操作。",
+    "FORBIDDEN": "你没有权限执行此操作。",
     "NOT_FOUND": "未找到。",
     "CONFLICT": "请求与当前状态冲突。",
     "GONE": "此链接已失效。",
@@ -832,14 +832,14 @@
     "TASK_NOT_FOUND": "该任务已不存在。",
     "COMPANION_OFFER_NOT_FOUND": "该手机请求已不存在。",
     "COMPANION_OFFER_CLOSED": "该手机请求已关闭。",
-    "MONITORING_CONSENT_REQUIRED": "开始前请先授权监控：在摄像头校准页面授权摄像头，或在“设置 → 监控”中授权屏幕监控。",
-    "CALIBRATION_REQUIRED": "开始监控会话前，请先校准摄像头。",
+    "MONITORING_CONSENT_REQUIRED": "开始前请先授权监测：在摄像头校准页面授予摄像头权限，或在“设置 → 监测”中授予屏幕监测权限。",
+    "CALIBRATION_REQUIRED": "开始监测时段前，请先完成摄像头校准。",
     "FIXED_EXTRACTION_LIMIT": "今日 3 次文档提取已用完，请明天再试。",
     "DOCUMENT_TOO_LARGE": "每个文档必须不超过 1 MB。",
     "DOCUMENT_TYPE_UNSUPPORTED": "仅支持 PDF、JPG、JPEG 和 PNG 文件。",
     "AI_PROVIDER_UNAVAILABLE": "AI 服务暂时不可用，请重试。",
     "AI_INVALID_OUTPUT": "文档无法可靠读取，请尝试更清晰的文件。",
-    "FIXED_BLOCK_LIMIT": "固定安排数量已达上限。"
+    "FIXED_BLOCK_LIMIT": "固定日程数量已达上限。"
   },
   "extensionLoginPreview": {
     "title": "专注伙伴",
@@ -941,7 +941,7 @@
         "decrease": "减少",
         "increase": "增加"
       },
-      "strength": "你的学习时长超过了 6 小时专注日的 {percent}%。",
+      "strength": "你的学习时长超过了 6 小时专注基准线的 {percent}%。",
       "daily": "每日目标（分钟）",
       "weekly": "每周目标（分钟）",
       "monthly": "每月目标（分钟）",
@@ -957,14 +957,14 @@
       "title": "专注通常在什么时候自然发生？",
       "subtitle": "这会成为你规划专注时段的默认可预约时间。",
       "sentence": {
-        "start": "我通常在工作或学习于",
-        "middle": "而且我觉得",
-        "end": "对我来说总是很高效。"
+        "start": "我通常在",
+        "middle": "工作或学习，而且我觉得",
+        "end": "是我的高效时段。"
       },
       "pickDays": "选择日期",
       "customWindow": "{start}–{end}",
       "daysLabel": "日期",
-      "windowLabel": "时间窗口",
+      "windowLabel": "时间段",
       "from": "开始",
       "to": "结束",
       "presets": {
@@ -1012,7 +1012,7 @@
           "time": "21 点以后"
         },
         "CUSTOM": {
-          "label": "自定义时间",
+          "label": "自定义时段",
           "time": "自行选择"
         }
       },
@@ -1024,11 +1024,11 @@
         "alertness": "你什么时候最清醒？",
         "commitment": "你有固定的课程或会议吗？",
         "span": "你能专注多久再休息？",
-        "note": "关于你的日常还有其他补充吗？",
+        "note": "关于日常安排还有其他补充吗？",
         "notePlaceholder": "可选——例如周末踢球",
-        "generate": "生成我的专注窗口",
+        "generate": "生成我的专注时段",
         "recommended": "推荐：{start}–{end}",
-        "use": "使用这个窗口",
+        "use": "使用此时间段",
         "alertnessOptions": {
           "EARLY": "清晨",
           "MIDDAY": "中午",
@@ -1053,7 +1053,7 @@
           "DEEP_BLOCK": "{start}–{end} 的深度时段符合你提到的较长专注时长。"
         }
       },
-      "pickWindow": "选择时间窗口",
+      "pickWindow": "选择时间段",
       "savedLabel": "已保存的专注时段",
       "savedNotice": "除非在此编辑，你已保存的日程将保持不变。",
       "editSaved": "编辑日程",
@@ -1062,9 +1062,9 @@
       "noSaved": "尚未保存专注时段。"
     },
     "ecosystem": {
-      "eyebrow": "监考设置",
+      "eyebrow": "专注监督设置",
       "title": "准备好所有设备",
-      "subtitle": "检查每种监考方式。浏览器检查仅在此设备上进行；配套应用均为可选。",
+      "subtitle": "检查各项专注监督方式。浏览器检测仅在当前设备运行；配套端均为可选。",
       "groups": {
         "website": "网站",
         "phone": "手机",
@@ -1076,7 +1076,7 @@
         "cameraUnavailable": "摄像头不可用",
         "screenReady": "屏幕共享就绪",
         "screenUnavailable": "屏幕共享不可用",
-        "loggedIn": "{count, plural, =1 {已有 # 台设备登录！} other {已有 # 台设备登录！}}",
+        "loggedIn": "已有 {count} 台设备登录！",
         "notConfigured": "未配置",
         "phoneCameraReady": "手机摄像头就绪",
         "phoneOffline": "手机离线",
@@ -1089,20 +1089,20 @@
           "description": "使用此设备的摄像头，在专注时检查你的面部和视线。"
         },
         "screenMonitoring": {
-          "title": "屏幕监控",
+          "title": "屏幕监测",
           "description": "共享此屏幕，以便在专注时发现无关窗口。"
         },
         "appBlocking": {
-          "title": "手机应用拦截",
-          "description": "在专注时拦截手机上的干扰应用。"
+          "title": "手机应用屏蔽",
+          "description": "在专注时屏蔽手机上的干扰应用。"
         },
         "handDetection": {
           "title": "手部检测",
           "description": "使用手机摄像头检查你的双手是否保持在任务上。"
         },
         "websiteBlocking": {
-          "title": "网站拦截",
-          "description": "在专注时拦截浏览器中的干扰网站。"
+          "title": "网站屏蔽",
+          "description": "在专注时屏蔽浏览器中的干扰网站。"
         }
       },
       "actions": {
@@ -1110,7 +1110,7 @@
       },
       "androidDialog": {
         "eyebrow": "Android 应用",
-        "title": "你是……",
+        "title": "请选择你的身份",
         "subtitle": "选择你将如何安装 Fokuslah! Android 应用。",
         "close": "关闭",
         "back": "返回",
@@ -1120,7 +1120,7 @@
             "hint": "我有邀请链接"
           },
           "public": {
-            "title": "公众",
+            "title": "普通用户",
             "hint": "我没有邀请链接"
           }
         },
@@ -1142,7 +1142,7 @@
           "standard": "标准版",
           "standardHint": "直接在此设备上安装",
           "extended": "扩展版",
-          "extendedHint": "含应用拦截",
+          "extendedHint": "含应用屏蔽",
           "adbNote": "扩展版只能通过 ADB 安装。"
         },
         "nextSteps": {
@@ -1192,7 +1192,7 @@
       "readTerms": "阅读服务条款",
       "readPrivacy": "阅读隐私政策",
       "checkbox": "我已阅读并同意 Fokuslah! 的服务条款和隐私政策。",
-      "checkboxNote": "你可以随时撤回监控授权。",
+      "checkboxNote": "你可以随时撤回监测授权。",
       "points": {
         "onDevice": {
           "title": "在你的设备上处理",
@@ -1200,14 +1200,14 @@
         },
         "control": {
           "title": "始终由你掌控",
-          "body": "你可以随时暂停监控、撤回授权或删除账户。"
+          "body": "你可以随时暂停监测、撤回授权或删除账号。"
         },
         "export": {
           "title": "数据属于你",
           "body": "可在“隐私与数据”中一次性导出 Fokuslah! 保存的全部数据。"
         }
       },
-      "consentNote": "继续即表示你同意摄像头和屏幕监控。你可以稍后在“设置 → 监控”中撤回任一授权。"
+      "consentNote": "继续即表示你同意摄像头和屏幕监测。你可以稍后在“设置 → 监测”中撤回任一授权。"
     },
     "launch": {
       "eyebrow": "就绪",
@@ -1222,9 +1222,9 @@
         "GRANDMASTER": "专注大师"
       },
       "checklist": {
-        "saved": "个人资料、目标和专注窗口已保存。",
+        "saved": "个人资料、目标与专注时段已保存。",
         "tour": "互动指南会指出你最先需要的四个界面。",
-        "home": "你也可以直接进入——没有其他必填项。"
+        "home": "你也可以直接进入首页——没有其他必填项。"
       }
     },
     "progress": "第 {current} 步，共 {total} 步",
@@ -1256,7 +1256,7 @@
       },
       "FIRST_SESSION": {
         "body": "准备专注",
-        "note": "选择一个任务，然后从仪表板开始专注会话。"
+        "note": "选择一个任务，然后从仪表盘开始专注时段。"
       }
     },
     "openSetup": "打开每周设置"
@@ -1272,7 +1272,7 @@
       "removePhoto": "移除头像",
       "avatarAlt": "你的头像",
       "photoError": "无法更换头像。请选择不超过 2 MB 的 JPEG、PNG 或 WebP。",
-      "usedToSignIn": "本次登录使用",
+      "usedToSignIn": "当前登录方式",
       "title": "账号",
       "body": "管理个人资料、登录方式和个人数据。",
       "profile": "个人资料",
@@ -1380,18 +1380,18 @@
     },
     "goals": {
       "title": "目标",
-      "body": "每日、每周和每月的高效时长目标。",
+      "body": "每日、每周和每月的有效专注时长目标。",
       "loading": "正在加载目标…",
       "error": "无法加载或保存目标。",
       "save": "保存目标",
       "saving": "保存中…",
       "saved": "目标已保存。",
       "targetTitle": "目标值",
-      "targetBody": "每个周期经验证的高效时长（分钟）。留空表示不跟踪该周期。",
+      "targetBody": "每个周期经验证的有效专注时长（分钟）。留空表示不追踪该周期。",
       "daily": {
         "label": "每日目标（分钟）",
-        "hint": "15–960 分钟。每日问责必需。",
-        "required": "每日问责拦截需要设置每日目标。",
+        "hint": "15–960 分钟。开启“每日目标约束”时为必填项。",
+        "required": "开启“每日目标约束”屏蔽前，必须先设置每日目标。",
         "decrease": "减少每日目标",
         "increase": "增加每日目标"
       },
@@ -1413,33 +1413,33 @@
     "privacy": {
       "eyebrow": "隐私",
       "title": "隐私与数据",
-      "body": "下载你的数据或安排删除账户。",
+      "body": "下载你的个人数据或申请注销账号。",
       "exportTitle": "数据导出",
       "exportBody": "导出文件加密存储，每天限一次，7 天后过期。",
       "exportAction": "请求导出",
       "exporting": "准备中…",
       "loading": "正在加载导出…",
       "download": "下载",
-      "deleteTitle": "删除账户",
-      "deletePending": "你的账户已安排删除。请在 30 天宽限期结束前取消。",
-      "cancelDeletion": "取消删除",
+      "deleteTitle": "注销账号",
+      "deletePending": "你的账号已安排注销。请在 30 天宽限期结束前取消。",
+      "cancelDeletion": "取消注销",
       "confirmSignIn": "确认登录身份",
-      "confirmSignInBody": "请重新登录以确认删除账号。你可以在 30 天内取消删除。",
-      "deleteBody": "输入密码以安排删除。你有 30 天时间取消。",
+      "confirmSignInBody": "请重新登录以确认注销账号。你在 30 天内可随时取消。",
+      "deleteBody": "输入密码以安排注销账号。你在 30 天内可随时取消。",
       "password": "密码",
-      "deleteAction": "安排删除",
+      "deleteAction": "安排注销",
       "error": "无法完成该操作。",
       "errors": {
         "AUTH_INVALID_CREDENTIALS": "密码不正确。",
         "EXPORT_LIMIT_REACHED": "你今天已经请求过导出。",
-        "EXPORT_NOT_FOUND": "未找到该导出。",
-        "EXPORT_EXPIRED": "该导出已过期。",
-        "ACCOUNT_NOT_PENDING_DELETION": "删除未处于待处理状态。",
-        "DOWNLOAD_FAILED": "无法下载导出。",
-        "DELETION_FAILED": "无法安排删除。",
-        "CANCEL_FAILED": "无法取消删除。",
-        "EXPORT_FAILED": "无法创建导出。",
-        "EXPORT_LIST_FAILED": "无法加载导出。"
+        "EXPORT_NOT_FOUND": "未找到该导出记录。",
+        "EXPORT_EXPIRED": "该导出文件已过期。",
+        "ACCOUNT_NOT_PENDING_DELETION": "账号当前未处于待注销状态。",
+        "DOWNLOAD_FAILED": "无法下载导出文件。",
+        "DELETION_FAILED": "无法安排注销账号。",
+        "CANCEL_FAILED": "无法取消注销账号。",
+        "EXPORT_FAILED": "无法创建导出文件。",
+        "EXPORT_LIST_FAILED": "无法加载导出记录。"
       }
     }
   },
@@ -1459,7 +1459,7 @@
         "HIGH": "高"
       },
       "dueDate": "截止日期",
-      "estimate": "预估（分钟）",
+      "estimate": "预计耗时（分钟）",
       "estimatePlaceholder": "5–600，可选",
       "estimateError": "请输入 5 到 600 之间的分钟数。",
       "submit": "添加任务",
@@ -1467,7 +1467,7 @@
       "estimateDecrease": "减少预计分钟数",
       "estimateIncrease": "增加预计分钟数",
       "fill": {
-        "button": "为我填写",
+        "button": "帮我填写",
         "generating": "填写中…",
         "error": "无法填写任务，请重试。"
       },
@@ -1515,11 +1515,11 @@
     "detail": {
       "title": "任务详情",
       "close": "关闭",
-      "productive": "有效时间",
-      "estimate": "预估",
-      "noEstimate": "未预估",
-      "sessions": "专注会话",
-      "noSessions": "还没有关联的会话。",
+      "productive": "有效专注时间",
+      "estimate": "预计耗时",
+      "noEstimate": "未设置预估",
+      "sessions": "专注时段",
+      "noSessions": "暂无关联的专注时段。",
       "blocks": "计划时段",
       "noBlocks": "没有计划时段。"
     },
@@ -1555,19 +1555,19 @@
   },
   "focus": {
     "proctoring": {
-      "title": "专注监考",
-      "body": "选择 Fokuslah 在本次会话中的监督方式。启用的项目现在就会进行设置。",
+      "title": "专注监督",
+      "body": "选择 Fokuslah! 在本次专注中的监督方式。已启用的项目会立即开始准备。",
       "sections": {
         "monitoring": "屏幕与摄像头",
         "extension": "浏览器扩展",
         "phone": "手机扩展"
       },
       "methods": {
-        "browserBlocking": "浏览器拦截",
-        "mobileAppBlocking": "手机应用拦截",
+        "browserBlocking": "浏览器屏蔽",
+        "mobileAppBlocking": "手机应用屏蔽",
         "faceGaze": "面部追踪",
         "hand": "手部追踪",
-        "screen": "屏幕监控"
+        "screen": "屏幕监测"
       },
       "status": {
         "screenNotShared": "屏幕未共享",
@@ -1585,7 +1585,7 @@
       "extensionDialog": {
         "eyebrow": "浏览器扩展",
         "title": "你还没有设置扩展。",
-        "body": "在浏览器中安装 Fokuslah! 并登录。扩展会拦截你的干扰网站，并在你工作时上报专注信号。",
+        "body": "在浏览器中安装 Fokuslah! 并登录。扩展会屏蔽你的干扰网站，并在你工作时上报专注信号。",
         "getFrom": "获取自",
         "chrome": "Chrome 应用商店",
         "firefox": "Firefox 附加组件",
@@ -1597,7 +1597,7 @@
       "androidDialog": {
         "eyebrow": "Android 应用",
         "title": "你还没有连接手机应用。",
-        "body": "在 Android 手机上安装 Fokuslah!（Full 完整版）并使用当前账号登录，即可在专注期间启用手机应用拦截。",
+        "body": "在 Android 手机上安装 Fokuslah!（完整版）并使用当前账号登录，即可在专注期间启用手机应用屏蔽。",
         "downloadApk": "下载 Android APK",
         "close": "关闭"
       },
@@ -1627,7 +1627,7 @@
       "defaultName": "专注会话",
       "defaultActivity": "专注会话",
       "generate": {
-        "button": "为我生成",
+        "button": "帮我生成",
         "generating": "生成中…",
         "noTasks": "请至少选择一个任务才能生成",
         "error": "无法生成会话，请重试。",
@@ -1681,7 +1681,7 @@
         "decrease": "减少{field}",
         "increase": "增加{field}"
       },
-      "monitoringNote": "注意力监测和校准将在后续里程碑提供。",
+      "monitoringNote": "注意力监测和校准将在后续版本中推出。",
       "start": "开始会话",
       "starting": "正在开始…",
       "cancel": "取消",
@@ -1741,7 +1741,7 @@
           "submit": "添加"
         },
         "prompt": "“{done}”已完成。要继续处理“{next}”吗？",
-        "promptNoNext": "“{done}”已完成。其他已选任务都已结束。",
+        "promptNoNext": "“{done}”已完成，其他已选任务均已结束。",
         "useNext": "使用此任务",
         "dismiss": "暂不"
       },
@@ -1752,12 +1752,12 @@
         "placeholder": "为什么提前结束？"
       },
       "habits": {
-        "title": "待完成的习惯",
+        "title": "待打卡习惯",
         "check": "打卡 {name}",
-        "empty": "现在没有到期的习惯。"
+        "empty": "当前没有到期的打卡习惯。"
       },
-      "etaRest": "{time} 后休息",
-      "etaFocus": "{time} 后专注",
+      "etaRest": "距离休息还有 {time}",
+      "etaFocus": "距离专注还有 {time}",
       "skip": "跳过",
       "skipTitle": "跳过此阶段？",
       "skipBodyFocus": "距离休息还有 {time}。确定要现在跳过吗？",
@@ -1790,7 +1790,7 @@
       "unknownTask": "任务",
       "startedAt": "开始于 {date}",
       "notAvailable": "不可用",
-      "productiveShare": "占专注的 {percent}%",
+      "productiveShare": "占专注总时长的 {percent}%",
       "ai": {
         "title": "AI 总结",
         "loading": "正在生成你的总结…",
@@ -1802,8 +1802,8 @@
       "metrics": {
         "title": "指标",
         "focus": "专注时间",
-        "productive": "有效时间",
-        "productivity": "效率",
+        "productive": "有效专注时间",
+        "productivity": "专注效率",
         "violations": "违规次数",
         "breaks": "休息时间",
         "paused": "暂停时间"
@@ -1841,7 +1841,7 @@
       "empty": "还没有已结束的会话。",
       "start": "开始会话",
       "notAvailable": "不可用",
-      "productivity": "{percent} 有效",
+      "productivity": "专注效率 {percent}",
       "summary": "总结",
       "openSummary": "打开 {name} 的总结",
       "pagination": "历史分页",
@@ -1864,14 +1864,14 @@
       },
       "goals": "会话目标",
       "host": "此设备为计时器",
-      "observer": "正在旁观会话",
+      "observer": "同步查看中",
       "drawer": {
         "background": "场景背景",
         "music": "专注音景",
         "stats": "专注统计",
         "tasks": "会话任务",
         "screen": "屏幕监测",
-        "habits": "到期习惯",
+        "habits": "待打卡习惯",
         "face": "面部与视线追踪"
       },
       "stats": {
@@ -1901,7 +1901,7 @@
       "status": {
         "present": "面部在画面中",
         "absent": "未检测到面部",
-        "paused": "监控已暂停",
+        "paused": "监测已暂停",
         "cameraError": "摄像头不可用",
         "loading": "正在加载摄像头…",
         "inFocus": "视线在范围内",
@@ -1920,7 +1920,7 @@
         "missing": "缺失",
         "head": "头部偏航 / 俯仰",
         "gaze": "视线 x / y",
-        "monitoring": "监控",
+        "monitoring": "监测",
         "active": "进行中",
         "paused": "已暂停",
         "outOfRange": "超出范围"
@@ -1936,7 +1936,7 @@
   },
   "calibrate": {
     "title": "校准你的摄像头",
-    "body": "通过简短的引导流程记录你的头部位置，让专注监控更贴合你。",
+    "body": "通过简短的引导流程记录你的头部位置，让专注监测更贴合你。",
     "startCamera": "开启摄像头",
     "stopCamera": "关闭摄像头",
     "startCalibration": "开始校准",
@@ -2000,10 +2000,10 @@
     "back": "返回专注设置"
   },
   "dashboard": {
-    "title": "仪表板",
+    "title": "仪表盘",
     "body": "你的目标、今天的专注记录和下一步。",
-    "loading": "正在加载仪表板…",
-    "error": "无法加载仪表板。",
+    "loading": "正在加载仪表盘…",
+    "error": "无法加载仪表盘。",
     "retry": "重试",
     "activeSession": "专注会话“{name}”正在进行",
     "analyticsLink": "打开分析",
@@ -2044,7 +2044,7 @@
     },
     "goals": {
       "title": "目标进度",
-      "subtitle": "已验证的高效时间与目标的对比。",
+      "subtitle": "经验证的有效专注时间与目标对比。",
       "daily": "每日目标",
       "weekly": "每周目标",
       "monthly": "每月目标",
@@ -2064,7 +2064,7 @@
     },
     "last": {
       "title": "最近一次会话",
-      "metrics": "专注 {focusMinutes} 分钟 · 高效 {productiveMinutes} 分钟 · {violations} 次违规",
+      "metrics": "专注 {focusMinutes} 分钟 · 有效 {productiveMinutes} 分钟 · {violations} 次分心",
       "open": "打开总结",
       "empty": "最近一次会话会显示在这里。",
       "legs": {
@@ -2072,7 +2072,7 @@
         "breaks": "休息",
         "distractions": "分心"
       },
-      "productive": "高效时间",
+      "productive": "有效专注时间",
       "violations": "{count} 次违规",
       "emptyMetrics": "本次会话没有记录时间。"
     },
@@ -2121,7 +2121,7 @@
   },
   "analytics": {
     "title": "分析",
-    "body": "真实的专注效率、趋势、最佳时段和分心模式。",
+    "body": "你的真实有效专注时间、趋势、最佳时段与分心模式。",
     "loading": "正在加载分析…",
     "error": "无法加载分析。",
     "retry": "重试",
@@ -2145,24 +2145,24 @@
       }
     },
     "summary": {
-      "productive": "高效时间",
+      "productive": "有效专注",
       "focus": "专注时间",
       "productivity": "专注效率",
       "completion": "目标完成度",
       "noGoal": "未设置目标",
       "notAvailable": "—",
       "ofFocus": "占专注的 {percent}%",
-      "unproductive": "{duration} 非生产",
+      "unproductive": "{duration} 未专注",
       "monitored": "已监测 {percent}%",
       "target": "目标：{minutes} 分钟",
       "live": "实时会话",
       "onTrack": "进展顺利",
       "behind": "落后",
-      "detailHint": "生产力仅统计已监测的专注时间。"
+      "detailHint": "专注效率仅基于已监测的专注时间计算。"
     },
     "trend": {
       "title": "趋势",
-      "productive": "高效（分钟）",
+      "productive": "有效专注（分钟）",
       "focus": "专注（分钟）",
       "goal": "目标（分钟）",
       "productivity": "专注效率 %",
@@ -2171,20 +2171,20 @@
       "tableCaption": "趋势数据表",
       "monitoredNote": "此范围中 {percent}% 的时间已监测。",
       "minutesAxis": "分钟",
-      "productivityAxis": "各时段生产力"
+      "productivityAxis": "各时段专注效率"
     },
     "hours": {
       "title": "一天中的时段",
       "best": "最佳时段",
       "worst": "最差时段",
       "none": "专注时间不足",
-      "tooltip": "{hour} 点：专注 {minutes} 分钟 · 高效 {percent}%",
+      "tooltip": "{hour} 点：专注 {minutes} 分钟 · 专注效率 {percent}%",
       "tableCaption": "按小时统计的专注和高效时间",
       "hour": "小时",
       "focus": "专注分钟",
-      "productive": "高效分钟",
-      "productivity": "高效占比 %",
-      "tooltipNoData": "{hour} 点：受监控的专注时间不足",
+      "productive": "有效分钟",
+      "productivity": "专注效率 %",
+      "tooltipNoData": "{hour} 点：已监测的专注时间不足",
       "monitoredNote": "此范围中 {percent}% 的时间已监测。",
       "totalFocus": "共 {minutes} 分钟专注"
     },
@@ -2197,11 +2197,11 @@
       "bySource": "按来源",
       "byCategory": "按类别",
       "topTargets": "主要目标",
-      "count": "{count, plural, other {# 次}}",
+      "count": "{count} 次",
       "minutesSuffix": " 分钟",
-      "intercepts": "拦截 {count} 次",
+      "intercepts": "屏蔽 {count} 次",
       "avgTimeToFirst": "首次分心的平均时间",
-      "perFocusHour": "每专注小时的违规数",
+      "perFocusHour": "每专注小时的分心次数",
       "notAvailable": "—",
       "seconds": "{seconds} 秒",
       "sources": {
@@ -2213,8 +2213,8 @@
         "SCREEN_IRRELEVANT": "无关屏幕",
         "DISTRACTING_SITE": "干扰网站",
         "MOBILE_DISCONNECTED": "手机已断开",
-        "BLOCKED_SITE": "已拦截网站",
-        "BLOCKED_APP": "已拦截应用"
+        "BLOCKED_SITE": "已屏蔽网站",
+        "BLOCKED_APP": "已屏蔽应用"
       },
       "categories": {
         "SOCIAL_MEDIA": "社交媒体",
@@ -2233,25 +2233,25 @@
       "productiveDelta": "高效时间变化",
       "productivityDelta": "专注效率变化",
       "points": " 个百分点",
-      "previous": "上一周期：{percent} 专注效率 · {productiveMinutes} 分钟高效",
+      "previous": "上一周期：专注效率 {percent} · 有效专注 {productiveMinutes} 分钟",
       "notAvailable": "—"
     },
     "highlights": {
       "title": "亮点",
       "empty": "完成一次会话即可解锁亮点。",
       "focusTime": "本周期你专注了 {hours} 小时 {minutes} 分钟。",
-      "productiveShare": "你的专注时间中有 {percent}% 是高效的。",
-      "activeDays": "{total} 天中有 {active} 天有高效时间。",
-      "bestDay": "你最好的一天是 {date}，高效 {minutes} 分钟。",
+      "productiveShare": "你的专注时间中有 {percent}% 为有效专注。",
+      "activeDays": "{total} 天中有 {active} 天达成了有效专注时间。",
+      "bestDay": "表现最好的一天是 {date}，有效专注 {minutes} 分钟。",
       "bestHour": "你最高效的小时是 {hour}:00。",
       "topDistraction": "你最大的干扰是 {source}（{count} 次）。",
-      "comparisonUp": "高效时间比上一周期增加了 {minutes} 分钟。",
-      "comparisonDown": "高效时间比上一周期减少了 {minutes} 分钟。",
+      "comparisonUp": "有效专注时间比上一周期增加了 {minutes} 分钟。",
+      "comparisonDown": "有效专注时间比上一周期减少了 {minutes} 分钟。",
       "monitored": "你的专注时间中有 {percent}% 已监测。"
     },
     "insights": {
       "title": "洞察",
-      "empty": "暂无洞察。完成几次受监控的会话后再查看。",
+      "empty": "暂无洞察。完成几次受监测的会话后再查看。",
       "TOP_DISTRACTION_SOURCE": "{source} 是你最主要的分心来源（{count} 次，{seconds} 秒）。",
       "AVG_TIME_TO_FIRST_DISTRACTION": "你通常在第 {seconds} 秒开始分心。",
       "BEST_HOUR": "你最高效的时段是 {hour}:00。",
@@ -2282,7 +2282,7 @@
     "continueWithout": "不使用手部检测继续"
   },
   "calendar": {
-    "title": "规划器",
+    "title": "日程规划",
     "subtitle": "规划专注时间、固定安排，并让灵活时间自动落位。",
     "previous": "上一时段",
     "next": "下一时段",
@@ -2362,7 +2362,7 @@
   "calendarSetup": {
     "title": "设置你的一周",
     "subtitle": "标出可以专注的时间，再把无法调整的安排固定下来。",
-    "back": "返回规划器",
+    "back": "返回日程规划",
     "day": "星期",
     "from": "从",
     "to": "到",
@@ -2485,8 +2485,8 @@
     "day": "{date}：{count} 次打卡",
     "checkIn": "打卡",
     "checked": "已打卡",
-    "showHeatmap": "显示连续记录墙",
-    "hideHeatmap": "隐藏连续记录墙",
+    "showHeatmap": "显示打卡热力图",
+    "hideHeatmap": "隐藏打卡热力图",
     "waterProgress": "{total} / {target} 毫升",
     "revertTitle": "撤销打卡？",
     "revertBody": "要撤销 {name} 的本次打卡吗？",
@@ -2590,8 +2590,8 @@
       "intervalMinutesIncrease": "增加间隔分钟数"
     },
     "heatmap": {
-      "loading": "正在加载连续记录墙…",
-      "error": "无法加载连续记录墙。",
+      "loading": "正在加载打卡热力图…",
+      "error": "无法加载打卡热力图。",
       "label": "习惯打卡热力图",
       "day": "{date}：{count} 次打卡",
       "less": "少",
@@ -2711,7 +2711,7 @@
     "browserApp": "浏览器应用（PWA）",
     "browserAppBody": "直接通过浏览器安装，无需大型安装包。",
     "androidApp": "Android 应用",
-    "androidAppBody": "随时的手部检测与应用拦截。",
+    "androidAppBody": "随时的手部检测与应用屏蔽。",
     "extensionApp": "浏览器扩展",
     "extensionBody": "在 Chrome 和 Firefox 中屏蔽网站。",
     "chrome": "Chrome",
@@ -2769,7 +2769,7 @@
         "1": {
           "heading": "处理目的",
           "body": {
-            "0": "我们处理你的个人资料是为了：提供并运营你的账户；运行专注时段及其计时器和摘要；存储你创建的任务、习惯、日历和目标；计算你的分析和进度；执行你单独同意的注意力和屏幕监测；投递你启用的通知；保障服务的安全与可用；以及履行法律义务。",
+            "0": "我们处理你的个人资料是为了：提供并运营你的账号；运行专注时段及其计时器和摘要；存储你创建的任务、习惯、日历和目标；计算你的分析和进度；执行你单独同意的注意力和屏幕监测；投递你启用的通知；保障服务的安全与可用；以及履行法律义务。",
             "1": "创建账号需要提供电子邮箱、显示名称和受支持的登录方式。通过社交账号登录不需要单独设置 Fokuslah! 密码。其他数据为可选项，仅在你创建这些数据或表示同意时处理。"
           }
         },
@@ -2777,13 +2777,13 @@
           "heading": "保留在你的设备上的内容",
           "body": {
             "0": "你的摄像头在设备本地用于面部和视线监测。摄像头画面、面部特征点和嵌入向量绝不会离开你的设备，也不会被上传、存储或传输。",
-            "1": "启用屏幕监测时，屏幕画面仅发送到我们的屏幕检查接口以获得相关性判定。画面保存在内存中，仅转发给配置的 AI 提供商，绝不会持久化、记录、缓存或包含在错误报告中。仅保留有界的、不可重建的派生数据。"
+            "1": "启用屏幕监测时，屏幕画面仅会发送至我们的屏幕检查接口以判断相关性。画面仅在内存中处理，并仅转发给配置的 AI 服务商，绝不会持久化存储、写入日志、缓存或包含在错误报告中。系统仅保留有限且无法还原原始画面的衍生数据。"
           }
         },
         "3": {
           "heading": "我们收集的内容",
           "body": {
-            "0": "账户数据：你的电子邮箱、显示名称，此前保存的人称代词，以及可选的状态和头像。对于旧账号，我们存储密码哈希；对于使用认证服务登录的账号，我们存储该服务提供的账号标识符。",
+            "0": "账号数据：你的电子邮箱、显示名称，此前保存的人称代词，以及可选的状态和头像。对于旧账号，我们存储密码哈希；对于使用认证服务登录的账号，我们存储该服务提供的账号标识符。",
             "1": "你创建的生产力数据：任务、专注时段及其摘要、习惯、日历可用时间和时间块、由此衍生的分析，以及你的偏好设置。",
             "2": "监测元数据：注意力事件、违规和提醒——计数和时间戳，而非摄像头图像。浏览器扩展的标签页信号仅限可注册域名。",
             "3": "技术数据：不含可识别内容的审计日志，以及你注册的设备的推送通知令牌。"
@@ -2793,7 +2793,7 @@
           "heading": "同意与指示器",
           "body": {
             "0": "摄像头和屏幕监测各自需要你明确、带版本的同意，并在启用时显示可见指示器。你可以随时在设置中撤回同意；撤回后相关处理立即停止。可选的上下文增强是独立的自愿加入选项，你可以单独撤回。",
-            "1": "你可以随时通过调整相应设置或删除相关数据，撤回对可选处理的同意。撤回不影响此前已合法进行的处理；运营账户所必需的账户数据将按下述规定保留。"
+            "1": "你可以随时通过调整相应设置或删除相关数据，撤回对可选处理的同意。撤回不影响此前已合法进行的处理；运营账号所必需的账号数据将按下述规定保留。"
           }
         },
         "5": {
@@ -2813,21 +2813,21 @@
         "7": {
           "heading": "保留与删除",
           "body": {
-            "0": "我们仅在账户有效期间或为上述目的所需期间保留你的数据，遵循已记录的保留计划。你可以在设置中申请删除账户：在可取消的 30 天宽限期后，你的账户及所有所属数据将被彻底删除。",
+            "0": "我们仅在账号有效期间或为上述目的所需期间保留你的数据，遵循已记录的保留计划。你可以在设置中申请删除账号：在可取消的 30 天宽限期后，你的账号及所有所属数据将被彻底删除。",
             "1": "你也可以将数据导出为加密下载，每天一次，保留 7 天。系统每晚清理注册满 7 天仍未验证的 Fokuslah! 账号。如果你开始注册但未完成 Fokuslah! 账号创建，认证提供商创建的登录记录不在此清理范围内，其保留期限取决于提供商的项目数据保留设置。"
           }
         },
         "8": {
           "heading": "安全",
           "body": {
-            "0": "我们按照 PDPA 安全原则保护你的个人资料：旧账号密码使用 bcrypt 哈希；我们的服务器不接收或存储由认证提供商管理的密码；我们的刷新令牌以哈希形式存储；文件和导出静态加密；生产环境仅使用 HTTPS；你的数据仅限你的账户访问，其他用户无法查看或访问。我们保持数据准确，并在可行范围内允许你自行更正。"
+            "0": "我们依据 PDPA 安全原则保护你的个人资料：旧版账号密码采用 bcrypt 哈希存储；我们的服务器不接收或存储由第三方认证服务商管理的密码；刷新令牌以哈希形式保存；文件与导出数据均采用静态加密；生产环境全程强制 HTTPS 传输；你的数据仅限本人账号访问，其他用户无法查看或获取。我们会保持数据准确，并在可行范围内支持你自行更正。"
           }
         },
         "9": {
           "heading": "你在 PDPA 下的权利",
           "body": {
-            "0": "根据 PDPA，你有权：请求查阅和获取你的个人资料副本（使用加密的自助导出）；请求更正不准确的数据（编辑你的个人资料和设置，或联系我们）；撤回对可选处理的同意（调整相应设置）；以及反对直接行销。",
-            "1": "我们不发送直接行销信息；你收到的通知是你自行配置的服务消息（提醒、时段提醒和账户安全通知）。",
+            "0": "根据 PDPA，你有权：申请查阅并获取你的个人资料副本（可使用加密自助导出功能）；申请更正不准确的数据（编辑个人资料与设置，或联系我们）；撤回对可选处理的同意（调整对应设置即可）；以及拒绝接收直接营销信息。",
+            "1": "我们不会发送直接营销信息；你收到的通知均为你自行配置的服务通知（如专注提醒、时段提醒及账号安全通知）。",
             "2": "你可以通过下方联系链接就我们的个人资料处理向我们投诉，也可以向马来西亚通信及数码部个人资料保护局（Jabatan Perlindungan Data Peribadi）——即个人资料保护专员办公室——提出投诉。"
           }
         },
@@ -2853,15 +2853,15 @@
         "0": {
           "heading": "接受本条款",
           "body": {
-            "0": "创建 Fokuslah! 账户或使用本服务，即表示你同意本服务条款和我们的隐私政策。如果你不同意，请勿创建账户或使用本服务。",
+            "0": "创建 Fokuslah! 账号或使用本服务，即表示你同意本服务条款和我们的隐私政策。如果你不同意，请勿创建账号或使用本服务。",
             "1": "本条款适用于 Web 应用、浏览器伴侣扩展和 Android 伴侣应用。"
           }
         },
         "1": {
-          "heading": "你的账户",
+          "heading": "你的账号",
           "body": {
-            "0": "你必须提供有效的电子邮箱地址并妥善保管密码。你对账户下的活动负责。",
-            "1": "注册满 7 天仍未验证的 Fokuslah! 账号将被删除。未完成注册、未创建 Fokuslah! 账号的登录记录，按认证提供商的项目数据保留设置处理。你可以随时在设置中删除 Fokuslah! 账号；删除将在 30 天宽限期后执行。"
+            "0": "你必须提供有效的电子邮箱地址并妥善保管密码。你对账号下的活动负责。",
+            "1": "注册满 7 天仍未验证的 Fokuslah! 账号将被删除。未完成注册且未创建 Fokuslah! 账号的登录记录，将依据认证服务商的项目数据保留策略处理。你可以随时在设置中申请注销 Fokuslah! 账号，注销将在 30 天宽限期后正式生效。"
           }
         },
         "2": {
@@ -2875,7 +2875,7 @@
           "heading": "你的内容",
           "body": {
             "0": "你保留对你创建的任务、时段、文档和其他内容的所有权。你授予我们存储和处理这些内容的有限权利，以便为你运营本服务。",
-            "1": "你可以随时导出数据并删除账户；保留详情请参阅隐私政策。"
+            "1": "你可以随时导出数据并删除账号；保留详情请参阅隐私政策。"
           }
         },
         "4": {
@@ -2932,7 +2932,7 @@
       },
       "summary": {
         "title": "看清真实发生的事",
-        "body": "今天、本周和本月，只统计真正产出的时间。"
+        "body": "今天、本周与本月的数据，仅基于真实的有效专注时间统计。"
       },
       "plan": {
         "title": "让一天自动规划",
@@ -2942,7 +2942,7 @@
     "tabs": {
       "focus": {
         "title": "设置专注时段",
-        "body": "在这里选择任务、计时器和监控方式，然后开始专注。"
+        "body": "在这里选择任务、计时器和监测方式，然后开始专注。"
       },
       "tasks": {
         "title": "把工作集中在一处",
