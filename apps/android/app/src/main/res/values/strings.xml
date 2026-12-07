@@ -144,14 +144,34 @@
 
     <string name="allowlist_title">Blocked apps</string>
     <string name="allowlist_search">Search apps</string>
+    <string name="allowlist_presets_button">Presets</string>
     <string name="allowlist_save">Save rules</string>
     <string name="allowlist_saving">Saving…</string>
     <string name="allowlist_saved">Blocklist saved.</string>
     <string name="allowlist_system_critical">Protected system app</string>
+    <string name="allowlist_blocked_label">Blocked</string>
+    <string name="allowlist_blocked_when">Blocked when:</string>
     <string name="allowlist_during_focus">Block during focus</string>
+    <string name="allowlist_during_focus_short">During focus</string>
     <string name="allowlist_before_daily_goal">Block before daily goal</string>
+    <string name="allowlist_before_daily_goal_short">Before daily goal</string>
     <string name="allowlist_error_limit">Maximum 300 app rules reached.</string>
     <string name="allowlist_error_network">Could not sync app rules. Please try again.</string>
+
+    <!-- Blocklist Presets -->
+    <string name="presets_title">Presets</string>
+    <string name="presets_intro">Enable a category to block all apps in it at once. Tap a category to adjust individual apps.</string>
+    <string name="presets_empty">No categorized apps were detected on this device.</string>
+    <string name="presets_category_games">Games</string>
+    <string name="presets_category_social_media">Social media</string>
+    <string name="presets_category_video_entertainment">Video &amp; entertainment</string>
+    <string name="presets_category_messaging">Messaging</string>
+    <string name="presets_category_shopping">Shopping</string>
+    <string name="presets_apps_count">%1$d apps</string>
+    <string name="presets_blocked_count">%1$d blocked</string>
+    <string name="presets_blocked_ratio">%1$d / %2$d blocked</string>
+    <string name="presets_action_enable">Enable</string>
+    <string name="presets_action_disable">Disable</string>
 
     <string name="block_screen_title">%1$s is blocked</string>
     <string name="block_screen_app_fallback">This app</string>

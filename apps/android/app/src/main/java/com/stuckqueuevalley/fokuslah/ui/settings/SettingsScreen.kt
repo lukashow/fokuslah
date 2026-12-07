@@ -48,6 +48,7 @@ fun SettingsScreen(
     onLogoutClick: () -> Unit,
     profile: SettingsProfile? = null,
     onDevicesClick: () -> Unit = {},
+    onBlockedAppsClick: () -> Unit = {},
     phoneBlockingState: PhoneBlockingSettingsUiState? = null,
     onToggleFocusLock: (Boolean) -> Unit = {},
     onToggleDailyLock: (Boolean) -> Unit = {},
@@ -165,6 +166,13 @@ fun SettingsScreen(
                 }
 
                 if (isFull && phoneBlockingState != null && !phoneBlockingState.featureDisabled) {
+                    FokuslahOutlinedPillButton(
+                        text = stringResource(R.string.home_nav_allowlist),
+                        onClick = onBlockedAppsClick,
+                        iconRes = R.drawable.ic_tabler_lock,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
                     FokuslahCard {
                         Text(
                             text = stringResource(R.string.home_policy_title),

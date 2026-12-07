@@ -3,12 +3,17 @@ package com.stuckqueuevalley.fokuslah.data.local
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import android.provider.AlarmClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AppCategoryClassifier
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AppPresetCategory
+import com.stuckqueuevalley.fokuslah.domain.enforcement.SystemAppCategory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +27,7 @@ data class LaunchableAppInfo(
     val packageName: String,
     val label: String,
     val isSystemCritical: Boolean,
+    val category: AppPresetCategory? = null,
 )
 
 /**
@@ -127,13 +133,35 @@ class AndroidRuntimeExemptPackagesProvider @Inject constructor(
             val label = runCatching { info.loadLabel(pm)?.toString() }.getOrNull()
                 ?.takeIf { it.isNotBlank() }
                 ?: pkg
+            val isCritical = pkg in exempt
+            val systemCategory = resolveSystemCategory(info.activityInfo?.applicationInfo)
+            val category = if (isCritical) null else AppCategoryClassifier.classify(pkg, systemCategory)
             byPackage[pkg] = LaunchableAppInfo(
                 packageName = pkg,
                 label = label,
-                isSystemCritical = pkg in exempt,
+                isSystemCritical = isCritical,
+                category = category,
             )
         }
         return byPackage.values.sortedBy { it.label.lowercase() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun resolveSystemCategory(appInfo: ApplicationInfo?): SystemAppCategory {
+        if (appInfo == null) return SystemAppCategory.OTHER
+        if ((appInfo.flags and ApplicationInfo.FLAG_IS_GAME) != 0) {
+            return SystemAppCategory.GAME
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return when (appInfo.category) {
+                ApplicationInfo.CATEGORY_GAME -> SystemAppCategory.GAME
+                ApplicationInfo.CATEGORY_SOCIAL -> SystemAppCategory.SOCIAL
+                ApplicationInfo.CATEGORY_VIDEO -> SystemAppCategory.VIDEO
+                ApplicationInfo.CATEGORY_AUDIO -> SystemAppCategory.AUDIO
+                else -> SystemAppCategory.OTHER
+            }
+        }
+        return SystemAppCategory.OTHER
     }
 
     companion object {

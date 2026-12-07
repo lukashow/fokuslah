@@ -230,6 +230,8 @@ fun FokuslahPillButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     @DrawableRes iconRes: Int? = null,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     Button(
         onClick = onClick,
@@ -237,8 +239,8 @@ fun FokuslahPillButton(
         shape = FokuslahPillShape,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = containerColor,
+            contentColor = contentColor,
         ),
         modifier = modifier,
     ) {

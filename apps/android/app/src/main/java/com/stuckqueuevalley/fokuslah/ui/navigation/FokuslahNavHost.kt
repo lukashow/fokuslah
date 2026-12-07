@@ -35,8 +35,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.stuckqueuevalley.fokuslah.BuildConfig
 import com.stuckqueuevalley.fokuslah.R
+import com.stuckqueuevalley.fokuslah.domain.enforcement.AppPresetCategory
 import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistScreen
 import com.stuckqueuevalley.fokuslah.ui.allowlist.AllowlistViewModel
+import com.stuckqueuevalley.fokuslah.ui.allowlist.BlocklistPresetsScreen
+import com.stuckqueuevalley.fokuslah.ui.allowlist.PresetCategoryDetailScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginScreen
 import com.stuckqueuevalley.fokuslah.ui.auth.LoginViewModel
 import com.stuckqueuevalley.fokuslah.ui.block.UnlockViewModel
@@ -71,7 +74,12 @@ object Routes {
     const val COMPANION = "companion"
     const val PERMISSIONS = "permissions"
     const val ALLOWLIST = "allowlist"
+    const val ALLOWLIST_PRESETS = "allowlist/presets"
+    const val ALLOWLIST_PRESET_CATEGORY = "allowlist/presets/{categoryId}"
     const val LOCKDOWN_SCAN = "lockdown_scan"
+
+    fun allowlistPresetCategory(category: AppPresetCategory): String =
+        "allowlist/presets/${category.id}"
 }
 
 private data class BottomTab(
@@ -88,6 +96,32 @@ private val bottomTabs = listOf(
 )
 
 private val topLevelRoutes = bottomTabs.map { it.route }.toSet()
+
+internal fun shouldNavigateToLogin(
+    authState: AuthSessionState,
+    currentRoute: String?,
+): Boolean = authState == AuthSessionState.UNAUTHENTICATED &&
+    currentRoute != null &&
+    currentRoute != Routes.LOGIN
+
+internal fun shouldNavigateToCompanion(
+    openCompanionScreen: Boolean,
+    authState: AuthSessionState,
+    currentRoute: String?,
+): Boolean = openCompanionScreen &&
+    authState == AuthSessionState.AUTHENTICATED &&
+    currentRoute != null
+
+internal fun shouldNavigateToLockdownScan(
+    enableAppBlocking: Boolean,
+    pendingLockdownCode: String?,
+    authState: AuthSessionState,
+    currentRoute: String?,
+): Boolean = enableAppBlocking &&
+    !pendingLockdownCode.isNullOrBlank() &&
+    authState == AuthSessionState.AUTHENTICATED &&
+    currentRoute != null &&
+    currentRoute != Routes.LOCKDOWN_SCAN
 
 @Composable
 fun FokuslahNavHost(
@@ -115,18 +149,16 @@ fun FokuslahNavHost(
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = authState == AuthSessionState.AUTHENTICATED && currentRoute in topLevelRoutes
 
-    LaunchedEffect(authState) {
-        if (authState == AuthSessionState.UNAUTHENTICATED &&
-            navController.currentDestination?.route != Routes.LOGIN
-        ) {
+    LaunchedEffect(authState, currentRoute) {
+        if (shouldNavigateToLogin(authState, currentRoute)) {
             navController.navigate(Routes.LOGIN) {
                 popUpTo(0) { inclusive = true }
             }
         }
     }
 
-    LaunchedEffect(companionState.openCompanionScreen, authState) {
-        if (companionState.openCompanionScreen && authState == AuthSessionState.AUTHENTICATED) {
+    LaunchedEffect(companionState.openCompanionScreen, authState, currentRoute) {
+        if (shouldNavigateToCompanion(companionState.openCompanionScreen, authState, currentRoute)) {
             companionOfferViewModel.consumeNavigationToCompanion()
             navController.navigate(Routes.COMPANION) {
                 launchSingleTop = true
@@ -134,10 +166,13 @@ fun FokuslahNavHost(
         }
     }
 
-    LaunchedEffect(pendingLockdownCode, authState) {
-        if (BuildConfig.ENABLE_APP_BLOCKING &&
-            !pendingLockdownCode.isNullOrBlank() &&
-            authState == AuthSessionState.AUTHENTICATED
+    LaunchedEffect(pendingLockdownCode, authState, currentRoute) {
+        if (shouldNavigateToLockdownScan(
+                enableAppBlocking = BuildConfig.ENABLE_APP_BLOCKING,
+                pendingLockdownCode = pendingLockdownCode,
+                authState = authState,
+                currentRoute = currentRoute,
+            )
         ) {
             navController.navigate(Routes.LOCKDOWN_SCAN) {
                 launchSingleTop = true
@@ -290,11 +325,41 @@ fun FokuslahNavHost(
                 AllowlistScreen(
                     state = state,
                     onSearchChange = vm::onSearchChange,
-                    onToggleFocus = vm::toggleFocus,
-                    onToggleDaily = vm::toggleDaily,
+                    onToggleBlocked = vm::toggleBlocked,
+                    onOpenPresets = { navController.navigate(Routes.ALLOWLIST_PRESETS) },
                     onSave = vm::save,
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(Routes.ALLOWLIST_PRESETS) { entry ->
+                val parentEntry = remember(entry) { navController.getBackStackEntry(Routes.ALLOWLIST) }
+                val vm: AllowlistViewModel = hiltViewModel(parentEntry)
+                val state by vm.state.collectAsStateWithLifecycle()
+                BlocklistPresetsScreen(
+                    state = state,
+                    onCategoryClick = { category ->
+                        navController.navigate(Routes.allowlistPresetCategory(category))
+                    },
+                    onSetCategoryEnabled = vm::setCategoryEnabled,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.ALLOWLIST_PRESET_CATEGORY) { entry ->
+                val category = AppPresetCategory.fromId(entry.arguments?.getString("categoryId"))
+                if (category == null) {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                } else {
+                    val parentEntry = remember(entry) { navController.getBackStackEntry(Routes.ALLOWLIST) }
+                    val vm: AllowlistViewModel = hiltViewModel(parentEntry)
+                    val state by vm.state.collectAsStateWithLifecycle()
+                    PresetCategoryDetailScreen(
+                        category = category,
+                        state = state,
+                        onToggleBlocked = vm::toggleBlocked,
+                        onSave = vm::save,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
             }
             composable(Routes.LOCKDOWN_SCAN) {
                 val vm: LockdownScanViewModel = hiltViewModel()
@@ -337,6 +402,7 @@ fun FokuslahNavHost(
                         }
                     },
                     onDevicesClick = { navController.navigate(Routes.DEVICES) },
+                    onBlockedAppsClick = { navController.navigate(Routes.ALLOWLIST) },
                     phoneBlockingState = if (BuildConfig.ENABLE_APP_BLOCKING) phoneBlockingState else null,
                     onToggleFocusLock = phoneBlockingVm::toggleFocusLock,
                     onToggleDailyLock = phoneBlockingVm::toggleDailyLock,

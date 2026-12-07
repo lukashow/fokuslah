@@ -1,6 +1,7 @@
 package com.stuckqueuevalley.fokuslah.data.local
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -15,6 +16,9 @@ import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.security.KeyStore
 import java.util.Base64
 
 private val Context.tokenDataStore: DataStore<Preferences> by preferencesDataStore(name = "fokuslah_tokens")
@@ -32,13 +36,45 @@ class TokenStore(private val context: Context) : TokenStorage {
 
     private val aead: Aead by lazy {
         AeadConfig.register()
-        val handle: KeysetHandle = AndroidKeysetManager.Builder()
-            .withSharedPref(context, "fokuslah_keyset", "fokuslah_keyset_prefs")
+        val handle = buildKeysetHandle()
+        handle.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
+    }
+
+    private fun buildKeysetHandle(): KeysetHandle {
+        return try {
+            createKeysetHandle()
+        } catch (e: GeneralSecurityException) {
+            resetCorruptedKeyset(e)
+            createKeysetHandle()
+        } catch (e: IOException) {
+            resetCorruptedKeyset(e)
+            createKeysetHandle()
+        }
+    }
+
+    private fun createKeysetHandle(): KeysetHandle =
+        AndroidKeysetManager.Builder()
+            .withSharedPref(context, KEYSET_NAME, KEYSET_PREFS_NAME)
             .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
-            .withMasterKeyUri("android-keystore://fokuslah_master_key")
+            .withMasterKeyUri(MASTER_KEY_URI)
             .build()
             .keysetHandle
-        handle.getPrimitive(RegistryConfiguration.get(), Aead::class.java)
+
+    private fun resetCorruptedKeyset(cause: Exception) {
+        Log.w(TAG, "Recovering from corrupted Tink keyset", cause)
+        context.getSharedPreferences(KEYSET_PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
+        runCatching {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE)
+            keyStore.load(null)
+            if (keyStore.containsAlias(MASTER_KEY_ALIAS)) {
+                keyStore.deleteEntry(MASTER_KEY_ALIAS)
+            }
+        }.onFailure {
+            Log.w(TAG, "Failed to delete AndroidKeyStore master key during recovery", it)
+        }
     }
 
     override val accessToken: Flow<String?> = context.tokenDataStore.data.map { prefs ->
@@ -81,6 +117,12 @@ class TokenStore(private val context: Context) : TokenStorage {
     }
 
     companion object {
+        private const val TAG = "TokenStore"
+        private const val KEYSET_NAME = "fokuslah_keyset"
+        private const val KEYSET_PREFS_NAME = "fokuslah_keyset_prefs"
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val MASTER_KEY_ALIAS = "fokuslah_master_key"
+        private const val MASTER_KEY_URI = "android-keystore://$MASTER_KEY_ALIAS"
         private val KEY_ACCESS = stringPreferencesKey("access_token")
         private val KEY_REFRESH = stringPreferencesKey("refresh_token")
     }
