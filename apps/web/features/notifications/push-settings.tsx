@@ -91,7 +91,6 @@ export function PushSettings() {
   const [supported, setSupported] = useState(false);
   const [permission, setPermission] = useState<BrowserPermission>('default');
   const [cameraPermission, setCameraPermission] = useState<BrowserPermission>('default');
-  const [screenPermission, setScreenPermission] = useState<BrowserPermission>('default');
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -118,7 +117,6 @@ export function PushSettings() {
     }
     // Screen capture permission is not exposed by the Permissions API in any
     // stable browser, so surface it only when the browser supports capture.
-    if (!navigator.mediaDevices?.getDisplayMedia) setScreenPermission('unsupported');
     if (!('serviceWorker' in navigator)) return;
     void navigator.serviceWorker.ready
       .then((registration) => registration.pushManager.getSubscription())
@@ -181,24 +179,6 @@ export function PushSettings() {
     }
   };
 
-  const grantScreen = async () => {
-    setBusy(true);
-    try {
-      // One capture round-trip purely to obtain the browser permission: the
-      // stream is stopped right away (PRV — screen frames are never stored,
-      // logged, or sent anywhere from this surface).
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-      stream.getTracks().forEach((track) => track.stop());
-      setScreenPermission('granted');
-    } catch {
-      // NotSupportedError-type failures mean the browser cannot share at all;
-      // a user cancel (NotAllowedError) keeps the row actionable.
-      setScreenPermission('default');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <Surface className="flex flex-col gap-4" data-testid="pwa-settings">
       <h2 className="text-lg font-medium tracking-tight text-ink dark:text-white">
@@ -219,14 +199,6 @@ export function PushSettings() {
           permission={cameraPermission}
           busy={busy}
           onGrant={() => void grantCamera()}
-          requestLabel={t('grantPermission')}
-        />
-        <PermissionRow
-          icon="device-desktop"
-          label={t('screenPermission')}
-          permission={screenPermission}
-          busy={busy}
-          onGrant={() => void grantScreen()}
           requestLabel={t('grantPermission')}
         />
         {error ? (
