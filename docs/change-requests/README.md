@@ -68,3 +68,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0040](./CR-0040-google-account-password-setup.md) | Independent Web sign-in and signup with verified account linking | APPROVED | P1 (M1-04) | 2026-12-07 |
 | [CR-0041](./CR-0041-resume-web-sign-in-after-mailbox-confirmation.md) | Resume Web sign-in after mailbox confirmation | APPROVED | P1 (M1-04) | 2026-12-07 |
 | [CR-0042](./CR-0042-email-first-web-sign-in.md) | Email-only Web sign-in and a shared registration verification screen | APPROVED | P1 (M1-04) | 2026-12-07 |
+| [CR-0043](./CR-0043-production-mailbox-password-setup.md) | Production password setup and mailbox-confirmed Web linking | APPROVED | P1 (M1-04) | 2026-12-07 |
