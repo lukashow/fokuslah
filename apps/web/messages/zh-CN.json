@@ -326,7 +326,7 @@
     },
     "nav": {
       "label": "主导航",
-      "dashboard": "仪表盘",
+      "dashboard": "主页",
       "focus": "专注",
       "tasks": "任务",
       "analytics": "分析",
@@ -628,7 +628,7 @@
         "accountDisabled": "此账号已停用，请联系支持人员。",
         "signupRequired": "请先完成账号注册，再登录。"
       },
-      "loginSubtitle": "登录后继续你的专注会话。",
+      "loginSubtitle": "登录后继续你的专注时段。",
       "registerSubtitle": "创建账号，开始专注。",
       "showPassword": "显示密码",
       "hidePassword": "隐藏密码",
@@ -821,8 +821,8 @@
     "AUTH_REFRESH_REUSED": "出于安全原因会话已被吊销，请重新登录。",
     "AUTH_SESSION_NOT_FOUND": "该会话已不存在。",
     "GENERIC": "出了点问题，请重试。",
-    "SESSION_ALREADY_ACTIVE": "已有一个专注会话正在进行。",
-    "SESSION_NOT_FOUND": "该专注会话已不存在。",
+    "SESSION_ALREADY_ACTIVE": "已有一个专注时段正在进行。",
+    "SESSION_NOT_FOUND": "该专注时段已不存在。",
     "SESSION_NOT_ENDED": "该会话尚未结束。",
     "SESSION_INVALID_TRANSITION": "当前会话状态不允许该操作。",
     "SESSION_TASK_LIMIT": "一个会话最多可选择五个任务。",
@@ -1619,13 +1619,13 @@
       }
     },
     "setup": {
-      "title": "开始专注会话",
+      "title": "开始专注时段",
       "body": "选择要处理的任务，设置计时器并开始。",
       "loading": "正在加载任务…",
       "error": "无法加载任务。",
       "retry": "重试",
-      "defaultName": "专注会话",
-      "defaultActivity": "专注会话",
+      "defaultName": "专注时段",
+      "defaultActivity": "专注时段",
       "generate": {
         "button": "帮我生成",
         "generating": "生成中…",
@@ -1646,7 +1646,7 @@
         "WORK": "工作",
         "PERSONAL_PROJECT": "个人项目"
       },
-      "intendedActivity": "会话描述",
+      "intendedActivity": "描述",
       "intendedActivityPlaceholder": "例如：起草第三章大纲并检查引言。",
       "tasks": {
         "label": "你在做什么？",
@@ -1685,14 +1685,14 @@
       "start": "开始会话",
       "starting": "正在开始…",
       "cancel": "取消",
-      "ongoingTitle": "已有专注会话正在进行",
+      "ongoingTitle": "已有专注时段正在进行",
       "ongoingBody": "\"{name}\" 仍在其他设备或标签页中进行。",
       "ongoingContinue": "在此设备继续",
       "ongoingEnd": "立即结束",
       "ongoingDismissing": "正在结束…"
     },
     "session": {
-      "title": "专注会话",
+      "title": "专注时段",
       "loading": "正在加载会话…",
       "error": "无法加载该会话。",
       "backToSetup": "返回设置",
@@ -1768,7 +1768,7 @@
       "prepare": {
         "eyebrow": "准备",
         "title": "准备开始",
-        "body": "专注会话即将开始。请安顿好，并关闭可能让你分心的事物。",
+        "body": "专注时段即将开始。请安顿好，并关闭可能让你分心的事物。",
         "remaining": "{time} 后开始",
         "anotherMinute": "再给我一分钟",
         "extendHint": "只能在最后 30 秒内延长一分钟。",
@@ -1820,9 +1820,9 @@
         "progress": "完成目标的 {percent}%"
       },
       "tasks": "任务",
-      "tasksCompleted": "本次会话完成",
+      "tasksCompleted": "本次专注时段完成",
       "noTasksCompleted": "没有完成任务。",
-      "tasksAdded": "本次会话新增",
+      "tasksAdded": "本次专注时段新增",
       "noTasksAdded": "没有新增任务。",
       "historyLink": "查看历史",
       "newSession": "新会话",
@@ -1834,7 +1834,7 @@
     },
     "history": {
       "title": "专注历史",
-      "body": "已经结束的专注会话。",
+      "body": "已经结束的专注时段。",
       "loading": "正在加载历史…",
       "error": "无法加载历史记录。",
       "retry": "重试",
@@ -2000,14 +2000,14 @@
     "back": "返回专注设置"
   },
   "dashboard": {
-    "title": "仪表盘",
+    "title": "主页",
     "body": "你的目标、今天的专注记录和下一步。",
-    "loading": "正在加载仪表盘…",
-    "error": "无法加载仪表盘。",
+    "loading": "正在加载主页…",
+    "error": "无法加载主页。",
     "retry": "重试",
-    "activeSession": "专注会话“{name}”正在进行",
+    "activeSession": "专注时段“{name}”正在进行",
     "analyticsLink": "打开分析",
-    "startFocus": "开始专注会话",
+    "startFocus": "开始专注时段",
     "empty": "完成第一次会话后即可查看目标进展。",
     "emptyCta": "开始第一次会话",
     "quickFocus": {
@@ -2015,7 +2015,7 @@
       "action": "开始会话"
     },
     "presets": {
-      "title": "专注会话",
+      "title": "专注时段",
       "subtitle": "选择预设，或规划下一步。",
       "classicTitle": "经典",
       "extendedTitle": "加长",
@@ -2126,7 +2126,7 @@
     "error": "无法加载分析。",
     "retry": "重试",
     "empty": "完成第一次会话后即可查看分析。",
-    "emptyCta": "开始专注会话",
+    "emptyCta": "开始专注时段",
     "units": {
       "minutes": "{minutes} 分钟",
       "hoursMinutes": "{hours} 小时 {minutes} 分钟"
@@ -2692,7 +2692,7 @@
       "canyon": "动画峡谷",
       "canyonBody": "跟随本地时间变化的实时风景",
       "youtube": "YouTube 视频",
-      "youtubeBody": "在专注会话背后播放你保存的 YouTube 链接",
+      "youtubeBody": "在专注时段背后播放你保存的 YouTube 链接",
       "fireplace": "温馨壁炉",
       "fireplaceBody": "跳动的火焰、飘雪和滴答时钟"
     }

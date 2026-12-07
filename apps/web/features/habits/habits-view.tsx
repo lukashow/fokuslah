@@ -491,7 +491,7 @@ export function HabitsView() {
             </Surface>
           ) : null}
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 py-4">
             <p className="text-xs text-muted-foreground">
               {t('activeCount', {
                 count: habits.data?.filter((habit) => !habit.archivedAt).length ?? 0,
