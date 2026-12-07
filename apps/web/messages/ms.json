@@ -651,8 +651,6 @@
       "signIn": "Log masuk",
       "resetSent": "Jika ada akaun yang menggunakan e-mel ini, kami akan menghantar pautan tetapan semula. Semak alamat e-mel dan folder spam anda, atau cuba kaedah log masuk yang asal.",
       "signingIn": "Sedang melog masuk…",
-      "usePassword": "Gunakan kata laluan",
-      "useEmailLink": "Gunakan pautan e-mel",
       "creatingAccount": "Sedang mencipta akaun anda…",
       "waitingTitle": "Semak peti masuk anda",
       "waitingForVerification": "Buka pautan pengesahan dalam e-mel anda. Biarkan tab ini terbuka dan anda akan dilog masuk selepas alamat e-mel disahkan.",

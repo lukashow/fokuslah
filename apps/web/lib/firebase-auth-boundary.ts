@@ -129,13 +129,6 @@ export function emailSignInEnabled(): boolean {
   );
 }
 
-export function passwordSignInOptionEnabled(): boolean {
-  return (
-    emailSignInEnabled() &&
-    process.env.NEXT_PUBLIC_FEATURE_FIREBASE_PASSWORD_SIGN_IN_OPTION === 'true'
-  );
-}
-
 /** Recognize the exact dummy configuration used by the local UI preview. */
 export function isAuthUiPreview(): boolean {
   return (

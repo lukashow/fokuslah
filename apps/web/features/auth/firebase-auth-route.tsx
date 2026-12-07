@@ -17,7 +17,6 @@ import {
   firebaseLoginTarget,
   isAuthUiPreview,
   mailboxLinkingEnabled,
-  passwordSignInOptionEnabled,
 } from '@/lib/firebase-auth-boundary';
 import { useAuthStore } from '@/providers/auth-provider';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -68,7 +67,6 @@ type SignInContext = {
   socialProvider?: SocialProvider;
   /** The credential came from the email/password form, not a provider redirect. */
   emailPassword?: boolean;
-  existingPasswordOnly?: boolean;
 };
 const loadFirebase = () => import('./firebase-client');
 const PROVIDER_ACCOUNT_CONFLICT = 'auth/account-exists-with-different-credential';
@@ -193,7 +191,6 @@ function FirebaseCredentials({
   const appSession = useAuthStore((state) => state.session);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [passwordSelected, setPasswordSelected] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [setup, setSetup] = useState<VerifiedSignup>();
@@ -260,9 +257,6 @@ function FirebaseCredentials({
   const signupProofTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const signup = route === 'register';
   const forgot = route === 'forgot';
-  const emailFirstLogin = route === 'login' && !reauth && emailSignInEnabled();
-  const showPasswordOption = emailFirstLogin && passwordSignInOptionEnabled();
-  const existingPasswordOnly = showPasswordOption && passwordSelected;
   const [showReturn, setShowReturn] = useState(false);
   const [signupNavigating, setSignupNavigating] = useState(false);
   const settleSession = useCallback(
@@ -450,13 +444,7 @@ function FirebaseCredentials({
   const finish = useCallback(
     async (
       user: FirebaseUser,
-      {
-        githubAccessToken,
-        socialProvider,
-        emailPassword,
-        existingPasswordOnly,
-        verificationAttempt,
-      }: SignInContext = {},
+      { githubAccessToken, socialProvider, emailPassword, verificationAttempt }: SignInContext = {},
     ) => {
       if (socialProvider === 'github' && !hasUsableGitHubEmail(user.email)) {
         const { sdk, openFirebase } = await loadFirebase();
@@ -466,11 +454,6 @@ function FirebaseCredentials({
         return;
       }
       if (!user.emailVerified && !githubAccessToken && !reauth) {
-        if (existingPasswordOnly) {
-          await signOutAbandonedUser(user);
-          setError('auth/invalid-credential');
-          return;
-        }
         await sendVerification(user, verificationAttempt);
         return;
       }
@@ -498,11 +481,7 @@ function FirebaseCredentials({
           return;
         }
         // Neither provider return nor verified credentials supply current Terms consent.
-        if (
-          !existingPasswordOnly &&
-          code === 'AUTH_FIREBASE_SIGNUP_REQUIRED' &&
-          (emailPassword || socialProvider)
-        ) {
+        if (code === 'AUTH_FIREBASE_SIGNUP_REQUIRED' && (emailPassword || socialProvider)) {
           prepareSignup(user, githubAccessToken);
           return;
         }
@@ -510,10 +489,6 @@ function FirebaseCredentials({
       await sdk.signOut(await openFirebase());
       if (!data) {
         const code = authErrorCode(error, 'GENERIC');
-        if (existingPasswordOnly && code === 'AUTH_FIREBASE_SIGNUP_REQUIRED') {
-          setError('auth/invalid-credential');
-          return;
-        }
         if (
           socialProvider &&
           mailboxLinkingEnabled() &&
@@ -666,7 +641,7 @@ function FirebaseCredentials({
           setNotice('emailSignInRequested');
         }
       };
-      if (emailFirstLogin && !existingPasswordOnly) {
+      if (route === 'login' && !reauth && emailSignInEnabled()) {
         await requestEmailSignIn();
         return;
       }
@@ -735,7 +710,7 @@ function FirebaseCredentials({
           result = await sdk.signInWithEmailAndPassword(auth, address, password);
         } catch (reason) {
           if (attempt && !attempt.isActive()) return;
-          if (!existingPasswordOnly && (await requestMailboxPassword(reason))) return;
+          if (await requestMailboxPassword(reason)) return;
           if (!registration || !invalidEmailCredentials(reason)) throw reason;
           setError('policyRejected');
           return;
@@ -748,7 +723,6 @@ function FirebaseCredentials({
       setPassword('');
       await finish(result.user, {
         emailPassword: true,
-        existingPasswordOnly,
         verificationAttempt: attempt,
       });
     }, !reauth && !forgot);
@@ -997,21 +971,6 @@ function FirebaseCredentials({
                   onChange={(event) => setEmail(event.target.value)}
                 />
               </label>
-              {showPasswordOption ? (
-                <button
-                  type="button"
-                  className="justify-self-start rounded-control text-sm font-semibold text-foreground underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-expanded={existingPasswordOnly}
-                  aria-controls={existingPasswordOnly ? 'auth-existing-password' : undefined}
-                  onClick={() => {
-                    setPassword('');
-                    setError('');
-                    setPasswordSelected(!existingPasswordOnly);
-                  }}
-                >
-                  {t(existingPasswordOnly ? 'useEmailLink' : 'usePassword')}
-                </button>
-              ) : null}
               {signup && !finishing ? (
                 <FirebasePasswordField
                   value={password}
@@ -1021,9 +980,8 @@ function FirebaseCredentials({
                     if (error === 'policyRejected') setError('');
                   }}
                 />
-              ) : !forgot && (!emailFirstLogin || existingPasswordOnly) ? (
+              ) : !forgot && (route !== 'login' || reauth || !emailSignInEnabled()) ? (
                 <AuthPasswordInput
-                  id={existingPasswordOnly ? 'auth-existing-password' : undefined}
                   label={t('password')}
                   required
                   autoComplete="current-password"

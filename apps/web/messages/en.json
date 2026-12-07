@@ -651,8 +651,6 @@
       "signIn": "Sign in",
       "resetSent": "If an account exists for this email, we’ll send a reset link. Check the address and your spam folder, or try the sign-in method you originally used.",
       "signingIn": "Signing you in…",
-      "usePassword": "Use a password",
-      "useEmailLink": "Use an email link",
       "creatingAccount": "Creating your account…",
       "waitingTitle": "Check your inbox",
       "waitingForVerification": "Open the verification link in your email. Keep this tab open and we will sign you in when your address is verified.",

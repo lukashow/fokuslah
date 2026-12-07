@@ -491,85 +491,26 @@ it('CR-0042 requests email sign-in from the normal form without showing a passwo
   expect(container.querySelector('h1')?.textContent).toBe('waitingTitle');
 });
 
-function enablePasswordOption() {
+it('CR-0044 keeps both social methods on email-first Login without a password option', async () => {
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'true');
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_PASSWORD_SIGN_IN_OPTION', 'true');
-}
-
-async function clickMode(label: string) {
-  const button = [...container.querySelectorAll('button')].find((item) => item.textContent === label);
-  expect(button).toBeDefined();
-  await act(async () => button?.click());
-}
-
-it('CR-0043 keeps email-only Login as the default and clears the password on return to email', async () => {
-  enablePasswordOption();
   await mount('login');
+
+  expect(container.querySelector('input[type="email"]')).not.toBeNull();
   expect(container.querySelector('input[type="password"]')).toBeNull();
-  expect(container.querySelector('button[aria-expanded="false"]')?.textContent).toBe('usePassword');
-  await clickMode('usePassword');
-  const field = container.querySelector<HTMLInputElement>('input[type="password"]');
-  expect(field).not.toBeNull();
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, 'secret');
-    field?.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await clickMode('useEmailLink');
-  expect(container.querySelector('input[type="password"]')).toBeNull();
-  await clickMode('usePassword');
-  expect(container.querySelector<HTMLInputElement>('input[type="password"]')?.value).toBe('');
-  expect(fixture.post).not.toHaveBeenCalled();
+  const buttons = [...container.querySelectorAll('button')].map((button) => button.textContent);
+  expect(buttons).toEqual(expect.arrayContaining(['google', 'github']));
+  expect(buttons).not.toContain('usePassword');
 });
 
-it('CR-0043 exchanges an existing verified password through the original Login broker', async () => {
-  enablePasswordOption();
-  await mount('login');
-  await clickMode('usePassword');
-  fixture.signIn.mockResolvedValueOnce({
-    user: { emailVerified: true, getIdToken: async () => 'existing-password-id' },
-  });
-  fixture.post.mockResolvedValueOnce({
-    data: {
-      accessToken: 'fixture-app-token',
-      accessTokenExpiresAt: '2026-12-07T12:00:00Z',
-      user: { id: 'existing-account', status: 'ACTIVE', onboarding: { completed: true } },
-    },
-  });
-  await submitEmailLogin();
-  expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
-    body: { intent: 'LOGIN', idToken: 'existing-password-id' },
-  });
-  expect(fixture.session).toHaveBeenCalledWith(expect.objectContaining({ userId: 'existing-account' }));
-  expect(fixture.createUser).not.toHaveBeenCalled();
-});
+it('CR-0044 retains a password field on Register and on flag-off Login', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'true');
+  await mount('register');
+  expect(container.querySelector('input[type="password"]')).not.toBeNull();
 
-it('CR-0043 wrong passwords never request a setup email even with the emulator enabled', async () => {
-  enablePasswordOption();
-  vi.stubEnv('NODE_ENV', 'development');
-  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', 'http://127.0.0.1:9099');
-  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_MAILBOX_LINKING', 'true');
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'false');
   await mount('login');
-  await clickMode('usePassword');
-  fixture.signIn.mockRejectedValueOnce(Object.assign(new Error(), { code: 'auth/invalid-credential' }));
-  await submitEmailLogin();
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain('invalidCredential');
-  expect(fixture.post).not.toHaveBeenCalled();
-  expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
-});
-
-it('CR-0043 an upstream password without an existing app account cannot enter signup from the option', async () => {
-  enablePasswordOption();
-  await mount('login');
-  await clickMode('usePassword');
-  fixture.signIn.mockResolvedValueOnce({
-    user: { emailVerified: true, getIdToken: async () => 'upstream-only' },
-  });
-  brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
-  await submitEmailLogin();
-  expect(fixture.signOut).toHaveBeenCalledOnce();
-  expect(fixture.session).not.toHaveBeenCalled();
-  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain('invalidCredential');
+  expect(container.querySelector('input[type="password"]')).not.toBeNull();
 });
 
 it('CR-0042 turns an existing register address into a sign-in email without using its proposed password', async () => {
