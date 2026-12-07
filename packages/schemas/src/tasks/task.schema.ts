@@ -4,11 +4,12 @@ import { isoDateTime } from '../common/iso-datetime';
 import { PaginationQuerySchema, paginated } from '../common/pagination.schema';
 
 const LocalDate = z.iso.date();
+export const TASK_NOTES_MAX_LENGTH = 5000;
 
 export const TaskSchema = z.object({
   id: z.uuid(),
   title: z.string().min(1).max(200),
-  notes: z.string().max(5000).nullable(),
+  notes: z.string().max(TASK_NOTES_MAX_LENGTH).nullable(),
   status: z.enum(TASK_STATUSES),
   priority: z.enum(TASK_PRIORITIES),
   dueDate: LocalDate.nullable(),
@@ -25,7 +26,7 @@ export type Task = z.infer<typeof TaskSchema>;
 /** `POST /tasks` (FR-TLS-01); `createdInSessionId` is set by the session panel. */
 export const CreateTaskSchema = z.strictObject({
   title: z.string().trim().min(1).max(200),
-  notes: z.string().max(5000).nullable().optional(),
+  notes: z.string().max(TASK_NOTES_MAX_LENGTH).nullable().optional(),
   priority: z.enum(TASK_PRIORITIES).optional(),
   dueDate: LocalDate.nullable().optional(),
   estimatedMinutes: z.int().min(5).max(600).nullable().optional(),
@@ -38,7 +39,7 @@ export type CreateTaskInput = z.infer<typeof CreateTaskSchema>;
 export const UpdateTaskSchema = z
   .strictObject({
     title: z.string().trim().min(1).max(200).optional(),
-    notes: z.string().max(5000).nullable().optional(),
+    notes: z.string().max(TASK_NOTES_MAX_LENGTH).nullable().optional(),
     priority: z.enum(TASK_PRIORITIES).optional(),
     dueDate: LocalDate.nullable().optional(),
     estimatedMinutes: z.int().min(5).max(600).nullable().optional(),
@@ -69,9 +70,10 @@ export const ReorderTasksSchema = z.strictObject({
   ids: z.array(z.uuid()).min(1).max(2000),
 });
 
-/** `POST /tasks/fill`: fill task priority and estimate from its title. */
+/** `POST /tasks/fill`: fill task priority and estimate from its title and optional notes. */
 export const TaskFillRequestSchema = z.strictObject({
   title: z.string().trim().min(1).max(200),
+  notes: z.string().max(TASK_NOTES_MAX_LENGTH).optional(),
 });
 
 export const TaskFillResultSchema = z.strictObject({
