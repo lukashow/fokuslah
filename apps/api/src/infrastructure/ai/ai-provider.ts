@@ -34,6 +34,8 @@ export type JsonGenerationInput = {
   data?: unknown;
   /** Optional PDF/image parts for multimodal extraction; never logged or stored. */
   files?: readonly AiFileInput[];
+  /** Explicit opt-in for supported text models; screening uses a separate call. */
+  reasoningEffort?: 'high';
   system?: string;
   signal?: AbortSignal;
 };

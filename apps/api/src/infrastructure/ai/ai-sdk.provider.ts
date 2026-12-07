@@ -64,6 +64,7 @@ type Generate = (options: ReturnType<typeof request>) => Promise<{ object: unkno
 type JsonRequest = {
   model: LanguageModel;
   schema: JsonGenerationInput['schema'];
+  providerOptions?: { openai: { reasoningEffort: 'high' } };
   system: string;
   abortSignal: AbortSignal;
   maxRetries: number;
@@ -78,6 +79,7 @@ export class AiSdkProvider implements AiProvider {
   private readonly logger = new Logger(AiSdkProvider.name);
   private readonly model: LanguageModel;
   private readonly jsonModel: LanguageModel;
+  private readonly highEffortIlmuModel?: LanguageModel;
   private readonly provider: Options['provider'];
   private readonly modelName: string;
   private readonly jsonModelName: string;
@@ -91,7 +93,7 @@ export class AiSdkProvider implements AiProvider {
   ) {
     // A validated server-side selection; do not fall back to SDK gateway/base URL environment variables.
     this.provider = options.provider;
-    const createModel = (name: string) =>
+    const createModel = (name: string, ilmuEffort: 'low' | 'high' = 'low') =>
       options.provider === 'anthropic'
         ? createAnthropic({
             apiKey: options.apiKey,
@@ -104,7 +106,7 @@ export class AiSdkProvider implements AiProvider {
             fetch: (url, init) =>
               globalThis.fetch(url, {
                 ...init,
-                ...(options.provider === 'ilmu' && { body: ilmuChatBody(init?.body) }),
+                ...(options.provider === 'ilmu' && { body: ilmuChatBody(init?.body, ilmuEffort) }),
                 redirect: 'error',
               }),
           }).chat(name);
@@ -121,6 +123,9 @@ export class AiSdkProvider implements AiProvider {
     this.model = quiet(createModel(options.model));
     this.jsonModelName = options.textModel ?? options.model;
     this.jsonModel = quiet(createModel(this.jsonModelName));
+    if (options.provider === 'ilmu' && /^(ilmu-glm-5[.]3)(-flashx?)?$/.test(this.jsonModelName)) {
+      this.highEffortIlmuModel = quiet(createModel(this.jsonModelName, 'high'));
+    }
     this.modelName = options.model;
     this.timeoutMs = options.timeoutMs;
   }
@@ -189,6 +194,16 @@ export class AiSdkProvider implements AiProvider {
           ? input.prompt
           : `${input.prompt}\n\n<<<DATA>>>\n${JSON.stringify(input.data)}\n<<<END_DATA>>>`;
       const vision = Boolean(input.files?.length);
+      const high = !vision && input.reasoningEffort === 'high';
+      const openAiHigh =
+        high &&
+        this.provider === 'openai' &&
+        /^(o[134](?:-mini)?|gpt-5(?:[.][12])?(?:-mini|-nano)?)(?:-\d{4}-\d{2}-\d{2})?$/.test(
+          this.jsonModelName,
+        );
+      const model = vision
+        ? this.model
+        : ((high ? this.highEffortIlmuModel : undefined) ?? this.jsonModel);
       const content: UserContent = vision
         ? [
             { type: 'text', text: prompt },
@@ -210,7 +225,8 @@ export class AiSdkProvider implements AiProvider {
         : prompt;
       const result = await Promise.race([
         this.generateJsonObject({
-          model: vision ? this.model : this.jsonModel,
+          model,
+          ...(openAiHigh && { providerOptions: { openai: { reasoningEffort: 'high' as const } } }),
           schema: input.schema,
           system: input.system ?? JSON_SYSTEM,
           ...(vision ? { messages: [{ role: 'user' as const, content }] } : { prompt }),

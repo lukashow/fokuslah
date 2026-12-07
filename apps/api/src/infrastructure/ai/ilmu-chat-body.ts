@@ -4,7 +4,7 @@ function record(value: unknown): value is Record<string, unknown> {
 
 // The pinned chat adapter adds json_schema.strict even without providerOptions.
 // Only change the SDK envelope, never user text, image data or the schema itself.
-export function ilmuChatBody(body: unknown): string {
+export function ilmuChatBody(body: unknown, effort: 'low' | 'high' = 'low'): string {
   if (typeof body === 'string') {
     const request: unknown = JSON.parse(body);
     if (record(request) && record(request.response_format)) {
@@ -17,7 +17,7 @@ export function ilmuChatBody(body: unknown): string {
         delete format.json_schema.strict;
         delete request.store;
         if (typeof request.model === 'string' && request.model.startsWith('ilmu-glm-')) {
-          request.reasoning_effort = 'low';
+          request.reasoning_effort = effort;
         }
         return JSON.stringify(request);
       }

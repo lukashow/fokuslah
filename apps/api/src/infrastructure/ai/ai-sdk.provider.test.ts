@@ -217,6 +217,36 @@ describe('AiSdkProvider (offline)', () => {
     });
   });
 
+  it('sends high effort only for opted-in ILMU text calls, even when screening uses the same model', async () => {
+    const model = 'ilmu-glm-5.3-flash';
+    const schema = z.object({ subject: z.string() });
+    const json = JSON.stringify({ subject: 'task' });
+    const transport = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(response(json))
+      .mockResolvedValueOnce(response(JSON.stringify(verdict)))
+      .mockResolvedValueOnce(response(json));
+    const provider = new AiSdkProvider({ ...ilmu, model, textModel: model }, clock);
+    await provider.generateJson({ schema, prompt: 'Task', reasoningEffort: 'high' });
+    await provider.classifyScreen(input);
+    await provider.generateJson({ schema, prompt: 'Unchanged text caller' });
+    expect(
+      transport.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).reasoning_effort),
+    ).toEqual(['high', 'low', 'low']);
+  });
+
+  it('preserves the default when the configured ILMU text model does not support high effort', async () => {
+    const schema = z.object({ subject: z.string() });
+    const transport = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => response(JSON.stringify({ subject: 'task' })));
+    const provider = new AiSdkProvider({ ...ilmu, textModel: 'non-reasoning-fixture' }, clock);
+    await provider.generateJson({ schema, prompt: 'Task', reasoningEffort: 'high' });
+    expect(JSON.parse(String(transport.mock.calls[0]?.[1]?.body))).not.toHaveProperty(
+      'reasoning_effort',
+    );
+  });
+
   it('rechecks authorization before a schema retry and never sends an image after revocation', async () => {
     let revoked = false;
     const transport = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
