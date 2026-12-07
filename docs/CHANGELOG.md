@@ -91,6 +91,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Keep Playwright fixtures out of production Web image typechecking without removing them from the workspace checks (CR-0046).
 - **api, extension:** Serve the pre-blocklist `android` shape (`allowedPackages: []`) on HTTP and Socket.IO `enforcement:state` responses to legacy Chrome Web Store / Firefox Add-ons extensions that do not advertise schema v2 (`X-Fokuslah-Enforcement-Schema: 2` / `enforcementSchema: 2`), while keeping canonical blocklist responses for Web, Android, and updated extensions and making the extension parser tolerate future Android-only schema changes (M8-03).
 - **web/auth:** Only include GitHub access proof for GitHub when verifying or adding a sign-in method in Account Settings (CR-0033).
 
