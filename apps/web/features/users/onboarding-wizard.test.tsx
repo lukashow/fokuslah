@@ -196,7 +196,7 @@ it('requires the privacy agreement and grants monitoring consent before advancin
   expect(container.textContent).toContain('checkboxNote');
   expect(container.textContent).toContain('consentNote');
 
-  const checkbox = container.querySelector<HTMLInputElement>('input[type=checkbox]');
+  const checkbox = container.querySelector<HTMLElement>('[role=checkbox]');
   expect(checkbox).not.toBeNull();
   const complete = Array.from(container.querySelectorAll('button')).find(
     (candidate) => candidate.textContent?.trim() === 'completeSetup',

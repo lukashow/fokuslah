@@ -10,7 +10,7 @@ import {
   type Weekday,
 } from '@fokuslah/shared';
 import type { CreateHabitInput, HabitPlanItem, HabitWithStats } from '@fokuslah/schemas';
-import { Icon, Input } from '@fokuslah/ui';
+import { Checkbox, Icon, Input } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
 import { Badge, PillButton, Surface, Skeleton } from '@/components/design';
 import {
@@ -498,10 +498,9 @@ export function HabitsView() {
               })}
             </p>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={includeArchived}
-                onChange={(event) => setIncludeArchived(event.target.checked)}
+                onCheckedChange={(value) => setIncludeArchived(value === true)}
               />
               {t('includeArchived')}
             </label>

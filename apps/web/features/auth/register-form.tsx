@@ -1,7 +1,9 @@
 'use client';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { APP_ROUTES, TERMS_VERSION } from '@fokuslah/shared';
+import { Checkbox } from '@fokuslah/ui';
 import { Link } from '@/i18n/navigation';
 import { AuthForm } from './auth-form';
 import { AuthErrorAlert } from './auth-error-alert';
@@ -17,6 +19,7 @@ export function RegisterForm() {
   const tError = useTranslations('errors');
   const router = useRouter();
   const register = useRegisterMutation();
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -47,6 +50,7 @@ export function RegisterForm() {
         submitting={t('register.submitting')}
         busy={register.isPending}
         onSubmit={async (values) => {
+          if (!acceptedTerms) return;
           try {
             await register.mutateAsync({
               email: values.email ?? '',
@@ -62,7 +66,10 @@ export function RegisterForm() {
         }}
       >
         <label className="flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-          <input type="checkbox" name="acceptTerms" required className="accent-ink" />
+          <Checkbox
+            checked={acceptedTerms}
+            onCheckedChange={(value) => setAcceptedTerms(value === true)}
+          />
           {t('register.acceptTerms')}
         </label>
       </AuthForm>

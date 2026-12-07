@@ -189,7 +189,7 @@ it.each(['login', 'register'] as const)(
     expect(container.querySelector('[class~="icon-[tabler--brand-google]"]')).not.toBeNull();
     expect(container.querySelector('[class~="icon-[tabler--brand-github]"]')).not.toBeNull();
     expect(container.querySelector('input[type="email"]')).not.toBeNull();
-    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(container.querySelector('[role="checkbox"]')).toBeNull();
     expect(container.querySelector('input[autocomplete="nickname"]')).toBeNull();
     expect(container.querySelector('input[type="password"]')).not.toBeNull();
     expect(Boolean(container.querySelector('a[href="/login"]'))).toBe(route === 'register');
@@ -420,7 +420,7 @@ async function fillSetupName(name = 'Fixture Student') {
 }
 
 async function acceptSetupTerms() {
-  const toggle = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  const toggle = container.querySelector<HTMLElement>('[role="checkbox"]');
   expect(toggle).not.toBeNull();
   await act(async () => toggle?.click());
 }
@@ -559,7 +559,7 @@ it('regression: verified email login without an account offers explicit signup',
     body: { intent: 'LOGIN', idToken: 'fixture-id' },
   });
   expect(container.querySelector('h1')?.textContent).toBe('finishAccountSetup');
-  expect(container.querySelector('input[type=checkbox]')).not.toBeNull();
+  expect(container.querySelector('[role="checkbox"]')).not.toBeNull();
   expect(container.querySelector('input[autocomplete="nickname"]')).not.toBeNull();
   expect(container.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
   expect(fixture.signOut).not.toHaveBeenCalled();
@@ -570,7 +570,7 @@ it('regression: verified email login without an account offers explicit signup',
       user: { id: 'fixture-user', status: 'ACTIVE', onboarding: { completed: false } },
     },
   });
-  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+  const terms = container.querySelector<HTMLElement>('[role="checkbox"]')!;
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
   await act(async () => terms.click());
   expect(submit.disabled).toBe(true);
@@ -604,7 +604,7 @@ it('requires Terms for a verified identity with no Fokuslah! account', async () 
   expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
     body: { intent: 'LOGIN', idToken: 'fixture-id' },
   });
-  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(container.querySelector('[role="checkbox"]')?.getAttribute('aria-checked')).toBe('false');
   expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
 });
 
@@ -645,7 +645,7 @@ it('CR-0031: a returning but unverified email can receive a link without accepti
   expect(fixture.createUser).toHaveBeenCalledOnce();
   expect(fixture.sendEmailVerification).toHaveBeenCalledOnce();
   expect(fixture.post).not.toHaveBeenCalled();
-  expect(container.querySelector('input[type=checkbox]')).toBeNull();
+  expect(container.querySelector('[role="checkbox"]')).toBeNull();
   expect(container.querySelector('[role=status]')?.textContent).toBe('waitingForVerification');
 });
 
@@ -663,7 +663,7 @@ it('CR-0030: signs in a verified linked account from registration without Terms 
   await submitEmailSignup({ password: 'existing' });
   expect(fixture.createUser).not.toHaveBeenCalled();
   expect(fixture.signIn).toHaveBeenCalledOnce();
-  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')).toBeNull();
+  expect(container.querySelector<HTMLElement>('[role="checkbox"]')).toBeNull();
   expect(container.querySelector('input[minlength="2"]')).toBeNull();
   expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
     body: { intent: 'LOGIN', idToken: 'fixture-id' },
@@ -696,9 +696,9 @@ it('regression: a new GitHub user returned to localized login can finish explici
   brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('login');
   expect(container.querySelector('h1')?.textContent).toBe('finishAccountSetup');
-  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+  const terms = container.querySelector<HTMLElement>('[role="checkbox"]')!;
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
-  expect(terms.checked).toBe(false);
+  expect(terms.getAttribute('aria-checked')).toBe('false');
   expect(submit.disabled).toBe(true);
   expect(fixture.signOut).not.toHaveBeenCalled();
   expect(fixture.sendEmailVerification).not.toHaveBeenCalled();
@@ -737,7 +737,9 @@ it('opens the Terms form on a register return only after LOGIN reports signup re
   brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('register');
   expect(container.querySelector('h1')?.textContent).toBe('finishAccountSetup');
-  expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(false);
+  expect(
+    container.querySelector<HTMLElement>('[role="checkbox"]')?.getAttribute('aria-checked'),
+  ).toBe('false');
   expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/firebase', {
     body: { intent: 'LOGIN', idToken: 'fixture-id', githubAccessToken: 'fixture-proof' },
   });
@@ -767,7 +769,7 @@ it('regression: omits the redundant sign-in link on signup confirmation only (CR
   brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('register');
 
-  expect(container.querySelector('input[type=checkbox]')).not.toBeNull();
+  expect(container.querySelector('[role="checkbox"]')).not.toBeNull();
   expect(container.querySelector('a[href="/login"]')).toBeNull();
 });
 
@@ -777,7 +779,7 @@ it('regression: holds signup progress until the onboarding transition (CR-0030)'
   await mount('login');
   const result = Promise.withResolvers<typeof authenticated>();
   fixture.post.mockReturnValueOnce(result.promise);
-  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]');
+  const terms = container.querySelector<HTMLElement>('[role="checkbox"]');
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]');
   expect(terms).not.toBeNull();
   expect(submit).not.toBeNull();
@@ -822,7 +824,7 @@ it('keeps GitHub proof for a signup retry after a transient failure', async () =
     },
   });
   await mount('register');
-  const terms = container.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+  const terms = container.querySelector<HTMLElement>('[role="checkbox"]')!;
   const submit = container.querySelector<HTMLButtonElement>('button[type=submit]')!;
   await act(async () => terms.click());
   await fillSetupName();
@@ -830,7 +832,9 @@ it('keeps GitHub proof for a signup retry after a transient failure', async () =
   expect(container.querySelector('[role=alert]')?.textContent).toBe(
     'credentialErrors.signupFailed',
   );
-  expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(true);
+  expect(
+    container.querySelector<HTMLElement>('[role="checkbox"]')?.getAttribute('aria-checked'),
+  ).toBe('true');
   const retry = container.querySelector<HTMLButtonElement>('button[type=submit]');
   expect(retry?.disabled).toBe(false);
   await act(async () => retry?.click());
@@ -863,7 +867,7 @@ it('signs an existing GitHub user in without showing the Terms form', async () =
     },
   });
   await mount('login');
-  expect(container.querySelector('input[type=checkbox]')).toBeNull();
+  expect(container.querySelector('[role="checkbox"]')).toBeNull();
   expect(container.querySelector('h1')?.textContent).toBe('loginTitle');
   expect(fixture.post).toHaveBeenCalledTimes(1);
   expect(fixture.session).toHaveBeenCalledWith(expect.objectContaining({ userId: 'fixture-user' }));
@@ -922,7 +926,9 @@ it.each(['google', 'github'] as const)(
     fixture.post.mockResolvedValueOnce(authenticated);
     await mount('register');
     expect(fixture.post.mock.calls.map(([, request]) => request.body.intent)).toEqual(['LOGIN']);
-    expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(false);
+    expect(
+      container.querySelector<HTMLElement>('[role="checkbox"]')?.getAttribute('aria-checked'),
+    ).toBe('false');
     await fillSetupName();
     expect(container.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
     await acceptSetupTerms();
@@ -950,8 +956,8 @@ it.each(['google', 'github'] as const)(
     socialReturn(provider);
     brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
     await mount('login');
-    expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(
-      false,
+    expect(container.querySelector('[role="checkbox"]')?.getAttribute('aria-checked')).toBe(
+      'false',
     );
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(
       true,
@@ -1199,7 +1205,7 @@ it('regression: a stale pre-redirect consent never triggers automatic signup', a
 
 it('starts the provider redirect without capturing Terms on registration', async () => {
   await mount('register');
-  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(container.querySelector('[role="checkbox"]')).toBeNull();
   const signup = [...container.querySelectorAll('button')].find(
     (button) => button.textContent === 'google',
   );
@@ -1213,7 +1219,7 @@ it('ignores pre-redirect signup consent when a new identity returns to login', a
   rememberSocialSignup('google', true);
   brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('login');
-  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(container.querySelector('[role="checkbox"]')?.getAttribute('aria-checked')).toBe('false');
   expect(fixture.post).toHaveBeenCalledOnce();
   expect(takeSocialSignup('google')).toBe(false);
 });
@@ -1252,7 +1258,7 @@ it('discards consent from a different redirect attempt for the same provider', a
   brokerError('AUTH_FIREBASE_SIGNUP_REQUIRED');
   await mount('register');
   expect(fixture.post).toHaveBeenCalledTimes(1);
-  expect(container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
+  expect(container.querySelector('[role="checkbox"]')?.getAttribute('aria-checked')).toBe('false');
   expect(window.location.search).toBe('');
 });
 

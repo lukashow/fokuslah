@@ -19,6 +19,7 @@ import {
 import type { HabitFrequency, HabitScheduleMode, HabitIconName } from '@fokuslah/shared';
 import type { CreateHabitInput, HabitWithStats, UpdateHabitInput } from '@fokuslah/schemas';
 import {
+  Checkbox,
   Icon,
   Input,
   NumberInput,
@@ -254,10 +255,9 @@ export function HabitForm({
           {scheduleMode === 'TIME_OF_DAY' ? (
             <>
               <label className="flex items-center gap-2 text-xs font-medium">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={remindersEnabled}
-                  onChange={(event) => setRemindersEnabled(event.target.checked)}
+                  onCheckedChange={(value) => setRemindersEnabled(value === true)}
                 />
                 {t('remindersEnabled')}
               </label>
