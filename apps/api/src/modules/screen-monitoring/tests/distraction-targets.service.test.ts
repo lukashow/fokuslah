@@ -87,6 +87,34 @@ describe('DistractionTargetsService', () => {
     });
     expect(repo.insert).not.toHaveBeenCalled();
   });
+  it('bulk-adds unique domains in one insert and skips existing targets', async () => {
+    const { service, repo } = setup();
+    repo.list.mockResolvedValue([row]);
+    await service.createMany(row.userId, {
+      targets: [
+        { type: 'DOMAIN', value: 'https://www.example.com/path', category: 'OTHER' },
+        { type: 'DOMAIN', value: 'news.example.org', category: 'NEWS' },
+        { type: 'DOMAIN', value: 'news.example.org', category: 'NEWS' },
+      ],
+    });
+    expect(repo.withOwnerLock).toHaveBeenCalledWith(row.userId, expect.any(Function));
+    expect(repo.insert).toHaveBeenCalledTimes(1);
+    expect(repo.insert).toHaveBeenCalledWith(
+      row.userId,
+      [
+        {
+          type: 'DOMAIN',
+          value: 'example.org',
+          category: 'NEWS',
+          blockInFocusMode: undefined,
+          blockUntilDailyGoal: undefined,
+          createdAt: clock.now(),
+          updatedAt: clock.now(),
+        },
+      ],
+      tx,
+    );
+  });
   it('rejects duplicate or over-limit manual additions before insert', async () => {
     const { service, repo } = setup();
     const input = { type: 'DOMAIN' as const, value: 'news.example.com', category: 'NEWS' as const };
@@ -95,7 +123,7 @@ describe('DistractionTargetsService', () => {
       code: 'DISTRACTION_TARGET_EXISTS',
     });
     repo.list.mockResolvedValue(Array.from({ length: DISTRACTION_TARGET_MAX }, () => row));
-    await expect(service.create('owner', { ...input, value: 'example.org' })).rejects.toMatchObject(
+    await expect(service.create('owner', { ...input, value: 'example.net' })).rejects.toMatchObject(
       { code: 'DISTRACTION_TARGET_LIMIT' },
     );
     expect(repo.insert).not.toHaveBeenCalled();

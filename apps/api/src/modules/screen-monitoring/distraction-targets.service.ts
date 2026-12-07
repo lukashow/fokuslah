@@ -8,6 +8,7 @@ import {
 } from '@fokuslah/shared';
 import type {
   CreateDistractionTargetDto,
+  CreateDistractionTargetsDto,
   UpdateDistractionTargetDto,
 } from './dto/distraction-targets.dto';
 import { Clock } from '../../common/clock/clock';
@@ -90,6 +91,41 @@ export class DistractionTargetsService {
       return target(created);
     });
     if (result.type === 'DOMAIN') await this.enforcement.changed(userId);
+    return result;
+  }
+  /** One transaction for onboarding "select all"; existing targets are skipped. */
+  async createMany(userId: string, input: CreateDistractionTargetsDto) {
+    const unique = new Map<string, CreateDistractionTargetDto>();
+    for (const item of input.targets) {
+      const value = normalized(item.type, item.value);
+      const key = `${item.type}:${value}`;
+      if (!unique.has(key)) unique.set(key, { ...item, value });
+    }
+    const result = await this.repo.withOwnerLock(userId, async (tx) => {
+      const rows = await this.repo.list(userId, tx);
+      const existing = new Set(rows.map((row) => `${row.type}:${row.value}`));
+      const additions = [...unique.entries()].filter(([key]) => !existing.has(key));
+      if (rows.length + additions.length > DISTRACTION_TARGET_MAX)
+        throw new AppException('DISTRACTION_TARGET_LIMIT');
+      if (!additions.length) return [];
+      const now = this.clock.now();
+      return (
+        await this.repo.insert(
+          userId,
+          additions.map(([, item]) => ({
+            type: item.type,
+            value: item.value,
+            category: item.category,
+            blockInFocusMode: item.blockInFocusMode,
+            blockUntilDailyGoal: item.blockUntilDailyGoal,
+            createdAt: now,
+            updatedAt: now,
+          })),
+          tx,
+        )
+      ).map(target);
+    });
+    if (result.some((t) => t.type === 'DOMAIN')) await this.enforcement.changed(userId);
     return result;
   }
   async fromPreset(userId: string, presetId: string) {

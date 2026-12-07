@@ -11,6 +11,7 @@ import { DistractionTargetsService } from './distraction-targets.service';
 import {
   DistractionTargetDto,
   CreateDistractionTargetDto,
+  CreateDistractionTargetsDto,
   UpdateDistractionTargetDto,
   FromPresetDto,
   TargetIdParamDto,
@@ -40,6 +41,18 @@ export class DistractionTargetsController {
   @ApiErrors('DISTRACTION_TARGET_LIMIT', 'DISTRACTION_TARGET_EXISTS', 'VALIDATION_FAILED')
   create(@CurrentUser() user: User, @Body() body: CreateDistractionTargetDto) {
     return this.targets.create(user.id, body);
+  }
+
+  @Post('bulk')
+  @ClientTypes('WEB', 'EXTENSION', 'ANDROID')
+  @ApiOperation({
+    summary: 'Add several distraction targets in one request',
+    operationId: 'distractionTargets_createMany',
+  })
+  @ZodResponse({ status: 201, type: [DistractionTargetDto] })
+  @ApiErrors('DISTRACTION_TARGET_LIMIT', 'VALIDATION_FAILED')
+  createMany(@CurrentUser() user: User, @Body() body: CreateDistractionTargetsDto) {
+    return this.targets.createMany(user.id, body);
   }
 
   @Post('from-preset')
