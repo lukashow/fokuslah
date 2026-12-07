@@ -491,6 +491,28 @@ it('CR-0042 requests email sign-in from the normal form without showing a passwo
   expect(container.querySelector('h1')?.textContent).toBe('waitingTitle');
 });
 
+it('CR-0044 keeps both social methods on email-first Login without a password option', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'true');
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_PASSWORD_SIGN_IN_OPTION', 'true');
+  await mount('login');
+
+  expect(container.querySelector('input[type="email"]')).not.toBeNull();
+  expect(container.querySelector('input[type="password"]')).toBeNull();
+  const buttons = [...container.querySelectorAll('button')].map((button) => button.textContent);
+  expect(buttons).toEqual(expect.arrayContaining(['google', 'github']));
+  expect(buttons).not.toContain('usePassword');
+});
+
+it('CR-0044 retains a password field on Register and on flag-off Login', async () => {
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'true');
+  await mount('register');
+  expect(container.querySelector('input[type="password"]')).not.toBeNull();
+
+  vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'false');
+  await mount('login');
+  expect(container.querySelector('input[type="password"]')).not.toBeNull();
+});
+
 it('CR-0042 turns an existing register address into a sign-in email without using its proposed password', async () => {
   vi.stubEnv('NEXT_PUBLIC_FEATURE_FIREBASE_EMAIL_SIGN_IN', 'true');
   fixture.createUser.mockRejectedValueOnce(

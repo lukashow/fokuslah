@@ -124,6 +124,8 @@ Runs together with M3 (joint gate below) except M8-03, which follows M4 + M7. Fo
 
 ---
 
+CR-0044 follows M1-04: email-first Login has no password mode, Register retains password entry, and hosted first-password setup remains gated (ADR 0039).
+
 CR-0033 is an M1-04 follow-up. Done when AC-AUTH-13 passes locally and the separate live-provider and production rollout gates are recorded.
 
 CR-0034 follows M1-04 and M6-05; done when AC-USR-12 passes and legacy privacy links, exports, and deletion proof remain intact.

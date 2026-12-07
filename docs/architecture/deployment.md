@@ -102,6 +102,8 @@ The mailbox smoke also enables CR-0041's API and Web resume flags for its dispos
 
 To try CR-0042 manually on the disposable stack, set `$env:FOKUSLAH_DEV_EMAIL_SIGN_IN = 'true'` in PowerShell before running `pnpm dev:auth`. That enables only the email-only flow for the local run; it needs no real OAuth credentials to test an already registered emulator account. Use the Mailpit address printed by the launcher and open the link in the requesting browser profile.
 
+CR-0044 removes the standalone Web build input for the optional Login password mode. The CR-0042 rollout flags and the independent hosted first-password setup gate are unchanged.
+
 With that disposable stack running, execute `node --import tsx apps/web/tests/local/auth-emulator-smoke.ts` from the root. The smoke check asserts the two app listener addresses, simulated signup and the dark-mode login and dashboard CTA contrast. It creates a fictional emulator account.
 
 For CR-0031, run `node --import tsx apps/web/tests/local/auth-reset-smoke.ts` with the disposable stack. It tests a fictional signup and opens a fresh reset code on the first-party form in Chromium and Firefox. In a manual test, open `/en/auth/action` on the Web origin printed by the launcher, with the `mode=resetPassword` and `oobCode` from the local emulator. Enter the new password in the form, not in the URL. The raw emulator URL is a debug action, not the Fokuslah! page. Do not save or share the code. No production template, origin, or flag changes are part of this localhost test.
