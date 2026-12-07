@@ -46,6 +46,7 @@ class DeviceRepository @Inject constructor(
             val requestBody = json.toRequestBody("application/json".toMediaType())
             val request = Request.Builder()
                 .url("${baseUrl.trimEnd('/')}/api/v1/devices")
+                .header("X-Fokuslah-App-Blocking", if (BuildConfig.ENABLE_APP_BLOCKING) "1" else "0")
                 .post(requestBody)
                 .build()
             httpClient.newCall(request).execute().use { response ->
