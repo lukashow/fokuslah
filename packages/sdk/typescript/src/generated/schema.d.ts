@@ -236,9 +236,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Read whether a shared sign-in token has been issued */
+        get: operations["auth_sharedSignInTokenStatus"];
         put?: never;
-        /** Issue a one-time 8-character login code for the browser extension */
+        /** Regenerate the shared Web and Extension sign-in token */
         post: operations["auth_issueExtensionLoginToken"];
         delete?: never;
         options?: never;
@@ -391,7 +392,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Set a first password after mailbox confirmation (local Auth Emulator) */
+        /**
+         * Mailbox password setup is retired
+         * @deprecated
+         */
         post: operations["auth_mailboxLinkCompletePassword"];
         delete?: never;
         options?: never;
@@ -578,7 +582,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an account */
+        /**
+         * Legacy password registration is retired
+         * @deprecated
+         */
         post: operations["auth_register"];
         delete?: never;
         options?: never;
@@ -3298,7 +3305,7 @@ export interface components {
         };
         ExtensionLoginTokenResponseDto_Output: {
             /** Format: date-time */
-            expiresAt: string;
+            generatedAt: string;
             token: string;
         };
         FirebaseDeletionProofDto: {
@@ -4546,6 +4553,13 @@ export interface components {
             currentTaskId: string | null;
             taskIds: string[];
         };
+        SignInTokenIssueDto: {
+            /** @enum {string} */
+            intent?: "GENERATE" | "REGENERATE";
+        };
+        SignInTokenStatusDto_Output: {
+            configured: boolean;
+        };
         StartFocusSessionDto: {
             /** Format: uuid */
             calibrationProfileId?: string | null;
@@ -5787,7 +5801,7 @@ export interface operations {
             };
         };
     };
-    auth_issueExtensionLoginToken: {
+    auth_sharedSignInTokenStatus: {
         parameters: {
             query?: never;
             header?: never;
@@ -5795,6 +5809,38 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInTokenStatusDto_Output"];
+                };
+            };
+            /** @description FORBIDDEN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_issueExtensionLoginToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInTokenIssueDto"];
+            };
+        };
         responses: {
             201: {
                 headers: {
@@ -6764,23 +6810,6 @@ export interface operations {
             };
         };
         responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResultDto_Output"];
-                };
-            };
-            /** @description AUTH_TERMS_OUTDATED, VALIDATION_FAILED */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
             /** @description FEATURE_DISABLED */
             404: {
                 headers: {
@@ -6790,8 +6819,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description AUTH_EMAIL_TAKEN */
-            409: {
+            /** @description RATE_LIMITED */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
