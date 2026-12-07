@@ -202,5 +202,11 @@ test('CR-0052: ready resumes the paused timer and shuffle saves a first-party sc
     page.getByRole('button', { name: 'Help me to pick one' }).click(),
   ]);
   expect(shuffle.ok()).toBe(true);
-  expect(shuffle.request().postDataJSON().ambience.backgroundScene).not.toBe('YOUTUBE');
+  const { ambience } = (await shuffle.json()) as {
+    ambience: { backgroundScene: string; backgroundAssetId: string | null };
+  };
+  expect(ambience.backgroundScene).not.toBe('YOUTUBE');
+  expect(
+    ['FIREPLACE', 'CANYON'].includes(ambience.backgroundScene) || Boolean(ambience.backgroundAssetId),
+  ).toBe(true);
 });
