@@ -8,6 +8,7 @@ const setup = vi.hoisted(() => ({
   add: vi.fn(),
   save: vi.fn(),
   continue: vi.fn(),
+  extensions: [{ id: 'ext-1' }] as Array<{ id: string }>,
   previous: {
     webStrategy: 'ALLOWLIST',
     androidFocusEnabled: false,
@@ -36,6 +37,7 @@ vi.mock('@/features/screen-monitoring/api/distractions', () => ({
 }));
 vi.mock('@/features/enforcement/blocking-api', () => ({
   useBlockingSettings: () => ({ data: setup.previous }),
+  useBrowserInstallations: () => ({ isSuccess: true, data: setup.extensions }),
   useSaveBlockingSettings: () => ({ mutateAsync: setup.save }),
 }));
 
@@ -58,6 +60,7 @@ function Harness({ android = true, dailyGoal = true }: { android?: boolean; dail
 
 beforeEach(() => {
   vi.clearAllMocks();
+  setup.extensions = [{ id: 'ext-1' }];
   setup.previous.androidFocusEnabled = false;
   setup.previous.androidDailyEnabled = false;
   setup.previous.hasSavedSettings = false;
@@ -115,7 +118,22 @@ it('does not overwrite saved Android options or change them when capability is a
   expect(setup.save).not.toHaveBeenCalled();
   rerender(<Harness android={false} dailyGoal={false} />);
   expect(choice('blocking.daily', 'radio').matches(':disabled')).toBe(true);
+  expect(screen.getByText('blocking.phoneUnavailable')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'continue' }));
   await waitFor(() => expect(setup.continue).toHaveBeenCalledTimes(2));
   expect(setup.save).not.toHaveBeenCalled();
+});
+
+it('keeps phone timing selectable and warns when Android is not connected', () => {
+  render(<Harness android={false} dailyGoal />);
+  expect(screen.getByText('blocking.phoneUnavailable')).toBeTruthy();
+  expect(choice('blocking.focus', 'radio').matches(':disabled')).toBe(false);
+  expect(choice('blocking.daily', 'radio').matches(':disabled')).toBe(false);
+});
+
+it('warns when the browser extension is missing but keeps site choices enabled', () => {
+  setup.extensions = [];
+  render(<Harness />);
+  expect(screen.getByText('blocking.extensionMissing')).toBeTruthy();
+  expect(choice('blocking.selectAll').matches(':disabled')).toBe(false);
 });

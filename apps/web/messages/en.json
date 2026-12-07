@@ -831,11 +831,12 @@
       "phone": "I want to block my phone…",
       "focus": "During my focus session",
       "daily": "Until I reach my daily focus goal",
-      "phoneUnavailable": "Android app blocking needs a compatible signed-in device and must be enabled.",
+      "phoneUnavailable": "Android app is not connected. Phone blocking won’t work until you connect it in Settings → Devices.",
       "goalRequired": "Set a daily focus goal to use this option.",
       "limit": "You’ve reached the distraction list limit. Select fewer websites to continue.",
       "retry": "Try loading websites again",
-      "retrySettings": "Try loading phone settings again"
+      "retrySettings": "Try loading phone settings again",
+      "extensionMissing": "Browser extension is not connected. Website blocking won’t work until you connect it."
     },
     "loading": "Loading your setup…",
     "error": "Your onboarding could not be loaded.",

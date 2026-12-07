@@ -831,11 +831,12 @@
       "phone": "Saya mahu menyekat telefon saya…",
       "focus": "Semasa sesi fokus saya",
       "daily": "Sehingga saya mencapai matlamat fokus harian saya",
-      "phoneUnavailable": "Sekatan apl Android perlu diaktifkan dan memerlukan peranti serasi yang telah log masuk.",
+      "phoneUnavailable": "Aplikasi Android belum disambungkan. Sekatan telefon tidak akan berfungsi sehingga anda menyambungkannya dalam Tetapan → Peranti.",
       "goalRequired": "Tetapkan matlamat fokus harian untuk menggunakan pilihan ini.",
       "limit": "Senarai gangguan anda sudah penuh. Pilih lebih sedikit laman web untuk meneruskan.",
       "retry": "Cuba muatkan laman web sekali lagi",
-      "retrySettings": "Cuba muatkan tetapan telefon sekali lagi"
+      "retrySettings": "Cuba muatkan tetapan telefon sekali lagi",
+      "extensionMissing": "Sambungan pelayar belum disambungkan. Sekatan laman web tidak akan berfungsi sehingga anda menyambungkannya."
     },
     "loading": "Memuatkan persediaan anda…",
     "error": "Orientasi anda tidak dapat dimuatkan.",

@@ -831,11 +831,12 @@
       "phone": "我想限制手机使用……",
       "focus": "在我的专注时段内",
       "daily": "直到我达到每日专注目标",
-      "phoneUnavailable": "Android 应用屏蔽需要启用该功能，并在兼容设备上登录。",
+      "phoneUnavailable": "Android 应用尚未连接。在“设置 → 设备”中连接之前，手机拦截将无法生效。",
       "goalRequired": "设置每日专注目标后即可使用此选项。",
       "limit": "干扰网站列表已达到上限。请减少选择后再继续。",
       "retry": "重试加载网站",
-      "retrySettings": "重试加载手机设置"
+      "retrySettings": "重试加载手机设置",
+      "extensionMissing": "浏览器扩展尚未连接。在连接之前，网站拦截将无法生效。"
     },
     "loading": "正在加载你的设置…",
     "error": "无法加载你的引导设置。",

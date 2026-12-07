@@ -463,7 +463,7 @@ function OnboardingFlow({
                         device.capabilities?.includes('APP_BLOCKING'),
                     )
                   }
-                  dailyGoal={dailyGoalSaved}
+                  dailyGoal={dailyGoalSaved || draft.dailyMinutes > 0}
                   onBusy={setBlockingBusy}
                   onContinue={async () => {
                     await step.mutateAsync({ step: 'BLOCKING', data: {} });

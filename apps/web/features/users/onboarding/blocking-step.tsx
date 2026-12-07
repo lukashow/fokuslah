@@ -11,7 +11,11 @@ import {
   type DistractionCategory,
 } from '@fokuslah/shared';
 import { PillButton } from '@/components/design';
-import { useBlockingSettings, useSaveBlockingSettings } from '@/features/enforcement/blocking-api';
+import {
+  useBlockingSettings,
+  useBrowserInstallations,
+  useSaveBlockingSettings,
+} from '@/features/enforcement/blocking-api';
 import { useSitePresets } from '@/features/enforcement/list-api';
 import {
   useCreateDistractionTargets,
@@ -48,6 +52,8 @@ export function BlockingStep({
   const presets = useSitePresets('DISTRACTION_SITES');
   const targets = useDistractionTargetList();
   const settings = useBlockingSettings(androidAvailable || isBrowserEnforcementEnabled());
+  const installations = useBrowserInstallations();
+  const extensionConnected = installations.isSuccess && (installations.data ?? []).length > 0;
   const add = useCreateDistractionTargets();
   const save = useSaveBlockingSettings();
   const [saving, setSaving] = useState(false);
@@ -156,6 +162,12 @@ export function BlockingStep({
         {settings.data?.webStrategy === 'ALLOWLIST' ? (
           <p className="text-sm text-muted-foreground">{t('blocking.allowlist')}</p>
         ) : null}
+        {installations.isSuccess && !extensionConnected ? (
+          <p className="flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+            <Icon name="alert-triangle" className="mt-0.5 size-4 shrink-0" />
+            {t('blocking.extensionMissing')}
+          </p>
+        ) : null}
         {presets.isPending ? <p role="status">{t('loading')}</p> : null}
         {presets.isError || targets.isError ? (
           <PillButton
@@ -215,7 +227,7 @@ export function BlockingStep({
         </div>
       </fieldset>
 
-      <fieldset disabled={saving || !canSavePhone} className="flex flex-col gap-2">
+      <fieldset disabled={saving} className="flex flex-col gap-2">
         <legend className="mb-2 text-xl font-semibold">{t('blocking.phone')}</legend>
         {(['focus', 'daily'] as const).map((option) => (
           <label
@@ -242,8 +254,11 @@ export function BlockingStep({
             {t(`blocking.${option}`)}
           </label>
         ))}
-        {!canSavePhone ? (
-          <p className="text-sm text-muted-foreground">{t('blocking.phoneUnavailable')}</p>
+        {!androidAvailable ? (
+          <p className="flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+            <Icon name="alert-triangle" className="mt-0.5 size-4 shrink-0" />
+            {t('blocking.phoneUnavailable')}
+          </p>
         ) : null}
         {canSavePhone && !dailyGoal ? (
           <p className="text-sm text-muted-foreground">{t('blocking.goalRequired')}</p>
