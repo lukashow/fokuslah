@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /** M1-03: profile, preferences, goals, onboarding and goals→notification flow. */
 describe('M1-03 users', () => {
@@ -22,15 +23,12 @@ describe('M1-03 users', () => {
 
   const uniqueEmail = () => `m1-03-${randomUUID()}@example.test`;
 
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `203.0.113.${(registerIpCounter = (registerIpCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M1-03 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
   let registerIpCounter = 0;
@@ -49,7 +47,7 @@ describe('M1-03 users', () => {
 
   const activeUser = async (): Promise<{ id: string; email: string; accessToken: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const token = await tokenFromMail(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
@@ -89,17 +87,28 @@ describe('M1-03 users', () => {
   it('AC-USR-12: owner can edit and clear private pronouns without changing account creation', async () => {
     const owner = await activeUser();
     const other = await activeUser();
-    const original = await http.get('/api/v1/users/me').set(web).set(auth(owner.accessToken)).expect(200);
+    const original = await http
+      .get('/api/v1/users/me')
+      .set(web)
+      .set(auth(owner.accessToken))
+      .expect(200);
     expect(original.body).toMatchObject({ pronouns: null, displayName: 'M1-03 User' });
     expect(original.body.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    const update = (pronouns: string | null) => http.patch('/api/v1/users/me').set(web).set(auth(owner.accessToken)).send({ pronouns });
+    const update = (pronouns: string | null) =>
+      http.patch('/api/v1/users/me').set(web).set(auth(owner.accessToken)).send({ pronouns });
     await update('😀'.repeat(51)).expect(400);
     await update('they\n/them').expect(400);
     const saved = await update('  they/them  ').expect(200);
     expect(saved.body).toMatchObject({
-      id: owner.id, pronouns: 'they/them', createdAt: original.body.createdAt,
+      id: owner.id,
+      pronouns: 'they/them',
+      createdAt: original.body.createdAt,
     });
-    const otherMe = await http.get('/api/v1/users/me').set(web).set(auth(other.accessToken)).expect(200);
+    const otherMe = await http
+      .get('/api/v1/users/me')
+      .set(web)
+      .set(auth(other.accessToken))
+      .expect(200);
     expect(otherMe.body).toMatchObject({ id: other.id, pronouns: null });
     const cleared = await update(null).expect(200);
     expect(cleared.body).toMatchObject({ pronouns: null, createdAt: original.body.createdAt });
@@ -466,8 +475,13 @@ describe('M1-03 users', () => {
 
   it('lets an unverified account read its profile and change presentation only', async () => {
     const email = uniqueEmail();
-    const registered = await register(email).expect(201);
-    const token = registered.body.accessToken as string;
+    await seedPending(email);
+    const signedIn = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
+    const token = signedIn.body.accessToken as string;
 
     await http.get('/api/v1/users/me').set(web).set(auth(token)).expect(200);
 

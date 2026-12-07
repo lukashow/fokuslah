@@ -9,6 +9,7 @@ import { inArray } from 'drizzle-orm';
 import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /** M6-03 ambience: public media catalog and YouTube background validation. */
 describe('M6-03 ambience', () => {
@@ -22,15 +23,12 @@ describe('M6-03 ambience', () => {
 
   const uniqueEmail = () => `m6-03-${randomUUID()}@example.test`;
   let ipCounter = 0;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `172.16.99.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M6-03 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -48,7 +46,7 @@ describe('M6-03 ambience', () => {
 
   const activeUser = async (): Promise<string> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)

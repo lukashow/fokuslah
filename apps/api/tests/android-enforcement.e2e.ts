@@ -1,3 +1,4 @@
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { AddressInfo } from 'node:net';
@@ -47,18 +48,7 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
   const activeUserWithAndroid = async () => {
     const email = `m8-03-${randomUUID()}@example.test`;
     newIp();
-    await http
-      .post('/api/v1/auth/register')
-      .set(web)
-      .send({
-        email,
-        displayName: 'M8-03 User',
-        password,
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-        timezone: 'Asia/Kuala_Lumpur',
-      })
-      .expect(201);
+    await seedPendingPasswordAccount(app, { email, displayName: 'M8-03 User', password });
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)
@@ -142,7 +132,7 @@ describe('M8-03 Android enforcement and lockdown codes', () => {
 
   beforeAll(async () => {
     process.env.FEATURE_ENFORCEMENT = 'true';
-    mailpit = new MailpitClient(process.env.MAILPIT_API_URL ?? 'http://localhost:8025');
+    mailpit = new MailpitClient(process.env.MAILPIT_URL_TEST);
     clock = new FakeClock(new Date('2026-12-03T08:00:00Z'));
     const mod = await NestTest.createTestingModule({ imports: [AppModule] })
       .overrideProvider(Clock)

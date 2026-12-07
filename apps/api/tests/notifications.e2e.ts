@@ -1,3 +1,4 @@
+import type { Locale } from '@fokuslah/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -13,6 +14,7 @@ import { NotificationsService } from '../src/modules/notifications/notifications
 import { NOTIFICATION_FOCUS_STATE } from '../src/modules/notifications/focus-state';
 import { PUSH_SENDER } from '../src/modules/notifications/push-sender';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /**
  * M1-02 notifications e2e: real Postgres, Redis 15 and Mailpit. Internal
@@ -32,14 +34,12 @@ describe('M1-02 notifications', () => {
 
   const uniqueEmail = () => `m1-02-${randomUUID()}@example.test`;
 
-  const register = (email = uniqueEmail(), locale?: string) => {
+  const seedPending = (email = uniqueEmail(), locale?: Locale) => {
     clientIp = `203.0.113.${(registerIpCounter = (registerIpCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M1-02 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
       locale,
     });
   };
@@ -60,7 +60,7 @@ describe('M1-02 notifications', () => {
 
   const activeUser = async (): Promise<{ id: string; email: string; accessToken: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const token = await tokenFromMail(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
@@ -349,7 +349,7 @@ describe('M1-02 notifications', () => {
 
   it('AC-NTF-06: the verification email renders in the user locale', async () => {
     const email = uniqueEmail();
-    await register(email, 'ms').expect(201);
+    await seedPending(email, 'ms');
     await tokenFromMail(email);
 
     const ids = await mailpit.messageIds(email);
@@ -363,11 +363,16 @@ describe('M1-02 notifications', () => {
 
   it('gates the notification center on a verified account (permissions §2)', async () => {
     const email = uniqueEmail();
-    const registered = await register(email).expect(201);
+    await seedPending(email);
+    const signedIn = await http
+      .post('/api/v1/auth/login')
+      .set(web)
+      .send({ email, password: 'focus1234' })
+      .expect(200);
     const response = await http
       .get('/api/v1/notifications')
       .set(web)
-      .set(auth(registered.body.accessToken as string))
+      .set(auth(signedIn.body.accessToken as string))
       .expect(403);
     expect(response.body.error.code).toBe('AUTH_EMAIL_NOT_VERIFIED');
   });

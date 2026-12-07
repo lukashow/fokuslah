@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { RetentionService } from '../src/modules/account/retention.service';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 // Deterministic local encryption key for this suite (production requires its own).
 process.env.FILE_ENCRYPTION_KEYS ??= `1:${Buffer.alloc(32, 7).toString('base64')}`;
@@ -25,15 +26,12 @@ describe('M6-05 account data', () => {
   const password = 'focus1234';
 
   const uniqueEmail = () => `m6-05-${randomUUID()}@example.test`;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `172.16.101.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M6-05 User',
       password,
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -51,7 +49,7 @@ describe('M6-05 account data', () => {
 
   const activeUser = async (): Promise<{ id: string; email: string; token: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)
