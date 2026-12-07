@@ -1,4 +1,5 @@
 import type { presets } from '../schema/presets';
+import { DISTRACTION_SITE_SUGGESTIONS } from '@fokuslah/shared';
 
 type PresetSeed = Pick<
   typeof presets.$inferInsert,
@@ -25,40 +26,8 @@ export const legacySitePresetItems = {
 
 // Suggestions only: copying a preset creates independent user-owned target rows.
 export const presetSeeds: PresetSeed[] = [
-  make(
-    'DISTRACTION_SITES',
-    'social-media',
-    ['facebook.com', 'instagram.com', 'tiktok.com', 'reddit.com', 'x.com'],
-    0,
-    'SOCIAL_MEDIA',
-  ),
-  make(
-    'DISTRACTION_SITES',
-    'video-streaming',
-    ['youtube.com', 'netflix.com', 'twitch.tv', 'disneyplus.com', 'primevideo.com'],
-    1,
-    'VIDEO_STREAMING',
-  ),
-  make(
-    'DISTRACTION_SITES',
-    'gaming',
-    ['twitch.tv', 'steampowered.com', 'roblox.com', 'epicgames.com', 'chess.com'],
-    2,
-    'GAMING',
-  ),
-  make(
-    'DISTRACTION_SITES',
-    'news',
-    ['bbc.com', 'cnn.com', 'reuters.com', 'theguardian.com', 'nytimes.com'],
-    3,
-    'NEWS',
-  ),
-  make(
-    'DISTRACTION_SITES',
-    'shopping',
-    ['shopee.com.my', 'lazada.com.my', 'amazon.com', 'ebay.com', 'aliexpress.com'],
-    4,
-    'SHOPPING',
+  ...DISTRACTION_SITE_SUGGESTIONS.map((preset, index) =>
+    make('DISTRACTION_SITES', preset.key, [...preset.domains], index, preset.category),
   ),
   make('DISTRACTING_APPS', 'games', ['Steam'], 5, 'GAMING'),
   make('ALLOWLIST_SITES', 'google-workspace', ['google.com'], 6),
