@@ -703,6 +703,7 @@ export function FocusSessionView({ sessionId }: { sessionId: string }) {
         {preparingNow ? (
           <SessionPreparationDialog
             busy={pause.isPending || resume.isPending || end.isPending}
+            waitingForPause={session.runState === 'RUNNING' && !pause.isError}
             onReady={finishPreparation}
             onQuit={quitPreparation}
           />

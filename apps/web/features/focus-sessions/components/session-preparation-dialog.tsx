@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ModalOverlay, ModalPanel } from '@/components/motion/dashboard-motion';
 import { PillButton } from '@/components/design';
@@ -12,16 +12,18 @@ const MAX_EXTENSIONS = 3;
 const EXTENSION_WINDOW_SECONDS = 30;
 
 /**
- * The pre-session buffer: the session is created only after this countdown
- * reaches zero. Extensions are limited to three and available only in the
+ * The active-session buffer: the paused timer resumes when this countdown
+ * reaches zero or the host is ready. Extensions are limited to three and available only in the
  * final 30 seconds of the current preparation window.
  */
 export function SessionPreparationDialog({
   busy,
+  waitingForPause = false,
   onReady,
   onQuit,
 }: {
   busy: boolean;
+  waitingForPause?: boolean;
   onReady: () => void;
   onQuit: () => void;
 }) {
@@ -40,12 +42,15 @@ export function SessionPreparationDialog({
   const canExtend =
     !busy && remaining > 0 && remaining <= EXTENSION_WINDOW_SECONDS && extensions < MAX_EXTENSIONS;
 
+  const start = useCallback(() => {
+    if (busy || waitingForPause || ready.current) return;
+    ready.current = true;
+    onReady();
+  }, [busy, waitingForPause, onReady]);
+
   useEffect(() => {
-    if (!busy && remaining === 0 && !ready.current) {
-      ready.current = true;
-      onReady();
-    }
-  }, [busy, remaining, onReady]);
+    if (remaining === 0) start();
+  }, [remaining, start]);
 
   const extend = () => {
     if (!canExtend) return;
@@ -84,6 +89,9 @@ export function SessionPreparationDialog({
         </p>
 
         <div className="flex flex-col gap-2">
+          <PillButton type="button" disabled={busy || waitingForPause} onClick={start}>
+            {t('startDirectly')}
+          </PillButton>
           <PillButton
             type="button"
             variant="outline"

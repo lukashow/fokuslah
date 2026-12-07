@@ -96,4 +96,28 @@ it('locks both actions while the session request is running', () => {
   expect(screen.getByRole('timer').textContent).toBe(text.starting);
   expect(disabled(text.anotherMinute)).toBe(true);
   expect(disabled(text.quit)).toBe(true);
+  expect(disabled('startDirectly')).toBe(true);
+});
+
+it('starts directly once even when the original countdown subsequently expires', () => {
+  const { onReady } = renderDialog();
+  act(() => vi.advanceTimersByTime(9_750));
+  fireEvent.click(button('startDirectly'));
+  expect(onReady).toHaveBeenCalledTimes(1);
+  act(() => vi.advanceTimersByTime(250));
+  fireEvent.click(button('startDirectly'));
+  expect(onReady).toHaveBeenCalledTimes(1);
+});
+
+it('waits for the initial pause even if preparation expires first', () => {
+  const onReady = vi.fn();
+  const onQuit = vi.fn();
+  const { rerender } = render(
+    <SessionPreparationDialog busy={false} waitingForPause onReady={onReady} onQuit={onQuit} />,
+  );
+  fireEvent.click(button('startDirectly'));
+  act(() => vi.advanceTimersByTime(10_000));
+  expect(onReady).not.toHaveBeenCalled();
+  rerender(<SessionPreparationDialog busy={false} onReady={onReady} onQuit={onQuit} />);
+  expect(onReady).toHaveBeenCalledTimes(1);
 });
