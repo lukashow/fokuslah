@@ -35,12 +35,16 @@ export class EnforcementPolicyService {
   }
 
   async getSettings(userId: string) {
+    return (await this.settingsSnapshot(userId)).settings;
+  }
+
+  async settingsSnapshot(userId: string) {
     const includeAndroid = this.androidEnabled;
     const row = await this.repo.settings(userId, includeAndroid);
-    if (row) return row;
-    return includeAndroid
+    const defaults = includeAndroid
       ? { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS, ...DEFAULT_ANDROID_ENFORCEMENT_SETTINGS }
       : { ...DEFAULT_WEB_ENFORCEMENT_SETTINGS };
+    return { settings: row ?? defaults, saved: row !== undefined };
   }
 
   updateSettings(userId: string, input: UpdateEnforcementSettingsInput) {

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Header, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Patch,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ZodResponse } from 'nestjs-zod';
 import {
@@ -37,6 +48,7 @@ export class EnforcementController {
   ) {}
 
   @Get('settings')
+  @Header('Cache-Control', 'no-store')
   @ClientTypes('WEB', 'EXTENSION', 'ANDROID')
   @ApiOperation({
     operationId: 'enforcement_settings',
@@ -44,8 +56,10 @@ export class EnforcementController {
   })
   @ZodResponse({ status: 200, type: EnforcementSettingsDto })
   @ApiErrors('FEATURE_DISABLED')
-  settings(@CurrentUser() u: User) {
-    return this.policy.getSettings(u.id);
+  async settings(@CurrentUser() u: User, @Res({ passthrough: true }) response: Response) {
+    const { settings, saved } = await this.policy.settingsSnapshot(u.id);
+    response.setHeader('X-Fokuslah-Settings-Saved', saved ? '1' : '0');
+    return settings;
   }
 
   @Patch('settings')
