@@ -14,19 +14,52 @@ function make(
 ): PresetSeed {
   return { kind, key, items, nameKey: `presets.${key}`, sortOrder, category };
 }
+// Upgrade only rows that still contain the original seed list.
+export const legacySitePresetItems = {
+  'social-media': ['facebook.com', 'instagram.com'],
+  'video-streaming': ['youtube.com', 'netflix.com'],
+  gaming: ['twitch.tv', 'steampowered.com'],
+  news: ['bbc.com', 'cnn.com'],
+  shopping: ['shopee.com.my', 'lazada.com.my'],
+};
+
 // Suggestions only: copying a preset creates independent user-owned target rows.
 export const presetSeeds: PresetSeed[] = [
-  make('DISTRACTION_SITES', 'social-media', ['facebook.com', 'instagram.com'], 0, 'SOCIAL_MEDIA'),
+  make(
+    'DISTRACTION_SITES',
+    'social-media',
+    ['facebook.com', 'instagram.com', 'tiktok.com', 'reddit.com', 'x.com'],
+    0,
+    'SOCIAL_MEDIA',
+  ),
   make(
     'DISTRACTION_SITES',
     'video-streaming',
-    ['youtube.com', 'netflix.com'],
+    ['youtube.com', 'netflix.com', 'twitch.tv', 'disneyplus.com', 'primevideo.com'],
     1,
     'VIDEO_STREAMING',
   ),
-  make('DISTRACTION_SITES', 'gaming', ['twitch.tv', 'steampowered.com'], 2, 'GAMING'),
-  make('DISTRACTION_SITES', 'news', ['bbc.com', 'cnn.com'], 3, 'NEWS'),
-  make('DISTRACTION_SITES', 'shopping', ['shopee.com.my', 'lazada.com.my'], 4, 'SHOPPING'),
+  make(
+    'DISTRACTION_SITES',
+    'gaming',
+    ['twitch.tv', 'steampowered.com', 'roblox.com', 'epicgames.com', 'chess.com'],
+    2,
+    'GAMING',
+  ),
+  make(
+    'DISTRACTION_SITES',
+    'news',
+    ['bbc.com', 'cnn.com', 'reuters.com', 'theguardian.com', 'nytimes.com'],
+    3,
+    'NEWS',
+  ),
+  make(
+    'DISTRACTION_SITES',
+    'shopping',
+    ['shopee.com.my', 'lazada.com.my', 'amazon.com', 'ebay.com', 'aliexpress.com'],
+    4,
+    'SHOPPING',
+  ),
   make('DISTRACTING_APPS', 'games', ['Steam'], 5, 'GAMING'),
   make('ALLOWLIST_SITES', 'google-workspace', ['google.com'], 6),
   make('ALLOWLIST_SITES', 'chatgpt', ['chatgpt.com'], 7),
