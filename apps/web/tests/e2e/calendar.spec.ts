@@ -1,9 +1,8 @@
+import { signInFixtureOwner } from './fixtures/password-owner';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const API = `http://127.0.0.1:${process.env.PLAYWRIGHT_API_PORT ?? '4317'}/api/v1`;
-const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
-const password = 'focus1234';
 const today = new Date();
 const localToday = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/London',
@@ -25,46 +24,9 @@ const at = (date: string, time: string) => new Date(`${date}T${time}:00.000Z`).t
 
 test.use({ viewport: { width: 1440, height: 1300 } });
 
-async function verificationLink(email: string): Promise<string> {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const list = await fetch(`${mailpit}/api/v1/messages?limit=50`);
-    const { messages } = (await list.json()) as {
-      messages: Array<{ ID: string; To: Array<{ Address: string }> }>;
-    };
-    for (const message of messages) {
-      if (!message.To.some((to) => to.Address === email)) continue;
-      const detail = await fetch(`${mailpit}/api/v1/message/${message.ID}`);
-      const full = (await detail.json()) as { Text: string };
-      const body = (full.Text ?? '').replace(/=\n/g, '').replace(/=3D/g, '=');
-      const link = body.match(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/);
-      if (link) return link[0];
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error('No verification mail within 30 s.');
-}
-
-async function registerAndVerify(page: Page): Promise<string> {
+async function seedAndSignIn(page: Page): Promise<string> {
   const email = `m5-04-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
-  await page.goto('/en/register');
-  await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/display name/i).fill('M5-04 Web');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
-  await page.getByLabel(/confirm password/i).fill(password);
-  await page.getByLabel(/terms/i).check();
-  await page.getByRole('button', { name: /create account/i }).click();
-  await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible();
-  const token = new URL(await verificationLink(email)).searchParams.get('token');
-  const [verified] = await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url().includes('/auth/verify-email') && response.request().method() === 'POST',
-    ),
-    page.goto(`/en/verify-email?token=${token}`),
-  ]);
-  const body = (await verified.json()) as { accessToken: string };
-  await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
+  const body = await signInFixtureOwner(page, email, 'M5-04 Web');
   return body.accessToken;
 }
 
@@ -120,7 +82,7 @@ async function seed(page: Page, token: string) {
 
 test('M5-04: week layers, drag a task to a slot, setup flow and axe', async ({ page }) => {
   test.slow();
-  const token = await registerAndVerify(page);
+  const token = await seedAndSignIn(page);
   const task = await seed(page, token);
 
   await page.goto(`/en/calendar?view=week&date=${nextMonday}`);
@@ -150,9 +112,13 @@ test('M5-04: week layers, drag a task to a slot, setup flow and axe', async ({ p
         response.url().includes('/task-blocks') && response.request().method() === 'POST',
       { timeout: 15_000 },
     ),
-    page.dragAndDrop(`[data-testid="calendar-task-${task.id}"]`, `[data-testid="calendar-day-${nextWednesday}"]`, {
-      targetPosition: { x: dayBox.width / 2, y: dayBox.height * (14 / 24) },
-    }),
+    page.dragAndDrop(
+      `[data-testid="calendar-task-${task.id}"]`,
+      `[data-testid="calendar-day-${nextWednesday}"]`,
+      {
+        targetPosition: { x: dayBox.width / 2, y: dayBox.height * (14 / 24) },
+      },
+    ),
   ]);
   expect(created.status()).toBe(201);
   await expect(

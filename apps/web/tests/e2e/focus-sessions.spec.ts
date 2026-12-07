@@ -1,44 +1,9 @@
+import { signInFixtureOwner } from './fixtures/password-owner';
 import { expect, test, type Page } from '@playwright/test';
 
-const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
-const password = 'focus1234';
-
-async function waitForVerificationLink(email: string): Promise<string> {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const list = await fetch(`${mailpit}/api/v1/messages?limit=50`);
-    if (!list.ok) throw new Error(`Mailpit unreachable: ${list.status}`);
-    const { messages } = (await list.json()) as {
-      messages: Array<{ ID: string; To: Array<{ Address: string }> }>;
-    };
-    for (const message of messages) {
-      if (!message.To.some((to) => to.Address === email)) continue;
-      const detail = await fetch(`${mailpit}/api/v1/message/${message.ID}`);
-      if (!detail.ok) continue;
-      const full = (await detail.json()) as { Text: string };
-      const body = (full.Text ?? '').replace(/=\n/g, '').replace(/=3D/g, '=');
-      const link = body.match(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/);
-      if (link) return link[0];
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error(`No verification mail for ${email} within 30 s.`);
-}
-
-async function registerAndVerify(page: Page): Promise<void> {
+async function seedAndSignIn(page: Page): Promise<void> {
   const email = `m2-04-web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
-  await page.goto('/en/register');
-  await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/display name/i).fill('M2-04 Web');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
-  await page.getByLabel(/confirm password/i).fill(password);
-  await page.getByLabel(/terms/i).check();
-  await page.getByRole('button', { name: /create account/i }).click();
-  await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible();
-  const link = await waitForVerificationLink(email);
-  const token = new URL(link).searchParams.get('token');
-  await page.goto(`/en/verify-email?token=${token}`);
-  await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
+  await signInFixtureOwner(page, email, 'M2-04 Web');
 }
 
 async function addTask(page: Page, title: string): Promise<void> {
@@ -51,7 +16,7 @@ async function addTask(page: Page, title: string): Promise<void> {
 test('M2-04: start, reload, task completion prompt, pause/resume, stop and history', async ({
   page,
 }) => {
-  await registerAndVerify(page);
+  await seedAndSignIn(page);
 
   await page.goto('/en/tasks');
   await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
@@ -147,7 +112,7 @@ test('AC-SCR-10: timer-only starts and reloads without an extension or tab telem
       if (/"(?:screen:[a-z-]+|extension:active-tab)"/.test(payload)) screenOrTabMessages++;
     }),
   );
-  await registerAndVerify(page);
+  await seedAndSignIn(page);
   // Follow the real signed-in navigation before exercising the hard reload below.
   await page
     .getByRole('navigation', { name: 'Primary' })
@@ -181,7 +146,7 @@ test('AC-SCR-10: timer-only starts and reloads without an extension or tab telem
 
 test('M2-04: the host advances a one-minute focus phase without user input', async ({ page }) => {
   test.setTimeout(120_000);
-  await registerAndVerify(page);
+  await seedAndSignIn(page);
   await page.goto('/en/focus');
   await expect(page.getByRole('heading', { name: 'Start a focus session' })).toBeVisible();
 

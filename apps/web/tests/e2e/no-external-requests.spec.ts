@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createDb, mediaAssetSeeds, mediaAssets } from '@fokuslah/db';
-import { TERMS_VERSION } from '@fokuslah/shared';
+import { signInFixtureOwner } from './fixtures/password-owner';
 import { landings } from './locales';
 
 test.beforeAll(async () => {
@@ -166,29 +166,6 @@ test('PRV-09: the three public landings and their assets contact only the servin
   expect(sockets).toEqual([]); // Never connect on an anonymous M0 landing.
 });
 
-async function waitForVerificationLink(email: string): Promise<string> {
-  const mailpit = process.env.PLAYWRIGHT_MAILPIT_URL ?? 'http://127.0.0.1:1';
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    const list = await fetch(`${mailpit}/api/v1/messages?limit=50`);
-    if (!list.ok) throw new Error(`Mailpit unreachable: ${list.status}`);
-    const { messages } = (await list.json()) as {
-      messages: Array<{ ID: string; To: Array<{ Address: string }> }>;
-    };
-    for (const message of messages) {
-      if (!message.To.some((to) => to.Address === email)) continue;
-      const detail = await fetch(`${mailpit}/api/v1/message/${message.ID}`);
-      if (!detail.ok) continue;
-      const full = (await detail.json()) as { Text: string };
-      const body = (full.Text ?? '').replace(/=\n/g, '').replace(/=3D/g, '=');
-      const link = body.match(/https?:\/\/[^\s"'<>]+token=[^\s"'<>]+/);
-      if (link) return link[0];
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error(`No verification mail for ${email} within 30 s.`);
-}
-
 test('PRV-09: an authenticated YouTube background contacts only the API and youtube-nocookie @smoke', async ({
   context,
   page,
@@ -240,31 +217,7 @@ test('PRV-09: an authenticated YouTube background contacts only the API and yout
   );
 
   const email = `prv09-${Date.now()}@example.test`;
-  if (process.env.NEXT_PUBLIC_FEATURE_FIREBASE_AUTH === 'true') {
-    // This fixture enables only Web UI; the local API still accepts legacy seed accounts.
-    const response = await page.request.post('/api/v1/auth/register', {
-      data: {
-        email,
-        displayName: 'PRV 09',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: TERMS_VERSION,
-      },
-    });
-    expect(response.status()).toBe(201);
-  } else {
-    await page.goto('/en/register');
-    await page.getByLabel(/Email/i).fill(email);
-    await page.getByLabel(/display name/i).fill('PRV 09');
-    await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill('focus1234');
-    await page.getByLabel(/confirm password/i).fill('focus1234');
-    await page.getByLabel(/terms/i).check();
-    await page.getByRole('button', { name: /create account/i }).click();
-    await expect(page).toHaveURL(/\/en\/verify-email\/pending$/);
-  }
-  const link = await waitForVerificationLink(email);
-  await page.goto(`/en/verify-email?token=${new URL(link).searchParams.get('token')}`);
-  await expect(page).toHaveURL(/\/en\/onboarding/, { timeout: 15_000 });
+  await signInFixtureOwner(page, email, 'PRV 09');
 
   // The ambience editor synchronizes its draft from the restored preferences.
   const preferences = page.waitForResponse(
