@@ -46,6 +46,7 @@ export const ONBOARDING_STEPS = [
   'GOALS',
   'WEEK',
   'PERMISSIONS',
+  'BLOCKING',
   'PAIRING',
   'FIRST_SESSION',
 ] as const;
