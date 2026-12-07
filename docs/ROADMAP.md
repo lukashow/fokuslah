@@ -17,6 +17,8 @@
 
 **P1 implementation-order exception ([CR-0015](./change-requests/CR-0015-browser-registration-foundation.md)):** M7-02 may deliver shared registration and its browser caller before M8-02. The milestone sequence above remains the release order; this exception does not advance M7-03 or enable either enforcement flag.
 
+CR-0048 is a Web enforcement follow-up for M7-01/M7-03/M7-05: verify the default policy, explicit off, refresh of unsaved active owners, and the browser/Android flag boundaries.
+
 ---
 
 ## Phase 1

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | PROPOSED |
+| Status | APPLIED |
 | Requested by | Project requester |
 | Date | 2026-12-07 |
 | Phase | P1 (M7-01, M7-03, M7-05) |
@@ -23,8 +23,8 @@
 
 | # | Question | Proposed decision | Decided by |
 | --- | --- | --- | --- |
-| 1 | Existing settings | Do not rewrite persisted rows. The new default applies to accounts without a persisted policy. | Requester approval pending |
-| 2 | Actual enforcement | Keep active-session, installed extension, feature flag, permissions, and unlock checks. UI, server evaluation and scheduled refresh must agree for missing policy rows. | Requester approval pending |
+| 1 | Existing settings | Do not rewrite persisted rows. The new default applies to accounts without a persisted policy. | Approved by requester |
+| 2 | Actual enforcement | Keep active-session, installed extension, feature flag, permissions, and unlock checks. UI, server evaluation and scheduled refresh must agree for missing policy rows. | Approved by requester |
 
 ## 4. Impact Analysis
 
@@ -52,4 +52,4 @@
 
 ## 5. Application Log
 
-Not applied.
+Applied locally in separate shared-policy, database migration, and enforcement API commits (all tagged with the CR-0048 reference). Verified with enforcement unit and HTTP integration suites and a disposable Postgres migration-preservation check. No push or deployment.

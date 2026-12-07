@@ -72,4 +72,4 @@ A change request records **why and how a requirement changed**. It is the bridge
 | [CR-0044](./CR-0044-register-only-web-password.md) | Keep the password field on Web Register only | APPLIED | P1 (M1-04) | 2026-12-07 |
 | [CR-0046](./CR-0046-web-email-and-sign-in-token.md) | One shared permanent sign-in token for Web and Extension | APPLIED | P1 (M1-04, M7) | 2026-12-07 |
 | [CR-0047](./CR-0047-retire-legacy-password-auth.md) | Retire legacy password sign-in | APPROVED | P1 (M1-04, Extension, Android) | 2026-12-07 |
-| [CR-0048](./CR-0048-default-browser-focus-mode.md) | Enable browser Focus Mode by default | PROPOSED | P1 (M7) | 2026-12-07 |
+| [CR-0048](./CR-0048-default-browser-focus-mode.md) | Enable browser Focus Mode by default | APPLIED | P1 (M7) | 2026-12-07 |
