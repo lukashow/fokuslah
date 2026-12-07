@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { TERMS_VERSION } from '@fokuslah/shared';
+import { seedWebPasswordOwner } from './fixtures/password-owner';
 
 /**
- * AC-AUTH-11: register → verify via the mailed link → onboarding page.
+ * Existing legacy accounts still verify through a mailed link and enter onboarding.
  *
  * The API webServer (127.0.0.1:4317) runs against the real test Postgres,
  * Redis and Mailpit (see playwright.config.ts env). Mailpit is polled over
@@ -46,23 +47,23 @@ async function waitForMailedLink(email: string, path: string): Promise<string> {
   throw new Error(`No mail carrying a ${path} link within 30 s.`);
 }
 
-test('AC-AUTH-11: register, verify through the mailed link and reach onboarding', async ({
+test('existing password account verifies through its mailed link and reaches onboarding', async ({
   page,
   request,
 }) => {
   const email = `m1-01-web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
   const password = 'focus1234';
 
-  await page.goto('/en/register');
-  await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/display name/i).fill('Web E2E');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill(password);
-  await page.getByLabel(/confirm password/i).fill(password);
-  await page.getByLabel(/terms/i).check();
-  await page.getByRole('button', { name: /create account/i }).click();
-
-  // Registered: the pending-verification page with resend cooldown.
-  await expect(page.getByRole('heading', { name: /check your inbox/i })).toBeVisible();
+  const { accessToken } = await seedWebPasswordOwner(request, {
+    email,
+    password,
+    displayName: 'Web E2E',
+    verified: false,
+  });
+  const queued = await request.post('/api/v1/auth/resend-verification', {
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  expect(queued.status()).toBe(202);
 
   // The mailed link carries the token; verify through the web route so the
   // browser receives the session cookie on the web origin.
@@ -72,7 +73,7 @@ test('AC-AUTH-11: register, verify through the mailed link and reach onboarding'
   await page.goto(`/en/verify-email?token=${token}`);
   // M1-03 replaced the placeholder: verification opens the onboarding wizard.
   await expect(page).toHaveURL(/\/en\/onboarding/);
-  await expect(page.getByRole('heading', { name: 'Set up Fokuslah!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Welcome to Fokuslah!/ })).toBeVisible();
 
   await request.dispose();
 });
@@ -94,23 +95,7 @@ test('AC-AUTH-12: legacy password recovery stays on legacy login with Firebase W
   const email = `legacy-reset-${crypto.randomUUID()}@example.test`;
   const initial = 'legacyOriginal12';
   const updated = 'legacyUpdated34';
-  const registered = await request.post('/api/v1/auth/register', {
-    data: {
-      email,
-      password: initial,
-      displayName: 'Legacy recovery',
-      acceptTerms: true,
-      termsVersion: TERMS_VERSION,
-    },
-  });
-  expect(registered.status()).toBe(201);
-  const verification = await waitForMailedLink(email, '/verify-email');
-  const verified = await request.post('/api/v1/auth/verify-email', {
-    data: {
-      token: new URL(verification).searchParams.get('token'),
-    },
-  });
-  expect(verified.status()).toBe(200);
+  await seedWebPasswordOwner(request, { email, password: initial, displayName: 'Legacy recovery' });
 
   await page.goto('/en/reset-password');
   await page.getByRole('link', { name: 'Request a new link' }).click();
@@ -147,34 +132,65 @@ test('AC-AUTH-12: legacy password recovery stays on legacy login with Firebase W
   await expect(page).toHaveURL(/\/en\/onboarding$/);
 });
 
-test('AC-AUTH-01: register rejects a weak password and a mismatched confirmation', async ({
+test('CR-0046: Register has no password form, and direct password signup is retired', async ({
   page,
+  request,
 }) => {
   await page.goto('/en/register');
-  const email = `weak-pw-${Date.now()}@example.test`;
+  await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /continue with github/i })).toBeVisible();
+  await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
+  const email = `cr0046-retired-${crypto.randomUUID()}@example.test`;
+  const response = await request.post('/api/v1/auth/register', {
+    data: {
+      email,
+      password: 'focus1234',
+      displayName: 'Retired signup',
+      acceptTerms: true,
+      termsVersion: TERMS_VERSION,
+    },
+  });
+  expect(response.status()).toBe(404);
+  expect(await response.json()).toMatchObject({ error: { code: 'FEATURE_DISABLED' } });
+  expect(
+    (await request.post('/api/v1/auth/login', { data: { email, password: 'focus1234' } })).status(),
+  ).toBe(401);
+});
 
-  // Policy violation (no digit): blurring the confirm field surfaces the message.
-  await page.getByLabel(/Email/i).fill(email);
-  await page.getByLabel(/display name/i).fill('Weak PW');
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill('lettersonly');
-  await page.getByLabel(/confirm password/i).fill('lettersonly');
-  await page.getByLabel(/confirm password/i).blur();
-  await expect(page.getByText('Password must be at least 8 characters')).toBeVisible();
-  await page.getByLabel(/terms/i).check();
-  await page.getByRole('button', { name: /create account/i }).click();
-  // The client guard blocks the submit; no server call, page stays.
-  await expect(page).toHaveURL(/\/en\/register/);
-
-  // Mismatch: valid policy but a different confirmation.
-  await page.getByLabel(/^Password \(8\+ characters, a letter and a digit\)$/i).fill('focus1234');
-  await page.getByLabel(/confirm password/i).fill('different1');
-  await page.getByLabel(/confirm password/i).blur();
-  await expect(page.getByText('Passwords do not match.')).toBeVisible();
-  await page.getByRole('button', { name: /create account/i }).click();
-  await expect(page).toHaveURL(/\/en\/register/);
-
-  // Matching valid passwords: the guard passes and the request proceeds.
-  await page.getByLabel(/confirm password/i).fill('focus1234');
-  await page.getByLabel(/confirm password/i).blur();
-  await expect(page.getByText('Passwords do not match.')).toBeHidden();
+test('CR-0046: the Web form signs in with the shared token without requesting mail @smoke', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  if (!baseURL) throw new Error('Missing loopback test base URL');
+  const email = `shared-web-${crypto.randomUUID()}@example.test`;
+  const owner = await seedWebPasswordOwner(request, {
+    email,
+    password: 'focus1234',
+    displayName: 'Shared token E2E',
+  });
+  const issued = await request.post('/api/v1/auth/extension-login-token', {
+    headers: { authorization: `Bearer ${owner.accessToken}`, origin: new URL(baseURL).origin },
+    data: { intent: 'GENERATE' },
+  });
+  expect(issued.status()).toBe(201);
+  const { token } = (await issued.json()) as { token: string };
+  const retiredEmailRequests: string[] = [];
+  page.on('request', (entry) => {
+    const path = new URL(entry.url()).pathname;
+    if (path.startsWith('/api/v1/auth/firebase/email/')) retiredEmailRequests.push(path);
+  });
+  await page.goto('/en/login');
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Sign-in token', { exact: true }).fill(token);
+  const result = page.waitForResponse(
+    (entry) =>
+      new URL(entry.url()).pathname === '/api/v1/auth/login' && entry.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const response = await result;
+  expect(response.status()).toBe(200);
+  expect((await response.json()).user.id).toBe(owner.user.id);
+  await expect(page).toHaveURL(/\/en\/onboarding/);
+  expect(retiredEmailRequests).toEqual([]);
 });

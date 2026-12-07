@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 process.env.VAPID_PUBLIC_KEY ??= 'deterministic-public-key';
 
@@ -20,15 +21,12 @@ describe('M6-04 push subscriptions', () => {
   const web = { 'x-client-type': 'WEB' };
 
   const uniqueEmail = () => `m6-04-${randomUUID()}@example.test`;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `172.16.100.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M6-04 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -46,7 +44,7 @@ describe('M6-04 push subscriptions', () => {
 
   const activeUser = async (): Promise<string> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)

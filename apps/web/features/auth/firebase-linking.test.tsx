@@ -219,7 +219,9 @@ it('completes an emulator link without replaying the synthetic OAuth credential'
     await act(async () => root.render(<FirebaseLinking />));
     for (let i = 0; i < 2; i += 1) {
       await act(async () => {
-        element.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        element
+          .querySelector('form')
+          ?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       });
     }
     expect(fixture.signInWithCredential).not.toHaveBeenCalled();
@@ -264,39 +266,11 @@ it.each(['google.com', 'password', 'github.com'] as const)(
   },
 );
 
-it('completes Google to password without attaching a GitHub token (AC-AUTH-13)', async () => {
-  vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL', '');
-  vi.spyOn(window, 'close').mockImplementation(() => undefined);
-  const attempt = 'a'.repeat(43);
-  const email = 'owner@example.test';
-  fixture.post
-    .mockResolvedValueOnce({
-      data: { legacyPassword: false, firebaseIdentity: true, methods: ['google.com'] },
-    })
-    .mockResolvedValueOnce({ data: { attempt } })
-    .mockResolvedValueOnce({});
-  fixture.signInWithPopup.mockResolvedValue({
-    providerId: 'google.com',
-    user: { email, getIdToken: async () => 'original-id' },
-  });
-  fixture.signInWithEmailAndPassword.mockResolvedValue({
-    providerId: null,
-    accessToken: 'not.a.github.token',
-    user: { email, getIdToken: async () => 'password-id' },
-  });
-
+it('CR-0046: a retired password link does not open a form or issue an attempt', async () => {
   await act(async () => root.render(<FirebaseLinking requestedMethod="password" />));
-  await submitProof();
-  const input = element.querySelector('input[autocomplete="new-password"]');
-  expect(input).not.toBeNull();
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Fixture123!');
-    input?.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  await submitProof();
-  expect(fixture.post).toHaveBeenLastCalledWith('/auth/firebase/linking/complete', {
-    body: { attempt, idToken: 'password-id' },
-  });
+  expect(element.querySelector('[role=alert]')).not.toBeNull();
+  expect(element.querySelector('input[autocomplete="new-password"]')).toBeNull();
+  expect(fixture.post).not.toHaveBeenCalled();
 });
 
 async function submitProof() {

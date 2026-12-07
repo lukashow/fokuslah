@@ -1,17 +1,13 @@
 import { hash } from 'bcrypt';
 import type Redis from 'ioredis';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  EXTENSION_LOGIN_TOKEN_ALPHABET,
-  EXTENSION_LOGIN_TOKEN_LENGTH,
-  EXTENSION_LOGIN_TOKEN_TTL_SECONDS,
-} from '@fokuslah/shared';
+import { EXTENSION_LOGIN_TOKEN_LENGTH } from '@fokuslah/shared';
 import { parseEnv } from '../../../config/env';
 import type { Clock } from '../../../common/clock/clock';
 import type { NotificationsService } from '../../notifications/notifications.service';
 import type { RealtimeEmitter } from '../../../infrastructure/realtime/realtime-emitter';
 import type { AuthRepository, AuthSessionRow, UserRow } from '../auth.repository';
-import type { AuthTokenService } from '../auth-token.service';
+import { hashToken, type AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
 import type { FirebaseBroker } from '../firebase-broker';
 
@@ -24,34 +20,12 @@ const env = parseEnv({
 
 const fixedNow = new Date('2026-12-06T08:00:00.000Z');
 
-function createFakeRedis() {
-  const store = new Map<string, string>();
-  const redis = {
-    store,
-    set: vi.fn(async (key: string, value: string, _ex?: string, _ttl?: number) => {
-      store.set(key, value);
-      return 'OK';
-    }),
-    eval: vi.fn(async (_script: string, _numKeys: number, key: string, expectedHash: string) => {
-      const val = store.get(key);
-      if (!val) return null;
-      const sep = val.indexOf('|');
-      const storedHash = sep >= 0 ? val.slice(0, sep) : val;
-      if (storedHash === expectedHash) {
-        store.delete(key);
-        return val;
-      }
-      return null;
-    }),
-  };
-  return redis;
-}
-
 function makeUser(overrides: Partial<UserRow> = {}): UserRow {
   return {
     id: '00000000-0000-4000-8000-000000000001',
     email: 'google.user@example.test',
     passwordHash: null,
+    signInTokenHash: null,
     firebaseUid: 'firebase-uid-123',
     displayName: 'Google User',
     displayNameRequired: false,
@@ -78,18 +52,21 @@ function makeSession(overrides: Partial<AuthSessionRow> = {}): AuthSessionRow {
     userId: '00000000-0000-4000-8000-000000000001',
     clientType: 'WEB',
     firebaseAuthenticatedAt: fixedNow,
+    verifiedFirebaseMethod: 'google.com',
     revokedAt: null,
     expiresAt: new Date(fixedNow.getTime() + 60_000),
     ...overrides,
   } as AuthSessionRow;
 }
 
-function buildService(
-  user: UserRow,
-  session: AuthSessionRow,
-  redis: ReturnType<typeof createFakeRedis> | Partial<Redis>,
-) {
+function buildService(user: UserRow, session: AuthSessionRow, now: () => Date = () => fixedNow) {
   const repository: Partial<AuthRepository> = {
+    rotateSignInToken: vi.fn(async (input) => {
+      if (user.signInTokenHash !== input.expectedHash) return false;
+      user.signInTokenHash = input.hash;
+      user.signInTokenFirebaseAuthenticatedAt = input.firebaseAuthenticatedAt;
+      return true;
+    }),
     findUserById: vi.fn().mockResolvedValue(user),
     findUserByEmail: vi.fn().mockResolvedValue(user),
     findSessionByIdForUser: vi.fn().mockResolvedValue(session),
@@ -117,126 +94,156 @@ function buildService(
     tokens as AuthTokenService,
     {} as NotificationsService,
     { disconnectSession: vi.fn() } as unknown as RealtimeEmitter,
-    { now: () => fixedNow } as Clock,
+    { now } as Clock,
     env,
-    redis as unknown as Redis,
+    {} as Redis,
     firebase as FirebaseBroker,
   );
   return { service, repository, firebase };
 }
 
-describe('CR-0039: Extension 8-character one-time login token', () => {
-  it('issues an 8-char unambiguous token hashed in Redis with 300s TTL for ACTIVE users', async () => {
+describe('CR-0046 shared permanent sign-in token', () => {
+  it('stores only a hash and reuses the same credential across Web and Extension after five minutes', async () => {
     const user = makeUser();
     const session = makeSession();
-    const redis = createFakeRedis();
-    const { service, repository } = buildService(user, session, redis);
-
-    const issued = await service.issueExtensionLoginToken(user.id, session.id, {
-      clientType: 'WEB',
-      ip: '127.0.0.1',
-    });
-
-    expect(issued.token).toHaveLength(EXTENSION_LOGIN_TOKEN_LENGTH);
-    for (const ch of issued.token) {
-      expect(EXTENSION_LOGIN_TOKEN_ALPHABET).toContain(ch);
-    }
-    expect(issued.expiresAt).toBe(
-      new Date(fixedNow.getTime() + EXTENSION_LOGIN_TOKEN_TTL_SECONDS * 1000).toISOString(),
-    );
-    expect(redis.set).toHaveBeenCalledWith(
-      `fokuslah:ext-login-token:${user.id}`,
-      expect.any(String),
-      'EX',
-      EXTENSION_LOGIN_TOKEN_TTL_SECONDS,
-    );
-    const stored = redis.store.get(`fokuslah:ext-login-token:${user.id}`) ?? '';
-    expect(stored).not.toContain(issued.token);
-    expect(repository.insertAudit).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'AUTH_EXTENSION_TOKEN_ISSUED', userId: user.id }),
-    );
-  });
-
-  it('rejects non-ACTIVE accounts with FORBIDDEN', async () => {
-    const user = makeUser({ status: 'PENDING_DELETION' });
-    const session = makeSession();
-    const redis = createFakeRedis();
-    const { service } = buildService(user, session, redis);
-
-    await expect(
-      service.issueExtensionLoginToken(user.id, session.id, { clientType: 'WEB' }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
-  });
-
-  it('accepts the token case-insensitively on POST /auth/login for passwordless users and consumes it atomically (AC-AUTH-14)', async () => {
-    const user = makeUser({ passwordHash: null });
-    const session = makeSession();
-    const redis = createFakeRedis();
-    const { service, repository } = buildService(user, session, redis);
-
-    const issued = await service.issueExtensionLoginToken(user.id, session.id, {
-      clientType: 'WEB',
-    });
-    const formatted = `${issued.token.slice(0, 4).toLowerCase()}-${issued.token.slice(4).toLowerCase()}`;
-
-    const result = await service.login(
-      { email: user.email, password: formatted },
-      { clientType: 'EXTENSION', ip: '127.0.0.1' },
-    );
-
-    expect(result.accessToken).toBe('jwt-access-token');
-    expect(result.user.id).toBe(user.id);
-    expect(repository.insertAudit).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'AUTH_LOGIN_EXTENSION_TOKEN', userId: user.id }),
-    );
-
-    // Strictly single-use: second attempt fails with AUTH_INVALID_CREDENTIALS.
-    await expect(
-      service.login(
-        { email: user.email, password: issued.token },
-        { clientType: 'EXTENSION', ip: '127.0.0.1' },
-      ),
-    ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
-  });
-
-  it('invalidates the previous unused token when regenerated', async () => {
-    const user = makeUser({ passwordHash: null });
-    const session = makeSession();
-    const redis = createFakeRedis();
-    const { service } = buildService(user, session, redis);
-
+    let clockNow = fixedNow;
+    const { service, repository } = buildService(user, session, () => clockNow);
     const first = await service.issueExtensionLoginToken(user.id, session.id, {
       clientType: 'WEB',
     });
-    const second = await service.issueExtensionLoginToken(user.id, session.id, {
-      clientType: 'WEB',
-    });
-
-    if (first.token !== second.token) {
-      await expect(
-        service.login({ email: user.email, password: first.token }, { clientType: 'EXTENSION' }),
-      ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
-    }
-    const ok = await service.login(
-      { email: user.email, password: second.token },
-      { clientType: 'EXTENSION' },
+    expect(first.token).toHaveLength(EXTENSION_LOGIN_TOKEN_LENGTH);
+    expect(first.generatedAt).toBe(fixedNow.toISOString());
+    expect(first).not.toHaveProperty('expiresAt');
+    expect(repository.rotateSignInToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: user.id,
+        sessionId: session.id,
+        firebaseUid: user.firebaseUid,
+        expectedHash: null,
+        hash: hashToken(first.token),
+        firebaseAuthenticatedAt: fixedNow,
+      }),
     );
-    expect(ok.accessToken).toBe('jwt-access-token');
+
+    clockNow = new Date(fixedNow.getTime() + 86_400_000);
+    for (const clientType of ['WEB', 'EXTENSION', 'WEB'] as const) {
+      const result = await service.login(
+        { email: user.email, password: first.token },
+        { clientType },
+      );
+      expect(result.user.id).toBe(user.id);
+      expect(repository.createAuthSession).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          clientType,
+          firebaseAuthenticatedAt: fixedNow,
+        }),
+      );
+    }
+    expect(repository.rotateSignInToken).toHaveBeenCalledTimes(1);
   });
 
-  it('preserves legacy passwordHash login even if Redis throws during token lookup', async () => {
-    const passwordHash = await hash('LegacyPass99', 4);
-    const user = makeUser({ passwordHash, firebaseUid: null });
-    const session = makeSession({ firebaseAuthenticatedAt: null });
-    const failingRedis = {
-      eval: vi.fn().mockRejectedValue(new Error('redis down')),
-    };
-    const { service } = buildService(user, session, failingRedis);
+  it('rejects the old token on both clients after explicit regeneration', async () => {
+    const user = makeUser();
+    const session = makeSession();
+    const { service } = buildService(user, session);
+    const first = await service.issueExtensionLoginToken(user.id, session.id, {
+      clientType: 'WEB',
+    });
+    const next = await service.issueExtensionLoginToken(
+      user.id,
+      session.id,
+      { clientType: 'WEB' },
+      'REGENERATE',
+    );
+    for (const clientType of ['WEB', 'EXTENSION'] as const) {
+      await expect(
+        service.login({ email: user.email, password: first.token }, { clientType }),
+      ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+      await expect(
+        service.login({ email: user.email, password: next.token }, { clientType }),
+      ).resolves.toMatchObject({ user: { id: user.id } });
+    }
+  });
 
-    const result = await service.login(
-      { email: user.email, password: 'LegacyPass99' },
+  it('cannot replace a token with a fresh-tab Generate request or two simultaneous first requests', async () => {
+    const user = makeUser();
+    const session = makeSession();
+    const { service } = buildService(user, session);
+    const client = { clientType: 'WEB' } as const;
+    expect(await service.signInTokenStatus(user.id)).toEqual({ configured: false });
+    const requests = await Promise.allSettled([
+      service.issueExtensionLoginToken(user.id, session.id, client, 'GENERATE'),
+      service.issueExtensionLoginToken(user.id, session.id, client, 'GENERATE'),
+    ]);
+    expect(requests.filter(({ status }) => status === 'fulfilled')).toHaveLength(1);
+    const currentHash = user.signInTokenHash;
+    expect(await service.signInTokenStatus(user.id)).toEqual({ configured: true });
+    await expect(
+      service.issueExtensionLoginToken(user.id, session.id, client, 'GENERATE'),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(user.signInTokenHash).toBe(currentHash);
+  });
+
+  it.each([
+    { revokedAt: fixedNow },
+    { firebaseAuthenticatedAt: new Date(fixedNow.getTime() - 301_000) },
+    { verifiedFirebaseMethod: null },
+    { clientType: 'EXTENSION' as const },
+  ])('does not rotate from an ineligible session: %o', async (invalid) => {
+    const user = makeUser();
+    const session = makeSession(invalid);
+    const { service, repository } = buildService(user, session);
+    await expect(
+      service.issueExtensionLoginToken(user.id, session.id, { clientType: 'WEB' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(repository.rotateSignInToken).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when upstream authentication proof no longer holds', async () => {
+    const user = makeUser();
+    const session = makeSession();
+    const { service, firebase } = buildService(user, session);
+    const first = await service.issueExtensionLoginToken(user.id, session.id, {
+      clientType: 'WEB',
+    });
+    vi.mocked(firebase.identityStillCurrent)?.mockResolvedValue(false);
+    await expect(
+      service.login({ email: user.email, password: first.token }, { clientType: 'WEB' }),
+    ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+  });
+
+  it('preserves a legacy-backed token when the owner adds a social method', async () => {
+    const passwordHash = await hash('old-password', 4);
+    const user = makeUser({ firebaseUid: null, passwordHash });
+    const session = makeSession({
+      firebaseAuthenticatedAt: null,
+      verifiedFirebaseMethod: null,
+      legacyPasswordVerifiedAt: fixedNow,
+      legacyPasswordProofVersion: hashToken(passwordHash),
+    });
+    const { service, firebase } = buildService(user, session);
+    const web = { clientType: 'WEB' } as const;
+    const first = await service.issueExtensionLoginToken(user.id, session.id, web);
+    user.firebaseUid = 'firebase-uid-after-link';
+    const login = await service.login(
+      { email: user.email, password: first.token },
       { clientType: 'EXTENSION' },
     );
-    expect(result.accessToken).toBe('jwt-access-token');
+    expect(login.user.id).toBe(user.id);
+    const next = await service.issueExtensionLoginToken(user.id, session.id, web, 'REGENERATE');
+    expect(next.token).not.toBe(first.token);
+    expect(firebase.identityStillCurrent).not.toHaveBeenCalled();
+  });
+
+  it('retains legacy administrator password access during transition', async () => {
+    const user = makeUser({
+      role: 'ADMIN',
+      firebaseUid: null,
+      passwordHash: await hash('old-password', 4),
+    });
+    const { service } = buildService(user, makeSession());
+    await expect(
+      service.login({ email: user.email, password: 'old-password' }, { clientType: 'WEB' }),
+    ).resolves.toMatchObject({ user: { id: user.id, role: 'ADMIN' } });
   });
 });

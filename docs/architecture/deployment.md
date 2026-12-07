@@ -90,6 +90,8 @@ Leave the hosted email action URL in place until CR-0029 is qualified. In an app
 
 Before enabling public Firebase recovery, verify [email enumeration protection](https://docs.cloud.google.com/identity-platform/docs/admin/email-enumeration-protection) is enabled in the target project. Confirm equivalent public reset responses for existing and missing test addresses in the approved provider environment; identical app copy in the emulator is not evidence that deployed provider responses match. No Console changes are part of CR-0031.
 
+For CR-0046, apply additive migration 0027 before starting the new API; test against a disposable database and validate the published Extension before any authorized rollout. Leave unrelated flags unchanged. A rollback to the old API does not read the new digest; leave the additive column in place and expect shared credentials not to work until the CR-0046 API is restored. Do not undo the migration by deleting credential data.
+
 ### Local Firebase Auth Emulator (CR-0028)
 
 With Node 22, pnpm dependencies installed, and local Docker running, run `pnpm dev:auth` from the repository root. This builds the workspace packages, starts disposable local PostgreSQL and Redis, applies the database migrations, and runs the Auth Emulator, Web and API in one terminal. It uses the demo project and does not edit either local env file. Open [local signup](http://localhost:3000/en/register) when Web is ready. Press Enter in the launcher terminal to stop the stack. Test accounts and database contents are not kept. If the terminal was forcibly closed, run `pnpm dev:auth --stop` to remove any leftover launcher containers. Do not expose the development servers through a tunnel. The first run can require downloads.

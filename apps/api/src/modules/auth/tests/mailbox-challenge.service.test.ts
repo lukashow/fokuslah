@@ -26,9 +26,18 @@ function createService(overrides: Partial<ApiEnv>) {
   return { service, repository, broker };
 }
 
-describe('CR-0043 hosted first-password guard', () => {
+describe('CR-0046 retired password setup', () => {
   it.each([
-    { NODE_ENV: 'production', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099', FIREBASE_AUTH_PROJECT_ID: 'demo-test' },
+    {
+      NODE_ENV: 'development',
+      FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
+      FIREBASE_AUTH_PROJECT_ID: 'demo-test',
+    },
+    {
+      NODE_ENV: 'production',
+      FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099',
+      FIREBASE_AUTH_PROJECT_ID: 'demo-test',
+    },
     { NODE_ENV: 'development', FIREBASE_AUTH_PROJECT_ID: 'hosted-qa' },
     {
       NODE_ENV: 'development',

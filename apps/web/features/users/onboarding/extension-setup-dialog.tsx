@@ -1,18 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
+import { APP_ROUTES } from '@fokuslah/shared';
+import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge, PillButton } from '@/components/design';
-import { useMeQuery } from '@/features/users/hooks';
-import { ExtensionLoginPreview } from '@/features/users/extension-login-preview';
-import { api } from '@/lib/api-client';
 
 /**
  * Browser-extension setup during onboarding: install from a store, then sign
- * in with the account email and a one-time access token. The token preview
- * mirrors the extension popup so the user sees exactly what to type there.
+ * in with the account email and the shared account sign-in token.
  */
 const STORE_LINKS: ReadonlyArray<{ key: 'chrome' | 'firefox'; icon: IconName; href: string }> = [
   {
@@ -27,57 +24,14 @@ const STORE_LINKS: ReadonlyArray<{ key: 'chrome' | 'firefox'; icon: IconName; hr
   },
 ];
 
-function formatCountdown(seconds: number): string {
-  const safe = Math.max(0, seconds);
-  return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, '0')}`;
-}
-
 export function ExtensionSetupDialog({ onDismiss }: { onDismiss: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useTranslations('onboarding.ecosystem.extensionDialog');
-  const me = useMeQuery();
-  const [issued, setIssued] = useState<{ token: string; expiresAt: number } | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(0);
-
-  const issue = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await api.POST('/auth/extension-login-token');
-      if (!data) throw error ?? new Error('Failed to issue extension login token');
-      return data;
-    },
-    onSuccess: (data) => {
-      const expiresAt = Date.parse(data.expiresAt);
-      setIssued({ token: data.token, expiresAt });
-      setSecondsLeft(Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000)));
-    },
-  });
-
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
-
-  // Issue one token as soon as the dialog opens so the preview is populated.
-  const issuedOnMount = useRef(false);
-  useEffect(() => {
-    if (issuedOnMount.current) return;
-    issuedOnMount.current = true;
-    issue.mutate();
-    // The mutation object is stable enough for this one-shot mount effect.
-  }, []);
-
-  useEffect(() => {
-    if (!issued) return;
-    const tick = () =>
-      setSecondsLeft(Math.max(0, Math.ceil((issued.expiresAt - Date.now()) / 1000)));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [issued]);
-
-  const email = me.data?.email ?? '';
-  const expired = issued !== null && secondsLeft === 0;
 
   return (
     <dialog
@@ -123,42 +77,9 @@ export function ExtensionSetupDialog({ onDismiss }: { onDismiss: () => void }) {
 
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-ink dark:text-white">{t('login.title')}</h3>
-          <p className="text-xs text-muted-foreground">{t('login.body')}</p>
-          <strong className="text-xs font-semibold text-ink dark:text-white">
-            {t('login.once')}
-          </strong>
-
-          <ExtensionLoginPreview
-            email={email}
-            token={issued?.token ?? null}
-            tokenPlaceholder={issue.isPending ? t('login.generating') : t('login.tokenPlaceholder')}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs tabular-nums text-muted-foreground" role="status">
-              {issue.isPending
-                ? t('login.generating')
-                : expired
-                  ? t('login.expired')
-                  : issued
-                    ? t('login.expiresIn', { time: formatCountdown(secondsLeft) })
-                    : null}
-            </span>
-            <PillButton
-              variant="ghost"
-              size="sm"
-              disabled={issue.isPending}
-              onClick={() => issue.mutate()}
-            >
-              <Icon name="refresh" className="size-3.5" />
-              {issued ? t('login.regenerate') : t('login.generate')}
-            </PillButton>
-          </div>
-          {issue.isError ? (
-            <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-              {t('login.error')}
-            </p>
-          ) : null}
+          <Link className="text-sm underline" href={APP_ROUTES.SETTINGS_ACCOUNT}>
+            {t('login.manage')}
+          </Link>
         </section>
 
         <div className="flex items-center justify-end">

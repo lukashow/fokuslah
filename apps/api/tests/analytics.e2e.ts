@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /** M2-05 analytics: stat recomputation, endpoints, range limits and insights. */
 describe('M2-05 analytics', () => {
@@ -43,15 +44,12 @@ describe('M2-05 analytics', () => {
   };
 
   const uniqueEmail = () => `m2-05-${randomUUID()}@example.test`;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `198.19.0.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M2-05 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -69,7 +67,7 @@ describe('M2-05 analytics', () => {
 
   const activeUser = async (): Promise<{ id: string; token: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)

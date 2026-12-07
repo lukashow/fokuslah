@@ -3,18 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api-client';
-import {
-  AUTH_LINKING_REFRESH_CHANNEL,
-  firebaseAuthEmulatorUrl,
-} from '@/lib/firebase-auth-boundary';
-import { RegisterSchema } from '@fokuslah/schemas';
+import { AUTH_LINKING_REFRESH_CHANNEL } from '@/lib/firebase-auth-boundary';
 import { Link, useRouter } from '@/i18n/navigation';
 import { getAuthStore } from '@/stores/auth';
 import { authDestination, authHint } from './complete-email-verification';
 import { notifyMailboxSessionReady, useMailboxSessionResume } from './use-mailbox-session-resume';
 import { authSecondaryLinkClass } from './auth-action-styles';
 import { AuthErrorAlert } from './auth-error-alert';
-import { FirebasePasswordField } from './firebase-password-field';
 
 const methods = ['google.com', 'github.com'] as const;
 type Method = (typeof methods)[number];
@@ -44,15 +39,10 @@ export async function beginMailboxSocial(method: Method) {
 type Mode = 'mailboxLink' | 'mailboxRequested' | 'mailboxCancelled';
 function consumeFragment() {
   const params = new URLSearchParams(window.location.hash.slice(1));
-  const method = [...methods, 'password' as const].find(
-    (candidate) => candidate === params.get('method'),
-  );
+  const method = methods.find((candidate) => candidate === params.get('method'));
   const confirmation = params.get('confirmation');
   window.history.replaceState(window.history.state, '', window.location.pathname);
-  return method &&
-    (method !== 'password' || firebaseAuthEmulatorUrl()) &&
-    confirmation &&
-    /^[A-Za-z0-9_-]{43}$/.test(confirmation)
+  return method && confirmation && /^[A-Za-z0-9_-]{43}$/.test(confirmation)
     ? { method, confirmation }
     : null;
 }
@@ -62,8 +52,6 @@ export function MailboxLinkAction({ mode }: { mode: Mode }) {
   const router = useRouter();
   useMailboxSessionResume(mode === 'mailboxRequested');
   const link = useRef<ReturnType<typeof consumeFragment> | undefined>(undefined);
-  const [password, setPassword] = useState('');
-  const [rejected, setRejected] = useState(false);
   const pending = useRef(false);
   const [state, setState] = useState<'checking' | 'ready' | 'invalid' | 'busy' | 'done'>(
     'checking',
@@ -77,21 +65,12 @@ export function MailboxLinkAction({ mode }: { mode: Mode }) {
   async function confirm() {
     if (!link.current || pending.current) return;
     const { method, confirmation } = link.current;
-    if (method === 'password' && !RegisterSchema.shape.password.safeParse(password).success) {
-      setRejected(true);
-      return;
-    }
     pending.current = true;
     setState('busy');
     try {
-      const { error } =
-        method === 'password'
-          ? await api.POST('/auth/firebase/mailbox/complete-password', {
-              body: { method, confirmation, password },
-            })
-          : await api.POST('/auth/firebase/mailbox/complete-social', {
-              body: { method, confirmation },
-            });
+      const { error } = await api.POST('/auth/firebase/mailbox/complete-social', {
+        body: { method, confirmation },
+      });
       if (error) throw error;
       if (typeof BroadcastChannel === 'function') {
         const channel = new BroadcastChannel(AUTH_LINKING_REFRESH_CHANNEL);
@@ -130,7 +109,6 @@ export function MailboxLinkAction({ mode }: { mode: Mode }) {
       setState('invalid');
     } finally {
       link.current = null;
-      setPassword('');
       pending.current = false;
     }
   }
@@ -147,25 +125,6 @@ export function MailboxLinkAction({ mode }: { mode: Mode }) {
         <p role="status">{t('connected')}</p>
       ) : state !== 'ready' ? (
         <p role="status">{t('working')}</p>
-      ) : link.current?.method === 'password' ? (
-        <form
-          className="grid gap-4 text-left"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void confirm();
-          }}
-        >
-          <FirebasePasswordField
-            value={password}
-            onChange={(next) => {
-              setPassword(next);
-              setRejected(false);
-            }}
-            rejected={rejected}
-            label={t('newPassword')}
-          />
-          <button className={authSecondaryLinkClass}>{t('savePassword')}</button>
-        </form>
       ) : (
         <button type="button" className={authSecondaryLinkClass} onClick={() => void confirm()}>
           {t(link.current?.method === 'google.com' ? 'google' : 'github')}

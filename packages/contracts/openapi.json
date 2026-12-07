@@ -4397,20 +4397,20 @@
       "ExtensionLoginTokenResponseDto_Output": {
         "additionalProperties": false,
         "properties": {
-          "expiresAt": {
+          "generatedAt": {
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "type": "string"
           },
           "token": {
-            "maxLength": 8,
-            "minLength": 8,
+            "maxLength": 43,
+            "minLength": 43,
             "type": "string"
           }
         },
         "required": [
           "token",
-          "expiresAt"
+          "generatedAt"
         ],
         "type": "object"
       },
@@ -10160,6 +10160,31 @@
         ],
         "type": "object"
       },
+      "SignInTokenIssueDto": {
+        "additionalProperties": false,
+        "properties": {
+          "intent": {
+            "enum": [
+              "GENERATE",
+              "REGENERATE"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SignInTokenStatusDto_Output": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured"
+        ],
+        "type": "object"
+      },
       "StartFocusSessionDto": {
         "additionalProperties": false,
         "properties": {
@@ -13616,9 +13641,49 @@
       }
     },
     "/api/v1/auth/extension-login-token": {
+      "get": {
+        "operationId": "auth_sharedSignInTokenStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInTokenStatusDto_Output"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN"
+          }
+        },
+        "summary": "Read whether a shared sign-in token has been issued",
+        "tags": [
+          "Auth"
+        ]
+      },
       "post": {
         "operationId": "auth_issueExtensionLoginToken",
         "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInTokenIssueDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
@@ -13651,7 +13716,7 @@
             "description": "RATE_LIMITED"
           }
         },
-        "summary": "Issue a one-time 8-character login code for the browser extension",
+        "summary": "Regenerate the shared Web and Extension sign-in token",
         "tags": [
           "Auth"
         ]
@@ -14201,6 +14266,7 @@
     },
     "/api/v1/auth/firebase/mailbox/complete-password": {
       "post": {
+        "deprecated": true,
         "operationId": "auth_mailboxLinkCompletePassword",
         "parameters": [],
         "requestBody": {
@@ -14276,7 +14342,7 @@
           }
         },
         "security": [],
-        "summary": "Set a first password after mailbox confirmation (local Auth Emulator)",
+        "summary": "Mailbox password setup is retired",
         "tags": [
           "Auth"
         ]
@@ -14787,6 +14853,7 @@
     },
     "/api/v1/auth/register": {
       "post": {
+        "deprecated": true,
         "operationId": "auth_register",
         "parameters": [],
         "requestBody": {
@@ -14800,26 +14867,6 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthResultDto_Output"
-                }
-              }
-            },
-            "description": ""
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "AUTH_TERMS_OUTDATED, VALIDATION_FAILED"
-          },
           "404": {
             "content": {
               "application/json": {
@@ -14830,7 +14877,7 @@
             },
             "description": "FEATURE_DISABLED"
           },
-          "409": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
@@ -14838,11 +14885,11 @@
                 }
               }
             },
-            "description": "AUTH_EMAIL_TAKEN"
+            "description": "RATE_LIMITED"
           }
         },
         "security": [],
-        "summary": "Create an account",
+        "summary": "Legacy password registration is retired",
         "tags": [
           "Auth"
         ]

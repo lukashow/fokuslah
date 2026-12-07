@@ -326,7 +326,12 @@ function AccountMethods({ user }: { user: Me }) {
                 </span>
                 <span className="flex flex-wrap items-center gap-3">
                   <span className="text-muted-foreground">{t(status)}</span>
-                  {canLink && state && !connected && !signedInWith && !methodsQuery.isError ? (
+                  {value !== 'password' &&
+                  canLink &&
+                  state &&
+                  !connected &&
+                  !signedInWith &&
+                  !methodsQuery.isError ? (
                     <Link
                       prefetch={false}
                       className={pillButtonClasses({

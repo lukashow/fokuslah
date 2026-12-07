@@ -15,6 +15,7 @@ import {
 } from '../src/infrastructure/realtime/realtime-session.handler';
 import { SessionWatchdogService } from '../src/modules/focus-sessions/session-watchdog.service';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /** M2-03 focus sessions: commands, metrics, realtime hosting and the watchdog. */
 describe('M2-03 focus sessions', () => {
@@ -49,15 +50,12 @@ describe('M2-03 focus sessions', () => {
 
   const uniqueEmail = () => `m2-03-${randomUUID()}@example.test`;
   let ipCounter = 0;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `198.18.0.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M2-03 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -75,7 +73,7 @@ describe('M2-03 focus sessions', () => {
 
   const activeUser = async (): Promise<{ id: string; token: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)
@@ -287,7 +285,9 @@ describe('M2-03 focus sessions', () => {
 
   it('AC-SES-03: early advance is rejected and a duplicate advance is a no-op', async () => {
     const user = await activeUser();
-    const created = await start(user.token, { timerConfig: timer({ focusMinutes: 10, plannedCycles: 2 }) });
+    const created = await start(user.token, {
+      timerConfig: timer({ focusMinutes: 10, plannedCycles: 2 }),
+    });
 
     const early = await advance(user.token, created.body.id, 'FOCUS', 1, 409);
     expect(early.body.error.code).toBe('SESSION_PHASE_NOT_DUE');

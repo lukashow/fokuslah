@@ -60,6 +60,7 @@ export class FirebaseLinkingService {
   }
 
   async start(owner: Owner, input: FirebaseLinkStartInput) {
+    if (input.method === 'password') throw new AppException('FEATURE_DISABLED');
     const initial = await this.repository.withFirebaseLinkOwner(
       owner.id,
       owner.authSessionId,
@@ -67,10 +68,7 @@ export class FirebaseLinkingService {
       (row) => row,
     );
     if (!initial) throw new AppException('AUTH_INVALID_CREDENTIALS');
-    if (
-      initial.firebaseApprovedMethods?.[input.method] ||
-      (input.method === 'password' && initial.passwordHash !== null)
-    )
+    if (initial.firebaseApprovedMethods?.[input.method])
       throw new AppException('AUTH_LINK_CONFLICT');
 
     let originalFirebase: FirebaseIdentity | undefined;
@@ -113,8 +111,7 @@ export class FirebaseLinkingService {
           (input.original.kind === 'SESSION' && !this.canUseSession(row, session)) ||
           row.email !== initial.email ||
           row.firebaseUid !== initial.firebaseUid ||
-          row.firebaseApprovedMethods?.[input.method] ||
-          (input.method === 'password' && row.passwordHash !== null)
+          row.firebaseApprovedMethods?.[input.method]
         )
           return undefined;
         if (originalFirebase) {
@@ -156,6 +153,7 @@ export class FirebaseLinkingService {
     const raw = await this.redis.get(key);
     if (!raw) throw new AppException('AUTH_TOKEN_INVALID');
     const expected = attemptSchema.parse(JSON.parse(raw));
+    if (expected.target === 'password') throw new AppException('FEATURE_DISABLED');
     const identity = await this.broker.verifyLink(input.idToken, input.githubAccessToken);
     const { method, subject } = identity;
     if (
@@ -191,8 +189,7 @@ export class FirebaseLinkingService {
             (row.firebaseUid !== null && row.firebaseApprovedMethods === null) ||
             (expected.legacyVersion !== undefined &&
               (!row.passwordHash || hashToken(row.passwordHash) !== expected.legacyVersion)) ||
-            (expected.uid === null && !row.passwordHash) ||
-            (method === 'password' && row.passwordHash !== null)
+            (expected.uid === null && !row.passwordHash)
           )
             return undefined;
           const approved = FirebaseApprovedMethodsSchema.parse(row.firebaseApprovedMethods ?? {});

@@ -611,6 +611,9 @@
       "back": "Kembali ke log masuk"
     },
     "firebase": {
+      "signInToken": "Token log masuk",
+      "useSignInToken": "Gunakan token log masuk",
+      "existingPassword": "Gunakan kata laluan sedia ada",
       "credentialErrors": {
         "configuration": "Log masuk belum dikonfigurasi untuk laman ini. Hubungi pentadbir laman.",
         "methodUnavailable": "Pilihan log masuk ini tidak tersedia buat masa ini. Pilih cara lain untuk log masuk.",
@@ -1166,6 +1169,7 @@
           "firefox": "Firefox Add-ons"
         },
         "login": {
+        "manage": "Urus token log masuk dalam Tetapan Akaun",
           "title": "2. Log masuk dengan token akses ini",
           "body": "Buka sambungan dan masukkan e-mel akaun anda dengan token sekali guna ini sebagai kata laluan.",
           "once": "Anda hanya boleh melihat ini sekali.",
@@ -1302,8 +1306,13 @@
       "invalidName": "Masukkan nama paparan antara 2 hingga 50 aksara.",
       "invalidPronouns": "Masukkan kata ganti nama dalam satu baris, maksimum 50 aksara.",
       "accessToken": {
+        "configured": "Token telah disediakan",
+        "statusLoading": "Menyemak token log masuk…",
+        "statusError": "Token log masuk tidak dapat disemak.",
+        "statusRetry": "Cuba lagi",
+        "manage": "Urus token log masuk dalam Tetapan Akaun",
         "title": "Token akses",
-        "description": "Ini digunakan untuk log masuk daripada sambungan.",
+        "description": "Gunakan token log masuk yang sama di Web dan sambungan pelayar. Token sah sehingga anda menjana semula.",
         "notConfigured": "Belum dikonfigurasikan",
         "generatedOn": "Dijana pada {date}",
         "generate": "Jana token",
@@ -1312,7 +1321,7 @@
         "tokenLabel": "Token akses baharu",
         "copy": "Salin",
         "copied": "Disalin",
-        "once": "Anda hanya boleh melihat ini sekali.",
+        "once": "Salin token ini sekarang dan simpan secara peribadi. Token tidak akan dipaparkan semula.",
         "error": "Tidak dapat menjana token akses. Cuba lagi.",
         "confirmTitle": "Jana semula token akses?",
         "confirmBody": "Menjana token baharu akan membatalkan token lama serta-merta. Sambungan perlu menggunakan token baharu untuk log masuk semula.",

@@ -15,11 +15,7 @@ import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import type Redis from 'ioredis';
 import { z } from 'zod';
-import {
-  AUTH_FIREBASE_REAUTH_SECONDS,
-  AUTH_REFRESH_TOKEN_TTL_DAYS,
-  type AuthClientType,
-} from '@fokuslah/shared';
+import { AUTH_REFRESH_TOKEN_TTL_DAYS, type AuthClientType } from '@fokuslah/shared';
 import {
   FirebaseExchangeSchema,
   RegisterSchema,
@@ -40,9 +36,8 @@ import { AppException } from '../../common/errors/app.exception';
 import { parseClientType } from '../../common/auth/client-type';
 import { FirebaseBroker } from './firebase-broker';
 import { AuthService } from './auth.service';
-import { EmailSignInService } from './email-sign-in.service';
 import { REDIS } from '../../infrastructure/redis/redis.module';
-import { generateToken, hashToken } from './auth-token.service';
+import { hashToken } from './auth-token.service';
 import { mailboxBrowserCookie, mailboxOpaque, redeemMailboxRequest } from './mailbox-continuation';
 import {
   ForgotPasswordRateLimit,
@@ -61,6 +56,8 @@ import {
   AuthResultDto,
   AuthSessionListDto,
   ExtensionLoginTokenResponseDto,
+  SignInTokenIssueDto,
+  SignInTokenStatusDto,
   ForgotPasswordDto,
   FirebaseDeletionProofDto,
   FirebaseExchangeDto,
@@ -74,8 +71,6 @@ import {
 
 const REFRESH_COOKIE = 'fk_rt';
 const dayMs = 24 * 60 * 60 * 1000;
-const emailBrowserCookie = 'fk_email_signin';
-const emailBrowserPath = '/api/v1/auth/firebase/email';
 class EmailSignInStartDto extends createZodDto(
   z.strictObject({ email: RegisterSchema.shape.email }),
 ) {}
@@ -93,7 +88,6 @@ export class AuthController {
     private readonly firebase: FirebaseBroker,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(REDIS) private readonly redis: Redis,
-    private readonly emailSignIn: EmailSignInService,
   ) {}
 
   @Post('firebase/email/start')
@@ -107,23 +101,8 @@ export class AuthController {
     summary: 'Request a Web sign-in link by email',
   })
   @ApiErrors('FEATURE_DISABLED', 'FORBIDDEN', 'RATE_LIMITED', 'VALIDATION_FAILED')
-  async startEmailSignIn(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-    @Body() body: EmailSignInStartDto,
-  ): Promise<void> {
-    this.requireWebOrigin(request);
-    this.emailSignIn.requireEnabled();
-    const existing = mailboxOpaque.safeParse(request.cookies?.[emailBrowserCookie]);
-    const browser = existing.success ? existing.data : generateToken();
-    response.cookie(emailBrowserCookie, browser, {
-      httpOnly: true,
-      secure: this.env.COOKIE_SECURE,
-      sameSite: 'lax',
-      path: emailBrowserPath,
-      maxAge: AUTH_FIREBASE_REAUTH_SECONDS * 1000,
-    });
-    void this.emailSignIn.request(body.email, browser).catch(() => undefined);
+  startEmailSignIn(@Body() _body: EmailSignInStartDto): never {
+    throw new AppException('FEATURE_DISABLED');
   }
 
   @Post('firebase/email/complete')
@@ -144,23 +123,8 @@ export class AuthController {
     'AUTH_INVALID_CREDENTIALS',
     'RATE_LIMITED',
   )
-  async completeEmailSignIn(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-    @Body() body: MailboxResumeDto,
-  ) {
-    this.requireWebOrigin(request);
-    this.emailSignIn.requireEnabled();
-    if (request.cookies?.[REFRESH_COOKIE] || request.get('authorization'))
-      throw new AppException('FORBIDDEN');
-    const browser = mailboxOpaque.safeParse(request.cookies?.[emailBrowserCookie]);
-    if (!browser.success) throw new AppException('AUTH_TOKEN_INVALID');
-    const proof = await this.emailSignIn.redeem(body.confirmation, browser.data);
-    return this.respond(
-      await this.auth.completeEmailSignIn(proof, this.client(request)),
-      request,
-      response,
-    );
+  completeEmailSignIn(@Body() _body: MailboxResumeDto): never {
+    throw new AppException('FEATURE_DISABLED');
   }
 
   @Post('firebase/mailbox/resume')
@@ -208,26 +172,14 @@ export class AuthController {
   @Post('register')
   @Public()
   @RegisterRateLimit()
-  @ApiOperation({ summary: 'Create an account', operationId: 'auth_register' })
-  @ZodResponse({ status: 201, type: AuthResultDto })
-  @ApiErrors('AUTH_EMAIL_TAKEN', 'AUTH_TERMS_OUTDATED', 'VALIDATION_FAILED', 'FEATURE_DISABLED')
-  async register(
-    @Body() body: RegisterDto,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ) {
-    const result = await this.auth.register(
-      {
-        email: body.email,
-        displayName: body.displayName,
-        password: body.password,
-        termsVersion: body.termsVersion,
-        timezone: body.timezone ?? 'Asia/Kuala_Lumpur',
-        locale: body.locale,
-      },
-      this.client(request),
-    );
-    return this.respond(result, request, response);
+  @ApiOperation({
+    summary: 'Legacy password registration is retired',
+    operationId: 'auth_register',
+    deprecated: true,
+  })
+  @ApiErrors('FEATURE_DISABLED', 'RATE_LIMITED')
+  register(@Body() _body: RegisterDto): never {
+    throw new AppException('FEATURE_DISABLED');
   }
 
   @Post('login')
@@ -304,16 +256,40 @@ export class AuthController {
     };
   }
 
+  @Get('extension-login-token')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    summary: 'Read whether a shared sign-in token has been issued',
+    operationId: 'auth_sharedSignInTokenStatus',
+  })
+  @ZodResponse({ status: 200, type: SignInTokenStatusDto })
+  @ApiErrors('FORBIDDEN')
+  signInTokenStatus(@CurrentUser() user: User) {
+    if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    return this.auth.signInTokenStatus(user.id);
+  }
+
   @Post('extension-login-token')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: 'Issue a one-time 8-character login code for the browser extension',
+    summary: 'Regenerate the shared Web and Extension sign-in token',
     operationId: 'auth_issueExtensionLoginToken',
   })
   @ZodResponse({ status: 201, type: ExtensionLoginTokenResponseDto })
   @ApiErrors('FORBIDDEN', 'RATE_LIMITED')
-  async issueExtensionLoginToken(@Req() request: Request, @CurrentUser() user: User) {
-    return this.auth.issueExtensionLoginToken(user.id, user.authSessionId, this.client(request));
+  async issueExtensionLoginToken(
+    @Req() request: Request,
+    @CurrentUser() user: User,
+    @Body() body: SignInTokenIssueDto,
+  ) {
+    this.requireWebOrigin(request);
+    if (user.clientType !== 'WEB') throw new AppException('FORBIDDEN');
+    return this.auth.issueExtensionLoginToken(
+      user.id,
+      user.authSessionId,
+      { ...this.client(request), clientType: user.clientType },
+      body.intent,
+    );
   }
 
   @Post('handoff/issue')

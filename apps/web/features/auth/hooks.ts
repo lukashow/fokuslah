@@ -40,25 +40,6 @@ export function authErrorCode(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export function useRegisterMutation() {
-  const persist = useSessionWriter();
-  return useMutation({
-    mutationFn: async (input: {
-      email: string;
-      displayName: string;
-      password: string;
-      acceptTerms: true;
-      termsVersion: string;
-    }) => {
-      const { data, error } = await api.POST('/auth/register', {
-        body: { ...input, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-      });
-      return unwrap(data, error);
-    },
-    onSuccess: persist,
-  });
-}
-
 export function useLoginMutation() {
   const persist = useSessionWriter();
   return useMutation({

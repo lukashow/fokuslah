@@ -5,6 +5,8 @@ import {
   AuthResultSchema,
   AuthSessionListSchema,
   ExtensionLoginTokenResponseSchema,
+  SignInTokenIssueSchema,
+  SignInTokenStatusSchema,
   FirebaseDeletionProofSchema,
   FirebaseExchangeSchema,
   FirebaseReauthSchema,
@@ -50,3 +52,6 @@ export class ForgotPasswordDto extends createZodDto(ForgotPasswordSchema) {}
 export class ResetPasswordDto extends createZodDto(ResetPasswordSchema) {}
 export class AuthResultDto extends createZodDto(AuthResultSchema) {}
 export class AuthSessionListDto extends createZodDto(AuthSessionListSchema) {}
+
+export class SignInTokenIssueDto extends createZodDto(SignInTokenIssueSchema) {}
+export class SignInTokenStatusDto extends createZodDto(SignInTokenStatusSchema) {}

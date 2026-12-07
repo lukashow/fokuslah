@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
 import { MailpitClient } from './fixtures/mailpit';
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 
 /** M6-02 hydration: the seeded water habit, logs, totals and ownership. */
 describe('M6-02 hydration', () => {
@@ -22,15 +23,12 @@ describe('M6-02 hydration', () => {
 
   const uniqueEmail = () => `m6-02-${randomUUID()}@example.test`;
   let ipCounter = 0;
-  const register = (email = uniqueEmail()) => {
+  const seedPending = (email = uniqueEmail()) => {
     clientIp = `203.0.113.${(ipCounter = (ipCounter % 200) + 1)}`;
-    return http.post('/api/v1/auth/register').set(web).send({
+    return seedPendingPasswordAccount(app, {
       email,
       displayName: 'M6-02 User',
       password: 'focus1234',
-      acceptTerms: true,
-      termsVersion: '2026-11-01',
-      timezone: 'Asia/Kuala_Lumpur',
     });
   };
 
@@ -48,7 +46,7 @@ describe('M6-02 hydration', () => {
 
   const activeUser = async (): Promise<{ id: string; token: string }> => {
     const email = uniqueEmail();
-    await register(email).expect(201);
+    await seedPending(email);
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)

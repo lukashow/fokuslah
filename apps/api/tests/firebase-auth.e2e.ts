@@ -1,3 +1,4 @@
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { getStorageToken, type ThrottlerStorage } from '@nestjs/throttler';
@@ -35,7 +36,7 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
       uid,
       email: address,
       authenticatedAt: Math.floor(+clock.now() / 1000),
-      method: 'password' as const,
+      method: 'google.com' as const,
       subject: uid,
     };
   };
@@ -349,6 +350,14 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
       .expect(404);
   });
 
+  it('CR-0046: verified Firebase password credentials cannot create an app account', async () => {
+    env.FEATURE_FIREBASE_AUTH = true;
+    const identity = { ...sample(), method: 'password' as const };
+    vi.spyOn(broker, 'verify').mockResolvedValue(identity);
+    await exchange(signup()).expect(401);
+    expect(await db.select().from(users).where(eq(users.firebaseUid, identity.uid))).toEqual([]);
+  });
+
   it('CR-0030: retains the name requirement across sign-in until the owner saves a valid name', async () => {
     env.FEATURE_FIREBASE_AUTH = true;
     const identity = sample();
@@ -428,11 +437,12 @@ describe('AC-AUTH-12: Firebase Web broker with mock provider', () => {
 
   it('does not link a matching legacy email; original password login still works', async () => {
     const user = sample();
-    const created = await http
-      .post('/api/v1/auth/register')
-      .send({ ...legacy, email: user.email })
-      .expect(201);
-    const id = created.body.user.id as string;
+    const created = await seedPendingPasswordAccount(app, {
+      email: user.email,
+      displayName: legacy.displayName,
+      password: legacy.password,
+    });
+    const id = created.id;
     owners.add(id);
     env.FEATURE_FIREBASE_AUTH = true;
     vi.spyOn(broker, 'verify').mockResolvedValue(user);

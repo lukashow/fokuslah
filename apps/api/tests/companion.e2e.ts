@@ -1,3 +1,4 @@
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { AddressInfo } from 'node:net';
@@ -54,18 +55,7 @@ describe('M3-04 companion protocol', () => {
   const activeUser = async () => {
     const email = `m3-04-${randomUUID()}@example.test`;
     newIp();
-    await http
-      .post('/api/v1/auth/register')
-      .set(web)
-      .send({
-        email,
-        displayName: 'M3-04 User',
-        password,
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-        timezone: 'Asia/Kuala_Lumpur',
-      })
-      .expect(201);
+    await seedPendingPasswordAccount(app, { email, displayName: 'M3-04 User', password });
     const verified = await http
       .post('/api/v1/auth/verify-email')
       .set(web)

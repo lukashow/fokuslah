@@ -4,7 +4,6 @@ import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import {
   emailActionLocale,
-  emailSignInEnabled,
   firebaseBrowserEnabled,
   mailboxLinkingEnabled,
 } from '@/lib/firebase-auth-boundary';
@@ -12,7 +11,6 @@ import { getPublicWebEnv } from '@/lib/env';
 import { EmailAction } from '@/features/auth/email-action';
 import { AuthProgress } from '@/features/auth/auth-progress';
 import { MailboxLinkAction } from '@/features/auth/mailbox-linking';
-import { EmailSignInAction } from '@/features/auth/email-sign-in-action';
 
 type Props = {
   searchParams: Promise<{
@@ -27,13 +25,7 @@ function EmailActionLoading() {
   return <AuthProgress label={t('checkingAction')} />;
 }
 
-async function LocalizedEmailAction({ searchParams }: Props) {
-  // Never pass the email action code as a server prop.
-  const { lang, continueUrl, mode } = await searchParams;
-  if (mode === 'emailSignIn') {
-    if (!emailSignInEnabled()) notFound();
-    return <EmailSignInAction />;
-  }
+async function LocalizedEmailAction({ lang, continueUrl, mode }: Awaited<Props['searchParams']>) {
   if (mode === 'mailboxLink' || mode === 'mailboxRequested' || mode === 'mailboxCancelled') {
     if (!mailboxLinkingEnabled()) notFound();
     return <MailboxLinkAction key={mode} mode={mode} />;
@@ -49,11 +41,13 @@ async function LocalizedEmailAction({ searchParams }: Props) {
   );
 }
 
-export default function EmailActionPage(props: Props) {
-  if (!firebaseBrowserEnabled()) notFound();
+export default async function EmailActionPage({ searchParams }: Props) {
+  // Reject the old sign-in action before rendering the Suspense fallback.
+  const { lang, continueUrl, mode } = await searchParams;
+  if (!firebaseBrowserEnabled() || mode === 'emailSignIn') notFound();
   return (
     <Suspense fallback={<EmailActionLoading />}>
-      <LocalizedEmailAction {...props} />
+      <LocalizedEmailAction lang={lang} continueUrl={continueUrl} mode={mode} />
     </Suspense>
   );
 }

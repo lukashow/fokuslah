@@ -1,3 +1,4 @@
+import { seedPendingPasswordAccount } from './fixtures/legacy-password-account';
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { ZodSerializerDto } from 'nestjs-zod';
@@ -61,21 +62,11 @@ describe('global HTTP boundary', () => {
   const fixture = useApiFixture([BoundaryFixtureController]);
   const prefix = '/api/v1/boundary-fixture';
 
-  /** Register + verify via Mailpit so the account passes AccountStatusGuard. */
-  const verifiedToken = async (ip: string): Promise<string> => {
+  /** Seed + verify via Mailpit so the account passes AccountStatusGuard. */
+  const verifiedToken = async (): Promise<string> => {
     const email = `cr-0021-${randomUUID()}@example.test`;
-    const { http, mailpit } = fixture();
-    await http
-      .post('/api/v1/auth/register')
-      .set('X-Forwarded-For', ip)
-      .send({
-        email,
-        displayName: 'CR-0021',
-        password: 'focus1234',
-        acceptTerms: true,
-        termsVersion: '2026-11-01',
-      })
-      .expect(201);
+    const { app, http, mailpit } = fixture();
+    await seedPendingPasswordAccount(app, { email, displayName: 'CR-0021', password: 'focus1234' });
     const [id] = await mailpit.messageIds(email);
     if (!id) throw new Error('Verification email not found');
     const raw = await mailpit.readRaw(id);
@@ -132,7 +123,7 @@ describe('global HTTP boundary', () => {
     // A verified account passes AccountStatusGuard, so req.user is set; GETs
     // skip the global and default throttlers entirely, so a route whose
     // anonymous budget is one request can be called repeatedly.
-    const token = await verifiedToken('203.0.113.20');
+    const token = await verifiedToken();
     const auth = { Authorization: `Bearer ${token}` };
     for (let i = 0; i < 5; i++) {
       await fixture()
@@ -150,7 +141,7 @@ describe('global HTTP boundary', () => {
     // resolve the doubled limit (240/min) for an authenticated POST and the
     // anonymous one (60/min) otherwise. The route-level 429 is proven by the
     // anonymous test below.
-    const token = await verifiedToken('203.0.113.21');
+    const token = await verifiedToken();
     const auth = { Authorization: `Bearer ${token}` };
     const authenticated = await fixture()
       .http.post(prefix + '/write-budget')

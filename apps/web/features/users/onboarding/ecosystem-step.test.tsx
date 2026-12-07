@@ -17,6 +17,9 @@ const fixture = vi.hoisted(() => ({
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
+}));
 vi.mock('@/components/design', () => ({
   Badge: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
   PillButton: ({
@@ -132,7 +135,7 @@ describe('EcosystemStep', () => {
     expect(screen.getAllByText('title').length).toBeGreaterThan(0);
   });
 
-  it('shows extension store links and the email plus access token preview', async () => {
+  it('opens extension setup without silently rotating the shared token', async () => {
     renderStep();
 
     // Website row has no button; the extension configure button is second.
@@ -144,7 +147,7 @@ describe('EcosystemStep', () => {
     expect(chrome.getAttribute('href')).toContain('chromewebstore.google.com');
     expect(firefox.getAttribute('href')).toContain('addons.mozilla.org');
     expect(screen.getByText('login.title')).toBeTruthy();
-    expect(await screen.findByDisplayValue('member@example.com')).toBeTruthy();
-    expect(await screen.findByDisplayValue('ABCD1234')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'login.manage' }).getAttribute('href')).toBe('/settings/account');
+    expect(fixture.post).not.toHaveBeenCalled();
   });
 });
