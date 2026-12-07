@@ -24,6 +24,35 @@ test.afterEach(async ({ page }, info) => {
 });
 
 if (enabled) {
+  test('CR-0051 automatic browser controls and goal gating', async ({ page }) => {
+    const owner = await blockingOwner(page, 'en');
+    await page.goto('/en/settings/distractions');
+    const text = en.blocking;
+    await expect(page.getByText(text.automaticBrowserPolicy, { exact: true })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: text.focus, exact: true })).toHaveCount(0);
+    await expect(page.getByRole('checkbox', { name: text.daily, exact: true })).toHaveCount(0);
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        focusLock: { active: false },
+        dailyLock: { active: false, targetMinutes: null },
+      });
+    await owner.setDaily(60);
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        dailyLock: { active: true, targetMinutes: 60 },
+        android: { active: false },
+      });
+    await owner.start();
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        focusLock: { active: true },
+        android: { active: false },
+      });
+  });
+
   for (const locale of LOCALES) {
     test(`M7-05 ${locale}: full browser-only settings, independent consents and accessible unlocks`, async ({
       page,
@@ -44,30 +73,31 @@ if (enabled) {
         temp = main.getByRole('button', { name: t.temporary, exact: true });
       await expect(main.getByRole('heading', { name: t.title, level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
-      await expect(daily).toBeDisabled();
-      await expect(daily).toHaveAccessibleDescription(t.prerequisite);
+      await expect(focus).toHaveCount(0);
+      await expect(daily).toHaveCount(0);
+      await expect(main.getByText(t.automaticBrowserPolicy, { exact: true })).toBeVisible();
+      await expect(main.getByText(t.prerequisite, { exact: true })).toBeVisible();
+      await expect
+        .poll(() => owner.get('/enforcement/state'))
+        .toMatchObject({
+          dailyLock: { active: false, targetMinutes: null },
+        });
       await expect(main.getByText(t.noInstallations, { exact: true })).toBeVisible();
       const name = await owner.registerBrowser();
-      await main.getByRole('button', { name: t.refresh }).click();
-      await expect(main.getByRole('listitem').filter({ hasText: name })).toContainText(
-        t.registered,
-      );
-      // Initial settings have no focus lock and no goal. Space must work without a pointer.
-      await focus.focus();
-      await focus.press('Space');
-      await expect(focus).toBeChecked();
+      await page.reload();
+      await expect(main.getByRole('listitem').filter({ hasText: name })).toContainText(t.offline);
       await owner.setDaily(60);
-      // As if the owner edited their goal in another tab: this page must update live.
-      await expect(daily).toBeEnabled();
-      await expect(focus).toBeChecked();
-      await daily.click();
-      await expect(daily).toBeChecked();
-      await main.getByRole('radio', { name: t.allowlist }).click();
+      await expect
+        .poll(() => owner.get('/enforcement/state'))
+        .toMatchObject({
+          dailyLock: { active: true, targetMinutes: 60 },
+        });
+      const strategy = main.getByRole('radio', { name: t.allowlist });
+      await strategy.focus();
+      await strategy.press('Space');
       await expect
         .poll(() => owner.get('/enforcement/settings'))
         .toMatchObject({
-          focusModeEnabled: true,
-          dailyAccountabilityEnabled: true,
           webStrategy: 'ALLOWLIST',
         });
       await main.getByRole('radio', { name: t.blocklist }).click();

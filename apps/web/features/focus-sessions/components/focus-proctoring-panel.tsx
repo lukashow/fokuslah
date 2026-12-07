@@ -11,6 +11,8 @@ import { ScreenConsentDialog } from '@/features/screen-monitoring/components/con
 import { useLocalWebcamCalibration } from '@/features/attention-monitoring/components/use-local-webcam-calibration';
 import type { useScreenSetup } from '@/features/screen-monitoring/components/screen-setup';
 import { useRouter } from '@/i18n/navigation';
+import { isBrowserEnforcementEnabled } from '@/lib/env';
+import { useCameraPermissionGranted } from './use-camera-permission-granted';
 import { AndroidInstallDialog } from './android-install-dialog';
 import { CompanionOfferDialog } from './companion-offer-dialog';
 import { ExtensionInstallDialog } from './extension-install-dialog';
@@ -18,7 +20,6 @@ import { ProctoringCard } from './proctoring-card';
 
 /** The proctoring method set: session components plus the two blocking methods. */
 export type ProctoringSelection = {
-  browserBlocking: boolean;
   mobileAppBlocking: boolean;
   components: MonitoringComponent[];
 };
@@ -36,10 +37,14 @@ type SetupDialog = 'extension' | 'android-install' | 'companion-hand' | null;
  */
 export function FocusProctoringPanel({
   selection,
+  cameraConsented,
+  onFaceReadyChange,
   onSelectionChange,
   screen,
 }: {
   selection: ProctoringSelection;
+  cameraConsented: boolean;
+  onFaceReadyChange: (ready: boolean) => void;
   onSelectionChange: (next: ProctoringSelection) => void;
   screen: ReturnType<typeof useScreenSetup>;
 }) {
@@ -50,14 +55,20 @@ export function FocusProctoringPanel({
   const companion = useCompanionOffer();
   const devices = useDevicesQuery();
   const installations = useBrowserInstallations();
-  // Registration means the extension has signed in; presence is not exposed
-  // (device.schema.ts), so "connected" here means at least one registration.
-  const extensionReady = installations.isSuccess && installations.data.length > 0;
+  // Even online presence does not attest this browser's local site access.
+  const browserEnabled = isBrowserEnforcementEnabled();
+  const extensionOnline =
+    browserEnabled && installations.isSuccess && installations.data.some((item) => item.online);
   // Mobile app blocking only requires an active registered Android device;
   // it is independent from the camera Hand-Detection Companion Offer handshake.
   const androidAppReady =
     devices.isSuccess &&
     devices.data.some((device) => device.type === 'ANDROID' && device.revokedAt === null);
+  const androidAppOnline =
+    androidAppReady &&
+    devices.data.some(
+      (device) => device.type === 'ANDROID' && device.revokedAt === null && device.online,
+    );
   const companionConnected = companion.state.kind === 'connected';
 
   const [dialog, setDialog] = useState<SetupDialog>(null);
@@ -79,12 +90,17 @@ export function FocusProctoringPanel({
   // ready to use; the server profile check lands with the profile API.
   const { calibrated: webcamCalibrated, calibratedAt } = useLocalWebcamCalibration();
 
+  const cameraPermissionGranted = useCameraPermissionGranted();
+  const faceReady = cameraConsented && webcamCalibrated && cameraPermissionGranted;
+  useEffect(() => {
+    onFaceReadyChange(faceReady);
+  }, [faceReady, onFaceReadyChange]);
+
   const screenReady = screen.selected && Boolean(screen.control.share);
   const selectedCount = [
     screen.selected,
     faceOrGaze,
-    selection.browserBlocking,
-    selection.mobileAppBlocking,
+    androidAppOnline && selection.mobileAppBlocking,
     hand,
   ].filter(Boolean).length;
 
@@ -119,16 +135,8 @@ export function FocusProctoringPanel({
     onSelectionChange({ ...selection, components: nextComponents });
   };
 
-  const activateBrowser = () => {
-    if (!extensionReady) {
-      setDialog('extension');
-      return;
-    }
-    onSelectionChange({ ...selection, browserBlocking: !selection.browserBlocking });
-  };
-
   const activateMobile = () => {
-    if (!androidAppReady) {
+    if (!androidAppOnline) {
       setDialog('android-install');
       return;
     }
@@ -145,11 +153,13 @@ export function FocusProctoringPanel({
 
   const faceStatus = !webcamCalibrated
     ? t('status.notCalibrated')
-    : calibratedAt
-      ? t('status.calibratedAt', {
-          date: format.dateTime(new Date(calibratedAt), { dateStyle: 'medium' }),
-        })
-      : t('status.calibrated');
+    : !faceReady
+      ? t('status.faceSetupNeeded')
+      : calibratedAt
+        ? t('status.calibratedAt', {
+            date: format.dateTime(new Date(calibratedAt), { dateStyle: 'medium' }),
+          })
+        : t('status.calibrated');
 
   const companionDialogDone = () => {
     toggle('HAND', true);
@@ -162,8 +172,8 @@ export function FocusProctoringPanel({
     locale,
     screenReady,
     faceStatus,
-    extensionReady,
-    androidAppReady,
+    extensionOnline,
+    androidAppOnline,
     companionConnected,
   ].join('|');
   useEffect(() => {
@@ -191,7 +201,7 @@ export function FocusProctoringPanel({
           data-selected={selectedCount}
           className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-ink"
         >
-          {t('selectedCount', { selected: selectedCount, total: 5 })}
+          {t('selectedCount', { selected: selectedCount, total: 4 })}
         </span>
       </div>
 
@@ -220,7 +230,7 @@ export function FocusProctoringPanel({
             icon="face-id"
             title={t('methods.faceGaze')}
             status={faceStatus}
-            ready={webcamCalibrated}
+            ready={faceReady}
             selected={faceOrGaze}
             onActivate={() => void activateFace()}
             action={{
@@ -248,10 +258,17 @@ export function FocusProctoringPanel({
             }}
             icon="puzzle"
             title={t('methods.browserBlocking')}
-            status={extensionReady ? t('status.extensionConnected') : t('status.extensionNotReady')}
-            ready={extensionReady}
-            selected={selection.browserBlocking}
-            onActivate={activateBrowser}
+            status={
+              !browserEnabled
+                ? t('status.extensionPolicyDisabled')
+                : extensionOnline
+                  ? t('status.extensionAutomatic')
+                  : t('status.extensionNotReady')
+            }
+            ready={false}
+            selected={false}
+            toggle={false}
+            onActivate={() => setDialog('extension')}
             action={{
               label: t('actions.refresh'),
               onClick: () => void installations.refetch?.(),
@@ -270,9 +287,9 @@ export function FocusProctoringPanel({
             }}
             icon="device-mobile"
             title={t('methods.mobileAppBlocking')}
-            status={androidAppReady ? t('status.appConnected') : t('status.appNotConnected')}
-            ready={androidAppReady}
-            selected={selection.mobileAppBlocking}
+            status={androidAppOnline ? t('status.appConnected') : t('status.appNotConnected')}
+            ready={androidAppOnline}
+            selected={androidAppOnline && selection.mobileAppBlocking}
             onActivate={activateMobile}
             action={{
               label: t('actions.refresh'),

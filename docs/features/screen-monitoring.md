@@ -23,6 +23,8 @@ Check whether what is on the user's screen is relevant to their declared intende
 4. **During session:** status chip "Screen ✓ last check 12 s ago: relevant"; when a violation is confirmed, the standard focus overlay shows "Your screen doesn't look related to: _Implement Shape class (OOP Assignment 1)_" (the current task, or the intended activity when no task is selected) with the category. With several selected tasks, content relevant to any of them counts as relevant (BR-SES-24).
 5. **Share stopped** (user clicked browser "Stop sharing"): chip red, button "Resume screen monitoring"; no screen violations while stopped (not a violation itself).
 
+**CR-0051:** Entering Focus does not select SCREEN, accept the disclosure, or request screen capture. The existing user-initiated disclosure, capture picker, and cancellation path remain unchanged.
+
 ## 4. Functional Requirements
 
 | ID        | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                                                              |

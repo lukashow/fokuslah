@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   androidAppRules,
   dailyStats,
+  devices,
   distractionTargets,
   enforcementOverrides as ov,
   enforcementSettings as settings,
@@ -18,7 +19,7 @@ import {
   DEFAULT_WEB_ENFORCEMENT_SETTINGS,
   type EnforcementInput,
 } from '@fokuslah/shared';
-import { and, eq, gt, lte, notExists, or, sql } from 'drizzle-orm';
+import { and, eq, exists, gt, isNull, lte, notExists, or, sql, type SQLWrapper } from 'drizzle-orm';
 import { DB } from '../../infrastructure/database/database.module';
 import { AppException } from '../../common/errors/app.exception';
 
@@ -42,25 +43,42 @@ export class EnforcementStateReader {
         ),
       );
 
-    // Missing policies only need scheduled refresh while a browser focus lock can be active.
-    const hasPolicy = this.db
-      .select({ userId: settings.userId })
-      .from(settings)
-      .where(eq(settings.userId, focusSessions.userId));
-    const unsaved = this.db
+    // A browser lease can be recovered for a previously signed-in installation
+    // even if its owner never saved a policy. Do not sweep other active users.
+    const registeredBrowser = (owner: SQLWrapper) =>
+      exists(
+        this.db
+          .select({ id: devices.id })
+          .from(devices)
+          .where(
+            and(
+              eq(devices.userId, owner),
+              eq(devices.type, 'BROWSER_EXTENSION'),
+              isNull(devices.revokedAt),
+            ),
+          ),
+      );
+    const browserFocus = this.db
       .select({ id: sql<string>`${focusSessions.userId}`.as('owner_id') })
       .from(focusSessions)
       .where(
         and(
           eq(focusSessions.status, 'ACTIVE'),
-          notExists(hasPolicy),
+          registeredBrowser(focusSessions.userId),
           after ? gt(focusSessions.userId, after) : undefined,
         ),
       );
-    const eligible =
-      browserEnabled && DEFAULT_WEB_ENFORCEMENT_SETTINGS.focusModeEnabled
-        ? saved.unionAll(unsaved)
-        : saved;
+    const browserDaily = this.db
+      .select({ id: sql<string>`${productivityGoals.userId}`.as('owner_id') })
+      .from(productivityGoals)
+      .where(
+        and(
+          eq(productivityGoals.period, 'DAILY'),
+          registeredBrowser(productivityGoals.userId),
+          after ? gt(productivityGoals.userId, after) : undefined,
+        ),
+      );
+    const eligible = browserEnabled ? saved.union(browserFocus).union(browserDaily) : saved;
     const rows = await eligible.orderBy(({ id }) => id).limit(limit);
     return rows.map((row) => row.id);
   }

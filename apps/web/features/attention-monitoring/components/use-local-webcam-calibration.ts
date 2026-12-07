@@ -20,7 +20,23 @@ export function useLocalWebcamCalibration(): {
 } {
   const [calibration, setCalibration] = useState<LocalCalibration | null>(null);
   useEffect(() => {
-    setCalibration(loadLocalCalibration());
+    const saved = loadLocalCalibration();
+    const bounds = saved?.headBounds;
+    if (
+      bounds &&
+      [
+        bounds.yawMin,
+        bounds.yawMax,
+        bounds.pitchMin,
+        bounds.pitchMax,
+        bounds.baseline?.yaw,
+        bounds.baseline?.pitch,
+      ].every((value) => Number.isFinite(value)) &&
+      bounds.yawMin <= bounds.yawMax &&
+      bounds.pitchMin <= bounds.pitchMax
+    ) {
+      setCalibration(saved);
+    }
   }, []);
   const clear = () => {
     clearLocalCalibration();
@@ -28,7 +44,7 @@ export function useLocalWebcamCalibration(): {
   };
   return {
     calibrated: calibration !== null,
-    calibratedAt: calibration?.savedAt ?? null,
+    calibratedAt: Number.isFinite(calibration?.savedAt) ? (calibration?.savedAt ?? null) : null,
     clear,
   };
 }

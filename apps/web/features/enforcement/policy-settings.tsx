@@ -25,8 +25,6 @@ export function PolicySettings() {
     );
   if (!settings.data || !goals.data) return <Loading />;
   const {
-    focusModeEnabled,
-    dailyAccountabilityEnabled,
     webStrategy,
     androidFocusEnabled,
     androidDailyEnabled,
@@ -40,21 +38,7 @@ export function PolicySettings() {
       <h2 className="text-lg font-medium tracking-tight">{t('policy')}</h2>
       <fieldset disabled={save.isPending} className="grid gap-2">
         <legend className="sr-only">{t('policy')}</legend>
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {t('policy')}
-        </h3>
-        <CheckboxItem
-          checked={focusModeEnabled}
-          label={t('focus')}
-          onCheckedChange={(checked) => save.mutate({ focusModeEnabled: checked })}
-        />
-        <CheckboxItem
-          checked={dailyAccountabilityEnabled}
-          label={t('daily')}
-          disabled={missing && !dailyAccountabilityEnabled}
-          aria-describedby={missing ? 'daily-prerequisite' : undefined}
-          onCheckedChange={(checked) => save.mutate({ dailyAccountabilityEnabled: checked })}
-        />
+        <p className="text-sm text-muted-foreground">{t('automaticBrowserPolicy')}</p>
         {missing && (
           <p className="px-4 text-sm text-muted-foreground" id="daily-prerequisite">
             {t('prerequisite')}

@@ -29,6 +29,8 @@ The core of Fokuslah!: structured Pomodoro sessions with a server-authoritative 
 6. **Summary** (`/focus/session/[id]/summary`): metrics (journey 5.1), goal progress (5.3), insights (5.4), next actions (5.5).
 7. **Another device / tab:** opens a full-screen dialog with the title "This session is running elsewhere". The user can switch the timer to this device (`claim-host`) or end the session; the dialog shows an error if the takeover is refused.
 
+**Focus setup defaults (CR-0051):** Preselect face tracking for the draft only when webcam readiness is confirmed. Manual deselection wins over late readiness. Screen sharing and companion setup still require explicit action. Browser blocking is informational in setup; starting a session does not write a browser blocking preference.
+
 ## 4. Functional Requirements
 
 | ID         | Requirement                                                                                                                                                                                                                                                                                                                                                                                      |

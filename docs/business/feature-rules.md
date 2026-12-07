@@ -312,7 +312,7 @@ The planner operates on the **unified task hierarchy** (CR-0020): a planning pro
 | BR-ENF-13 | **P2 profile selection:** Apply the active session category's mapped profile, otherwise the default (including no active session). Each category maps to at most one of its owner's profiles; a profile may serve several categories. Changes to profile rules, mappings or default recompute the versioned state for affected devices, including during a session.                                    |
 | BR-ENF-14 | **P2 profile configuration:** Exactly one default counts within the per-user profile cap; all profiles share the per-user app-rule cap (§13). Enforce caps atomically. Create from scratch or copy preset items; never auto-select discovered apps. Prevent deletion of the default without an atomic replacement; unmapped categories fall back. Preserve system-critical protection across profiles. |
 
-CR-0048: If no enforcement policy row exists, browser Focus Mode uses the on default and the blocklist strategy. Saving it off overrides the default. Existing settings, Daily Accountability, Android enforcement, and the lock conditions above do not change.
+CR-0051 supersedes the CR-0048 browser opt-out: when browser enforcement is enabled, compute both browser locks using automatic on values in BR-ENF-01/02, irrespective of stored browser switches. The switches remain compatibility fields; no existing row is rewritten. The extension still applies permission, authorization, lease and unlock gates. Android continues to use its independent settings and existing projection.
 
 CR-0052: Onboarding preset selection copies only new owner-scoped domains with the focus flag enabled. It preserves existing enforcement settings and target flags.
 

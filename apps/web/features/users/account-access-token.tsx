@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Icon } from '@fokuslah/ui';
@@ -36,7 +36,8 @@ function ConfirmTokenDialog({
       aria-labelledby="access-token-confirm-title"
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        event.stopPropagation();
+        if (!pending) onCancel();
       }}
       className="dialog-anim m-auto w-[min(92vw,28rem)] rounded-card border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
     >
@@ -47,7 +48,7 @@ function ConfirmTokenDialog({
         {t(first ? 'confirmFirstBody' : 'confirmBody')}
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-        <PillButton variant="ghost" onClick={onCancel}>
+        <PillButton variant="ghost" disabled={pending} onClick={onCancel}>
           {t('cancel')}
         </PillButton>
         <PillButton disabled={pending} onClick={onConfirm}>
@@ -102,13 +103,16 @@ export function AccountAccessToken({
   ownerId,
   email,
   timezone,
+  onboarding = false,
 }: {
   ownerId: string;
   email: string;
   timezone?: string;
+  onboarding?: boolean;
 }) {
   const t = useTranslations('settings.account.accessToken');
   const format = useFormatter();
+  const headingId = useId();
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [issued, setIssued] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -160,12 +164,33 @@ export function AccountAccessToken({
     }
   };
 
+  const guides = (
+    <>
+      <TokenHelp
+        variant="extension"
+        title={t(onboarding ? 'guideExtension' : 'howTo')}
+        body={t('howToBody')}
+        email={email}
+        issued={issued}
+        tokenPlaceholder={t('howToPlaceholder')}
+      />
+      <TokenHelp
+        variant="web"
+        title={t(onboarding ? 'guideWeb' : 'howToWeb')}
+        body={t('howToWebBody')}
+        email={email}
+        issued={issued}
+        tokenPlaceholder={t('howToPlaceholder')}
+      />
+    </>
+  );
+
   return (
     <Surface>
-      <section aria-labelledby="account-access-token-title" className="flex flex-col gap-4">
+      <section aria-labelledby={headingId} className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="account-access-token-title" className="text-lg font-medium">
+            <h2 id={headingId} className="text-lg font-medium">
               {t('title')}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
@@ -247,22 +272,16 @@ export function AccountAccessToken({
           </p>
         ) : null}
 
-        <TokenHelp
-          variant="extension"
-          title={t('howTo')}
-          body={t('howToBody')}
-          email={email}
-          issued={issued}
-          tokenPlaceholder={t('howToPlaceholder')}
-        />
-        <TokenHelp
-          variant="web"
-          title={t('howToWeb')}
-          body={t('howToWebBody')}
-          email={email}
-          issued={issued}
-          tokenPlaceholder={t('howToPlaceholder')}
-        />
+        {onboarding ? (
+          <details open className="group rounded-tile border border-black/10 dark:border-white/15">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+              {t('guideTitle')}
+            </summary>
+            <div className="flex flex-col gap-3 px-4 pb-4">{guides}</div>
+          </details>
+        ) : (
+          guides
+        )}
       </section>
 
       {confirming ? (

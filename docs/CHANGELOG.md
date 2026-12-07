@@ -41,6 +41,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- **web, api:** Apply browser blocking automatically with an eligible extension; preselect ready face tracking in Focus without starting capture (CR-0051).
+
+- **web:** Use direct extension listings and the existing access-token controls in onboarding, simplify the marketing footer, update the displayed Terms date, and highlight the Focus Start session action.
+
 - **web, api:** Turn browser Focus Mode on by default for accounts without saved blocking settings. Preserve existing choices and leave Daily Accountability and Android settings unchanged (CR-0048).
 - **web, api:** Add optional task details and use them in task and focus-session AI suggestions, with a Generating… state and high reasoning on supported text models (CR-0049).
 - **web:** Add install actions, QR-only Standard and Extended Android downloads in Devices and onboarding (with an Extended-only code in focus-session blocking setup), and icon-only installed or registered states in Device integration.

@@ -11,27 +11,34 @@ const fixture = vi.hoisted(() => ({
       }
     | undefined,
   installations: undefined as { data: Array<{ id: string }>; isPending: boolean } | undefined,
+  get: vi.fn(),
   post: vi.fn(),
 }));
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
+  useFormatter: () => ({ dateTime: () => '8 December 2026' }),
 }));
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
+  Link: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 vi.mock('@/components/design', () => ({
   Badge: ({ children }: { children?: ReactNode }) => <span>{children}</span>,
+  Surface: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   PillButton: ({
     children,
     onClick,
+    disabled,
     type = 'button',
   }: {
     children?: ReactNode;
     onClick?: () => void;
+    disabled?: boolean;
     type?: 'button' | 'submit';
   }) => (
-    <button type={type} onClick={onClick}>
+    <button type={type} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   ),
@@ -44,10 +51,14 @@ vi.mock('@/features/enforcement/blocking-api', () => ({
   useBrowserInstallations: () => fixture.installations,
 }));
 vi.mock('@/features/users/hooks', () => ({
-  useMeQuery: () => ({ data: { email: 'member@example.com' } }),
+  useMeQuery: () => ({ data: { id: 'user-1', email: 'member@example.com' } }),
+}));
+vi.mock('@/providers/auth-provider', () => ({
+  useAuthStore: (select: (state: { session: { userId: string } }) => unknown) =>
+    select({ session: { userId: 'user-1' } }),
 }));
 vi.mock('@/lib/api-client', () => ({
-  api: { POST: fixture.post },
+  api: { GET: fixture.get, POST: fixture.post },
 }));
 
 const { EcosystemStep } = await import('./ecosystem-step');
@@ -66,8 +77,9 @@ function renderStep() {
 beforeEach(() => {
   fixture.devices = { data: [], isPending: false };
   fixture.installations = { data: [], isPending: false };
+  fixture.get.mockReset().mockResolvedValue({ data: { configured: false } });
   fixture.post.mockReset().mockResolvedValue({
-    data: { token: 'ABCD1234', expiresAt: new Date(Date.now() + 300_000).toISOString() },
+    data: { token: 'ABCD1234', generatedAt: '2026-12-08T00:00:00.000Z' },
   });
   Object.defineProperty(navigator, 'mediaDevices', {
     configurable: true,
@@ -144,10 +156,25 @@ describe('EcosystemStep', () => {
 
     const chrome = screen.getByRole('link', { name: /install\.chrome/ });
     const firefox = screen.getByRole('link', { name: /install\.firefox/ });
-    expect(chrome.getAttribute('href')).toContain('chromewebstore.google.com');
-    expect(firefox.getAttribute('href')).toContain('addons.mozilla.org');
+    expect(chrome.getAttribute('href')).toBe(
+      'https://chromewebstore.google.com/detail/fokuslah/icplnblgggnhmgelhidpmgpogaabbhdj',
+    );
+    expect(firefox.getAttribute('href')).toBe(
+      'https://addons.mozilla.org/en-US/firefox/addon/fokuslah/',
+    );
     expect(screen.getByText('login.title')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'login.manage' }).getAttribute('href')).toBe('/settings/account');
+    expect(screen.getByText('guideTitle')).toBeTruthy();
+    fireEvent.click(screen.getByText('guideExtension'));
+    fireEvent.click(screen.getByText('guideWeb'));
     expect(fixture.post).not.toHaveBeenCalled();
+
+    await screen.findByText('notConfigured');
+    fireEvent.click(screen.getByRole('button', { name: 'generate' }));
+    expect(fixture.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'confirm' }));
+    expect(await screen.findByText('once')).toBeTruthy();
+    expect(fixture.post).toHaveBeenCalledExactlyOnceWith('/auth/extension-login-token', {
+      body: { intent: 'GENERATE' },
+    });
   });
 });

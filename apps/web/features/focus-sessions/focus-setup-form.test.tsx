@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, it, vi } from 'vitest';
 import en from '../../messages/en.json';
@@ -14,6 +15,8 @@ const port = vi.hoisted(() => ({
     dueDate: null,
     status: 'TODO',
   },
+  cameraConsent: false,
+  faceReady: false,
   draft: { isPending: false, isError: false, mutate: vi.fn() },
 }));
 vi.mock('next/navigation', () => ({
@@ -31,12 +34,50 @@ vi.mock('@/providers/realtime-provider', () => ({
   useRealtimeSocket: () => ({ connectionId: null }),
 }));
 vi.mock('@/features/screen-monitoring/api/screen-checks', () => ({
-  useScreenPreferences: () => ({}),
+  useScreenPreferences: () => ({
+    data: {
+      monitoringDefaults: {},
+      monitoringConsentAt: port.cameraConsent ? '2026-12-08T00:00:00.000Z' : null,
+    },
+  }),
 }));
 vi.mock('@/features/screen-monitoring/components/screen-setup', () => ({
   useScreenSetup: () => ({ selected: false }),
 }));
-vi.mock('./components/focus-proctoring-panel', () => ({ FocusProctoringPanel: () => null }));
+vi.mock('./components/focus-proctoring-panel', () => ({
+  FocusProctoringPanel: function Panel({
+    selection,
+    cameraConsented,
+    onFaceReadyChange,
+    onSelectionChange,
+  }: {
+    selection: { components: string[]; mobileAppBlocking: boolean };
+    cameraConsented: boolean;
+    onFaceReadyChange: (ready: boolean) => void;
+    onSelectionChange: (selection: { components: string[]; mobileAppBlocking: boolean }) => void;
+  }) {
+    const ready = port.faceReady;
+    useEffect(
+      () => onFaceReadyChange(cameraConsented && ready),
+      [cameraConsented, ready, onFaceReadyChange],
+    );
+    const selected = selection.components.includes('FACE');
+    return (
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={() =>
+          onSelectionChange({
+            ...selection,
+            components: selected ? [] : ['FACE'],
+          })
+        }
+      >
+        Fixture face
+      </button>
+    );
+  },
+}));
 vi.mock('./hooks', () => ({
   useStartFocusSessionMutation: () => ({}),
   useGenerateSessionDraftMutation: () => port.draft,
@@ -85,4 +126,27 @@ it('shows session generation progress and drops a draft when the selected task d
   act(() => port.draft.mutate.mock.calls[1]?.[1].onSuccess(draft));
   expect(screen.getByDisplayValue(draft.name)).toBeTruthy();
   expect(screen.getByDisplayValue(draft.description)).toBeTruthy();
+});
+
+it('preselects face only when ready and retains a manual opt-out after readiness changes', async () => {
+  port.cameraConsent = true;
+  port.faceReady = false;
+  try {
+    const view = render(form());
+    const face = () => screen.getByRole('button', { name: 'Fixture face' });
+    expect(face().getAttribute('aria-pressed')).toBe('false');
+    port.faceReady = true;
+    view.rerender(form());
+    await waitFor(() => expect(face().getAttribute('aria-pressed')).toBe('true'));
+    fireEvent.click(face());
+    expect(face().getAttribute('aria-pressed')).toBe('false');
+    port.faceReady = false;
+    view.rerender(form());
+    port.faceReady = true;
+    view.rerender(form());
+    expect(face().getAttribute('aria-pressed')).toBe('false');
+  } finally {
+    port.cameraConsent = false;
+    port.faceReady = false;
+  }
 });

@@ -7,6 +7,7 @@ import {
   devices,
   distractionTargets,
   enforcementSettings,
+  focusSessions,
   productivityGoals,
   users,
   type Database,
@@ -40,6 +41,23 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     const f = await screenFixture(db, tokens, now);
     created.add(f.id);
     return f;
+  };
+  const registerBrowser = async (userId: string) => {
+    const [extension] = await db
+      .insert(devices)
+      .values({
+        userId,
+        type: 'BROWSER_EXTENSION',
+        platform: 'CHROME',
+        installationId: randomUUID(),
+        name: 'CR-0051 browser',
+        appVersion: '0.1.0',
+        lastSeenAt: now,
+        capabilities: [],
+      })
+      .returning({ id: devices.id });
+    if (!extension) throw new Error('Browser fixture registration failed');
+    return extension;
   };
   const headers = (clientType: AuthClientType = 'WEB', f = owner, sid = f.authSessionId) => ({
     Authorization:
@@ -121,7 +139,7 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
       })
       .expect(404);
   });
-  it('CR-0048: defaults only unsaved policies to browser Focus Mode and preserves a saved off choice', async () => {
+  it('CR-0051: enforces browser Focus Mode for unsaved and legacy off policies without rewriting either', async () => {
     env.FEATURE_BROWSER_ENFORCEMENT = true;
     const other = await fixture();
     const reader = app.get(EnforcementStateReader);
@@ -156,6 +174,9 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
       android: { active: false },
     });
     expect(await reader.configuredOwners(undefined, 100, false)).not.toContain(owner.id);
+    expect(await reader.configuredOwners(undefined, 100, true)).not.toContain(owner.id);
+    await registerBrowser(owner.id);
+    await registerBrowser(other.id);
     const ordered = [owner.id, other.id].sort();
     expect(await reader.configuredOwners(undefined, 1, true)).toEqual(ordered.slice(0, 1));
     expect(await reader.configuredOwners(ordered[0], 1, true)).toEqual(ordered.slice(1));
@@ -180,8 +201,8 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
           .set(headers())
           .expect(200)
       ).body.focusLock.active,
-    ).toBe(false);
-    expect(await reader.configuredOwners(undefined, 100, true)).not.toContain(owner.id);
+    ).toBe(true);
+    expect(await reader.configuredOwners(undefined, 100, true)).toContain(owner.id);
     expect(await settingsRows()).toEqual([
       expect.objectContaining({
         focusModeEnabled: false,
@@ -199,10 +220,13 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
   });
 
   it.each([false, true])(
-    'CR-0048: does not expose the browser default as Android focus opt-in (browser flag %s)',
+    'CR-0051: automatic browser locks do not enter Android policy (browser flag %s)',
     async (browserFlag) => {
       env.FEATURE_BROWSER_ENFORCEMENT = browserFlag;
       env.FEATURE_ENFORCEMENT = true;
+      await db
+        .insert(productivityGoals)
+        .values({ userId: owner.id, period: 'DAILY', targetMinutes: 30 });
       const push = vi.spyOn(app.get(RealtimeEmitter), 'toEnforcementAndroid');
       const state = await http
         .get(base + '/state')
@@ -227,6 +251,7 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
           .set(headers('EXTENSION'))
           .expect(200);
         expect(web.body.focusLock.active).toBe(true);
+        expect(web.body.dailyLock.active).toBe(true);
         expect(web.body.version).toBe(state.body.version);
       }
     },
@@ -297,6 +322,7 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     env.FEATURE_BROWSER_ENFORCEMENT = true;
     const userId = owner.id,
       auth = headers();
+    await db.delete(focusSessions).where(eq(focusSessions.userId, userId));
     await db.insert(productivityGoals).values({ userId, period: 'DAILY', targetMinutes: 60 });
     await db.insert(distractionTargets).values({
       userId,
@@ -311,8 +337,12 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
     await http
       .patch(base + '/settings')
       .set(auth)
-      .send({ dailyAccountabilityEnabled: true, focusModeEnabled: false })
+      .send({ dailyAccountabilityEnabled: false, focusModeEnabled: false })
       .expect(200);
+    const reader = app.get(EnforcementStateReader);
+    expect(await reader.configuredOwners(undefined, 100, true)).not.toContain(userId);
+    const extension = await registerBrowser(userId);
+    expect(await reader.configuredOwners(undefined, 100, true)).toContain(userId);
     const state = async () =>
       (
         await http
@@ -335,6 +365,8 @@ describe('M7-01 browser-only enforcement HTTP boundary', () => {
       web: { mode: 'OFF', blockedDomains: [] },
     });
     expect(after.version).toBeGreaterThan(before.version);
+    await db.update(devices).set({ revokedAt: now }).where(eq(devices.id, extension.id));
+    expect(await reader.configuredOwners(undefined, 100, true)).not.toContain(userId);
   });
   it('delivers current bound browser ACK once; ignores stale/future and rejects foreign or revoked devices', async () => {
     env.FEATURE_BROWSER_ENFORCEMENT = true;

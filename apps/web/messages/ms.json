@@ -7,6 +7,7 @@
     "eyebrow": "Tetapan fokus",
     "intro": "Pilih laman yang boleh dibuka semasa fokus dan sebelum anda mencapai matlamat harian.",
     "policy": "Peraturan sekatan",
+    "automaticBrowserPolicy": "Sekatan pelayar berfungsi secara automatik apabila sambungan telah log masuk dan mempunyai akses laman. Sekatan harian juga memerlukan matlamat harian.",
     "focus": "Mod Fokus",
     "daily": "Akauntabiliti Harian",
     "prerequisite": "Tetapkan matlamat masa produktif harian sebelum menghidupkan Akauntabiliti Harian.",
@@ -458,51 +459,10 @@
     }
   },
   "landingFooter": {
-    "brand": {
-      "name": "Fokuslah!",
-      "tagline1": "Daripada sesi pertama",
-      "tagline2": "kepada tabiat fokus kekal."
-    },
-    "taglineAriaLabel": "Slogan Fokuslah!: daripada sesi pertama kepada tabiat fokus kekal.",
-    "columns": {
-      "products": {
-        "title": "Ciri",
-        "links": {
-          "focusSessions": "Sesi fokus",
-          "analytics": "Analitik",
-          "calendar": "Kalendar",
-          "tasks": "Tugas & tabiat",
-          "blocking": "Sekatan gangguan"
-        }
-      },
-      "customers": {
-        "title": "Belajar",
-        "links": {
-          "successStories": "Kisah kejayaan",
-          "guide": "Panduan permulaan",
-          "pomodoro": "Pengenalan Pomodoro",
-          "deepWork": "Bacaan kerja mendalam"
-        }
-      },
-      "company": {
-        "title": "Syarikat",
-        "links": {
-          "about": "Tentang kami",
-          "privacy": "Pendekatan privasi",
-          "careers": "Kerjaya",
-          "contact": "Hubungi kami"
-        }
-      }
-    },
     "legal": {
       "terms": "Terma Penggunaan",
       "privacy": "Polisi Privasi",
       "copyright": "© {year} Fokuslah! Hak Cipta Terpelihara"
-    },
-    "socials": {
-      "brand-x": "X",
-      "brand-instagram": "Instagram",
-      "brand-facebook": "Facebook"
     }
   },
   "landingTestimonials": {
@@ -1182,23 +1142,9 @@
           "firefox": "Firefox Add-ons"
         },
         "login": {
-        "manage": "Urus token log masuk dalam Tetapan Akaun",
-          "title": "2. Log masuk dengan token akses ini",
-          "body": "Buka sambungan dan masukkan e-mel akaun anda dengan token sekali guna ini sebagai kata laluan.",
-          "once": "Anda hanya boleh melihat ini sekali.",
-          "previewTitle": "Rakan fokus",
-          "emailLabel": "E-mel",
-          "passwordLabel": "Kata laluan",
-          "signIn": "Log masuk",
-          "copy": "Salin",
-          "copied": "Disalin",
-          "generate": "Jana token",
-          "regenerate": "Token baharu",
-          "generating": "Menjana...",
-          "tokenPlaceholder": "Token 8 aksara",
-          "expiresIn": "Tamat tempoh dalam {time}",
-          "expired": "Token ini telah tamat tempoh. Jana yang baharu.",
-          "error": "Tidak dapat menjana token akses. Cuba lagi."
+          "title": "2. Jana token log masuk",
+          "loading": "Memuatkan akaun…",
+          "retry": "Cuba muatkan akaun sekali lagi"
         }
       }
     },
@@ -1342,6 +1288,9 @@
         "confirmFirstBody": "Token hanya ditunjukkan sekali. Anda perlu menjana token baharu jika kehilangannya.",
         "confirm": "Jana token",
         "cancel": "Batal",
+        "guideTitle": "Apakah yang boleh anda lakukan dengan token akses ini?",
+        "guideExtension": "Log masuk ke sambungan",
+        "guideWeb": "Log masuk dengan e-mel",
         "howTo": "Bagaimana menggunakannya pada sambungan?",
         "howToBody": "Buka sambungan Fokuslah!, masukkan e-mel akaun anda dan tampal token akses ke dalam medan Kata laluan.",
         "howToWeb": "Bagaimana cara menggunakannya untuk log masuk?",
@@ -1600,8 +1549,11 @@
         "screenShared": "Skrin dikongsikan",
         "calibratedAt": "Terakhir dikalibrasi: {date}",
         "notCalibrated": "Belum dikalibrasi",
+        "faceSetupNeeded": "Persediaan kamera diperlukan",
         "calibrated": "Terakhir dikalibrasi",
         "extensionConnected": "Sambungan disambungkan",
+        "extensionAutomatic": "Automatik dengan akses laman",
+        "extensionPolicyDisabled": "Sekatan pelayar dimatikan",
         "extensionNotReady": "Sambungan belum sedia",
         "appConnected": "Aplikasi disambungkan",
         "appNotConnected": "Tidak disambungkan",
@@ -2891,7 +2843,7 @@
     "terms": {
       "eyebrow": "Perjanjian antara kami",
       "title": "Terma Perkhidmatan",
-      "updated": "Dikemas kini: 1 November 2026",
+      "updated": "Dikemas kini: 8 Disember 2026",
       "sections": {
         "0": {
           "heading": "Menerima terma ini",

@@ -21,6 +21,7 @@ export function ProctoringCard({
   status,
   ready,
   selected,
+  toggle = true,
   size,
   buttonRef,
   onActivate,
@@ -32,6 +33,7 @@ export function ProctoringCard({
   status: string;
   ready: boolean;
   selected: boolean;
+  toggle?: boolean;
   /** Square edge in px, from the panel's measurement of the widest card. */
   size?: number;
   buttonRef?: Ref<HTMLButtonElement>;
@@ -44,7 +46,7 @@ export function ProctoringCard({
       <button
         ref={buttonRef}
         type="button"
-        aria-pressed={selected}
+        aria-pressed={toggle ? selected : undefined}
         onClick={onActivate}
         style={size ? { width: size, height: size } : undefined}
         className={cn(
