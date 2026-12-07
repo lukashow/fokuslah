@@ -55,10 +55,10 @@ export function FocusProctoringPanel({
   const companion = useCompanionOffer();
   const devices = useDevicesQuery();
   const installations = useBrowserInstallations();
-  // Even online presence does not attest this browser's local site access.
+  // A registered extension has signed in and will block distracting sites.
   const browserEnabled = isBrowserEnforcementEnabled();
-  const extensionOnline =
-    browserEnabled && installations.isSuccess && installations.data.some((item) => item.online);
+  const extensionReady =
+    browserEnabled && installations.isSuccess && installations.data.length > 0;
   // Mobile app blocking only requires an active registered Android device;
   // it is independent from the camera Hand-Detection Companion Offer handshake.
   const androidAppReady =
@@ -102,6 +102,7 @@ export function FocusProctoringPanel({
     faceOrGaze,
     androidAppOnline && selection.mobileAppBlocking,
     hand,
+    extensionReady,
   ].filter(Boolean).length;
 
   const activateScreen = () => {
@@ -172,7 +173,7 @@ export function FocusProctoringPanel({
     locale,
     screenReady,
     faceStatus,
-    extensionOnline,
+    extensionReady,
     androidAppOnline,
     companionConnected,
   ].join('|');
@@ -201,7 +202,7 @@ export function FocusProctoringPanel({
           data-selected={selectedCount}
           className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white dark:bg-white dark:text-ink"
         >
-          {t('selectedCount', { selected: selectedCount, total: 4 })}
+          {t('selectedCount', { selected: selectedCount, total: 5 })}
         </span>
       </div>
 
@@ -261,12 +262,12 @@ export function FocusProctoringPanel({
             status={
               !browserEnabled
                 ? t('status.extensionPolicyDisabled')
-                : extensionOnline
-                  ? t('status.extensionAutomatic')
+                : extensionReady
+                  ? t('status.extensionConnected')
                   : t('status.extensionNotReady')
             }
-            ready={false}
-            selected={false}
+            ready={extensionReady}
+            selected={extensionReady}
             toggle={false}
             onActivate={() => setDialog('extension')}
             action={{

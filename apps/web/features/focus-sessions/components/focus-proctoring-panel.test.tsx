@@ -180,7 +180,7 @@ describe('Focus Proctoring cards', () => {
     expect(screen.getByText('status.cameraNotReady')).toBeTruthy();
   });
 
-  it('marks ready methods with a strong selected inversion and the n/4 count', () => {
+  it('marks ready methods with a strong selected inversion and the n/5 count', () => {
     fixture.installations = { isSuccess: true, data: [{ id: 'ext-1', online: true }] };
     fixture.devices = {
       isSuccess: true,
@@ -191,7 +191,7 @@ describe('Focus Proctoring cards', () => {
     fixture.companion.state = { kind: 'connected' };
     renderPanel({ mobileAppBlocking: true, components: ['HAND'] });
 
-    expect(screen.getByText('status.extensionAutomatic')).toBeTruthy();
+    expect(screen.getByText('status.extensionConnected')).toBeTruthy();
     expect(screen.getByText('status.faceSetupNeeded')).toBeTruthy();
     expect(screen.getByText('status.appConnected')).toBeTruthy();
     expect(screen.getByText('status.cameraReady')).toBeTruthy();
@@ -200,7 +200,7 @@ describe('Focus Proctoring cards', () => {
     expect(card('hand').getAttribute('aria-pressed')).toBe('true');
     expect(card('mobileAppBlocking').className).toContain('bg-ink');
     expect(card('mobileAppBlocking').className).toContain('text-white');
-    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('2');
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('3');
   });
 
   it('counts screen and face/gaze as separate selected methods', () => {
@@ -212,9 +212,12 @@ describe('Focus Proctoring cards', () => {
     expect(card('faceGaze').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('treats online browser blocking as automatic, not a toggle', () => {
+  it('shows an online browser extension as connected without toggling it', () => {
     fixture.installations = { isSuccess: true, data: [{ id: 'ext-1', online: true }] };
     const onChange = renderPanel();
+    expect(screen.getByText('status.extensionConnected')).toBeTruthy();
+    expect(screen.getByTestId('proctoring-selected-count').getAttribute('data-selected')).toBe('1');
+    expect(card('browserBlocking').className).toContain('bg-ink');
     fireEvent.click(card('browserBlocking'));
     expect(onChange).not.toHaveBeenCalled();
     expect(card('browserBlocking').getAttribute('aria-pressed')).toBeNull();
