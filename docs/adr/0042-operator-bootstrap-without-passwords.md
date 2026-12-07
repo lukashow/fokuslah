@@ -2,6 +2,8 @@
 
 **Status:** Proposed · 2026-12-07 · [CR-0047](../change-requests/CR-0047-retire-legacy-password-auth.md)
 
+The requester deferred this operator work; it is not required for the Web login UI cleanup.
+
 ## Context
 
 [ADR 0041](./0041-shared-permanent-sign-in-token.md) kept password-only account and operator access during a transition. CR-0047 approves ending that transition. The current operator seed depends on a local password; deleting that path first could leave operators without access. This decision supersedes only ADR 0041's legacy-password transition after approval. It does not replace the shared sign-in token.

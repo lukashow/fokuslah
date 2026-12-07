@@ -56,4 +56,4 @@
 
 ## 5. Application Log
 
-Approved on 2026-12-07. Implementation is pending approval of [ADR 0042](../adr/0042-operator-bootstrap-without-passwords.md) and non-production cutover verification.
+Approved on 2026-12-07. The requester split the work: remove the public Web password entry and old recovery URLs first; defer operator bootstrap and API/client cutover. [ADR 0042](../adr/0042-operator-bootstrap-without-passwords.md) remains proposed for the deferred work.
