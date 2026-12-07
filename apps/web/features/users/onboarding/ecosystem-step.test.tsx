@@ -164,8 +164,7 @@ describe('EcosystemStep', () => {
     );
     expect(screen.getByText('login.title')).toBeTruthy();
     expect(screen.getByText('guideTitle')).toBeTruthy();
-    fireEvent.click(screen.getByText('guideExtension'));
-    fireEvent.click(screen.getByText('guideWeb'));
+    fireEvent.click(screen.getByText('howTo'));
     expect(fixture.post).not.toHaveBeenCalled();
 
     await screen.findByText('notConfigured');

@@ -1290,12 +1290,8 @@
         "confirm": "生成令牌",
         "cancel": "取消",
         "guideTitle": "此访问令牌有什么用？",
-        "guideExtension": "登录浏览器扩展",
-        "guideWeb": "使用邮箱登录",
-        "howTo": "如何在扩展程序中使用？",
-        "howToBody": "打开 Fokuslah! 扩展程序，输入你的账号邮箱，并将访问令牌粘贴到密码字段。",
-        "howToWeb": "如何使用令牌登录？",
-        "howToWebBody": "在 Fokuslah! 登录页输入账号邮箱，将访问令牌粘贴到登录令牌字段，然后点击登录。",
+        "howTo": "如何使用它登录？",
+        "howToBody": "打开 Fokuslah! 扩展程序并将访问令牌粘贴到密码字段，或在登录页面将其粘贴到登录令牌字段。",
         "howToPlaceholder": "生成令牌后在此显示"
       }
     },

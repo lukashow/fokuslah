@@ -1290,12 +1290,8 @@
         "confirm": "Generate token",
         "cancel": "Cancel",
         "guideTitle": "What can you do with this access token?",
-        "guideExtension": "Log in to the extension",
-        "guideWeb": "Log in with email",
-        "howTo": "How to use it on extension?",
-        "howToBody": "Open the Fokuslah! extension, enter your account email and paste the access token into the Password field.",
-        "howToWeb": "How to use it to log in?",
-        "howToWebBody": "On the Fokuslah! login page, enter your account email, paste the access token into the Sign-in token field, then select Sign in.",
+        "howTo": "How to use it to log in?",
+        "howToBody": "Open the Fokuslah! extension and paste the access token into the Password field, or on the login page paste it into the Sign-in token field.",
         "howToPlaceholder": "Generate a token to see it here"
       }
     },

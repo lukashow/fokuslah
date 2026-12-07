@@ -99,13 +99,4 @@ describe('AccountAccessToken', () => {
     expect(within(preview).getByDisplayValue('member@example.com')).toBeTruthy();
     expect(within(preview).getByLabelText('passwordLabel')).toBeTruthy();
   });
-
-  it('shows a separate Web how-to with the actual sign-in token field', () => {
-    renderToken();
-    const preview = screen.getByText('howToWeb').closest('details')!;
-    expect(within(preview).getByText('howToWebBody')).toBeTruthy();
-    expect(within(preview).getByDisplayValue('member@example.com')).toBeTruthy();
-    expect(within(preview).getByLabelText('signInToken')).toBeTruthy();
-    expect(within(preview).queryByLabelText('passwordLabel')).toBeNull();
-  });
 });

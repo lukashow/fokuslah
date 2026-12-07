@@ -1290,12 +1290,8 @@
         "confirm": "Jana token",
         "cancel": "Batal",
         "guideTitle": "Apakah yang boleh anda lakukan dengan token akses ini?",
-        "guideExtension": "Log masuk ke sambungan",
-        "guideWeb": "Log masuk dengan e-mel",
-        "howTo": "Bagaimana menggunakannya pada sambungan?",
-        "howToBody": "Buka sambungan Fokuslah!, masukkan e-mel akaun anda dan tampal token akses ke dalam medan Kata laluan.",
-        "howToWeb": "Bagaimana cara menggunakannya untuk log masuk?",
-        "howToWebBody": "Pada halaman log masuk Fokuslah!, masukkan e-mel akaun anda, tampal token akses ke dalam medan Token log masuk, kemudian pilih Log masuk.",
+        "howTo": "Bagaimana menggunakannya untuk log masuk?",
+        "howToBody": "Buka sambungan Fokuslah! dan tampal token akses ke dalam medan Kata laluan, atau pada halaman log masuk tampal ke dalam medan Token log masuk.",
         "howToPlaceholder": "Jana token untuk melihatnya di sini"
       }
     },

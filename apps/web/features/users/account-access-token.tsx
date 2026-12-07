@@ -165,24 +165,14 @@ export function AccountAccessToken({
   };
 
   const guides = (
-    <>
-      <TokenHelp
-        variant="extension"
-        title={t(onboarding ? 'guideExtension' : 'howTo')}
-        body={t('howToBody')}
-        email={email}
-        issued={issued}
-        tokenPlaceholder={t('howToPlaceholder')}
-      />
-      <TokenHelp
-        variant="web"
-        title={t(onboarding ? 'guideWeb' : 'howToWeb')}
-        body={t('howToWebBody')}
-        email={email}
-        issued={issued}
-        tokenPlaceholder={t('howToPlaceholder')}
-      />
-    </>
+    <TokenHelp
+      variant="extension"
+      title={t('howTo')}
+      body={t('howToBody')}
+      email={email}
+      issued={issued}
+      tokenPlaceholder={t('howToPlaceholder')}
+    />
   );
 
   return (
