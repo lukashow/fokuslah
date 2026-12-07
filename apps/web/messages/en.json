@@ -841,6 +841,14 @@
     "AI_INVALID_OUTPUT": "The documents could not be read reliably. Try clearer files.",
     "FIXED_BLOCK_LIMIT": "The fixed commitment limit was reached."
   },
+  "extensionLoginPreview": {
+    "title": "Focus companion",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "signIn": "Sign in",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
   "onboarding": {
     "name": {
       "title": "Choose your display name",
@@ -1160,6 +1168,7 @@
         "login": {
           "title": "2. Log in with this access token",
           "body": "Open the extension and enter your account email with this one-time token as the password.",
+          "once": "You can only view this once.",
           "previewTitle": "Focus companion",
           "emailLabel": "Email",
           "passwordLabel": "Password",
@@ -1291,7 +1300,30 @@
       "saved": "Profile saved.",
       "saveError": "Your profile could not be saved. Try again.",
       "invalidName": "Enter a display name between 2 and 50 characters.",
-      "invalidPronouns": "Use one line with up to 50 characters for pronouns."
+      "invalidPronouns": "Use one line with up to 50 characters for pronouns.",
+      "accessToken": {
+        "title": "Access token",
+        "description": "This is used to log in from the extension.",
+        "notConfigured": "Not configured yet",
+        "generatedOn": "Generated on {date}",
+        "generate": "Generate token",
+        "regenerate": "Regenerate token",
+        "generating": "Generating…",
+        "tokenLabel": "New access token",
+        "copy": "Copy",
+        "copied": "Copied",
+        "once": "You can only view this once.",
+        "error": "Could not generate an access token. Try again.",
+        "confirmTitle": "Regenerate access token?",
+        "confirmBody": "Generating a new token immediately invalidates the old one. The extension will need the new token to sign in again.",
+        "confirmFirstTitle": "Generate access token?",
+        "confirmFirstBody": "The token is shown only once. You will need to generate a new one if you lose it.",
+        "confirm": "Generate token",
+        "cancel": "Cancel",
+        "howTo": "How to use it on extension?",
+        "howToBody": "Open the Fokuslah! extension, enter your account email and paste the access token into the Password field.",
+        "howToPlaceholder": "Generate a token to see it here"
+      }
     },
     "preferences": {
       "title": "Preferences",

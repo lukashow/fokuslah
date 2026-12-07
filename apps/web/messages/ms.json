@@ -841,6 +841,14 @@
     "AI_INVALID_OUTPUT": "Dokumen tidak dapat dibaca dengan pasti. Cuba fail yang lebih jelas.",
     "FIXED_BLOCK_LIMIT": "Had komitmen tetap telah dicapai."
   },
+  "extensionLoginPreview": {
+    "title": "Rakan fokus",
+    "emailLabel": "E-mel",
+    "passwordLabel": "Kata laluan",
+    "signIn": "Log masuk",
+    "copy": "Salin",
+    "copied": "Disalin"
+  },
   "onboarding": {
     "name": {
       "title": "Pilih nama paparan anda",
@@ -1160,6 +1168,7 @@
         "login": {
           "title": "2. Log masuk dengan token akses ini",
           "body": "Buka sambungan dan masukkan e-mel akaun anda dengan token sekali guna ini sebagai kata laluan.",
+          "once": "Anda hanya boleh melihat ini sekali.",
           "previewTitle": "Rakan fokus",
           "emailLabel": "E-mel",
           "passwordLabel": "Kata laluan",
@@ -1291,7 +1300,30 @@
       "saved": "Profil disimpan.",
       "saveError": "Profil tidak dapat disimpan. Cuba lagi.",
       "invalidName": "Masukkan nama paparan antara 2 hingga 50 aksara.",
-      "invalidPronouns": "Masukkan kata ganti nama dalam satu baris, maksimum 50 aksara."
+      "invalidPronouns": "Masukkan kata ganti nama dalam satu baris, maksimum 50 aksara.",
+      "accessToken": {
+        "title": "Token akses",
+        "description": "Ini digunakan untuk log masuk daripada sambungan.",
+        "notConfigured": "Belum dikonfigurasikan",
+        "generatedOn": "Dijana pada {date}",
+        "generate": "Jana token",
+        "regenerate": "Jana semula token",
+        "generating": "Menjana…",
+        "tokenLabel": "Token akses baharu",
+        "copy": "Salin",
+        "copied": "Disalin",
+        "once": "Anda hanya boleh melihat ini sekali.",
+        "error": "Tidak dapat menjana token akses. Cuba lagi.",
+        "confirmTitle": "Jana semula token akses?",
+        "confirmBody": "Menjana token baharu akan membatalkan token lama serta-merta. Sambungan perlu menggunakan token baharu untuk log masuk semula.",
+        "confirmFirstTitle": "Jana token akses?",
+        "confirmFirstBody": "Token hanya ditunjukkan sekali. Anda perlu menjana token baharu jika kehilangannya.",
+        "confirm": "Jana token",
+        "cancel": "Batal",
+        "howTo": "Bagaimana menggunakannya pada sambungan?",
+        "howToBody": "Buka sambungan Fokuslah!, masukkan e-mel akaun anda dan tampal token akses ke dalam medan Kata laluan.",
+        "howToPlaceholder": "Jana token untuk melihatnya di sini"
+      }
     },
     "preferences": {
       "title": "Keutamaan",

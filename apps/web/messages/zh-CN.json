@@ -841,6 +841,14 @@
     "AI_INVALID_OUTPUT": "文档无法可靠读取，请尝试更清晰的文件。",
     "FIXED_BLOCK_LIMIT": "固定安排数量已达上限。"
   },
+  "extensionLoginPreview": {
+    "title": "专注伙伴",
+    "emailLabel": "邮箱",
+    "passwordLabel": "密码",
+    "signIn": "登录",
+    "copy": "复制",
+    "copied": "已复制"
+  },
   "onboarding": {
     "name": {
       "title": "设置你的显示名称",
@@ -1160,6 +1168,7 @@
         "login": {
           "title": "2. 使用此访问令牌登录",
           "body": "打开扩展程序，输入你的账号邮箱，并将此一次性令牌作为密码。",
+          "once": "你只能查看一次。",
           "previewTitle": "专注伙伴",
           "emailLabel": "邮箱",
           "passwordLabel": "密码",
@@ -1291,7 +1300,30 @@
       "saved": "已保存个人资料。",
       "saveError": "无法保存个人资料，请重试。",
       "invalidName": "请输入 2 至 50 个字符的显示名称。",
-      "invalidPronouns": "请输入一行人称代词，最多 50 个字符。"
+      "invalidPronouns": "请输入一行人称代词，最多 50 个字符。",
+      "accessToken": {
+        "title": "访问令牌",
+        "description": "用于从扩展程序登录。",
+        "notConfigured": "尚未配置",
+        "generatedOn": "生成于 {date}",
+        "generate": "生成令牌",
+        "regenerate": "重新生成令牌",
+        "generating": "生成中…",
+        "tokenLabel": "新的访问令牌",
+        "copy": "复制",
+        "copied": "已复制",
+        "once": "你只能查看一次。",
+        "error": "无法生成访问令牌，请重试。",
+        "confirmTitle": "重新生成访问令牌？",
+        "confirmBody": "生成新令牌会立即使旧令牌失效，扩展程序需要使用新令牌重新登录。",
+        "confirmFirstTitle": "生成访问令牌？",
+        "confirmFirstBody": "令牌只显示一次。如果丢失，你需要重新生成。",
+        "confirm": "生成令牌",
+        "cancel": "取消",
+        "howTo": "如何在扩展程序中使用？",
+        "howToBody": "打开 Fokuslah! 扩展程序，输入你的账号邮箱，并将访问令牌粘贴到密码字段。",
+        "howToPlaceholder": "生成令牌后在此显示"
+      }
     },
     "preferences": {
       "title": "偏好设置",
