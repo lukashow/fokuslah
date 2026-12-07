@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Icon } from '@fokuslah/ui';
+import { AndroidDownloadQrs } from '@/features/devices/android-download-qr';
 import { Badge, PillButton } from '@/components/design';
 
 /**
@@ -35,14 +35,8 @@ export function AndroidInstallDialog({ onDismiss }: { onDismiss: () => void }) {
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">{t('body')}</p>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <a
-          href="/downloads/android-latest"
-          className="inline-flex items-center gap-1.5 rounded-control border border-black/10 bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40 dark:border-white/15 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 dark:focus-visible:ring-white/60"
-        >
-          <Icon name="download" className="size-4" />
-          {t('downloadApk')}
-        </a>
+      <div className="mt-5 grid gap-3">
+        <AndroidDownloadQrs editions={['extended']} />
         <PillButton variant="outline" onClick={onDismiss}>
           {t('close')}
         </PillButton>

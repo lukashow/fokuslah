@@ -34,15 +34,15 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-it('opens both locally generated Android edition QR codes without download buttons', async () => {
+it('opens both public Android edition QR codes without download buttons', async () => {
   render(<DeviceIntegrationSettings />);
   fireEvent.click(screen.getByRole('button', { name: /androidApp/ }));
   const dialog = screen.getByRole('dialog');
   await waitFor(() => expect(fixture.toDataURL).toHaveBeenCalledTimes(2));
   const targets = fixture.toDataURL.mock.calls.map(([url]) => url);
   expect(targets).toEqual([
-    window.location.origin + '/downloads/android-latest?edition=standard',
-    window.location.origin + '/downloads/android-latest',
+    'https://fokuslah.lukas.how/downloads/android-latest?edition=standard',
+    'https://fokuslah.lukas.how/downloads/android-latest',
   ]);
   expect(
     await within(dialog).findByRole('img', { name: 'androidQr androidEditions.extended' }),

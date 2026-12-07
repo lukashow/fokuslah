@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { cn } from '@fokuslah/ui/lib/utils';
-import { Badge, PillButton, pillButtonClasses } from '@/components/design';
+import { Badge, PillButton } from '@/components/design';
+import { AndroidDownloadQrs } from '@/features/devices/android-download-qr';
 
 /**
  * Android companion setup, opened from the mobile proctoring rows during
@@ -12,9 +13,6 @@ import { Badge, PillButton, pillButtonClasses } from '@/components/design';
  * hackathon judges; the public path offers the standard APK or the extended
  * ADB-only build that also enables app blocking.
  */
-const STANDARD_APK_PATH = '/downloads/android-latest?edition=standard';
-const EXTENDED_APK_PATH = '/downloads/android-latest';
-
 // Placeholders until the Play invitation and listing URLs are published.
 const INVITE_LINK_PLACEHOLDER = '#';
 const PLAY_STORE_LINK_PLACEHOLDER = '#';
@@ -191,38 +189,9 @@ export function AndroidSetupDialog({ onDismiss }: { onDismiss: () => void }) {
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('public.body')}</p>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <a
-              href={STANDARD_APK_PATH}
-              className={pillButtonClasses({
-                variant: 'primary',
-                size: 'md',
-                className: 'h-auto flex-col gap-0.5 py-3',
-              })}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Icon name="download" className="size-4" />
-                {t('public.standard')}
-              </span>
-              <span className="text-[11px] font-normal opacity-75">{t('public.standardHint')}</span>
-            </a>
-            <a
-              href={EXTENDED_APK_PATH}
-              className={pillButtonClasses({
-                variant: 'outline',
-                size: 'md',
-                className: 'h-auto flex-col gap-0.5 py-3',
-              })}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Icon name="download" className="size-4" />
-                {t('public.extended')}
-              </span>
-              <span className="text-[11px] font-normal text-muted-foreground">
-                {t('public.extendedHint')}
-              </span>
-            </a>
-          </div>
+          <AndroidDownloadQrs
+            details={{ standard: t('public.standardHint'), extended: t('public.extendedHint') }}
+          />
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Icon name="info-circle" className="mt-0.5 size-3.5 shrink-0" />
             {t('public.adbNote')}

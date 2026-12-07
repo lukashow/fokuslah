@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { PillButton, Surface, pillButtonClasses } from '@/components/design';
 import { SettingsSection } from '@/components/layout/settings-section';
 import { useDevicesQuery } from '@/features/devices';
+import { AndroidDownloadQrs } from '@/features/devices/android-download-qr';
 import { ExtensionLoginTokenCard } from './extension-login-token-card';
 import { LoggedInDevices } from './logged-in-devices';
 
@@ -23,10 +23,6 @@ const tileClass = 'flex flex-col gap-2 rounded-lg border border-border bg-muted/
 const interactiveTileClass =
   tileClass +
   ' cursor-pointer transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const editions = [
-  { key: 'standard', path: '/downloads/android-latest?edition=standard' },
-  { key: 'extended', path: '/downloads/android-latest' },
-] as const;
 const stores = [
   {
     key: 'chrome',
@@ -92,36 +88,11 @@ function TileHeading({
 function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void }) {
   const t = useTranslations('pwa');
   const ref = useRef<HTMLDialogElement>(null);
-  const [codes, setCodes] = useState<string[]>([]);
-  const [qrFailed, setQrFailed] = useState(false);
-
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
-
-  useEffect(() => {
-    if (kind !== 'android') return;
-    let active = true;
-    void import('qrcode')
-      .then(({ toDataURL }) =>
-        Promise.all(
-          editions.map(({ path }) =>
-            toDataURL(new URL(path, window.location.origin).href, { width: 192, margin: 4 }),
-          ),
-        ),
-      )
-      .then((result) => {
-        if (active) setCodes(result);
-      })
-      .catch(() => {
-        if (active) setQrFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [kind]);
 
   return (
     <dialog
@@ -136,43 +107,13 @@ function InstallDialog({ kind, dismiss }: { kind: Dialog; dismiss: () => void })
       <h2 id="device-install-dialog-heading" className="text-xl font-semibold">
         {t(kind === 'android' ? 'androidApp' : 'browserApp')}
       </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {t(kind === 'android' ? 'androidScan' : 'installHint')}
-      </p>
-      {kind === 'android' && qrFailed ? (
-        <p role="alert" className="mt-3 text-sm text-muted-foreground">
-          {t('androidQrUnavailable')}
-        </p>
-      ) : null}
-      {kind === 'android' ? (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {editions.map(({ key }, index) => (
-            <div
-              key={key}
-              className="grid justify-items-center gap-2 rounded-lg border border-border p-3"
-            >
-              <h3 className="flex flex-wrap items-baseline justify-center gap-x-1 text-sm font-medium">
-                {t('androidEditions.' + key)}
-                {key === 'extended' ? (
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {t('androidBlockingFeature')}
-                  </span>
-                ) : null}
-              </h3>
-              {codes[index] ? (
-                <Image
-                  src={codes[index]}
-                  alt={t('androidQr', { edition: t(`androidEditions.${key}`) })}
-                  width={192}
-                  height={192}
-                  unoptimized
-                  className="h-auto max-w-full rounded bg-white"
-                />
-              ) : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <div className="mt-2">
+        {kind === 'android' ? (
+          <AndroidDownloadQrs />
+        ) : (
+          <p className="text-sm text-muted-foreground">{t('installHint')}</p>
+        )}
+      </div>
       <PillButton variant="outline" onClick={dismiss} className="mt-4">
         {t('closeInstallDialog')}
       </PillButton>
