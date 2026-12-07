@@ -21,6 +21,7 @@ const fixture = vi.hoisted(() => ({
       revokedAt: string | null;
       online: boolean;
     }>,
+    refetch: vi.fn(),
   },
   installations: { isSuccess: true, data: [] as Array<{ id: string }> },
   calibrated: { calibrated: false, calibratedAt: null as number | null, clear: vi.fn() },
@@ -120,7 +121,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fixture.companion.state = { kind: 'idle' };
   fixture.companion.secondsLeft = 0;
-  fixture.devices = { isSuccess: true, data: [] };
+  fixture.devices = { isSuccess: true, data: [], refetch: vi.fn() };
   fixture.installations = { isSuccess: true, data: [] };
   fixture.calibrated = { calibrated: false, calibratedAt: null, clear: vi.fn() };
   fixture.screen = {
@@ -160,6 +161,7 @@ describe('Focus Proctoring cards', () => {
     fixture.devices = {
       isSuccess: true,
       data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: true }],
+      refetch: vi.fn(),
     };
     fixture.calibrated = { calibrated: true, calibratedAt: Date.now(), clear: vi.fn() };
     fixture.companion.state = { kind: 'connected' };
@@ -197,6 +199,7 @@ describe('Focus Proctoring cards', () => {
     fixture.devices = {
       isSuccess: true,
       data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: false }],
+      refetch: vi.fn(),
     };
     fixture.companion.state = { kind: 'idle' };
     const onChange = renderPanel();
@@ -247,6 +250,21 @@ describe('Focus Proctoring cards', () => {
     renderPanel();
     fireEvent.click(card('hand'));
     await waitFor(() => expect(fixture.companion.offer).toHaveBeenCalledTimes(1));
+  });
+
+  it('refreshes registered devices from the mobile app blocking card action without opening the install dialog', () => {
+    const refetch = vi.fn();
+    fixture.devices = {
+      isSuccess: true,
+      data: [{ id: 'and-1', type: 'ANDROID', revokedAt: null, online: true }],
+      refetch,
+    };
+    const onChange = renderPanel();
+    const mobileCard = card('mobileAppBlocking').parentElement as HTMLElement;
+    fireEvent.click(within(mobileCard).getByRole('button', { name: 'actions.refresh' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(document.getElementById('android-install-heading')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('opens calibration from the face card recalibrate action without toggling the method', () => {

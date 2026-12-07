@@ -84,6 +84,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Fixed
 
+- **web:** Change the Mobile App Blocking card's top-right action in `FocusProctoringPanel` to refresh registered devices (`GET /devices`) instead of unconditionally opening the "install Android app" dialog when an Android device is already connected.
 - The waiting Web sign-in tab now picks up a successful mailbox sign-in from another tab without a manual refresh. The confirmation tab closes after the handoff when the browser permits it, and opens the signed-in page otherwise. (CR-0041)
 
 - **web:** The session summary now shows skeleton placeholders for the AI overview, per-task titles and screen timeline while their data loads.
