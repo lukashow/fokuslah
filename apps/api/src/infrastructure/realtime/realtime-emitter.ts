@@ -4,6 +4,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import type Redis from 'ioredis';
 import type { Server } from 'socket.io';
 import { REDIS } from '../redis/redis.module';
+import { toLegacyExtensionEnforcementState } from '../../modules/enforcement/legacy-extension-state';
 import { SCREEN_INVALIDATIONS } from './screen-invalidation';
 
 @Injectable()
@@ -105,7 +106,23 @@ export class RealtimeEmitter implements OnApplicationShutdown {
     userId: string,
     payload: Parameters<ServerToClientEvents['enforcement:state']>[0],
   ) {
-    this.server?.to(`enforcement:browser:${userId}`).emit('enforcement:state', payload);
+    const server = this.server;
+    if (!server) return;
+    void server
+      .in(`enforcement:browser:${userId}`)
+      .fetchSockets()
+      .then((sockets) => {
+        const legacy = toLegacyExtensionEnforcementState(payload);
+        for (const socket of sockets) {
+          const isLegacy =
+            (socket.data as { legacyEnforcementState?: boolean }).legacyEnforcementState === true;
+          socket.emit(
+            'enforcement:state',
+            isLegacy ? (legacy as unknown as typeof payload) : payload,
+          );
+        }
+      })
+      .catch(() => Logger.warn('Realtime browser enforcement broadcast failed', 'Realtime'));
   }
 
   toEnforcementAndroid(

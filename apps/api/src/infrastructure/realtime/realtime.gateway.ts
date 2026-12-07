@@ -19,6 +19,7 @@ import {
 import type { Server, Socket } from 'socket.io';
 import { API_ENV, type ApiEnv } from '../../config/env';
 import { AuthTokenService } from '../../modules/auth/auth-token.service';
+import { CURRENT_ENFORCEMENT_SCHEMA_VERSION } from '../../modules/enforcement/legacy-extension-state';
 import { KeepLatestThrottle } from './keep-latest';
 import { RealtimeEmitter } from './realtime-emitter';
 import { bindEnforcementAck } from './enforcement-ack.handler';
@@ -39,7 +40,9 @@ type SocketUser = {
   authSessionId: string;
   clientType: AuthClientType;
 };
-type AuthenticatedSocket = Socket & { data: { user?: SocketUser; deviceId?: string } };
+type AuthenticatedSocket = Socket & {
+  data: { user?: SocketUser; deviceId?: string; legacyEnforcementState?: boolean };
+};
 
 /** realtime.md §4: inbound heartbeat limit is one per 5 s per socket. */
 const HEARTBEAT_MIN_INTERVAL_MS = 5000;
@@ -163,6 +166,15 @@ export class RealtimeGateway
       this.env.FEATURE_BROWSER_ENFORCEMENT &&
       (user.clientType === 'WEB' || user.clientType === 'EXTENSION')
     ) {
+      const schemaVersion = (
+        socket.handshake?.auth as { enforcementSchema?: unknown } | undefined
+      )?.enforcementSchema;
+      if (
+        user.clientType === 'EXTENSION' &&
+        String(schemaVersion ?? '') !== CURRENT_ENFORCEMENT_SCHEMA_VERSION
+      ) {
+        socket.data.legacyEnforcementState = true;
+      }
       void socket.join(`enforcement:browser:${user.id}`);
       if (user.clientType === 'WEB') void socket.join(`enforcement:host:${user.id}`);
       bindEnforcementAck(socket, user, this.moduleRef, this.env);

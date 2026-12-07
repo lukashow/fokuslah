@@ -3,7 +3,6 @@ import { createSocketHandover } from './socket-handover';
 import { createNudgeConsent } from './nudge/consent';
 import { createAccountNudgeAccess } from './nudge/account-access';
 import {
-  EnforcementStateSchema,
   ExtensionCommandSchema,
   UserUpdatedSchema,
   type ExtensionCommand,
@@ -17,7 +16,7 @@ import { registerSignedInBrowser } from './device-registration';
 import { createEnforcementRules } from './enforcement/apply';
 import { createInterceptQueue } from './intercepts';
 import type { OptionsSnapshot, Reply } from './messages';
-import { createPolicyLease } from './policy-lease';
+import { createPolicyLease, parseExtensionEnforcementState } from './policy-lease';
 import { senderPage, permits } from './sender';
 import { createNudgePresenter } from './nudge/presenter';
 import { createSessionDisplay } from './session';
@@ -152,7 +151,8 @@ export function startBackground(config: {
     }
   }
   async function apply(raw: unknown) {
-    const state = EnforcementStateSchema.parse(raw);
+    const state = parseExtensionEnforcementState(raw);
+    if (!state) throw new Error('Invalid enforcement state payload');
     const owner = api.owner();
     if (!owner || !deviceId) return;
     consent.observed(owner, state.version, state.validUntil);
@@ -214,7 +214,12 @@ export function startBackground(config: {
       return;
     }
     const live = io(config.realtimeUrl, {
-      auth: { token, clientType: 'EXTENSION', requireRegisteredDevice: true },
+      auth: {
+        token,
+        clientType: 'EXTENSION',
+        requireRegisteredDevice: true,
+        enforcementSchema: 2,
+      },
       autoConnect: false,
       forceNew: true,
       transports: ['websocket', 'polling'],

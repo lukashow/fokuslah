@@ -21,6 +21,7 @@ import { Clock } from './common/clock/clock';
 import { logOptions } from './common/logging';
 import { RequestValidationPipe } from './common/pipes/request-validation.pipe';
 import { AuthModule } from './modules/auth/auth.module';
+import { LegacyExtensionStateInterceptor } from './modules/enforcement/legacy-extension-state';
 
 type ClientRequest = Request & { user?: { id: string } };
 const client = (context: ExecutionContext) => context.switchToHttp().getRequest<ClientRequest>();
@@ -99,6 +100,9 @@ export const skipAuthenticatedReads = (context: ExecutionContext): boolean => {
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AccountStatusGuard },
     { provide: APP_PIPE, useClass: RequestValidationPipe },
+    // Runs outside ZodSerializerInterceptor so canonical DTO serialization runs first,
+    // then legacy store extensions receive their expected pre-blocklist android shape.
+    { provide: APP_INTERCEPTOR, useClass: LegacyExtensionStateInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     { provide: APP_FILTER, useClass: AppExceptionFilter },
   ],

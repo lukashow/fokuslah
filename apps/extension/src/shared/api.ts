@@ -12,7 +12,10 @@ interface Identity {
 }
 const identityKey = 'fokuslah.auth.identity';
 const accessKey = 'fokuslah.auth.access';
-const headers = { 'X-Client-Type': 'EXTENSION' };
+const headers = {
+  'X-Client-Type': 'EXTENSION',
+  'X-Fokuslah-Enforcement-Schema': '2',
+};
 
 /** One instance belongs to a single worker. Worker dispatch serializes login/logout/rotation. */
 export function createExtensionApi(
