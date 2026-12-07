@@ -24,6 +24,35 @@ test.afterEach(async ({ page }, info) => {
 });
 
 if (enabled) {
+  test('CR-0051 automatic browser controls and goal gating', async ({ page }) => {
+    const owner = await blockingOwner(page, 'en');
+    await page.goto('/en/settings/distractions');
+    const text = en.blocking;
+    await expect(page.getByText(text.automaticBrowserPolicy, { exact: true })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: text.focus, exact: true })).toHaveCount(0);
+    await expect(page.getByRole('checkbox', { name: text.daily, exact: true })).toHaveCount(0);
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        focusLock: { active: false },
+        dailyLock: { active: false, targetMinutes: null },
+      });
+    await owner.setDaily(60);
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        dailyLock: { active: true, targetMinutes: 60 },
+        android: { active: false },
+      });
+    await owner.start();
+    await expect
+      .poll(() => owner.get('/enforcement/state'))
+      .toMatchObject({
+        focusLock: { active: true },
+        android: { active: false },
+      });
+  });
+
   for (const locale of LOCALES) {
     test(`M7-05 ${locale}: full browser-only settings, independent consents and accessible unlocks`, async ({
       page,
@@ -55,10 +84,8 @@ if (enabled) {
         });
       await expect(main.getByText(t.noInstallations, { exact: true })).toBeVisible();
       const name = await owner.registerBrowser();
-      await main.getByRole('button', { name: t.refresh }).click();
-      await expect(main.getByRole('listitem').filter({ hasText: name })).toContainText(
-        t.registered,
-      );
+      await page.reload();
+      await expect(main.getByRole('listitem').filter({ hasText: name })).toContainText(t.offline);
       await owner.setDaily(60);
       await expect
         .poll(() => owner.get('/enforcement/state'))
