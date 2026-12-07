@@ -53,6 +53,7 @@ export function AmbienceSettings() {
   }, [loaded, preferences.data, store]);
 
   const music = (assets.data ?? []).filter((asset) => asset.kind === 'MUSIC');
+  const currentMusic = store.currentId ?? store.musicAssetId;
   const backgrounds = (assets.data ?? []).filter(
     (asset) => asset.kind === 'BACKGROUND_IMAGE' || asset.kind === 'BACKGROUND_VIDEO',
   );
@@ -62,7 +63,8 @@ export function AmbienceSettings() {
 
   const chooseMusic = (id: string | null) => {
     store.setSelection({ musicAssetId: id });
-    if (!id) store.pause();
+    if (id) store.play(id);
+    else store.pause();
     save({ musicAssetId: id });
   };
 
@@ -164,42 +166,23 @@ export function AmbienceSettings() {
         <div className="flex flex-wrap gap-2">
           <PillButton
             size="sm"
-            variant={store.musicAssetId === null ? 'primary' : 'outline'}
+            aria-pressed={currentMusic === null}
+            variant={currentMusic === null ? 'primary' : 'outline'}
             onClick={() => chooseMusic(null)}
           >
             {t('music.none')}
           </PillButton>
-          {music.map((asset) => {
-            const current = store.currentId === asset.id || store.musicAssetId === asset.id;
-            return (
-              <div key={asset.id} className="flex items-center gap-1">
-                <PillButton
-                  size="sm"
-                  variant={store.musicAssetId === asset.id ? 'primary' : 'outline'}
-                  onClick={() => chooseMusic(asset.id)}
-                >
-                  {asset.title}
-                </PillButton>
-                <button
-                  type="button"
-                  aria-label={
-                    current && store.isPlaying
-                      ? t('music.pause')
-                      : t('music.play', { title: asset.title })
-                  }
-                  onClick={() =>
-                    current && store.isPlaying ? store.pause() : store.play(asset.id)
-                  }
-                  className="grid size-8 place-items-center rounded-control border border-black/10 dark:border-white/15"
-                >
-                  <Icon
-                    name={current && store.isPlaying ? 'player-pause' : 'player-play'}
-                    className="size-3.5"
-                  />
-                </button>
-              </div>
-            );
-          })}
+          {music.map((asset) => (
+            <PillButton
+              key={asset.id}
+              size="sm"
+              aria-pressed={currentMusic === asset.id}
+              variant={currentMusic === asset.id ? 'primary' : 'outline'}
+              onClick={() => chooseMusic(asset.id)}
+            >
+              {asset.title}
+            </PillButton>
+          ))}
         </div>
         <AmbiencePlayer />
       </Surface>

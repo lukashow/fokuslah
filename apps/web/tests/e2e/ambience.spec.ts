@@ -38,7 +38,6 @@ test('ambience: music keeps playing across dashboard and session navigation', as
   await page.goto('/en/settings/ambience');
   await expect(page.getByRole('button', { name: 'Guitar inspiration', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Guitar inspiration', exact: true }).click();
-  await page.getByRole('button', { name: 'Play Guitar inspiration' }).click();
   const audio = page.getByTestId('ambience-audio');
   await expect
     .poll(async () => audio.evaluate((element: HTMLAudioElement) => !element.paused))
