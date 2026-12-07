@@ -7,6 +7,7 @@ import { SessionDraftService } from '../session-draft.service';
 const intro = {
   id: '00000000-0000-4000-8000-000000000001',
   title: 'Write the introduction',
+  notes: '  Cover the research question.  ',
   priority: 'HIGH',
   dueDate: '2026-12-10',
   status: 'TODO',
@@ -14,6 +15,7 @@ const intro = {
 const review = {
   id: '00000000-0000-4000-8000-000000000002',
   title: 'Review the method',
+  notes: null,
   priority: 'MEDIUM',
   dueDate: null,
   status: 'IN_PROGRESS',
@@ -46,10 +48,16 @@ describe('SessionDraftService', () => {
     await expect(service.generate('user-1', [review.id, intro.id])).resolves.toEqual(draft);
     expect(ai.generateJson).toHaveBeenCalledWith(
       expect.objectContaining({
+        reasoningEffort: 'high',
         data: {
           tasks: [
             { title: review.title, priority: review.priority, dueDate: review.dueDate },
-            { title: intro.title, priority: intro.priority, dueDate: intro.dueDate },
+            {
+              title: intro.title,
+              notes: 'Cover the research question.',
+              priority: intro.priority,
+              dueDate: intro.dueDate,
+            },
           ],
         },
       }),
@@ -57,10 +65,12 @@ describe('SessionDraftService', () => {
   });
 
   it('rejects a task id that is missing or owned by another user', async () => {
-    const { service } = build([intro]);
+    const { service, ai, repository } = build([intro]);
     await expect(service.generate('user-1', [review.id])).rejects.toMatchObject({
       code: 'TASK_NOT_FOUND',
     });
+    expect(repository.availableTasks).toHaveBeenCalledWith('user-1', [review.id]);
+    expect(ai.generateJson).not.toHaveBeenCalled();
   });
 
   it('rejects tasks that cannot be selected for a session', async () => {

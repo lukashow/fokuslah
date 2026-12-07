@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
@@ -6,6 +6,7 @@ import { Test as NestTest } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { createDb, dailyStats, distractionEvents, tasks as tasksTable } from '@fokuslah/db';
 import { and, eq } from 'drizzle-orm';
+import { AI_PROVIDER, type AiProvider } from '../src/infrastructure/ai/ai-provider';
 import { AppModule } from '../src/app.module';
 import { Clock, FakeClock } from '../src/common/clock/clock';
 import { configureHttp } from '../src/http';
@@ -164,6 +165,55 @@ describe('M2-03 focus sessions', () => {
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('CR-0049: passes stored details for selected owner tasks and rejects another owner before AI', async () => {
+    const user = await activeUser();
+    const other = await activeUser();
+    const make = (token: string, title: string, notes?: string) =>
+      http.post('/api/v1/tasks').set(web).set(auth(token)).send({ title, notes }).expect(201);
+    const detail = await make(user.token, 'Implement traversal', 'Handle the empty tree.');
+    const plain = await make(user.token, 'Run tests');
+    const foreign = await make(other.token, 'Not shared', 'Another owner’s notes.');
+    const ai = vi.spyOn(app.get<AiProvider>(AI_PROVIDER), 'generateJson').mockResolvedValue({
+      object: {
+        name: 'Traversal',
+        category: 'STUDY',
+        description: 'Implement and test traversal.',
+      },
+      inputTokens: 0,
+      outputTokens: 0,
+    });
+    const run = (ids: string[], status: number) =>
+      http
+        .post('/api/v1/focus-sessions/generate')
+        .set(web)
+        .set(auth(user.token))
+        .send({ taskIds: ids })
+        .expect(status);
+    try {
+      await run([plain.body.id, detail.body.id], 200);
+      expect(ai).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reasoningEffort: 'high',
+          data: {
+            tasks: [
+              { title: 'Run tests', priority: 'MEDIUM', dueDate: null },
+              {
+                title: 'Implement traversal',
+                notes: 'Handle the empty tree.',
+                priority: 'MEDIUM',
+                dueDate: null,
+              },
+            ],
+          },
+        }),
+      );
+      await run([detail.body.id, foreign.body.id], 404);
+      expect(ai).toHaveBeenCalledTimes(1);
+    } finally {
+      ai.mockRestore();
+    }
   });
 
   it('AC-SES-01: a second start returns 409 with the active session id', async () => {

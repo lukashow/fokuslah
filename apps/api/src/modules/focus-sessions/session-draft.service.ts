@@ -33,9 +33,11 @@ export class SessionDraftService {
       schema: SessionDraftSchema,
       system: SESSION_DRAFT_SYSTEM,
       prompt: 'Generate the session name, category and description for these tasks.',
+      reasoningEffort: 'high',
       data: {
         tasks: ordered.map((task) => ({
           title: task.title,
+          ...(task.notes?.trim() ? { notes: task.notes.trim() } : {}),
           priority: task.priority,
           dueDate: task.dueDate,
         })),
