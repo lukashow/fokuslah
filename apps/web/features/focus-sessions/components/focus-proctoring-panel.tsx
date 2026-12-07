@@ -274,7 +274,10 @@ export function FocusProctoringPanel({
             ready={androidAppReady}
             selected={selection.mobileAppBlocking}
             onActivate={activateMobile}
-            action={{ label: t('actions.reconnect'), onClick: () => setDialog('android-install') }}
+            action={{
+              label: t('actions.refresh'),
+              onClick: () => void devices.refetch?.(),
+            }}
           />
           <ProctoringCard
             size={cardSize}
