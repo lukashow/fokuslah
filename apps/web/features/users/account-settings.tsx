@@ -21,6 +21,7 @@ import { useMeQuery, useUpdateMeMutation } from './hooks';
 import { PrivacySettings } from './privacy-settings';
 import { AccountAvatar } from './account-avatar';
 import { AccountStatusDot, type AccountStatus } from './account-status-dot';
+import { AccountAccessToken } from './account-access-token';
 
 const inputClass =
   'min-w-0 w-full rounded-control border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -51,6 +52,11 @@ export function AccountSettings() {
         <Fragment key={me.data.id}>
           <AccountProfile user={me.data} />
           <AccountMethods user={me.data} />
+          <AccountAccessToken
+            ownerId={me.data.id}
+            email={me.data.email}
+            timezone={me.data.preferences.timezone}
+          />
         </Fragment>
       ) : (
         <PageSkeleton label={t('loading')} />
@@ -165,10 +171,7 @@ function AccountProfile({ user }: { user: Me }) {
                   mutation.reset();
                 }}
               >
-                <SelectTrigger
-                  id="account-profile-status"
-                  aria-labelledby="account-status-label"
-                >
+                <SelectTrigger id="account-profile-status" aria-labelledby="account-status-label">
                   <span className="flex items-center gap-2">
                     <AccountStatusDot status={status} />
                     <SelectValue>{t(statusLabels[status])}</SelectValue>
