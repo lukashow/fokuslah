@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { APP_ROUTES } from '@fokuslah/shared';
-import { Link } from '@/i18n/navigation';
+import { useAuthStore } from '@/providers/auth-provider';
+import { AccountAccessToken } from '../account-access-token';
+import { useMeQuery } from '../hooks';
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@fokuslah/ui';
 import { Badge, PillButton } from '@/components/design';
@@ -15,17 +16,19 @@ const STORE_LINKS: ReadonlyArray<{ key: 'chrome' | 'firefox'; icon: IconName; hr
   {
     key: 'chrome',
     icon: 'brand-chrome',
-    href: 'https://chromewebstore.google.com/search/fokuslah',
+    href: 'https://chromewebstore.google.com/detail/fokuslah/icplnblgggnhmgelhidpmgpogaabbhdj',
   },
   {
     key: 'firefox',
     icon: 'brand-firefox',
-    href: 'https://addons.mozilla.org/en-US/firefox/search/?q=fokuslah',
+    href: 'https://addons.mozilla.org/en-US/firefox/addon/fokuslah/',
   },
 ];
 
 export function ExtensionSetupDialog({ onDismiss }: { onDismiss: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const owner = useAuthStore((state) => state.session?.userId);
+  const me = useMeQuery();
   const t = useTranslations('onboarding.ecosystem.extensionDialog');
   useEffect(() => {
     const dialog = ref.current;
@@ -41,7 +44,7 @@ export function ExtensionSetupDialog({ onDismiss }: { onDismiss: () => void }) {
         event.preventDefault();
         onDismiss();
       }}
-      className="dialog-anim m-auto w-[min(92vw,32rem)] rounded-card border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
+      className="dialog-anim m-auto max-h-[90dvh] w-[min(92vw,32rem)] overflow-y-auto rounded-card border border-border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/45"
     >
       <div className="flex flex-col gap-5">
         <div>
@@ -77,9 +80,23 @@ export function ExtensionSetupDialog({ onDismiss }: { onDismiss: () => void }) {
 
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-ink dark:text-white">{t('login.title')}</h3>
-          <Link className="text-sm underline" href={APP_ROUTES.SETTINGS_ACCOUNT}>
-            {t('login.manage')}
-          </Link>
+          {me.isError ? (
+            <PillButton size="sm" variant="outline" onClick={() => void me.refetch()}>
+              {t('login.retry')}
+            </PillButton>
+          ) : me.data && me.data.id === owner ? (
+            <AccountAccessToken
+              key={me.data.id}
+              ownerId={me.data.id}
+              email={me.data.email}
+              timezone={me.data.preferences?.timezone}
+              onboarding
+            />
+          ) : (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('login.loading')}
+            </p>
+          )}
         </section>
 
         <div className="flex items-center justify-end">

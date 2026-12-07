@@ -458,51 +458,10 @@
     }
   },
   "landingFooter": {
-    "brand": {
-      "name": "Fokuslah!",
-      "tagline1": "From first session",
-      "tagline2": "to lasting focus habits."
-    },
-    "taglineAriaLabel": "Fokuslah! tagline: from first session to lasting focus habits.",
-    "columns": {
-      "products": {
-        "title": "Features",
-        "links": {
-          "focusSessions": "Focus sessions",
-          "analytics": "Analytics",
-          "calendar": "Calendar",
-          "tasks": "Tasks & habits",
-          "blocking": "Distraction blocking"
-        }
-      },
-      "customers": {
-        "title": "Learn",
-        "links": {
-          "successStories": "Success stories",
-          "guide": "Getting started guide",
-          "pomodoro": "Pomodoro primer",
-          "deepWork": "Deep-work reading"
-        }
-      },
-      "company": {
-        "title": "Company",
-        "links": {
-          "about": "About us",
-          "privacy": "Privacy approach",
-          "careers": "Careers",
-          "contact": "Contact us"
-        }
-      }
-    },
     "legal": {
       "terms": "Terms of Use",
       "privacy": "Privacy Policy",
       "copyright": "© {year} Fokuslah! All Rights Reserved"
-    },
-    "socials": {
-      "brand-x": "X",
-      "brand-instagram": "Instagram",
-      "brand-facebook": "Facebook"
     }
   },
   "landingTestimonials": {
@@ -1168,23 +1127,9 @@
           "firefox": "Firefox Add-ons"
         },
         "login": {
-        "manage": "Manage sign-in token in Account Settings",
-          "title": "2. Log in with this access token",
-          "body": "Open the extension and enter your account email with this one-time token as the password.",
-          "once": "You can only view this once.",
-          "previewTitle": "Focus companion",
-          "emailLabel": "Email",
-          "passwordLabel": "Password",
-          "signIn": "Sign in",
-          "copy": "Copy",
-          "copied": "Copied",
-          "generate": "Generate token",
-          "regenerate": "New token",
-          "generating": "Generating...",
-          "tokenPlaceholder": "8-character token",
-          "expiresIn": "Expires in {time}",
-          "expired": "This token has expired. Generate a new one.",
-          "error": "Could not generate an access token. Try again."
+          "title": "2. Generate a sign-in token",
+          "loading": "Loading account…",
+          "retry": "Retry loading account"
         }
       }
     },
@@ -1328,6 +1273,9 @@
         "confirmFirstBody": "The token is shown only once. You will need to generate a new one if you lose it.",
         "confirm": "Generate token",
         "cancel": "Cancel",
+        "guideTitle": "What can you do with this access token?",
+        "guideExtension": "Log in to the extension",
+        "guideWeb": "Log in with email",
         "howTo": "How to use it on extension?",
         "howToBody": "Open the Fokuslah! extension, enter your account email and paste the access token into the Password field.",
         "howToWeb": "How to use it to log in?",
@@ -2875,7 +2823,7 @@
     "terms": {
       "eyebrow": "The agreement between us",
       "title": "Terms of Service",
-      "updated": "Last updated: 1 November 2026",
+      "updated": "Last updated: 8 December 2026",
       "sections": {
         "0": {
           "heading": "Accepting these terms",

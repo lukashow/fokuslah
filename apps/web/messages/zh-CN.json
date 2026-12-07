@@ -458,51 +458,10 @@
     }
   },
   "landingFooter": {
-    "brand": {
-      "name": "Fokuslah!",
-      "tagline1": "从第一次专注",
-      "tagline2": "到长久的专注习惯。"
-    },
-    "taglineAriaLabel": "Fokuslah! 标语：从第一次专注到长久的专注习惯。",
-    "columns": {
-      "products": {
-        "title": "功能",
-        "links": {
-          "focusSessions": "专注时段",
-          "analytics": "数据分析",
-          "calendar": "日历",
-          "tasks": "任务与习惯",
-          "blocking": "干扰屏蔽"
-        }
-      },
-      "customers": {
-        "title": "学习",
-        "links": {
-          "successStories": "成功故事",
-          "guide": "入门指南",
-          "pomodoro": "番茄工作法入门",
-          "deepWork": "深度工作阅读"
-        }
-      },
-      "company": {
-        "title": "公司",
-        "links": {
-          "about": "关于我们",
-          "privacy": "隐私理念",
-          "careers": "加入我们",
-          "contact": "联系我们"
-        }
-      }
-    },
     "legal": {
       "terms": "使用条款",
       "privacy": "隐私政策",
       "copyright": "© {year} Fokuslah! 版权所有"
-    },
-    "socials": {
-      "brand-x": "X",
-      "brand-instagram": "Instagram",
-      "brand-facebook": "Facebook"
     }
   },
   "landingTestimonials": {
@@ -1168,23 +1127,9 @@
           "firefox": "Firefox 附加组件"
         },
         "login": {
-        "manage": "在账号设置中管理登录令牌",
-          "title": "2. 使用此访问令牌登录",
-          "body": "打开扩展程序，输入你的账号邮箱，并将此一次性令牌作为密码。",
-          "once": "你只能查看一次。",
-          "previewTitle": "专注伙伴",
-          "emailLabel": "邮箱",
-          "passwordLabel": "密码",
-          "signIn": "登录",
-          "copy": "复制",
-          "copied": "已复制",
-          "generate": "生成令牌",
-          "regenerate": "新令牌",
-          "generating": "生成中...",
-          "tokenPlaceholder": "8 位令牌",
-          "expiresIn": "{time} 后过期",
-          "expired": "此令牌已过期，请生成新的令牌。",
-          "error": "无法生成访问令牌，请重试。"
+          "title": "2. 生成登录令牌",
+          "loading": "正在加载账户…",
+          "retry": "重试加载账户"
         }
       }
     },
@@ -1328,6 +1273,9 @@
         "confirmFirstBody": "令牌只显示一次。如果丢失，你需要重新生成。",
         "confirm": "生成令牌",
         "cancel": "取消",
+        "guideTitle": "此访问令牌有什么用？",
+        "guideExtension": "登录浏览器扩展",
+        "guideWeb": "使用邮箱登录",
         "howTo": "如何在扩展程序中使用？",
         "howToBody": "打开 Fokuslah! 扩展程序，输入你的账号邮箱，并将访问令牌粘贴到密码字段。",
         "howToWeb": "如何使用令牌登录？",
@@ -2875,7 +2823,7 @@
     "terms": {
       "eyebrow": "我们之间的协议",
       "title": "服务条款",
-      "updated": "最后更新：2026年11月1日",
+      "updated": "最后更新：2026年12月8日",
       "sections": {
         "0": {
           "heading": "接受本条款",
