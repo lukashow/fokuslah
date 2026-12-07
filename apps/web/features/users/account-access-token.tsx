@@ -59,6 +59,45 @@ function ConfirmTokenDialog({
 }
 
 /** Account Settings manages the reusable credential shared by Web and Extension. */
+function TokenHelp({
+  title,
+  body,
+  email,
+  issued,
+  tokenPlaceholder,
+  variant,
+}: {
+  title: string;
+  body: string;
+  email: string;
+  issued: string | null;
+  tokenPlaceholder: string;
+  variant: 'extension' | 'web';
+}) {
+  return (
+    <details className="group rounded-tile border border-black/10 dark:border-white/15">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-ink dark:text-white [&::-webkit-details-marker]:hidden">
+        {title}
+        <Icon
+          name="chevron-down"
+          className={cn(
+            'size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180',
+          )}
+        />
+      </summary>
+      <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/10">
+        <p className="text-xs text-muted-foreground">{body}</p>
+        <ExtensionLoginPreview
+          variant={variant}
+          email={email}
+          token={issued}
+          tokenPlaceholder={tokenPlaceholder}
+        />
+      </div>
+    </details>
+  );
+}
+
 export function AccountAccessToken({
   ownerId,
   email,
@@ -208,25 +247,22 @@ export function AccountAccessToken({
           </p>
         ) : null}
 
-        <details className="group rounded-tile border border-black/10 dark:border-white/15">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-ink dark:text-white [&::-webkit-details-marker]:hidden">
-            {t('howTo')}
-            <Icon
-              name="chevron-down"
-              className={cn(
-                'size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180',
-              )}
-            />
-          </summary>
-          <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/10">
-            <p className="text-xs text-muted-foreground">{t('howToBody')}</p>
-            <ExtensionLoginPreview
-              email={email}
-              token={issued}
-              tokenPlaceholder={t('howToPlaceholder')}
-            />
-          </div>
-        </details>
+        <TokenHelp
+          variant="extension"
+          title={t('howTo')}
+          body={t('howToBody')}
+          email={email}
+          issued={issued}
+          tokenPlaceholder={t('howToPlaceholder')}
+        />
+        <TokenHelp
+          variant="web"
+          title={t('howToWeb')}
+          body={t('howToWebBody')}
+          email={email}
+          issued={issued}
+          tokenPlaceholder={t('howToPlaceholder')}
+        />
       </section>
 
       {confirming ? (

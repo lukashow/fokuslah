@@ -1331,6 +1331,8 @@
         "cancel": "Cancel",
         "howTo": "How to use it on extension?",
         "howToBody": "Open the Fokuslah! extension, enter your account email and paste the access token into the Password field.",
+        "howToWeb": "How to use it to log in?",
+        "howToWebBody": "On the Fokuslah! login page, enter your account email, paste the access token into the Sign-in token field, then select Sign in.",
         "howToPlaceholder": "Generate a token to see it here"
       }
     },

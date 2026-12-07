@@ -1331,6 +1331,8 @@
         "cancel": "取消",
         "howTo": "如何在扩展程序中使用？",
         "howToBody": "打开 Fokuslah! 扩展程序，输入你的账号邮箱，并将访问令牌粘贴到密码字段。",
+        "howToWeb": "如何使用令牌登录？",
+        "howToWebBody": "在 Fokuslah! 登录页输入账号邮箱，将访问令牌粘贴到登录令牌字段，然后点击登录。",
         "howToPlaceholder": "生成令牌后在此显示"
       }
     },

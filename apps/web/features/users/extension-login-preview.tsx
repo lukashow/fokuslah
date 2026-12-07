@@ -6,20 +6,23 @@ import { Icon } from '@fokuslah/ui';
 import { pillButtonClasses } from '@/components/design';
 
 /**
- * Static preview of the Fokuslah! extension popup, used wherever the web app
- * explains how to sign in to the extension with an access token.
+ * Read-only preview showing where to paste an access token on Web or Extension.
  */
 export function ExtensionLoginPreview({
   email,
   token,
   tokenPlaceholder,
+  variant = 'extension',
 }: {
   email: string;
   token: string | null;
-  /** Shown inside the password field before a token exists. */
+  variant?: 'extension' | 'web';
+  /** Shown in the credential field when no token is visible. */
   tokenPlaceholder?: string;
 }) {
   const t = useTranslations('extensionLoginPreview');
+  const web = useTranslations('auth.firebase');
+  const credentialLabel = variant === 'web' ? web('signInToken') : t('passwordLabel');
   const [copied, setCopied] = useState<'email' | 'token' | null>(null);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function ExtensionLoginPreview({
             Fokuslah!
           </span>
           <span className="text-xl font-semibold leading-tight text-ink dark:text-white">
-            {t('title')}
+            {variant === 'web' ? web('loginTitle') : t('title')}
           </span>
         </div>
 
@@ -72,13 +75,13 @@ export function ExtensionLoginPreview({
           </label>
 
           <label className="flex flex-col gap-1 text-xs font-semibold text-ink dark:text-white">
-            {t('passwordLabel')}
+            {credentialLabel}
             <span className="flex items-center gap-2">
               <input
                 readOnly
                 value={token ?? ''}
                 placeholder={token ? undefined : tokenPlaceholder}
-                aria-label={t('passwordLabel')}
+                aria-label={credentialLabel}
                 className="h-9 min-w-0 flex-1 rounded-control border border-black/10 bg-white/70 px-2.5 font-mono text-xs tracking-[0.2em] text-ink dark:border-white/15 dark:bg-white/5 dark:text-white"
               />
               <button

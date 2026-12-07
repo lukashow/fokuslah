@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -95,6 +95,17 @@ describe('AccountAccessToken', () => {
     renderToken();
     expect(screen.getByText('howTo')).toBeTruthy();
     expect(screen.getByText('howToBody')).toBeTruthy();
-    expect(screen.getByDisplayValue('member@example.com')).toBeTruthy();
+    const preview = screen.getByText('howTo').closest('details')!;
+    expect(within(preview).getByDisplayValue('member@example.com')).toBeTruthy();
+    expect(within(preview).getByLabelText('passwordLabel')).toBeTruthy();
+  });
+
+  it('shows a separate Web how-to with the actual sign-in token field', () => {
+    renderToken();
+    const preview = screen.getByText('howToWeb').closest('details')!;
+    expect(within(preview).getByText('howToWebBody')).toBeTruthy();
+    expect(within(preview).getByDisplayValue('member@example.com')).toBeTruthy();
+    expect(within(preview).getByLabelText('signInToken')).toBeTruthy();
+    expect(within(preview).queryByLabelText('passwordLabel')).toBeNull();
   });
 });

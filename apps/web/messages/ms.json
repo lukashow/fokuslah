@@ -1331,6 +1331,8 @@
         "cancel": "Batal",
         "howTo": "Bagaimana menggunakannya pada sambungan?",
         "howToBody": "Buka sambungan Fokuslah!, masukkan e-mel akaun anda dan tampal token akses ke dalam medan Kata laluan.",
+        "howToWeb": "Bagaimana cara menggunakannya untuk log masuk?",
+        "howToWebBody": "Pada halaman log masuk Fokuslah!, masukkan e-mel akaun anda, tampal token akses ke dalam medan Token log masuk, kemudian pilih Log masuk.",
         "howToPlaceholder": "Jana token untuk melihatnya di sini"
       }
     },
