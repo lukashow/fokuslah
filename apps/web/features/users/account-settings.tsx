@@ -232,7 +232,6 @@ function AccountProfile({ user }: { user: Me }) {
 const methods = [
   { value: 'google.com', label: 'google', icon: 'brand-google' },
   { value: 'github.com', label: 'github', icon: 'brand-github' },
-  { value: 'password', label: 'emailPassword', icon: 'lock' },
 ] as const;
 
 function AccountMethods({ user }: { user: Me }) {
@@ -269,8 +268,6 @@ function AccountMethods({ user }: { user: Me }) {
     };
   }, [canLink, refetch]);
   const state = methodsQuery.data;
-  const legacyPassword =
-    state?.legacyPassword ?? (!user.firebaseSignIn || user.legacyPasswordSignIn === true);
   const uncertain = Boolean(state?.firebaseIdentity && state.methods.length === 0);
 
   return (
@@ -303,8 +300,7 @@ function AccountMethods({ user }: { user: Me }) {
         ) : null}
         <ul className="divide-y divide-border">
           {methods.map(({ value, label, icon }) => {
-            const connected =
-              (value === 'password' && legacyPassword) || state?.methods.includes(value);
+            const connected = state?.methods.includes(value);
             const signedInWith = state?.currentMethod === value;
             const status = connected
               ? 'connected'
@@ -326,12 +322,7 @@ function AccountMethods({ user }: { user: Me }) {
                 </span>
                 <span className="flex flex-wrap items-center gap-3">
                   <span className="text-muted-foreground">{t(status)}</span>
-                  {value !== 'password' &&
-                  canLink &&
-                  state &&
-                  !connected &&
-                  !signedInWith &&
-                  !methodsQuery.isError ? (
+                  {canLink && state && !connected && !signedInWith && !methodsQuery.isError ? (
                     <Link
                       prefetch={false}
                       className={pillButtonClasses({
