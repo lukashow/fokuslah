@@ -651,6 +651,8 @@
       "signIn": "登录",
       "resetSent": "如果此邮箱已注册，我们会发送密码重置链接。请检查邮箱地址和垃圾邮件文件夹，或尝试原来的登录方式。",
       "signingIn": "正在为你登录…",
+      "usePassword": "使用密码",
+      "useEmailLink": "使用邮箱链接",
       "creatingAccount": "正在为你创建账号…",
       "waitingTitle": "请查看收件箱",
       "waitingForVerification": "请打开邮件中的验证链接。保持此标签页打开，验证邮箱后你将自动登录。",
